@@ -1045,12 +1045,15 @@ function Chain.step(dt)
 		ray.FilterType, ray.FilterDescendantsInstances, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
 		local people = {}
 		for _, s in View.actors("Survivor") do
-			if not s:GetAttribute("BeingKilled") and not s:GetAttribute("Out") and s:GetAttribute("Alive") ~= false then
+			if not s:GetAttribute("BeingKilled") and not s:GetAttribute("Out") and s:GetAttribute("Alive") ~= false and not s:GetAttribute("Hiding") and not s:GetAttribute("Taken") and not s:GetAttribute("Aboard") then
 				table.insert(people, { s, s.PrimaryPart.Position })
 			end
 		end
 		Chain.target = Flight.pick(eye, camera.CFrame.LookVector, people, flies and L or A, function(p)
-			return workspace:Raycast(eye, p[2] - eye, ray) == nil and not (flies and (workspace:Raycast(p[2], V3(0, 45, 0), ray) or p[1]:GetAttribute("Hiding")))
+			if not flies then
+				return Flight.open(eye, char.PrimaryPart.Position, p[2], ray)
+			end
+			return workspace:Raycast(eye, p[2] - eye, ray) == nil and not workspace:Raycast(p[2], V3(0, 45, 0), ray)
 		end, Chain.target)
 		held = nil
 	elseif char and (Chain.target or held) then -- thrown: the brackets stay on them until it is over
@@ -1070,6 +1073,11 @@ function Chain.step(dt)
 	if root then
 		local camera = workspace.CurrentCamera
 		local p, seen = camera:WorldToViewportPoint(root.Position + V3(0, 0.3, 0))
+		if seen and held and not flies and not who:GetAttribute("ChainLeft") then -- in the air: the brackets don't show him where they are behind a wall
+			local ray = RaycastParams.new()
+			ray.FilterType, ray.FilterDescendantsInstances, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
+			seen = not who:GetAttribute("Hiding") and workspace:Raycast(camera.CFrame.Position, root.Position - camera.CFrame.Position, ray) == nil
+		end
 		if seen then
 			tight = View.ease(tight, held and 1 or 0, 9, dt)
 			local size = math.clamp(6.4 * camera.ViewportSize.Y / (2 * p.Z * math.tan(math.rad(camera.FieldOfView / 2))), 34, 420) * (1.12 - 0.22 * tight)

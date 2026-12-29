@@ -114,10 +114,6 @@ function On.Ripple(position, text)
 	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
-function On.Scent(way)
-	Senses.scent(way)
-end
-
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
 	local monster = View.cryptid()
