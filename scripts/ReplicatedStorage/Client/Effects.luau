@@ -344,7 +344,11 @@ function On.KillStart(monster, victim)
 	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+		on(id == "Double" and 0.2 or 0, function() -- his was cut for the older finisher: a little later it folds, and lets the hair fall, when he does
+			if rootOf(monster) and (id ~= "Double" or monster:GetAttribute("Killing")) then
+				Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+			end
+		end)
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonLoud", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			on(1.6, Sounds.fade, last, 0.2)
