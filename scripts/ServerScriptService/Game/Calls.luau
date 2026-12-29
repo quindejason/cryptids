@@ -16,8 +16,12 @@ local Save = require(script.Parent.Save)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local FAR, AGAIN = 150, 4 -- studs on a still night, seconds between two calls
+local FAR, AGAIN = 150, 4 -- studs on a still night, seconds of silence after a call before the same player can call again (Brady, 28 Dec 2026)
 local Bots = { Ruth = "WomanA", Walter = "ManA", Elena = "WomanB", Tomas = "ManB", June = "WomanC", Harold = "ManC", Ines = "WomanA", Clyde = "ManA", Pearl = "WomanB" }
+local Long = {} -- about how many seconds each line takes to say
+for _, l in Voices.Lines do
+	Long[l[1]] = 0.5 + 0.06 * #l[2]
+end
 local chosen = {} -- player -> { voice, lines }: what they picked since they came
 
 local Calls = { onCall = nil }
@@ -43,7 +47,9 @@ function Calls.call(actor, line)
 	if actor.role ~= "Survivor" or not actor.alive or actor.beingKilled or now < (actor.callAt or 0) or not table.find(Voices.wheel(actor.player or actor.char), line) then
 		return
 	end
-	actor.callAt = now + AGAIN
+	local wait = Long[line] + AGAIN
+	actor.callAt = now + wait
+	actor.char:SetAttribute("CallReadyAt", workspace:GetServerTimeNow() + wait) -- the button counts down (Client/Hud), the wheel stays shut (Client/Calls)
 	local head = actor.char:FindFirstChild("Head") or actor.root
 	actor.lastCall = Voices.sound(Calls.voice(actor), line) -- the Skinwalker can say it again (Game/Disguise)
 	Calls.say(actor.lastCall, head.Position, { who = actor.name })

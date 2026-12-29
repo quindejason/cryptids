@@ -74,7 +74,19 @@ Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
 -- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
 -- seconds. Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3 }
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3,
+	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
+	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
+	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
+	Crack = 0.04, Cracks = { Tomb = 0.22, Confessional = 0.12 } }
+
+-- Work (Brady, 28 Dec 2026: "click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress", "each task is skill
+-- checks and takes around 15-25s", the last ones "1 min"). One setting for all tasks on all maps: how long one of them takes is how many checks it has (Shared/Jobs, n).
+-- Beat: seconds from one check to the next for whoever meets it. Of these Rest is the thing moving, the shovel going in: nothing to press, eyes free to look round
+-- Miss: seconds until the next light after a missed one. That, and the noise, is all it costs: nothing that is done comes undone. Missed: how many of ten a player misses,
+-- for the seconds a job is worth. Pace: the three parts of a last one, each a little quicker. Between: the breath between two parts
+-- Hands: many at once are faster, but not so many times as fast (1 would be): two 1.5 times, three 1.9, four 2.3
+Config.Tasks = { Beat = 1.75, Rest = 0.75, Miss = 1.1, Missed = 1, Pace = { 1.05, 0.95, 0.82 }, Between = 1.6, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
@@ -184,7 +196,7 @@ Config.Charms = {
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -389,13 +401,13 @@ Config.Cryptids.ElSilbon = {
 	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
-	Sense = "You whistle every eight seconds. They hear from which side, never how close you are.",
-	Case = "He whistles seven notes. They sound the same from across the village and from right behind you.",
+	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
+	Case = "He whistles seven notes. If they sound close, he is far away.",
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
-	Film = 55.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
+	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
 
 -- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.

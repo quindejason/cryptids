@@ -73,6 +73,7 @@ local function player(take, volume, parent)
 end
 
 local live = {}
+local ONCE = 1.2 -- seconds
 local function start(p, take, speed, from, holder)
 	live[p] = true
 	p.PlaybackSpeed = speed or math.random(95, 105) / 100
@@ -84,7 +85,13 @@ local function start(p, take, speed, from, holder)
 		live[p] = nil
 	end)
 	p:Play()
-	Debris:AddItem(holder, take[5] and take[5] / p.PlaybackSpeed or 40) -- the fifth number: only this much of the recording
+	local long = take[5] or take.loop and ONCE -- the fifth number: only this much of the recording. A loop has no end of its own: played as a one-shot it went on for up to 40 seconds
+	if long then
+		long /= p.PlaybackSpeed
+		local fade = take.fade or math.min(0.12, long * 0.2) -- so it doesn't break off with a click
+		task.delay(long - fade, Sounds.fade, p, fade)
+	end
+	Debris:AddItem(holder, long and long + 0.1 or 40)
 end
 
 -- Every one-shot stops dead, tails and all. A scare needs real silence before it.

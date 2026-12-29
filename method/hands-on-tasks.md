@@ -7,12 +7,11 @@ One system for every job a survivor does with their hands. Rebuilt on 27 Dec 202
 So: no camera of its own, no tool and no hand in the picture, no dragging or circling. The first version (camera leans in, five kinds of small games) is gone. Don't bring it back.
 
 ## What the player gets
-1. `E` at the spot. **The view stays theirs:** they look around freely and hear the monster. Nothing in the game may turn the view during a job.
-2. **One input for the whole job, one of two:**
-   - **Hold:** digging, painting, filling, pouring. Keep `E` (a finger, a button) down, a bar fills. Let go and it stops, press again and it goes on.
-   - **A mini-game:** one button, one small dial low on the screen, 5 to 11 good presses. A miss is heard by the monster and costs a moment, never what is done.
-3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody.
-4. **Out of it at once:** let go, `E`, walk away, or be hit. What is done stays done.
+1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **The view stays theirs:** they look around freely and hear the monster. Nothing in the game may turn the view during a job.
+2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. Between checks there is at most half a second of nothing. A check passed moves the task on by one. A miss is loud and costs about a second, never progress. No holding any more.
+3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
+4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
+5. **The final task** has three named parts, each a little faster than the one before.
 
 **The three mini-games** (`Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Work`):
 | `game` | What you see | For |
@@ -23,13 +22,15 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 **Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
 
-**Times:** 4 to 5.5 s for a job, 8.5 to 11 s for a final. One person can do each of them.
+**Times** (Brady, 28 Dec 2026): 15 to 25 s for a job, about 1 minute for a final, one person who hits most checks. All of it is `Config.Tasks` times the number of checks in `Shared/Jobs` (`n`): 8 checks 15.7 s, 9: 17.6, 10: 19.6, 12: 23.5, a final with 30: 58.5. `WorkBench.all(H)` times every job of a map.
+
+**Sounds end with the work.** `Kit:hands` sends `Effect "Quiet"` when the last person lets go, and every work sound near that place fades. A recording that is a loop is marked `loop = true` in `Shared/Audio`; without that and without a length it plays for up to 40 seconds after the task, which is what Brady heard.
 
 ## Where things are
 | What | File |
 |---|---|
 | The jobs as a table: input, seconds, pose, what moves | `Shared/Jobs` (its head explains every word) |
-| What moves on the thing, and holding | `Client/Work` |
+| What moves on the thing | `Client/Work` |
 | The tapping | `Client/Beat` |
 | The prompt and its bar | `Client/Hud` |
 | How the body works | `Labour` in `Client/Bodies` |
@@ -39,7 +40,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch", ... })`. The server writes `Work` (0 to 1) on the part, `Working`, `WorkAt` and `WorkDone` on the person. Screens only draw what these say, so two people always see the same.
 
 ## Rules
-- **One input a job,** and the prompt says it: "Hold", then "Keep holding". Never two stages with different inputs.
+- **One input for every job.** The prompt says what to do, then the same button does the checks.
 - **You see it happen on the thing itself:** the mound sinks, the crank turns, the post turns blue. That says more than a bar.
 - **Nothing hangs in the air and nothing is larger than a hand** where the player looks. Clods and coal are 0.4 to 0.6 studs, and they land or vanish. Big lumps looked like a fault.
 - **One hint at a time.** With a job's prompt on the screen, "Climb over" stays away (`View.prompting`).
@@ -48,7 +49,6 @@ A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch",
 - **The server counts.** It never trusts a screen that says "done".
 
 ## Traps
-- **Roblox ends a prompt's hold when the prompt leaves the screen.** So `Client/Work` follows the key, button or finger itself (`View.holding`) and tells the server when it is let go. Don't listen to `PromptButtonHoldEnded`.
 - **Pieces of the map come late** (`StreamingEnabled` is on in the live place). Ask for a piece again every time, remember where it rested, and never move it twice. Test copies made from a file have streaming off: turn it on before testing.
 - **A test place may have `TestHold` saved** on `ServerScriptService.Game`. Then no round starts. Set it to nil.
 - **Bots finish the jobs before you do.** `WorkBench.still()` on the server keeps them away.
@@ -58,7 +58,7 @@ A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch",
 ## Looking at a new job
 `WorkBench.show("Name", H)` plays it once, half through your eyes, half from outside, and says how the body stood. Then with two real players: both at one spot, one walks away. Then hit during it, `E`, walking away, a miss. Then 844x390 with `AsTouch` on your player.
 
-## The jobs, played on 27 Dec 2026
+## The jobs as they were on 27 Dec 2026 (old: holding is gone, the times are longer now)
 | Monster | Job | Input | Seconds |
 |---|---|---|---|
 | Wendigo | dig out the lost / signal fire | hold / strike | 3.5 / 4.5 |

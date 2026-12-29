@@ -95,9 +95,8 @@ function Hides.new(kit)
 	return self
 end
 
-local CRACK = 0.07 -- so far the door stays open while somebody is in there: whoever looks hard sees it, and them (Brady, 28 Dec 2026)
 local function door(h) -- opens it for a moment
-	h.part:SetAttribute("Crack", h.who and CRACK or nil)
+	h.part:SetAttribute("Crack", h.who and (H.Cracks[h.kind] or H.Crack) or nil)
 	h.part:SetAttribute("Ajar", true)
 	h.swings = (h.swings or 0) + 1
 	local mine = h.swings

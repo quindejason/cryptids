@@ -6,21 +6,24 @@
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
      kind: what your hands do there. Small ones, low on the screen, one button for all, so that you still see and hear who comes (Brady, 27 Dec 2026: a mini-game
-     for lighting a fire or screwing something in, "js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u")
-       strike   a match: a ring closes on a flame, press when it meets the other one. It comes again by itself
-       turn     a screw or a nut: a mark goes round it, press as it crosses the light. Every good one turns the screw
-       swing    a lever, a rope: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
+     for lighting a fire or screwing something in, "js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u").
+     One rule for all three, learned once: press when the mark is in the light.
+       strike   a match, a hammer: a ring closes, and the light is a ring too. It comes again by itself
+       turn     a screw, a nut, a crank: the mark goes round, press as it crosses the light. Every good one turns the screw
+       swing    a lever, a rope, a spade: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
        nil      the hook over the bar, as at the chain
-     held = true: the thumb or finger of one hand is busy holding. On a gamepad R2 presses, on a phone the round button is on the left.
+     The three of them follow Config.Tasks: after a good one the thing moves first (Rest), the next light stands there faintly and wakes up when it counts. b.pace = how
+     slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between.
      quit = fn: there is a way out of it, written below, and a round X beside the button on a phone. b.loud = true: a miss that was heard.
      Beat.flash("DONE"): one word in green, where it was, for a moment.
-     Space, the A button, or one big round button under the right thumb. ]]
+     o.parts = 3: marks on the bar for so many parts. Space, the A button, a click, or one big round button under the right thumb. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
 local Good = Color3.fromRGB(150, 214, 186)
+local T = View.Config.Tasks
 
 local Beat = {}
 local now = nil
@@ -101,6 +104,10 @@ View.make("UIStroke", { Color = View.Black, Transparency = 0.2, Thickness = 1.5 
 local smallWord = View.tag(small, 28, { Position = UDim2.new(0.5, 6, 0, 12), Size = UDim2.fromOffset(180, 30), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
 local smallLine = View.say(small, 17, { Position = UDim2.new(0.5, 6, 0, 44), Size = UDim2.fromOffset(200, 20), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
 local smallLeft, smallFill = View.bar(small, UDim2.new(0.5, 6, 0, 72), UDim2.fromOffset(150, 5), View.Bone)
+local ticks = {}
+for i = 1, 2 do
+	ticks[i] = View.frame(smallLeft, { AnchorPoint = Middle, Position = UDim2.fromScale(i / 3, 0.5), Size = UDim2.fromOffset(2, 11), BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 4 })
+end
 local smallCap, setSmall = View.key(small, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -128, 0.5, 0) })
 local smallOut = View.frame(small, { Position = UDim2.new(0.5, 6, 0, 84), Size = UDim2.fromOffset(110, 24) })
 local smallBelow = View.quit(smallOut, "Cancel", 0)
@@ -109,23 +116,31 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UIClick },
 
 local ROUND = { strike = true, turn = true, swing = true }
 local AIM = 0.6 -- strike: where the two rings meet
+local ROOM = { strike = 0.27, turn = 0.22, swing = 0.1 } -- how much is lit: a third to half a second in all three
+local ONCE = { strike = 1.25, turn = 1.7, swing = T.Beat } -- seconds for the mark to go its way once
+local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
+	local n = k % 2
+	n = n < 1 and n or 2 - n
+	return 0.5 * n + 0.5 * (0.5 - 0.5 * math.cos(n * math.pi))
+end
 local function light(room, turned) -- so much of the circle, round that angle
 	arc.Rotation = turned
 	for i, p in pieces do
 		p.Visible = math.abs(i - 9) * STEP <= room * 180 - STEP / 2
 	end
 end
-local function place(b)
-	local room, kind = b.o.room or 0.2, b.o.kind
+local function place(b, wait) -- the next light. wait: nothing counts for so many seconds
+	local room, kind = b.room, b.o.kind
+	local once = (ONCE[kind] or 1) * b.pace
 	if kind == "strike" then
-		b.zone, b.from = AIM, os.clock() + (b.zone and 0.3 or 0)
+		b.zone, b.from = AIM, os.clock() + wait + math.random() * 0.5 * b.pace
 		return
 	elseif kind == "turn" then
-		b.zone = (b.at + 0.4 + math.random() * 0.25) % 1 -- far enough ahead to see it coming
+		b.zone = (b.at + (wait + (0.7 + 0.6 * math.random()) * b.pace) / once) % 1 -- far enough ahead to see it coming
 		light(room, b.zone * 360)
 		return
 	elseif kind == "swing" then
-		b.zone = b.zone and b.zone > 0.5 and room / 2 or 1 - room / 2 -- one end, then the other
+		b.zone = math.ceil(b.phase + (wait + 0.3) / once) % 2 == 1 and 1 - room / 2 or room / 2 -- the end it comes to next
 		light(room / 2, b.zone * 180 - 180) -- the upper half of the circle, from the left to the right
 		return
 	end
@@ -142,7 +157,7 @@ function Beat.inside(b, more) -- is the mark in the light
 	if b.o.kind == "turn" then
 		off = math.min(off, 1 - off)
 	end
-	return off <= (b.o.room or 0.2) / 2 + (more or 0)
+	return off <= b.room / 2 + (more or 0)
 end
 
 local function press()
@@ -152,22 +167,23 @@ local function press()
 	end
 	-- a phone is a little harder to hit in time
 	local good = Beat.inside(b, View.touch() and 0.03 or 0.012)
-	b.waits, b.was, b.wasAt = os.clock() + (good and 0.45 or 0.7), good, os.clock()
-	b.o.press(good)
+	local wait = ROUND[b.o.kind] and (good and T.Rest * b.pace or T.Miss) or good and 0.45 or 0.7
+	b.waits, b.was, b.wasAt = os.clock() + wait, good, os.clock()
 	if good then
 		b.good += 1
-		place(b)
 		buzz:Play()
+		Sounds.play("FuseFit", 0.12, 1.3) -- at once, under your finger. The work itself is heard from the server
 	else
-		if b.o.kind == "strike" then
-			b.from = os.clock() + 0.6 -- it broke: the next match
-		end
 		Sounds.play("Swing", 0.3, 0.8)
 	end
+	if good or ROUND[b.o.kind] then
+		place(b, wait)
+	end
+	b.o.press(good)
 end
 act.Pressed:Connect(press)
 UserInputService.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and (now.o.quit or now.o.held) and not View.menu then -- a click does it as well
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and now.o.quit and not View.menu then -- a click does it as well
 		press()
 	end
 end)
@@ -177,18 +193,28 @@ exit.Activated:Connect(function()
 	end
 end)
 
+-- Nothing to press for so long: between two parts of a long job
+function Beat.wait(b, seconds)
+	if now == b then
+		b.waits = math.max(b.waits, os.clock()) + seconds
+		place(b, b.waits - os.clock())
+	end
+end
+
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, good = 0, turned = 0 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, room = o.room or ROOM[o.kind] or 0.2 }
 	now = b
-	place(b)
+	place(b, 0.25)
 	word.Text, line.Text, roundWord.Text = o.word, o.line, o.word
 	smallWord.Text = o.word
 	small.Visible, group.Visible = ROUND[o.kind] == true, not ROUND[o.kind]
 	strike.Visible, screw.Visible = o.kind == "strike", o.kind ~= "strike"
+	flame.Visible = o.flame == true
+	for _, t in ticks do
+		t.Visible = o.parts ~= nil
+	end
 	head.Visible, lever.Visible, pivot.Visible = o.kind == "turn", o.kind == "swing", o.kind == "swing"
 	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
-	small.Position = UDim2.fromScale(0.5, o.held and 0.62 or 0.78) -- above the prompt that is being held
-	round.Position = o.held and UDim2.new(0, 142, 1, -160) or UDim2.new(1, -78, 1, -225) -- left: between the task list and the stick, also on the smallest phone
 	context.Enabled, gui.Enabled = true, true
 	track.Visible = true
 	return b
@@ -227,17 +253,18 @@ function Beat.step(dt)
 		return
 	end
 	local kind = b.o.kind
-	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.o.line, b.loud and Color3.fromRGB(240, 104, 86) or View.Bone
+	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.line or b.o.line, b.loud and Color3.fromRGB(240, 104, 86) or View.Bone
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
-	local once = b.o.once or 0.85
+	local once = ROUND[kind] and ONCE[kind] * b.pace or b.o.once or 0.85
 	local k = (os.clock() - b.from) / once
+	b.phase += dt / once
 	if kind == "strike" then
 		b.at = math.max(0, k) % 1
 	elseif kind == "turn" then
-		b.at = k % 1
+		b.at = b.phase % 1
 	elseif kind == "swing" then
-		b.at = 0.5 - 0.5 * math.cos(k * math.pi) -- slow at both ends, as a lever is
+		b.at = across(b.phase)
 	else
 		k %= 2
 		b.at = k < 1 and k or 2 - k
@@ -259,7 +286,7 @@ function Beat.step(dt)
 	leftFill.Size = UDim2.fromScale(math.clamp(b.left or 0, 0, 1), 1)
 	local touch = View.touch()
 	round.Visible, cap.Visible = touch, not touch
-	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and (b.o.held and trigger or pads).KeyCode or keys.KeyCode
+	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or keys.KeyCode
 	setKey(key)
 	if not ROUND[kind] then
 		return
@@ -271,12 +298,14 @@ function Beat.step(dt)
 	smallWord.TextColor3 = word.TextColor3
 	smallLeft.Visible, smallFill.Size = left.Visible, leftFill.Size
 	dial.Position = UDim2.new(0.5, -62 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
+	local faint = os.clock() < b.waits and 0.65 or 0 -- not yet
 	if kind == "strike" then
+		aimLine.Transparency = faint
 		local wide = RING - (RING - 12) * b.at
 		closing.Size = UDim2.fromOffset(wide, wide)
 		closingLine.Color = hook.BackgroundColor3
 		closingLine.Transparency = os.clock() < b.from and 1 or 0
-		local meet, half = RING - (RING - 12) * AIM, (RING - 12) * (b.o.room or 0.2) / 2 -- as wide as the light is long
+		local meet, half = RING - (RING - 12) * AIM, (RING - 12) * b.room / 2 -- as wide as the light is long
 		aim.Size, aimLine.Thickness, aimLine.Color = UDim2.fromOffset(meet - half, meet - half), half, lit.BackgroundColor3
 		local far = math.clamp(b.left or 0, 0, 1)
 		flame.ImageColor3 = View.Bone:Lerp(View.Ember, math.max(far, b.was and flash or 0))
@@ -285,7 +314,7 @@ function Beat.step(dt)
 		hand.Rotation = kind == "swing" and b.at * 180 - 180 or b.at * 360
 		tip.BackgroundColor3 = hook.BackgroundColor3
 		for _, p in pieces do
-			p.BackgroundColor3 = lit.BackgroundColor3
+			p.BackgroundColor3, p.BackgroundTransparency = lit.BackgroundColor3, faint
 		end
 		b.turned += (b.good * 90 - b.turned) * (1 - math.exp(-14 * dt))
 		head.Rotation = b.turned

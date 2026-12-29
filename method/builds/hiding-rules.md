@@ -75,3 +75,9 @@ Still missing, in this order:
 - **By oneself** (`Client/Gait`, the "cut", 0.6 s): under a bed first down, then across. Into a chest first across, then down. Out the other way round.
 - **Others don't see arms and legs of somebody in a chest** until they move (`tuck`).
 - **Looked at from outside:** three beds, two chests, closet, outhouse, log, snow cave, two heaps of hay, dragged out by the Yeti. As the hider: a bed and a chest. **Not looked at:** through the monster's eyes, getting out by oneself, bunks in huts, the other monsters.
+
+## Small cracks, slats and one breath (28 Dec 2026, 21:31 ET, after Brady's playtest). Written, not yet run
+- **Brady:** the door is "open wayyyy too wide, it would be way too easy to notice, it should only be liek small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway", and "THE BREATHING WHEN U HIDE SOUNDS ALL WRONG".
+- **How far:** `Config.Hide.Crack` 0.04, `Cracks` for a tomb slab 0.22 and a confessional curtain 0.12. The hider's own door stands the same as everybody else sees it.
+- **The view:** from `BEHIND` 0.75 studs behind the door through its slats. A door needs slats with gaps of about 0.14 studs at 4.3 to 6 studs high. Painted slits don't count.
+- **Breath:** nothing else may breathe while somebody hides (the panting loop did, `Client/Score`). All breaths are one voice, uneven, louder and quicker for the first four or without stamina.

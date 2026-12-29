@@ -29,7 +29,7 @@
 3. **Hiding:** the pull itself as a move (Blender, effort xhigh), looking out through a gap, the body there but hard to see. Brady wants to see a clip before it is published.
 4. **Rounds:** bots with 2, 4 and 7 survivors for both monsters, then set `COUNT` in `Game/Anywhere`. So far, 4 survivors: Wendigo 280 s, he won with 7 of 7 people and 3 of 4 fires done.
 5. **Wendigo:** torch clear in play, train cars closed but for the way out, everybody starts at the train and away from the tasks, cabin beds in front of a closet, more people to save, `seen = "never"` for them, calling worth more, the last shout of the conductor in the opening film.
-6. **El Silbón:** sack in his hand, longer and larger when he drags somebody in, calmer tail, whistle the same at any distance (texts `Sense` and `Case` too), the hut by the sea with a way in, bare ends on the big tree, some windows to climb through, fewer small props, `seen = true`.
+6. **El Silbón:** sack in his hand, longer and larger when he drags somebody in, calmer tail, the hut by the sea with a way in, bare ends on the big tree, some windows to climb through, fewer small props, `seen = true`.
 7. Day maps overcast. Shorter films, and a place to run about after skipping. Test rounds and final checks. Then a version for publishing.
 8. After all that: the trial in `method/living-bodies.md`.
 
