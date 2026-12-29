@@ -17,7 +17,7 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 |---|---|---|
 | Bigfoot's tracking, direction of calls | `step2-calls` | yes, real rounds, 29 Dec 06:20 |
 | Haired Skinwalker, new kill, calm crowd | 71bb690f | yes, own copy, 29 Dec 06:00 |
-| Hiding, lost people, tasks while he sleeps | 3e970f48 | on Bigfoot, El Silbón, Yeti, Wendigo and the Skinwalker's map; Krampus being run |
+| Hiding, lost people, tasks while he sleeps | 3e970f48 | on the maps of the Wendigo, the Yeti, El Silbón and Krampus; the Skinwalker's and Bigfoot's are open |
 | Films, endings, kills in third person | 3b79b591 | being run |
 | Chain aimed by hand | c6124244 | not yet |
 | Snow mound, burning juniper | af7a6b1e | not yet |
