@@ -4,13 +4,15 @@
                                   body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures. And if it is so:
                                   deep = true    crouching doesn't help: it fills the whole height, from the high way to the low one
                                   pace = 0.6     so much of his own speed is left while the arm winds up. That is what lets a sprint get out of its way
-                                  sack           how many are in his sack: every one makes it slower and longer (Config.Cryptids.<Id>.Sack)
+                                  sack           how many are in his sack: every one makes it wider, never slower (Config.Cryptids.<Id>.Sack)
                                   both = true    the other arm does the same on its side
                                   wide = studs   thicker than an arm
                                   part = 0.75    it gets only so much of Reach
                                   fixed = true   it leaps where it looked at the click, and can't turn any more
                                   slide = secs   if it hits nobody it goes on sliding for so long
                                   again = true   if it hits nobody the second blow follows by itself: ARMS.<Id>2
+       Swings.turn(id, t, sack)   how far his body and the sack are turned out further than with an empty one, t seconds into the blow. In radians, + = to his right.
+                                  Client/Motion and Cinema/Hands turn them by it, and the arm above goes round by the same, so what hits is what is seen
        Swings.low(root, them)     true = the one in front crouches or stands lower: it bends down for them ("SwingLow", low = true everywhere here)
        Swings.push(root, id, them, S, look)  one frame of the leap (server, for a bot)
        Swings.throw(root, id, them, S, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
@@ -20,6 +22,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Curve = require(ReplicatedStorage.Shared.Curve)
 local V3 = Vector3.new
 
 local Swings = { touch = 2.1 } -- half an arm, half a person, and a little kindness
@@ -100,6 +103,8 @@ local ARMS = {
 	},
 	ElSilbon = { -- his sack: slow, heavy and very wide. You don't get under it: you run out of its way while it winds up (Brady, 26 Dec 2026)
 		size = 1, strike = 0.95, contact = 0.725, deep = true, pace = 0.6,
+		-- where the sack is, in degrees to his right: read from the rows below, and before and after them from the animation. A fuller sack goes further out by a part of this
+		turn = { { 0, 0 }, { 0.2, 14 }, { 0.42, 60 }, { 0.56, 78 }, { 0.667, 74.6 }, { 0.692, 36.9 }, { 0.717, 4.4 }, { 0.75, -17.6 }, { 0.8, -51.5 }, { 0.87, -74 }, { 1, -76 }, { 1.15, -60 }, { 1.45, 0 } },
 		path = { -- the shoulder 0.8 lower than read: right in front of him it would pass over people's heads
 			{ 0.667, V3(0.9, 0.9, -1.6), V3(6.9, -0.4, -1.9) },
 			{ 0.675, V3(0.9, 0.7, -1.8), V3(6.8, -0.7, -3.6) },
@@ -225,7 +230,7 @@ local ARMS = {
 	},
 }
 local function ready(a, path)
-	local S = { pace = a.pace or 1, more = 0, both = a.both, wide = a.wide or 0, part = a.part or 1, fixed = a.fixed, slide = a.slide, again = a.again, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
+	local S = { pace = a.pace or 1, both = a.both, wide = a.wide or 0, part = a.part or 1, fixed = a.fixed, slide = a.slide, again = a.again, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
 	for _, k in path do
 		S.far = math.max(S.far, -k[3].Z)
 		k[2] /= a.size
@@ -242,6 +247,31 @@ for id, a in ARMS do
 	end
 end
 
+local keys = {} -- the turns above, as Shared/Curve wants them
+function Swings.turn(id, t, sack)
+	local full = Config.Cryptids[id] and Config.Cryptids[id].Sack
+	local turn = full and sack and sack > 0 and ARMS[id].turn
+	if not turn then
+		return 0
+	end
+	if not keys[id] then
+		keys[id] = {}
+		for i, k in turn do
+			keys[id][i] = { k[1], { Turn = { k[2] } } }
+		end
+	end
+	return math.rad(Curve.value(Curve.at(keys[id], t), "Turn", { 0 }, 1)) * full.Wider * math.min(sack, full.Most)
+end
+
+local function widen(id, path, n)
+	local out = {}
+	for i, k in path do
+		local round = CFrame.Angles(0, -Swings.turn(id, k[1], n), 0)
+		out[i] = { k[1], round * k[2], round * k[3] }
+	end
+	return out
+end
+local wider = {} -- worked out once for every number of bodies
 function Swings.path(id, low, second, sack)
 	local a = ARMS[second and id .. "2" or id]
 	local S = a and (low and a.low or a.high)
@@ -250,11 +280,14 @@ function Swings.path(id, low, second, sack)
 		return S
 	end
 	local n = math.min(sack, full.Most)
-	S = table.clone(S)
-	S.strike += n * full.Slower
-	S.more = n * full.Longer
-	S.speed = S.contact / S.strike
-	return S
+	local key = S.act .. n
+	if not wider[key] then
+		local W = table.clone(S)
+		W.path = widen(id, S.path, n)
+		W.other = S.other and widen(id, S.other, n)
+		wider[key] = W
+	end
+	return wider[key]
 end
 
 local function flat(v)
@@ -364,7 +397,7 @@ function Swings.push(root, id, them, S, look)
 		return
 	end
 	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed * S.pace
-	local leap = math.max(0, Config.Cryptids[id].Reach * S.part + S.more - S.far - Swings.touch + SPRINT_LEFT) / S.strike
+	local leap = math.max(0, Config.Cryptids[id].Reach * S.part - S.far - Swings.touch + SPRINT_LEFT) / S.strike
 	drive(root, look * (legs + leap))
 end
 

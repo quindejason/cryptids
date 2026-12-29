@@ -31,7 +31,7 @@ local function touched(c, o)
 		end
 		local to = s.root.Position - c.root.Position
 		local flat = to * FLAT
-		if flat.Magnitude < o.Touch and math.abs(to.Y) < 6 and (flat.Magnitude < 2 or flat.Unit:Dot(look) > 0.3) and (not far or flat.Magnitude < far) and Combat.clearView(c, s) then
+		if flat.Magnitude < o.Touch and math.abs(to.Y) < 6 and (flat.Magnitude < 2 or flat.Unit:Dot(look) > 0.3) and (not far or flat.Magnitude < far) and Combat.inReach(c, s) then
 			best, far = s, flat.Magnitude
 		end
 	end
