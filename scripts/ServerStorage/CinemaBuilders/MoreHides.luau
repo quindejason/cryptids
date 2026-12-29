@@ -27,7 +27,7 @@ local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody 
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
 
 -- Trees: a box round one is mostly air. So much of half its width counts, from the trunk: those with a high crown, and all others
-local HIGH, TREES = { "^Birch", "^Snag", "^Redwood" }, { "^Black", "^Jack", "^Spruce", "^Larch", "^Pine", "^Fir", "^Arve", "^Alder", "^Juniper", "^Oak", "^Ceiba", "^Mango", "^Palm", "^Beech", "^Maple", "Young$", "Dead$" }
+local HIGH, TREES = { "^Birch", "^Snag", "^Redwood", "^RainTree" }, { "^Black", "^Jack", "^Spruce", "^Larch", "^Pine", "^Fir", "^Arve", "^Alder", "^Juniper", "^Oak", "^Ceiba", "^Mango", "^Palm", "^Beech", "^Maple", "^FarTree", "Child$", "Young$", "Dead$" }
 local function tree(name)
 	for _, n in HIGH do
 		if name:match(n) then
