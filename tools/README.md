@@ -8,3 +8,4 @@
 | `voices_test.py` | Tests the voice lines, their saving and the page in the lobby outside Studio, with the real scripts. Needs `luau` |
 | `odds_sim.luau` | Plays thousands of lobbies: how long people wait for a turn |
 | `filepage/run.py` | Draws a page of the case files as a picture, PC or phone size, outside Studio, with the real scripts. Needs `luau`, node with playwright, internet for two fonts |
+| `tally_test.py` | Tests the funnels (`Game/Tally`, `plan/NUMBERS.md`) outside Studio: people who come, play, buy and leave. Needs `luau` |

@@ -170,8 +170,8 @@ end)
 Tally.round = safe(function(id)
 	trip = nil
 	for _, a in Actors.list do
-		if not a.player then
-			return -- a developer with bots
+		if not (a.player or studio) then
+			return -- a developer with bots. In Studio they may be there: nothing is sent from it
 		end
 	end
 	trip = { id = HttpService:GenerateGUID(false), monster = "Monster - " .. id, many = "Survivors - " .. #Actors.survivors(), count = #Actors.survivors(), of = {}, catches = 0 }
