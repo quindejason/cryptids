@@ -2049,6 +2049,11 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 ### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
 - Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
 
+## 2026-12-29 01:05 ET: the real legends in the case files (bradyf81's Claude, case files; not run in Studio)
+- **Asked for by Brady**, 29 Dec: "Make sure case files show the real life story or lore of a mosnter and pretty detailed too", "not too wordy but enogyh to give ppl smth to look at".
+- **New first leaf THE LEGEND** in every file: the story, a map, three or four dates, what somebody said, one thing to tell a friend, what of it is in our game, and a stamp for what kind of story it is. New: `Shared/Legends` (words), `Client/Legend` (page), `art/ui/legend_maps.py` and `.png`. Changed: the reader in `Client/Purse`, one line in `Shared/Art` (`LegendMaps`, empty until the picture is uploaded). Sources for every line: `plan/CASE-FILE-LEGENDS.md`.
+- **The Skinwalker had no written file at all** (its page showed one red line and the names of its abilities): `Files.Double` added, after `plan/our-four/5b` and `method/builds/skinwalker-tasks.md`.
+- **Looked at outside Studio** with the new `tools/filepage/run.py`: all six legends at 1920 x 1080, 844 x 390 and 666 x 374, the Skinwalker's other leaves, and a monster without a legend. On PC all fits, on a phone the leaf scrolls by about half its height. **Not tried:** Studio, a real phone, gamepad, the page while watching a round.
 ### 2026-12-29 00:56 ET | bradyf81's Claude (max quality) | Version 683 is LIVE, and the picture Roblox warned about when it was published
 - **683 is live** (Brady published it, seen in Roblox's version list at 00:54 ET). Way back: 682.
 - **The warning, "Fix issues in 1 asset", 9533230317, Violation:** a metal map somebody else uploaded in 2022 and Roblox has rejected. It is in one spot only: `ServerStorage.Incoming.MaterialsPack`, the variant CorrodedMetal, `MetalnessMap`. That pack is only stored there. What the game shows is `CaseCorrodedMetal` in `MaterialService`, and that one has no metal map, so **players see no gap**. Correction to 27 Dec, 01:05 ET, "no object uses it": it was already in the place then (version 492), a `MaterialVariant` in `ServerStorage` was not looked at.
@@ -2186,3 +2191,5 @@ Branch `claude/project-thread-c5ssz5`, `main` of 03:45 merged in. **Not in the p
 - **Symbols:** `art/ui/symbols3.png`, cut by `art/ui/symbols.py`, looked at from 24 to 56 pixels beside the old ones, and drawn into the rows. **Not uploaded:** `Art.Third` is empty, until then stand-ins show.
 - **Texts:** climbing over logs and low rocks at a sprint, not staying too long in a hiding place, a tip for Bigfoot's scent (creep, or walk through water).
 - 274 checks passed, with and without the new symbols.
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
+- `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.

@@ -477,3 +477,17 @@ Row 2: person pulling over a tall wooden shelf that is tipping; rolled bandage w
 
 DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
 ```
+
+## Old drawings for the legends (optional, 29 Dec 2026)
+For the first leaf of the case files ([`CASE-FILE-LEGENDS.md`](CASE-FILE-LEGENDS.md)): how people pictured each one, as an old print. One picture gives all six. Attach nothing.
+```
+Create one sheet of six separate old illustrations in a 3x2 grid, landscape 1536x1024, equal cells, each cell a 3:2 picture filling its cell completely, thin plain black gaps between them, no text anywhere.
+STYLE, the same in all six: a worn nineteenth century wood engraving, fine ink lines and cross-hatching in dark brown ink on yellowed paper, soft stains, one clear dark shape, strong light and shadow, eerie and quiet, drawn by a master engraver. It must still read at the size of a stamp.
+1 top left: a very tall thin man in a wide ragged straw hat, a heavy sack over his shoulder, walking over a flat grassy plain at night, a small palm-roofed house far away.
+2 top middle: Krampus with long horns, fur, a chain and a basket on his back, walking behind a bishop with a staff through a snowy Alpine village.
+3 top right: a starved, gaunt giant, taller than the pine trees, standing far off in a snowstorm, only an outline. No antlers, no clothing, no feathers, no symbols.
+4 bottom left: a huge footprint in snow with a wooden ice axe beside it, high mountains behind.
+5 bottom middle: a foggy Appalachian hollow at night, a person with a lantern, and between the trees a second figure standing exactly like them.
+6 bottom right: a large hairy figure walking away along a creek between giant redwood trees, looking back over its shoulder.
+No blood, no modern objects, no letters, no numbers, no frames, no borders drawn inside the cells.
+```
