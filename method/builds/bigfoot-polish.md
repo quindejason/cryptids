@@ -10,7 +10,7 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 | Finds with | **Scent**, every 32 s (Brady, 04:19: "I love this scent is good"): he sniffs for 1 s, then sees the footprints of the last 25 s for 8 s, up to 100 studs away. The trail stops 12 studs before somebody, 24 if they hide, and at water. Survivors within 60 studs hear him sniff. Found nothing: only 10 s to wait |
 | Both | 8 s between the two. No Rampage, no Tree Knock, no Rock Throw (Brady) |
 | The answer to him | the press camera, in chests and other things to search: three flashes, each blinds him for 2.6 s |
-| Mission | winch log jams loose and mend pumps in any order (9 of each stand on the map. 2 survivors 4 + 4, 3: 5 + 5, 4: 7 + 7, 5 to 7: 8 + 8, always one spare of each), the water falls with each, then crank the truck **or** let the rope bridge down |
+| Mission | winch log jams loose and mend pumps in any order (9 of each stand on the map. 2 survivors 4 + 4, 3: 5 + 5, 4: 6 + 6 (7 + 7 until 28 Dec, 19:08), 5 to 7: 8 + 8, always one spare of each), the water falls with each, then crank the truck **or** let the rope bridge down |
 | Few against one | with 1 and 2 survivors both abilities rest 1.6 times as long, with 3: 1.5, with 4: 1.4 (`Few` in his part of `Shared/Config`, `Config.rest`). The last one alive gets 50 s for each task that is still open and 60 s for the way out, if that is more than 4 minutes (`Config.Last.Task`, all monsters) |
 | Films | opening 37 s in seven takes, both jobs and both ways out in it. Four closing films of 7 s |
 
