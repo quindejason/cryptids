@@ -369,6 +369,16 @@ local function tuck(g, on)
 	for _, p in g.char:GetChildren() do
 		if p:IsA("BasePart") and (p.Name:find("^Left") or p.Name:find("^Right")) then
 			p.LocalTransparencyModifier = on and 1 or 0
+			for _, d in p:GetDescendants() do -- armbands and knee pads stuck out of the wood by themselves (28 Dec 2026)
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = on and 1 or 0
+				end
+			end
+		elseif p:IsA("Accessory") and p:FindFirstChildWhichIsA("WrapLayer", true) then -- sleeves
+			local handle = p:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				handle.LocalTransparencyModifier = on and 1 or 0
+			end
 		end
 	end
 end
@@ -575,7 +585,8 @@ function Gait.step(g, dt, blow)
 	local H = tilt * ANG(0, hipYaw, 0) * turnOf(P[2]) * ANG(0, 0, -0.07 * limp)
 	local C = tilt * ANG(0, hipYaw * 0.22, 0) * turnOf(P[2]) * turnOf(P[3]) * ANG(wind - 0.1 * g.spent - g.dip * -0.25 + (moving and pitch * 0.12 or pitch * 0.2) - 0.13 * g.hurt * (moving and 1 or 0) - 0.08 * limp, 0, 0.07 * g.hurt * (moving and 1 or 0))
 	local gaze = clamp(pitch, -1.1, 1.1) * 0.75
-	local HD = ANG(gaze, 0, 0) * turnOf(P[4]) * ANG(-0.05 * g.spent - wind * 0.5, 0, 0)
+	follow(g, "headYaw", char:GetAttribute("Working") and char:GetAttribute("HeadYaw") or 0, 12, dt)
+	local HD = ANG(0, g.headYaw * 0.9, 0) * ANG(gaze, 0, 0) * turnOf(P[4]) * ANG(-0.05 * g.spent - wind * 0.5, 0, 0)
 
 	---- arms
 	local arms = { { turnOf(P[5]), P[6].X, turnOf(P[7]) }, { turnOf(P[8]), P[9].X, turnOf(P[10]) } }

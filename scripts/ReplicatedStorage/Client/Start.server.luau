@@ -102,6 +102,7 @@ RunService:BindToRenderStep("CryptidsTruck", Enum.RenderPriority.Camera.Value - 
 end)
 RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	Roll.step()
+	Work.look(dt)
 	Eyes.step(dt)
 	Dive.step(dt)
 	Charms.turn(dt)

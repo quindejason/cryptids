@@ -1937,6 +1937,13 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **In the shared place, not saved yet:** all scripts of `main` as of 21:56 (tasks, hiding, breath, films, whistle, 4 seconds), `PalmMends` (11 palms), `ForkMends`, `HallSheets`, the closet door with slits on Bigfoot's and the Wendigo's map (`Swap`, old kit in `Backup_2026-12-28_Doors`).
 - **Played on El Silbón's map:** chime 26 s with 3 slips, bone 16 s, his tune 61 s with 3 slips. Stopping after three checks and coming back keeps the progress. No script errors.
 
+### 2026-12-28 22:10 ET | bradyf81's Claude (tasks and hiding): during a task you look as far as a head turns, a click does a check, one line says how
+Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the skill checks", "u can look around SLIGHTLY while doing ur task but not behind u, and to look behind u u have to cancel ur task", "should be able to be explained in one line thats on the screen whenever ur oding task". **Written, not run in the game yet.**
+- **View** (`Work.look` in `Client/Work`, called first in `CryptidsCamera`): 72 degrees to each side, 45 up, 68 down, heavier over the last 22. Whoever began while looking elsewhere is brought in gently. Free again at once after it. Others see the head turn (`HeadYaw` on the body, sent with `Pitch`, `Client/Gait`).
+- **Click:** Space, a left click, A on a controller, the round button on a phone. Also at Krampus's chain. The key cap shows the mouse.
+- **The line** (`rule` in `Client/Beat`): "Click when the mark is in the orange", with Press or Tap for the others, all the time. A miss now says so in the word above it, the part of a final task stands over that.
+- **The script checker had not looked for wrong names in this container** (its tool could not load Roblox's list and said nothing). It does now, over all scripts: nothing found.
+
 ### 2026-12-28 22:07 ET | bradyf81's Claude (max quality) | Closets and outhouses: every door is there, and has slits you can look through
 - **Why:** the tasks thread made the doors stand open only a crack, so the hider looks through the slits. On four maps those were only painted on, and five outhouses had no door at all.
 - **In the shared place (test, not published):** the door with real slits (`PineGear.ClosetDoor`, 98769976914619) in 12 closets on Bigfoot's map, 11 places on the Wendigo's, 15 closets on the Skinwalker's, 7 places on the Yeti's. The last two had the same door under other mesh ids, so `Swap` didn't find them: matched by size instead. Outhouse door and dead palm of El Silbón (`PuebloOutside`) by `Swap`.
@@ -1944,3 +1951,9 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **`art/source/tools/Swap.luau`:** moves `Shut` and `Open` of a door with its new mesh. Without that the pieces of a door came apart when it opened.
 - **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
 - **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
+
+### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding): the limited view, the click and the line were run in the game, small phone and confessional
+- **Run on the Yeti's map in a test window** (corrects "not run in the game yet" of 22:10): the view ends at 72 degrees to each side, 45 up, 68 down, also with a fast flick. Whoever starts turned 120 degrees away is brought in gently, at most 6 degrees a frame. Free at once after a cancel. Five real clicks while the mouse moved: two in the light counted, three outside were misses. Space still works, and the `E` that starts or cancels never counts as a check.
+- **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
+- **Times on the Yeti's map:** wires 16.3 s and dynamite about 16 s without a miss, the blasting box 61.3 s with two slips. No script errors so far.
+- **Not tested:** the view right after a task is finished and right after being hit (only after a cancel), the line at 1280x720, how the red "MISSED: LOUD" looks, a controller, a real phone.

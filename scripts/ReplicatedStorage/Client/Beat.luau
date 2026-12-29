@@ -1,13 +1,13 @@
 --[[ The right moment. A hook slides to and fro over a bar, a piece of the bar is lit, and you press when the hook is in the light.
      The lit piece moves after every good one. For heaving at Krampus's chain (Client/Chain), and for whatever else is pulled, cranked or
      struck in time.
-       local b = Beat.start({ word = "HEAVE", line = "what to do, in a few words", room = 0.2, once = 0.85, press = function(good) end })
+       local b = Beat.start({ word = "HEAVE", room = 0.2, once = 0.85, press = function(good) end })
            y: how far down the screen, 0.7 if left out. room: how much of the bar is lit. once: seconds for the hook to cross it. press: every try, good or not
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
      kind: what your hands do there. Small ones, low on the screen, one button for all, so that you still see and hear who comes (Brady, 27 Dec 2026: a mini-game
      for lighting a fire or screwing something in, "js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u").
-     One rule for all three, learned once: press when the mark is in the light.
+     One rule for all three, learned once: press when the mark is in the light. That line stands there all the time (rule), o.line replaces it.
        strike   a match, a hammer: a ring closes, and the light is a ring too. It comes again by itself
        turn     a screw, a nut, a crank: the mark goes round, press as it crosses the light. Every good one turns the screw
        swing    a lever, a rope, a spade: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
@@ -66,8 +66,8 @@ View.icon(exit, "Cross", 20, { AnchorPoint = Middle, Position = UDim2.fromScale(
 
 -- The small round ones. The game itself, and beside it the word, the line and how far it is
 local DIAL, RING = 104, 92
-local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118))
-local smallBack = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 14, 0.5, 0), Size = UDim2.new(1, 130, 1, 0) }) -- wider than the words: its sides fade, and on snow the end of the line was hard to read
+local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118), 0.72)
+local smallBack = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 30, 0.5, -4), Size = UDim2.new(1, 190, 1, 16) }) -- wider than the words: its sides fade, and on snow the end of the line was hard to read
 View.shade(smallBack, "Both")
 local function circle(parent, size, line, color, props)
 	local c = View.frame(parent, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size) })
@@ -102,6 +102,7 @@ local pivot = circle(screw, 14, 2, View.Bone, { BackgroundColor3 = Color3.fromRG
 local tip = View.frame(hand, { AnchorPoint = Middle, Position = UDim2.new(0.5, 42, 0.5, 0), Size = UDim2.fromOffset(20, 6), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 View.make("UIStroke", { Color = View.Black, Transparency = 0.2, Thickness = 1.5 }, tip)
 local smallWord = View.tag(small, 28, { Position = UDim2.new(0.5, 6, 0, 12), Size = UDim2.fromOffset(180, 30), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
+local smallTitle = View.say(small, 16, { Position = UDim2.new(0.5, 6, 0, -8), Size = UDim2.fromOffset(200, 18), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left }) -- the part of a last one
 local smallLine = View.say(small, 17, { Position = UDim2.new(0.5, 6, 0, 44), Size = UDim2.fromOffset(200, 20), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
 local smallLeft, smallFill = View.bar(small, UDim2.new(0.5, 6, 0, 72), UDim2.fromOffset(150, 5), View.Bone)
 local ticks = {}
@@ -183,7 +184,7 @@ local function press()
 end
 act.Pressed:Connect(press)
 UserInputService.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and now.o.quit and not View.menu then -- a click does it as well
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and not View.menu then -- a click does it as well as Space (Brady, 28 Dec 2026)
 		press()
 	end
 end)
@@ -205,7 +206,7 @@ function Beat.start(o)
 	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, room = o.room or ROOM[o.kind] or 0.2 }
 	now = b
 	place(b, 0.25)
-	word.Text, line.Text, roundWord.Text = o.word, o.line, o.word
+	word.Text, line.Text, roundWord.Text = o.word, o.line or "", o.word
 	smallWord.Text = o.word
 	small.Visible, group.Visible = ROUND[o.kind] == true, not ROUND[o.kind]
 	strike.Visible, screw.Visible = o.kind == "strike", o.kind ~= "strike"
@@ -241,6 +242,14 @@ function Beat.stop(b)
 	end
 end
 
+-- The whole rule in one short line. It stays there from the first check to the last, with the button they have in their hand (Brady, 28 Dec 2026: "always shoudl be SIMPLE
+-- skill check and easy to understand, should be able to be explained in one line thats on the screen whenever ur oding task")
+local RULE = { strike = "the ring is on the orange", turn = "the mark is in the orange", swing = "the mark is in the orange" }
+local function rule(kind)
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	return (View.touch() and "Tap" or pad and "Press" or "Click") .. " when " .. (RULE[kind] or "the mark is in the orange")
+end
+
 function Beat.step(dt)
 	local b = now
 	if not b then
@@ -253,7 +262,7 @@ function Beat.step(dt)
 		return
 	end
 	local kind = b.o.kind
-	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.line or b.o.line, b.loud and Color3.fromRGB(240, 104, 86) or View.Bone
+	line.Text, line.TextColor3 = b.o.line or rule(kind), View.Bone
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
 	local once = ROUND[kind] and ONCE[kind] * b.pace or b.o.once or 0.85
@@ -286,7 +295,7 @@ function Beat.step(dt)
 	leftFill.Size = UDim2.fromScale(math.clamp(b.left or 0, 0, 1), 1)
 	local touch = View.touch()
 	round.Visible, cap.Visible = touch, not touch
-	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or keys.KeyCode
+	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or Enum.KeyCode.MouseLeftButton -- Space does it too
 	setKey(key)
 	if not ROUND[kind] then
 		return
@@ -294,8 +303,10 @@ function Beat.step(dt)
 	setSmall(key)
 	smallCap.Visible = not touch
 	smallBelow(not b.o.quit)
-	smallLine.Text, smallLine.TextColor3 = line.Text, line.TextColor3
-	smallWord.TextColor3 = word.TextColor3
+	smallLine.Text = line.Text
+	smallTitle.Text = b.title or ""
+	smallWord.Text = b.loud and "MISSED: LOUD" or b.o.word
+	smallWord.TextColor3 = b.loud and Color3.fromRGB(240, 104, 86) or word.TextColor3
 	smallLeft.Visible, smallFill.Size = left.Visible, leftFill.Size
 	dial.Position = UDim2.new(0.5, -62 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 	local faint = os.clock() < b.waits and 0.65 or 0 -- not yet
