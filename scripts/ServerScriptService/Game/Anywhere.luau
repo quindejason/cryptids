@@ -3,8 +3,9 @@
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
        told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
-       a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
-       jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
+       How many: ALL below, the same on every map. Of an odd number the kind that is quicker there gets one more: the second one, or quick = true in the first.
+       most = n in a kind: the map has no more than n + 1 places of it, and the other kind takes the rest
+       jobs.kinds[i].need so many of kind i tonight. It follows the size of the lobby at the start and never changes when somebody dies. Not the same for both kinds!
        jobs:places(i, fn) what of kind i is still open: fn() returns a list of { at = where, task = its task, shut = takes it away }, how many are carried
                           and so aren't in the list, how many hold something for one that is, and how many are as good as done but not counted yet (a fuse that burns)
      When somebody LEAVES (Brady, 29 Dec 2026: "make sure extra tasks drop if a player leaves, so the tasks stay balanced., but never drop tasks down to being fully complete,
@@ -40,9 +41,9 @@ local SAYS = {
 	Boots = "A boot is full", Shrine = "A shrine burns", Dynamite = "A slide is cleared", Wire = "Wires are joined", Gate = "A house is boarded up", Grave = "A grave is open",
 }
 
--- Of each kind, by survivors at the start, 1 to 7. Brady's playtest of 28 Dec 2026: rounds were over far too early, "balanced with 2 and with 7". Never more than MOST or
--- what the map says (most), because it needs most + 1 places of each kind. each = a map or a kind that counts by itself, for everybody in the lobby, him included
-local COUNT, LEAST, MOST = { 2, 3, 4, 5, 5, 5, 5 }, 2, 5
+-- Both kinds together, by survivors at the start, 1 to 7. Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other".
+-- A job takes longer since that night (Config.Tasks). Until then 8 to 20, and every map counted for itself
+local ALL = { 5, 7, 9, 11, 13, 15, 16 }
 -- How long a job takes doesn't depend on the lobby any more: 15 to 25 seconds, a last one a minute (Brady, 28 Dec 2026, Config.Tasks)
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local UNSEEN = 45 -- a place that isn't needed any more closes when nobody is that near
@@ -51,20 +52,21 @@ local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybo
 local Anywhere = {}
 Anywhere.__index = Anywhere
 
--- So many of a kind for n survivors
-local function count(k, o, n)
-	if k and k.each then -- a kind of which there are more than of the other
-		return math.clamp(math.round(k.each * (n + 1)), LEAST, k.most)
-	end
-	return math.clamp(o and o.each and math.round(o.each * (n + 1)) or COUNT[math.clamp(n, 1, #COUNT)], LEAST, o and o.most or MOST)
+-- So many of each of the two kinds for n survivors
+local function count(kinds, n)
+	local all = ALL[math.clamp(n, 1, #ALL)]
+	local first = kinds[1].quick and math.ceil(all / 2) or math.floor(all / 2)
+	first = math.min(math.max(first, all - (kinds[2].most or all)), kinds[1].most or all)
+	return { first, all - first }
 end
 
-function Anywhere.new(kit, text, kinds, o)
+function Anywhere.new(kit, text, kinds)
 	local n = Anywhere.staying(kit) -- one may have left during the film
-	local self = setmetatable({ kit = kit, kinds = kinds, o = o, n = n, spares = SPARES, need = count(nil, o, n) }, Anywhere)
-	for _, k in kinds do
+	local self = setmetatable({ kit = kit, kinds = kinds, n = n, spares = SPARES }, Anywhere)
+	local many = count(kinds, n)
+	for i, k in kinds do
 		k.got = 0
-		k.need = count(k, o, n)
+		k.need = many[i]
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
@@ -99,8 +101,8 @@ function Anywhere:settle()
 	local n = Anywhere.staying(self.kit)
 	if n < self.n then
 		self.n = n
-		local less = 0
-		for _, k in self.kinds do
+		local less, many = 0, count(self.kinds, n)
+		for i, k in self.kinds do
 			if k.got < k.need then
 				local list, carried, hands, sure = {}, 0, nil, 0
 				if k.places then
@@ -110,7 +112,7 @@ function Anywhere:settle()
 				for _, p in list do
 					busy += p.task and p.task.workers and next(p.task.workers) and 1 or 0
 				end
-				local new = math.max(count(k, self.o, n), k.got + (sure or 0) + math.max(1, busy))
+				local new = math.max(many[i], k.got + (sure or 0) + math.max(1, busy))
 				if new < k.need then
 					less += k.need - new
 					k.need, k.thin = new, true

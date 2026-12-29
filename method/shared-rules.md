@@ -34,7 +34,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
 - **Every task is press once, then skill checks** (Brady, 28 Dec, evening): `n`, `game` and `tap` in `Shared/Jobs`, all times in `Config.Tasks`. A mistake is heard and costs about a second. `method/hands-on-tasks.md`.
 - **Big lobbies:** more tasks, never longer ones (`long = true` in `Anywhere.new` is gone since 28 Dec: Brady wants every task at 15 to 25 s). Up to `Config.Stun.Gift` survivors each begin with a flare.
-- **How many jobs of each kind:** `COUNT` in `Game/Anywhere`, by survivors 1 to 7: 2, 3, 4, 5, 5, 5, 5. A map with `each` or `most` counts for itself. The map needs one place more than that of each kind.
+- **How many jobs:** `ALL` in `Game/Anywhere`, both kinds together, the same on every map (Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other"). Survivors 1 to 7: 5, 7, 9, 11, 13, 15, 16. Of an odd number the quicker kind gets one more (the second one, or `quick = true` in the first): shrines, signal fires, pumps, chimes, wires, and at the Skinwalker the houses. `most` in a kind where the map has fewer places (6 fires, 8 chimes): the other kind takes the rest. One spare of each kind stays. A place for each has to be on the map.
 - **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 
 ## Signs (not tried yet)

@@ -27,7 +27,7 @@ end
 
 return function(kit)
 	local props = kit.props
-	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }, { each = 1.3, most = 8 }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors; the map has 9 of each
+	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }) -- 9 of each on the map. The wires are quicker: nothing to fetch
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end
@@ -112,10 +112,9 @@ return function(kit)
 		end
 		return least + 0.5 * all
 	end
-	local count = jobs.need + jobs.spares
 	local sets = {}
-	for _, x in choices(kinds[1], math.min(count, #kinds[1])) do
-		for _, y in choices(kinds[2], math.min(count, #kinds[2])) do
+	for _, x in choices(kinds[1], math.min(jobs.kinds[1].need + jobs.spares, #kinds[1])) do
+		for _, y in choices(kinds[2], math.min(jobs.kinds[2].need + jobs.spares, #kinds[2])) do
 			local set = table.move(y, 1, #y, #x + 1, table.clone(x))
 			table.insert(sets, { set, spread(set) })
 		end
