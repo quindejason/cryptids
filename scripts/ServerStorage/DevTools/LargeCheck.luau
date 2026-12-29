@@ -5,10 +5,10 @@
        L.hide()
        L.noise(at, studs)   only in a round: how many of 72 places in a ring around a spot at that distance have 0, 1 and 2 large things in between, and what one look costs ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local fresh = ReplicatedStorage.Shared.Large:Clone() -- a copy, so that a changed list counts at once. It looks for its neighbours, so it has to stand beside them
-fresh.Parent = ReplicatedStorage.Shared
-local Large = require(fresh)
-fresh:Destroy()
+local copy = ReplicatedStorage.Shared.Large:Clone() -- the list as it stands now, also after a change in Edit
+copy.Name, copy.Parent = "LargeCopy", ReplicatedStorage.Shared
+local Large = require(copy)
+copy:Destroy()
 local L = {}
 
 local function shell()
@@ -39,15 +39,15 @@ function L.show(id)
 		p.CFrame, p.Size, p.Parent = b.cf, b.half * 2, into
 	end
 	local out = {}
-	for i, line in Large.List[id] do
-		if type(i) == "number" then
-			table.insert(out, line[1] .. " " .. (many[i] or 0))
-		end
+	for i, line in ipairs(Large.List[id]) do
+		table.insert(out, line[1] .. " " .. (many[i] or 0))
 	end
+	local text = #active:GetAttribute("Large")
 	if own then
 		active:Destroy()
 	end
 	return id .. ": " .. table.concat(out, ", ") .. ", hills " .. tostring(Large.List[id].Hills)
+		.. ", the text is " .. text .. " letters"
 end
 
 function L.noise(at, studs)

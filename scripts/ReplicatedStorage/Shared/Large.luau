@@ -4,9 +4,11 @@
        { "what Brady calls it", "Name", "Name2", .. }   how the things are called on the map: a model or a part under Scenery or Props, or its attribute Model. * stands for anything
        room = true     people walk about in there: whoever is inside with the monster hears everything as if there were no walls, whoever is outside doesn't. Without it whoever
                        stands on it or hides in it isn't held back by it
-       high = 9        only those that stand at least so high over the ground
-     Hills = so many studs of ground or rock between the two, over their heads, count as one large thing. false: the ground never counts on that map
-     Not large, on any map: trees, corn, bushes, fences, log piles, small sheds, and the cover of SightBreaks.
+       high = 11       only those that stand at least so high over the ground (a player is 5 high)
+       wide = 20       only those at least so long
+     Hills = so many studs of ground or rock between the two, over their heads, count as one large thing. Without it the ground never counts.
+     Caves = where one can walk inside a hill: name, from x, z to x, z, from height to height, from the middle of the map. Two people in the same one hear each other as if there were no hill
+     Not large, on any map: trees, corn, bushes, fences, log piles, small sheds, single trucks, small tents, stalls, and roofs without walls (dance hall, supper shed, lumber shed).
        Large.mark(map, id)          Round, once the map stands. Writes the boxes on the map (attribute Large), so that every screen has the same ones
        Large.between(a, b)          how many of them stand between two places, at most 2
        Large.share(a, b)            what that leaves of a range: 1, 0.6, 0.4 (Config.Noise.Past)
@@ -26,64 +28,81 @@ Large.List = {
 		{ "Both bunkhouses", "Bunkhouse1", "Bunkhouse2", room = true },
 		{ "The foreman's house", "Foreman", room = true },
 		{ "The fuel shed", "Fuel", room = true },
-		{ "The lumber shed", "LumberShed", room = true },
-		{ "The old camp", "OldCamp", room = true },
+		{ "The old camp (ruin)", "OldCamp", room = true },
 		{ "The gold digger's cabin", "Cabin", room = true },
 		{ "The fishing hut", "FishHut", room = true },
+		{ "The landslide on the road", "Landslide" },
+		{ "Cliffs", "Cliff", high = 11 },
+		{ "The biggest rocks", "Boulder3", high = 11 },
 	},
 	Wendigo = {
 		Hills = 8,
+		Caves = { { "The tunnel", 150, 135, 234, 242, -10, 30 } },
+		{ "The cars and engine of the train", "BoxCar", "CookCar", "StoreCar", "Caboose", "Loco", "Tender", room = true },
+		{ "Both wrecked cars", "WreckCar", room = true },
 		{ "The station", "Station", room = true },
 		{ "The section house", "SectionHouse", room = true },
 		{ "The store", "Store", room = true },
-		{ "The shanty", "Shanty", room = true },
-		{ "The cookery", "Cookery", room = true },
+		{ "The long shanty", "Shanty", room = true },
+		{ "The cookhouse", "Cookery", room = true },
 		{ "The stable", "Stable", room = true },
 		{ "The trapper's cabin", "TrapCabin", room = true },
 		{ "Both bunkhouses", "BunkA", "BunkB", room = true },
 		{ "The saw mill", "SawMill", room = true },
 		{ "The ice house", "IceHouse", room = true },
 		{ "The water tank house", "TankHouse", room = true },
+		{ "The biggest rocks", "RockSnow3", "CliffSnow", high = 11 },
 	},
 	Krampus = {
 		Hills = 8,
-		{ "The workshop", "Workshop", room = true },
-		{ "The family houses", "Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", "Forester", "Hut", room = true },
-		{ "The bakery", "Bakery", room = true },
-		{ "The inn", "Inn", room = true },
-		{ "The mill", "Mill", room = true },
+		Caves = { { "The mine", -60, -252, 170, -192, 20, 55 } },
 		{ "The church", "Church", room = true },
-		{ "The hay barns", "Barn1", "Barn2", "Barn3", "Barn4", "Barn5", room = true },
+		{ "The inn", "Inn", room = true },
+		{ "The workshop", "Workshop", room = true },
+		{ "The bakery", "Bakery", room = true },
+		{ "The family houses (star, moon, heart, fish, key, bell, boot)", "Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", room = true },
+		{ "The forester's house, the alpine hut and the mill", "Forester", "Hut", "Mill", room = true, wide = 20 },
+		{ "The five hay barns", "Barn1", "Barn2", "Barn3", "Barn4", "Barn5", room = true },
+		{ "The covered bridge", "CoveredBridge", room = true },
+		{ "The snowed-in bus", "Bus", room = true },
+		{ "Cliffs and the biggest rocks", "CliffSnow", "RockSnow3", high = 11 },
 	},
 	ElSilbon = {
-		Hills = 8,
-		{ "The houses in the street", "Widow", "Baker", "Harpist", "Midwife", "RanchHand", "RadioShop", room = true },
+		{ "The six houses in the street (with the radio shop)", "Widow", "Baker", "Harpist", "Midwife", "RanchHand", "RadioShop", room = true },
 		{ "The ferryman's house", "Ferryman", room = true },
 		{ "The farmer's house in the field", "FieldHouse", room = true },
+		{ "The fisherman's hut", "FishHut", room = true },
 		{ "The school", "School", room = true },
 		{ "The chapel", "Chapel", room = true },
 		{ "The ranch", "Ranch", room = true },
 		{ "The cheese house", "CheeseHouse", room = true },
+		{ "The cargo boat", "CargoBoat" },
 	},
 	Yeti = {
 		Hills = 8,
+		Caves = { { "His den", -112, -192, -62, -146, 15, 45 }, { "The west tunnel", -260, 0, -190, 40, 5, 45 }, { "The east tunnel", 190, -40, 260, 0, 8, 48 } },
 		{ "The tea house", "TeaHouse", room = true },
 		{ "The monastery", "Gompa", room = true },
 		{ "The powder house", "PowderHouse", room = true },
-		{ "The Sherpas' houses", "HouseN", "HouseE", "HouseV", "HouseS", "Shepherd", room = true },
-		{ "The yak barns", "BarnN", "BarnE", room = true },
-		{ "The workers' huts", "HutW", "HutE", "HutR", room = true },
+		{ "The five Sherpa houses", "HouseN", "HouseE", "HouseV", "HouseS", "Shepherd", room = true },
+		{ "Both yak barns", "BarnN", "BarnE", room = true },
+		{ "The three crew huts", "HutW", "HutE", "HutR", room = true },
+		{ "The mess tent", "MessTent", room = true },
+		{ "Both halves of the plane", "PlaneTail", "PlaneNose", room = true },
+		{ "Cliffs and the biggest rocks", "CliffSnow", "RockSnow3", high = 11 },
 	},
 	Double = {
 		Hills = 8,
 		{ "The church", "Church", room = true },
-		{ "The stock barn and the old barn", "StockBarn", "Barn", room = true },
+		{ "The stock barn", "StockBarn", room = true },
+		{ "The old barn", "Barn", room = true },
 		{ "The store", "Store", room = true },
 		{ "The coal tipple", "Tipple", room = true },
 		{ "The homestead", "Homestead", room = true },
 		{ "The mill", "Mill", room = true },
-		{ "The miners' houses", "MinerHouse1", "MinerHouse2", "MinerHouse3", room = true },
+		{ "The three miners' houses", "MinerHouse1", "MinerHouse2", "MinerHouse3", room = true },
 		{ "The school", "School", room = true },
+		{ "The biggest rocks", "Boulder3", high = 11 },
 	},
 }
 
@@ -102,14 +121,16 @@ local function fits(d, names)
 end
 
 -- Its walls from above, as a box: only what stands where a body is, so eaves and steps don't count
-local function box(d, high)
+local function box(d, line, map)
 	local solid = {}
 	for _, p in d:IsA("BasePart") and { d } or d:GetDescendants() do
 		if p:IsA("BasePart") and p.CanCollide then
 			table.insert(solid, p)
 		end
 	end
-	if #solid == 0 then
+	if #solid == 0 and d:IsA("BasePart") then -- the picture of a car or a rock, its solid blocks lie beside it
+		solid = { d }
+	elseif #solid == 0 then
 		return nil
 	end
 	local main, low, top = solid[1], math.huge, -math.huge
@@ -125,8 +146,13 @@ local function box(d, high)
 	end
 	local at = d:GetAttribute("At")
 	local floor = typeof(at) == "CFrame" and at.Y or low
-	if high and top - floor < high then
-		return nil
+	if line.high then
+		local ray = RaycastParams.new()
+		ray.FilterType, ray.FilterDescendantsInstances, ray.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
+		local ground = workspace:Raycast(Vector3.new(main.Position.X, top + 60, main.Position.Z), Vector3.new(0, -200, 0), ray)
+		if top - (ground and ground.Position.Y or low) < line.high then
+			return nil
+		end
 	end
 	local axis = math.abs(main.CFrame.LookVector.Y) < 0.7 and main.CFrame.LookVector or main.CFrame.RightVector
 	local turn = CFrame.lookAlong(Vector3.zero, (axis * FLAT).Unit)
@@ -145,9 +171,13 @@ local function box(d, high)
 			break
 		end
 	end
+	if line.wide and math.max(hi.X - lo.X, hi.Z - lo.Z) < line.wide then
+		return nil
+	end
+	local snug = line.room and 1 or 0.85 -- a rock doesn't fill its box
 	local middle = turn * Vector3.new((lo.X + hi.X) / 2, 0, (lo.Z + hi.Z) / 2)
 	local look = turn.LookVector
-	return { middle.X, (floor + top) / 2, middle.Z, math.atan2(-look.X, -look.Z), hi.X - lo.X, top - floor, hi.Z - lo.Z }
+	return { middle.X, (floor + top) / 2, middle.Z, math.atan2(-look.X, -look.Z), (hi.X - lo.X) * snug, top - floor, (hi.Z - lo.Z) * snug }
 end
 
 function Large.mark(map, id)
@@ -159,24 +189,33 @@ function Large.mark(map, id)
 			names[i][k - 1] = "^" .. string.gsub(string.gsub(line[k], "[%-%.%+%(%)]", "%%%0"), "%*", ".*") .. "$"
 		end
 	end
+	local function take(i, b) -- a model is often two parts, one on top of the other: that is one thing
+		for _, other in out do
+			if other.line == i and (Vector3.new(b[1], 0, b[3]) - Vector3.new(other[1], 0, other[3])).Magnitude < math.max(b[5], b[7], other[5], other[7]) * 0.3 then
+				if b[5] * b[7] > other[5] * other[7] then
+					table.move(b, 1, 7, 1, other)
+				end
+				return
+			end
+		end
+		b.line = i
+		table.insert(out, b)
+	end
 	local function look(folder)
 		for _, d in folder:GetChildren() do
-			local found
-			if d.Name ~= "SightBreaks" and (d:IsA("Model") or d:IsA("Folder") or d:IsA("BasePart")) then
+			if d:IsA("Model") or d:IsA("Folder") or d:IsA("BasePart") then
+				local found
 				for i, line in ipairs(list) do
 					if fits(d, names[i]) then
 						found = true
-						local b = box(d, line.high)
+						local b = box(d, line)
 						if b then
-							for k, n in b do
-								b[k] = string.format("%.2f", n)
-							end
-							table.insert(out, table.concat(b, ",") .. "," .. (line.room and 1 or 0) .. "," .. i)
+							take(i, b)
 						end
 						break
 					end
 				end
-				if not found and not d:IsA("BasePart") then
+				if not found then
 					look(d)
 				end
 			end
@@ -188,28 +227,33 @@ function Large.mark(map, id)
 			look(folder)
 		end
 	end
-	map:SetAttribute("Large", table.concat(out, ";"))
-	map:SetAttribute("Hills", list.Hills or nil)
+	local text = {}
+	for _, b in out do
+		table.insert(text, string.format("%.1f,%.1f,%.1f,%.3f,%.1f,%.1f,%.1f,%d", b[1], b[2], b[3], b[4], b[5], b[6], b[7], b.line))
+	end
+	map:SetAttribute("LargeOf", id)
+	map:SetAttribute("Large", table.concat(text, ";"))
 	return #out
 end
 
-local known, boxes, hills = nil, {}, nil
+local known, boxes, list, centre = nil, {}, {}, Vector3.zero
 local ground = RaycastParams.new()
-ground.FilterType, ground.IgnoreWater = Enum.RaycastFilterType.Include, true
+ground.FilterType, ground.IgnoreWater, ground.FilterDescendantsInstances = Enum.RaycastFilterType.Include, true, { workspace.Terrain }
 local function read() -- the boxes of tonight's map
 	local map = workspace:FindFirstChild("ActiveMap")
 	local text = map and map:GetAttribute("Large")
 	if text ~= known then
-		known, boxes = text, {}
+		known, boxes, list = text, {}, map and Large.List[map:GetAttribute("LargeOf")] or {}
+		centre = map and (map:GetAttribute("Centre") or map.WorldPivot.Position) or centre
 		for one in string.gmatch(text or "", "[^;]+") do
 			local n = {}
 			for x in string.gmatch(one, "[^,]+") do
 				table.insert(n, tonumber(x))
 			end
-			table.insert(boxes, { cf = CFrame.new(n[1], n[2], n[3]) * CFrame.Angles(0, n[4], 0), half = Vector3.new(n[5], n[6], n[7]) / 2, room = n[8] == 1, line = n[9] })
+			local line = list[n[8]]
+			table.insert(boxes, { cf = CFrame.new(n[1], n[2], n[3]) * CFrame.Angles(0, n[4], 0), half = Vector3.new(n[5], n[6], n[7]) / 2, room = line and line.room, line = n[8] })
 		end
 	end
-	hills = map and map:GetAttribute("Hills")
 	return boxes
 end
 Large.boxes = read
@@ -237,6 +281,20 @@ local function through(p, q, half)
 	return (to - from) * way.Magnitude
 end
 
+local function cave(a, b) -- both in the same one
+	for _, c in list.Caves or {} do
+		local from, to = centre + Vector3.new(c[2], 0, c[3]), centre + Vector3.new(c[4], 0, c[5])
+		local both = true
+		for _, p in { a, b } do
+			both = both and p.X > from.X and p.X < to.X and p.Z > from.Z and p.Z < to.Z and p.Y > c[6] and p.Y < c[7]
+		end
+		if both then
+			return true
+		end
+	end
+	return false
+end
+
 function Large.between(a, b)
 	local n = 0
 	for _, box in read() do
@@ -255,14 +313,13 @@ function Large.between(a, b)
 			end
 		end
 	end
-	if hills then
-		ground.FilterDescendantsInstances = { workspace.Terrain }
+	if list.Hills and not cave(a, b) then
 		local from, to = a + UP * OVER, b + UP * OVER
 		local way = to - from
 		local hit = way.Magnitude > 1 and workspace:Raycast(from, way, ground)
 		if hit then
 			local back = workspace:Raycast(to, -way, ground)
-			if not back or (back.Position - hit.Position).Magnitude >= hills then
+			if not back or (back.Position - hit.Position).Magnitude >= list.Hills then
 				n += 1
 			end
 		end
