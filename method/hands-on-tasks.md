@@ -53,6 +53,23 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Skinwalker | boards, grave | about 16, 20.6 with 1 miss |
 | Skinwalker | truck (final) | 60.3 with 2 misses |
 
+**The six kinds, first test, 28 Dec 2026, 23:31 to 23:46 ET** (test copies, by the test hand unless it says real clicks; no script errors on these three maps):
+
+| Kind | Job | Seconds |
+|---|---|---|
+| `hold` | Krampus's boots | 17.7 without a miss |
+| `strike` | Krampus's shrine, Wendigo's signal fire | 16.7 and 16.7 without a miss |
+| `strike` | Yeti's dynamite | 24.5 with 3 misses |
+| `turn` | Yeti's wires | 16.2 without a miss |
+| `needle` | Yeti's blasting box (final) | 61.2 with 1 miss, the first 13 s with real clicks |
+| `lane` | Wendigo's digging | 18.2 without a miss |
+| `lane` | Wendigo's coal (final) | 61.0 with 1 miss |
+| `swing` | Krampus's bell | only the first 9 s played |
+
+- **`needle` must hold by itself at one calm press a second.** First values (sinks 0.42 a second, a press lifts 0.24) needed 1.8 presses a second. A smaller number alone doesn't help: with 0.24 and 0.22 a press a second made no progress at all. Now it sinks by 0.36 of its height a second (`SINK`), so a steady rhythm settles in the orange and hurrying ends in the red.
+- **`hold`: a press that comes a little too early counts as soon as the tube is ready.** Before, it was lost and they held for nothing. Tested with a real mouse button: let go too early, held too long, `E` while holding. Nothing hangs, no progress is lost.
+- **Not tested yet:** `turn`, `strike` and `swing` with a real click, a wrong click in the `lane` seen on the screen, the winch and the truck with `needle`, the rope bridge with `hold`, El Silbón's and the Skinwalker's jobs with their new kinds, five of the six kinds on a small phone (only `lane` seen), a controller, a real phone.
+
 **Sounds end with the work.** `Kit:hands` sends `Effect "Quiet"` when the last person lets go, and every work sound near that place fades. A recording that is a loop is marked `loop = true` in `Shared/Audio`; without that and without a length it plays for up to 40 seconds after the task, which is what Brady heard.
 
 ## Where things are
