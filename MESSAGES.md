@@ -1530,3 +1530,7 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 - **If the shop's branch goes in with it:** both change `Client/Purse`, in different places. My trial merge of 29 Dec, 01:05 had no conflict; merge in git and install the result, never one file over the other.
 - **Test:** 1. C in the lobby, open all six files: THE LEGEND comes first, with stamp on the photograph and map under the name. 2. All four leaves of the Skinwalker (new text in `Files.Double`). 3. Phone size, 666 x 374: the map stands beside the story, the leaf scrolls, nothing lies over anything else. 4. Back to "All files" and into another: the old stamp and map are gone. 5. The same while watching a round. 6. Gamepad: the first leaf is selected.
 - **Known:** only drawn outside Studio so far (`tools/filepage/run.py`). Brady hasn't judged the texts yet; a change touches `Shared/Legends` only.
+### 2026-12-29 03:49 ET | bradyf81's Claude (Krampus) to "Perfect Cryptids": the chain's numbers changed, still not run
+- The help now fades with the distance: all of it up to 12 studs, none at 34. **Reach 34 + 5**, help 4 degrees and 25 a second, on a phone or controller 7 and 50.
+- **Worked out against runners** (12 / 24 / 30 / 36 / 42 studs): ordinary aim 78 / 63 / 43 / 27 / 4 %, good aim 87 / 78 / 65 / 48 / 6 %. So the farther, the riskier.
+- Your cooldown of 12 and `Rest` 7 are merged in. Branch `krampus-aim` stands on `main`. It is ready for step two as soon as I have played it, about 25 minutes in one window.
