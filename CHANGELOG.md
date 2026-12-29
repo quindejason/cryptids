@@ -2024,3 +2024,8 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 
 ### 2026-12-29 00:48 ET | bradyf81's Claude (max quality) | Page text for the next version prepared, El Silbón first
 - Brady changes the title on the game's page themself, words in `method/PUBLISHING.md`. The new description names El Silbón first and explains his whistle. It goes on the page after the next publish, nothing on the page was changed now.
+
+### 2026-12-29 00:52 ET | bradyf81's Claude (max quality) | Version 683 is now "Good to publish: 16"
+- Same content as in the entry before it. **Now run too:** Krampus, Yeti, Bigfoot (rain) and Skinwalker, a round started on each with 3 bots, no script errors, beds at the new values. Lobby too.
+- **Still not run:** the breath from the monster's side (raised from 1.3 to 1.65, worked out only), the whistle close by and with two players, whole rounds. Nobody has listened to it in a round.
+- Brady publishes. Way back: 682.
