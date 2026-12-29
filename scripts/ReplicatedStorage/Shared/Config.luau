@@ -111,19 +111,29 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Since 03:00 ET a check pops up only now and then: "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every
 -- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10 and 7.5 %.
 -- 29 Dec, 13:13 ET, after playing 713: one that is let go by is a miss as well, and a miss takes nothing away any more (it was 5 %). It is loud and puts them on Krampus's list.
--- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar. Final: in a last one so
--- much of that. Every: seconds from one check to the next, somewhere in between, so nobody can tap along.
+-- Gives: what a check is worth, of the whole bar.
 -- Within: how near the middle, in seconds. Touch: the same with a finger on glass, which comes less exactly (Brady, 29 Dec 2026, on his phone: "the area was rly small and I couldn't differentiate
 -- perfect from good and good from fine"). Only a quarter more: he asked for zones that are "more clear", rather than easier
 -- (29 Dec, 14:17 ET), and that is done by how they are drawn (Client/Beat).
 -- 29 Dec, 17:17 ET, taken back: "the area is also too big, make it smaller and a bit harder to hit. Lowk maybe I was wrong abt making it easier I think they should be kinda hard or else no
 -- noise is made and krampus ability is kinda bad". So the whole of it is two fifths narrower, and the five bands (fine, good, perfect, good, fine) are equally wide, 1 to 3 to 5:
 -- "it seems like the bars aren't proportioned well". What is drawn is what counts. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
--- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, and a check of it is worth as much as any other.
+-- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, only its perfect one is narrower (Heart; Brady, 29 Dec, 17:31 ET: "make the perfect zone smaller on the pull one"), and a check of it is worth as much as any other.
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
--- Worked out: 23 s with his mix, 25 s and one or two misses for an ordinary player, 18 s for one who never leaves the middle, 46 s and ten misses for one who presses nothing. A last one: 61, 66, 47, 122 s.
-Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.39, Every = { 4, 5 },
-	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25 }
+-- 29 Dec, 17:32 ET, after watching it: "I don't see any constant progress. Make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks,
+-- space it out so there's 3 skill checks per normal task and 5 for an escape task". So Checks instead of one every 4 to 5 seconds, spread over the bar (Client/Work), and three quarters of
+-- it come by themselves (it was half: 2 % a second, which nobody saw move). Takes: an ordinary player, a task and a last one. Alone, worked out below: with no check at all.
+-- Final: a check of a last one is worth so much of one of a task. Gap: seconds between two checks at the least.
+-- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one: 60, 44, 79 s.
+Config.Tasks = { Takes = { 24, 60 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
+	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7 }
+do
+	local T, mean = Config.Tasks, 0 -- what a check gives an ordinary player
+	for name, often in T.Usual do
+		mean += often * T.Gives[name]
+	end
+	T.Alone = { T.Takes[1] / (1 - T.Checks[1] * mean), T.Takes[2] / (1 - T.Checks[2] * mean * T.Final) }
+end
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.

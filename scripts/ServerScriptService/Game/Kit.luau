@@ -224,17 +224,16 @@ end
      once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
      every check that is met (Config.Tasks.Gives * job.worth). job.all = the pieces you see, job.seconds = how long it is for a bot.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
-local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Every, a little quicker at the end of a last one), and so much sooner one can be met, early in the one and late in the other
-local BOTS_SLIP = 0.047 -- how often a bot messes one up, for each second of it: as often as an ordinary player (Config.Tasks.Usual, a check every 4.5 s)
+local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Gap, and the check itself), and so much sooner one can be met, early in the one and late in the other
 local WAITS = 2.2 -- a piece that has come by itself waits so long for the next check, and goes with it: a check that is met should always be seen to do something
 local FLAWLESS, SURE = 8, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
-local IDLE = 20 -- who presses nothing for so long makes room for the next one. It goes on by itself meanwhile, so nobody blocks a job
+local IDLE = 30 -- who presses nothing for so long makes room for the next one. It goes on by itself meanwhile, so nobody blocks a job
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
-	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
+	t.workers, t.step, t.sofar, t.own, t.all, t.top, t.hits = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }) -- hits: how many checks each of them has met here. top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
@@ -245,6 +244,9 @@ function Kit:hands(t, job)
 			n += 1
 		end
 		return n
+	end
+	local function share() -- the checks of a task are shared by all who are at it (Client/Work reads it)
+		part:SetAttribute("Crew", not job.own and crew() or nil)
 	end
 	local function slip(a, w, late) -- late: nobody pressed. Whoever is away from the keys still makes room for the next one (IDLE)
 		local now = os.clock()
@@ -295,6 +297,7 @@ function Kit:hands(t, job)
 	function t.quit(a, how)
 		if t.workers[a] then
 			t.workers[a] = nil
+			share()
 			if a.work == t then
 				a.work, a.working = nil, nil
 			end
@@ -335,6 +338,7 @@ function Kit:hands(t, job)
 			end
 		end
 		t.workers[a] = { since = os.clock(), last = os.clock(), slip = 0 }
+		share()
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
 		if not CollectionService:HasTag(part, "Worked") then
@@ -432,7 +436,10 @@ function Kit:hands(t, job)
 		end
 		drawn(a)
 		if now >= all then
-			t.own[a], t.top[a] = nil, nil
+			t.own[a], t.top[a], t.hits[a] = nil, nil, nil
+			if not job.own then
+				table.clear(t.hits)
+			end
 			for other in table.clone(t.workers) do
 				if other == a or not job.own then
 					t.quit(other, "done")
@@ -453,6 +460,10 @@ function Kit:hands(t, job)
 			if now < (a.checkDue or 0) - EARLY then
 				return -- there can't have been one so soon, whichever job it is and however often they begin again
 			end
+			if (t.hits[a] or 0) >= job.checks then
+				return -- there are no more than that in one task
+			end
+			t.hits[a] = (t.hits[a] or 0) + 1
 			a.checkDue = math.max(now, a.checkDue or 0) + QUICK
 			a.checks = (a.checks or 0) + 1
 			if grade ~= "Perfect" and grade ~= "Good" then
@@ -483,7 +494,7 @@ function Kit:hands(t, job)
 				end
 				if still then
 					busy = true
-					if math.random() < dt * BOTS_SLIP then
+					if math.random() < dt * job.slips / (job.own and 1 or crew()) then
 						slip(a, t.workers[a])
 					end
 					advance(a, dt / job.seconds, true)

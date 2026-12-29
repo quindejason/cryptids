@@ -2507,3 +2507,12 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **What:** `Client/Beat` (five equal bands, no dark edge on the zones, the ring closes in 1.05 s, the tube fills in 1.3 s), `Config.Tasks` (`Within`, `Touch`, `Usual`), `BOTS_SLIP` in `Game/Kit` 0.02 to 0.047 a second. An ordinary player misses one in five instead of one in eleven, a task takes 25 s instead of 24, a final 66 instead of 63.
 - **Seen in play:** all three on an iPhone 17 Pro and on a computer. A simulated hand, 85 and 70 ms off, missed 11 of 51.
 - **Not tested:** a real phone, real people, whole bot rounds with the new number. More misses make every monster a little stronger, Krampus the most.
+
+### 2026-12-29 17:44 ET | bradyf81's Claude (phones) | Three checks a task, five in an escape task, a bar that always moves (waits for Brady's OK, not in `step3`)
+- Brady, 17:31 and 17:32 ET: the white lines thinner, the perfect zone of the bouncing mark smaller, and "make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks, space it out so there's 3 skill checks per normal task and 5 for an escape task".
+- **The bar:** it did move, but 2 % a second, and more than half came in jumps. Now it fills 3.2 % a second by itself (escape task 1.3 %), three quarters of it without a check, and counts up in numbers. `Config.Tasks.Takes` (24 and 60 s for an ordinary player), `Checks`, `Gap`, `Final`; `Every` is gone, `Alone` is worked out.
+- **The checks** are spread over the bar, not over the clock (`plan` in `Client/Work`). Several at one task share them; everybody has their own three in a grave. The server counts no more than that (`hits` in `Game/Kit`), bots miss as often as an ordinary player (`job.slips`).
+- **Looks:** white lines half as thick; the blue of the bouncing mark is one piece as wide as it counts (it was drawn twice as wide); the tube fills faintly instead of with a white column; no ticks on the bar.
+- **Worked out, not played by people:** 0.6 misses in a task and 1 in an escape task, 1.6 in a minute of work (1.2 in version 722).
+- **Seen in play on an iPhone 17 Pro:** a candle task with 3 checks in 23 s, boots with 3 in 19 s, the church bell with 5 in 55 s.
+- **Not seen yet:** the narrower blue and the faint filling. **Not tested:** a computer, several at one task, whole bot rounds, a real phone.
