@@ -60,7 +60,7 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- tonight's places
-	-- As far from each other and from where people start as they can be (Brady, 28 Dec 2026), so that nobody guards two of them at once. The three best ways to spread them, one by chance
+	-- As far from each other and from where people start as they can be (Brady, 28 Dec 2026), so that nobody guards two of them at once
 	local kinds = { {}, {} } -- slides, torn wires
 	for _, p in props:GetChildren() do
 		if p:GetAttribute("Ring") then
@@ -68,77 +68,18 @@ return function(kit)
 			table.insert(kinds[kind], { part = p, kind = kind })
 		end
 	end
-	local start, people = Vector3.zero, Actors.survivors()
-	for _, s in people do
-		start += s.root.Position / #people
-	end
-	local gap = {} -- how far they are from each other, reckoned once: there are up to 15,876 ways to choose
-	for _, list in kinds do
+	local parts, of = { {}, {} }, {}
+	for k, list in kinds do
 		for _, p in list do
-			local row = {}
-			for _, other in kinds do
-				for _, q in other do
-					row[q] = away(p.part.Position, q.part.Position)
-				end
-			end
-			gap[p] = row
-			p.start = #people > 0 and away(p.part.Position, start) or math.huge
-		end
-	end
-	local function choices(list, n) -- every way to take n of them
-		local out = {}
-		local function pick(from, had)
-			if #had == n then
-				table.insert(out, table.clone(had))
-				return
-			end
-			for i = from, #list - (n - #had) + 1 do
-				table.insert(had, list[i])
-				pick(i + 1, had)
-				table.remove(had)
-			end
-		end
-		pick(1, {})
-		return out
-	end
-	local function spread(set) -- the two that are closest count most, then how far each one is from its nearest
-		local least, all = math.huge, 0
-		for i, p in set do
-			local near, row = p.start, gap[p]
-			for k, q in set do
-				if i ~= k then
-					near = math.min(near, row[q])
-				end
-			end
-			least, all = math.min(least, near), all + near / #set
-		end
-		return least + 0.5 * all
-	end
-	local sets = {}
-	local function far(k) -- not beside the start
-		local n, parts, of = math.min(jobs.kinds[k].need + jobs.spares, #kinds[k]), {}, {}
-		for _, p in kinds[k] do
-			table.insert(parts, p.part)
+			table.insert(parts[k], p.part)
 			of[p.part] = p
 		end
-		parts = Anywhere.far(parts, n)
-		for i, part in parts do
-			parts[i] = of[part]
-		end
-		return choices(parts, n)
 	end
-	for _, x in far(1) do
-		for _, y in far(2) do
-			local set = table.move(y, 1, #y, #x + 1, table.clone(x))
-			table.insert(sets, { set, spread(set) })
-		end
-	end
-	table.sort(sets, function(a, b)
-		return a[2] > b[2]
-	end)
 	local open = {} -- what is still to do
-	for _, place in sets[kit.rng:NextInteger(1, math.min(3, #sets))][1] do
-		open[place] = true
+	for _, some in { Anywhere.choose(kit, parts, { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares }) } do
+		for _, part in some do
+			open[of[part]] = true
+		end
 	end
 	local ring = {}
 	for _, list in kinds do

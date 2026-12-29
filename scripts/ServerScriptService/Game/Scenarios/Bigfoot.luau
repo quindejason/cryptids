@@ -16,7 +16,6 @@ local Scent = require(Game.Scent)
 local HOLDS = 75 -- seconds for the others once the first is away
 local FALLS = 4 -- seconds the water takes for one step down: quick enough to be seen as falling
 local LOUD = 900 -- studs: the last two jobs are heard from one end of the map to the other
-local EASY = 4 -- a small lobby gets places near each other: one of the so many nearest choices
 
 -- What can be wrong with a pump: { job, where, what the button says, what is said when it is the second thing that is wrong }. No two alike until all five are used.
 -- In this order when two are wrong: with the last ones an engine can still cough for a moment before it dies
@@ -29,10 +28,6 @@ local FAULTS = {
 }
 local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
-
-local function away(a, b)
-	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
-end
 
 local function show(model, on)
 	for _, d in model:GetDescendants() do
@@ -88,37 +83,15 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ which of them tonight
-	local middle, people = Vector3.zero, Actors.survivors()
-	for _, s in people do
-		middle += s.root.Position / math.max(1, #people)
+	local function every(name)
+		local out = {}
+		while props:FindFirstChild(name .. #out + 1) do
+			table.insert(out, props[name .. #out + 1])
+		end
+		return out
 	end
-	local function pick(name, many) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
-		local all = {}
-		while props:FindFirstChild(name .. #all + 1) do
-			table.insert(all, #all + 1)
-		end
-		local groups, far = {}, {}
-		for _, i in all do
-			table.insert(far, props[name .. i])
-		end
-		far = Anywhere.far(far, many)
-		local function add(from, group, way)
-			if #group == math.min(many, #far) then
-				table.insert(groups, { group, way })
-				return
-			end
-			for i = from, #far do
-				local more = table.clone(group)
-				table.insert(more, tonumber(string.match(far[i].Name, "%d+$")))
-				add(i + 1, more, way + away(far[i].Position, middle))
-			end
-		end
-		add(1, {}, 0)
-		table.sort(groups, function(a, b)
-			return a[2] < b[2]
-		end)
-		return groups[kit.rng:NextInteger(1, math.min(EASY, #groups))][1], #all
-	end
+	local winches, engines = every("Winch"), every("Pump")
+	local useWinches, usePumps = Anywhere.choose(kit, { winches, engines }, { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares })
 
 	local open = {} -- sign -> what there is to do at that place, while there is something
 	local done = 0
@@ -217,10 +190,9 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ 1. the log jams
-	local jams, last = pick("Jam", jobs.kinds[1].need + jobs.spares)
-	for i = 1, last do
+	for i = 1, #winches do
 		local jam, winch = props["Jam" .. i], props["Winch" .. i]
-		if not table.find(jams, i) then
+		if not table.find(useWinches, winch) then
 			jam:Destroy()
 			winch:Destroy()
 			continue
@@ -248,10 +220,9 @@ return function(kit)
 	------------------------------------------------------------ 2. the pumps
 	local faults = table.clone(FAULTS)
 	kit.rng:Shuffle(faults)
-	local pumps, all = pick("Pump", jobs.kinds[2].need + jobs.spares)
-	for i = 1, all do
+	for i = 1, #engines do
 		local pump = props["Pump" .. i]
-		local which = table.find(pumps, i)
+		local which = table.find(usePumps, pump)
 		if not which then
 			pump:Destroy()
 			continue
