@@ -25,26 +25,26 @@ Weather.Names = { Usual = "As usual", Clear = "Clear", Fog = "Fog", Rain = "Rain
 Weather.List = {
 	Bigfoot = {
 		{ "Usual" },
-		{ "Clear", mist = false, moon = 5, ambient = rgb(24, 31, 42), outdoor = rgb(98, 120, 152), density = 0.4, haze = 3.6, fog = rgb(76, 94, 116), cover = 0.62, saturation = -0.2, exposure = 1.55, bed = { Wind = 0.3 } },
-		{ "Fog", mist = 2.4, outdoor = rgb(84, 96, 98), density = 0.69, haze = 10, fog = rgb(98, 112, 112), decay = rgb(60, 70, 70), cover = 0.92, bed = { Wind = 0.18 } },
-		{ "Rain", mist = false, rain = 1.2, specular = 0.8, cover = 0.95, density = 0.48, fog = rgb(62, 74, 80), bed = { WetNight = 0.2, ForestNight = 0.2 } },
+		{ "Clear", mist = false, moon = 5, ambient = rgb(24, 31, 42), outdoor = rgb(98, 120, 152), density = 0.4, haze = 3.6, fog = rgb(76, 94, 116), cover = 0.62, saturation = -0.2, exposure = 1.55, bed = { Wind = 0.08 } },
+		{ "Fog", mist = 2.4, outdoor = rgb(84, 96, 98), density = 0.69, haze = 10, fog = rgb(98, 112, 112), decay = rgb(60, 70, 70), cover = 0.92, bed = { Wind = 0.04 } },
+		{ "Rain", mist = false, rain = 1.2, specular = 0.8, cover = 0.95, density = 0.48, fog = rgb(62, 74, 80), bed = { WetNight = 0.15, ForestNight = 0.1 } },
 	},
 	Mothman = {
 		{ "Usual" },
-		{ "Clear", mist = false, moon = 4.6, ambient = rgb(22, 29, 40), outdoor = rgb(94, 116, 148), density = 0.4, haze = 3.6, fog = rgb(76, 92, 112), cover = 0.62, saturation = -0.24, exposure = 1.35, bed = { Wind = 0.26 } },
-		{ "Fog", mist = 2.4, outdoor = rgb(82, 98, 110), density = 0.69, haze = 10, fog = rgb(98, 110, 116), decay = rgb(60, 68, 74), cover = 0.92, bed = { Wind = 0.18 } },
-		{ "Rain", mist = false, rain = 1.2, specular = 0.8, cover = 0.95, density = 0.48, bed = { WetNight = 0.2, TownNight = 0.22 } },
+		{ "Clear", mist = false, moon = 4.6, ambient = rgb(22, 29, 40), outdoor = rgb(94, 116, 148), density = 0.4, haze = 3.6, fog = rgb(76, 92, 112), cover = 0.62, saturation = -0.24, exposure = 1.35, bed = { Wind = 0.08 } },
+		{ "Fog", mist = 2.4, outdoor = rgb(82, 98, 110), density = 0.69, haze = 10, fog = rgb(98, 110, 116), decay = rgb(60, 68, 74), cover = 0.92, bed = { Wind = 0.04 } },
+		{ "Rain", mist = false, rain = 1.2, specular = 0.8, cover = 0.95, density = 0.48, bed = { WetNight = 0.15, TownNight = 0.1 } },
 	},
 	ElSilbon = {
 		{ "Usual", lamps = 0.8 },
-		{ "Clear", lamps = 0.57, rain = false, moon = 5.2, ambient = rgb(20, 24, 34), outdoor = rgb(90, 104, 132), density = 0.37, haze = 3.6, fog = rgb(74, 84, 100), cover = 0.6, specular = 0.4, exposure = 1.1, bed = { WetNight = false, PlainsNight = 0.3 } },
-		{ "Dust", lamps = 0.8, rain = false, mist = 2, drift = true, dust = rgb(150, 132, 108), density = 0.58, haze = 8, fog = rgb(122, 108, 90), decay = rgb(78, 66, 54), specular = 0.4, wind = 2.4, bed = { WetNight = false, Wind = 0.5 } },
+		{ "Clear", lamps = 0.57, rain = false, moon = 5.2, ambient = rgb(20, 24, 34), outdoor = rgb(90, 104, 132), density = 0.37, haze = 3.6, fog = rgb(74, 84, 100), cover = 0.6, specular = 0.4, exposure = 1.1, bed = { WetNight = false, PlainsNight = 0.14 } },
+		{ "Dust", lamps = 0.8, rain = false, mist = 2, drift = true, dust = rgb(150, 132, 108), density = 0.58, haze = 8, fog = rgb(122, 108, 90), decay = rgb(78, 66, 54), specular = 0.4, wind = 2.4, bed = { WetNight = false, Wind = 0.18 } },
 	},
 	Krampus = {
 		{ "Usual", outdoor = rgb(48, 57, 84), exposure = 0.32 }, -- the new village has fewer lamps between the houses than the old one
 		{ "Clear", snow = false, moon = 3.2, ambient = rgb(17, 22, 36), outdoor = rgb(56, 71, 108), density = 0.35, haze = 3, fog = rgb(50, 62, 92), decay = rgb(24, 30, 48), cover = 0.55, exposure = 0.42 },
-		{ "Fog", snow = 0.15, mist = 2, outdoor = rgb(62, 70, 92), density = 0.67, haze = 10, fog = rgb(120, 130, 152), decay = rgb(74, 82, 100), cover = 0.92, exposure = 0.45, bed = { Wind = 0.06 } },
-		{ "Snowfall", snow = 2.1, still = false, outdoor = rgb(54, 63, 88), density = 0.5, haze = 6, fog = rgb(92, 102, 130), decay = rgb(54, 60, 80), cover = 0.95, exposure = 0.35, wind = 2, bed = { Wind = 0.34 } },
+		{ "Fog", snow = 0.15, mist = 2, outdoor = rgb(62, 70, 92), density = 0.67, haze = 10, fog = rgb(120, 130, 152), decay = rgb(74, 82, 100), cover = 0.92, exposure = 0.45, bed = { Wind = 0.04 } },
+		{ "Snowfall", snow = 2.1, still = false, outdoor = rgb(54, 63, 88), density = 0.5, haze = 6, fog = rgb(92, 102, 130), decay = rgb(54, 60, 80), cover = 0.95, exposure = 0.35, wind = 2, bed = { Wind = 0.14 } },
 	},
 }
 

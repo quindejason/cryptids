@@ -2010,3 +2010,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **The page:** only the NEW line changed, read back on the public page. Text in `method/PUBLISHING.md`.
 - **Next version, small on purpose** (Brady, 29 Dec): one clean whistle whose loudness glides (00:09 ET, merged from the film thread), soft human breathing in hiding places (00:19), more and faster skill checks in six kinds (00:21), background sound turned down (00:22: "background noise for the most part should be pretty quiet too, never more than BACKGROUND, unless its smth like yetis blizzard, or environmental stuff that serves a real gameplay purpose or makes it more suspenseful or sacry").
 - **How a miss counts from then on:** nothing extra for five monsters. Krampus's list is what profits: with 2 to 3 misses per task there is nearly always a fresh name on it.
+
+### 2026-12-29 00:29 ET | bradyf81's Claude (max quality) | Background sound turned down on all maps and in the lobby (not run yet)
+- **Why:** Brady, 00:22 ET, words in `ART_DIRECTION.md`. **What:** every bed measured for the ear, before and after per map in `method/sound-levels.md`: Wendigo gust 63 to 33 and 10 between two gusts, Yeti 46 to 12, Bigfoot 54 to 18, Skinwalker 40 to 15, Krampus 25 to 13, El Silbón 19 to 12, lobby 22 to 14. The Yeti's blizzard stays. Own steps on snow 1.6 times as loud: they lay under the wind.
+- **Where:** `Client/Score` (`Beds`, `Far`, `Softer`, `Filmed` = the old beds under the films), `Shared/Weather` (`bed`), `Client/Steps` (`SOFT`).
+- **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
+- **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
