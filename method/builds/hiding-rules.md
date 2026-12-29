@@ -78,6 +78,10 @@ Still missing, in this order:
 
 ## Small cracks, slats and one breath (28 Dec 2026, 21:31 ET, after Brady's playtest). Written, not yet run
 - **Brady:** the door is "open wayyyy too wide, it would be way too easy to notice, it should only be liek small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway", and "THE BREATHING WHEN U HIDE SOUNDS ALL WRONG".
-- **How far:** `Config.Hide.Crack` 0.04, `Cracks` for a tomb slab 0.22 and a confessional curtain 0.12. The hider's own door stands the same as everybody else sees it.
+- **How far:** `Config.Hide.Crack` 0.04, `Cracks` for a tomb slab 0.22, a confessional curtain 0.2 (0.12 showed only the wall) and a chest's lid 0.07. The hider's own door stands the same as everybody else sees it.
 - **The view:** from `BEHIND` 0.75 studs behind the door through its slats. A door needs slats with gaps of about 0.14 studs at 4.3 to 6 studs high. Painted slits don't count.
 - **Breath:** nothing else may breathe while somebody hides (the panting loop did, `Client/Score`). All breaths are one voice, uneven, louder and quicker for the first four or without stamina.
+- **The slat before the eyes:** the new closet door is open at 4.58, 4.98, 5.38 and 5.78 of its 7.6 studs. `slit` in `Client/Hides` puts the eyes at the nearest one. Another door with slits needs its own heights.
+- **A chest:** the eyes were at the height of its wall and saw the lining. Now right behind the front rim, 0.18 below the upper edge (`Peek.Chest`: `top`, `back`). Higher than that they are inside the hollow lid and look through its back side.
+- **Things worn on arms and legs** (`Band` in the limb, sleeves) are hidden together with the limb in a chest (`Client/Gait`, `tuck`). They stuck out of the wood by themselves.
+- **A confessional:** the body kneels 0.6 further back (`FORTH` in `Game/Hides`), or the hands come through the curtain.
