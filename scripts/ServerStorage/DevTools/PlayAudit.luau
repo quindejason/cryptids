@@ -116,7 +116,7 @@ for i = 0, 11 do
 	local a, b = i / 12 * 2 * math.pi, (i + 1) / 12 * 2 * math.pi
 	local p, q = V3(0, math.cos(a), math.sin(a)) / 2, V3(0, math.cos(b), math.sin(b)) / 2
 	local l, r = V3(-0.5, 0, 0), V3(0.5, 0, 0)
-	for _, v in { p + r, q + r, q + l, p + r, q + l, p + l, r, q + r, p + r, l, p + l, q + l } do
+	for _, v in { p + r, q + l, q + r, p + r, p + l, q + l, r, p + r, q + r, l, q + l, p + l } do
 		table.insert(ROUND, v)
 	end
 end
@@ -164,16 +164,13 @@ P.reach = reach
 
 -- A picture of how far away things are, wide x high points. eye looks along its LookVector. half: flat picture this wide and high. tan: a real one, as an eye sees
 -- back[i] = true: what is in front there is seen from its inside
+local NEAR = 0.1
 local function picture(tris, both, eye, wide, high, half, tan)
 	local far, back = table.create(wide * high, huge), table.create(wide * high, false)
 	local o, r, u, f = eye.Position, eye.RightVector, eye.UpVector, eye.LookVector
 	local hx, hy = (half or tan).X, (half or tan).Y
-	for i = 1, #tris, 3 do
-		local a, b, c = tris[i] - o, tris[i + 1] - o, tris[i + 2] - o
+	local function draw(a, b, c, two)
 		local az, bz, cz = dot(a, f), dot(b, f), dot(c, f)
-		if tan and min(az, bz, cz) < 0.1 or max(az, bz, cz) < 0 then
-			continue
-		end
 		local ka, kb, kc = 1, 1, 1
 		if tan then
 			ka, kb, kc = 1 / az, 1 / bz, 1 / cz
@@ -184,13 +181,13 @@ local function picture(tris, both, eye, wide, high, half, tan)
 		local x0, x1 = max(0, ceil(min(ax, bx, cx) - 0.5)), min(wide - 1, floor(max(ax, bx, cx) - 0.5))
 		local y0, y1 = max(0, ceil(min(ay, by, cy) - 0.5)), min(high - 1, floor(max(ay, by, cy) - 0.5))
 		if x0 > x1 or y0 > y1 then
-			continue
+			return
 		end
 		local area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
 		if abs(area) < 1e-9 then
-			continue
+			return
 		end
-		local inside = area < 0 and not both[i]
+		local inside = area < 0 and not two
 		for y = y0, y1 do
 			for x = x0, x1 do
 				local px, py = x + 0.5, y + 0.5
@@ -204,6 +201,30 @@ local function picture(tris, both, eye, wide, high, half, tan)
 						far[k], back[k] = z, inside
 					end
 				end
+			end
+		end
+	end
+	for i = 1, #tris, 3 do
+		local a, b, c = tris[i] - o, tris[i + 1] - o, tris[i + 2] - o
+		local az, bz, cz = dot(a, f), dot(b, f), dot(c, f)
+		if max(az, bz, cz) < NEAR then
+			continue
+		elseif not tan or min(az, bz, cz) >= NEAR then
+			draw(a, b, c, both[i])
+		else -- a long wall that starts behind the eye: only what is in front of it
+			local from, cut = { a, b, c }, {}
+			for k = 1, 3 do
+				local p, q = from[k], from[k % 3 + 1]
+				local pz, qz = dot(p, f), dot(q, f)
+				if pz >= NEAR then
+					table.insert(cut, p)
+				end
+				if (pz >= NEAR) ~= (qz >= NEAR) then
+					table.insert(cut, p + (q - p) * ((NEAR - pz) / (qz - pz)))
+				end
+			end
+			for k = 2, #cut - 1 do
+				draw(cut[1], cut[k], cut[k + 1], both[i])
 			end
 		end
 	end
@@ -255,6 +276,25 @@ local function things(cfg)
 	return out
 end
 P.things = things
+
+-- A ray that goes through what nobody sees: zones, and the unseen boxes that make a thing solid
+local function look(from, way, params)
+	local at, left = from, way
+	for _ = 1, 8 do
+		local hit = workspace:Raycast(at, left, params)
+		if not hit then
+			return nil
+		elseif hit.Instance:IsA("Terrain") or hit.Instance.Transparency < 0.95 then
+			return hit
+		end
+		at = hit.Position + way.Unit * 0.01
+		left = way - (at - from)
+		if dot(left, way) <= 0 then
+			return nil
+		end
+	end
+	return nil
+end
 
 -- The same model forty times is looked at once: which meshes, and how they stand to each other
 local function kind(u)
@@ -350,11 +390,8 @@ local function hangs(u, cfg)
 		local held = false
 		for i = 1, 60 do -- anything beside it that isn't its own model: a wall it hangs on, the ground
 			local p = spot[g[1 + (i * 7919) % #g]]
-			if p.Y > a.Y + 0.4 and i % 2 == 0 then
-				p = V3(p.X, p.Y, p.Z)
-			end
 			for _, d in { -UP, UP, V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0, 0, -1) } do
-				if workspace:Raycast(p - d * 0.15, d * 0.5, params) then
+				if look(p - d * 0.15, d * 0.5, params) then
 					held = true
 					break
 				end
@@ -365,7 +402,7 @@ local function hangs(u, cfg)
 		end
 		for _, k in held and {} or g do -- the lowest points of it: the ground
 			local p = spot[k]
-			if p.Y < a.Y + cell * 1.5 and workspace:Raycast(p + UP * 0.6, -UP * 0.95, params) then
+			if p.Y < a.Y + cell * 1.5 and look(p + UP * 0.6, -UP * 0.95, params) then
 				held = true
 				break
 			end
@@ -408,7 +445,7 @@ end
 ---------------------------------------------------------------- air: one end stands, the other hangs
 function CHECKS.air(r, cfg, list)
 	local params = RaycastParams.new()
-	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+	params.FilterType = Enum.RaycastFilterType.Exclude
 	for _, u in list do
 		local wide = max(u.size.X, u.size.Z)
 		if wide > 1.8 and wide < 34 and u.size.Y > 0.8 and not named(u.name, cfg.soft) and not named(u.name, cfg.skip and cfg.skip.air) then
@@ -420,15 +457,13 @@ function CHECKS.air(r, cfg, list)
 				local far = picture(tris, both, eye, N, N, half)
 				params.FilterDescendantsInstances = u.parts
 				local stands, hangs, most, where = 0, 0, 0, nil
-				local spots = {}
 				for y = 0, N - 1 do
 					for x = 0, N - 1 do
 						local d = far[y * N + x + 1]
 						if d < 1.6 + min(1.2, u.size.Y * 0.2) then -- its underside, not the inside of a roof
 							local at = eye.Position + eye.RightVector * ((x + 0.5) / N * 2 - 1) * half.X + eye.UpVector * ((y + 0.5) / N * 2 - 1) * half.Y + UP * d
-							local hit = workspace:Raycast(at + UP * 0.8, -UP * 9, params)
+							local hit = look(at + UP * 0.8, -UP * 9, params)
 							local gap = hit and at.Y - hit.Position.Y or 9
-							table.insert(spots, gap)
 							if gap < 0.3 then
 								stands += 1
 							elseif gap > 0.6 then
@@ -562,6 +597,9 @@ function CHECKS.hide(r, cfg, list)
 	local down = RaycastParams.new()
 	down.FilterType, down.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 	down.FilterDescendantsInstances = cfg.ignore or {}
+	local room, land = OverlapParams.new(), RaycastParams.new()
+	room.RespectCanCollide = true
+	land.FilterType, land.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 	for _, h in cfg.hides or {} do
 		local mid = Vector3.zero
 		for _, p in h.body do
@@ -587,7 +625,7 @@ function CHECKS.hide(r, cfg, list)
 				local a = i / 16 * 2 * math.pi
 				local to = V3(math.sin(a), 0, math.cos(a)) * far
 				local g = workspace:Raycast(mid + to + UP * 4, -UP * 14, down)
-				if g and g.Normal.Y > 0.6 and abs(g.Position.Y - mid.Y) < 7 and #workspace:GetPartBoundsInRadius(g.Position + UP * 3.5, 0.8) == 0 then
+				if g and g.Normal.Y > 0.6 and abs(g.Position.Y - mid.Y) < 7 and #workspace:GetPartBoundsInRadius(g.Position + UP * 3.5, 0.8, room) == 0 then
 					for _, eye in cfg.eyes or { 5, 7.5 } do
 						local cf = CFrame.lookAt(g.Position + UP * eye, mid)
 						local depth = picture(tris, both, cf, 90, 90, nil, Vector2.one * min(1.2, 4 / far))
@@ -595,7 +633,7 @@ function CHECKS.hide(r, cfg, list)
 						for _, p in h.body do
 							local q = cf:PointToObjectSpace(p)
 							local x, y = floor((q.X / -q.Z / t + 1) * 45), floor((q.Y / -q.Z / t + 1) * 45)
-							if x >= 0 and x < 90 and y >= 0 and y < 90 and depth[y * 90 + x + 1] > -q.Z - 0.05 then
+							if x >= 0 and x < 90 and y >= 0 and y < 90 and depth[y * 90 + x + 1] > -q.Z - 0.05 and not workspace:Raycast(cf.Position, p - cf.Position, land) then
 								seen += 1
 							end
 						end
