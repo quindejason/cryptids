@@ -95,12 +95,33 @@ def flat(out):
     m = (v >= .25) & (v < .5); c = np.zeros((m.sum(), 3)) + WEED; a = np.zeros(m.sum()); t = 1 - (v[m] - .25) * 4; tile = np.floor(u[m] * 8).astype(int); x = u[m] * 8 % 1; g = np.random.default_rng(12)                         # t = 0 at the root
     for q in range(8):
         for j in range(5 + q % 3):
-            at, long, lean, ph, wave, wide = g.uniform(.25, .75), g.uniform(.55, 1.0), g.uniform(-.22, .22), g.uniform(0, 6), g.uniform(.02, .06), g.uniform(.016, .034); mid = at + lean * t + wave * np.sin(t * g.uniform(7, 13) + ph) * t; s = t / long; half = wide * np.clip(1 - s ** 3, 0, 1) * (.55 + .45 * np.abs(np.sin(s * g.uniform(16, 30) + ph)) if j % 2 else 1.) + .004
-            on = (tile == q) & (np.abs(x - mid) < half) & (s < 1); rim = np.abs(x - mid) / half; tone = g.uniform(.6, 1.6); c = np.where(on[:, None], np.array([.030, .050, .014]) * tone * (1.35 - .8 * rim[:, None]) + (rim < .15)[:, None] * np.array([.03, .035, .01]), c); a = np.where(on, 1, a)
+            at, long, lean, ph, wave, wide = g.uniform(.25, .75), g.uniform(.55, 1.0), g.uniform(-.22, .22), g.uniform(0, 6), g.uniform(.02, .06), g.uniform(.016, .034); mid = at + lean * t + wave * np.sin(t * g.uniform(7, 13) + ph) * t; s = (t - (g.uniform(0, .30) if j else 0)) / long; half = wide * np.clip(np.maximum(s, 0) / .16, 0, 1) ** .6 * np.clip(1 - np.maximum(s, 0) ** 3, 0, 1) * (.55 + .45 * np.abs(np.sin(s * g.uniform(16, 30) + ph)) if j % 2 else 1.) + .0025
+            on = (tile == q) & (np.abs(x - mid) < half) & (s > 0) & (s < 1); rim = np.abs(x - mid) / half; tone = g.uniform(.6, 1.6); c = np.where(on[:, None], np.array([.030, .050, .014]) * tone * (1.35 - .8 * rim[:, None]) + (rim < .15)[:, None] * np.array([.03, .035, .01]), c); a = np.where(on, 1, a)
     col[m], A[m], R[m] = c, a, .34
     img = np.dstack([np.clip(col, 0, 1) ** (1 / 2.2), A]); Image.fromarray((img * 255 + .5).astype("u1")).save(out + "/Eel_color.png"); h = col.mean(2) * .8; q = np.dstack([-(np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 2, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 2, np.ones((n, w))]); q /= np.linalg.norm(q, axis=2, keepdims=True)
     kit.save(out + "/Eel_normal.png", np.float32(q * .5 + .5)); kit.save(out + "/Eel_rough.png", np.float32(R)); kit.save(out + "/Eel_glow.png", np.float32(G))
 
 
+def kelp(out):
+    """The curtain of waterweed over head, back and limbs: eight hanks side by side as in the hair sheet of the Skinwalker everybody has (double/), because it hangs on those same cards.
+    Blades with a frilled edge and a pale rib, thin strings between them, and here and there the bladders that kept it afloat."""
+    w, n = 1024, 512; Y, X = np.mgrid[0:n, 0:w] + .5; C, A, R, H = np.zeros((n, w, 3)), np.zeros((n, w)), np.full((n, w), .34), np.zeros((n, w)); g = np.random.default_rng(21); t = Y / n
+    grain = noise(X.ravel() / 9, Y.ravel() / 34, 0 * X.ravel(), 841).reshape(n, w); blot = noise(X.ravel() / 38, Y.ravel() / 46, 0 * X.ravel(), 842).reshape(n, w)
+    for q in range(8):
+        for j in range(34):
+            blade = j % 34 > 24; at = g.uniform(.14, .86); long = g.uniform(.53, .88) if blade else g.uniform(.42, .90); draw_in = (at - .5) * g.uniform(-.35, .05); ph = g.uniform(0, 6); mid = at + draw_in * t + (.030 if blade else .020) * np.sin(t * g.uniform(5, 11) + ph) * t; s = t / long
+            wide = g.uniform(.040, .064) if blade else g.uniform(.008, .015); frill = 1 + .22 * np.sin(s * g.uniform(60, 95) + ph) * (blade) + .10 * np.sin(s * 33 + ph * 2); half = wide * np.clip(1 - s ** 4, 0, 1) ** .7 * frill
+            if j % 34 in (20, 23):                                                                # a string with bladders
+                k = g.uniform(6, 9); half = half + .020 * np.clip(np.sin(s * k * 6.283 + ph), 0, 1) ** 6 * (s < .85)
+            d = np.abs(X / w * 8 - q - mid); on = (d < half) & (s < 1); rim = np.clip(d / np.maximum(half, 1e-4), 0, 1); tone = g.uniform(.55, 1.5); hue = np.array([[.040, .052, .014], [.028, .050, .018], [.055, .044, .014]][int(g.integers(0, 3))])
+            c = hue * (tone * (1 + .5 * grain + .4 * blot) * (1.25 - .75 * rim ** 2) * (.45 + .75 * np.clip(s * 2.2, 0, 1)))[..., None] + (blade * .035 * (rim < .16) * (1 - s))[..., None] * np.array([1., 1.05, .5]); h = (j / 34) * .5 + .5 * np.sqrt(np.clip(1 - rim ** 2, 0, 1)) + .10 * grain
+            C[on], A[on], H[on] = c[on], 1, h[on]; R[on] = (.26 + .14 * rim + .10 * np.clip(blot, 0, 1))[on]
+    near = C.copy(); full = A > 0
+    for _ in range(24):                                                                          # the colour runs on under the clear parts, so that no pale edge shows
+        for a, b in ((0, 1), (0, -1), (1, 1), (1, -1)): m = ~full & np.roll(full, b, a); near[m] = np.roll(near, b, a)[m]; full |= m
+    near[~full] = WEED; Image.fromarray((np.dstack([np.clip(near, 0, 1) ** (1 / 2.2), A]) * 255 + .5).astype("u1")).save(out + "/Weed_color.png")
+    q = np.dstack([-(np.roll(H, -1, 1) - np.roll(H, 1, 1)) * 1.6, (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * 1.6, np.ones((n, w))]); q /= np.linalg.norm(q, axis=2, keepdims=True); kit.save(out + "/Weed_normal.png", np.float32(q * .5 + .5)); kit.save(out + "/Weed_rough.png", np.float32(R))
+
+
 if __name__ == "__main__":
-    out, what = sys.argv[sys.argv.index("--") + 1:][:2]; flat(out) if what == "Eel" else run(out, what)
+    out, what = sys.argv[sys.argv.index("--") + 1:][:2]; {"Eel": flat, "Weed": kelp}.get(what, lambda o: run(o, what))(out)

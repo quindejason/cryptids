@@ -211,12 +211,16 @@ Specs.Moths = setmetatable({ -- Moth-eaten: a moth where his face was, and light
 	air = { { "UpperTorso", V3(1.2, 1.3, 1.9), "Moths" }, { "Head", V3(0, 4.1, -1.2), "Moths" } },
 }, { __index = Specs.ElSilbon })
 
-Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, and the chain that held him down. art/source/skinwalker-drowned
-	on = { Eyes = "Head", Eels = "UpperTorso", Looker = "UpperTorso", Peeper = "Head", Chain = "LowerTorso", Padlock = "LowerTorso", Shackle = "LowerTorso", HeadWeed = "Head", HeadMussels = "Head", BackWeed = "UpperTorso", BackMussels = "UpperTorso", LeftWeed = "LeftUpperArm", RightWeed = "RightUpperArm", HipMussels = "LowerTorso" },
-	soft = { Eels = true, HeadWeed = true, BackWeed = true, LeftWeed = true, RightWeed = true },
-	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(HANG) }, -- Client/Living moves them round these
+Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, the chain that held him down, and waterweed on the cards of the free one's hair. art/source/skinwalker-drowned
+	on = {
+		Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg",
+		Eels = "UpperTorso", Looker = "UpperTorso", Peeper = "Head", Chain = "LowerTorso", Padlock = "LowerTorso", Shackle = "LowerTorso", HeadMussels = "Head", BackMussels = "UpperTorso", HipMussels = "LowerTorso",
+	},
+	soft = { Eels = true, Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
+	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(-0.483, 0.08, -0.02) }, -- Client/Living moves them round these
 	sheets = {
-		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, "", 2.2, 1 }, { { "Eels", "Chain", "Shackle", "HeadWeed", "BackWeed", "LeftWeed", "RightWeed" }, "", 2.4, 1 }, { nil, "", 2, 1 },
+		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, "", 2.2, 1, { 1, 0.885, 0.86 } }, { { "Eels", "Chain", "Shackle" }, "", 2.4, 0.72 },
+		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, "", 2, 1, { 0.961, 0.854, 0.907 } },
 	},
 	air = { { "Head", V3(0, 3.3, -1.2), "Drip" }, { "UpperTorso", V3(0, 0.6, -0.5), "Drip" }, { "LeftHand", V3(-2.33, -2.9, -0.1), "Drip" }, { "RightHand", V3(2.33, -2.9, -0.1), "Drip" } },
 }, { __index = Specs.Double })

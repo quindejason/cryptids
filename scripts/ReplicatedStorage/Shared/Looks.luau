@@ -155,7 +155,7 @@ end
 
 local HEAD = { Head = true, Horns = true, Antlers = true }
 local function group(name)
-	return HEAD[name] and "Head" or (string.find(name, "Fur") or string.find(name, "Hair") or name == "Mane" or name == "Trunk") and "Fur" or "Skin"
+	return HEAD[name] and "Head" or (string.find(name, "Fur") or string.find(name, "Hair") or name == "Mane" or name == "Scalp" or name == "Trunk") and "Fur" or "Skin"
 end
 -- What hangs in the air around the looks that have `air`. Few, small, and lit by the place they are in, or they would give the monster away.
 local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"

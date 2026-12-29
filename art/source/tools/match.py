@@ -1,4 +1,4 @@
-"""Makes a paid look as bright as the free monster, picture by picture, so that nobody is easier or harder to see. match.py OUT_FREE OUT_LOOK Sheet[=FreeSheet]... [more=1.2]  (more: what seen.py says is still missing; Sheet*0.8: for one of them alone)
+"""Makes a paid look as bright as the free monster, picture by picture, so that nobody is easier or harder to see. match.py OUT_FREE OUT_LOOK Sheet[=FreeSheet]... [more=1.2]  (more: what seen.py says is still missing; Sheet*0.8 or Sheet=FreeSheet*0.8: for one of them alone. Painted a sheet anew? Delete its _deep.png first)
 The game wears the matched picture in the hunt. For its owner, up close, and in the draw, the catch and the films it is multiplied with DEEP (printed, at most 1),
 which gives back the look as it was painted (kept as <Sheet>_deep.png). Where it glows the picture stays as it was. Check with seen.py.
 A look that is brighter than the free one keeps its pictures. It gets a tint for the hunt instead (HUNT, printed as Roblox takes it, and in OUT_LOOK/hunt.json, which
@@ -19,7 +19,7 @@ def mean(c, a):
 
 
 if __name__ == "__main__":
-    A = sys.argv[sys.argv.index("--") + 1:]; free, out = A[:2]; more = float(next((a[5:] for a in A if a.startswith("more=")), 1)); mine = {a.split("*")[0]: float(a.split("*")[1]) for a in A[2:] if "*" in a}; A = [a.split("*")[0] for a in A]
+    A = sys.argv[sys.argv.index("--") + 1:]; free, out = A[:2]; more = float(next((a[5:] for a in A if a.startswith("more=")), 1)); mine = {a.split("*")[0].split("=")[0]: float(a.split("*")[1]) for a in A[2:] if "*" in a}; A = [a.split("*")[0] for a in A]
     hunt = {}; where = next((a[5:] for a in A if a.startswith("spec=")), None); own = {}
     if where: sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", where)); import spec
     for s in [a for a in A[2:] if ":" in a]:                                                          # the pieces that get a tint of their own

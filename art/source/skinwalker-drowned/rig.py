@@ -3,7 +3,7 @@ Eels    two that slide through the ribs for ever. Every body.STEP of them has a 
         next one and starts again, and because the skin repeats just as often nobody sees where. Their ends lie in the flesh of the back
 Looker  the one that looks out of the belly, on bones Look0, Look1, ...
 Peeper  the one in the eye, Shackle the loose end of the chain: without bones, Client/Living moves them round body.PEEP and body.HANG
-Chain, weed and mussels follow the skin they lie on, one piece for every part of the body: a skin only follows the bones of the part it is joined to"""
+The weed is the hair of double/: build that one first, rig.py OUT OUT_OF_DOUBLE. Chain and mussels follow the skin they lie on, one piece for every part of the body: a skin only follows the bones of the part it is joined to"""
 import sys, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,11 +26,13 @@ def skeleton():
     for n, p in body.PATHS.items():
         for i, q in enumerate(p): J["%s%d" % (n, i)] = ("UpperTorso", tuple(map(float, q)))
     for i, q in enumerate(body.LOOKJ): J["Look%d" % i] = ("Look%d" % (i - 1) if i else "UpperTorso", tuple(map(float, q)))
+    with bpy.data.libraries.load(FREE + "/rigged.blend") as (a, b): b.armatures = list(a.armatures)
+    for n in ("HeadMane", "ManeBack", "LeftMane", "RightMane"): bone = b.armatures[0].bones[n]; J[n] = (bone.parent.name, tuple(bone.head_local))
     return J
 
 
 def paint(out, sheets):
-    render.paint(out, spec.SHEETS); mats["Eel"] = render.material(out, "Eel", True); mats["Face"] = bpy.data.objects["Head"].data.materials[0]
+    render.paint(out, spec.SHEETS); mats["Eel"], mats["Weed"] = render.material(out, "Eel", True), render.material(out, "Weed", True); mats["Face"] = bpy.data.objects["Head"].data.materials[0]
 
 
 def mesh(name, P, F, U, mat):
@@ -111,7 +113,7 @@ def parted(o, W, kind, size):
         c = kit.copy(o, n + kind); made.append((c, [w for w, k in zip(W, on) if k], on))
     for c, w, on in made: at = on[[f.vertices[0] for f in c.data.polygons]]; kit.drop(c, lambda Q: at); worn(c, w)
     bpy.data.objects.remove(o); return [c for c, _, _ in made]
-PIECES = ("HeadWeed", "BackWeed", "LeftWeed", "RightWeed", "HeadMussels", "BackMussels", "HipMussels")
+PIECES = ("HeadMussels", "BackMussels", "HipMussels")
 
 
 def free_of(p):                                                                              # nothing grows over the hole, the eyes and the mouth
@@ -124,28 +126,48 @@ def mussels(O, g, near):
     Pt, Nt = rigging.scatter([O["Body"], O["Head"]], lambda p, n: np.max([np.clip(1.3 - np.linalg.norm(p - np.array(c), axis=1) / r, 0, 1) for c, r in spots], 0) ** 1.2 * free_of(p), .066, g)
     for p, n in list(zip(Pt, Nt))[:120]:
         a = g.uniform(0, 2 * np.pi); u = np.cross(n, (np.cos(a), np.sin(a), .4)); u /= np.linalg.norm(u); w = np.cross(n, u); n2 = n + .5 * g.normal(0, .5) * w; n2 /= np.linalg.norm(n2); w = np.cross(n2, u); k = len(P); s = g.uniform(.17, .32)
-        q = p - n * .012 + s * (p0[:, :1] * w + p0[:, 1:2] * u + p0[:, 2:] * n2); P += list(q); F += [[k + i for i in f] for f in fs]; U += uv; W += near([p]) * len(q)
+        q = p + n * (.045 if p[2] > 7.4 else -.012) + s * (p0[:, :1] * w + p0[:, 1:2] * u + p0[:, 2:] * n2); P += list(q); F += [[k + i for i in f] for f in fs]; U += uv; W += near([p]) * len(q)
     bpy.data.objects.remove(src); return parted(mesh("Mussels", P, F, U, mats["Face"]), W, "Mussels", len(p0))
 
 
-def weed(O, g, near):
-    def dens(p, n):
-        x, y, z = p.T; X = np.abs(x)
-        top = (z > 8.70) * np.clip((y + 1.10) * 5, 0, 1) * .55; nape = (z > 7.95) * (z <= 8.70) * (y > -.35) * .45; back = (z > 7.35) * (z < 8.1) * (X < 1.35) * (n[:, 2] > .15) * (y > .05) * .30; arm = (X > 1.5) * (z > 3.6) * (z < 6.6) * (n[:, 1] > .2) * .10; hip = (z > 4.60) * (z < 4.85) * .55 * (X < .8); rib = (X < .75) * (X > .12) * (z > 7.12) * (z < 7.32) * (y < 0) * .45
-        return np.maximum.reduce([top, nape, back, arm, hip, rib]) * free_of(p)
-    P, N = rigging.scatter([O["Body"], O["Head"]], dens, .135, g); z = P[:, 2]; head = z > 8.1; part = np.stack([P[:, 0] * 1.4, (P[:, 1] + .75) * .9, 0 * z], 1); D = np.where(head[:, None], part * (.55 * (z > 8.9))[:, None] + V(0, .10, -.9), V(0, 0, -1)); n = len(P)
-    o, root, along = rigging.cards("Weed", P, N, D, np.where(head, g.uniform(.55, 1.05, n), g.uniform(.55, 1.15, n)), np.where(head, .26, .20), g.integers(0, 8, n), g, lift=.03, fall=.22, sink=.004, steps=4, twist=10, mat=mats["Eel"])
-    lay = o.data.uv_layers.active.data; uv = np.empty(len(lay) * 2, np.float32); lay.foreach_get("uv", uv); uv[1::2] = .252 + .246 * uv[1::2]; lay.foreach_set("uv", uv); Q = kit.coords(o)
+def root(n, i):
+    while n[i] != i: n[i] = n[n[i]]; i = n[i]
+    return i
+
+
+HAIR = ("Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair")
+def weed(O):
+    """The hair of the Skinwalker everybody has (double/, its rigged.blend), as a curtain of waterweed: so he is exactly as big and as easy to see (Brady: a skin gives no advantage). It keeps its bones, and with them how it swings."""
+    with bpy.data.libraries.load(FREE + "/rigged.blend") as (a, b): b.objects = [n for n in a.objects if n in HAIR]
     tree = BVHTree.FromPolygons([tuple(p) for q in ("Body", "Head") for p in kit.coords(O[q])], [tuple(i + k for i in f.vertices) for q, k in (("Body", 0), ("Head", len(O["Body"].data.vertices))) for f in O[q].data.polygons])
-    for i, q in enumerate(Q):                                                                 # laid wet on the skin
-        at, nn, _, d = tree.find_nearest(Vector(q)); at, nn = np.array(at), np.array(nn); s = (q - at) @ nn
-        if s < .012 or d < .60: Q[i] = q + (at + nn * (.012 + .012 * along[i]) - q) * (1 if s < .012 else .85)
-    kit.set_coords(o, Q); W = near(Q); return parted(o, W, "Weed", 10)
+    for o in b.objects:
+        bpy.context.scene.collection.objects.link(o); o.parent = None; [o.modifiers.remove(m) for m in list(o.modifiers)]; o.data.materials.clear(); o.data.materials.append(mats["Weed"]); Q = kit.coords(o)
+        if o.name in ("Scalp", "Mane"):                                                       # wet, so it hangs closer than hair: he is a little broader than the other body, and this makes up for it
+            mid = V(0, -.80, 0) if o.name == "Scalp" else V(0, .10, 0); far = np.array([tree.find_nearest(Vector(q))[3] for q in Q]); Q = Q + (mid - Q) * (.09 * np.clip((far - .05) / .3, 0, 1))[:, None] * (1, 1, 0)
+        was = Q.copy()
+        T = np.array([f.vertices[:] for f in o.data.polygons]); mix = np.array([(1, 1, 0, 0), (0, 1, 1, 0), (0, 0, 1, 1), (1, 0, 0, 1), (.5, .5, .5, .5), (2, 0, 0, 0), (0, 2, 0, 0), (0, 0, 2, 0), (0, 0, 0, 2)])[:, :T.shape[1]] / 2
+        for again in range(6):                                                                # he is broader here and there: lift the leaves until his skin stays under them, between their corners too
+            up, n = np.zeros(Q.shape), np.zeros(len(Q))
+            for w in mix:
+                for f, q in zip(T, np.einsum("k,nkd->nd", w, Q[T])):
+                    at, nn, _, d = tree.find_nearest(Vector(q)); nn = np.array(nn); s = (q - np.array(at)) @ nn
+                    if s < .025 and d < .5: up[f] += nn * (.030 - s) * w[:, None]; n[f] += w
+            m = n > 0; Q[m] += up[m] / n[m][:, None]
+            if m.mean() < .01: break
+        D = Q - was; D *= np.minimum(1, .20 / np.maximum(np.linalg.norm(D, axis=1), 1e-6))[:, None]; E = np.array([e.vertices[:] for e in o.data.edges]); E = np.r_[E, E[:, ::-1]]; many = np.maximum(np.bincount(E[:, 0], minlength=len(Q)), 1)[:, None]
+        for _ in range(3): near = np.zeros(Q.shape); np.add.at(near, E[:, 0], D[E[:, 1]]); D = .5 * D + .5 * near / many     # a leaf bends over a bump, it doesn't fold
+        Q = was + D
+        near = np.array([q[1] < -.92 and min(np.hypot(abs(q[0]) - .18, q[2] - 8.76), np.hypot(q[0], q[2] - 8.30)) < .21 and tree.find_nearest(Vector(q))[3] < .20 for q in Q])
+        kit.set_coords(o, Q); n = np.arange(len(Q))                                           # and the leaves that would stick to his eyes and mouth go
+        for e in o.data.edges: a, b_ = e.vertices; r = min(root(n, a), root(n, b_)); n[root(n, a)] = n[root(n, b_)] = r
+        leaf = np.array([root(n, i) for i in range(len(n))]); bad = np.isin(leaf, np.unique(leaf[near])); bad = np.array([bad[f.vertices[0]] for f in o.data.polygons])
+        if bad.any(): print(o.name, "leaves off the face", bad.sum(), flush=True); kit.drop(o, lambda Q: ~bad)
+    return list(b.objects)
 
 
 def check(O):
-    g = np.random.default_rng(11); arm = bpy.data.objects["Rig"]; near = on_skin(O); e, w = eels(); rig.dress(e, w); ch, sh, tree = chained(O); mu, we = mussels(O, g, near), weed(O, g, near)
-    lo = bpy.data.objects["Looker"]; lo.data.uv_layers.active.name = "UVMap"; s = np.clip(body.along(kit.coords(lo), body.LOOK)[0] / .30, 0, len(body.LOOKJ) - 1.001); i = s.astype(int); f = s - i; rig.dress(lo, {"Look%d" % k: (i == k) * (1 - f) + (i + 1 == k) * f for k in range(len(body.LOOKJ))})
+    g = np.random.default_rng(11); arm = bpy.data.objects["Rig"]; near = on_skin(O); e, w = eels(); rig.dress(e, w); ch, sh, tree = chained(O); mu, we = mussels(O, g, near), weed(O)
+    lo = bpy.data.objects["Looker"]; lo.data.validate(); lo.data.uv_layers.active.name = "UVMap"; s = np.clip(body.along(kit.coords(lo), body.LOOK)[0] / .30, 0, len(body.LOOKJ) - 1.001); i = s.astype(int); f = s - i; rig.dress(lo, {"Look%d" % k: (i == k) * (1 - f) + (i + 1 == k) * f for k in range(len(body.LOOKJ))})
     lk = bpy.data.objects["Lock"]; lk.data.uv_layers.active.name = "UVMap"; hit = tree.ray_cast(Vector((.13, -1.6, 4.72)), Vector((0, 1, 0)), 2)[0]; q = kit.coords(lk) @ rot(6, 14, 8).T + np.array(hit) + V(0, -.075, -.03); kit.set_coords(lk, q); rig.dress(lk, {"LowerTorso": np.ones(len(q))}); lk.name = "Padlock"
     for o in [e, ch, lo, lk] + mu + we: rig.bind(o, arm)
     pe = bpy.data.objects["Peeper"]; pe.data.uv_layers.active.name = "UVMap"; MORE[:] = [e, lo, plain(pe), ch, lk, sh] + we + mu
@@ -156,4 +178,4 @@ def check(O):
 rig.skeleton, rig.paint, rig.check = skeleton, paint, check
 rigging.export = lambda path, made, r: export(path, made + MORE, r)
 if __name__ == "__main__":
-    out = sys.argv[sys.argv.index("--") + 1]; os.makedirs(out + "/game", exist_ok=True); rig.main(out)
+    out, FREE = sys.argv[sys.argv.index("--") + 1:][:2]; os.makedirs(out + "/game", exist_ok=True); rig.main(out)
