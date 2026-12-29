@@ -202,9 +202,11 @@ return function(kit)
 	jobs:places(1, function()
 		local list, carried = {}, 0
 		for _, b in bones do
-			table.insert(list, { at = b.at, shut = function()
-				lift(b)
-			end })
+			if b.t.active then -- otherwise somebody has just picked it up, and it counts as carried
+				table.insert(list, { at = b.at, shut = function()
+					lift(b)
+				end })
+			end
 		end
 		for _, s in Actors.survivors() do
 			carried += s.carrying == "Bone" and 1 or 0
