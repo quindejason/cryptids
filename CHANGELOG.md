@@ -2048,3 +2048,37 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 
 ### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
 - Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
+
+### 2026-12-29 00:56 ET | bradyf81's Claude (max quality) | Version 683 is LIVE, and the picture Roblox warned about when it was published
+- **683 is live** (Brady published it, seen in Roblox's version list at 00:54 ET). Way back: 682.
+- **The warning, "Fix issues in 1 asset", 9533230317, Violation:** a metal map somebody else uploaded in 2022 and Roblox has rejected. It is in one spot only: `ServerStorage.Incoming.MaterialsPack`, the variant CorrodedMetal, `MetalnessMap`. That pack is only stored there. What the game shows is `CaseCorrodedMetal` in `MaterialService`, and that one has no metal map, so **players see no gap**. Correction to 27 Dec, 01:05 ET, "no object uses it": it was already in the place then (version 492), a `MaterialVariant` in `ServerStorage` was not looked at.
+- **All other ids checked:** 5,511 in the place's objects and 469 numbers from the scripts, against Roblox's own list. No other one is blocked. (Three numbers in scripts look blocked and aren't pictures: our group, an old product, the start of a random row.)
+- **Next version:** that map gets emptied, the pack stays.
+### 2026-12-29 01:23 ET | bradyf81's Claude (max quality) | The scratches in the lobby floor are out, and there are two sliders for Sound and Music
+- **Lobby floor** (Brady, 01:14 ET: "get rid of the scratch in hte middle of the lobby"): the four claw marks over the star are gone, and two dark streaks under them that read as cracks. **In the shared place, unpublished,** seen in Edit from above and from standing height: no seam, no lighter patch. New meshes: slab 123516773461862, brass 92850040632246 (upload 84483831577620). Way back: slab 99811697579569, brass 130120602573068.
+- **Blocked picture:** the `MetalnessMap` 9533230317 in the stored materials pack is empty now. No other object uses it.
+- **Two sliders** (Brady, 01:12 ET: "also in settings allow u to lower sound, and music separately"): new `Client/Volume`; changed `Client/Prefs` (keys `Loud` and `Music`, 0 to 100, instead of `Sound` 0 to 10; an old record is carried over), `Client/Sounds` (two faders before the limiter, the list `MUSIC`), `Client/Purse` (six rows, closer together on a phone), `Game/Purse` (checks both numbers), `Shared/Art`, `ReplicatedFirst/Loading`. During a round: a small gear beside Roblox's buttons, V, or left on the D-pad.
+- **Untested:** everything about the sliders. They pass the Luau check, but they are not in the place and nobody has run them: mouse, finger, gamepad, saving, films and loading screen come next, once Brady's PC is free for a test.
+### 2026-12-29 01:24 ET | bradyf81's Claude (max quality) | The report after a round no longer says "cryptid"
+- `Client/Story`: "THE CRYPTID WAS" is now "THE MONSTER WAS" (Brady's rule: players never see the name Cryptids). It was the only line left that a player could read. Not run yet, goes into the version after 683.
+
+### 2026-12-29 01:34 ET | bradyf81's Claude (shop and menus): tickets go back to 1 on a new server
+- **Why:** Brady, 29 Dec, 01:30 ET, after playing 683: *"make sure tickets reset to 1 when u leave a server and join a new one, but fi u paid for boosts those stay"*, and that his odds were strangely high (55.6%).
+- **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
+- **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
+- **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.
+### 2026-12-29 01:44 ET | bradyf81's Claude (tasks and hiding) | Look all round during a task, no heartbeats at all, the monster sees the tasks to the end
+- **Tasks** (Brady, 01:38 ET: "Change back to looking around 360 when doing tasks"): `Client/Work` no longer holds the view. Everybody else sees the head turn as far as a neck goes (72 degrees).
+- **Heartbeats** (Brady, 01:38 ET: "Ya completley scrap heartbeat"): the last survivor's, one's own when the monster is near, one's own while holding the breath. `Client/Score`, `Client/Breath`, `Game/Last`, `Client/Effects`, `Shared/Config`, `Shared/Balance`. The sound itself stays in `Shared/Audio`, old films in the shelf use it.
+- **Task list for the monster** (Brady, 01:38 ET: "stopped telling me the status of the tasks as the monster"): with one survivor left it disappeared from his screen. It stays now (`Client/Hud`).
+- **Not run yet.** Belongs to the version with the task bar.
+### 2026-12-29 01:46 ET | bradyf81's Claude (tasks and hiding) | Slightly fewer tasks, the same number on all six maps
+- **Brady, 01:42 ET:** *"Also u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other. stuff like that"*
+- **Both kinds together for 1 to 7 survivors: 5, 7, 9, 11, 13, 15, 16** (until now 6 to 8 with two, up to 20 with seven, another number on every map). One table, `ALL` in `Game/Anywhere`. Of an odd number the quicker kind gets one more: shrines, signal fires, pumps, chimes, wires, at the Skinwalker the houses. The Wendigo has 7 fire places, so 6 fires at most and the rest people. One spare of each kind stays, and the leaving rule uses the same table.
+- **Scripts:** `Game/Anywhere` and the six `Game/Scenarios`. `jobs.need` is gone: the two kinds are not the same number any more, use `jobs.kinds[i].need`.
+- **Tested:** the table by itself for every map. **Not run in the game yet.**
+### 2026-12-29 01:52 ET | bradyf81's Claude (tasks and hiding) | Even fewer for five and more, and a little longer there instead
+- **Brady, 01:44 ET:** *"you can maybe MAYBE increase the length of tasks with more players so u dont need to make it a ridiculous amount but its up to u."*
+- **Both kinds together, 1 to 7 survivors: 5, 7, 9, 11, 12, 13, 14** (replaces the table of 01:46). **A task takes about 23 s for up to five, 26 s with six, 28 s with seven.** The bar only needs more: checks, pace and difficulty are the same. Set at the start of the round and it stays when somebody leaves. The last task is a minute for everybody.
+- **Scripts:** `Game/Anywhere` (`ALL`, `LONGER`), `Shared/Jobs` (reads the attribute `Longer` of `State`). If rounds with six or seven get too short, more tasks first, not longer ones.
+- **Not run in the game yet.**

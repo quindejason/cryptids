@@ -57,7 +57,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	Naughty.new(kit)
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }, { each = 1.3, most = 10 }) -- 4, 5, 7, 8, 9, 10 of each for 2 to 7 survivors (Brady, 28 Dec 2026: more tasks, not only longer ones). 13 places of each on the map
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }) -- 13 places of each on the map. The shrines are quicker: nothing to fetch
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()
@@ -74,9 +74,8 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local many = jobs.need + jobs.spares
-	local pairs_, full = choose(kit, every("Boots"), many, middle, {})
-	local dark, lit = choose(kit, every("Shrine"), many, middle, pairs_)
+	local pairs_, full = choose(kit, every("Boots"), jobs.kinds[1].need + jobs.spares, middle, {})
+	local dark, lit = choose(kit, every("Shrine"), jobs.kinds[2].need + jobs.spares, middle, pairs_)
 
 	---------------------------------------------------------------- 1. the boots
 	local open, lying, gone = {}, {}, {} -- boots that wait, presents on the ground, and since when there is one too few at a pair

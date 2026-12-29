@@ -114,10 +114,6 @@ function On.Ripple(position, text)
 	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
-function On.Scent(way)
-	Senses.scent(way)
-end
-
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
 	local monster = View.cryptid()
@@ -563,19 +559,13 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("Your hands are quicker now. But it hears your heart")
+		Hud.hint("Your hands are quicker now")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. Their hands are quicker now")
+		Hud.hint("Their hands are quicker now")
 	else
 		Hud.hint(name .. " is the last one")
 	end
-end
-function On.Heart(char, position)
-	if rootOf(char) then
-		Sounds.at("Heartbeat", rootOf(char), 1, 260)
-	end
-	Cues.heard(position, View.Config.Noise.Heart[1], View.Config.Noise.Heart[2], { key = char, near = 0, ring = 26 })
 end
 
 -- What tonight's monster can't stand (Game/Charms)

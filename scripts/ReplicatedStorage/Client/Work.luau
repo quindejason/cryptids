@@ -475,42 +475,25 @@ local function far(w, char)
 	w.beat.title = w.job.final[w.at] -- not at: a miss right after a part has begun takes some back, and the title would jump
 end
 
--- While they work they look about as far as a head turns on a body that stays where it is, and no further: to look behind them they have to stop (Brady, 28 Dec 2026: "u can only
--- look around lik ea normal human head could if you were kneeling or standing in one spot"). Heavier toward the end, never a jump. Before anything is laid on the camera (Client/Start)
-local SIDE, HIGH, LOW, SOFT = math.rad(72), math.rad(45), math.rad(68), math.rad(22) -- to each side, up, down, and where it begins to get heavy, before the end
-local yawed, pitched = nil, 0 -- to the left of the work, and up
+-- While they work the body stays at the thing and the eyes are free, all the way round (Brady, 29 Dec 2026: "Change back to looking around 360 when doing tasks". From 28 Dec on
+-- they could only look as far as a head turns). Everybody else sees the head follow as far as a neck goes.
+local SIDE = math.rad(72)
 View.turned = 0 -- how far the head is turned on the body, for everybody else (Client/Controls, Client/Gait)
-local function held(was, is, low, high, dt)
-	if was < low or was > high then -- it began outside: gently in
-		local edge = math.clamp(was, low, high)
-		local new = edge + (was - edge) * math.exp(-9 * dt)
-		return math.abs(new - edge) < 0.004 and edge or new
-	end
-	local d = is - was
-	local room = d > 0 and high - was or was - low
-	return math.clamp(was + d * math.clamp(room / SOFT, 0, 1), low, high)
-end
-function Work.look(dt)
+function Work.look()
 	local char = now and View.char()
 	local root, at = char and char.PrimaryPart, char and char:GetAttribute("WorkAt")
 	local way = root and at and (at - root.Position) * V3(1, 0, 1)
 	if not way or way.Magnitude < 0.3 then
-		yawed, View.turned = nil, 0
+		View.turned = 0
 		return
 	end
-	local camera = workspace.CurrentCamera
-	local see = camera.CFrame
-	local x, y = see:ToOrientation()
+	local _, y = workspace.CurrentCamera.CFrame:ToOrientation()
 	local is = (y - math.atan2(-way.X, -way.Z) + pi) % (2 * pi) - pi
-	if not yawed then
-		yawed, pitched = is, x
+	-- behind them the head stays on the side it went to, or it would whip round from one shoulder to the other
+	if math.abs(is) > math.rad(150) and View.turned ~= 0 then
+		is = math.abs(is) * math.sign(View.turned)
 	end
-	is = yawed + ((is - yawed + pi) % (2 * pi) - pi) -- the short way, also behind them
-	yawed, pitched = held(yawed, is, -SIDE, SIDE, dt), held(pitched, x, -LOW, HIGH, dt)
-	if math.abs(yawed - is) > 1e-5 or math.abs(pitched - x) > 1e-5 then
-		camera.CFrame = CF(see.Position) * CFrame.Angles(0, yawed - is, 0) * see.Rotation * CFrame.Angles(pitched - x, 0, 0)
-	end
-	View.turned = clamp(yawed, -SIDE, SIDE)
+	View.turned = clamp(is, -SIDE, SIDE)
 end
 
 -- Whoever starts to work steps up to the thing: a prompt is good from ten studs away, and the hands pulled at the air beside the bell rope (28 Dec 2026).
