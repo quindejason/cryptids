@@ -28,8 +28,11 @@ if RunService:IsStudio() then
 end
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
--- Meant: a good group is out by then, the jobs are sized for it (kit:need). At the limit the MONSTER wins. Survivors never see the clock.
-Config.Length = { { 6, 9 }, { 7, 10 }, { 8, 12 }, { 9.5, 14 }, { 11, 16 }, { 12, 18 }, { 13, 20 } }
+-- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
+-- 29 Dec 2026, from the work there is: 7, 9, 11, 12, 13, 14 tasks for 2 to 7, 23 s each (26 with six, 28 with seven), about 50 s of way to each, then about 140 s for the way
+-- there, the final one and getting out. Nobody in the way: 6.6 minutes with two, 5.0 with seven. The limit is that and as much again for hiding, running and people who are
+-- missing: three of seven who are left with ten tasks still need 6.7. Until then it was 10 to 20 minutes, which seven could never have reached.
+Config.Length = { { 6, 9 }, { 7, 10 }, { 7.5, 11 }, { 8, 12 }, { 8.5, 13 }, { 9, 14 }, { 9.5, 15 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -99,7 +102,13 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
+-- Ear: a monster hears everything from only so much of its range, sound and sign alike (Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good"):
+-- running 36 studs instead of 48, work 56 (75), climbing 68, 45, 34, 10 (90, 60, 45, 14), a machine 98 (130), walking 31 (42), creeping 6 (14). Not a slip (90), not
+-- the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
+-- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
 Config.Noise = {
+	Ear = 0.75, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
 	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
 	Gasp = { "A gasp", 22 },
@@ -199,7 +208,11 @@ Config.Charms = {
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Burst = 3 }
+
+-- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
+-- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
+Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -433,7 +446,7 @@ Config.Cryptids.Wendigo = {
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose. A ring shows who believed it" },
+	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,

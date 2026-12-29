@@ -73,6 +73,12 @@ function View.playing()
 	return View.hunting() and View.alive() and not View.out()
 end
 
+-- How far a noise of the survivors carries on this screen: a monster hears less well than its prey (Config.Noise.Ear).
+function View.ear(range)
+	local N = View.Config.Noise
+	return range and range < N.Loud and View.role() == "Cryptid" and View.phase() == "Hunt" and range * N.Ear or range
+end
+
 -- Got away already, while the others are still in there (Scenarios/Yeti).
 function View.out()
 	local c = View.player.Character

@@ -8,7 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 local View = require(script.Parent.View)
 local Cues = require(script.Parent.Cues)
 local Noise = View.Config.Noise
-local EVERY, MACHINE = 0.9, 2.4 -- seconds from sign to sign
+local EVERY, MACHINE = Noise.Again, 2.4 -- seconds from sign to sign
 
 local Noises = {}
 local at = {}
@@ -22,13 +22,13 @@ function Noises.step()
 	for _, s in View.actors("Survivor") do
 		if s:GetAttribute("Sprinting") and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and s.PrimaryPart and now - (at[s] or 0) > EVERY then
 			at[s] = now
-			Cues.heard(s.PrimaryPart.Position, Noise.Run[1], Noise.Run[2], { key = s, ring = 12 })
+			Cues.heard(s.PrimaryPart.Position, Noise.Run[1], View.ear(Noise.Run[2]), { key = s, ring = 12 })
 		end
 	end
 	for _, p in CollectionService:GetTagged("Noise") do
 		if p:GetAttribute("On") and p:IsDescendantOf(workspace) and now - (at[p] or 0) > MACHINE then
 			at[p] = now
-			Cues.heard(p.Position, p:GetAttribute("Says") or Noise.Machine[1], Noise.Machine[2], { key = p, ring = 26, under = true })
+			Cues.heard(p.Position, p:GetAttribute("Says") or Noise.Machine[1], View.ear(Noise.Machine[2]), { key = p, ring = 26, under = true, exact = true })
 		end
 	end
 end
