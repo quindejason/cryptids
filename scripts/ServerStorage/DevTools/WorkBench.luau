@@ -179,11 +179,11 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	local got, worth, Gives = { Perfect = 0, Good = 0, Fine = 0, Miss = 0 }, 0, nil
 	local T = require(game.ReplicatedStorage.Shared.Config).Tasks
 	Gives = T.Gives
-	local aim, before, speed = nil, nil, nil
-	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, quit = function() end, press = function(ok)
+	local aim = nil
+	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, every = 0.4, quit = function() end, press = function(ok) -- every: no waiting for the next one
 		local now = os.clock()
 		longest = last and math.max(longest, now - last) or 0
-		last, aim, before = now, nil, nil
+		last, aim = now, nil
 		good, bad = good + (ok and 1 or 0), bad + (ok and 0 or 1)
 		got[ok or "Miss"] += 1
 		worth += Gives[ok or "Miss"]
@@ -194,41 +194,28 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 			press = c.Press
 		end
 	end
-	while good + bad < n and os.clock() - from < n * 2.6 do
-		local dt = run.RenderStepped:Wait()
-		Beat.step(dt)
+	local pressedFor -- the check it has pressed for already
+	while good + bad < n and os.clock() - from < n * 5 do
+		Beat.step(run.RenderStepped:Wait())
 		local now = os.clock()
-		local where = kind == "swing" and b.phase or b.at
-		if before and where > before then
-			speed = (where - before) / dt
-		end
-		before = where
-		local best -- seconds until the mark is where it should be
-		if kind == "lane" then
-			for _, at in b.notes or {} do
-				if at - now > 0.05 and at > b.waits then
-					best = at - now
-					break
-				end
+		if not b.on then
+			aim = nil
+			continue
+		elseif kind == "hold" and not b.down then
+			if now > b.begins + 0.2 then
+				press:Fire(true)
+				presses += 1
+				aim = nil
 			end
-		elseif kind == "swing" then
-			local odd = b.zone > 0.5 and 1 or 0
-			best = speed and ((odd - where) % 2) / speed
-		elseif kind == "turn" then
-			best = speed and ((b.zone - where) % 1) / speed
-		elseif kind == "strike" or kind == "hold" and b.down then
-			best = speed and where > 0 and where < b.zone and (b.zone - where) / speed or nil
-		end
-		if kind == "hold" and not b.down and now > b.waits + 0.1 then
-			press:Fire(true)
-			presses += 1
-			before, speed = nil, nil
+			continue
 		elseif steady then
 			aim = aim or now + steady + off()
-		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.06 then
-			aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
-		elseif kind ~= "needle" and best and best < 0.4 and not aim and now + best > b.waits then
-			aim = now + best + off()
+		elseif kind == "needle" then
+			if not aim and now > b.begins and b.at + b.up < b.zone - 0.06 then
+				aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
+			end
+		elseif not aim and pressedFor ~= b.begins and (kind == "hold" or now > b.begins) then
+			aim, pressedFor = now - Beat.off(b) + off(), b.begins
 		end
 		if aim and now >= aim then
 			aim = nil
@@ -244,8 +231,8 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
 	return (steady and string.format("every %.1f s: ", steady) or "")
-		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. %.2f s a check, the whole bar in %.1f s, longest wait %.2f, %d presses",
-			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, (os.clock() - from) / all, 1 / (worth / (os.clock() - from) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
+		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. a whole task with these in %.1f s, longest wait %.2f, %d presses",
+			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, 1 / (worth / all / ((T.Every[1] + T.Every[2]) / 2) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
 end
 -- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
 -- B.run({ function() return B.person("turn", 0.09, 20) end, .. })

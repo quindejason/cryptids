@@ -83,16 +83,16 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
 	Crack = 0.04, Cracks = { Tomb = 0.22, Chest = 0.07, Confessional = 0.2 } }
 
--- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). Brady, 29 Dec 2026: the bar of a task fills by itself, very slowly, "like 4x the intended time", and the checks
--- speed it up: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk".
--- "with half goods, 40% fines, 10% perfects, no misses you finish in 23s ... with a couple of misses like 1-2 misses per task ideally", "without being too hard or complex".
--- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar: half of the 15, 10, 7.5
--- and 5 % he first named, or 23 s would be a check every 3 s, and he doesn't want to wait for them.
--- Final: in a last one so much of that. Beat: seconds from one check to the next. Rest and Miss: the pause after a good one and after a missed one.
+-- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). The bar of a task fills by itself, and skill checks speed it up: "you dont NEED to do the skill checks, but they
+-- speed up ur progress but they are also a lil hard and its a risk" (Brady, 29 Dec 2026, 00:37 ET). "with half goods, 40% fines, 10% perfects, no misses you finish in 23s".
+-- Since 03:00 ET a check pops up only now and then: "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every
+-- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10, 7.5 and minus 5 %.
+-- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar. Final: in a last one so
+-- much of that. Every: seconds from one check to the next, somewhere in between, so nobody can tap along.
 -- Within: how near the middle, in seconds. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
--- Worked out: 23 s with his mix, 26 s with one or two misses, 16 s for one who never leaves the middle, 92 s for one who presses nothing. A last one: 1 minute, 68 s, 43 s, 4 minutes.
-Config.Tasks = { Takes = { 23, 60 }, Alone = 4, Gives = { Perfect = 0.075, Good = 0.05, Fine = 0.0375, Miss = -0.025 }, Final = 0.39, Beat = 1.5, Rest = 0.2, Miss = 0.7,
+-- Worked out: 23 s with his mix, 25 s for an ordinary player, 18 s for one who never leaves the middle, 46 s for one who presses nothing. A last one: 61, 65, 47, 122 s.
+Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = -0.05 }, Final = 0.39, Every = { 4, 5 },
 	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
