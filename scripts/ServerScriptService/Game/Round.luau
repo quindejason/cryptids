@@ -10,6 +10,7 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
+local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -312,7 +313,7 @@ function Round.playOne()
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
 	local pool = Config.pool(test("TestPlaytest"))
-	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
+	local id = test("TestCryptid") or Choice.of(monster) or pool[rng:NextInteger(1, #pool)] -- Choice: whoever has the pass plays the one they picked
 	local map, fit
 	local crowd = #players
 	if bots then
@@ -729,6 +730,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
+	Choice.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()
 	Calls.start()

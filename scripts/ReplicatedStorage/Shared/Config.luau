@@ -265,6 +265,14 @@ Config.Odds = {
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
+-- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
+Config.Choice = {
+	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Pass = 0, -- the pass "Pick your monster"
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
+	Paid = {}, -- monsters with a pass of their own, never in the normal roll: { Id = "JerseyDevil", Pass = 0, StudioPrice = 599 }. plan/PAID-MONSTER.md
+}
+
 -- A second monster for one round (Brady, 26 Dec 2026: 299 Robux, a copy of the mission's monster, the buyer picks who plays it). Rules: Game/Pack.
 -- The survivors have less to do then, and nothing on the screen says so (Brady). How much less was measured with bots: plan/ROBUX-ITEMS.md.
 Config.Pack = {

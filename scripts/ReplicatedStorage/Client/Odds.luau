@@ -2,7 +2,8 @@
      "should also be on the left cuz it only activates the next round"; and all of it bigger, "its lowk hard to tell theres even a ui here").
        your chance to be the monster, large
        the next one of the four boosts, with its picture, its price, and your chance before and after
-       a second monster for the next round (Client/Pack fills that row)
+       which monster you play when it is you (Client/Choice fills that row)
+       a second monster for the next round (Client/Pack, not in the game yet)
      Nothing of this is in the shop, and nothing of the shop is here. The group has its own notice in the hall (Client/Hall).
      Every number comes from the server (Game/Odds), and it is the one the draw uses. Roblox wants to see before every purchase what it
      changes, in numbers: that is "12.5% > 15.2%". Don't take it away while something is for sale.

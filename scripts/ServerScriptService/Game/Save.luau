@@ -4,7 +4,7 @@
        group      true: the free boost for joining the group is on. Gone after a turn too (gifts.GroupBoost = they have had it)
        boosts     boosts of the old kind, and purchases that fit no step any more    escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
-       extra      second monsters they have bought and not used yet (Game/Pack)
+       extra      second monsters they have bought and not used yet (Game/Pack)       pick   the monster they have equipped, nil: the roll decides (Game/Choice)
        purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
        owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
        voice, lines   which voice they call with and the six lines on their wheel, nil: never picked (Game/Calls)
