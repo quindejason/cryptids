@@ -2283,3 +2283,9 @@ On branch `burrow-mound`, tested in an own copy with the scripts of `next18` and
 - **His bot hardly ever dived:** `Burrow.bot` was asked once a second on the way to somebody, not ten times. The chance goes by the time since the last question now. So rounds with bots get a bit harder than those before.
 - **His winning scene** with the darker snow (913d24c4) looked at: the wall stays readable.
 - **Not tested:** a real phone, two real people, whole rounds, the leap in the smoke (only that the number is there).
+### 2026-12-29 09:30 ET | bradyf81's Claude (collisions) | Collisions, barriers, vaults and low props, run on all six maps
+- **Branch `collisions`,** each map with all of `StepTwo`, both bodies walking 6,430 ways in total. Details: `method/builds/collisions.md`, how to scan: `method/scan.md`.
+- **Fixed since the last hand-over:** `Limbs` puts no body in a doorway or a passage under seven studs (it had closed the Skinwalker's mill, found before it reached a version). New hiding places keep clear of the Yeti's exits. The lobby scan stopped with an error, it runs now.
+- **New:** `DevTools/Unseen`, solid blocks with nothing drawn where they stand. None on the Skinwalker's map.
+- **Proven:** the unseen walls of version 683 closed off two pieces of bank on Bigfoot's map, gone now.
+- **Untested:** whole bot rounds with this version, two real players, `Unseen` on the other five maps.

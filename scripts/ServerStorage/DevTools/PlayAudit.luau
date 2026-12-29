@@ -436,7 +436,7 @@ function CHECKS.part(r, cfg, list)
 		end
 		rest()
 	end
-	for _, e in r do
+	for _, e in ipairs(r) do -- r also holds numbers under names
 		if e.of then
 			e.count, e.of = e.of.count, nil
 		end
