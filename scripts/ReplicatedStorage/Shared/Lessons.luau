@@ -14,20 +14,20 @@
 local Lessons = {}
 
 local Helpers = require(script.Parent.Config).Helpers
-Lessons.Live = { Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches of the second pocket: Config.Helpers.On and .Strings
+Lessons.Live = { Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Helpers.On and .Strings
 
 -- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
 Lessons.Rounds = 2
 Lessons.Rows = {
 	{ Id = "Basics",
-		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Tasks fill up by themselves. Good checks make it faster, a miss is loud." },
+		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Hit the checks to work faster. A miss, or one you let go by, is loud." },
 		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for when it comes." },
 		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
 		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in. Hold your breath, and don't stay too long." },
 		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in its face blinds it, and it lets go of your friend." },
 	},
 	{ Id = "Finds",
-		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry one flare and one bandage. Look for them in the chests." },
+		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry two things: two flares, two bandages, or one of each." },
 		{ Id = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "Red rag: tap as you run past", Note = "A red rag means you can pull it down. Tap as you run past. It falls behind you." },
 		{ Id = "Bandage", New = "Bandage", Icon = { "Bandage" }, Head = "Bandage", Line = "Heals you if you stand still", Key = { "Survivor", "Help" }, Note = "A bandage heals the first hit. On a friend it is twice as fast." },
 		{ Id = "Cans", New = "Cans", Icon = { "Cans" }, Head = "String of cans", Line = "Tells you when it comes", Note = "Tie cans across a door. If it walks in, everybody knows." },

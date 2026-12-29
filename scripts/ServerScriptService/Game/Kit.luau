@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
@@ -38,7 +39,7 @@ function Kit.new(map, survivors)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
-	kit.helpers = require(script.Parent.Helpers).new(kit) -- the second pocket: a bandage, a string of cans
+	kit.helpers = require(script.Parent.Helpers).new(kit) -- bandages, strings of cans
 	kit.topples = require(script.Parent.Topples)(kit) -- dead trees and other things to bring down behind you
 	return kit
 end
@@ -75,8 +76,9 @@ function Kit:need(least, most)
 end
 
 -- Everyone within range hears it from that spot.
-function Kit:sound(name, at, volume, range, speed, says) -- says: what the monster reads there (Client/Cues), if the sound alone has no word
-	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says)
+-- says: what the monster reads there (Client/Cues), if the sound alone has no word, false = nothing. done: a job is finished there
+function Kit:sound(name, at, volume, range, speed, says, done)
+	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says, done)
 end
 
 -- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
@@ -96,13 +98,6 @@ function Kit:marker(part, label, carrying, icon, him, o)
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
 	end
-end
-
--- The monster hears these while On is true (Client/Noises). says = the word for it, "A machine" if left out
-function Kit:noise(part, on, says)
-	part:SetAttribute("On", on)
-	part:SetAttribute("Says", says or part:GetAttribute("Says"))
-	CollectionService:AddTag(part, "Noise")
 end
 
 function Kit:everyTick(fn)
@@ -223,7 +218,7 @@ function Kit:task(part, o)
 end
 
 --[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
-     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed: he hears it, and a little is lost) or "stop".
+     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed, or "Late", let go by: he hears it, and nothing is lost) or "stop".
      It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done when they stop, and whoever comes next goes on there.
      job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
      once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
@@ -239,7 +234,7 @@ local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
-	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of (a miss goes back a little, no piece comes twice). step: whole ones, sofar: with what is begun
+	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
@@ -251,12 +246,12 @@ function Kit:hands(t, job)
 		end
 		return n
 	end
-	local function slip(a, w)
+	local function slip(a, w, late) -- late: nobody pressed. Whoever is away from the keys still makes room for the next one (IDLE)
 		local now = os.clock()
 		if now - w.slip <= 0.4 then
 			return
 		end
-		w.slip, w.last = now, now
+		w.slip, w.last = now, late and w.last or now
 		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
@@ -307,9 +302,6 @@ function Kit:hands(t, job)
 			a.char:SetAttribute("WorkDone", nil)
 			show(a, false, how)
 			if next(t.workers) == nil then
-				if CollectionService:HasTag(part, "Noise") and part:GetAttribute("On") then
-					part:SetAttribute("On", false) -- nobody is at it: it makes no noise
-				end
 				Effect:FireAllClients("Quiet", part.Position) -- whatever of it is still to be heard (Client/Effects)
 				if job.own then
 					local who = left()
@@ -389,9 +381,6 @@ function Kit:hands(t, job)
 		if not alone then
 			t.workers[a].last = clock
 		end
-		if by < 0 then
-			return drawn(a)
-		end
 		local whose = job.own and a or t
 		local from, to = t.top[whose] or math.floor(was + 1e-3), math.floor(now + 1e-3)
 		if alone and a.player and now < all and clock - (t.met or 0) < WAITS then
@@ -437,10 +426,7 @@ function Kit:hands(t, job)
 		elseif what == "stop" then
 			t.quit(a)
 		elseif what == "slip" then
-			if now - w.slip > 0.4 then
-				advance(a, T.Gives.Miss * job.worth)
-			end
-			slip(a, w)
+			slip(a, w, grade == "Late")
 		elseif what == "step" and t.allowed(a) then
 			if now < (a.checkDue or 0) - EARLY then
 				return -- there can't have been one so soon, whichever job it is and however often they begin again
@@ -794,14 +780,14 @@ function Kit:item(name, cf, look)
 	model.PrimaryPart:SetAttribute("Far", 32)
 	CollectionService:AddTag(model.PrimaryPart, "Near") -- Client/Usable
 	local t
-	local pocket = self:pocket(name) -- a flare or what he can't stand, or something for the second pocket: one of each at a time, and what you had stays here instead
+	local pocket = self:pocket(name) -- a flare or a bandage: two of them in any mix, and with both places full the other kind stays here instead (Shared/Pack)
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = pocket and "You already have one" or "Your hands are full",
+		why = pocket and "You carry two of these. That is all anybody can carry" or "Your hands are full",
 		can = function(a)
 			if pocket then
-				local held = pocket:held(a)
-				return held ~= name and (a.player ~= nil or held == nil)
+				local ok, left = Pack.leaves(a.char, name)
+				return ok and (a.player ~= nil or left == nil)
 			end
 			return a.carrying == nil
 		end,
@@ -810,8 +796,7 @@ function Kit:item(name, cf, look)
 			t.remove()
 			model:Destroy()
 			if pocket then
-				local had = pocket:held(a)
-				pocket:hold(a, name)
+				local had = Pack.give(a, name)
 				if had then
 					self:item(had, cf)
 				end
@@ -824,7 +809,7 @@ function Kit:item(name, cf, look)
 	return t
 end
 
--- Where a thing goes: the flare's place (Game/Charms), the second pocket (Game/Helpers), or nil: into the hands
+-- Whose thing it is: Game/Charms (flares too), Game/Helpers, or nil: it goes into the hands
 function Kit:pocket(name)
 	return self.charms:is(name) and self.charms or self.helpers:is(name) and self.helpers or nil
 end
@@ -855,19 +840,16 @@ end
 function Kit:several(list, o)
 	local got, open = 0, {}
 	for _, part in list do
-		self:noise(part, false)
 		local clear = self:marker(part, o.label)
 		local t
 		local function close()
 			open[part] = nil
 			t.remove()
 			clear()
-			part:SetAttribute("On", false)
 		end
 		t = self:task(part, {
 			action = o.action, object = o.object, job = o.job, range = o.range or 10,
 			step = function()
-				part:SetAttribute("On", true)
 				local r = o.ring
 				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
 				if o.step then

@@ -30,7 +30,6 @@ local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how 
 local LOUD = 900 -- studs: a truck being cranked is heard from one end of the map to the other
 local HOLDS = 75 -- how long the others have, once somebody is out
 local INSIDE, SEEN = 6, 1.5 -- somebody boards up a house while it is in there: how fast it still is, and for how long it stays in sight
-local SAME, OTHER = 125, 75 -- so far apart: two doors or two graves, a door and a grave
 local GOLD = Color3.fromRGB(255, 216, 148)
 
 local function ghost(at, parent)
@@ -66,17 +65,8 @@ return function(kit)
 	---------------------------------------------------------------- which doors and graves it is tonight: not far from where they begin, so a small lobby plays on a part of the map
 	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave", main = true } }) -- more graves than houses: every one takes a face from it
 	local many = { Door = jobs.kinds[1].need + jobs.spares, GraveAt = jobs.kinds[2].need + jobs.spares }
-	local people, start = Actors.survivors(), Vector3.zero
-	for _, a in people do
-		start += a.root.Position / #people
-	end
-	local middle = start:Lerp(map.WorldPivot.Position, 0.55)
-	local function away(a, b)
-		return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
-	end
-	local chosen = { Door = {}, GraveAt = {} }
 	local lists = {}
-	for kind in chosen do
+	for kind in many do
 		local list = {}
 		while props:FindFirstChild(kind .. #list + 1) do
 			table.insert(list, props[kind .. #list + 1])
@@ -86,32 +76,13 @@ return function(kit)
 				table.remove(list, i)
 			end
 		end
-		list = Anywhere.far(list, many[kind] + 1) -- one more than needed: they must also stand apart from each other
-		local score = {}
-		for _, p in list do
-			score[p] = away(p.Position, middle) + kit.rng:NextNumber(0, 110)
-		end
-		table.sort(list, function(a, b)
-			return score[a] < score[b]
-		end)
 		lists[kind] = list
 	end
-	for give = 0, 5 do -- the rule about the distance gives way before the number does
-		for _ = 1, math.max(many.Door, many.GraveAt) do
-			for kind, list in lists do
-				for i, p in list do
-					local ok = #chosen[kind] < many[kind]
-					for other, there in chosen do
-						for _, q in there do
-							ok = ok and away(p.Position, q.Position) > (other == kind and SAME or OTHER) * (1 - give / 5)
-						end
-					end
-					if ok then
-						table.insert(chosen[kind], table.remove(list, i))
-						break
-					end
-				end
-			end
+	local chosen = {}
+	chosen.Door, chosen.GraveAt = Anywhere.choose(kit, { lists.Door, lists.GraveAt }, { many.Door, many.GraveAt })
+	for kind, some in chosen do -- the lists keep the others
+		for _, p in some do
+			table.remove(lists[kind], table.find(lists[kind], p))
 		end
 	end
 
@@ -207,7 +178,6 @@ return function(kit)
 		end
 		pile(d)
 		show(d, 0)
-		kit:noise(d.part, false, "Hammering")
 		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { kind = "Task" })
 		local t
 		t = kit:task(d.part, {
@@ -219,7 +189,6 @@ return function(kit)
 				todo[d.part]()
 				d.shut = true
 				show(d, 9)
-				kit:sound("DoorSafe", d.part, 0.8, 200)
 				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is boarded up. It can't get in")
 				clawable(d)
 				jobs:did(1, d.part.Position)
@@ -229,7 +198,6 @@ return function(kit)
 		busy[d.part] = t
 		todo[d.part] = function()
 			todo[d.part], busy[d.part] = nil, nil
-			d.part:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
@@ -305,7 +273,6 @@ return function(kit)
 		if ground then -- the tenth one lies on a slope
 			Spots.settle(parts, CFrame.new(ground) * at.CFrame.Rotation, Vector3.new(4, 0, 6.6))
 		end
-		kit:noise(at, false, "Digging")
 		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { kind = "Task" })
 		local t
 		t = kit:task(at, {
@@ -343,7 +310,6 @@ return function(kit)
 		busy[at] = t
 		todo[at] = function()
 			todo[at], busy[at] = nil, nil
-			at:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
@@ -355,14 +321,6 @@ return function(kit)
 		for _, at in chosen.GraveAt do
 			if todo[at] then
 				todo[at]()
-			end
-		end
-	end)
-	kit:everyTick(function() -- he hears where they are at it (Client/Noises)
-		for part, t in busy do
-			local on = next(t.workers) ~= nil
-			if part:GetAttribute("On") ~= on then
-				part:SetAttribute("On", on)
 			end
 		end
 	end)
@@ -378,8 +336,14 @@ return function(kit)
 	---------------------------------------------------------------- getting out
 	-- a truck at two of the three gates. Over the third road the hillside has come down: most likely the one furthest from tonight's work
 	local roads, shut, most = {}, 1, 0
+	local work, all = Vector3.zero, #chosen.Door + #chosen.GraveAt
+	for _, some in chosen do
+		for _, p in some do
+			work += p.Position / all
+		end
+	end
 	for i = 1, 3 do
-		local far = away(props["RoadEnd" .. i].Position, middle) + kit.rng:NextNumber(0, 140)
+		local far = ((props["RoadEnd" .. i].Position - work) * Vector3.new(1, 0, 1)).Magnitude + kit.rng:NextNumber(0, 140)
 		if far > most then
 			shut, most = i, far
 		end
@@ -475,7 +439,6 @@ return function(kit)
 		folder.Name, folder.Parent = "Way out", map
 		ray(ghost(foot, folder), ghost(foot + Vector3.new(0, 90, 0), folder), 11, NumberSequence.new(0.55, 1), folder) -- to be seen over the trees
 		local crank = props["TruckCrank" .. road.i]
-		kit:noise(crank, false, "Somebody cranks a truck")
 		table.insert(places, { part = crank, title = road.title, label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine",
 			said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " runs. Climb on the back", sound = "TruckStart", way = road,
 			step = function(n) -- all over the map, with every turn
@@ -494,7 +457,6 @@ return function(kit)
 		leave:unlock(place.way)
 		props["Truck" .. i]:SetAttribute("Running", true) -- Client/Getaway
 		busy[place.part] = nil
-		place.part:SetAttribute("On", false)
 		place.part.Lever:Destroy()
 		for _, d in place.part:GetChildren() do
 			if d:IsA("BasePart") then

@@ -138,7 +138,7 @@ local services = {
 	RunService = { IsStudio = function() return true end, IsServer = function() return true end, IsClient = function() return false end, IsRunning = function() return true end },
 	CollectionService = { AddTag = function(_, p, t) tags[p] = t end, RemoveTag = function(_, p) tags[p] = nil end },
 	ReplicatedStorage = {
-		State = state, Shared = { Config = "Config", Span = "Span", Sight = "Sight" },
+		State = state, Shared = { Config = "Config", Pack = "Pack", Span = "Span", Sight = "Sight" },
 		Remotes = { Effect = { FireAllClients = function(_, name, ...) table.insert(log, { name, ... }) end, FireClient = function(_, _, name, ...) table.insert(log, { name, ... }) end } },
 	},
 }
@@ -148,7 +148,7 @@ local env = {
 	workspace = { GetServerTimeNow = function() return now end },
 	task = fakeTask, os = { clock = function() return now end, time = os.time },
 	Vector3 = Vector3, CFrame = CFrame, Color3 = roblox.Color3, Enum = roblox.Enum, Instance = { new = function(what) return what == "Attachment" and {} or Instance_.new(what) end }, UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, ColorSequence = roblox.ColorSequence, NumberSequence = roblox.NumberSequence, Vector2 = roblox.Vector2, Random = { new = function() return { NextInteger = function(_, a, b) return math.random(a, b) end, NextNumber = function() return math.random() end } end },
-	script = { Parent = { Actors = "Actors", Combat = "Combat", Tally = "Tally" } },
+	script = { Parent = { Config = "Config", Actors = "Actors", Combat = "Combat", Tally = "Tally" } },
 	typeof = roblox.typeof or typeof, warn = print, table = table,
 }
 local loaded = { Actors = Actors, Combat = Combat, Tally = { tool = function(a, name, what) table.insert(tally, name .. " " .. what) end } }
@@ -161,6 +161,7 @@ local function load(path)
 	return f()
 end
 loaded.Config = load("scripts/ReplicatedStorage/Shared/Config.luau")
+loaded.Pack = load("scripts/ReplicatedStorage/Shared/Pack.luau")
 loaded.Span = load("scripts/ReplicatedStorage/Shared/Span.luau")
 local Config = loaded.Config
 local Helpers = load("scripts/ServerScriptService/Game/Helpers.luau")
@@ -172,7 +173,7 @@ local function actor(name, role, x, z)
 	local char = Instance_.new("Model")
 	char.Parent = mapFolder
 	local root = setmetatable({ Size = V3(2, 2, 1), CFrame = CFrame.new(x, FEET, z), AssemblyLinearVelocity = V3() }, { __index = function(r, k) return k == "Position" and rawget(r, "CFrame").Position or nil end })
-	local a = { name = name, role = role, alive = true, char = char, root = root, hum = { HipHeight = 2 }, stunnedUntil = 0, immuneUntil = 0, mods = {} }
+	local a = { name = name, role = role, alive = true, char = char, root = root, hum = { HipHeight = 2 }, stunnedUntil = 0, immuneUntil = 0, mods = {}, flares = 0, helps = 0 }
 	table.insert(Actors.list, a)
 	return a
 end
@@ -221,6 +222,26 @@ local function check(what, ok)
 		bad += 1
 		print("  NO  " .. what)
 	end
+end
+
+---------------------------------------------------------------- two places, any mix
+do
+	fresh()
+	local Pack = loaded.Pack
+	local function has(a)
+		return a.flares .. " " .. (a.helps or 0) .. " " .. (a.char:GetAttribute("Flares") or 0) .. " " .. (a.char:GetAttribute("Helpers") or 0)
+	end
+	local a = actor("Ann", "Survivor", 0, 0)
+	check("two flares", Pack.give(a, "Flare") == nil and Pack.give(a, "Flare") == nil and has(a) == "2 0 2 0")
+	check("no third", Pack.leaves(a.char, "Flare") == false and Pack.give(a, "Flare") == nil and has(a) == "2 0 2 0")
+	check("full: a flare stays for the bandage", Pack.give(a, "Bandage") == "Flare" and has(a) == "1 1 1 1" and a.helper == "Bandage")
+	check("again: two bandages", Pack.give(a, "Bandage") == "Flare" and has(a) == "0 2 0 2")
+	check("no third bandage", Pack.leaves(a.char, "Bandage") == false)
+	check("back to a flare", Pack.give(a, "Flare") == "Bandage" and has(a) == "1 1 1 1")
+	Pack.spend(a, "Bandage")
+	check("used up", has(a) == "1 0 1 0" and a.helper == nil and a.char:GetAttribute("Helper") == nil)
+	Pack.spend(a, "Flare")
+	check("empty", Pack.count(a.char) == 0)
 end
 
 ---------------------------------------------------------------- bandage

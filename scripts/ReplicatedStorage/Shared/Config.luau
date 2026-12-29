@@ -107,13 +107,14 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). The bar of a task fills by itself, and skill checks speed it up: "you dont NEED to do the skill checks, but they
 -- speed up ur progress but they are also a lil hard and its a risk" (Brady, 29 Dec 2026, 00:37 ET). "with half goods, 40% fines, 10% perfects, no misses you finish in 23s".
 -- Since 03:00 ET a check pops up only now and then: "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every
--- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10, 7.5 and minus 5 %.
+-- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10 and 7.5 %.
+-- 29 Dec, 13:13 ET, after playing 713: one that is let go by is a miss as well, and a miss takes nothing away any more (it was 5 %). It is loud and puts them on Krampus's list.
 -- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar. Final: in a last one so
 -- much of that. Every: seconds from one check to the next, somewhere in between, so nobody can tap along.
 -- Within: how near the middle, in seconds. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
--- Worked out: 23 s with his mix, 25 s for an ordinary player, 18 s for one who never leaves the middle, 46 s for one who presses nothing. A last one: 61, 65, 47, 122 s.
-Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = -0.05 }, Final = 0.39, Every = { 4, 5 },
+-- Worked out: 23 s with his mix, 24 s for an ordinary player, 18 s for one who never leaves the middle, 46 s and ten misses for one who presses nothing. A last one: 61, 63, 47, 122 s.
+Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.39, Every = { 4, 5 },
 	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
@@ -137,7 +138,17 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Machine = { "A machine", 130 },
+	-- How loud, at the ear (rms of the loudest 0.3 s, method/sound-levels.md; the night is 0.03). Who listens decides (Brady, 29 Dec 2026: "if im the monster and im jsut barely in range to hear a
+	-- task be completed i get the visual indicator and i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task").
+	-- The monster, for everything that has a sign: Near at the most, right beside it, and Edge where the sign ends. Wind: so much more in the worst of a gust or in the whiteout.
+	-- Survivors, for work, misses, finished jobs and people climbing: Own beside it, gone Around studs away. The last jobs of a map ring as far as All.
+	Level = { Near = 0.14, Edge = 0.06, Wind = 1.2, Own = 0.11, Around = 40, All = 200 },
+	-- Feet of survivors, as survivors hear them (Brady, 29 Dec 2026: running "ESP those of the other players shouldnt be allat loud cuz rn its a bit loud and at the start theres js so much running noise").
+	-- Volumes: one's own, the others', and how far those carry. Most: only the nearest so many of the others at a time. Before: Step 0.32, 0.6, 42. Creep 0.16, 0.35, 14. Run 0.45, 1, 90, and everybody at once.
+	-- His own feet stay as they were (Client/Steps, Weight): they are a warning. He hears people run by the rule above.
+	Feet = { Step = { 0.24, 0.25, 22 }, Creep = { 0.14, 0.2, 10 }, Run = { 0.28, 0.35, 28 }, Most = 2 },
+	Charm = 130, -- somebody uses the thing against this monster. The word: its Short name
+	Done = 330, -- a job is finished (Game/Anywhere). Until 29 Dec 2026 he saw that across the whole map and heard nothing
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
@@ -265,17 +276,18 @@ Config.Topples = {
 	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge", Logs = "Log stack", Hay = "Haystack" },
 }
 
--- The second pocket (Game/Helpers, Client/Helpers), one key: R. Since 29 Dec 2026 there are two things to carry in the whole game: one flare (Q) and one bandage (R), and
--- nothing ever has to be swapped (Brady said yes to that at 14:43 ET). Many: bandages in the chests, for 1 to 7 survivors.
+-- What somebody carries (Shared/Pack): two places, any mix of flares (Q) and bandages (R) (Brady, 29 Dec 2026, 14:17 ET). Each kind has its own key, so there is nothing to choose.
+-- Here: the bandage (Game/Helpers, Client/Helpers). Many: bandages in the chests, for 1 to 7 survivors.
 -- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
 -- Strings = 0: the string of cans is built and tested, but waits for a later update. Extra: strings in the chests for everybody and so many more.
 Config.Helpers = {
-	On = 1, Many = { 1, 1, 2, 2, 3, 3, 4 }, Strings = 0, Extra = 0,
+	On = 1, Many = { 1, 2, 2, 3, 4, 4, 5 }, Strings = 0, Extra = 0,
 	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
 		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
 	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly
 		Tip = "Tie it here. When he walks in, all of you see him", Where = "Stand in a door or between two trees, then tie it" },
 }
+Config.Packed = { Flare = true, [Config.Helpers.Bandage.Name] = true, [Config.Helpers.Cans.Name] = true } -- what goes into one of the two places, not into the hands
 -- What stands on the screen for a thing in the hands (Client/Held), by its name
 Config.Carries = {
 	Bone = "Bring it to the grave", ["Blue paint"] = "Paint a door with it, so that it stays out", Dynamite = "Bring it to the tunnel", Present = "Put it in the boots by a door",

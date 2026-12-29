@@ -1,4 +1,4 @@
---[[ The second pocket (Brady, 29 Dec 2026, from plan/COUNTERPLAY.md): one thing beside the flare, used with R. Numbers and words: Config.Helpers.
+--[[ Bandages, and the string of cans while it is on (Brady, 29 Dec 2026, from plan/COUNTERPLAY.md), used with R. How many somebody can carry: Shared/Pack. Numbers and words: Config.Helpers.
      What it looks like, and the bar on the screen: Client/Helpers. The line that says what it does: Client/Held.
        Bandage          heals the first hit. Stand still for Alone seconds, or Friend seconds when somebody else does it for you. Once a night for everybody,
                         and he hears it. What is done stays done when you stop
@@ -6,12 +6,13 @@
                         for Shows seconds, and he stumbles. It rings for a borrowed face and for the Yeti under the snow too. He can go round it, or strike
                         it down. Nothing tells him that it is there: he has to look, or stand still and listen
      No other item stuns him (Brady's rule: one of them at a time, Config.Stun.Immunity).
-       kit.helpers:is(name)  :held(a)  :hold(a, name)   the same as in Game/Charms      kit.helpers:use(a)     R, also for bots      :bot(a) ]]
+       kit.helpers:is(name)  :hold(a, name)   exactly one of these, or none           kit.helpers:use(a)     R, also for bots      :bot(a) ]]
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Pack = require(ReplicatedStorage.Shared.Pack)
 local Span = require(ReplicatedStorage.Shared.Span)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
@@ -36,15 +37,11 @@ end
 function Helpers:is(name)
 	return name == BANDAGE or name == CANS
 end
-function Helpers:held(a)
-	return a.helper
-end
 function Helpers:hold(a, name)
 	if a.helping then
 		self:stop(a)
 	end
-	a.helper = name
-	a.char:SetAttribute("Helper", name)
+	Pack.set(a, name or BANDAGE, name and 1 or 0)
 end
 
 local function free(a)
@@ -100,7 +97,7 @@ function Helpers:use(a)
 		end
 		return false
 	elseif not a.helper then
-		kit:hint(a, H.Strings > 0 and "Your second pocket is empty. Look in the chests" or "You have no bandage. Look in the chests")
+		kit:hint(a, H.Strings > 0 and "You have nothing for that. Look in the chests" or "You have no bandage. Look in the chests")
 		return false
 	elseif not free(a) or (a.root.AssemblyLinearVelocity * FLAT).Magnitude > 25 then
 		return false
@@ -157,7 +154,7 @@ function Helpers:works(a, o, dt)
 		return
 	end
 	self:stop(a)
-	self:hold(a, nil)
+	Pack.spend(a, who and BANDAGE or CANS)
 	if who then
 		who.hurt, who.mended, who.mend = false, true, nil
 		who.char:SetAttribute("Hurt", nil)

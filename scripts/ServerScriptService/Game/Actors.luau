@@ -93,7 +93,8 @@ function Actors.add(char, role, player, name)
 		stamina = 1,
 		sprintHeld = false,
 		tired = 0,
-		flares = 0,
+		flares = 0, -- and bandages: Shared/Pack
+		helps = 0,
 		safe = false, -- true: nothing can catch them (Dev)
 		carrying = nil,
 		warmth = 1,

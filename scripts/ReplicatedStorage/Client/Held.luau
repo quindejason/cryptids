@@ -1,5 +1,5 @@
 --[[ What you have, and what it does (Brady, 29 Dec 2026: "make sure every item has a description on ur screen somewhere when u have it equipped"). One row for each
-     thing: its picture, its name, one line, and the key that uses it. For everything: a flare or what tonight's monster can't stand (Q), the second pocket (R), and
+     thing: its picture, its name, one line, and the key that uses it. For everything: flares (Q), bandages (R), how many of them you have (two at the most, Shared/Pack), and
      what you carry in your hands (G puts it down). It stands there as long as you have the thing. New things come in bright, and then step back a little.
      Bottom left, over the row of pictures (Client/Hud). Not the top left: Roblox's chat and Discord lie there. On a phone it is in the middle of the left side, over
      the stick, and nothing in it takes a touch.
@@ -71,8 +71,8 @@ function Held.step(dt)
 		local left = char:GetAttribute("Shots")
 		fill("Stun", K.Name, K.Icon, K.Tip .. (left and " (" .. left .. " left)" or ""), dt)
 	else
-		local flare = (char:GetAttribute("Flares") or 0) > 0
-		fill("Stun", flare and "Flare" or nil, "Flare", Config.Stun.Tip, dt)
+		local flares = char:GetAttribute("Flares") or 0
+		fill("Stun", flares > 1 and flares .. " flares" or flares > 0 and "Flare" or nil, "Flare", Config.Stun.Tip, dt)
 	end
 	local helper = char:GetAttribute("Helper")
 	local H = helper == Config.Helpers.Bandage.Name and Config.Helpers.Bandage or helper == Config.Helpers.Cans.Name and Config.Helpers.Cans or nil
@@ -85,7 +85,7 @@ function Held.step(dt)
 		now = char:GetAttribute("Hurt") == true or View.mate ~= nil
 		text = View.mate and "Bandage " .. (View.mate:GetAttribute("DisplayName") or "your friend") or now and H.Tip or H.Idle
 	end
-	fill("Help", H and H.Name, H and H.Icon, text, dt, now)
+	fill("Help", H and ((char:GetAttribute("Helpers") or 1) > 1 and "2 " .. string.lower(H.Short) .. (H.Short:sub(-1) == "s" and "" or "s") or H.Name), H and H.Icon, text, dt, now)
 	local thing = char:GetAttribute("Carrying")
 	fill("Drop", thing, thing and Art.Cells[thing] and thing or "Drop", thing and (Config.Carries[thing] or "Bring it to where it belongs"), dt)
 end

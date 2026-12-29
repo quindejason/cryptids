@@ -24,23 +24,30 @@
                      step = function(n, all): after every step of the work, if you need it
      The two rows on the screen: attribute Tasks of State, "Person,1,4;Flame,0,4", drawn by Client/Hud.
 
-     Anywhere.far(list, least)   for choosing tonight's places: the parts of list that lie far enough from where the survivors start (Config.Start.Far), in the same order. If
-                          those are fewer than least, the farthest of the others too. Call it before anybody has moved
+     Anywhere.far(list, least [, studs])   the parts of list that lie far enough from where the survivors start (Config.Start.Far), in the same order. If those are fewer than
+                          least, the farthest of the others too. Call it before anybody has moved
+     Anywhere.choose(kit, { listA, listB }, { a, b })   which places it is tonight, a of the one kind and b of the other -> two lists. For a: need + spares. Two of a kind as far
+                          apart as the map allows, so that nobody guards the last two at once (Brady, 29 Dec 2026: "every task has the amount needed +1 so there's only one
+                          redundancy"), then away from the start, then the two kinds from each other. A small lobby plays on a part of the map (AREA)
+     In Studio the attribute Places of State says how many are open, how close the two closest of a kind are, and how near the start the nearest is
      Anywhere.scent(kit)  only for a bot as the monster: when it has had nobody near for a while it learns where the nearest one was who doesn't hide, so that a
                           test round doesn't stand still. A player saw a wide orange arc towards them until 29 Dec 2026. Brady: "that isnt necessary since
                           we have the other visual indicators" (every noise has its own sign: Client/Cues.heard) ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
--- What the monster reads where one of them is done, by its icon. says = "..." in the list of kinds wins
-local SAYS = {
-	Lost = "Somebody was dug out", SignalFire = "A signal fire burns", Bone = "Bones are buried", Chime = "A chime hangs still", Logs = "Logs are gone", Pump = "A pump runs",
-	Boots = "A boot is full", Shrine = "A shrine burns", Dynamite = "A slide is cleared", Wire = "Wires are joined", Gate = "A house is boarded up", Grave = "A grave is open",
+-- What is heard where one of them is done, and what the monster reads there, by its icon: { word, sound, volume, speed }. says = "..." in the list of kinds wins. Everybody hears it from
+-- Config.Noise.Done studs; he sees the sign only as far as he hears it (Brady, 29 Dec 2026: "any noise indicator u get is smth u can ACTUALLY hear in game")
+local DONE = {
+	Lost = { "Somebody was dug out", "Gasp", 1 }, SignalFire = { "A signal fire burns", "FireWhoosh", 0.8 }, Bone = { "Bones are buried", "Bones", 1 }, Chime = { "A chime hangs still", "Bell", 0.4, 1.1 },
+	Logs = { "Logs are gone", "Collapse", 1 }, Pump = { "A pump runs", "TruckStart", 0.7, 1.25 }, Boots = { "A boot is full", "Bell", 0.3, 1.7 }, Shrine = { "A shrine burns", "Bell", 0.35, 1.35 },
+	Dynamite = { "A slide is cleared", "RockFall", 1 }, Wire = { "Wires are joined", "Breaker", 0.9 }, Gate = { "A house is boarded up", "DoorSafe", 0.8 }, Grave = { "A grave is open", "LogDrop", 1, 0.8 },
 }
 
 -- How many, by survivors at the start, 1 to 7: of the kind that matters most on the map, and of the other one. Brady, 29 Dec 2026: "it should go back to being 1.5x tasks times
@@ -56,6 +63,18 @@ local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybo
 
 local Anywhere = {}
 Anywhere.__index = Anywhere
+
+-- Where the survivors start: the middle of them. Only right as long as nobody has moved
+local function beginning()
+	local people, start = Actors.survivors(), Vector3.zero
+	for _, s in people do
+		start += s.root.Position / #people
+	end
+	return #people > 0 and start or nil
+end
+local function flat(a, b)
+	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
+end
 
 -- So many of each of the two kinds for n survivors
 local function count(kinds, n)
@@ -74,12 +93,15 @@ function Anywhere.new(kit, text, kinds)
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
-	local wait = 0
+	local wait, start = 0, beginning()
 	kit:everyTick(function(dt)
 		wait -= dt
 		if wait <= 0 and not self.over then
 			wait = 0.5
 			self:settle()
+			if start and RunService:IsStudio() then
+				State:SetAttribute("Places", self:report(start))
+			end
 		end
 	end)
 	return self
@@ -94,23 +116,20 @@ function Anywhere.staying(kit)
 	return math.max(1, n)
 end
 
-function Anywhere.far(list, least)
-	local people, start = Actors.survivors(), Vector3.zero
-	for _, s in people do
-		start += s.root.Position / #people
-	end
-	if #people == 0 then
+function Anywhere.far(list, least, studs)
+	local start = beginning()
+	if not start then
 		return table.clone(list)
 	end
 	local ways = {}
 	for _, p in list do
-		table.insert(ways, ((p.Position - start) * Vector3.new(1, 0, 1)).Magnitude)
+		table.insert(ways, flat(p.Position, start))
 	end
 	local order = table.clone(ways)
 	table.sort(order, function(a, b)
 		return a > b
 	end)
-	local limit = math.min(Config.Start.Far, order[math.min(least, #order)] or 0)
+	local limit = math.min(studs or Config.Start.Far, order[math.min(least, #order)] or 0)
 	local out = {}
 	for i, p in list do
 		if ways[i] >= limit then
@@ -120,8 +139,75 @@ function Anywhere.far(list, least)
 	return out
 end
 
+-- AREA: how far from the start tonight's work may lie, for 1 to 7 survivors, before it counts against a place. SAME, CROSS: farther apart than that is no better, for two of a
+-- kind and for one of each. LEAST: never nearer to the start than that, as long as there are enough others
+local AREA = { 260, 260, 270, 290, 320, 360, 420 }
+local SAME, CROSS, LEAST, WAYS = 220, 110, 100, 60
+function Anywhere.choose(kit, lists, counts)
+	local start, rng, far = beginning() or kit.map.WorldPivot.Position, kit.rng, Config.Start.Far
+	local area = AREA[math.clamp(kit.n, 1, #AREA)]
+	local from, order = {}, {}
+	for k, list in lists do
+		from[k] = Anywhere.far(list, counts[k], LEAST)
+		for _ = 1, math.min(counts[k], #list) do
+			table.insert(order, k)
+		end
+	end
+	local best, most
+	for _ = 1, WAYS do -- so many ways to choose, each place the best one for those that are there already, and of these ways about the best
+		rng:Shuffle(order)
+		local left, out = { table.clone(from[1]), table.clone(from[2]) }, { {}, {} }
+		local same, cross, near, over = SAME, CROSS, far, 0
+		for _, k in order do
+			local at, top, apart, other, way
+			for i, p in left[k] do
+				local a, b, d = 300, 150, flat(p.Position, start)
+				for _, q in out[k] do
+					a = math.min(a, flat(p.Position, q.Position))
+				end
+				for _, q in out[3 - k] do
+					b = math.min(b, flat(p.Position, q.Position))
+				end
+				local worth = math.min(a, 2 * b) - 0.5 * math.max(0, d - area) - math.max(0, far - d) + rng:NextNumber(0, 40)
+				if not top or worth > top then
+					at, top, apart, other, way = i, worth, a, b, d
+				end
+			end
+			if at then
+				table.insert(out[k], table.remove(left[k], at))
+				same, cross, near = math.min(same, apart), math.min(cross, other), math.min(near, way)
+				over += math.max(0, way - area) / #order
+			end
+		end
+		local worth = same + 0.6 * cross - 0.5 * over - 1.5 * (far - near) + rng:NextNumber(0, 25) -- and not the same ones every night
+		if not most or worth > most then
+			best, most = out, worth
+		end
+	end
+	return best[1], best[2]
+end
+
 function Anywhere:places(i, fn)
 	self.kinds[i].places = fn
+end
+
+function Anywhere:report(start) -- for tests
+	local said = {}
+	for _, k in self.kinds do
+		local list, carried, hands, sure = {}, 0, nil, 0
+		if k.places and k.got < k.need then
+			list, carried, hands, sure = k.places()
+		end
+		local apart, near = math.huge, math.huge
+		for i, p in list do
+			near = math.min(near, flat(p.at, start))
+			for j = i + 1, #list do
+				apart = math.min(apart, flat(p.at, list[j].at))
+			end
+		end
+		table.insert(said, ("%s %d of %d, open %d + %d on the way, apart %.0f, from the start %.0f"):format(k.icon, k.got, k.need, #list, (carried or 0) + (hands or 0) + (sure or 0), apart, near))
+	end
+	return table.concat(said, " | ")
 end
 
 local function begun(t) -- somebody is at it, or has left something done there
@@ -201,15 +287,15 @@ end
 
 function Anywhere:did(i, at)
 	local k = self.kinds[i]
+	local d = DONE[k.icon] or { "Something is done here", "Lever", 1 }
+	if at then
+		self.kit:sound(d[2], at, d[3], Config.Noise.Done, d[4], k.says or d[1], true)
+	end
 	if k.got >= k.need then
 		return
 	end
 	k.got += 1
 	self:tell()
-	local c = Actors.cryptid()
-	if c and c.player and at then
-		Effect:FireClient(c.player, "Ripple", at, k.says or SAYS[k.icon] or "Something is done here")
-	end
 	if k.got == k.need and k.close then
 		k.close()
 	end
@@ -235,10 +321,6 @@ function Anywhere.final(kit, places, done)
 		local told, t = false, nil
 		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
 			step = function(n, all)
-				local c = Actors.cryptid()
-				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1], true)
-				end
 				if not told and n >= all * 0.35 then
 					told = true
 					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way

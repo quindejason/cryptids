@@ -107,9 +107,9 @@ function Topples:land(o)
 	part:PivotTo(o.to)
 	part.CanCollide = false
 	local mid = o.at + o.way * o.long / 2
-	self.kit:sound(o.tree and "LogDrop" or "PlankDrop", mid, 1, 150)
+	self.kit:sound(o.tree and "LogDrop" or "PlankDrop", mid, 1, 150, nil, "Something falls")
 	if not o.tree then
-		self.kit:sound("LogDrop", mid, 0.7, 120, 1.3)
+		self.kit:sound("LogDrop", mid, 0.7, 120, 1.3, false)
 	end
 	-- Solid only once nobody stands in it: nothing may be pushed through the ground.
 	for _ = 1, 40 do
@@ -341,7 +341,7 @@ function Topples:fell(o, a)
 	o.part:SetAttribute("Fall", o.to)
 	o.part:SetAttribute("Fell", workspace:GetServerTimeNow())
 	a.char:SetAttribute("Yank", workspace:GetServerTimeNow()) -- the arm (Client/Gait)
-	self.kit:sound(o.tree and "HouseCreak" or "GateSqueal", o.part, 1, 120)
+	self.kit:sound(o.tree and "HouseCreak" or "GateSqueal", o.part, 1, 120, nil, "Something gives way")
 	Tally.tool(a, word(o), "Used")
 	local c = Actors.cryptid()
 	local from = c and c.root.Position

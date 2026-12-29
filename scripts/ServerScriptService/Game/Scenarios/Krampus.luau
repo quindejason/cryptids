@@ -10,10 +10,6 @@ local Naughty = require(script.Parent.Parent.Naughty)
 local State = game:GetService("ReplicatedStorage").State
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
-local APART = 150 -- studs between two of tonight's places of one kind, so that he can't stand beside both
-local BETWEEN = 60 -- and between a shrine and a pair of boots
-local FAR_OFF = Config.Start.Far -- nothing to do closer than this to where they start
-local AREA = { 260, 270, 290, 320, 360, 420 } -- with 3, 4, .. 8 people: how far from where they start tonight's work may lie. A small lobby plays on a small part of the map
 local AGAIN = 7 -- seconds until a present that got lost lies there again
 
 local FLAT = Vector3.new(1, 0, 1)
@@ -26,33 +22,6 @@ local function glow(flame, on, range, k)
 	flame.PointLight.Enabled = on
 	flame.PointLight.Range = range or 24
 	flame.PointLight.Brightness = k or 1.6
-end
-
--- Which places it is tonight: spread out, but in a small lobby not far from where they begin. others = places of the other kind
-local function choose(kit, all, count, middle, others)
-	local list, out = table.clone(all), {}
-	kit.rng:Shuffle(list)
-	local area = AREA[math.clamp(kit.n + 1 - 2, 1, #AREA)]
-	while #out < count and #list > 0 do
-		local best, least
-		for i, p in list do
-			local at = p.Position
-			local cost = 1.4 * math.max(0, away(at, middle) - area) + 12 * math.max(0, FAR_OFF - away(at, middle)) + kit.rng:NextNumber(0, 30)
-			local near = 1e6
-			for _, o in out do
-				near = math.min(near, away(o.Position, at))
-			end
-			cost += 5 * math.max(0, APART - near) + (#out > 0 and 0.35 * math.max(0, near - 230) or 0)
-			for _, o in others do
-				cost += 6 * math.max(0, BETWEEN - away(o.Position, at))
-			end
-			if not least or cost < least then
-				best, least = i, cost
-			end
-		end
-		table.insert(out, table.remove(list, best))
-	end
-	return out, list
 end
 
 return function(kit)
@@ -75,8 +44,18 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local pairs_, full = choose(kit, every("Boots"), jobs.kinds[1].need + jobs.spares, middle, {})
-	local dark, lit = choose(kit, every("Shrine"), jobs.kinds[2].need + jobs.spares, middle, pairs_)
+	local boots_, shrines = every("Boots"), every("Shrine")
+	local pairs_, dark = Anywhere.choose(kit, { boots_, shrines }, { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares })
+	local function others(all, some)
+		local out = {}
+		for _, p in all do
+			if not table.find(some, p) then
+				table.insert(out, p)
+			end
+		end
+		return out
+	end
+	local full, lit = others(boots_, pairs_), others(shrines, dark)
 
 	---------------------------------------------------------------- 1. the boots
 	local open, lying, gone = {}, {}, {} -- boots that wait, presents on the ground, and since when there is one too few at a pair
@@ -130,7 +109,6 @@ return function(kit)
 				kit:letGo(a, true)
 				open[boots]()
 				fill(boots)
-				kit:sound("Bell", boots, 0.3, 110, 1.7)
 				jobs:did(1, boots.Position)
 			end,
 		})
@@ -255,7 +233,6 @@ return function(kit)
 				for k = 1, 3 do
 					candle(shrine, k, true)
 				end
-				kit:sound("Bell", shrine, 0.35, 120, 1.35)
 				jobs:did(2, shrine.Position)
 			end })
 		filling[shrine] = t
@@ -329,7 +306,7 @@ return function(kit)
 		if place.how == "Church" then
 			Effect:FireAllClients("Bell", props.BellRope)
 		else
-			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88)
+			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88, "The big bell")
 			Effect:FireAllClients("PostBell", place.part)
 		end
 	end
