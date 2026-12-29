@@ -184,6 +184,7 @@ end
 ---------------------------------------------------------------- where it heard something
 local heard = {}
 local STAY = 3.6
+local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.heard(position, text, range, o)
 	o = o or {}
 	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") then
@@ -193,7 +194,9 @@ function Cues.heard(position, text, range, o)
 	if far > range or far < (o.near or 9) then
 		return
 	end
-	Senses.ring(position, o.ring or 16)
+	if not o.seen then
+		Senses.ring(position, o.ring or 16)
+	end
 	for i = #heard, 1, -1 do -- somebody works at a machine: the place says one thing, not "A winch" and "A machine" on top of each other. The word for the work wins
 		local h = heard[i]
 		if (h.at - position).Magnitude < 8 and h.key ~= o.key then
@@ -223,15 +226,43 @@ function Cues.heard(position, text, range, o)
 	for i = 1, 2 do
 		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
-		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
+		arcs[i] = View.make("UIStroke", { Color = o.seen and Hot or View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, under = o.under, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, under = o.under, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
+	if o.seen then
+		heard[#heard].words.TextColor3 = Hot
+	end
 	if #heard > 7 then
 		heard[1].since = -99
+	end
+end
+
+-- Whom he sees through walls (SeenUntil: the count, the list, a light). In his picture their outline is enough. Beside or behind him nothing said where to turn, so
+-- somebody read off the list behind his back was as good as not read (28 Dec 2026): there a sign stands at the edge on that side, as for a noise
+local marked = setmetatable({}, { __mode = "k" })
+local function stepMarked(char)
+	local t = workspace:GetServerTimeNow()
+	for _, s in View.actors("Survivor") do
+		local til = s:GetAttribute("SeenUntil") or 0
+		local root = s:FindFirstChild("HumanoidRootPart")
+		if not root or til == marked[s] then
+			continue
+		end
+		marked[s] = til
+		local sign
+		for _, h in heard do
+			sign = h.key == s and h or sign
+		end
+		if sign then -- the same one, for longer (the count says it again and again), or no longer
+			sign.stay = os.clock() - sign.since + math.max(0, til - t)
+		elseif til > t + 0.4 and s:GetAttribute("Alive") then
+			local text = (char:GetAttribute("Reading") or 0) > t and char:GetAttribute("Named") or "Marked"
+			Cues.heard(root.Position, text, 1e4, { key = s, part = root, stay = til - t, near = 0, seen = true })
+		end
 	end
 end
 function Cues.sound(name, position, range)
@@ -265,7 +296,6 @@ local function stepHeard()
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
-		h.box.Visible = not full
 		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)
@@ -284,6 +314,7 @@ local function stepHeard()
 			x, y = way.X >= 0 and 1e4 or -1e4, 0
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
+		h.box.Visible = not full and not (h.seen and math.abs(x) < size.X / 2 and math.abs(y) < size.Y / 2)
 		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
 		local half = h.box.AbsoluteSize.Y / 2
 		if View.banner and math.abs(x) < size.X * 0.36 and y + half > size.Y * -0.25 and y - half < size.Y * -0.09 then -- above the announcement, never through it, as in Client/Calls
@@ -303,7 +334,6 @@ end
 
 ---------------------------------------------------------------- every frame
 local lookAt, now, said, over, left, bare = 0, nil, "", "", nil, false
-local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.step(dt)
 	local char, role = View.char(), View.role()
 	local playing = View.playing() and not char:GetAttribute("BeingKilled") and not char:GetAttribute("Killing")
@@ -311,6 +341,9 @@ function Cues.step(dt)
 	if os.clock() > lookAt then
 		lookAt = os.clock() + 0.08
 		now = nil
+		if monster then
+			stepMarked(char)
+		end
 		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
 			local act, text, high, much, hot, plain = moment(char, View.State:GetAttribute("Cryptid"))
 			if act then
