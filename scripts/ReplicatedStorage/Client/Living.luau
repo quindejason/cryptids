@@ -95,6 +95,13 @@ local Lives = {
 	Coal = function(b, t) -- a fire that draws: it flickers, and it breathes in through the door
 		return 0.80 + 0.13 * math.sin(t * 1.5) + 0.17 * math.noise(t * 5.5, 3) + 0.10 * math.noise(t * 13, 9)
 	end,
+	BlackIce = function(b, t) -- a headlamp whose battery is nearly gone: it burns steadily, stutters, goes out, and is there again
+		local gone = t - b.dark
+		if gone > b.rest then
+			b.dark, b.rest, gone = t, 5 + 6 * math.random(), 0
+		end
+		return (0.86 + 0.05 * math.sin(t * 0.9)) * (gone < 0.9 and (math.noise(gone * 17, b.rest) > 0.05 and 1 or 0.10) or 1)
+	end,
 }
 
 -- pieces that move by themselves: body, the joint of the piece, what is known of the body, the time
@@ -106,6 +113,16 @@ local Moves = {
 		end
 		local k = math.max(gone < 1.1 and math.sin(gone / 1.1 * math.pi) or 0, math.min(1, b.heat))
 		weld.C0 = b.grip * CFrame.new(0.012 * math.sin(t * 31) * k, -0.035 * (1 - k) + 0.02 * math.sin(t * 23) * k, 0.045 * math.sin(t * 27) * k)
+	end,
+	Climber = function(b, weld, t) -- three knocks on the ice from inside, slowly. Then nothing for so long that you think you imagined it. While he roars they hammer on it
+		local gone = t - b.shook
+		if gone > b.calm then
+			b.shook, b.calm, gone = t, 6 + 7 * math.random(), 0
+		end
+		local slow = gone < 1.65 and math.max(0, math.sin((gone % 0.55) / 0.55 * math.pi * 2 - 0.6)) or 0
+		local wild = math.min(1, b.heat) * math.abs(math.sin(t * 15))
+		local k = math.max(slow * slow, wild)
+		weld.C0 = b.grip * CFrame.new(0, 0.012 * math.sin(t * 0.8), 0.03 - 0.085 * k) * CFrame.Angles(math.rad(-1.6 * k), math.rad(1.2 * math.sin(t * 0.5)), 0)
 	end,
 }
 

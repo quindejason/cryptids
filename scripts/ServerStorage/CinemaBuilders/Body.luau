@@ -186,6 +186,15 @@ Specs.Coal = setmetatable({ -- Coal sack: a stove that got up and walks. art/sou
 		{ "Horns", V3(2.02, 3.75, -1.35), "Soot" }, { "Horns", V3(-1.79, 3.65, -1.24), "Soot" }, { "Basket", V3(0, -0.9, 3.4), "Sparks" },
 	},
 }, { __index = Specs.Krampus })
+local hung = table.clone(Specs.Yeti.on)
+hung.Case, hung.Climber, hung.Pane = "UpperTorso", "UpperTorso", "UpperTorso"
+Specs.BlackIce = setmetatable({ -- Black ice: splinters where he had fur, and somebody behind the ice of his belly whose lamp still burns. art/source/yeti-ice
+	on = hung,
+	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Case = true },
+	clear = { Pane = 0.02 }, -- a little see-through as a part, or its picture is cut out hard instead of fading
+	sheets = { { COAT, "", 0, 0.51 }, { { "Head", "Climber" }, "", 2.2, 0.92 }, { { "Pane" }, "", 0, 1 }, { nil, "", 1.6, 0.65 } },
+	air = { { "Case", V3(0, 0.15, -1.55), "Fog" }, { "Head", V3(0, 2.95, -2.7), "Breath" } },
+}, { __index = Specs.Yeti })
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -244,6 +253,9 @@ local function build(id, file, at, look)
 		end
 		if s.plain and s.plain[p.Name] then
 			p.Color, p.Material = s.plain[p.Name], Enum.Material.Fabric
+		end
+		if s.clear and s.clear[p.Name] then
+			p.Transparency, p.CastShadow = s.clear[p.Name], false
 		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false
