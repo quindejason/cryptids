@@ -23,7 +23,7 @@ Config.Times = {
 }
 -- How long the lobby waits (Brady, 29 Dec 2026, 18:06 ET, said yes to it). Few: with exactly as many as it takes, so that the friends who are still loading get in (not between two rounds). Join: somebody more
 -- who comes adds so much. Most: never longer than this from the first second, however many come one after the other. Full: nobody else fits in
-Config.Wait = { Few = 75, Join = 15, Most = 105, Full = 10 }
+Config.Wait = { Few = 75, Join = 15, Most = 105, Full = 10, Voted = 3 } -- Voted: so long after the last vote for "Start now" (Game/Vote)
 if RunService:IsStudio() then
 	Config.Wait.Few = 6
 	Config.Times.Countdown = 6

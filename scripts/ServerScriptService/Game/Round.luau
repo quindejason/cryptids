@@ -27,6 +27,7 @@ local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Vote = require(script.Parent.Vote)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Lessons = require(ReplicatedStorage.Shared.Lessons)
 local Weather = require(ReplicatedStorage.Shared.Weather)
@@ -299,18 +300,23 @@ function Round.playOne()
 	phase("Countdown", wait)
 	local began = os.clock()
 	local untilTime = began + wait
-	while os.clock() < untilTime and not Dev.cut do
+	local shown = untilTime -- when it really starts: earlier, once everybody has voted for it (Game/Vote)
+	Vote.open()
+	while os.clock() < shown and not Dev.cut do
 		task.wait(0.25)
 		local is = #readyPlayers()
 		if is < need or test("TestHold") and not Dev.cut then
+			Vote.close()
 			return
 		end
-		local ends = Config.waits(untilTime, began, here, is, os.clock())
-		if ends ~= untilTime then
+		untilTime = Config.waits(untilTime, began, here, is, os.clock())
+		local ends = Vote.ends(readyPlayers(), untilTime, os.clock())
+		if ends ~= shown then
 			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - os.clock())
 		end
-		here, untilTime = is, ends
+		here, shown = is, ends
 	end
+	Vote.close()
 	Dev.cut = false
 	again = true
 
@@ -789,6 +795,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
+	Vote.start()
 	Choice.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()
