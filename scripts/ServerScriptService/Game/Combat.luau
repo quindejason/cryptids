@@ -320,6 +320,11 @@ local function hurt(c, s, w)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	Apart.slip(s, c, math.max(now + H.Slip, c.attackAt))
 	local id = c.char:GetAttribute("CryptidId")
+	local second = Config.Cryptids[id] and Config.Cryptids[id].Second
+	if second and second.Strikes and (c.secondAt or 0) < c.attackAt then -- a leap that hits is a blow too: it waits as long, or the first hit and the kill are one second apart (29 Dec 2026)
+		c.secondAt = c.attackAt
+		setReady(c, "SecondReadyAt", c.secondAt)
+	end
 	Effect:FireAllClients("Hurt", c.char, s.char, Impact.aim(c.root, s.root, w and w.S, w and w.at, id))
 end
 
