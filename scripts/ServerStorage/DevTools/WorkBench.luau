@@ -74,7 +74,8 @@ function B.prompt()
 end
 -- Does the job in front of you as a person would. seconds = no longer than that. Stops after `till` good ones, if given. miss = how often it presses too early
 -- Every line of the answer: seconds, how far (0 to 1)
-function B.play(seconds, till, miss)
+function B.play(seconds, till, miss, spread) -- spread: off by so many seconds, as a person is, so all grades come up. Without it: as soon as it is good
+	local grades = {}
 	local p = B.prompt()
 	if not p then
 		return "nothing to do here"
@@ -113,8 +114,17 @@ function B.play(seconds, till, miss)
 				wrong += 1
 			else
 				good += 1
+				local kind = gui:GetAttribute("Kind")
+				if spread and kind ~= "hold" then
+					local human = math.sqrt(-2 * math.log(1 - math.random())) * math.cos(2 * math.pi * math.random()) * spread
+					task.wait(math.max(0, human + (kind == "needle" and 0.25 or require(game.ReplicatedStorage.Shared.Config).Tasks.Within.Good)))
+				end
 			end
 			pressed = os.clock() + 0.3
+			local before = part:GetAttribute("Work") or 0
+			task.delay(0.28, function()
+				table.insert(grades, string.format("%+.2f", ((part:GetAttribute("Work") or 0) - before) * (require(game.ReplicatedStorage.Shared.Jobs)[part:GetAttribute("Job")] or { all = 0 }).all))
+			end)
 			local press = game.ReplicatedStorage.Inputs.Hands.Press
 			press:Fire(true)
 			while gui:GetAttribute("Kind") == "hold" and gui.Enabled and gui:GetAttribute("Now") do -- until it is in the orange
@@ -125,7 +135,16 @@ function B.play(seconds, till, miss)
 		task.wait()
 	end
 	link:Disconnect()
-	return string.format("%.1f s, %d good, %d checks counted, longest wait %.1f, %d slips heard, %s: %s", os.clock() - from, good, steps, longest, slips, p.Parent and "open" or "done", table.concat(out, " "))
+	local many = {}
+	for _, g in grades do
+		many[g] = (many[g] or 0) + 1
+	end
+	local worth = {}
+	for g, n in many do
+		table.insert(worth, g .. " x" .. n)
+	end
+	table.sort(worth)
+	return "worth " .. table.concat(worth, ", ") .. " | " .. string.format("%.1f s, %d good, %d checks counted, longest wait %.1f, %d slips heard, %s: %s", os.clock() - from, good, steps, longest, slips, p.Parent and "open" or "done", table.concat(out, " "))
 end
 
 -- One kind of check on its own, pressed as a person does: aims at the best moment and is off by `spread` seconds. Works out the best moment from what the mark does,
@@ -137,12 +156,15 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 		return math.sqrt(-2 * math.log(1 - rng:NextNumber())) * math.cos(2 * math.pi * rng:NextNumber()) * spread
 	end
 	local good, bad, presses, last, longest, from = 0, 0, 0, nil, 0, os.clock()
+	local got, worth, Gives = { Perfect = 0, Good = 0, Fine = 0, Miss = 0 }, 0, require(game.ReplicatedStorage.Shared.Config).Tasks.Gives
 	local aim, before, speed = nil, nil, nil
 	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, quit = function() end, press = function(ok)
 		local now = os.clock()
 		longest = last and math.max(longest, now - last) or 0
 		last, aim, before = now, nil, nil
 		good, bad = good + (ok and 1 or 0), bad + (ok and 0 or 1)
+		got[ok or "Miss"] += 1
+		worth += Gives[ok or "Miss"]
 	end })
 	local press
 	for _, c in Inputs:GetChildren() do
@@ -181,8 +203,8 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 			before, speed = nil, nil
 		elseif steady then
 			aim = aim or now + steady + off()
-		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.08 then
-			aim = now + math.max(0, 0.12 + off())
+		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.06 then
+			aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
 		elseif kind ~= "needle" and best and best < 0.4 and not aim and now + best > b.waits then
 			aim = now + best + off()
 		end
@@ -199,7 +221,9 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	end
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
-	return (steady and string.format("every %.1f s: ", steady) or "") .. string.format("%s, off by %.0f ms: %d of %d missed (%.0f %%), %.2f s a check, longest %.2f, %d presses", kind, spread * 1000, bad, all, bad / all * 100, (os.clock() - from) / all, longest, presses)
+	return (steady and string.format("every %.1f s: ", steady) or "")
+		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. %.2f s a check, 17 plain ones take %.1f s, longest wait %.2f, %d presses",
+			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, (os.clock() - from) / all, (os.clock() - from) / math.max(0.1, worth) * 17, longest, presses)
 end
 function B.people(n)
 	local out = {}

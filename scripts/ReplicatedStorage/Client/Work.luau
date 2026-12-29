@@ -464,7 +464,7 @@ local function far(w, char)
 		Beat.wait(w.beat, T.Between)
 		Sounds.play("LowHit", 0.3, 0.9 + 0.1 * at)
 	end
-	w.beat.title = w.job.final[at]
+	w.beat.title = w.job.final[w.at] -- not at: a miss right after a part has begun takes a third back, and the title would jump
 end
 
 -- While they work they look about as far as a head turns on a body that stays where it is, and no further: to look behind them they have to stop (Brady, 28 Dec 2026: "u can only

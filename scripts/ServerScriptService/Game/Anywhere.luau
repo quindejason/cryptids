@@ -6,7 +6,7 @@
        a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs:places(i, fn) what of kind i is still open: fn() returns a list of { at = where, task = its task, shut = takes it away }, how many are carried
-                          and so aren't in the list, and how many hold something for one that is
+                          and so aren't in the list, how many hold something for one that is, and how many are as good as done but not counted yet (a fuse that burns)
      When somebody LEAVES (Brady, 29 Dec 2026: "make sure extra tasks drop if a player leaves, so the tasks stay balanced., but never drop tasks down to being fully complete,
      always leave one uncompleted if you drop them"): each kind goes down to what a round with that many survivors would have had, never below what is done and one more, and not
      below what somebody is working on or carrying. Too many open places close by themselves, only ones nobody has begun and nobody is near. Not for the dead or those who
@@ -102,15 +102,15 @@ function Anywhere:settle()
 		local less = 0
 		for _, k in self.kinds do
 			if k.got < k.need then
-				local list, carried, hands = {}, 0, nil
+				local list, carried, hands, sure = {}, 0, nil, 0
 				if k.places then
-					list, carried, hands = k.places()
+					list, carried, hands, sure = k.places()
 				end
 				local busy = hands or carried or 0
 				for _, p in list do
 					busy += p.task and p.task.workers and next(p.task.workers) and 1 or 0
 				end
-				local new = math.max(count(k, self.o, n), k.got + math.max(1, busy))
+				local new = math.max(count(k, self.o, n), k.got + (sure or 0) + math.max(1, busy))
 				if new < k.need then
 					less += k.need - new
 					k.need, k.thin = new, true
@@ -127,8 +127,8 @@ function Anywhere:settle()
 	end
 	for _, k in self.kinds do -- one spare of each and no more: "3 is js impossible for one monster to manage"
 		if k.thin and k.places and k.got < k.need then
-			local list, carried = k.places()
-			if #list + (carried or 0) <= k.need - k.got + self.spares then
+			local list, carried, _, sure = k.places()
+			if #list + (carried or 0) <= k.need - k.got - (sure or 0) + self.spares then
 				k.thin = nil
 				continue
 			end
