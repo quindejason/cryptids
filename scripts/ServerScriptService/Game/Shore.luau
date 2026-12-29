@@ -1,6 +1,8 @@
 --[[ Nobody gets into deep water, neither monster nor survivor (Brady, 28 Dec 2026: no water deeper than a survivor's waist, nobody ever swims). Shallow water
      is ground for everybody: they wade, a little slower (Actors.depth, Config.Water). Works on any map, from the ground itself: it looks where the water is deeper
-     than Config.Water.Deep, draws a line round it and puts walls there that nobody sees. A map should not need them: tools/Shallow raises the bed. This is the net under it.
+     than Config.Water.Shut, draws a line round it and puts walls there that nobody sees. So whoever builds a map marks such water with something one can see: a rail,
+     rocks, a steep bank. A deep hole smaller than SMALL is left alone. Until 29 Dec 2026 walls stood from 2.9 studs on, along a creek one could have waded through:
+     "in bigfoot theres invisible barriers everywhere around the water" (Brady). A map should not need them: tools/Shallow raises the bed. This is the net under it.
        Shore.begin(map, den, id)   once a round, in a thread of its own. den: where the monster starts. Ground it can walk to from there is "its" ground
        Shore.refresh()         when water has fallen, or a bridge or a jam has moved
        Shore.step(dt)          every step: whoever got in there after all (thrown, shoved, a bad connection) stands on the last good spot again
@@ -10,7 +12,7 @@
      Until 28 Dec 2026 this kept monsters out of all water and washed people ashore. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
-local DEEP = require(ReplicatedStorage.Shared.Config).Water.Deep
+local DEEP = require(ReplicatedStorage.Shared.Config).Water.Shut
 local State = ReplicatedStorage.State
 local Terrain = workspace.Terrain
 local V3 = Vector3.new
@@ -19,6 +21,7 @@ local FLAT = V3(1, 0, 1)
 local STEP = 2 -- studs between two looks at the ground
 local EDGE = 80 -- how far past the last prop it looks: a flat beach goes on for a while before it gets deep
 local OVER, UNDER = 26, 5 -- how far the walls stand over the water and under it: from a high bank it would come down behind a low one
+local SMALL = 40 -- spots: 160 square studs. No walls round a hole smaller than this
 local LOW = 8 -- a bridge lower than this over the water is dry land, nothing gets under it. Under a higher one the walls go on, up to its boards
 
 local Shore = {}
@@ -76,6 +79,33 @@ local function scan(s)
 				if now ~= s then
 					return nil
 				end
+			end
+		end
+	end
+	-- a hole of a few studs is no lake
+	local seen = {}
+	any = false
+	for n0, d0 in v do
+		if d0 > 0 and not seen[n0] then
+			seen[n0] = true
+			local pool = { n0 }
+			local k = 1
+			while pool[k] do
+				local n = pool[k]
+				for _, w in { n - deep, n + deep, n % deep > 0 and n - 1 or -1, n % deep < deep - 1 and n + 1 or -1 } do
+					if not seen[w] and (v[w] or -1) > 0 then
+						seen[w] = true
+						table.insert(pool, w)
+					end
+				end
+				k += 1
+			end
+			if #pool < SMALL then
+				for _, n in pool do
+					v[n], level[n], roof[n] = nil, nil, nil
+				end
+			else
+				any = true
 			end
 		end
 	end
@@ -317,6 +347,19 @@ function Shore.look(at)
 	return now.its[n] and "its" or "apart", now.level[n]
 end
 
+function Shore.close(at) -- within 3 studs of deep water: whoever is put back there stands in the wall
+	local n = now and now.any and cell(now, at)
+	if not n then
+		return false
+	end
+	for _, w in { 0, 1, -1, now.deep, -now.deep, now.deep + 1, now.deep - 1, 1 - now.deep, -now.deep - 1 } do
+		if (now.v[n + w] or -1) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 function Shore.dry(spot, from)
 	for i = 0, 10 do
 		local at = spot:Lerp(from, i / 10)
@@ -325,6 +368,36 @@ function Shore.dry(spot, from)
 		end
 	end
 	return from
+end
+
+local function shore(s, at) -- the nearest place on its land, 3 studs and more from the walls
+	local i0, k0 = math.round((at.X - s.x0) / STEP), math.round((at.Z - s.z0) / STEP)
+	local best, far
+	for r = 1, 60 do
+		if best and r > far + 2 then
+			break
+		end
+		for i = i0 - r, i0 + r do
+			for k = k0 - r, k0 + r, (i == i0 - r or i == i0 + r) and 1 or 2 * r do
+				local n = i * s.deep + k
+				if i > 1 and k > 1 and i < s.wide - 2 and k < s.deep - 2 and s.its[n] then
+					local clear = true
+					for _, w in { -s.deep, s.deep, -1, 1, -2 * s.deep, 2 * s.deep, -2, 2 } do
+						clear = clear and (s.v[n + w] or -1) < 0
+					end
+					local d = math.sqrt((i - i0) ^ 2 + (k - k0) ^ 2)
+					if clear and (not far or d < far) then
+						local p = V3(s.x0 + i * STEP, at.Y, s.z0 + k * STEP)
+						local g = workspace:Raycast(p + V3(0, 30, 0), V3(0, -80, 0), bed)
+						if g and g.Normal.Y > 0.7 then
+							best, far = g.Position, d
+						end
+					end
+				end
+			end
+		end
+	end
+	return best
 end
 
 local function feet(a)
@@ -342,11 +415,15 @@ function Shore.step(dt)
 		local where, level = Shore.look(a.root.Position)
 		if where ~= "wet" then
 			a.soaked = 0
-			if where ~= "apart" and math.abs(a.root.AssemblyLinearVelocity.Y) < 4 then
+			if where ~= "apart" and math.abs(a.root.AssemblyLinearVelocity.Y) < 4 and not Shore.close(a.root.Position) then
 				a.dryAt = a.root.CFrame
 			end
 		elseif feet(a) < level - DEEP + 0.3 then
 			a.soaked = (a.soaked or 0) + dt
+			if a.soaked > 0.5 and not a.dryAt then -- in there from the start
+				local at = shore(now, a.root.Position)
+				a.dryAt = at and a.root.CFrame.Rotation + at + V3(0, a.hum.HipHeight + a.root.Size.Y / 2 + 0.2, 0)
+			end
 			if a.soaked > 0.5 and a.dryAt then
 				a.soaked = 0
 				a.root.CFrame, a.root.AssemblyLinearVelocity = a.dryAt, V3(0, 0, 0)
