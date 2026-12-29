@@ -6,6 +6,7 @@
                        stands on it or hides in it isn't held back by it
        high = 11       only those that stand at least so high over the ground (a player is 5 high)
        wide = 20       only those at least so long
+       deep = true     it stands inside the group of something else on the list: looked for everywhere
      Hills = so many studs of ground or rock between the two, over their heads, count as one large thing. Without it the ground never counts.
      Caves = where one can walk inside a hill: name, from x, z to x, z, from height to height, from the middle of the map. Two people in the same one hear each other as if there were no hill
      Not large, on any map: trees, corn, bushes, fences, log piles, small sheds, single trucks, small tents, stalls, and roofs without walls (dance hall, supper shed, lumber shed).
