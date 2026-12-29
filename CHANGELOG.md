@@ -2515,3 +2515,7 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Vaulting** ("dont limit amount of times u can vault smth"): the limit of three times in 40 seconds and its red line are gone, for players and bots (`Shared/Climb`, `Client/Vault`, `Game/Bots`). No stamina comes back on the way over something (`Game/Actors`).
 - **Small lobbies:** Krampus, the Skinwalker, El Silbón and the Yeti with `Group = "Small"`. Krampus still caught 2, 2 and 3 of them that way, so he gets `Smallest` (speed times 0.91 against 2 and 3, slow 2.1 times as long after a hit) and his chain rests 19 s with 2, not 15.6. Nothing changes from five on.
 - **Untested when written:** all of it, bot rounds are running.
+
+### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
+- Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
+- Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).

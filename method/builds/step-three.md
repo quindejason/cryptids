@@ -4,7 +4,7 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 
 **In it:** shop, odds menu with the pass to pick a monster, lobby signs, teaching, flares and bandages in two places, one spare a task, skill checks where letting go by is a miss, noises by who listens, the last jobs as an alarm for the monster, Bigfoot's sparse prints, the speeds of 14:54, six films with a flare, no burrowing into houses, first part of the phone work.
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
-**State, 2026-12-29 17:05 ET: it is in the shared place, version 722, "19 beta", saved and not published.** Ways back: 713 (live), 683. 714 to 721 are automatic saves of half-built maps.
+**State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
 ## How to put a change after 722 into the place
 1. The place has the scripts of `a9e8270e` (722). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py a9e8270e packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
