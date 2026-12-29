@@ -133,10 +133,10 @@ local function place(b, wait) -- the next light. wait: nothing counts for so man
 	local room, kind = b.room, b.o.kind
 	local once = (ONCE[kind] or 1) * b.pace
 	if kind == "strike" then
-		b.zone, b.from = AIM, os.clock() + wait + math.random() * 0.5 * b.pace
+		b.zone, b.from = AIM, os.clock() + wait + (0.2 + 0.5 * math.random()) * b.pace
 		return
 	elseif kind == "turn" then
-		b.zone = (b.at + (wait + (0.7 + 0.6 * math.random()) * b.pace) / once) % 1 -- far enough ahead to see it coming
+		b.zone = (b.at + (wait + (0.9 + 0.6 * math.random()) * b.pace) / once) % 1 -- far enough ahead to see it coming
 		light(room, b.zone * 360)
 		return
 	elseif kind == "swing" then
