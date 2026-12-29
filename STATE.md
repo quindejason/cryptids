@@ -94,7 +94,7 @@
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
-**More for survivors to fight back with** (Brady, 29 Dec): things to pull down, bandage, string of cans, second pocket on R. Played in copies of all six maps, merged into the branch `step3`, not in the place yet: it needs `CinemaBuilders/StepThree` in Edit. `method/builds/counterplay.md`.
+**More for survivors to fight back with** (Brady, 29 Dec, second version of the afternoon): pull-downs made for a real chase and many more of them, a smash of its own for every monster, two places for any mix of flares and bandages, the items against single monsters switched off. On `claude/project-thread-mvucl6` with `step3` joined in, being tested in copies, not in the place yet. `method/builds/counterplay.md`.
 
 **Teaching players to fight back** (Brady, 29 Dec): written and tested outside the game, on the branch `claude/project-thread-c5ssz5`, not in the place. `plan/TEACHING.md`.
 
