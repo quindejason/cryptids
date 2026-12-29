@@ -226,9 +226,10 @@ Config.Topples = {
 }
 
 -- The second pocket (Game/Helpers, Client/Helpers): R. Extra: so many more than there are survivors lie in the chests. Bandages: how many of them are bandages, by survivors.
+-- On = 0 (F2 > Balance): a night without all of it, to compare.
 -- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
 Config.Helpers = {
-	Extra = 1, Bandages = { 1, 1, 1, 2, 2, 3, 3 },
+	On = 1, Extra = 1, Bandages = { 1, 1, 1, 2, 2, 3, 3 },
 	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
 		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
 	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly

@@ -460,7 +460,7 @@ function Round.playOne()
 		end
 		local H = Config.Helpers -- the second pocket: one more than there are survivors
 		local bandages = H.Bandages[math.clamp(count, 1, #H.Bandages)]
-		for i = 1, count + H.Extra do
+		for i = 1, H.On > 0 and count + H.Extra or 0 do
 			local name = i <= bandages and H.Bandage.Name or H.Cans.Name
 			if not kit.boxes:put(name) then
 				kit:scatter(name, 1, map.Points.Flares)

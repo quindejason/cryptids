@@ -74,6 +74,9 @@ end
 
 -- He can smash what lies there. A long trunk has two places for it, so that nobody is asked from its other end.
 function Topples:offer(o)
+	if Config.Helpers.On == 0 then
+		return
+	end
 	o.tasks = {}
 	for _, k in o.long > 12 and { -0.25, 0.25 } or { 0 } do
 		local at = Vector3.new(0, k * o.part.Size.Y, 0) + o.part.CFrame:VectorToObjectSpace(Vector3.new(0, 1.4, 0))
@@ -173,7 +176,7 @@ end
 function Topples:smash(c, target)
 	local here, there = c.root.Position, target.root.Position
 	for _, o in self.all do
-		if o.down and not o.breaking and off(o, here) < o.half + BODY + 2 then
+		if o.tasks and o.down and not o.breaking and off(o, here) < o.half + BODY + 2 then
 			local side = o.to.UpVector:Cross(Vector3.yAxis)
 			if (here - o.to.Position):Dot(side) * (there - o.to.Position):Dot(side) < 0 and self:begin(o, c) then
 				return true
@@ -189,6 +192,10 @@ return function(kit)
 		local part = kit.props:FindFirstChild("Topple" .. i)
 		if not part then
 			break
+		end
+		if part:GetAttribute("Pull") and Config.Helpers.On == 0 then -- a night to compare with
+			part:Destroy()
+			continue
 		end
 		local kind = part:GetAttribute("Kind") or "Tree"
 		local tree = kind == "Tree"
