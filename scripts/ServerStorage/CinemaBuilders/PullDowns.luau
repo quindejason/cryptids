@@ -21,7 +21,8 @@ local APART = 22
 
 return function(map, o)
 	o = o or {}
-	local MapKit, Forge = require(script.Parent.MapKit), require(script.Parent.Forge)
+	local kits = game:GetService("ServerStorage").CinemaBuilders -- a clone has no parent
+	local MapKit, Forge = require(kits.MapKit), require(kits.Forge)
 	local id = map.Name
 	local set = SETS[id]
 	assert(set, "PullDowns doesn't know the map " .. id)
