@@ -153,7 +153,7 @@ end
 function Large.mark(map, id)
 	local list, out = Large.List[id] or {}, {}
 	local names = {}
-	for i, line in list do
+	for i, line in ipairs(list) do
 		names[i] = {}
 		for k = 2, #line do
 			names[i][k - 1] = "^" .. string.gsub(string.gsub(line[k], "[%-%.%+%(%)]", "%%%0"), "%*", ".*") .. "$"
@@ -163,7 +163,7 @@ function Large.mark(map, id)
 		for _, d in folder:GetChildren() do
 			local found
 			if d.Name ~= "SightBreaks" and (d:IsA("Model") or d:IsA("Folder") or d:IsA("BasePart")) then
-				for i, line in list do
+				for i, line in ipairs(list) do
 					if fits(d, names[i]) then
 						found = true
 						local b = box(d, line.high)

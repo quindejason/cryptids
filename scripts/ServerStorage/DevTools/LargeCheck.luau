@@ -5,7 +5,10 @@
        L.hide()
        L.noise(at, studs)   only in a round: how many of 72 places in a ring around a spot at that distance have 0, 1 and 2 large things in between, and what one look costs ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Large = require(ReplicatedStorage.Shared.Large:Clone())
+local fresh = ReplicatedStorage.Shared.Large:Clone() -- a copy, so that a changed list counts at once. It looks for its neighbours, so it has to stand beside them
+fresh.Parent = ReplicatedStorage.Shared
+local Large = require(fresh)
+fresh:Destroy()
 local L = {}
 
 local function shell()
