@@ -19,5 +19,72 @@ Goes into the game tonight, together with everything else that is new (Brady, 29
 - **Watching a round from the lobby:** the waiting card stays while a round runs, with a large eye, "Watch" (B, cross up on a gamepad). The first question to whoever comes late has two large pictures. **Test with streaming on** (`workspace.StreamingEnabled = true` in Edit): whoever chose the lobby must be able to walk (`InHall`, `Game/Round`), and see people again after "Watch".
 - **A fourth sign, PLAY CHESS** (`HallSigns`, kit uploaded again: 105626073459237), and a line on the waiting card.
 
+## The steps in Edit, in this order (06:30 ET, not run yet)
+Test copy `shop6.rbxl`: the scripts of `step3` at 5ec8f637, one map (El Silbón). For the real place the same steps, for all six maps.
+
+| Step | Asset |
+|---|---|
+| Backup of `ReplicatedStorage.Cryptids.Double`, then `Body("Double", asset)` | 74151800100957 |
+| `ReplicatedStorage.YetiBurrow` (names without `_Snow0`, `Forge.wear` Snow, at the origin) | 76546599714023 |
+| `Forge.sort(asset, "PullKit")` | 119167627605937 |
+| `HelperKit(asset)` | 104197188084739 |
+| Per map: `PropMends`, `Limbs`, Wendigo `TrainGaps`, Bigfoot `ShoreMarks`, `MoreHides(name)`, `PullDowns(map)` | none |
+| `ShopThings()`, last: the drowned one needs the haired body | `CinemaBuilders/ShopIds` |
+
+```lua
+-- Edit, once, in the shop's test copy (one map: El Silbón). Says for every step whether it worked.
+local SS, RS = game:GetService("ServerStorage"), game:GetService("ReplicatedStorage")
+local B = SS.CinemaBuilders
+local out = {}
+local function step(name, f)
+	local ok, r = pcall(f)
+	table.insert(out, name .. ": " .. (ok and "ok " or "WRONG ") .. (type(r) == "table" and game:GetService("HttpService"):JSONEncode(r) or tostring(r)):sub(1, 400))
+	task.wait()
+end
+local function load(id) return game:GetObjects("rbxassetid://" .. id)[1] end
+local function run(n, ...) return require(B[n]:Clone())(...) end
+local Forge = require(B.Forge)
+
+step("backup of the bare Skinwalker", function()
+	if SS:FindFirstChild("Backup_1229_DoubleBare") then return "was there" end
+	local c = RS.Cryptids.Double:Clone()
+	c.Name, c.Parent = "Backup_1229_DoubleBare", SS
+end)
+step("haired Skinwalker", function() return #run("Body", "Double", load(74151800100957)):GetChildren() .. " children" end)
+step("burrow kit", function()
+	local new = Instance.new("Folder")
+	new.Name = "YetiBurrow"
+	for _, q in load(76546599714023):GetDescendants() do
+		if q:IsA("MeshPart") then
+			local p = q:Clone()
+			p:ClearAllChildren()
+			p.Name = p.Name:gsub("_Snow%d*$", "")
+			Forge.wear(p, "Snow")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CFrame, p.Parent = true, false, false, false, CFrame.new(), new
+		end
+	end
+	local names = {}
+	for _, p in new:GetChildren() do table.insert(names, p.Name) end
+	assert(new:FindFirstChild("BlockA") and new:FindFirstChild("Pit"), table.concat(names, " "))
+	local old = RS:FindFirstChild("YetiBurrow")
+	if old then old:Destroy() end
+	new.Parent = RS
+	return #names
+end)
+step("pull-downs, kit", function() return Forge.sort(load(119167627605937), "PullKit") end)
+step("second pocket, kit", function() return run("HelperKit", load(104197188084739)) end)
+for _, map in workspace.Maps:GetChildren() do
+	step(map.Name .. " PropMends", function() return run("PropMends", map) end)
+	step(map.Name .. " Limbs", function() return run("Limbs", map) end)
+	if map.Name == "Wendigo" then step("TrainGaps", function() return run("TrainGaps", map) end) end
+	if map.Name == "Bigfoot" then step("ShoreMarks", function() return run("ShoreMarks", map) end) end
+	step(map.Name .. " MoreHides", function() return run("MoreHides", map.Name) end)
+	step(map.Name .. " PullDowns", function() return run("PullDowns", map) end)
+end
+step("shop", function() return run("ShopThings") end)
+workspace.StreamingEnabled = true
+return table.concat(out, "\n")
+```
+
 ## Waits for Brady
 - Whether the four odds boosts go on sale before the next publish. Nothing goes on sale without his yes. Steps: `plan/ROBUX-PRODUCTS.md`.
