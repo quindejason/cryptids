@@ -69,9 +69,9 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 	Wendigo = { { { -262, 44 }, { -190, 36 }, { -118, 34 }, { -62, 44 }, { 0, 60 }, { 60, 76 }, { 110, 92 }, { 170, 94 }, { 262, 82 } }, { { -262, -44 }, { -180, -40 }, { -110, -58 }, { -50, -62 }, { 20, -48 }, { 110, -44 }, { 190, -50 }, { 262, -44 } } },
 	Bigfoot = { { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 262, 40 }, { 272, 196 }, { 272, 250 }, { 236, 354 } } },
 }
--- how far from the middle of a thing to use: a large piece, a row
+-- how far from a thing to use to the edge of a large piece, of a row
 local FREE = {
-	Exit = { 40, 30 }, Work = { 24, 13 }, Hide = { 17, 9 }, Box = { 17, 9 }, Start = { 30, 14 }, Item = { 11, 5 }, Mouth = { 14, 8 }, Film = { 17, 8 }, Bank = { 32, 22 }, Track = { 24, 15 }, Rope = { 16, 8 }, Other = { 17, 9 },
+	Exit = { 28, 22 }, Work = { 17, 9 }, Hide = { 10, 6 }, Box = { 10, 6 }, Start = { 18, 9 }, Item = { 5, 3 }, Mouth = { 10, 6 }, Film = { 12, 5 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 12, 6 },
 }
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
@@ -189,7 +189,7 @@ return function(map, o)
 			for i = 0, b and 4 or 0 do
 				local p = b and a:Lerp(b, i / 4) or a
 				local x, z = math.max(math.abs(p.X) - long / 2, 0), math.max(math.abs(p.Z) - deep / 2, 0)
-				if x * x + z * z < (need - 4) ^ 2 then
+				if x * x + z * z < need ^ 2 then
 					return k[4]
 				end
 			end
@@ -580,7 +580,7 @@ return function(map, o)
 				end
 			end
 		end
-		if not best or much < (o.least or 14) then
+		if not best or much < (o.least or 8) then
 			break
 		end
 		tried[best.i] = true
