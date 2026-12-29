@@ -4,6 +4,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Score = require(script.Parent.Score)
+local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local Art = View.Art
 
 local Lens = { near = 0 } -- hitAt: when it struck me (Effects)
@@ -23,9 +24,11 @@ local function freeze(v)
 		picture.ImageTransparency = 1 - math.clamp(v - i + 1, 0, 1) * (i < 3 and 1 - math.clamp(v - i, 0, 1) or 1)
 	end
 end
--- How far a kill has frozen the picture: nothing until the antlers hit the ground, then all of it.
+-- How far a kill has frozen the picture: nothing until the antlers hit the ground, then the edges, for they see it from outside now (Client/KillCam). In the last moment all of it.
+local ICES = 0.45
 local function frozen(t)
-	return t < 0.7 and 0 or t < 0.82 and 9 * (t - 0.7) or math.min(3, 1.08 + 1.92 * ((t - 0.82) / 1.05) ^ 1.3)
+	local over = t - (Moves.seconds("Wendigo") - ICES)
+	return math.min(3, t < 0.7 and 0 or math.min(1.08, 9 * (t - 0.7)) + 2 * math.clamp(over / ICES, 0, 1) ^ 1.6)
 end
 -- The Yeti's hair falls over his eyes when he runs downhill (Config Downhill): two curtains, the near one longer and slower
 local hair, fallen, swing = {}, 0, 0
@@ -82,7 +85,7 @@ function Lens.step(dt)
 				want.frost = 0.75
 			end
 			if View.char():GetAttribute("BeingKilled") then
-				want.red = 0.5 -- a frame, so they still see what it does
+				want.red = 0.24 -- only the edges, so they still see what it does
 			end
 		elseif survivor and not Eyes.watching then
 			want.red = 1
