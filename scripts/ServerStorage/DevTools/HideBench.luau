@@ -206,10 +206,11 @@ function T.rules(id, kinds, bots)
 			table.insert(out, "   then " .. watch(h, 1.5, "PROMPT"))
 
 			dev:FireServer("Drill", "Leave")
-			to(20)
+			local far = math.min(20, room(o + Vector3.new(0, 4.5, 0), w, 23) - 3) -- nothing of the house in between
+			to(far)
 			hide("Hold")
 			local m = hider(h)
-			table.insert(out, "b) seen going in at 20: " .. (m and look(h, m) or "nobody in there"))
+			table.insert(out, string.format("b) seen going in at %.0f: ", far) .. (m and look(h, m) or "nobody in there"))
 			to(3.5)
 			table.insert(out, "   in front of it: " .. watch(h, 2.5, "PROMPT"))
 			for _, d in h.part:GetDescendants() do
@@ -250,9 +251,10 @@ function T.pose(kind, far)
 	if not h then
 		return "no " .. kind
 	end
-	local o, w = open(h)
+	local o = h.part:GetAttribute("Out").Position
+	local w = (h.part:GetAttribute("Eye").LookVector * FLAT).Unit -- straight in front of the gap
 	dev:FireServer("Drill", "Leave")
-	dev:FireServer("Go", o + w * (far or 10) + Vector3.new(0, 4, 0))
+	dev:FireServer("Go", o + w * math.min(far or 10, room(o + Vector3.new(0, 4.5, 0), w, 14) - 3) + Vector3.new(0, 4, 0))
 	task.wait(0.4)
 	H.look(h.part:GetAttribute("In").Position + Vector3.new(0, 1.5, 0))
 	dev:FireServer("Drill", "Out")
