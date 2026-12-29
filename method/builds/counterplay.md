@@ -34,8 +34,8 @@ Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `pl
 - `lune run tools/counterplay_test.luau`: the real modules in a small stand-in world.
 - `DevTools/CounterBench`: every piece on a real map, in a test copy. How is at the top of the file.
 
-## Where it stands: paused 29 Dec 2026, 03:45 ET
-A playable version with all six monsters goes first. This waits for its turn in Studio, nothing of it is on `main` or in the shared place.
+## Where it stands, 29 Dec 2026, 03:48 ET
+Belongs into the next version (Brady, 03:45 ET: "all this new stuff needs to be in"). Waits for its window in Studio, nothing of it is on `main` or in the shared place yet.
 **Next, in this order**
 1. Merge `main` into the branch, run the Luau check and `tools/counterplay_test.luau`. The copies on the PC (`cryptids-counterplay-test`, one file for each map, scripts of 29 Dec, 03:36) are older then: make new ones with `art/source/tools/counter_copies.sh`.
 2. Open one copy, put both models in and run the three steps under "Into a place". Look at every spot, from both sides, then MapAudit.
