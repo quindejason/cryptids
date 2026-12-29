@@ -718,7 +718,7 @@ return function(f, Film)
 			f:borrow(handle, "Pivot", now)
 			if you and f.cast[you] then -- hands on the crank all the way round, as in the round
 				local axle = (still.RightVector * FLAT).Unit
-				local p = still.Position - f.c - axle * 2.5
+				local p = still.Position - f.c - axle * 1.7 -- at 2.5 the hands came short by up to 1.3 at the top
 				p = on(p.X, p.Z, p.Y + 1)
 				local grip = (now * CF(-0.62, 1.64, 0)).Position - f.c
 				local bend = clamp(p.Y + 3.6 - grip.Y, -2, 2)

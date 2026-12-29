@@ -152,6 +152,7 @@ local function breathe(now)
 	end
 end
 
+local unshown
 function Disguise.step() -- last of all, so that nobody else shows the body again
 	Getaway.step()
 	local char, now = View.cryptid(), os.clock()
@@ -169,7 +170,15 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 	end
 	local mask = View.mask()
 	local mine = char == View.char() and View.playing() and not View.away -- it looks out of its own eyes
-	local early = mine and not mask and char:FindFirstChild("Mask") -- the copy can be here a frame before Masked: its face filled the whole picture
+	local early = not mask and char:FindFirstChild("Mask") -- the copy can be here before Masked: its face filled the whole picture, and beside him a hand of it stuck out
+	if mask and unshown == mask and mask ~= View.face() then -- now it counts
+		for _, d in mask:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 0
+			end
+		end
+	end
+	unshown = early or nil
 	if early then
 		for _, d in early:GetDescendants() do
 			if d:IsA("BasePart") or d:IsA("Decal") then

@@ -39,7 +39,7 @@ local function lamp(color, bright, range)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
 local BRIGHT = { Wendigo = 0.24, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
-local EDGE = { Double = 2.4, Wendigo = 1.8 } -- and more from behind, or he is a hole in the night
+local EDGE = { Double = 3.4, Wendigo = 1.8 } -- and more from behind, or he is a hole in the night
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
