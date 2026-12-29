@@ -12,7 +12,7 @@ local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
-local FACED, PULLED = 0.3, 0.7 -- and for whoever is caught: first a moment of its face in their own eyes, then out
+local FACED, PULLED = { Bigfoot = 0 }, 0.7 -- and for whoever is caught: first 0.3 s of its face in their own eyes, then out. Bigfoot is so big that they see nothing but fur there
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
 local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
@@ -366,10 +366,11 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
 		-- closer at once, or it would be in the wall; further away again slowly
 		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
-		if prey and t < FACED then
+		local waits = prey and (FACED[killer:GetAttribute("CryptidId")] or 0.3) or 0
+		if t < waits then
 			shot.from, shot.fov = camera.CFrame, camera.FieldOfView
 		end
-		local k = smooth((t - (prey and FACED or 0)) / out)
+		local k = smooth((t - waits) / out)
 		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
 		-- it turns towards how it will look from there. Looking at them all the way whipped it round while it was still close to them
 		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(turned, k)
