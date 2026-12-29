@@ -806,4 +806,28 @@ function People.copy(f, name, thing)
 	return m
 end
 
+-- The thing that tonight's monster can't stand (Config.Charms), in somebody's other hand: a silent look at it in every film, so that players know it when they
+-- find one (Brady, 29 Dec 2026: "Monster specific counterplay should be explained more"). The words about it come from the game itself.
+--   People.charm(f, "Krampus")              once, before the shots
+--   People.charmed(f, who, way, side)       in act, after People.stand. The arm for it: People.Holds
+People.Holds = { LeftShoulder = { 36, 0, -8 }, LeftElbow = { 64 } }
+local GRIPPED = { CharmBell = 0.9, CharmWhip = 0.7, CharmTorch = 0.3, CharmSmoke = 0.45, CharmCamera = 0.45, CharmSalt = 0.85 } -- how far up the hand has it
+function People.charm(f, id)
+	local info = require(script.Parent.Parent.Shared.Config).Charms[id]
+	local thing = info and game:GetService("ReplicatedStorage"):FindFirstChild("WorkKit") and game:GetService("ReplicatedStorage").WorkKit:FindFirstChild(info.Model)
+	if thing then
+		local m = People.copy(f, "Charm", thing)
+		local cf, size = m:GetBoundingBox()
+		cf = m:GetPivot():ToObjectSpace(cf)
+		f.cast.Charm.grip = CF(cf.X, cf.Y + size.Y * ((GRIPPED[info.Model] or 0.5) - 0.5), cf.Z):Inverse()
+	end
+end
+function People.charmed(f, who, way, side)
+	local a, body = f.cast.Charm, f.cast[who]
+	local hand = a and body and body.model:FindFirstChild((side or "Left") .. "Hand")
+	if hand then
+		f:place("Charm", hand.Position + V3(0, -0.12, 0) - f.c, CFrame.lookAlong(V3(), way * V3(1, 0, 1)) * a.grip)
+	end
+end
+
 return People

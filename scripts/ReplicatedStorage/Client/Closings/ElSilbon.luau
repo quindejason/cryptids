@@ -149,11 +149,14 @@ function Films.Out(stage)
 	end)
 end
 
--- Morning, and nobody opens. A bone lies on the doorstep, and he walks off with a sack that is fuller than before
+-- Nobody opens the door any more. He crouches before the step and counts them into his sack, one bone for each. One is left on the step. He looks up at the door, gets up
+-- with a sack that is fuller than ever, and whistles. We hear it faintly: that is how close he is.
+local STANDS, WHISTLES = 3.3, 4.7
 function Films.Lost(stage)
+	local ramp = stage.ramp
 	local step = stage.map.Props.Doorstep4
-	local s = stage.map.WorldPivot:PointToObjectSpace(step.Position)
 	local out = (step.CFrame.LookVector * V3(1, 0, 1)).Unit -- from the door to the street
+	local along = out:Cross(V3(0, 1, 0))
 	local shelf = ReplicatedStorage:FindFirstChild("ItemShelf")
 	local bone = shelf and shelf:FindFirstChild("Bone")
 	local there = false -- the one of the mission may still lie on it
@@ -170,38 +173,46 @@ function Films.Lost(stage)
 	end
 	if bone and not there then
 		local m = stage.own(bone:Clone())
-		local low = 0
-		m:PivotTo(CF(step.Position + V3(0, step.Size.Y / 2 + 0.2 + low, 0)) * ANG(0, 0.7, 0))
+		m:PivotTo(CF(step.Position + V3(0, step.Size.Y / 2 + 0.2, 0)) * ANG(0, 0.7, 0))
 		m.Parent = workspace
 	end
 	local way = CFrame.fromAxisAngle(Vector3.yAxis, math.rad(33)):VectorToWorldSpace(out) -- past the post of the porch
-	local from = step.Position + way * 7
-	local him = actor(stage, from, from + way * 20)
-	him:SetAttribute("Sack", 5)
-	him:SetAttribute("LookAt", from + way * 200 + V3(0, 8, 0))
-	local start, last, whistled = him:GetPivot(), 0, false
-	local lamp = stage.point(Vector3.one, step.Position + out * 1.4 + V3(0, 2.2, 0)) -- on the bone: it is what the picture is about, and it lay in the dark
-	local glow = Instance.new("PointLight")
-	glow.Color, glow.Range, glow.Brightness, glow.Shadows, glow.Parent = Color3.fromRGB(255, 196, 136), 6, 1.1, false, lamp
-	local params = RaycastParams.new()
-	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { stage.map, workspace.Terrain }
-	local up = start.Position.Y - s.Y
+	local from = step.Position + way * 9.5
+	local eye = step.Position - out * 2.6 + along * 1.2 + V3(0, 1.5, 0)
+	local him = stage.actor(from, eye)
+	local m = him.model
+	m:SetAttribute("Sack", 5)
+	m:SetAttribute("Counting", true)
+	m:SetAttribute("CountFrom", workspace:GetServerTimeNow())
+	him.settle(1.5) -- he is down already when the picture comes
+	stage.lamp(Color3.fromRGB(255, 196, 136), 6, 1.1, step.Position + out * 1.4 + V3(0, 2.2, 0)) -- on the bone
+	stage.lamp(Color3.fromRGB(150, 172, 214), 26, 0.9, from + V3(0, 9, 0) - way * 5 + along * 6)
+	stage.lamp(Color3.fromRGB(255, 178, 110), 18, 0.6, from + V3(0, 3, 0) - way * 6 - along * 4)
+	local counted = 0
+	local cue = stage.cues({
+		{ STANDS - 0.7, function() -- his hand stops, and he looks at the door
+			him.look(eye)
+		end },
+		{ STANDS, function()
+			m:SetAttribute("Counting", nil)
+			m:SetAttribute("CountFrom", nil)
+			Sounds.at("SackHit", from, 0.5, 200, 0.9)
+		end },
+		{ WHISTLES, function()
+			him.act("Whistle")
+			Sounds.hit("ElSilbonIdle", 0.3)
+		end },
+	})
+	stage.stays()
 	stage.each(function(t)
-		local dt = math.clamp(t - last, 0, 0.1)
-		last = t
-		local gone = math.max(0, t - 2.4) -- he stands at the door for a moment, then he goes
-		local at = start.Position + way * (5 * gone - 2.2 * (1 - math.exp(-gone * 2)))
-		local hit = workspace:Raycast(V3(at.X, step.Position.Y + 6, at.Z), V3(0, -14, 0), params)
-		if hit then
-			up += (hit.Position.Y - up) * math.min(1, dt * 10)
+		cue(t)
+		if t < STANDS - 0.4 and math.floor(t / 1.1) + 1 > counted then
+			counted += 1
+			Sounds.at("BoneCount", from, 0.8, 200)
 		end
-		him:PivotTo(CFrame.lookAlong(V3(at.X, start.Position.Y + (hit and up - step.Position.Y or 0), at.Z), way))
-		if not whistled and t > 3.6 then
-			whistled = true
-			Sounds.at("ElSilbonIdle", at + way * 20, 0.7, 500)
-		end
-		local eye = step.Position - out * 3.4 + V3(0, 1.25, 0) + out:Cross(V3(0, 1, 0)) * 1.1
-		return CFrame.lookAt(eye, step.Position + CFrame.fromAxisAngle(Vector3.yAxis, math.rad(24)):VectorToWorldSpace(out) * 9 + V3(0, 1.9 + 0.2 * t, 0))
+		him.go(from, eye - from)
+		local up, near = ramp(t, STANDS, STANDS + 1.5), ramp(t, 0, 7)
+		return CFrame.lookAt(eye + out * 1.1 * near, from + V3(0, 2.4 + 3.6 * up, 0))
 	end)
 end
 

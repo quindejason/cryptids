@@ -42,6 +42,9 @@ Config.Length = { { 4.5, 7.5 }, { 5, 8 }, { 5.5, 9 }, { 6, 9.5 }, { 6.5, 10.5 },
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
 
+-- The film at the end of a round (Client/Closing) begins with so many seconds of black, with sounds only: the camera is there already, and the lamps and the ground come in.
+Config.ClosingLead = 1.2
+
 -- After the opening film: the card with the year and the name.
 Config.Title = 3.4
 
@@ -413,7 +416,7 @@ Config.Cryptids = {
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
 		Film = 37, -- Cinema/Films/Bigfoot: the print, the drum, the flood, both jobs, both ways out, and him
-		Falls = { { 17.4, 1, 1.9 }, { 27.85, 0, 0.3 }, { 28.7, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
+		Falls = { { 17.4, 1, 1.9 }, { 27.85, 0, 0.3 }, { 28.7, 2, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. 2: lower than in the round, or the driver walked out of the water and still stood in it. Game/Round, Game/Flood.sink
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
@@ -478,6 +481,7 @@ Config.Cryptids.ElSilbon = {
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
+	ClosingLost = 7.6,
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
@@ -504,7 +508,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 60.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine
+	Film = 61.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine and the handcar
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -574,7 +578,7 @@ Config.Cryptids.Double = {
 	Win = "This time, somebody counted.",
 	Closing = 7,
 	Lose = "By morning, the trucks had reached the next town. Twenty-two people got out.",
-	Film = 57.8,
+	Film = 61.4,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
@@ -602,6 +606,12 @@ Config.Cryptids.LochNess = {
 -- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
 	return Config.Cryptids[id].Film + Config.Title
+end
+
+-- How many seconds the film at the end of a round runs after its black: Closing, and ClosingLost where the monster has won
+function Config.closing(id, how)
+	local info = Config.Cryptids[id]
+	return how == "Lost" and info.ClosingLost or info.Closing or 0
 end
 
 -- How much there is to do: so much for everybody in the round, the monster included (Brady, 26 Dec 2026: 1.5 for each, and spread over the whole map so that people explore it).

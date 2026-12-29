@@ -4,6 +4,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Score = require(script.Parent.Score)
+local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local Art = View.Art
 
 local Lens = { near = 0 } -- hitAt: when it struck me (Effects)
@@ -23,9 +24,11 @@ local function freeze(v)
 		picture.ImageTransparency = 1 - math.clamp(v - i + 1, 0, 1) * (i < 3 and 1 - math.clamp(v - i, 0, 1) or 1)
 	end
 end
--- How far a kill has frozen the picture: nothing until the antlers hit the ground, then all of it.
+-- How far a kill has frozen the picture: nothing until the antlers hit the ground, then the edges, for they see it from outside now (Client/KillCam). In the last moment all of it.
+local ICES = 0.45
 local function frozen(t)
-	return t < 0.7 and 0 or t < 0.82 and 9 * (t - 0.7) or math.min(3, 1.08 + 1.92 * ((t - 0.82) / 1.05) ^ 1.3)
+	local over = t - (Moves.seconds("Wendigo") - ICES)
+	return math.min(3, t < 0.7 and 0 or math.min(1.08, 9 * (t - 0.7)) + 2 * math.clamp(over / ICES, 0, 1) ^ 1.6)
 end
 -- The Yeti's hair falls over his eyes when he runs downhill (Config Downhill): two curtains, the near one longer and slower
 local hair, fallen, swing = {}, 0, 0
@@ -57,7 +60,10 @@ function Lens.step(dt)
 	local phase, survivor, alive = View.phase(), View.role() == "Survivor", View.alive()
 	local want = { dark = 0.5, frost = 0, red = 0, grain = Grain[phase] or 0.07 }
 	Lens.near = 0
-	if View.hunting() then
+	local closing = View.closing -- the closing film: nobody is hurt, cold or near him any more
+	if closing then
+		want.dark, want.grain = 0.6, 0.16
+	elseif View.hunting() then
 		want.dark = survivor and 0.55 or 0.72 -- people see little enough
 		if Eyes.watching then
 			want.grain = 0.2
@@ -79,7 +85,7 @@ function Lens.step(dt)
 				want.frost = 0.75
 			end
 			if View.char():GetAttribute("BeingKilled") then
-				want.red = 0.5 -- a frame, so they still see what it does
+				want.red = 0.24 -- only the edges, so they still see what it does
 			end
 		elseif survivor and not Eyes.watching then
 			want.red = 1
@@ -90,7 +96,9 @@ function Lens.step(dt)
 		want.dark = 0.85
 	end
 	local me = View.char()
-	if survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
+	if closing then
+		caughtAt, Lens.iced = nil, 0
+	elseif survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
 		caughtAt = caughtAt or os.clock()
 		Lens.iced = frozen(os.clock() - caughtAt)
 		want.red = 0
@@ -112,7 +120,7 @@ function Lens.step(dt)
 	end
 	-- The hit itself (Brady, 26 Dec 2026: "redness on the screen"): red from the edges at once, and it runs off within a second, so
 	-- that the way out can be seen. The faint red that stays says "hurt" (above).
-	local hit = survivor and alive and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
+	local hit = survivor and alive and not closing and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
 	local flash = hit < 1 and (1 - hit) ^ 1.6 or 0
 	now.red = math.max(now.red, 0.95 * flash)
 	local wide = 1.35 - 0.35 * math.clamp((now.red - 0.28) / 0.3, 0, 1) -- the faint one keeps to the very edge, a hit and a kill come in all the way
@@ -120,7 +128,7 @@ function Lens.step(dt)
 	red.ImageColor3 = Color3.fromRGB(120, 8, 4):Lerp(Color3.fromRGB(196, 16, 10), flash)
 	dark.ImageTransparency, frost.ImageTransparency, red.ImageTransparency = 1 - now.dark, 1 - now.frost, 1 - now.red
 	grain.ImageTransparency = 1 - now.grain
-	curtain(dt, View.role() == "Cryptid" and not Eyes.watching and me or nil)
+	curtain(dt, not closing and View.role() == "Cryptid" and not Eyes.watching and me or nil)
 	if os.clock() > moveAt then
 		moveAt = os.clock() + 1 / 18
 		grain.Position = UDim2.fromOffset(-math.random(0, 255), -math.random(0, 255))

@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Bodies = require(script.Parent.Parent.Bodies)
 local Sounds = require(script.Parent.Parent.Sounds)
+local Glint = require(script.Parent.Parent.Glint)
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local Films = {}
 local LANE = 14 -- its height
@@ -149,13 +150,12 @@ function Films.Mine(stage)
 end
 Films.Out, Films.Dawn = Films.Church, Films.Church
 
--- Nobody rang it. The boots at a door stand empty, the lights along the lane go out. One of the costumes at the well has feet. The lantern flickers, and he
--- stands beside the boots. Everything is measured from the boots, so that it still works when the house is turned.
+-- Nobody rang it. He goes up the lane past a pair of boots that nobody will fill, everybody he caught in the basket on his back, and house after house goes dark as he
+-- passes. He stops, turns and looks back at the last lamp. Everything is measured from the boots, so that it still works when the house is turned.
+local WALK, SPEED = 3.9, 3.7 -- how long he walks, studs a second
 function Films.Lost(stage)
-	local boots = stage.map.Props:FindFirstChild("Boots2")
-	if not boots then
-		return
-	end
+	local ramp = stage.ramp
+	local boots = stage.map.Props.Boots2
 	for _, d in boots:GetDescendants() do
 		if d.Name == "Given" then
 			d.Transparency = 1
@@ -163,70 +163,97 @@ function Films.Lost(stage)
 	end
 	local flame = stage.map.Props.BootLight2
 	local out = (boots.CFrame.LookVector * V3(1, 0, 1)).Unit -- away from the wall
-	local side = V3(-out.Z, 0, out.X) -- along it, to the lane
+	local side = V3(-out.Z, 0, out.X) -- along it, up the lane
 	if side.Z < 0 then
 		side = -side
 	end
-	local at, middle = boots.Position - V3(0, 1.1, 0), stage.at(0, 0, 0)
-	local function floor(p)
-		return ground(stage, p.X - middle.X, p.Z - middle.Z)
+	local at = boots.Position - V3(0, 1.1, 0)
+	local function on(t) -- where he is
+		local gone = SPEED * (math.min(t, WALK) - 0.5 * math.clamp(t - WALK + 0.6, 0, 0.6) ^ 2 / 0.6)
+		return at + out * 6.4 + side * (3.5 + gone)
 	end
-	local far, near = floor(at + out * 5.5 + side * 16), floor(at + out * 4.6 + side * 4.6)
-	local eye, look = at + out * 3 - side * 7.4 + V3(0, 2.7, 0), at + out * 3.3 + side * 12 + V3(0, 3.4, 0)
+	local eye = at + out * 2.7 - side * 6.6 + V3(0, 2.6, 0)
 	flame.Transparency, flame.PointLight.Enabled, flame.PointLight.Range, flame.PointLight.Brightness = 0, true, 22, 1.5
 	local lamps = {}
-	for _, d in stage.map:GetDescendants() do -- what burns down there, the furthest first
+	for _, d in stage.map:GetDescendants() do -- what burns along his way
 		if d:IsA("PointLight") and d.Enabled and d.Parent ~= flame and d.Parent:IsA("BasePart") then
 			local off = d.Parent.Position - eye
 			if off.Magnitude < 170 and off:Dot(side) > 0 then
-				table.insert(lamps, d)
+				table.insert(lamps, { d, (d.Parent.Position - at):Dot(side) })
 			end
 		end
 	end
 	table.sort(lamps, function(a, b)
-		return (a.Parent.Position - eye).Magnitude > (b.Parent.Position - eye).Magnitude
+		return a[2] < b[2]
 	end)
-	local moon = stage.point(Vector3.one, far + V3(0, 9, 0) - side * 5) -- a little light on him, or nobody finds him down there
-	local pale = Instance.new("PointLight")
-	pale.Color, pale.Range, pale.Brightness, pale.Shadows, pale.Parent = Color3.fromRGB(150, 176, 220), 18, 0.9, false, moon
-	local monster = actor(stage, far, eye, "Still")
-	local gone, came, dark = 0, false, false
-	Sounds.at("BellsWalk", far, 0.35, 300)
-	stage.each(function(t)
-		while gone < #lamps and gone < #lamps * math.clamp((t - 0.6) / 2.6, 0, 1) do
-			gone += 1
-			lamps[gone].Enabled = false
-			lamps[gone].Parent.Transparency = 1
-			if gone % 4 == 1 then
-				Sounds.at("FireOut", lamps[gone].Parent.Position, 0.4, 200)
+	local him = stage.actor(on(0), on(1))
+	local basket = him.model:FindFirstChild("Basket", true)
+	him.settle(1)
+	-- they look over its rim: head and shoulders, the rest is in there
+	local inside = {}
+	for i, m in basket and stage.caught(3) or {} do
+		for _, d in m:GetDescendants() do
+			if (d:IsA("BasePart") or d:IsA("Decal")) and not (d.Name == "Head" or d.Name == "face" or d:FindFirstAncestorOfClass("Accessory")) then
+				d.LocalTransparencyModifier = 1
 			end
 		end
-		pale.Brightness = 0.9 * (1 - ramp(t, 3, 3.5))
-		local lit = t < 6.2 and not (t > 3.7 and t < 4.15) and not (t > 3.45 and t < 3.52)
-		flame.Transparency, flame.PointLight.Enabled = lit and 0 or 1, lit
-		if t > 3.8 and not came then
-			came = true
-			Sounds.at("BellsStop", near, 0.8, 300)
-			if monster then
-				monster:SetAttribute("Pose", "Loom")
-				monster:SetAttribute("LookAt", eye)
-				monster:PivotTo(CFrame.lookAt(near, V3(eye.X, near.Y, eye.Z)) + V3(0, monster:GetPivot().Position.Y - far.Y, 0))
-				Bodies.cut(monster)
-				for _ = 1, 30 do
-					Bodies.one(monster, 1 / 30)
-				end
-			end
+		local head = m:FindFirstChild("Head")
+		if head then
+			local w = basket.Size
+			local seat = CF((i - 2) * w.X * 0.24, w.Y * 0.5 + head.Size.Y * (0.25 + 0.12 * (i % 2)), (i % 2 - 0.5) * w.Z * 0.22) * ANG(math.rad(14), math.rad(180 + (i - 2) * 24), math.rad((i - 2) * 12))
+			table.insert(inside, { m, m:GetPivot():ToObjectSpace(head.CFrame):Inverse(), seat, i })
+			m.Parent = workspace
 		end
-		if t > 6.2 and not dark then
-			dark = true
+	end
+	local moon, _, shine = stage.lamp(Color3.fromRGB(150, 176, 220), 26, 1.1, eye)
+	local rim = stage.lamp(Color3.fromRGB(160, 186, 230), 22, 1.2, eye)
+	local dead, step = 0, 0
+	local cue = stage.cues({
+		{ WALK + 0.1, function()
+			Sounds.at("BellsStop", on(WALK), 0.8, 300)
+		end },
+		{ WALK + 1.1, function()
+			him.pose("Loom")
+			Sounds.at("KrampusBreath", on(WALK), 1, 200)
+		end },
+		{ 6.1, function() -- the last lamp
+			flame.Transparency, flame.PointLight.Enabled = 1, false
 			Sounds.at("FireOut", flame.Position, 0.8, 200)
-			Sounds.at("KrampusBreath", at, 1, 200)
+			shine(0.75)
+		end },
+	})
+	Sounds.at("BellsWalk", on(0), 0.6, 300)
+	stage.stays()
+	stage.each(function(t)
+		cue(t)
+		local p = on(t)
+		local far = (p - at):Dot(side)
+		while lamps[dead + 1] and (lamps[dead + 1][2] < far + 6 or t > 1 + dead * 0.16) do -- those he passes, and then all down the lane
+			dead += 1
+			local d = lamps[dead][1]
+			d.Enabled, d.Parent.Transparency = false, 1
+			if dead % 3 == 1 then
+				Sounds.at("FireOut", d.Parent.Position, 0.4, 200)
+			end
 		end
-		if monster and dark then
-			hide(monster, 1)
+		if t > step and t < WALK - 0.3 then
+			step = t + 0.62
+			Sounds.at("StepSnow", p, 0.7, 160, 0.8)
 		end
-		local k = 0.09 * t
-		return CFrame.lookAt(eye + side * k * 2, look:Lerp(near + V3(0, 4.4, 0), came and 1 or 0.25 * ramp(t, 0, 3.6)))
+		-- he turns with his whole body until he stands sideways, the basket still in the picture, and his head goes on to us
+		local turn = math.rad(118) * ramp(t, WALK + 0.15, WALK + 1.35)
+		local way = CFrame.fromAxisAngle(Vector3.yAxis, side:Cross(out).Y > 0 and turn or -turn):VectorToWorldSpace(side)
+		him.go(p, way)
+		him.look(t > WALK + 0.3 and eye or nil)
+		Glint.set(him.model, ramp(t, 6.1, 6.7))
+		moon.Position = p - side * 7 + out * 4 + V3(0, 8, 0)
+		rim.Position = p + side * 6 + out * 5 + V3(0, 9, 0)
+		for _, m in inside do
+			local sway = ANG(0.05 * math.sin(t * 5 + m[4]), 0, 0.07 * math.sin(t * 2.6 + m[4] * 2))
+			m[1]:PivotTo(basket.CFrame * m[3] * sway * m[2])
+		end
+		local k = ramp(t, 0, 5.6)
+		return CFrame.lookAt(eye + side * 2.4 * k + out * 0.5 * k, at + out * (4.6 + 0.7 * k) + side * 12 + V3(0, 4 + 0.7 * k, 0))
 	end)
 end
 

@@ -76,6 +76,12 @@
 
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
+**On a branch, being tested since 29 Dec 03:55 ET (`claude/project-thread-pqyixc`; Brady: "all this new stuff needs to be in"):** all of it is written and has no syntax errors, **none of it has been seen in the game.** Nobody installs it before it was.
+- **Closing scenes when a monster wins** (`Client/Closing`, `Client/Closings/*`, `Game/Round`, `Game/Stages`, `Config.closing`), also when the clock ends the night with people still alive. Open: watch all twelve endings, in a corner, indoors, from a hiding place.
+- **The caught player sees the kill in third person** (`Client/KillCam`, `Eyes`, `Lens`, `Story`; `method/finishers.md`). Open: all six from the victim's side, last survivor, saved with a flare.
+- **Films:** Bigfoot at the tree, the Yeti's path through the stone and the blasting box, El Silbón's flash at second 4, the Wendigo's hand in the woman's hair, what helps against each monster shown, the last line names both ways out. The five new lines are recorded and uploaded (94252121662215, still in Roblox's review at 03:56 ET, silent until it is through).
+- **Small enough for the next version by itself:** `plan/patches/films-bigfoot-yeti-2026-12-29.patch`, two film files, no new lines, applies to `main`. Look at Bigfoot's film from second 28 and the Yeti's footprints and blasting box before it goes in.
+
 ## Next
 1. Sound effects: Brady approved all sets (26 Dec), nothing to redo. **To be put in with the next save:** the eight names for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open. **New on 27 Dec, not heard by Brady yet:** El Silbón's bones, `art/source/sfx/BONES.md`, with a list of other sounds that are too alike. Also new and not heard: `WendigoIdle`, `YetiSniff`, `DoubleAttack`, and no wolves on Bigfoot's map.
 2. Play each cryptid as a person, and fix what is wrong with hunting.

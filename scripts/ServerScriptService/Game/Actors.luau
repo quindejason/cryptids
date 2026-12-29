@@ -191,6 +191,7 @@ local function goLimp(char)
 				d.CollisionGroup = "CryptidSkin"
 			end
 			if ends ~= "still" and (d:IsA("BasePart") or d:IsA("Decal")) then
+				d:SetAttribute("Whole", d.Transparency) -- the closing film shows them once more (Client/Closing, copy)
 				d.Transparency = 1
 			end
 		end
