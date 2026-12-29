@@ -4,7 +4,7 @@
          _G.S = {} task.spawn(function() require(game.ServerStorage.CinemaBuilders.StepThree:Clone())(_G.S) end)
          return table.concat(_G.S, "\n")        -- a few seconds, until the last line is ALL DONE
 
-     Both model kits come in from the group's assets (PullKit 119167627605937, HelperKit 104197188084739), then PullDowns for each of the six maps that is there.
+     Both model kits come in from the group's assets (PullKit 119167627605937, HelperKit 104197188084739), then for each of the six maps that is there RockSeats (rocks that hang in the air come down) and PullDowns.
      It takes its own pieces away first, so it may run again, and has to after every change to a map's houses. Right is 12 of 12 nearly everywhere and "Missing models: none". ]]
 local ServerStorage = game:GetService("ServerStorage")
 local MAPS = { "Bigfoot", "ElSilbon", "Krampus", "Yeti", "Double", "Wendigo" }
@@ -38,6 +38,9 @@ return function(said, only)
 	for _, id in MAPS do
 		local map = maps:FindFirstChild(id)
 		if map and (not only or only[id]) then
+			step(id .. " rocks", function() -- before the pull-downs, they look for room beside them
+				return require(builders.RockSeats:Clone())(map)
+			end)
 			step(id, function()
 				return require(builders.PullDowns:Clone())(map)
 			end)
