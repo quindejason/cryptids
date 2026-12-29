@@ -51,6 +51,15 @@ return function(said, only)
 			end)
 		end
 	end
+	step("Skinwalker", function() -- quindejason's hairless body for everybody again (Brady, 29 Dec 2026). The haired one stays in ServerStorage. Before ShopThings: the drowned look is made from it
+		local now = game:GetService("ReplicatedStorage").Cryptids.Double
+		if not (now:FindFirstChild("Mane") or now:FindFirstChild("Scalp")) then
+			return "has no hair already"
+		end
+		local kept = now:Clone()
+		kept.Name, kept.Parent = "Backup_2026-12-29_DoubleHaired", ServerStorage
+		return require(builders.Body:Clone())("Double", game:GetObjects("rbxassetid://129891712221247")[1])
+	end)
 	step("ShopThings", function() -- signs, lights, looks and effects of the shop, once and last. It looks for its neighbours, so its copy has to hang beside them
 		local b = builders.ShopThings:Clone()
 		b.Name, b.Parent = "ShopThingsRun", builders
