@@ -122,4 +122,13 @@ for name, like in { Bandage = "Person", Cans = "HandBell" } do
 	end
 end
 
+-- The films on the cards of the first visit (Client/Cards, Lessons.Clips): small pictures of real play in rows, shown one after the other. A picture costs nothing to upload,
+-- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
+-- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
+Art.Clips = {
+	Ring = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://105243551503542" },
+	Fill = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://114717203436110" },
+	Mark = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://103153621790395" },
+}
+
 return Art

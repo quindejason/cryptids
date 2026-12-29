@@ -35,9 +35,10 @@ gui.Enabled = false
 local TALL = { Size = Vector2.new(480, 470), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 404, 448, 26 }, Foot = 432 }
 local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 182, 258, 44 }, Foot = 232, From = 402 }
 
+View.frame(gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4 }) -- the lobby steps back: the waiting card and the columns are not read through the cards
 local card = View.frame(gui, { Name = "Card", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 470) })
 local scale = View.make("UIScale", {}, card)
-local ground = View.frame(card, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 12, 11), BackgroundTransparency = 0.08 })
+local ground = View.frame(card, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 12, 11), BackgroundTransparency = 0.02 })
 View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, ground)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.72, Thickness = 1 }, ground)
 local title = View.tag(card, 15, { Position = UDim2.fromOffset(16, 10), Size = UDim2.fromOffset(200, 22), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false, Text = "HOW TO PLAY" })
