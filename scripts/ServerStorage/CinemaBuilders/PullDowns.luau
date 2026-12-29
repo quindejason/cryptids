@@ -58,7 +58,8 @@ return function(map, o)
 	-- small things that no ray sees (most models can't be hit): by their boxes, on a grid
 	local grid = {}
 	for _, d in map:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 1 and math.max(d.Size.X, d.Size.Y, d.Size.Z) < 12 and math.max(d.Size.X, d.Size.Y, d.Size.Z) > 0.5 then
+		local long = d:IsA("BasePart") and d.Transparency < 1 and math.max(d.Size.X, d.Size.Y, d.Size.Z) or 0
+		if long > 0.5 and (long < 12 or long < 26 and d.Size.Y < 7) then -- longer and low: snow drifts, wood piles
 			local k = d.Position.X // 12 .. "," .. d.Position.Z // 12
 			grid[k] = grid[k] or {}
 			table.insert(grid[k], d)
@@ -66,8 +67,8 @@ return function(map, o)
 	end
 	local function things(cf, size) -- does a visible thing reach into this box?
 		local n = 0
-		for x = -1, 1 do
-			for z = -1, 1 do
+		for x = -2, 2 do
+			for z = -2, 2 do
 				for _, d in grid[cf.X // 12 + x .. "," .. cf.Z // 12 + z] or {} do
 					local q = cf:ToObjectSpace(d.CFrame)
 					local r, u, l, h = q.RightVector, q.UpVector, q.LookVector, d.Size / 2
