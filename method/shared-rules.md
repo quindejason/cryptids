@@ -37,8 +37,12 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - **How many jobs:** `ALL` in `Game/Anywhere`, both kinds together, the same on every map (Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other"). Survivors 1 to 7: 5, 7, 9, 11, 12, 13, 14. Of an odd number the quicker kind gets one more (the second one, or `quick = true` in the first): shrines, signal fires, pumps, chimes, wires, and at the Skinwalker the houses. `most` in a kind where the map has fewer places (6 fires, 8 chimes): the other kind takes the rest. One spare of each kind stays. A place for each has to be on the map.
 - **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 
-## Signs (not tried yet)
-- `kit:marker(part, label, carrying, icon, him, { seen = true })`: no sign until a player has had it in view, and then only for them. `seen = "never"`: none for anybody.
+## Signs (Brady, 29 Dec 2026, 01:53 ET; not tried in the game yet)
+- **Tasks:** `kit:marker(part, label, carrying, icon, him, { kind = "Task" })`. Survivors see the nearest 3 open ones, the monster (him = true) the nearest 5, through walls, never found first. Both kinds of task count together; what fits the thing in your hands always has one of the three. One that is shown stays until another is clearly nearer (15 % and 8 studs), so they don't flicker.
+- **The last places and the ways out:** `{ kind = "Final" }`, yellow, larger, with their name, all of them, for everybody. `Anywhere.final` and `Leave` do it by themselves.
+- **Not marked:** what a mission wants you to search for. That is one thing on the six maps: **the people in the snow** (Wendigo), for him as well. Marked are his signal fires; Krampus: presents with empty hands, boots with a present, shrines; El Silbon: bones with empty hands, graves with a bone, chimes; Yeti: slides, wires; Bigfoot: jams, pumps; Skinwalker: houses, graves.
+- No sign over what you are working on, none across the skill check, fainter in the middle of the picture (`Client/Marks`).
+- `{ seen = true }` is still there for something that should only be marked once somebody has seen it.
 
 ## Skipping a film (28 Dec 2026, not tried yet)
 Whoever presses Skip is out of the film at once and walks about in the Archive until the others are ready. `Game/Skip` moves the body there and back, `View.phase()` says "Waiting" to that player instead of "Cutscene", `View.skipped()` tells you which it is. When 90 % of the survivors have skipped, the film is over for everybody. The monster keeps watching. Alone in Studio: `TestStays = true` on `ServerScriptService.Game` acts as one more person who keeps watching.

@@ -33,7 +33,8 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Brady: every noise that gets the small orange circle also gets a mark saying what the noise was.
 
 ## 4. Finding things
-- Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
+- **Replaced on 29 Dec 2026, 01:53 ET, by Brady:** *"unless teh mission relies on u not knowing where they are like wendigo searchign for survivors, have the tasks marked to players no matter what ... every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI ... let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow"*. How: `Client/Marks`, `method/shared-rules.md`, Signs. Still searched for: only the people in the snow.
+- (old) Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
 - Brady, Wendigo: the lost people are never marked. Only show WHO called and from which DIRECTION.
 - Brady, Wendigo: calling out must be worth more. More people to save, more than there are signal fires.
 - Brady, Wendigo: remove ALL conductor voice lines (asked twice).

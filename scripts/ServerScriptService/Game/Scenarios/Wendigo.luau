@@ -586,7 +586,7 @@ return function(kit)
 	end
 	local work, lighting = {}, {}
 	for _, fire in signals do
-		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
+		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true, { kind = "Task" }) -- he sees them too: where there is work, somebody comes
 		local t
 		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function(a)
 			work[fire] = nil

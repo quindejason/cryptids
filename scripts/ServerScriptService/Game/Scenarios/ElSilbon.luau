@@ -128,7 +128,7 @@ return function(kit)
 	local open = {} -- places where there is still work
 	local function lying(t, door, backAt)
 		t.part:SetAttribute("Note", Notes[(table.find(doors, door) or 1) % 7 + 1])
-		table.insert(bones, { t = t, door = door, backAt = backAt, at = t.part.Position, clear = kit:marker(t.part, "A bone", "", "Bone", true) })
+		table.insert(bones, { t = t, door = door, backAt = backAt, at = t.part.Position, clear = kit:marker(t.part, "A bone", "", "Bone", true, { kind = "Task" }) })
 	end
 	local function lay(door)
 		lying(kit:item("Bone", door.CFrame * CFrame.new(0, door.Size.Y / 2, 0)), door)
@@ -183,7 +183,7 @@ return function(kit)
 	end)
 	local dug = {}
 	for _, grave in graves do
-		local clear = kit:marker(grave, "Bury it here", "Bone", "Grave")
+		local clear = kit:marker(grave, "Bury it here", "Bone", "Grave", nil, { kind = "Task" })
 		local t = kit:task(grave, { action = "Bury the bone", object = "Open grave", job = "Bone", needs = "Bone", range = 12, why = "Find one of his father's bones first",
 			can = function(a)
 				return a.carrying == "Bone"
@@ -232,7 +232,7 @@ return function(kit)
 	local ringing = {} -- chime -> its task
 	for _, chime in chimes do
 		kit:noise(chime, false, "Chimes")
-		local clear = kit:marker(chime, "Chime", nil, "Chime", true)
+		local clear = kit:marker(chime, "Chime", nil, "Chime", true, { kind = "Task" })
 		local t
 		open[chime] = function()
 			open[chime] = nil
