@@ -89,6 +89,7 @@ local WORK = {
 	Lost = true, Signal = true, CoalPlace = true, CartPlace = true, Slide = true, Pole = true, Plunger = true,
 }
 local ROADS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true }
+local PATH = { Yeti = { Ground = true } } -- what the paths are made of there
 local LEAFY = { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flower", "Twig", "Tuft", "Stalk", "Stick", "Stones", "Drift", "Reeds", "Brush", "Slash", "Sorrel", "Laurel", "Alder", "Undergrowth", "Sapling", "Young", "Child", "Prints", "Bough", "Scrub", "Bora" }
 
 local function leafy(name)
@@ -506,7 +507,7 @@ return function(map, o)
 		return nil
 	end
 	local function level(cf, long, deep, most) -- the ground under it: lowest, highest
-		local lo, hi = math.huge, -math.huge
+		local lo, hi, onRoad = math.huge, -math.huge, 0
 		for _, x in { -0.5, -0.25, 0, 0.25, 0.5 } do
 			for _, z in { -0.5, 0, 0.5 } do
 				local p = cf * V3(x * long, 0, z * deep)
@@ -517,8 +518,11 @@ return function(map, o)
 				if g.Material == Enum.Material.Ice then
 					return no("on the ice")
 				end
-				if ROADS[g.Material] then
-					return no("road")
+				if ROADS[g.Material] or PATH[id] and PATH[id][g.Material.Name] then
+					onRoad += 1
+					if onRoad > 1 then
+						return no("road")
+					end
 				end
 				lo, hi = math.min(lo, g.Position.Y), math.max(hi, g.Position.Y)
 			end
