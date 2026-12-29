@@ -255,7 +255,7 @@ Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" }
 -- For a playtest of only a few (Brady, 27 Dec 2026: "making as many fully max quality playable missions as u can for us to test"). OnlyPlaytest = true
 -- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
 Config.Playtest = { "Wendigo", "ElSilbon" }
-Config.OnlyPlaytest = true
+Config.OnlyPlaytest = false -- all of Ready since the evening of 28 Dec 2026 (Brady's playtest at 21:00; before that only the two)
 function Config.pool(here) -- here = the F2 menu's choice on this server
 	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
 end

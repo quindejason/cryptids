@@ -89,12 +89,11 @@ function B.play(seconds, till)
 			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
 			last = far
 		end
-		if held then
-			if till and os.clock() - from > till then
-				break
-			end
-		elseif gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
-			if till and good >= till then
+		if held and till and os.clock() - from > till then
+			break
+		end
+		if gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
+			if till and not held and good >= till then
 				break
 			end
 			pressed, good = os.clock() + 0.6, good + 1

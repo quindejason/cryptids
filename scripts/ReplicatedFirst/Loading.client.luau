@@ -1,15 +1,17 @@
 --[[ The first thing a player sees, and it is the roulette (Brady, 28 Dec 2026: it must make them want to play, with something that
-     moves as it loads; "love it" to this idea). The hall's glass cases slide past in the dark, a shape in each. Their lamps come on
-     one by one as the real loading goes on. When it is done the row is pulled once more, stops on one of tonight's draw, its light
-     snaps on, and it comes at the glass. Dark. They stand in the hall.
-     What the line and the lamps count: the place arriving (a fifth of it), then the pictures of the screens and the meshes and surfaces
+     moves as it loads). The glass tubes of the trend roll past in the red cellar of our own roll: a steel cap and base, a white ring
+     lamp under every cap, a black shape in each. The pale light inside comes on in one tube after another as the real loading goes
+     on. When it is done the row is pulled once more and stops with one of tonight's draw on the gold line, and they are in the game.
+     No leap at the glass and no close picture: Brady turned that ending down the same evening ("just scrap the part where they leap
+     out and js make the rolling as it loads and when loading is done it just stops on one and u r in the game").
+     What the line and the lights count: the place arriving (a fifth of it), then the pictures of the screens and the meshes and surfaces
      of the hall, one by one as Roblox reports them. Never longer than CAP seconds: whatever is missing then arrives while they stand
-     there. The ending takes about two seconds and adds nothing before it: once loading is done, a tap, a click or a key ends it at once.
+     there. The stop takes about two seconds and adds nothing before it: once loading is done, a tap, a click or a key ends it at once.
      It moves from the first frame with no picture at all (frames and light), and takes its pictures as they come.
      When it is over it tells the server (Remotes.Purse, "Loaded"), and the server sets the player's attribute Loaded. Until then a
      player counts as here, but must not be drawn as the monster or be caught: that is for Game/Round and Game/Combat to read.
-     Stands alone on purpose: in ReplicatedFirst nothing else of the game is there yet. Pictures: art/ui/loading (shapes.py, case.py,
-     sheet.py), the same sizes and times outside the game: preview.py there. Rules: method/loading-screens.md. ]]
+     Stands alone on purpose: in ReplicatedFirst nothing else of the game is there yet. Pictures: art/ui/loading (shapes.py, sheet.py,
+     tube.py, tubesheet.py, room.py), the same sizes and times outside the game: preview.py there. Rules: method/loading-screens.md. ]]
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
@@ -21,22 +23,23 @@ local UserInputService = game:GetService("UserInputService")
 
 local LOGO = "rbxassetid://131707955066121"
 local VIGNETTE, GRAIN, SHADE = "rbxassetid://104579300187518", "rbxassetid://131777081310696", "rbxassetid://101710799233832" -- the game's own (Shared/Art)
-local CASE = "rbxassetid://73736453657378" -- 352 x 512: the hall's tall case from the front, clear where the glass is (case.py)
+local TUBE = "rbxassetid://124130531019485" -- 1024 x 1024: one tube from the front, three pictures on one sheet (tube.py, tubesheet.py)
+local FRONT, LIGHT, FLOOR = { 0, 0, 448, 720 }, { 512, 0, 448, 720 }, { 0, 736, 448, 52 } -- on that sheet: cap, base, ring lamp and glass; the pale light inside; the floor inside. Left, top, width, height
+local FLOOR_AT = { 596 / 720, 52 / 720 } -- where that strip of floor lies in a tube's picture: top, height
+local ROOM = "rbxassetid://95314862252152" -- 1024 x 432: the red cellar behind the row (room.py)
+local ROOM_WIDE, FLOOR_LINE = 1024 / 432, 0.788 -- its shape; how far down the ground under the tubes is in it
 local SHAPES = "rbxassetid://134343750872065" -- 1024 x 1024: the standing monsters, four across and two down, each 256 x 512 (sheet.py)
 local SLOT = { Wendigo = 1, ElSilbon = 2, Bigfoot = 3, Krampus = 4, Yeti = 5, Double = 6 } -- where each stands on that sheet
-local GLASS = { -- 512 x 512 each: at the glass (shapes.py)
-	Wendigo = "rbxassetid://111556383729034", ElSilbon = "rbxassetid://76507732907671", Bigfoot = "rbxassetid://125807421704034",
-	Krampus = "rbxassetid://76059745255124", Yeti = "rbxassetid://87865866536924", Double = "rbxassetid://99074835020882",
-}
-local CLICKS = 118084913886143 -- Shared/Audio's Switch and Slam are cut from this one recording
-local SWITCH, SLAM = { 1.14, 31.00, 0.27 }, { 1.23, 39.00, 0.94 } -- gain, where it begins, how long
+local CLICKS = 118084913886143 -- Shared/Audio's Switch is cut from this recording
+local SWITCH = { 1.14, 31.00, 0.27 } -- gain, where it begins, how long
 
-local BONE = Color3.fromRGB(226, 218, 198)
+local BONE, GOLD = Color3.fromRGB(226, 218, 198), Color3.fromRGB(222, 176, 74)
+local UNLIT, PALE = Color3.fromRGB(13, 8, 9), Color3.fromRGB(150, 170, 190) -- a tube before its picture is there: dark, and with its light on
 local CAP, MOST = 25, 300 -- seconds at most for the pictures, things at most to wait for
-local TUBES, TUBE_HIGH, GAP, SPEED = 8, 0.66, 1.1, 0.5 -- cases in the row; a case's height in screens; from one to the next in case widths; cases a second
-local LEAST, SPIN, DARK, LIT, LUNGE, BLACK, FADE = 1.6, 1.1, 0.18, 0.42, 0.26, 0.08, 0.45 -- seconds: before the ending at the least, then its parts
-local OPEN = { 30 / 352, 62 / 512, 322 / 352, 436 / 512 } -- the glass in the case's picture: left, top, right, bottom
-local STAND = { 72.7 / 352, 30 / 512, 279.3 / 352, 443 / 512 } -- where a standing picture sits in the case's picture
+local TUBES, TUBE_HIGH, GAP, SPEED = 9, 0.66, 0.9, 0.7 -- tubes in the row; a tube's picture in screen heights (room.py is drawn for 0.66); from one to the next in picture widths; tubes a second
+local LEAST, SPIN, HOLD, CLOSE, BLACK, FADE = 1.6, 1.4, 0.5, 0.18, 0.08, 0.45 -- seconds: before the stop at the least; the last pull; standing on the line; going dark; dark; the game coming up
+local OPEN = { 68 / 448, 96 / 720, 380 / 448, 641 / 720 } -- the glass in the tube's picture: left, top, right, bottom
+local STAND = { 0.567, 0.705, 0.858 } -- a standing picture in the tube's picture: its width, its height, where its feet are
 local player = Players.LocalPlayer
 local began = os.clock()
 local dice = Random.new()
@@ -51,29 +54,33 @@ local function make(class, props, parent)
 end
 
 local gui = make("ScreenGui", { Name = "Loading", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 1000, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
-local root = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(7, 11, 16), BorderSizePixel = 0, ClipsDescendants = true }, gui)
-local floor = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.18), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, root)
-make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(10, 13, 17), Color3.fromRGB(18, 20, 23)) }, floor)
+local root = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 6, 6), BorderSizePixel = 0, ClipsDescendants = true }, gui)
+local room = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Image = ROOM, ImageTransparency = 1, ZIndex = 0 }, root)
 local row = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, root)
+local line = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = GOLD, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 2 }, root) -- the thin gold line of the roll: what stops on it is the one
+make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1, 0), NumberSequenceKeypoint.new(0.9, 0), NumberSequenceKeypoint.new(1, 1) }) }, line)
 
 local tubes = {}
 for i = 1, TUBES do
 	local t = { name = "", need = dice:NextNumber(0.03, 0.97), lap = 0 }
 	t.frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1 }, row)
-	t.spill = make("ImageLabel", { -- what a lit case throws on the floor around it
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.99), Size = UDim2.fromScale(1.9, 0.26), BackgroundTransparency = 1, Image = SHADE,
-		ImageColor3 = Color3.fromRGB(255, 186, 116), ImageTransparency = 1, ZIndex = 0,
+	local function piece(rect, z) -- one of the three pictures on the tube's sheet
+		return make("ImageLabel", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = TUBE, ImageRectOffset = Vector2.new(rect[1], rect[2]),
+			ImageRectSize = Vector2.new(rect[3], rect[4]), ImageTransparency = 1, ZIndex = z,
+		}, t.frame)
+	end
+	t.spill = make("ImageLabel", { -- what a lit tube throws on the floor around it
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.94), Size = UDim2.fromScale(1.5, 0.16), BackgroundTransparency = 1, Image = SHADE,
+		ImageColor3 = Color3.fromRGB(196, 220, 244), ImageTransparency = 1, ZIndex = 0,
 	}, t.frame)
-	t.box = make("Frame", { BackgroundColor3 = Color3.fromRGB(13, 17, 23), BackgroundTransparency = 0.3, BorderSizePixel = 0, ClipsDescendants = true }, t.frame)
-	t.edge = make("UIStroke", { Color = BONE, Transparency = 0.82, Thickness = 1 }, t.box) -- until the case's picture is there
-	t.glow = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, t.box)
-	make("UIGradient", {
-		Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 196, 128), Color3.fromRGB(145, 86, 38)),
-		Transparency = NumberSequence.new(0.52, 0.92),
-	}, t.glow)
+	t.floor = piece(FLOOR, 1)
+	t.floor.Position, t.floor.Size = UDim2.fromScale(0, FLOOR_AT[1]), UDim2.fromScale(1, FLOOR_AT[2])
+	t.light = piece(LIGHT, 2)
+	t.box = make("Frame", { BackgroundColor3 = UNLIT, BackgroundTransparency = 0.3, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, t.frame)
+	t.edge = make("UIStroke", { Color = BONE, Transparency = 0.82, Thickness = 1 }, t.box) -- until the tube's picture is there
 	t.shape = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Image = SHAPES, ImageRectSize = Vector2.new(256, 512), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1 }, t.box)
-	t.near = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, ImageTransparency = 1, ZIndex = 2 }, t.box)
-	t.case = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = CASE, ImageTransparency = 1, ZIndex = 3 }, t.frame)
+	t.front = piece(FRONT, 4)
 	tubes[i] = t
 end
 make("ImageLabel", { Size = UDim2.new(1, 256, 1, 256), BackgroundTransparency = 1, Image = GRAIN, ImageTransparency = 0.93, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(256, 256), ZIndex = 4 }, root)
@@ -97,7 +104,7 @@ local curtain = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 =
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Sound: two cuts of one recording the game has already, straight to the ears and low. What the player has set counts as soon as
+-- Sound: one cut of a recording the game has already, straight to the ears and low. What the player has set counts as soon as
 -- their record is there (Client/Prefs); before that nothing here is louder than a lamp's click.
 local prefs
 local voice = make("AudioPlayer", { Asset = "rbxassetid://" .. CLICKS }, SoundService)
@@ -122,12 +129,11 @@ local function sound(take, volume)
 end
 
 local bag, lastDrawn = {}, nil
-local function draw() -- the next thing in a case: every monster once, and one case empty, before any comes again
+local function draw() -- who stands in the next tube: every monster once before any comes again
 	if #bag == 0 then
 		for name in SLOT do
 			table.insert(bag, name)
 		end
-		table.insert(bag, "")
 		for i = #bag, 2, -1 do
 			local j = dice:NextInteger(1, i)
 			bag[i], bag[j] = bag[j], bag[i]
@@ -152,16 +158,15 @@ for _, t in tubes do
 end
 
 local goal, shown = 0, 0
-local ready, ended, over = false, nil, false -- loading is done; when the ending began; the row is gone
-local pool, chosen, landed, lunged -- tonight's draw; the case it stops on; whether its light is on; whether it has come at the glass
-local who -- the monster it will stop on: picked as soon as the draw is known, so that its close picture has time to come
-local at, spinFrom, spinFar = 0, 0, 0 -- how far the row has gone, in cases; and the last pull
+local ready, ended, over = false, nil, false -- loading is done; when the last pull began; the row is gone
+local pool, chosen, landed -- tonight's draw; the tube it stops on; whether it stands on the line
+local at, spinFrom, spinFar = 0, 0, 0 -- how far the row has gone, in tubes; and the last pull
 local nextLamp, lastTick = began + 0.4, 0
 local size = Vector2.new(-1, -1)
-tubes[3].need = 0 -- one lamp comes on at once: the first shape is there before anyone looks away
+tubes[3].need = 0 -- one light comes on at once: the first shape is there before anyone looks away
 local wide, high, pitch = 0, 0, 0
 
-local function lamp(since) -- a lamp coming on: it catches, drops once, and holds
+local function lamp(since) -- a light coming on: it catches, drops once, and holds
 	if since < 0.07 then
 		return 0.6
 	elseif since < 0.17 then
@@ -173,10 +178,13 @@ end
 local function lay() -- sizes, when the screen has a new one
 	size = gui.AbsoluteSize
 	high = math.round(size.Y * TUBE_HIGH)
-	wide = math.round(high * 352 / 512)
+	wide = math.round(high * 448 / 720)
 	pitch = wide * GAP
 	local top = math.round(size.Y * 0.5 - high / 2)
-	floor.Size = UDim2.new(1, 0, 0, size.Y - top - high + 2)
+	local grow = math.max(1, size.X / (size.Y * ROOM_WIDE)) -- the room fits the screen by its height and loses its sides; on a screen wider than it, it grows about the ground under the tubes
+	room.Size = UDim2.fromOffset(math.ceil(size.Y * ROOM_WIDE * grow), math.ceil(size.Y * grow))
+	room.Position = UDim2.new(0.5, 0, 0, math.round(size.Y * FLOOR_LINE * (1 - grow)))
+	line.Position, line.Size = UDim2.new(0.5, 0, 0, top), UDim2.fromOffset(math.max(2, math.round(size.Y / 360)), high)
 	words.TextSize = math.clamp(math.round(size.Y * 0.034), 14, 34)
 	skip.TextSize = math.clamp(math.round(size.Y * 0.026), 12, 22)
 	for _, t in tubes do
@@ -187,13 +195,12 @@ local function lay() -- sizes, when the screen has a new one
 	end
 end
 
-local function finish() -- dark at once, then the hall comes up
+local function finish() -- dark in a moment, then the game comes up
 	if over then
 		return
 	end
 	over = true
-	curtain.BackgroundTransparency = 0
-	root:Destroy()
+	TweenService:Create(curtain, TweenInfo.new(CLOSE, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0 }):Play()
 	task.spawn(function() -- from now on they can play: the server has to know (up to five times, it doesn't listen to two asks in a fifth of a second)
 		local remotes = ReplicatedStorage:WaitForChild("Remotes", 30)
 		local remote = remotes and remotes:WaitForChild("Purse", 30)
@@ -205,7 +212,9 @@ local function finish() -- dark at once, then the hall comes up
 			task.wait(1)
 		end
 	end)
-	task.delay(BLACK, function()
+	task.delay(CLOSE + BLACK, function()
+		curtain.BackgroundTransparency = 0
+		root:Destroy()
 		local tween = TweenService:Create(curtain, TweenInfo.new(FADE, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 })
 		tween:Play()
 		tween.Completed:Wait()
@@ -227,12 +236,7 @@ local function pick() -- one of tonight's draw; any of them if the draw is not k
 		end
 	end
 	table.sort(names)
-	who = names[dice:NextInteger(1, #names)]
-	local name = who
-	local early = Instance.new("ImageLabel") -- its close picture: fetched now, shown in the case later
-	early.Image = GLASS[name]
-	task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { early })
-	return who
+	return names[dice:NextInteger(1, #names)]
 end
 
 local function frame(dt)
@@ -243,12 +247,12 @@ local function frame(dt)
 	shown += (math.max(goal, shown) - shown) * math.min(1, dt * 5)
 	fill.Size = UDim2.new(shown, 0, 0, 2)
 
-	if ready and not ended and now - began >= LEAST then -- the last pull: the first case that is still out of sight on the right is the one
+	if ready and not ended and now - began >= LEAST then -- the last pull: the first tube that is still out of sight on the right is the one
 		ended = now
 		local best, far
 		for _, t in tubes do
-			local d = (t.x - size.X / 2) / pitch
-			if t.x - wide / 2 > size.X and (not far or d < far) then
+			local d = t.x and (t.x - size.X / 2) / pitch
+			if d and t.x - wide / 2 > size.X and (not far or d < far) then
 				best, far = t, d
 			end
 		end
@@ -257,34 +261,34 @@ local function frame(dt)
 			return
 		end
 		chosen, spinFrom, spinFar = best, at, far
-		dress(best, who or pick())
-		best.near.Image = GLASS[best.name] or ""
-		best.near.Size, best.near.Position = UDim2.fromOffset(2, 2), UDim2.new(0.5, 0, 1, -2)
-		best.near.ImageTransparency = 0.98 -- two pixels, all but clear: drawn, so that it is ready and says so. A picture that is fully clear is never made ready, and the case would stand empty at the lunge (seen on a first load)
-		best.kept = true
+		dress(best, pick())
+		best.kept, best.lit = true, best.lit or now - 1 -- its light is on when it comes into sight
 	end
 	local e = ended and now - ended
 	if not e then
 		at += SPEED * dt
-	elseif e < SPIN then
-		local u = e / SPIN
-		at = spinFrom + spinFar * (3 * u * u - 2 * u ^ 3) + SPEED * SPIN * (u - 2 * u * u + u ^ 3)
+	elseif e < SPIN then -- from the speed it has, quickly up, and a long way to slow down in
+		local w = 1 - (1 - e / SPIN) ^ 1.6
+		at = spinFrom + spinFar * (3 * w * w - 2 * w ^ 3) + SPEED * SPIN / 1.6 * (w - 2 * w * w + w ^ 3)
 	else
 		at = spinFrom + spinFar
+		if not landed then
+			landed = true
+			sound(SWITCH, 0.3)
+		end
+		if e >= SPIN + HOLD then
+			finish()
+			return
+		end
 	end
-
-	local shake = 0
-	if e and e >= SPIN + DARK + LIT then
-		local k = e - SPIN - DARK - LIT
-		shake = math.sin(k * 70) * size.Y * 0.012 * math.max(0, 1 - k / 0.22) * (prefs and prefs.shake and prefs.shake() or 1)
-	end
-	row.Position = UDim2.fromOffset(math.round(shake), 0)
+	local alone = e and math.clamp((e - SPIN) / 0.2, 0, 1) or 0 -- it stands: the others step back into the dark
+	line.BackgroundTransparency = 0.25 - 0.25 * alone
 
 	for i, t in tubes do
 		local turn = (i - at) / TUBES
 		local lap = math.floor(turn + 1 / TUBES)
 		local x = ((i - at + 1) % TUBES - 1) * pitch
-		if lap ~= t.lap then -- it went out on the left and comes back on the right as the next case
+		if lap ~= t.lap then -- it went out on the left and comes back on the right as the next tube
 			t.lap = lap
 			if not t.kept then
 				dress(t, draw())
@@ -294,66 +298,40 @@ local function frame(dt)
 				end
 			end
 		end
-		if e and e < SPIN and t.x and x < t.x and (t.x - size.X / 2) * (x - size.X / 2) < 0 and now - lastTick > 0.08 then -- a case goes through the middle: the row ticks
+		if e and e < SPIN and t.x and x < t.x and (t.x - size.X / 2) * (x - size.X / 2) < 0 and now - lastTick > 0.08 then -- a tube goes through the gold line: the row ticks
 			lastTick = now
 			sound(SWITCH, 0.1)
 		end
 		t.x = x
 		t.frame.Position = UDim2.fromOffset(math.round(x), t.top)
-		if not t.lit and not e and shown >= t.need and now >= nextLamp then -- one lamp at a time
+		if not t.lit and shown >= t.need and now >= nextLamp then -- one light at a time
 			t.lit, nextLamp = now, now + 0.16
-			if x > 0 and x < size.X then
+			if x > 0 and x < size.X and not e then
 				sound(SWITCH, 0.2)
 			end
 		end
 		local b = t.lit and lamp(now - t.lit) or 0
-		local stage = "dark"
-		if e then
-			b *= math.max(0, 1 - e / 0.5) -- the lamps go out as it spins
-			if t == chosen and e >= SPIN + DARK then
-				b, stage = 1.25, e >= SPIN + DARK + LIT and "lunge" or "lit"
-			end
+		local v = 0.5 + 0.5 * b -- the ring lamp and the steel: dim until its light is on
+		if t ~= chosen then
+			b *= 1 - 0.7 * alone
+			v *= 1 - 0.5 * alone
 		end
-		local v = 0.2 + 0.8 * math.min(1, b)
-		t.glow.BackgroundTransparency = 1 - math.min(1, b)
-		t.spill.ImageTransparency = 1 - 0.3 * math.min(1, b)
-		t.case.ImageColor3 = Color3.new(v, v * 0.97, v * 0.92)
+		if t.there then
+			t.light.ImageTransparency = 1 - b
+			t.front.ImageColor3 = Color3.new(v, v, v)
+		else
+			t.box.BackgroundColor3 = UNLIT:Lerp(PALE, b)
+		end
+		t.spill.ImageTransparency = 1 - 0.25 * b
 		if t.name ~= "" then
-			local boxWide, boxHigh = t.box.AbsoluteSize.X, t.box.AbsoluteSize.Y
-			local back = t.lit and not e and math.max(0, 1 - (now - t.lit) / 0.6) ^ 2 * 0.05 or 0 -- caught close to the glass when its lamp comes on: it steps back
+			local back = t.lit and not e and math.max(0, 1 - (now - t.lit) / 0.6) ^ 2 * 0.05 or 0 -- caught close to the glass when its light comes on: it steps back
 			local scale = 1 + back
-			t.shape.Size = UDim2.fromOffset((STAND[3] - STAND[1]) * wide * scale, (STAND[4] - STAND[2]) * high * scale)
+			t.shape.Size = UDim2.fromOffset(STAND[1] * wide * scale, STAND[2] * high * scale)
 			t.shape.Position = UDim2.fromOffset(
-				((STAND[1] + STAND[3]) / 2 - OPEN[1]) * wide + math.sin(now * 0.9 + i * 1.7) * wide * 0.006,
-				(STAND[4] - OPEN[2]) * high + back * high * 0.4
+				(0.5 - OPEN[1]) * wide + math.sin(now * 0.9 + i * 1.7) * wide * 0.006,
+				(STAND[3] - OPEN[2]) * high + back * high * 0.4
 			)
-			if stage == "lit" and not landed then
-				landed = true
-				t.shape.ImageColor3 = Color3.new(1, 1, 1) -- the one moment anyone sees it
-				sound(SWITCH, 0.35)
-			elseif stage == "lunge" then
-				local k = 1 - (1 - math.min(1, (e - SPIN - DARK - LIT) / 0.14)) ^ 3
-				if not lunged then
-					lunged = true
-					sound(SLAM, 0.55)
-					if t.near.Image ~= "" and t.near.IsLoaded then
-						t.near.ImageTransparency, t.shape.Visible = 0, false
-					end -- else its close picture did not come in time: the standing one comes at the glass
-				end
-				if t.shape.Visible then
-					local s = 1.25 + 0.6 * k
-					t.shape.Size = UDim2.fromOffset((STAND[3] - STAND[1]) * wide * s, (STAND[4] - STAND[2]) * high * s)
-					t.shape.Position = UDim2.fromOffset(boxWide / 2, boxHigh * (1.25 + 0.3 * k))
-				else
-					local side = boxHigh * (1.12 + 0.42 * k)
-					t.near.Size = UDim2.fromOffset(side, side)
-					t.near.Position = UDim2.new(0.5, 0, 0, boxHigh - side * (1 - 0.06 * k))
-				end
-			end
 		end
-	end
-	if e and e >= SPIN + DARK + LIT + LUNGE then
-		finish()
 	end
 end
 local broken = false -- the row failed: the screen stays dark and quiet, and goes when loading is done. Nobody may be left standing in front of it
@@ -365,7 +343,7 @@ step = RunService.RenderStepped:Connect(function(dt)
 		local ok, why = pcall(frame, dt)
 		if not ok then
 			broken = true
-			row.Visible = false
+			row.Visible, line.Visible = false, false
 			warn("Loading: " .. tostring(why))
 		end
 	end
@@ -373,12 +351,24 @@ end)
 
 -- Its own pictures: each comes out of the dark when it is there
 task.spawn(function()
-	pcall(ContentProvider.PreloadAsync, ContentProvider, { title, tubes[1].case, tubes[1].shape, voice })
+	local came = {}
+	pcall(ContentProvider.PreloadAsync, ContentProvider, { title, tubes[1].front, tubes[1].shape, room, voice }, function(id, status)
+		came[id] = status == Enum.AssetFetchStatus.Success
+	end)
+	if over then
+		return
+	end
 	TweenService:Create(title, TweenInfo.new(0.6), { ImageTransparency = 0 }):Play()
+	if came[ROOM] then
+		TweenService:Create(room, TweenInfo.new(0.5), { ImageTransparency = 0 }):Play()
+	end
 	for _, t in tubes do
-		if CASE ~= "" then
+		if came[TUBE] then -- from now on a tube is its picture, and its light is one too
 			t.edge:Destroy()
-			TweenService:Create(t.case, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
+			t.box.BackgroundTransparency = 1
+			t.there = true
+			TweenService:Create(t.front, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
+			TweenService:Create(t.floor, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
 		end
 		TweenService:Create(t.shape, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
 	end
@@ -406,9 +396,6 @@ task.spawn(function()
 	local ok, Config = pcall(require, module)
 	if ok and type(Config) == "table" and Config.pool then
 		pool = Config.pool()
-	end
-	if not who and not over then
-		pick()
 	end
 	local client = ReplicatedStorage:WaitForChild("Client", 20)
 	local mine = client and client:WaitForChild("Prefs", 20)
@@ -488,9 +475,9 @@ if not over then
 	TweenService:Create(skip, TweenInfo.new(0.4), { TextTransparency = 0.5 }):Play()
 end
 
--- 5. The ending runs by itself (frame). This only makes sure of it: nobody stands in front of this screen for longer than it should take
+-- 5. The stop runs by itself (frame). This only makes sure of it: nobody stands in front of this screen for longer than it should take
 local held = os.clock()
-while not over and not broken and os.clock() - held < LEAST + SPIN + DARK + LIT + LUNGE + 3 do
+while not over and not broken and os.clock() - held < LEAST + SPIN + HOLD + 3 do
 	task.wait(0.1)
 end
 finish()
