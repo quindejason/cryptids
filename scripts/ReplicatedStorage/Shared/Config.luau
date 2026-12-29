@@ -333,6 +333,10 @@ Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Ne
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
+-- Somebody who has not finished a round yet (level 1, nothing on the bar): the lobby shows them one thing at a time (Brady, 29 Dec 2026: "simple onboarding").
+-- Offers: true = the boosts and "Pick your monster" stand beside the chance from the first second. false = from the first finished round on. The shop is open either way
+Config.Fresh = { Offers = false }
+
 Config.Odds = {
 	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
 	Cap = 0.6, -- bought tickets lift nobody above this chance. 0.4 until 28 Dec 2026: the fourth boost would have done next to nothing

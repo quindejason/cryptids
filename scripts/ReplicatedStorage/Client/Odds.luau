@@ -60,6 +60,7 @@ local function fit()
 		flow.FillDirection, flow.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 0)
 		head.Size = UDim2.fromOffset(250, 128)
 		big.TextSize = 62
+		under.Position, under.TextWrapped, under.Size = UDim2.fromOffset(0, 90), true, UDim2.fromOffset(236, 48)
 		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(16, 62) -- under Roblox's own buttons, over the thumbstick
 		dusk.Size = UDim2.fromScale(0.62, 1)
 	else
@@ -67,8 +68,9 @@ local function fit()
 		flow.FillDirection, flow.Padding = Enum.FillDirection.Vertical, UDim.new(0, 14)
 		head.Size = UDim2.fromOffset(WIDE, 128)
 		big.TextSize = 76
+		under.Position, under.TextWrapped, under.Size = UDim2.fromOffset(0, 101), false, UDim2.new(1, 0, 0, 26)
 		-- at the bottom: Roblox's chat and Discord's list of voices lie on the upper left (Brady, 29 Dec 2026)
-		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(34 * scale.Scale), 1, -math.round(30 * scale.Scale))
+		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(24 * scale.Scale), 1, -math.round(30 * scale.Scale))
 		dusk.Size = UDim2.fromScale(0.44, 1)
 	end
 end
@@ -136,6 +138,9 @@ function Odds.row(order, picture, icon, pressed)
 			inside.Image = photograph
 		end
 		b.Visible, b.Active, b.Selectable = visible, on, on
+		if robux and strong == "" then -- the price in a line of its own: behind the name it ran under the waiting card (29 Dec 2026)
+			strong, robux = ROBUX .. robux, nil
+		end
 		title.Text = text .. (robux and '<font transparency="0.25">   ' .. ROBUX .. robux .. "</font>" or "")
 		what.Text, line.Text = strong, quiet
 		what.Visible = strong ~= ""
@@ -179,7 +184,7 @@ local Why = {
 }
 
 function draw(o)
-	under.Text = o.why == "waits" and "Somebody waited longer" or o.why and "You waited the longest" or o.with and "Once " .. o.with .. " people are here" or ""
+	under.Text = o.why == "waits" and "Somebody waited longer" or o.why and "You waited the longest" or "Grows every round until it's you"
 	local all = #C.Ladder
 	local n = math.min((o.step or 0) + 1, all)
 	local more = o.more and price[n]
@@ -223,6 +228,7 @@ function Odds.step(covered, dt) -- covered: a page is open (Client/Purse, Client
 	local phase = View.phase()
 	local lobby = now ~= nil and (phase == "Waiting" or phase == "Countdown")
 	panel.Visible = lobby and not covered
+	rows.Visible = View.Config.Fresh.Offers or View.fresh == false -- first the chance alone, then what changes it
 	dusk.Visible = panel.Visible
 	if now then
 		local was = shown

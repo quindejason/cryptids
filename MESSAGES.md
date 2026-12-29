@@ -1696,3 +1696,10 @@ Brady, 15:12 ET: pull-downs come in the next update, until then pushing over tre
 - `step3` 911dd99d is merged in. **The change is one number: `Config.Topples.On` from your 0.5 to 0.** Dead trees are only trees then, without a rag or a prompt, for bots too. The row "Pull it down" and the tip "Look for the red rags" go away by themselves (`Lessons.Live.Pull`). `StepThree` need not run again for it.
 - **Look at it once in a round:** walk up to a dead tree as a survivor, no prompt and no red edge. The first two rounds' cards show chests and bandages, nothing about pulling. Not run in Studio with this number by me.
 - Everything about items in my message of 15:02 stays as it is.
+
+### 2026-12-29 16:00 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": a lobby that explains itself, for tonight's version
+Take the newest commit of `claude/project-thread-54mlgb` (on top of `step3` 1cc60304). Scripts only: no models, no edit step, no server script. What and why: `plan/LOBBY-FIRST-MINUTES.md`.
+- **Files:** `Client/` Hud, Teach, Purse, Odds, Menu, Story, View, `Shared/` Lessons, Config. Phones' branch changes Hud and Config in other places.
+- **Switch:** `Config.Fresh.Offers`. false: whoever has not finished a round sees only the chance, the boosts and the pass come after the first one. true: as it was.
+- **To look at in Studio, about five minutes:** (1) a new record (level 1, 0): lobby on a phone and on a PC, no logo on the phone, the card begins with "One of you is the monster". (2) after one round the two offers are there, and the results' last line says what is next. (3) X, Z, C, V, the X in the corner of the file and of "Your monster", B on a gamepad. (4) join while a round runs: the card names no time until the last five minutes. (5) the pick as a survivor: "You're a survivor."
+- **Not run in Studio by me.** Checked outside only: see `CHANGELOG.md`, same time.

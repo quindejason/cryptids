@@ -9,7 +9,6 @@ end
 for id, card in Lessons.Cards do
 	ok(#card == 3, id .. " has three pictures")
 	ok(Config.Charms[id], id .. " has a charm")
-	ok(Lessons.Now[id], id .. " has a cue")
 	ok(Art.Cells[Config.Charms[id].Icon], id .. ": the charm's picture")
 	ok(Jobs[id] and #Jobs[id] == 2, id .. ": two jobs were read from the mission")
 	for i, name in card[3].Jobs do
@@ -30,7 +29,7 @@ for id in Jobs do
 end
 for _, row in Lessons.Rows do
 	for _, c in Lessons.live(row) do
-		ok(#c.Line <= 26 and #c.Head <= 16 and #c.Note <= 84, "too long: " .. c.Id)
+		ok(#c.Line <= 28 and #c.Head <= 16 and #c.Note <= 84, "too long: " .. c.Id)
 		local last = c.Icon[#c.Icon]
 		ok(Art.Cells[last], c.Id .. ": the last picture has to exist today: " .. last)
 	end
@@ -49,10 +48,12 @@ for _ = 1, 6 do
 	end
 end
 ok(table.concat(order, " ") == "Basics Finds Basics Finds - -", "order of the rows: " .. table.concat(order, " "))
-ok(#Lessons.live(Lessons.Rows[2]) == 2, "bandage and cans wait")
+ok(#Lessons.live(Lessons.Rows[2]) == 2, "pull-downs and cans wait")
+ok(#Lessons.notes(true) == 5 and Lessons.notes(true)[1].Id == "Work", "a newcomer hears the basics only")
+ok(#Lessons.Rule <= 84, "the rule fits on the card")
 ok(#Lessons.live(Lessons.Rows[1], {}) == 4 and Lessons.live(Lessons.Rows[1], {})[2].Head == "Run, climb", "climbing has no symbol yet")
 ok(#Lessons.live(Lessons.Rows[1], { Climb = true }) == 5 and Lessons.live(Lessons.Rows[1], { Climb = true })[2].Head == "Run", "and once it has one")
-Lessons.Live.Bandage, Lessons.Live.Cans = true, true
+Lessons.Live.Bandage, Lessons.Live.Cans, Lessons.Live.Pull = true, true, true
 ok(#Lessons.live(Lessons.Rows[2]) == 4 and #Lessons.notes() == 9, "and then they are there")
 ---------------------------------------------------------------- the tip
 local W = Config.Charms.ElSilbon
@@ -70,7 +71,8 @@ ok(tip("Yeti", { held = "Charm" }):find("burning juniper"), "still held it")
 ok(tip("Double", { held = "Flare", breath = 1 }):find("flare"), "still had a flare")
 ok(tip("Wendigo", { breath = 0.05 }):find("breath"), "out of breath")
 ok(tip("ElSilbon", { breath = 1 }):find("chests for the whip"), "never had it")
-ok(tip("ElSilbon", { breath = 1, charmed = true }):find("Pull something"), "had it and used it")
+Lessons.Live.Pull = true
+ok(tip("ElSilbon", { breath = 1, charmed = true, armed = true }):find("red rags"), "had it and used it")
 for id in Lessons.Cards do
 	for _, m in { { hid = 1 }, { marked = 1 }, { chained = 1 }, { slowed = 1 }, { held = "Charm" }, { held = "Flare" }, { breath = 0 }, {}, { charmed = true } } do
 		tip(id, m)

@@ -329,14 +329,17 @@ local hint = Hud.lobbyHint
 local place, room = hint and hint.Position, hint and hint.Size
 local pic = hint and View.icon(hint.Parent, "Flare", 34, { Position = place, ImageColor3 = View.Ink, Visible = false })
 local said
+local since -- when they came into the lobby
 local function stepLobby()
 	if not hint then
 		return
 	end
 	local phase = View.phase()
-	local notes = Lessons.notes()
-	local n = math.floor(os.clock() / SAY) % (#notes + 1)
-	local on = (phase == "Waiting" or phase == "Countdown") and not View.skipped() and n > 0 -- the first turn belongs to what the card says by itself
+	local lobby = (phase == "Waiting" or phase == "Countdown") and not View.skipped() and View.fresh ~= nil
+	since = lobby and (since or os.clock()) or nil -- it begins at the beginning, for everybody: a newcomer got some late tip first (29 Dec 2026)
+	local notes = lobby and Lessons.notes(View.fresh) or {}
+	local n = lobby and math.floor((os.clock() - since) / SAY) % (#notes + 1) or 0
+	local on = n > 0 -- the first turn belongs to what the card says by itself
 	pic.Visible = on
 	hint.Position, hint.Size = on and place + UDim2.fromOffset(44, 0) or place, on and room - UDim2.fromOffset(44, 0) or room
 	if on then

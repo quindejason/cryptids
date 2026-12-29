@@ -17,15 +17,18 @@ local Config = require(script.Parent.Config)
 local Helpers = Config.Helpers
 Lessons.Live = { Pull = Config.Topples.On > 0, Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Topples.On, Config.Helpers.On and .Strings
 
+-- The whole game in one line: the first thing the lobby's card says (Client/Hud), and what a newcomer reads between the basics
+Lessons.Rule = "One of you is the monster. Everyone else does the tasks, then escapes."
+
 -- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
 Lessons.Rounds = 2
 Lessons.Rows = {
 	{ Id = "Basics",
-		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Hit the checks to work faster. A miss, or one you let go by, is loud." },
-		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for when it comes." },
+		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Every task tells you what to press. Miss it, and the monster hears you." },
+		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for the monster." },
 		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
-		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in. Hold your breath, and don't stay too long." },
-		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in its face blinds it, and it lets go of your friend." },
+		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where the monster can't see you go in. Hold your breath, don't stay long." },
+		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in the monster's face blinds it, and it lets go of your friend." },
 	},
 	{ Id = "Finds",
 		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry two things: two flares, two bandages, or one of each." },
@@ -102,10 +105,10 @@ function Lessons.live(row, cells)
 	return out
 end
 
--- All the sentences for the lobby's card, in one list
-function Lessons.notes()
+-- All the sentences for the lobby's card, in one list. fresh: they have not finished a round yet, so only the basics
+function Lessons.notes(fresh)
 	local out = {}
-	for _, row in Lessons.Rows do
+	for _, row in fresh and { Lessons.Rows[1] } or Lessons.Rows do
 		for _, cell in Lessons.live(row) do
 			table.insert(out, cell)
 		end
