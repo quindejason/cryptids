@@ -323,7 +323,7 @@ Config.Odds = {
 
 -- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
 Config.Choice = {
-	Selling = false, -- true: offered in the odds menu and in the shop. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Selling = true, -- offered in the odds menu and in the shop (Brady's yes, 29 Dec 2026). While the pass is off sale on the Creator Dashboard players see nothing of it
 	Pass = 2134501775, -- the pass "Pick your monster", made 29 Dec 2026, off sale
 	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
 	Paid = {}, -- monsters with a pass of their own, never in the normal roll: { Id = "JerseyDevil", Pass = 0, StudioPrice = 599 }. plan/PAID-MONSTER.md

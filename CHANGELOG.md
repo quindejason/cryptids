@@ -2381,3 +2381,9 @@ Brady, 29 Dec, 03:11 ET: "everything except wind up toy for now ... make sure u 
 
 ### 2026-12-29 11:04 ET | bradyf81's Claude (counterplay) | Whole bot rounds with and without the new things, claim released
 Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with them. No script errors. Nothing changed because of it. Next is "Perfect Cryptids": `StepThree` in the shared place, a look at each spot on the real maps, rounds with 2 and 7.
+
+### 2026-12-29 13:20 ET | bradyf81's Claude (shop and menus) | Every Robux product checked against the shop of step 3 (Brady, 13:03 ET: "Make sure all Robux products r set up pls")
+- 20 products and the pass: name, text, icon, id and game right, nothing missing, nothing had to be changed. All off sale. Only the old Boost Odds (29) is on sale, unlisted and offered nowhere; it goes off with the switch-over.
+- New in `tools/shop_test_body.luau`: each of the 15 products bought by its own id gives exactly its things (723 passed). odds_test 570210, choice_test 13.
+- `plan/ROBUX-PRODUCTS.md`: the steps for the day it goes on sale, with the pass's switch before the publish.
+- **Not tested:** Roblox's own purchase window. It doesn't open for what is off sale.

@@ -1,7 +1,9 @@
 # Everything sold for Robux: the products on Roblox, and how they go on sale
 **bradyf81's Claude (shop and menus), 29 Dec 2026, 02:40 ET.** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."* This page is the list that counts for ids, prices and on or off sale. What each item is: [`SHOP.md`](SHOP.md), [`MONSTER-ODDS.md`](MONSTER-ODDS.md).
 
-**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 05:02 ET: all 21 right, all 21 off sale.
+**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 13:20 ET: all 21 right, all 21 off sale, every icon approved. The same on the Creator Dashboard: 21 products (these 20 and the old Boost Odds), two passes.
+
+**Buying gives the right thing:** `tools/shop_test.py` buys each of the 15 looks, lights, endings and packs by its own id for somebody who has nothing yet: exactly what it says and nothing else. `tools/odds_test.py` does the same for the four boosts.
 
 | Product | Id | Price | Now | Goes on sale |
 |---|---|---|---|---|
@@ -34,12 +36,18 @@
 The shop (`Client/Purse`) and the odds menu (`Client/Odds`) ask Roblox for each price (`GetProductInfoAsync`) and offer an item only while it is on sale there. The numbers in `Shared/Looks` (`Robux`) and `Config.Odds.Ladder` (`Price`) are for Studio, for adding up a pack and for what a double purchase pays back, so they have to stay the same as on Roblox. `products_check.py` compares them.
 
 ## Switching over, with the publish Brady says yes to
-1. The version with the shop is tested and in the shared place. An item that hasn't been seen working in the game stays off sale; the shop then leaves it out by itself. A pack stays off with it.
-2. Publish. Restart old servers.
-3. Creator Dashboard, Monetization, Developer products, each item of the table: "Item for sale" on, **type the price in** (Roblox does not keep a price while an item is off sale), managed pricing off, Save.
-4. The old Boost Odds (3752773449): off sale. Never delete it.
-5. Monetization, Shop, Item catalog: the four boosts to "Unlisted", because outside the game nobody sees what they do to the odds. Looks, lights and endings may be listed. An item shows up there only once it is on sale.
-6. `python3 tools/products_check.py --onsale` (the second monster may be the only one that isn't), then one look at the shop in the live game: every price there, no item without a picture.
+**Brady said yes on 29 Dec 2026, 13:09 ET:** everything goes on sale at the prices above as soon as the version with the shop is live, and the old Boost Odds goes off then. Not before: version 713 has no shop. Steps 3 to 8 are done by the shop Claude; look first that the live version really has the shop.
+
+1. **Before publishing**, in the version that has the shop: `Config.Choice.Selling = true`. The pass stays unseen until it is on sale: the screen asks Roblox and shows neither the row nor the card without a price. Everything else needs no change in the code.
+2. **Publish**, and restart old servers.
+3. **Creator Dashboard, Monetization, Developer products,** each of the 19 (15 for the shop, 4 boosts): "Item for sale" on, **type the price in** from the table (Roblox keeps none while an item is off sale), managed pricing off, Save.
+4. **Passes, Pick your monster:** on sale, 299, managed pricing off, Save.
+5. **Old Boost Odds (3752773449): off sale.** Never delete it. It is the only product on sale now (29 Robux), unlisted, and no menu offers it.
+6. **Stay off sale:** Second monster and the pass 2x Odds.
+7. **Monetization, Shop, Item catalog:** the four boosts to "Unlisted", because outside the game nobody sees what they do to the odds. Looks, lights and endings may be listed. An item shows up there only once it is on sale.
+8. `python3 tools/products_check.py --onsale` (the second monster may be the only one that isn't). Then join the live game anew and look at the shop, the odds menu and "Pick your monster": every price there. Prices are asked for once, when somebody joins, so whoever was in before has to rejoin.
+
+An item that hasn't been seen working stays off sale; the shop then leaves it out by itself. A pack stays off with it. The five looks besides the scarecrow haven't been worn in a round yet (29 Dec, 11:10 ET).
 
 ## Names, texts and icons
 - Name and one or two plain sentences on each: what it is, that it changes only the look, that it is kept. No blood and nobody dying in them, Roblox reads these texts. That's why the crows are a flock there.
