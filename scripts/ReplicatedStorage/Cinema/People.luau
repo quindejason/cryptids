@@ -724,6 +724,15 @@ People.Props = {
 		piece(m, V3(0.46, 0.34, 0.12), CF(2.5, 0, -0.1), wood, M.Wood)
 		piece(m, V3(0.1, 0.6, 0.08), CF(-0.42, 0, -0.24), dark, M.Wood)
 	end,
+	Flare = function(m) -- the one from the game (Game/Kit, Items), upright, and the hand has its lower third
+		local function part(long, wide, up, color, material)
+			piece(m, V3(long, wide, wide), CF(0, up + 0.3, 0) * UP, color, material, ROUND)
+		end
+		part(1.3, 0.3, 0, rgb(158, 34, 26), M.Plastic)
+		part(0.42, 0.31, -0.1, rgb(206, 190, 150), M.Cardboard)
+		part(0.24, 0.36, 0.68, rgb(36, 32, 30), M.Plastic)
+		part(0.08, 0.34, -0.66, rgb(120, 104, 70), M.Metal)
+	end,
 	Maraca = function(m)
 		piece(m, V3(0.72, 0.13, 0.13), CF(0, 0.1, 0) * UP, rgb(96, 62, 38), M.Wood, ROUND)
 		piece(m, V3(0.6, 0.6, 0.6), CF(0, 0.68, 0), rgb(150, 74, 42), M.Wood, BALL)
@@ -806,27 +815,20 @@ function People.copy(f, name, thing)
 	return m
 end
 
--- The thing that tonight's monster can't stand (Config.Charms), in somebody's other hand: a silent look at it in every film, so that players know it when they
--- find one (Brady, 29 Dec 2026: "Monster specific counterplay should be explained more"). The words about it come from the game itself.
---   People.charm(f, "Krampus")              once, before the shots
---   People.charmed(f, who, way, side)       in act, after People.stand. The arm for it: People.Holds
+-- A flare in somebody's other hand: a silent look at what every survivor can fight back with, in every film (Brady, 29 Dec 2026: "Monster specific counterplay
+-- should be explained more"). Until 29 Dec, 13:43 ET, it was the one thing each monster can't stand; those are out of the game for now, and how the films
+-- showed them is kept in archive/films-monster-items.
+--   People.flare(f)                         once, before the shots
+--   People.armed(f, who, way, side)         in act, after People.stand. The arm for it: People.Holds
 People.Holds = { LeftShoulder = { 36, 0, -8 }, LeftElbow = { 64 } }
-local GRIPPED = { CharmBell = 0.9, CharmWhip = 0.7, CharmTorch = 0.3, CharmSmoke = 0.45, CharmCamera = 0.45, CharmSalt = 0.85 } -- how far up the hand has it
-function People.charm(f, id)
-	local info = require(script.Parent.Parent.Shared.Config).Charms[id]
-	local thing = info and game:GetService("ReplicatedStorage"):FindFirstChild("WorkKit") and game:GetService("ReplicatedStorage").WorkKit:FindFirstChild(info.Model)
-	if thing then
-		local m = People.copy(f, "Charm", thing)
-		local cf, size = m:GetBoundingBox()
-		cf = m:GetPivot():ToObjectSpace(cf)
-		f.cast.Charm.grip = CF(cf.X, cf.Y + size.Y * ((GRIPPED[info.Model] or 0.5) - 0.5), cf.Z):Inverse()
-	end
+function People.flare(f)
+	People.prop(f, "Flare", "Flare")
 end
-function People.charmed(f, who, way, side)
-	local a, body = f.cast.Charm, f.cast[who]
-	local hand = a and body and body.model:FindFirstChild((side or "Left") .. "Hand")
-	if hand then
-		f:place("Charm", hand.Position + V3(0, -0.12, 0) - f.c, CFrame.lookAlong(V3(), way * V3(1, 0, 1)) * a.grip)
+function People.armed(f, who, way, side)
+	local body = f.cast[who]
+	local hand = body and body.model:FindFirstChild((side or "Left") .. "Hand")
+	if hand and f.cast.Flare then
+		f:place("Flare", hand.Position + V3(0, -0.12, 0) - f.c, CFrame.lookAlong(V3(), way * V3(1, 0, 1)) * CFrame.Angles(rad(-14), 0, 0))
 	end
 end
 

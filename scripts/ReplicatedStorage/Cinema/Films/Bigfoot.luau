@@ -44,7 +44,7 @@ return function(f, Film)
 	People.prop(f, "Dust")
 	People.prop(f, "Splinters", "Dust")
 	People.copy(f, "Barrel", props.Drum1)
-	People.charm(f, "Bigfoot")
+	People.flare(f)
 	f:beast("It", "Bigfoot")
 
 	local dust = f.cast.Dust.model:FindFirstChildWhichIsA("ParticleEmitter", true)
@@ -367,7 +367,7 @@ return function(f, Film)
 		if f.cast[friend] then -- at the bank, with the light, watching the logs
 			local p = on(spot(bank, -5.4, 1, 6.5))
 			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
-			People.charmed(f, friend, LOGS - p)
+			People.armed(f, friend, LOGS - p)
 			lantern(friend, LOGS - p, t)
 		end
 	end

@@ -51,7 +51,7 @@ return function(f, Film)
 	for i = 1, 8 do
 		People.prop(f, "Lamp" .. i, "Lantern")
 	end
-	People.charm(f, "Double")
+	People.flare(f)
 
 	------------------------------------------------ things made of parts
 	local function part(m, size, cf, color, material, surface, more)
@@ -593,7 +593,7 @@ return function(f, Film)
 			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 			People.stand(f, "Mother", g, g - OUT * 5, pose)
 			lamp("Lamp1", "Mother", "Right", t)
-			People.charmed(f, "Mother", -OUT) -- salt: what the Skinwalker can't stand. She keeps it with her
+			People.armed(f, "Mother", -OUT)
 		end
 		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
 		local swap = ramp(t, 4.7, 5.2) -- from the first board, down to the second one

@@ -28,7 +28,7 @@ return function(f, Film)
 	local players = People.players(f, 4, { "Surveyor", "Porter", "Climber", "Cook" })
 	local you, friend, third, last = players[1], players[2], players[3], players[4]
 	People.prop(f, "Lantern")
-	People.charm(f, "Yeti")
+	People.flare(f)
 	f:beast("It", "Yeti")
 	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
 		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
@@ -196,7 +196,7 @@ return function(f, Film)
 			local p = on(at.X, at.Z)
 			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
 			lantern(third, FACE, t)
-			People.charmed(f, third, FACE)
+			People.armed(f, third, FACE)
 		end
 	end
 
