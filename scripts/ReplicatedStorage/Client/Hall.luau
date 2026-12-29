@@ -617,6 +617,12 @@ RunService:BindToRenderStep("HallEyes", Enum.RenderPriority.Camera.Value + 1, fu
 	if not head or camera.CameraType ~= Enum.CameraType.Custom or Eyes.shot then
 		return
 	end
+	-- Only while the eyes are your own. Whoever stood in the hall and watched somebody on a map had their picture pulled back to the hall's
+	-- wall, 14,000 studs from the one they watched: all black (seen 28 Dec 2026, "A round is running" > "Watch it")
+	local whose = camera.CameraSubject
+	if not whose or not whose:IsDescendantOf(char) then
+		return
+	end
 	if not solids then
 		local lobby = workspace:FindFirstChild("Lobby")
 		local list = {}
