@@ -134,7 +134,7 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Noises.step()
 	Chill.step()
 	Effects.step(dt)
-	Catches.step()
+	Catches.step(dt)
 	Living.step(dt)
 	Swarm.step(dt)
 	Kept.step(dt)

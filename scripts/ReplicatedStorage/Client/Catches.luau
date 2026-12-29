@@ -1,14 +1,15 @@
 --[[ What happens around somebody a monster has caught, once it is over: the looks of the kind Catches (Shared/Looks, bought or earned). The name of it
      is on the monster's body (attribute Catch, Game/Purse.dress). Only something to see and hear: it hides nobody, lights nothing up for longer than a
-     moment, and lasts at most 3 seconds.
+     moment, and lasts at most 4 seconds.
        Catches.show(monster, victim)     from Client/Effects, when somebody is dead
-       Catches.step()                    every frame: the crows fly; your own monster's air (Looks.breathe) is not in front of your own eyes ]]
+       Catches.step()                    every frame: the crows fly, the ash walks; your own monster's air (Looks.breathe) is not in front of your own eyes ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Crows = require(script.Parent.Crows)
+local Ash = require(script.Parent.Ash)
 
 local Catches = {}
 local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
@@ -33,6 +34,11 @@ function Catches.ground() -- what lies under a body, not the body itself
 	params.FilterDescendantsInstances = View.actors()
 	params.RespectCanCollide = true
 	return params
+end
+
+local function floor(at)
+	local ground = workspace:Raycast(at + V3(0, 1, 0), V3(0, -9, 0), Catches.ground())
+	return ground and ground.Position or at - V3(0, 1, 0)
 end
 
 local Kinds = {}
@@ -72,7 +78,10 @@ function Kinds.Closed(at) -- the archive's own stamp comes down on them, shakes,
 	end)
 	Debris:AddItem(b, 3)
 end
-function Kinds.Burnt(at)
+function Kinds.Burnt(at, from) -- what is left of them gets up: Client/Ash
+	if Ash.start(floor(at), from or at + V3(0, 0, -6)) then
+		return
+	end
 	local p = spot(at, V3(2.6, 3.4, 2.6))
 	puff(p, 90, {
 		Texture = SPARK, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 196, 110)), ColorSequenceKeypoint.new(0.4, rgb(255, 104, 34)), ColorSequenceKeypoint.new(1, rgb(90, 24, 14)) }), LightEmission = 0.8, LightInfluence = 0,
@@ -87,8 +96,7 @@ function Kinds.Burnt(at)
 	Sounds.at("FlareLit", at, 0.5, 60, 0.7)
 end
 function Kinds.Crows(at, from) -- fourteen of them, and three seconds: Client/Crows
-	local ground = workspace:Raycast(at + V3(0, 1, 0), V3(0, -9, 0), Catches.ground())
-	Crows.start(ground and ground.Position or at - V3(0, 1, 0), from or at + V3(0, 0, -6))
+	Crows.start(floor(at), from or at + V3(0, 0, -6))
 end
 
 function Catches.show(monster, victim)
@@ -100,8 +108,9 @@ function Catches.show(monster, victim)
 end
 Catches.kinds = Kinds -- to look at one in Studio: Catches.kinds.Crows(position)
 
-function Catches.step()
+function Catches.step(dt)
 	Crows.step()
+	Ash.step(dt)
 	-- What hangs in the air around a monster's look: not before the monster's own eyes, and not while it goes about in somebody's skin
 	for _, m in View.actors("Cryptid") do
 		local air = m:FindFirstChild("LookAir", true)

@@ -107,6 +107,7 @@ local seed = 0
 Random = { new = function(n)
 	n = n or 7
 	return { NextNumber = function(_, a, b) seed = (seed * 16807 + 11 + n) % 2147483647 local u = seed / 2147483647 return a and a + (b - a) * u or u end,
+		NextUnitVector = function(s) local z, a = s:NextNumber(-1, 1), s:NextNumber(0, 6.2832) local r = math.sqrt(1 - z * z) return vec(r * math.cos(a), r * math.sin(a), z) end,
 		NextInteger = function(s, a, b) return math.min(b, a + math.floor(s:NextNumber() * (b - a + 1))) end }
 end }
 
@@ -131,6 +132,14 @@ function Thing.ScaleTo() end
 function Thing.Destroy() end
 function Thing.Clone(t) local kids = {} for _, k in t.kids do table.insert(kids, k:Clone()) end local c = thing(t.ClassName, t.Name, kids, t.marks) for k, v in t do if k ~= "kids" and k ~= "marks" and k ~= "Parent" then rawset(c, k, v) end end return c end
 Instance = { new = function(kind) return thing(kind, kind) end }
+
+-- anything a script asks for that is only to be looked at or heard: it answers to every name and does nothing
+local Blank = {}
+local function blank() return setmetatable({}, Blank) end
+Blank.__index = function(t, k) local v = blank() rawset(t, k, v) return v end
+Blank.__call = function() return blank() end
+Blank.__add, Blank.__sub, Blank.__mul = blank, blank, blank
+function pretend(...) for _, name in { ... } do getfenv(2)[name] = blank() end end
 
 local function numbers(c) local o = { c.p.X, c.p.Y, c.p.Z } for i = 1, 9 do o[i + 3] = c.r[i] end for i, v in o do o[i] = string.format("%.5f", v) end return "[" .. table.concat(o, ",") .. "]" end
 -- one line for a frame: { piece = { at = {...}, glow = , bones = { name = {...} } } }

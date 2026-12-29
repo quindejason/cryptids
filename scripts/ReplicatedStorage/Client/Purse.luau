@@ -18,6 +18,8 @@ local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
 local Crows = require(script.Parent.Crows)
+local Ash = require(script.Parent.Ash)
+local Shown = { Crows = true, Burnt = true } -- the catches that have a body to show; the others are a flat picture
 local Lines = require(script.Parent.Lines)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
@@ -592,6 +594,9 @@ local function thing(look)
 		Crows.still(model, CFrame.new(2.5, 1.7, 2.6) * CFrame.Angles(0.2, -0.5, 0.35), 3, 1.0, 0.8)
 		Crows.still(model, CFrame.new(-2.4, 2.1, 3.2) * CFrame.Angles(0.25, 0.9, -0.3), 7, 1.3, 0.8)
 		return model, CFrame.lookAt(Vector3.new(0.9, 0.2, -6.2), Vector3.new(0, 0.5, 0))
+	elseif look.Kind == "Catches" and look.Key == "Burnt" then -- on its feet, its hand out to whoever looks
+		Ash.still(model, CFrame.identity, 1.52)
+		return model, CFrame.lookAt(Vector3.new(-1.9, 3.9, -7.6), Vector3.new(0.35, 3.5, -1.2))
 	elseif look.For then
 		local from = Looks.body(look.For, look.Key)
 		if not from then
@@ -701,7 +706,7 @@ local function card(look, i)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	if look.Kind == "Titles" or look.Kind == "Catches" and look.Key ~= "Crows" then
+	if look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
 		still(look, picture)
 	end
 	typed(f, 23, { Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 28), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
@@ -772,7 +777,7 @@ for key, pack in Looks.Packs do -- a pack shows what is in it: the first three s
 		local v = View.make("ViewportFrame", { BackgroundTransparency = 1, Position = UDim2.fromScale((i - 1) / 3, 0), Size = UDim2.fromScale(1 / 3, 1), Ambient = c.picture.Ambient, LightColor = c.picture.LightColor, LightDirection = c.picture.LightDirection }, c.picture)
 		local camera = View.make("Camera", { FieldOfView = 40 }, v)
 		v.CurrentCamera = camera
-		if look.Kind == "Catches" and look.Key ~= "Crows" then
+		if look.Kind == "Catches" and not Shown[look.Key] then
 			still(look, v)
 		else
 			table.insert(c.parts, { look = look, picture = v, camera = camera })
@@ -883,7 +888,7 @@ local function toggle(on)
 				v.model:Destroy()
 				v.model = nil
 			end
-			if on and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or look.Key == "Crows") then
+			if on and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or Shown[look.Key]) then
 				v.model, v.camera.CFrame = thing(look)
 				v.rest = v.camera.CFrame
 				v.model.Parent = v.picture
