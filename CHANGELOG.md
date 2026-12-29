@@ -2418,3 +2418,13 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - **El Silbon's 21 with seven:** replayed outside Studio. 13 doorsteps are near enough to a grave, but only 8 or 9 lie about 100 studs from the start (LEAST in `Anywhere`), so the neighbours have to be taken. 95 apart would be possible with doorsteps 48 to 98 studs from the start. Left as it is.
 - **Somebody leaves (4 survivors, Krampus and Bigfoot):** needed 4 to 3, one place closed at once, the nearest survivor 238 and 304 studs away, 4 open. Winch 8 freed jam 8. The Double: one road closed, two trucks can be started. One whole bot round on Krampus: over after 322 s, all four caught, 5 of 6 tasks done.
 - **Not tested:** two real players, a real phone or gamepad, a real leaving player (the test command was used), the other winches one by one, bot rounds on the other maps.
+
+### 2026-12-29 14:59 ET | bradyf81's Claude (max quality) | step 3: Brady's notes of 13:23 to 14:54 ET
+On the branch `step3`, not in the shared place yet.
+- **Noises** (13:23, 13:31, 14:41): sound and sign are one call, loudness by who listens, far, halfway and near clearly different, the weather steps back while one plays. Ten recordings started too late, one was uneven: put right. Words and numbers: `method/shared-rules.md`, `method/sound-levels.md`.
+- **Calls:** the arrow stands at the same height wherever they come from; the Wendigo's copy of somebody buried is as dull as they are. Loudness, range, delay and arrow of a copy are the same as of a real call.
+- **Last jobs are an alarm for the monster, on all six maps** (14:31). Krampus: sign and sound from 412, 190 and 9 studs. The other five are built the same way and not played yet.
+- **Bigfoot's prints** (14:31): a pair here and there instead of one every 18 studs. Three survivors, 2,579 studs walked with him close behind: 5 pairs, the nearest two 64 studs apart. The Yeti still follows fresh footprints, that is his sense.
+- **Speeds** (14:54): El Silbon 16.7, Wendigo 16.2, Krampus 16.2, Bigfoot 15.8, Yeti 15.3 and burrow 21, Skinwalker 15.1. Gust 1.2 instead of 1.8, and nobody on foot over 18.5: with seven survivors the Wendigo came to 20.7 before, faster than a sprint.
+- **Joined:** six films with a flare (7af44e97), first piece for phones with the first pull-downs (branch `phone`).
+- **Not tested:** by ear, two real players, the last jobs' alarm on five maps, the new speeds in whole rounds.
