@@ -123,10 +123,13 @@ local function pieces(part, cf, size, kind)
 	local model = kit:GetAttribute("Size")
 	local tree = kind == "Tree"
 	local k = V3(size.X / model.X, size.Y / model.Y, size.Z / model.Z)
-	if tree then
-		k = V3(1, 1, 1)
-	end
 	local skin = tree and bark(part)
+	if tree then -- as thick as this very trunk
+		local d = skin and { skin.Size.X, skin.Size.Y, skin.Size.Z } or { 2.45, 2.45, 17 }
+		table.sort(d)
+		local thick = math.clamp((d[1] + d[2]) / 2 / 2.45, 0.6, 1.5)
+		k = V3(thick, size.Y / model.Y, thick)
+	end
 	local origin = cf * CF(0, -size.Y / 2, 0)
 	for _, bit in kit:GetChildren() do
 		local o = { all = {} }

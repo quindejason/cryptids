@@ -262,7 +262,7 @@ Config.Topples = {
 	On = 1, Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
 	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
 	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
-	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge" },
+	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge", Logs = "Log stack", Hay = "Haystack" },
 }
 
 -- The second pocket (Game/Helpers, Client/Helpers), one key: R. Since 29 Dec 2026 there are two things to carry in the whole game: one flare (Q) and one bandage (R), and
