@@ -49,7 +49,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 ## 6. Monsters
 - Brady: every monster gets a SECOND ability. One active thing plus something simpler, such as a self-buff, is fine. Cool, fair, fun for both sides, not complicated.
 - Brady: build it into the next monsters now. For the Wendigo and El Silbón write proposals only; they are built with Brady when awake.
-- El Silbón: sack doesn't sit well in his hand; the tail of the sack wiggles too much; when dragging someone in, the sack is squished and must be longer and larger. **His whistle (Brady, 28 Dec, 21:16 ET; this line used to say the opposite, which was a misreading):** every survivor hears their own loudness and direction, based on where he is. Close to you it is faint, far away it is loud, the direction is always true. **Whoever plays El Silbón always hears the same whistle, just as loud, every time,** so it never tells him how close somebody is.
+- El Silbón: sack doesn't sit well in his hand; the tail of the sack wiggles too much; when dragging someone in, the sack is squished and must be longer and larger. **His whistle (Brady, 28 Dec, 21:16 ET; this line used to say the opposite, which was a misreading):** every survivor hears their own loudness and direction, based on where he is. Close to you it is faint, far away it is loud, the direction is always true. **Whoever plays El Silbón always hears the same whistle, just as loud, every time,** so it never tells him how close somebody is. **One clean recording at every distance, and the loudness glides with it** (Brady, 29 Dec, 00:09 ET).
 - All ability, attack and movement animations and models: Blender, effort extra (xhigh).
 
 ## 7. Films
