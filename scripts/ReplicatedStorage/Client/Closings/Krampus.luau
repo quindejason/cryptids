@@ -219,7 +219,7 @@ function Films.Lost(stage)
 		{ 6.1, function() -- the last lamp
 			flame.Transparency, flame.PointLight.Enabled = 1, false
 			Sounds.at("FireOut", flame.Position, 0.8, 200)
-			shine(0.75)
+			shine(1.5)
 		end },
 	})
 	Sounds.at("BellsWalk", on(0), 0.6, 300)
@@ -253,7 +253,8 @@ function Films.Lost(stage)
 			m[1]:PivotTo(basket.CFrame * m[3] * sway * m[2])
 		end
 		local k = ramp(t, 0, 5.6)
-		return CFrame.lookAt(eye + side * 2.4 * k + out * 0.5 * k, at + out * (4.6 + 0.7 * k) + side * 12 + V3(0, 4 + 0.7 * k, 0))
+		local near = ramp(t, 2.6, 5.6) -- and after him, so that his face is big enough when he turns round
+		return CFrame.lookAt(eye + side * (2.4 * k + 8 * near) + out * 0.5 * k + V3(0, 0.6 * near, 0), at + out * (4.6 + 0.7 * k + 0.4 * near) + side * (12 + 3 * near) + V3(0, 4 + 0.7 * k + 0.6 * near, 0))
 	end)
 end
 

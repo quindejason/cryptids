@@ -12,7 +12,7 @@ local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
-local FACED, PULLED = { Bigfoot = 0 }, 0.7 -- and for whoever is caught: first 0.3 s of its face in their own eyes, then out. Bigfoot is so big that they see nothing but fur there
+local FACED, PULLED = { Bigfoot = 0, Krampus = 0 }, 0.7 -- and for whoever is caught: first 0.3 s of its face in their own eyes, then out. Of these two they would see nothing but fur
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
 local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
@@ -23,6 +23,7 @@ local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalk
 local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local LEAST = 13 -- never nearer than this in the open: the Skinwalker is small, but he lifts them up and raises his hand to 9.5 studs, and the picture cut both off (29 Dec 2026)
+local AWAY = { Krampus = 1.2 } -- he lifts them over his head: from nearer the picture holds that or his feet
 local HIGH = { "Head", "LeftHand", "RightHand" } -- what has to stay below the top edge
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -178,7 +179,7 @@ local function begin(char, them, prey) -- prey: it is seen by the one who is cau
 	local root = char.PrimaryPart
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local base = math.atan2(-look.X, -look.Z)
-	local far = math.max(LEAST, FAR * char:GetScale())
+	local far = math.max(LEAST, FAR * char:GetScale()) * (AWAY[char:GetAttribute("CryptidId")] or 1)
 	ray.FilterDescendantsInstances = { View.actors(), char }
 	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
 	local camera = workspace.CurrentCamera
