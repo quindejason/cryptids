@@ -2557,3 +2557,8 @@ Brady, 18:05 to 18:14 ET. On the branch `claude/project-thread-54mlgb`. **Nothin
 - **Teaching, looked through for what is gone:** no monster items, pull-downs, cans, trees, heartbeat or climbing limit in the cards, tips, case files, wake screens, signs or the films' captions (what is left of them is behind switches that are off). Corrected: only a flare ends the Wendigo's hunger, not light. New: "Behind a house, it hears you less" in the second row, by itself once `Config.Noise.Past` is there; "You can't stay long" for hiding places.
 - **The signs** stand 11.5 studs apart, they were 6.3 (`SPOTS` in `HallSigns`): two nearer the carpet, two further back. Calculated for a phone, a PC and a tablet from the places where people come in, not seen.
 - Checked outside Studio: every script compiles, lessons 271 (273 with the hiding branch), vote 66, choice 13, shop 723; the screens drawn from the real code at six sizes and looked at.
+
+### 2026-12-29 18:28 ET | bradyf81's Claude (max quality) | `step3`: more flares
+- Brady, 18:24 ET: "Make flares a bit more prevalent tho like 7 flares for 2 survivors, and then add 2 more flares per survivor after that". `Config.Stun.Flares`: 7, 9, 11, 13, 15, 17 for 2 to 7. Before: 6, 6, 7, 8, 9, 11. With two or three each of them still begins with one on top.
+- A third lies about in the open (3 to 6), the rest in chests and closets. Every map has the places: chests Wendigo 10, El Silbón 14, Yeti 18, Krampus 20, Skinwalker 23, Bigfoot 32; spots in the open 24 to 65.
+- The lobby branch 54mlgb and the funnels are on `step3`. Yeti (`Smallest`) against 2: nobody got away in 277 s, first caught after 128 s, 178 and 92 s before.
