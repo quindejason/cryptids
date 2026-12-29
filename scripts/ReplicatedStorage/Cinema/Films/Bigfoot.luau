@@ -487,6 +487,8 @@ return function(f, Film)
 	for _, d in scenery:GetDescendants() do
 		if d:IsA("BasePart") and d.Name == "LinePole" and ((d.Position - f.c - CLOSE) * FLAT).Magnitude < 16 then
 			table.insert(poles, d)
+		elseif d:IsA("BasePart") and d.Name:match("^Boulder") and ((d.Position - f.c - V3(-96.2, 0, -1.2)) * FLAT).Magnitude < 8 then
+			table.insert(poles, d) -- and one rock behind him: the moon that draws his edge burned it white, brighter than he is
 		end
 	end
 	local function wait(t)
