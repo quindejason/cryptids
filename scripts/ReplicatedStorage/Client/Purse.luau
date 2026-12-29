@@ -647,6 +647,9 @@ local TABS = { { "Shop", "Shop", 84 }, { "Looks", "Inventory", 158 }, { "Voice",
 local page, tabs, pages = "Shop", {}, { Looks = { rows, drawers }, Voice = { Lines.build(sheet) }, Shop = { rows, drawers }, Cases = { cases }, Settings = { settings } }
 local function turn(to)
 	page = to
+	if to == "Shop" and open then
+		remote:FireServer("Seen") -- the numbers of the shop (Game/Tally)
+	end
 	Lines.pick(nil)
 	for _, list in pages do -- the shop and the looks are the same sheet of photographs, sorted differently: so first all away, then what belongs here
 		for _, f in list do
@@ -1169,6 +1172,9 @@ function detail(c)
 	view.Visible = true
 	place()
 	Sounds.play(first and "Paper" or "Type", 0.5)
+	if page == "Shop" then
+		remote:FireServer("Seen", c.look.Key)
+	end
 	lookAt(c.look.Of and c.look.Of[1] or c.look.Key)
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and first then
 		task.defer(function()

@@ -230,8 +230,9 @@ Config.Stun = {
 	Immunity = 7, -- after a stun ends
 	-- How many lie on the map, for 1 to 7 survivors. Brady, 29 Dec 2026, 14:43 ET: flares, the bandage and pull-downs, no more things of their own against each monster (Config.Charms.On).
 	-- Until then there were 3 3 3 4 5 6 7 flares and as many as 3 3 3 3 3 3 4 of those: together the same as now, so that nobody has less to fight back with
-	Flares = { 5, 6, 6, 7, 8, 9, 11 },
-	Open = 3, -- so many at the most lie about in the open, the others are in chests and closets
+	-- 29 Dec 2026, 18:24 ET: "Make flares a bit more prevalent tho like 7 flares for 2 survivors, and then add 2 more flares per survivor after that". 5, 6, 6, 7, 8, 9, 11 before.
+	Flares = { 7, 7, 9, 11, 13, 15, 17 },
+	Open = 3, -- a third of them lies about in the open, at least so many, the others are in chests and closets
 	Gift = 3, -- up to so many survivors, each of them begins with a flare (28 Dec 2026: two of them lost every round of bots)
 }
 

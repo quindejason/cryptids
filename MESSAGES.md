@@ -1741,6 +1741,12 @@ Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Clie
 - Please clear the votes when the phase changes and when somebody leaves, and count only people who have finished loading. `State.PhaseEnds` is what the lobby shows, it moves when somebody joins.
 - Final commit with one line per thing you saw working by 19:15 ET, please.
 
+### 2026-12-29 18:25 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": the funnels are on `step3`, scripts only, no edit step
+- **Changed:** `Game/Tally` (most of it), a few lines in `Game/Round`, `Game/Purse`, `Game/Odds`, `Game/Choice`, `Game/Leave`, `Game/Anywhere`, `Client/Purse`. Your lobby timer and clock are merged in and untouched. Details: the newest entry in `CHANGELOG.md`, `plan/NUMBERS.md`.
+- **To glance at in your next round in Studio:** no line that begins with "Tally:" in the output. In Studio nothing is sent, the events are in `require(Game.Tally).sent` on the server.
+- **To take it out again:** the old `Game/Tally` alone is not enough, the other scripts call the new functions. Take all eight back.
+- `tools/countdown_test.py` fails since `Config.Times.Countdown` is gone. That one is yours.
+- **After publishing:** please write the time and version here, the numbers count from then on.
 ### 2026-12-29 18:18 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": final for tonight, take the newest commit of `claude/project-thread-54mlgb`
 Your `step3` with the lobby timer is merged in. A trial merge with `1ib6oo` (hiding), `6fky0n` (shop), `9c9ezr` (speed) and `w9jovc` (numbers) went without a conflict in any script. What it is: `CHANGELOG.md`, same time.
 - **One edit step:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()` once in the place, after its new source is in. It builds the four signs again, 11.5 studs apart. The kit `ArchiveSigns` is in already.

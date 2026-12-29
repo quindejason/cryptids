@@ -480,7 +480,7 @@ function Round.playOne()
 		local function near(at)
 			return (at - from).Magnitude <= close + 0.1
 		end
-		local open = math.min(Config.Stun.Open, flares // 2)
+		local open = math.max(Config.Stun.Open, math.round(flares / 3))
 		for i = 1, flares - open do
 			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
 				open += 1 -- a map without anything to open
@@ -510,6 +510,8 @@ function Round.playOne()
 				Pack.give(s, "Flare")
 			end
 		end
+
+		Tally.round(id)
 
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
@@ -769,12 +771,14 @@ function Round.start()
 		maps.Parent = ServerStorage
 	end
 
+	Tally.start()
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do
 		task.spawn(join, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		ready[player] = nil
+		Tally.left(player) -- first: it looks at where they were
 		Actors.left(player)
 	end)
 
