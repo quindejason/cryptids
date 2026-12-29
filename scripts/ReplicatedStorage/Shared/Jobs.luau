@@ -55,7 +55,7 @@ local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
 	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	WinchHeavy = { longer = 1.3, says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
+	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
 	-- five things can be wrong with a pump
 	PumpBelt = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
