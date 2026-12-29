@@ -296,7 +296,13 @@ local rows = View.make("ScrollingFrame", {
 	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 124), Size = UDim2.new(1, -52, 1, -176), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	ScrollBarThickness = 7, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y,
 }, sheet)
-View.make("UIGridLayout", { CellSize = UDim2.new(1 / 4, -14, 0, 223), CellPadding = UDim2.fromOffset(14, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
+local rowsGrid = View.make("UIGridLayout", { CellPadding = UDim2.fromOffset(12, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
+local function rowsFit() -- square photographs, five beside each other, four on a narrow page
+	local wide = (sheet.Size.X.Offset - 66) // (sheet.Size.X.Offset < 1000 and 4 or 5) - 12
+	rowsGrid.CellSize = UDim2.fromOffset(wide, wide + 56)
+end
+sheet:GetPropertyChangedSignal("Size"):Connect(rowsFit)
+rowsFit()
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 30) }, rows)
 
 local function stamp(parent, text, wide, props) -- red ink in a frame, a little askew
@@ -813,26 +819,29 @@ local function card(look, i)
 	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
 	f.SelectionImageObject = ring
 	local tilt = ((i * 53) % 7 - 3) * 0.55
-	local spot = UDim2.new(0.5, 0, 0, 80)
-	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = UDim2.new(1, -20, 0, 148), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
-	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = UDim2.new(1, -20, 0, 148), BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
+	local spot, square = UDim2.new(0.5, 0, 0.5, -32), UDim2.new(1, -20, 1, -76)
+	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = square, BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
+	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = square, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
 	View.make("UIStroke", { Color = INK, Transparency = 0.6 }, photo)
 	local near = View.make("UIScale", {}, photo)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	if look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
+	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
+	if own then
+		View.image(picture, own, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
+	elseif look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
 		still(look, picture)
 	end
-	typed(f, 21, { Position = UDim2.fromOffset(12, 159), Size = UDim2.new(1, -20, 0, 26), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
-	local stamp = View.frame(f, { Position = UDim2.fromOffset(14, 190), Size = UDim2.fromOffset(82, 26), Rotation = -4, Visible = false }) -- on what you carry
+	typed(f, 20, { Position = UDim2.new(0, 12, 1, -64), Size = UDim2.new(1, -20, 0, 26), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
+	local stamp = View.frame(f, { Position = UDim2.new(0, 14, 1, -33), Size = UDim2.fromOffset(82, 26), Rotation = -4, Visible = false }) -- on what you carry
 	View.make("UIStroke", { Color = INKRED, Transparency = 0.15, Thickness = 2 }, stamp)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, stamp)
 	View.small(stamp, 16, { Size = UDim2.fromScale(1, 1), Text = "IN USE", TextColor3 = INKRED, TextWrapped = false })
-	local text = typed(f, 20, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(12, 187), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, TextWrapped = false })
-	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.fromOffset(8, 186), Size = UDim2.fromOffset(30, 30), Visible = false }) -- at a price
-	local robux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 23, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(12, 186), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, Visible = false }, f)
-	local c = { order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
+	local text = typed(f, 20, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 12, 1, -36), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, TextWrapped = false })
+	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.new(0, 8, 1, -37), Size = UDim2.fromOffset(30, 30), Visible = false }) -- at a price
+	local robux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 23, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 12, 1, -37), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, Visible = false }, f)
+	local c = { flat = own ~= nil, order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.05 or 1 }):Play()
 		TweenService:Create(photo, TweenInfo.new(0.12), { Rotation = on and 0 or tilt }):Play()
@@ -860,24 +869,9 @@ end
 for i, look in Looks.list do
 	cards[i] = card(look, i)
 end
-for key, pack in Looks.Packs do -- a pack shows what is in it: the first three side by side
+for key, pack in Looks.Packs do
 	pack.Key, pack.Kind, pack.Order = key, "Packs", 0
-	local c = card(pack, #cards + 1)
-	c.picture:ClearAllChildren()
-	c.picture.CurrentCamera = nil
-	c.parts = {}
-	for i = 1, 3 do
-		local look = Looks.get(pack.Of[i])
-		local v = View.make("ViewportFrame", { BackgroundTransparency = 1, Position = UDim2.fromScale((i - 1) / 3, 0), Size = UDim2.fromScale(1 / 3, 1), Ambient = c.picture.Ambient, LightColor = c.picture.LightColor, LightDirection = c.picture.LightDirection }, c.picture)
-		local camera = View.make("Camera", { FieldOfView = 40 }, v)
-		v.CurrentCamera = camera
-		if look.Kind == "Catches" and not Shown[look.Key] then
-			still(look, v)
-		else
-			table.insert(c.parts, { look = look, picture = v, camera = camera })
-		end
-	end
-	table.insert(cards, c)
+	table.insert(cards, card(pack, #cards + 1))
 end
 
 -- The pass that lets you pick your monster. It lies among the monsters, first; opened, all of them can be looked at one after the other
@@ -936,16 +930,14 @@ end
 
 -- The bodies are only there while somebody looks at them, and only the ones in the drawer that is open: a monster is 45,000 triangles
 local function fillCard(c, on)
-	for _, v in c.parts or { c } do
-		local look = v.look
-		if on and not v.model and look.Kind ~= "Titles" and look.Kind ~= "Pass" and (look.Kind ~= "Catches" or Shown[look.Key]) then
-			v.model, v.camera.CFrame = thing(look)
-			v.rest = v.camera.CFrame
-			v.model.Parent = v.picture
-		elseif not on and v.model then
-			v.model:Destroy()
-			v.model = nil
-		end
+	local look = c.look
+	if on and not c.flat and not c.model and look.Kind ~= "Titles" and look.Kind ~= "Pass" and (look.Kind ~= "Catches" or Shown[look.Key]) then
+		c.model, c.camera.CFrame = thing(look)
+		c.rest = c.camera.CFrame
+		c.model.Parent = c.picture
+	elseif not on and c.model then
+		c.model:Destroy()
+		c.model = nil
 	end
 end
 
@@ -1306,7 +1298,7 @@ function Purse.draw()
 		c.text.TextTransparency = can and 0 or 0.45
 		local priced = not own and look.Cost ~= nil
 		c.sign.Visible, c.sign.ImageTransparency = priced, can and 0 or 0.45
-		c.text.Position = UDim2.fromOffset(priced and 46 or 12, 187)
+		c.text.Position = UDim2.new(0, priced and 46 or 12, 1, -36)
 		c.stamp.Visible = on
 		if own and had[look.Key] == false then -- just taken
 			Sounds.play("Stamp", 0.9)
@@ -1621,10 +1613,8 @@ function Purse.step()
 	elseif open and not shownCard then -- they turn a little, so that the light runs over them
 		local a = math.sin(os.clock() * 0.7) * 0.35
 		for _, c in cards do
-			for _, v in c.button.Visible and (c.parts or { c }) or {} do
-				if v.model then
-					v.camera.CFrame = CFrame.Angles(0, a, 0) * v.rest
-				end
+			if c.model and c.button.Visible then
+				c.camera.CFrame = CFrame.Angles(0, a, 0) * c.rest
 			end
 		end
 	end
