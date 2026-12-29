@@ -1,8 +1,10 @@
 --[[ What you have earned (Game/Purse). Three things on the screen, none of them during a round:
        the lobby's right side    your level, what you have to spend, and four large pictures: the ways into the file (Brady, 28 Dec 2026: "Make the UI
                                  bigger ... spread it out". The left side belongs to the odds menu, Client/Odds)
-       the file (Z, X, C, V)     the shop: everything there is as a photograph on paper, in five drawers, for Evidence or for Robux. Nothing in it has to
-                                 do with being the monster (Brady, 28 Dec). The looks: only what is yours. A click buys it, puts it on or takes it off
+       the file (Z, X, C, V)     the shop: everything there is as a small photograph with its name and its price, in five drawers, for Evidence or for
+                                 Robux. Nothing in it has to do with being the monster (Brady, 28 Dec). The looks: only what is yours. A click opens it: the
+                                 thing itself, to turn round (Client/Inspect), and at the right a sheet with what it is and the button that buys it or puts it on
+                                 (Brady, 29 Dec: "small preview and name, and when you click on it ... u can inspect it closer ... kinda like fortnite item shop")
        the voice                 the second page beside the looks (Client/Lines)
        the results               under the verdict: what tonight paid and why, counted up, then the level
      Over everybody's head in the lobby stands their level.
@@ -25,6 +27,7 @@ local Lines = require(script.Parent.Lines)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
 local Hall = require(script.Parent.Hall)
+local Inspect = require(script.Parent.Inspect)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Files = require(ReplicatedStorage.Shared:WaitForChild("Files"))
 local P = View.Config.Pay
@@ -222,7 +225,7 @@ local rows = View.make("ScrollingFrame", {
 	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 124), Size = UDim2.new(1, -52, 1, -176), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	ScrollBarThickness = 7, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y,
 }, sheet)
-View.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -14, 0, 330), CellPadding = UDim2.fromOffset(14, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
+View.make("UIGridLayout", { CellSize = UDim2.new(1 / 4, -14, 0, 223), CellPadding = UDim2.fromOffset(14, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 30) }, rows)
 
 local function stamp(parent, text, wide, props) -- red ink in a frame, a little askew
@@ -694,41 +697,37 @@ local function still(look, picture)
 end
 
 local cards, asking = {}, nil
--- One look: a photograph laid on the page, a little askew, its name and its line typed under it, and under that what a click does.
+-- One look: a small photograph laid on the page, a little askew, under it its name and what it costs. Nothing else: the rest is there when it is opened.
 -- The whole of it is the button. Under the mouse or a gamepad the photograph straightens and comes nearer.
+local detail -- opens one of them (below)
 local function card(look, i)
 	local f = View.make("TextButton", { Name = look.Key, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, LayoutOrder = i }, rows)
 	local ring = View.frame(nil, { Size = UDim2.fromScale(1, 1) }) -- where a gamepad stands
 	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
 	f.SelectionImageObject = ring
 	local tilt = ((i * 53) % 7 - 3) * 0.55
-	local spot = UDim2.new(0.5, 0, 0, 102)
-	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = UDim2.new(1, -24, 0, 190), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
-	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = UDim2.new(1, -24, 0, 190), BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
+	local spot = UDim2.new(0.5, 0, 0, 80)
+	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = UDim2.new(1, -20, 0, 148), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
+	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = UDim2.new(1, -20, 0, 148), BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
 	View.make("UIStroke", { Color = INK, Transparency = 0.6 }, photo)
 	local near = View.make("UIScale", {}, photo)
-	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
+	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
 	if look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
 		still(look, picture)
 	end
-	typed(f, 23, { Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 28), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
-	if look.For then
-		View.small(f, 18, { Position = UDim2.fromOffset(24, 168), Size = UDim2.new(1, -48, 0, 20), TextXAlignment = Left, TextColor3 = View.Bone, TextWrapped = false, ZIndex = 3, Text = string.upper(View.Config.Cryptids[look.For].Name) })
-	end
-	typed(f, 18, { Position = UDim2.fromOffset(14, 233), Size = UDim2.new(1, -28, 0, 52), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3, Text = look.Line })
-	local stamp = View.frame(f, { Position = UDim2.new(0, 14, 1, -41), Size = UDim2.fromOffset(92, 30), Rotation = -5, Visible = false }) -- on what you carry
+	typed(f, 21, { Position = UDim2.fromOffset(12, 159), Size = UDim2.new(1, -20, 0, 26), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
+	local stamp = View.frame(f, { Position = UDim2.fromOffset(14, 190), Size = UDim2.fromOffset(82, 26), Rotation = -4, Visible = false }) -- on what you carry
 	View.make("UIStroke", { Color = INKRED, Transparency = 0.15, Thickness = 2 }, stamp)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, stamp)
-	View.small(stamp, 18, { Size = UDim2.fromScale(1, 1), Text = "IN USE", TextColor3 = INKRED, TextWrapped = false })
-	local text = typed(f, 22, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 14, 1, -42), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, TextWrapped = false })
-	local under = View.frame(text, { Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = INKRED, BackgroundTransparency = 0.2 })
-	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.new(0, 10, 1, -44), Size = UDim2.fromOffset(34, 34), Visible = false }) -- at a price
-	local robux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 25, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 14, 1, -42), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, Visible = false }, f)
-	local c = { order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, under = under, stamp = stamp, sign = sign }
+	View.small(stamp, 16, { Size = UDim2.fromScale(1, 1), Text = "IN USE", TextColor3 = INKRED, TextWrapped = false })
+	local text = typed(f, 20, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(12, 187), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, TextWrapped = false })
+	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.fromOffset(8, 186), Size = UDim2.fromOffset(30, 30), Visible = false }) -- at a price
+	local robux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 23, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(12, 186), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, Visible = false }, f)
+	local c = { order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
 	local function over(on)
-		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.04 or 1 }):Play()
+		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.05 or 1 }):Play()
 		TweenService:Create(photo, TweenInfo.new(0.12), { Rotation = on and 0 or tilt }):Play()
 	end
 	f.MouseEnter:Connect(function()
@@ -745,24 +744,8 @@ local function card(look, i)
 		over(false)
 	end)
 	f.Activated:Connect(function()
-		if not mine or not c.can then
-			return
-		end
-		if look.Of or look.Robux and not mine.owns[look.Key] then -- Roblox's own window asks, so nothing here asks a second time
-			Sounds.play("Type", 0.5)
-			remote:FireServer("Robux", look.Key)
-		elseif mine.owns[look.Key] then
-			local slot = Looks.slot(look)
-			local on = (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
-			Sounds.play(on and "Paper" or "PaperSlap", 0.6)
-			remote:FireServer("Wear", on and "" or look.Key, slot)
-		elseif asking ~= look.Key then -- asks once: it can't be given back
-			asking = look.Key
-			Sounds.play("Type", 0.5)
-			Purse.draw()
-		else
-			asking = nil
-			remote:FireServer("Buy", look.Key)
+		if mine then
+			detail(c)
 		end
 	end)
 	return c
@@ -830,6 +813,334 @@ for i, d in DRAWERS do
 	end)
 end
 
+-- The bodies are only there while somebody looks at them, and only the ones in the drawer that is open: a monster is 45,000 triangles
+local function fillCard(c, on)
+	for _, v in c.parts or { c } do
+		local look = v.look
+		if on and not v.model and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or Shown[look.Key]) then
+			v.model, v.camera.CFrame = thing(look)
+			v.rest = v.camera.CFrame
+			v.model.Parent = v.picture
+		elseif not on and v.model then
+			v.model:Destroy()
+			v.model = nil
+		end
+	end
+end
+
+-- What a look is to this player: whether it is theirs, whether they wear it, what it costs, whether they can have it
+local function facts(look)
+	local slot = look.Of and "" or Looks.slot(look)
+	local own = mine.owns[look.Key] == true
+	local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
+	local robux = not own and prices[look.Key] or nil
+	return slot, own, on, robux, own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
+end
+
+--[[ One of them, opened. The page is put away. At the left the thing itself, as large as the screen, to turn with the mouse, a finger or the right stick
+     (Client/Inspect); at the right a narrow sheet: what it is, what it does, what it costs, and one button. Arrows go on to the next in the same drawer. ]]
+local shownCard, piece = nil, nil -- the card that is open, and of a pack the piece that is being looked at
+local view = View.frame(gui, { Name = "Inspect", Size = UDim2.fromScale(1, 1), Active = true, Visible = false }) -- whoever pulls on it turns the thing
+local leaflet = View.frame(view, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(430, 650), Active = true })
+local leafletScale = View.make("UIScale", {}, leaflet)
+View.shade(View.frame(leaflet, { Position = UDim2.fromOffset(4, 8), Size = UDim2.fromScale(1, 1) }), nil, 16, 0.3)
+View.image(leaflet, View.Art.Paper, { Size = UDim2.fromScale(1, 1) })
+local function inked(b) -- a word on the paper that can be pressed: red under the mouse
+	local w = b:FindFirstChildOfClass("TextLabel")
+	local was = w.TextColor3
+	local function over(on)
+		w.TextColor3 = on and INKRED or was
+	end
+	b.MouseEnter:Connect(function()
+		over(true)
+		Sounds.play("Type", 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		over(false)
+	end)
+end
+local dBack = press(leaflet, 0, 190)
+dBack.Name, dBack.Position, dBack.Size = "BackToShop", UDim2.fromOffset(20, 14), UDim2.fromOffset(190, 48)
+local dBackWords = typed(dBack, 20, { Position = UDim2.fromOffset(6, 0), Size = UDim2.new(1, -6, 1, 0), TextXAlignment = Left, TextWrapped = false })
+inked(dBack)
+local list = View.make("ScrollingFrame", {
+	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(26, 70), Size = UDim2.new(1, -46, 1, -232), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollBarThickness = 5, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y,
+}, leaflet)
+View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 9) }, list)
+View.make("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingBottom = UDim.new(0, 10) }, list)
+local function line(size, order, props)
+	local l = typed(list, size, { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top })
+	for k, v in props or {} do
+		l[k] = v
+	end
+	return l
+end
+local dKind = line(17, 1, { TextColor3 = INKRED })
+local dName = line(34, 2)
+View.frame(list, { LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.5 })
+local dLine = line(21, 4, { TextTransparency = 0.25 })
+local dAbout = line(19, 5)
+local dParts = View.frame(list, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y }) -- what is in a pack
+View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, dParts)
+local dFair = line(16, 7, { TextTransparency = 0.4 })
+View.frame(leaflet, { Position = UDim2.new(0, 26, 1, -154), Size = UDim2.new(1, -52, 0, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.5 })
+local dPrice = View.frame(leaflet, { Position = UDim2.new(0, 26, 1, -146), Size = UDim2.new(1, -52, 0, 44) })
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, dPrice)
+local dSign = View.image(dPrice, View.Art.Evidence, { Size = UDim2.fromOffset(40, 40) })
+local dRobux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 34, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 40), LayoutOrder = 1 }, dPrice)
+local dCost = typed(dPrice, 30, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 40), TextWrapped = false, LayoutOrder = 2 })
+local dBuy = View.make("TextButton", { Name = "BuyIt", Text = "", AutoButtonColor = false, BackgroundColor3 = INKRED, BackgroundTransparency = 0.06, BorderSizePixel = 0, Position = UDim2.new(0, 26, 1, -92), Size = UDim2.new(1, -52, 0, 64) }, leaflet)
+View.make("UICorner", { CornerRadius = UDim.new(0, 4) }, dBuy)
+local dBuyScale = View.make("UIScale", {}, dBuy)
+local dBuyWords = typed(dBuy, 26, { Size = UDim2.fromScale(1, 1), TextWrapped = false })
+dBuy.MouseEnter:Connect(function()
+	dBuy.BackgroundTransparency = 0
+	Sounds.play("Type", 0.12)
+end)
+dBuy.MouseLeave:Connect(function()
+	dBuy.BackgroundTransparency = 0.06
+end)
+-- under the thing: what it can do, and how to turn it. At its sides: the next one
+local foot = View.frame(view, { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(420, 104) })
+local footScale = View.make("UIScale", {}, foot)
+local dAct = View.make("TextButton", { Name = "ShowIt", Text = "", AutoButtonColor = false, BackgroundColor3 = View.Black, BackgroundTransparency = 0.45, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(250, 56) }, foot)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, dAct)
+View.make("UICorner", { CornerRadius = UDim.new(0, 4) }, dAct)
+local dActWords = View.say(dAct, 24, { Size = UDim2.fromScale(1, 1), TextWrapped = false })
+dAct.MouseEnter:Connect(function()
+	dAct.BackgroundTransparency = 0.2
+	Sounds.play("Type", 0.12)
+end)
+dAct.MouseLeave:Connect(function()
+	dAct.BackgroundTransparency = 0.45
+end)
+local dHint = View.tag(foot, 18, { Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 0, 24), TextWrapped = false, TextTransparency = 0.2 })
+local arrows = {}
+for i, a in { { "Before", "<", 0 }, { "After", ">", 1 } } do
+	local b = View.make("TextButton", { Name = a[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(a[3], 0.5), Size = UDim2.fromOffset(74, 110) }, view)
+	local w = View.say(b, 54, { Size = UDim2.fromScale(1, 1), TextWrapped = false, TextTransparency = 0.25, Text = a[2] })
+	arrows[i] = { button = b, scale = View.make("UIScale", {}, b) }
+	b.MouseEnter:Connect(function()
+		w.TextTransparency = 0
+		Sounds.play("Type", 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		w.TextTransparency = 0.25
+	end)
+end
+
+local KIND = { Lights = "LIGHT", Monsters = "MONSTER LOOK", Catches = "WHEN YOU CATCH SOMEBODY", Titles = "TITLE", Packs = "PACK" }
+local FAIR = { -- what buying it doesn't do, said plainly
+	Lights = "Only a look. It shines as far as the plain flashlight and shows you no more.",
+	Monsters = "Only a look. Same size, speed and sounds, and no easier or harder to spot than the free one.",
+	Catches = "Only a look. Works with every monster you are.",
+	Titles = "Only in the lobby.",
+}
+local partRows = {}
+local function free() -- how much of the screen the sheet leaves
+	return math.clamp(1 - (430 * leafletScale.Scale + 14) / math.max(workspace.CurrentCamera.ViewportSize.X, 1), 0.3, 1)
+end
+local function neighbours() -- everything in the drawer, in the order it lies there
+	local all = {}
+	for _, c in cards do
+		if c.button.Visible then
+			table.insert(all, c)
+		end
+	end
+	table.sort(all, function(a, b)
+		return a.button.LayoutOrder < b.button.LayoutOrder
+	end)
+	return all
+end
+local function place() -- as large as the screen allows, on a phone too
+	local size = workspace.CurrentCamera.ViewportSize
+	local k = math.clamp(math.min((size.Y - 12) / 650, size.X / 1150), 0.5, 2.6)
+	leafletScale.Scale = k
+	local mid = free() / 2
+	footScale.Scale = math.max(k, 0.62)
+	foot.Position = UDim2.new(mid, 0, 1, View.touch() and -4 or -16)
+	for i, a in arrows do
+		a.scale.Scale = math.max(k, 0.72)
+		a.button.Position = i == 1 and UDim2.new(0, 14, 0.5, 0) or UDim2.new(2 * mid, -14, 0.5, 0)
+	end
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+
+local function write() -- what stands on the sheet, from what the player has now
+	local c = shownCard
+	if not (c and mine) then
+		return
+	end
+	local look = c.look
+	local slot, own, on, robux, can = facts(look)
+	dBackWords.Text = page == "Shop" and "< Back to the shop" or "< Back to my looks"
+	dKind.Text = KIND[look.Kind] .. (look.For and "  /  " .. string.upper(View.Config.Cryptids[look.For].Name) or "")
+	dName.Text, dLine.Text = look.Name, look.Line
+	dAbout.Text = look.About or ""
+	dAbout.Visible = dAbout.Text ~= ""
+	dFair.Text = FAIR[look.Kind] or "Costs less than what is in it, one by one."
+	dParts.Visible = look.Of ~= nil
+	for i, r in partRows do
+		local key = look.Of and look.Of[i]
+		r.button.Visible = key ~= nil
+		if key then
+			r.words.Text = (piece == key and "> " or "   ") .. Looks.get(key).Name .. (mine.owns[key] and "  (yours)" or "")
+			r.words.TextColor3 = piece == key and INKRED or INK
+		end
+	end
+	dRobux.Visible, dRobux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
+	local cost = not own and not robux and look.Cost or nil
+	dSign.Visible = cost ~= nil
+	dCost.TextColor3 = cost and INKRED or INK
+	dCost.Text = cost and tostring(cost) or own and "Yours" or look.Level and "Level " .. look.Level or robux and "" or "Not on sale yet"
+	local words
+	if own then
+		words = on and "Take it off" or "Put it on"
+	elseif robux then
+		words = "Buy it"
+	elseif look.Level then
+		words = "You are level " .. mine.level
+	elseif look.Cost then
+		words = not can and look.Cost - mine.purse .. " more needed" or asking == look.Key and "Sure? Press again" or "Buy it"
+	else
+		words = "Not on sale yet"
+	end
+	dBuyWords.Text = words
+	dBuy.BackgroundColor3 = own and INK or INKRED
+	dBuy.BackgroundTransparency = can and 0.06 or 0.82
+	dBuyWords.TextColor3 = can and View.Bone or INK
+	dAct.Selectable, dBuy.Selectable = true, true
+	c.can = can
+end
+local function lookAt(key) -- put it in the room: the look itself, or a piece of a pack
+	piece = shownCard.look.Of and key or nil
+	Inspect.show(Looks.get(key), free())
+	list.CanvasPosition = Vector2.zero
+	write()
+end
+function detail(c)
+	asking = nil
+	if not c then -- back to the page
+		shownCard, piece = nil, nil
+		view.Visible = false
+		Inspect.hide()
+		return
+	end
+	local first = shownCard == nil
+	shownCard = c
+	view.Visible = true
+	place()
+	Sounds.play(first and "Paper" or "Type", 0.5)
+	lookAt(c.look.Of and c.look.Of[1] or c.look.Key)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and first then
+		task.defer(function()
+			GuiService.SelectedObject = shownCard and dBuy or nil
+		end)
+	end
+end
+local function onward(by)
+	local all = neighbours()
+	local at = table.find(all, shownCard)
+	if at and #all > 1 then
+		detail(all[(at - 1 + by) % #all + 1])
+	end
+end
+arrows[1].button.Activated:Connect(function()
+	onward(-1)
+end)
+arrows[2].button.Activated:Connect(function()
+	onward(1)
+end)
+for i = 1, 6 do -- as many as the largest pack holds
+	local b = press(dParts, i, 0)
+	b.Size = UDim2.new(1, 0, 0, 38)
+	local w = typed(b, 20, { Size = UDim2.fromScale(1, 1), TextXAlignment = Left, TextWrapped = false })
+	partRows[i] = { button = b, words = w }
+	b.Activated:Connect(function()
+		local key = shownCard and shownCard.look.Of and shownCard.look.Of[i]
+		if key then
+			Sounds.play("Type", 0.4)
+			lookAt(key)
+		end
+	end)
+end
+local function backToPage()
+	local c = shownCard
+	Sounds.play("PaperSlap", 0.5)
+	detail(nil)
+	if c and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		task.defer(function()
+			GuiService.SelectedObject = open and c.button.Visible and c.button or nil
+		end)
+	end
+end
+dBack.Activated:Connect(backToPage)
+dAct.Activated:Connect(Inspect.act)
+dBuy.Activated:Connect(function()
+	local look = shownCard and shownCard.look
+	if not mine or not look then
+		return
+	end
+	local slot, own, on, robux, can = facts(look)
+	if not can then
+		return
+	end
+	dBuyScale.Scale = 0.95
+	TweenService:Create(dBuyScale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	if own then
+		Sounds.play(on and "Paper" or "PaperSlap", 0.6)
+		remote:FireServer("Wear", on and "" or look.Key, slot)
+	elseif robux then -- Roblox's own window asks, so nothing here asks a second time
+		Sounds.play("Type", 0.5)
+		remote:FireServer("Robux", look.Key)
+	elseif asking ~= look.Key then -- asks once: it can't be given back
+		asking = look.Key
+		Sounds.play("Type", 0.5)
+		write()
+	else
+		asking = nil
+		remote:FireServer("Buy", look.Key)
+	end
+end)
+-- the hand that turns it
+do
+	local held, last
+	view.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.MouseButton2 or i.UserInputType == Enum.UserInputType.Touch then
+			held, last = i, i.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(i)
+		if held and Inspect.on and (i == held or held.UserInputType ~= Enum.UserInputType.Touch and i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local way = i.Position - last
+			last = i.Position
+			local k = 260 / math.max(view.AbsoluteSize.Y, 1) -- once from top to bottom: 260 degrees
+			Inspect.turn(way.X * k, way.Y * k * 0.5)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(i)
+		if held and (i == held or i.UserInputType == held.UserInputType) then
+			held = nil
+		end
+	end)
+	view.MouseWheelForward:Connect(function()
+		Inspect.near(1.12)
+	end)
+	view.MouseWheelBackward:Connect(function()
+		Inspect.near(1 / 1.12)
+	end)
+	local pinch = 1
+	view.TouchPinch:Connect(function(_, scale, _, state)
+		if state == Enum.UserInputState.Begin then
+			pinch = 1
+		end
+		held = nil
+		Inspect.near(scale / math.max(pinch, 0.01))
+		pinch = scale
+	end)
+end
+
 local had = {}
 function Purse.draw()
 	if not mine then
@@ -846,25 +1157,21 @@ function Purse.draw()
 	record.Text = "Caught " .. mine.caught .. "     Work done " .. mine.jobs .. "     Got out " .. mine.lived
 	for _, c in cards do
 		local look = c.look
-		local slot = look.Of and "" or Looks.slot(look)
-		local own = mine.owns[look.Key] == true
-		local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
-		local robux = not own and prices[look.Key] or nil
-		local can = own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
+		local slot, own, on, robux, can = facts(look)
 		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
 		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (not look.Of or Looks.worth(look, mine.owns) > look.Robux)
 		c.button.Visible = look.Kind == drawer and (page == "Shop" and sold or page == "Looks" and own)
 		count += c.button.Visible and 1 or 0
-		c.button.LayoutOrder = c.order + (page == "Shop" and own and 1000 or 0) -- what is yours already goes to the end
+		c.button.LayoutOrder = c.order + (page == "Shop" and (own and 1000 or robux and -500) or 0) -- the ones with a body of their own first, what is yours already goes to the end
+		fillCard(c, open and c.button.Visible)
 		c.can = can
 		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
-		c.text.Text = robux and "" or on and "Take it off" or own and "Put it on" or look.Level and "Comes with level " .. look.Level or asking == look.Key and look.Cost .. "   Sure?" or look.Cost and tostring(look.Cost) or ""
+		c.text.Text = (robux or on) and "" or own and "Yours" or look.Level and "Level " .. look.Level or look.Cost and tostring(look.Cost) or ""
 		c.text.TextColor3 = (own or not can) and INK or INKRED -- what costs is in red ink, as every sum in the file
-		c.text.TextTransparency = on and 0.35 or can and 0 or 0.5
+		c.text.TextTransparency = can and 0 or 0.45
 		local priced = not own and look.Cost ~= nil
 		c.sign.Visible, c.sign.ImageTransparency = priced, can and 0 or 0.45
-		c.text.Position = UDim2.new(0, on and 122 or priced and 52 or 14, 1, -42)
-		c.under.Visible, c.under.BackgroundColor3 = can and not robux, own and INK or INKRED
+		c.text.Position = UDim2.fromOffset(priced and 46 or 12, 187)
 		c.stamp.Visible = on
 		if own and had[look.Key] == false then -- just taken
 			Sounds.play("Stamp", 0.9)
@@ -876,6 +1183,7 @@ function Purse.draw()
 		d.words.TextTransparency, d.line.Visible = kind == drawer and 0 or 0.5, kind == drawer
 	end
 	empty.Visible = count == 0 and (page == "Shop" or page == "Looks")
+	write()
 	empty.Text = page == "Looks" and "Nothing here yet. The shop has some." or "Nothing here right now."
 end
 
@@ -885,18 +1193,10 @@ local function toggle(on)
 	end
 	open, asking = on, nil
 	Sounds.play(on and "Paper" or "PaperSlap", 0.6)
-	for _, c in cards do -- the bodies are only there while somebody looks at them
-		for _, v in c.parts or { c } do
-			local look = v.look
-			if v.model then
-				v.model:Destroy()
-				v.model = nil
-			end
-			if on and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or Shown[look.Key]) then
-				v.model, v.camera.CFrame = thing(look)
-				v.rest = v.camera.CFrame
-				v.model.Parent = v.picture
-			end
+	if not on then
+		detail(nil)
+		for _, c in cards do
+			fillCard(c, false)
 		end
 	end
 	Lines.pick(nil)
@@ -904,7 +1204,7 @@ local function toggle(on)
 		task.defer(function() -- it has to be on the screen first
 			GuiService.SelectedObject = open and tabs[page].button or nil
 		end)
-	elseif not on and GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(sheet) then
+	elseif not on and GuiService.SelectedObject and (GuiService.SelectedObject:IsDescendantOf(sheet) or GuiService.SelectedObject:IsDescendantOf(view)) then
 		GuiService.SelectedObject = nil
 	end
 	Purse.draw()
@@ -913,7 +1213,9 @@ local function openTo(to) -- a way in: opens the file at that page, goes to it, 
 	if watching and to ~= "Cases" then
 		return
 	end
-	if open and page == to then
+	if shownCard then -- a key while one of them is open: the page first
+		detail(nil)
+	elseif open and page == to then
 		toggle(false)
 		return
 	end
@@ -967,6 +1269,8 @@ View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonY }, padAction)
 padAction.Pressed:Connect(function()
 	if watching then
 		openTo("Cases")
+	elseif shownCard then
+		backToPage()
 	else
 		toggle(not open)
 	end
@@ -1113,7 +1417,7 @@ function Purse.step()
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible, open
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible, open and shownCard == nil
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	panel.AnchorPoint = Vector2.new(1, View.touch() and 0 or 0.5)
 	panel.Position = View.touch() and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
@@ -1135,6 +1439,12 @@ function Purse.step()
 	if open then
 		header()
 	end
+	if shownCard then
+		dAct.Visible = Inspect.word() ~= nil and not Inspect.busy()
+		dActWords.Text = Inspect.word() or ""
+		dHint.Text = View.touch() and "Drag to turn it, pinch to come closer" or pad and "Right stick turns it" or "Drag to turn it, scroll to come closer"
+		Inspect.step(dt)
+	end
 	if open and page == "Settings" then
 		mouseRow.Visible = not View.touch()
 		for _, draw in settingRows do
@@ -1144,7 +1454,7 @@ function Purse.step()
 	Prefs.step()
 	if open and page == "Voice" then
 		Lines.step()
-	elseif open then -- they turn a little, so that the light runs over them
+	elseif open and not shownCard then -- they turn a little, so that the light runs over them
 		local a = math.sin(os.clock() * 0.7) * 0.35
 		for _, c in cards do
 			for _, v in c.button.Visible and (c.parts or { c }) or {} do

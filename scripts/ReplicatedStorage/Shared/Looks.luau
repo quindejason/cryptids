@@ -2,7 +2,7 @@
      and Looks.shape: a wider beam is as much dimmer), and no monster is smaller, quieter or harder to see. So nobody buys an advantage,
      and nobody is asked to.
        Looks.Lights[name], Monsters, Catches, Titles     Looks.list = all of them, in the order they are shown
-         { Name, Line (one short sentence), and one of: Cost (Evidence), Level, or Robux (price) with Id (the developer product, 0: not made yet,
+         { Name, Line (one short sentence), About (what it is, plainly: on the sheet when it is opened), and one of: Cost (Evidence), Level, or Robux (price) with Id (the developer product, 0: not made yet,
            offered in Studio only) }   light things, or For (which monster), tint and air
        Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys } }     several at once. Only offered while it is the cheaper way (Looks.worth)
        Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
@@ -25,50 +25,50 @@ Looks.Plain = { body = rgb(74, 76, 78), dark = rgb(38, 38, 40), head = rgb(84, 8
 -- cone: how wide its beam is (the plain one: 46). flame: it burns, and flickers a little.
 -- Brady, 28 Dec 2026: "Cosmetics, flashlights for example, need more work". The last six are shapes of their own (art/source/archive/lamps.py).
 Looks.Lights = {
-	Ranger = { Order = 1, Name = "Ranger green", Line = "Standard issue, Bluff Creek, 1967.", Cost = 60, body = rgb(62, 78, 52), dark = rgb(28, 32, 24), head = rgb(80, 96, 66), metal = M.Metal, beam = rgb(255, 238, 200) },
-	Signal = { Order = 2, Name = "Signal red", Line = "So they can find you. So can it.", Cost = 90, body = rgb(140, 32, 26), dark = rgb(30, 28, 28), head = rgb(160, 44, 34), metal = M.SmoothPlastic, beam = rgb(255, 226, 206) },
-	Brass = { Order = 3, Name = "Miner's brass", Line = "Polished by somebody who didn't come back for it.", Level = 5, body = rgb(172, 130, 62), dark = rgb(88, 62, 30), head = rgb(196, 152, 78), metal = M.Metal, beam = rgb(255, 222, 168) },
-	Ice = { Order = 4, Name = "North face", Line = "Cold to hold.", Cost = 160, body = rgb(150, 170, 184), dark = rgb(62, 78, 92), head = rgb(186, 206, 218), metal = M.Metal, beam = rgb(222, 238, 255) },
-	Camp = { Order = 5, Name = "Camp lantern", Line = "The cook hung it by the door every night.", Level = 10, kit = "Lantern", long = 1.05, beam = rgb(255, 214, 158) },
-	Ship = { Order = 6, Name = "Ship's lantern", Line = "Found on the shore. No ship was missing.", Level = 20, kit = "LochLantern", long = 1.25, beam = rgb(255, 224, 176) },
-	Service = { Order = 7, Name = "Service light", Line = "Clips to a belt. It was on somebody's, once.", Cost = 220, kit = "AngleLamp", long = 1.1, hold = 0.62, cone = 38, beam = rgb(246, 244, 216) },
-	Watchman = { Order = 8, Name = "Watchman's lantern", Line = "Six volts. He left it burning.", Cost = 300, kit = "BoxLamp", long = 1.15, cone = 56, beam = rgb(255, 246, 222) },
-	Carbide = { Order = 9, Name = "Carbide lamp", Line = "It burns. Keep it off your sleeve.", Level = 15, kit = "CarbideLamp", long = 0.95, cone = 50, flame = true, beam = rgb(255, 204, 138) },
+	Ranger = { Order = 1, Name = "Ranger green", Line = "Standard issue, Bluff Creek, 1967.", About = "The plain flashlight in forest green, with a warm yellow beam.", Cost = 60, body = rgb(62, 78, 52), dark = rgb(28, 32, 24), head = rgb(80, 96, 66), metal = M.Metal, beam = rgb(255, 238, 200) },
+	Signal = { Order = 2, Name = "Signal red", Line = "So they can find you. So can it.", About = "The plain flashlight in worn signal red, with a reddish beam.", Cost = 90, body = rgb(140, 32, 26), dark = rgb(30, 28, 28), head = rgb(160, 44, 34), metal = M.SmoothPlastic, beam = rgb(255, 226, 206) },
+	Brass = { Order = 3, Name = "Miner's brass", Line = "Polished by somebody who didn't come back for it.", About = "The plain flashlight in old brass, with a golden beam. You get it at level 5.", Level = 5, body = rgb(172, 130, 62), dark = rgb(88, 62, 30), head = rgb(196, 152, 78), metal = M.Metal, beam = rgb(255, 222, 168) },
+	Ice = { Order = 4, Name = "North face", Line = "Cold to hold.", About = "The plain flashlight in pale steel, with a cold blue beam.", Cost = 160, body = rgb(150, 170, 184), dark = rgb(62, 78, 92), head = rgb(186, 206, 218), metal = M.Metal, beam = rgb(222, 238, 255) },
+	Camp = { Order = 5, Name = "Camp lantern", Line = "The cook hung it by the door every night.", About = "An oil lantern you carry by its handle. It lights a warm orange. You get it at level 10.", Level = 10, kit = "Lantern", long = 1.05, beam = rgb(255, 214, 158) },
+	Ship = { Order = 6, Name = "Ship's lantern", Line = "Found on the shore. No ship was missing.", About = "A heavy lantern off a boat, with a warm yellow light. You get it at level 20.", Level = 20, kit = "LochLantern", long = 1.25, beam = rgb(255, 224, 176) },
+	Service = { Order = 7, Name = "Service light", Line = "Clips to a belt. It was on somebody's, once.", About = "An angled army light. Its beam is narrow, and brighter in the middle to make up for it.", Cost = 220, kit = "AngleLamp", long = 1.1, hold = 0.62, cone = 38, beam = rgb(246, 244, 216) },
+	Watchman = { Order = 8, Name = "Watchman's lantern", Line = "Six volts. He left it burning.", About = "A big square lantern with a handle. Its beam is wide, and softer to make up for it.", Cost = 300, kit = "BoxLamp", long = 1.15, cone = 56, beam = rgb(255, 246, 222) },
+	Carbide = { Order = 9, Name = "Carbide lamp", Line = "It burns. Keep it off your sleeve.", About = "A miner's lamp with a real flame that flickers. You get it at level 15.", Level = 15, kit = "CarbideLamp", long = 0.95, cone = 50, flame = true, beam = rgb(255, 204, 138) },
 	-- the three for Robux: shapes nobody can earn, and no better at lighting anything. glass: see Client/HandLamp
-	Fireflies = { Order = 10, Name = "Jar of fireflies", Line = "Holes in the lid. Somebody was kind.", Robux = 149, Id = 0, kit = "FireflyJar", long = 1.2, cone = 58, glass = { 0.262, 0.06, 0.95 }, beam = rgb(226, 255, 150) },
-	Grave = { Order = 11, Name = "Grave lantern", Line = "It was lit when they dug it up.", Robux = 199, Id = 0, kit = "WispLantern", long = 1.45, cone = 54, flame = true, beam = rgb(168, 220, 255) },
-	Specimen = { Order = 12, Name = "The specimen", Line = "Don't tap the glass.", Robux = 249, Id = 0, kit = "Specimen", long = 1.35, hold = 0.8, cone = 44, glass = { 0.235, 0.28, 1.22 }, beam = rgb(178, 255, 226) },
+	Fireflies = { Order = 10, Name = "Jar of fireflies", Line = "Holes in the lid. Somebody was kind.", About = "Ten fireflies live in it. They crawl up the glass, fly across and blink, and when you run they all take off. Green light.", Robux = 149, Id = 0, kit = "FireflyJar", long = 1.2, cone = 58, glass = { 0.262, 0.06, 0.95 }, beam = rgb(226, 255, 150) },
+	Grave = { Order = 11, Name = "Grave lantern", Line = "It was lit when they dug it up.", About = "Somebody is still in there. They swim round in the blue light, and now and then they notice you and come up to the glass.", Robux = 199, Id = 0, kit = "WispLantern", long = 1.45, cone = 54, flame = true, beam = rgb(168, 220, 255) },
+	Specimen = { Order = 12, Name = "The specimen", Line = "Don't tap the glass.", About = "Something with seven arms, and it is awake. Its eye follows you, it slaps the glass, and it holds on when you run.", Robux = 249, Id = 0, kit = "Specimen", long = 1.35, hold = 0.8, cone = 44, glass = { 0.235, 0.28, 1.22 }, beam = rgb(178, 255, 226) },
 }
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
 Looks.Monsters = {
-	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "There are two kinds. This is the one that eats yaks.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } } },
-	OldGrey = { Order = 2, For = "Bigfoot", Name = "Old grey", Line = "Older than the road, and he remembers the trees.", Cost = 250, tint = { Fur = { 1.0, 1.12, 1.24 }, Skin = { 1.02, 1.1, 1.2 }, Head = { 1.02, 1.08, 1.16 } } },
-	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } } },
-	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },
-	Dust = { Order = 5, For = "ElSilbon", Name = "Dry season", Line = "The dust of the plains, and nobody left to brush it off.", Cost = 250, tint = { Fur = { 1.12, 0.98, 0.8 }, Skin = { 1.15, 1.0, 0.8 }, Head = { 1.06, 0.98, 0.86 } } },
-	OldHide = { Order = 5.5, For = "Double", Name = "Old hide", Line = "Worn too long, and left out in the sun.", Cost = 250, tint = { Fur = { 1.2, 1.02, 0.78 }, Skin = { 1.18, 0.98, 0.76 }, Head = { 1.12, 0.98, 0.8 } } },
+	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "There are two kinds. This is the one that eats yaks.", About = "Rust red fur and dark skin for the Yeti.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } } },
+	OldGrey = { Order = 2, For = "Bigfoot", Name = "Old grey", Line = "Older than the road, and he remembers the trees.", About = "Bigfoot with a coat gone grey and a grey face.", Cost = 250, tint = { Fur = { 1.0, 1.12, 1.24 }, Skin = { 1.02, 1.1, 1.2 }, Head = { 1.02, 1.08, 1.16 } } },
+	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", About = "The Wendigo in icy blue, down to the antlers.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } } },
+	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", About = "Krampus in the bright red of the old Christmas cards.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },
+	Dust = { Order = 5, For = "ElSilbon", Name = "Dry season", Line = "The dust of the plains, and nobody left to brush it off.", About = "El Silbón covered in yellow dust, hat to boots.", Cost = 250, tint = { Fur = { 1.12, 0.98, 0.8 }, Skin = { 1.15, 1.0, 0.8 }, Head = { 1.06, 0.98, 0.86 } } },
+	OldHide = { Order = 5.5, For = "Double", Name = "Old hide", Line = "Worn too long, and left out in the sun.", About = "The Skinwalker in dried out, yellowed skin.", Cost = 250, tint = { Fur = { 1.2, 1.02, 0.78 }, Skin = { 1.18, 0.98, 0.76 }, Head = { 1.12, 0.98, 0.8 } } },
 }
 -- The ones for Robux don't only change the colour: something hangs in the air around them (air, see Looks.breathe). Small and dim on purpose: it is
 -- no light, and it is no help and no harm to anybody who looks for them.
 local function look(t)
 	Looks.Monsters[t.Key] = t
 end
-look({ Key = "Ember", Order = 6, For = "Wendigo", Name = "Ember heart", Line = "It ate somebody who was still warm.", Robux = 199, Id = 0, tint = { Fur = { 0.36, 0.33, 0.33 }, Skin = { 0.5, 0.4, 0.37 }, Head = { 0.62, 0.5, 0.44 } }, air = "Ember" })
-look({ Key = "Ghost", Order = 7, For = "Bigfoot", Name = "The white one", Line = "Seen twice, both times in fog.", Robux = 199, Id = 0, tint = { Fur = { 1.75, 1.85, 1.95 }, Skin = { 1.5, 1.45, 1.45 }, Head = { 1.6, 1.62, 1.68 } }, air = "Mist" })
-look({ Key = "Coal", Order = 8, For = "Krampus", Name = "Coal sack", Line = "Someone was very bad this year.", Robux = 199, Id = 0, tint = { Fur = { 0.3, 0.3, 0.33 }, Skin = { 0.42, 0.36, 0.36 }, Head = { 0.5, 0.42, 0.4 } }, air = "Soot" })
-look({ Key = "BlackIce", Order = 9, For = "Yeti", Name = "Black ice", Line = "You don't see it until you're on it.", Robux = 199, Id = 0, tint = { Fur = { 0.34, 0.42, 0.56 }, Skin = { 0.42, 0.5, 0.66 }, Head = { 0.46, 0.54, 0.7 } }, air = "Frost" })
-look({ Key = "Moths", Order = 10, For = "ElSilbon", Name = "Moth-eaten", Line = "They live in the sack. They like him.", Robux = 199, Id = 0, tint = { Fur = { 0.86, 0.84, 0.78 }, Skin = { 0.94, 0.94, 0.86 }, Head = { 0.86, 0.84, 0.78 } }, air = "Moths" })
-look({ Key = "Drowned", Order = 11, For = "Double", Name = "The drowned one", Line = "Pulled out of the quarry. Then it stood up.", Robux = 199, Id = 0, tint = { Fur = { 0.7, 0.92, 0.88 }, Skin = { 0.66, 0.9, 0.86 }, Head = { 0.68, 0.9, 0.86 } }, air = "Drips" })
+look({ Key = "Ember", Order = 6, For = "Wendigo", Name = "Ember heart", Line = "It ate somebody who was still warm.", About = "Its chest is open, and a heart of fire beats behind the ribs. It beats faster when it runs, and flares up when it screams. Whoever it catches burns instead of freezing.", Robux = 199, Id = 0, tint = { Fur = { 0.36, 0.33, 0.33 }, Skin = { 0.5, 0.4, 0.37 }, Head = { 0.62, 0.5, 0.44 } }, air = "Ember" })
+look({ Key = "Ghost", Order = 7, For = "Bigfoot", Name = "The white one", Line = "Seen twice, both times in fog.", About = "White fur, and nobody inside it. Cold fog pours out of the hollow chest and the eyes, and sometimes the light in there goes out for a moment.", Robux = 199, Id = 0, tint = { Fur = { 1.75, 1.85, 1.95 }, Skin = { 1.5, 1.45, 1.45 }, Head = { 1.6, 1.62, 1.68 } }, air = "Mist" })
+look({ Key = "Coal", Order = 8, For = "Krampus", Name = "Coal sack", Line = "Someone was very bad this year.", About = "There's a stove in his belly with a fire in it, and somebody in there shakes the bars. Soot comes out of the pipes on his back.", Robux = 199, Id = 0, tint = { Fur = { 0.3, 0.3, 0.33 }, Skin = { 0.42, 0.36, 0.36 }, Head = { 0.5, 0.42, 0.4 } }, air = "Soot" })
+look({ Key = "BlackIce", Order = 9, For = "Yeti", Name = "Black ice", Line = "You don't see it until you're on it.", About = "A Yeti made of broken black ice. A climber is frozen in his belly, with the headlamp still on.", Robux = 199, Id = 0, tint = { Fur = { 0.34, 0.42, 0.56 }, Skin = { 0.42, 0.5, 0.66 }, Head = { 0.46, 0.54, 0.7 } }, air = "Frost" })
+look({ Key = "Moths", Order = 10, For = "ElSilbon", Name = "Moth-eaten", Line = "They live in the sack. They like him.", About = "Moths circle him wherever he goes, and settle on him when he stands still.", Robux = 199, Id = 0, tint = { Fur = { 0.86, 0.84, 0.78 }, Skin = { 0.94, 0.94, 0.86 }, Head = { 0.86, 0.84, 0.78 } }, air = "Moths" })
+look({ Key = "Drowned", Order = 11, For = "Double", Name = "The drowned one", Line = "Pulled out of the quarry. Then it stood up.", About = "Pale and green, and the water never stops running off it.", Robux = 199, Id = 0, tint = { Fur = { 0.7, 0.92, 0.88 }, Skin = { 0.66, 0.9, 0.86 }, Head = { 0.68, 0.9, 0.86 } }, air = "Drips" })
 
 -- What happens around somebody the monster has caught, once it is over (Client/Catches). Whatever monster you are. It lies on top of the
 -- monster's own finisher and changes nothing about it.
 Looks.Catches = {
-	Pages = { Order = 1, Name = "Torn pages", Line = "Their notes go everywhere.", Cost = 350 },
-	Moths2 = { Order = 2, Name = "Moths", Line = "They were inside all along.", Cost = 450 },
-	Closed = { Order = 3, Name = "Case closed", Line = "One stamp, straight on the body.", Robux = 99, Id = 0 },
-	Burnt = { Order = 4, Name = "Burnt to ash", Line = "Embers first. Then nothing.", Robux = 149, Id = 0 },
-	Crows = { Order = 5, Name = "A murder of crows", Line = "They have been waiting for this.", Robux = 199, Id = 0 },
+	Pages = { Order = 1, Name = "Torn pages", Line = "Their notes go everywhere.", About = "Their notebook is torn apart. The pages fly up and rain down.", Cost = 350 },
+	Moths2 = { Order = 2, Name = "Moths", Line = "They were inside all along.", About = "A cloud of pale moths bursts out of them and flies off.", Cost = 450 },
+	Closed = { Order = 3, Name = "Case closed", Line = "One stamp, straight on the body.", About = "A huge case file rises under them and slams shut. They push against the cover from inside. Then the hot iron comes down.", Robux = 99, Id = 0 },
+	Burnt = { Order = 4, Name = "Burnt to ash", Line = "Embers first. Then nothing.", About = "A ring of fire runs out, and what's left of them gets up, burnt black. It reaches for you, and falls apart from that hand on.", Robux = 149, Id = 0 },
+	Crows = { Order = 5, Name = "A murder of crows", Line = "They have been waiting for this.", About = "A flock of crows drops on them, tears at them and bursts away. The old one stays a moment longer and calls right at you.", Robux = 199, Id = 0 },
 }
 -- A line over your head in the hall, under your level
 Looks.Titles = {
@@ -90,6 +90,7 @@ for _, kind in { "Lights", "Monsters", "Catches", "Titles" } do
 	local rows = {}
 	for key, look in Looks[kind] do
 		look.Key, look.Kind = key, kind
+		look.About = look.About or kind == "Titles" and "Everybody in the lobby sees it under your level, over your head." or nil
 		table.insert(rows, look)
 	end
 	table.sort(rows, function(a, b)
