@@ -20,7 +20,7 @@
      One that goes by unpressed is a miss too, and no miss takes anything away (Brady, 29 Dec 2026, 13:13 ET: "if you don't click in time ... it counts as a miss, but lowk don't make
      misses kill ur progress js make them make noise and put u on the naughty list"). Not when they couldn't press: a menu or the chat was open, or the picture stood still (HITCH).
      hold: not begun in time is a miss.
-     On a phone a tap ANYWHERE counts (Brady, 29 Dec 2026), see "a finger anywhere" below, the light is wider (Config.Tasks.Touch) and the picture as large as a thumb.
+     On a phone a tap ANYWHERE counts (Brady, 29 Dec 2026), see "a finger anywhere" below, the light is wider (Config.Tasks.Touch).
      The three zones differ in shape, not only in colour: fine = stripes, good = solid, perfect = a white line across. After the press the mark stands still where it was, with one, two or three
      diamonds over the word.
      b.pace = how slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between. o.every = seconds, for testing.
@@ -167,6 +167,9 @@ local ROUND = { strike = true, hold = true, bounce = true }
 local AIM = (FROM - MEETS) / (FROM - TO) -- strike: where the two rings meet
 local IN = T.Within -- on a phone Config.Tasks.Touch, for the two presses of a bounce so many times as wide (Config.Tasks.Twice): set when a job begins (Beat.start)
 local LATE = 0.03 -- seconds from a finger on the glass to here: a guess, no phone was measured
+-- Brady, 29 Dec 2026, 16:01 ET: "the skill checks take up too much screen rn reduce their size". Of what they were; the words shrink less than the picture, or nobody reads them
+local SMALL = { Touch = 0.67, Else = 0.75 }
+local WORDS = 236 -- units: how wide the line may be on a phone
 local LOOK = { -- what a check says when it is over: the word, its colour, how loud and how high. Told apart by the word and the pitch, not only by the colour
 	Perfect = { "PERFECT", Color3.fromRGB(255, 214, 110), 0.22, 1.75, 3 },
 	Good = { "GOOD", Good, 0.15, 1.45, 2 },
@@ -579,23 +582,24 @@ function Beat.step(dt)
 	setSmall(key)
 	smallCap.Visible = not touch and b.seen > 0.02 -- the button is there with the check, not in between
 	roundLine.Transparency, round.BackgroundTransparency = b.on and 0 or 0.65, b.on and 0.25 or 0.55
-	-- On a phone: as large as it can be between the thumbs. Its right end stands clear of the buttons, its foot at the bottom of the screen
-	if small.UIScale:GetAttribute("Least") ~= (touch and 1 or 0.72) then
-		small.UIScale:SetAttribute("Least", touch and 1 or 0.72)
+	-- On a phone it stands between the thumbs: its right end clear of the buttons, its foot at the bottom of the screen
+	if small.UIScale:GetAttribute("Times") ~= (touch and SMALL.Touch or SMALL.Else) then
+		small.UIScale:SetAttribute("Least", touch and 1 or 0.9)
+		small.UIScale:SetAttribute("Times", touch and SMALL.Touch or SMALL.Else)
 		View.rescale()
 	end
 	local room, scale = gui.AbsoluteSize, small.UIScale.Scale
 	if touch then
-		local right = room.X - View.edge(true) - 14 - 190 * scale
-		small.Position = UDim2.fromOffset(math.min(room.X * 0.5, right), math.min(room.Y * 0.78, room.Y - 88 * scale))
+		local right = room.X - View.edge(true) - 10 - (6 + WORDS) * scale
+		small.Position = UDim2.fromOffset(math.min(room.X * 0.5, right), math.min(room.Y * 0.87, room.Y - 88 * scale))
 	else
-		small.Position = UDim2.fromScale(0.5, 0.78)
+		small.Position = UDim2.fromScale(0.5, 0.82)
 	end
 	smallBelow(not b.o.quit)
 	local told = b.told ~= nil and b.frame < b.toldUntil
 	smallLine.Text, smallLine.TextColor3 = told and b.told or line.Text, told and Color3.fromRGB(240, 104, 86) or View.Bone
-	smallLine.TextWrapped, smallLine.Size = touch, UDim2.fromOffset(touch and 186 or 200, touch and 56 or 20)
-	smallLeft.Position = UDim2.new(0.5, 6, 0, touch and 44 + 19 * math.ceil(#smallLine.Text / 22) or 70)
+	smallLine.TextWrapped, smallLine.TextSize, smallLine.Size = touch, touch and 19 or 18, UDim2.fromOffset(touch and WORDS or 200, touch and 66 or 20)
+	smallLeft.Position = UDim2.new(0.5, 6, 0, touch and 51 + math.max(20, smallLine.TextBounds.Y / scale) or 70)
 	local says = b.look and since < (b.was and 0.7 or 1) -- how it went, where the word stands, and it jumps a little: more for a perfect one
 	smallWord.Text = says and (b.was and b.look[1] or "MISS: LOUD") or b.o.word
 	smallWord.TextColor3 = says and (b.was and tint or Color3.fromRGB(240, 104, 86)) or View.Bone
@@ -606,11 +610,11 @@ function Beat.step(dt)
 	end
 	smallLeft.Visible, smallFill.Size, smallFill.BackgroundColor3 = left.Visible, leftFill.Size, leftFill.BackgroundColor3
 	local pops = 1.35 - 0.35 * b.seen -- it jumps in, a little too large
-	dialScale.Scale = pops * (touch and 1 or 0.8)
+	dialScale.Scale = pops * (touch and 0.88 or 0.8)
 	local wide = 590 - 175 * (1 - b.seen) -- no empty dark place beside the word while there is nothing to press
 	smallBack.Position, smallBack.Size = UDim2.new(0.5, 325 - wide / 2, 0.5, -4), UDim2.new(0, wide, 1, 16)
 	dial.Visible = b.seen > 0.02
-	dial.Position = UDim2.new(0.5, (touch and -84 or -66) + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
+	dial.Position = UDim2.new(0.5, (touch and -76 or -66) + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 	local over = not b.on
 	local faint = b.on and b.frame < b.begins and 0.65 or over and 0.1 or 0 -- not yet. After it the light stays, with the mark where it was
 	local stripe = lit.BackgroundColor3:Lerp(View.Black, 0.3)

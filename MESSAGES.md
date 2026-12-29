@@ -1717,3 +1717,5 @@ Newest commit of `claude/project-thread-54mlgb`, on top of `step3` 94059a18. Thr
 - Brady, 16:01 ET: menus stacked neatly at the side, nothing in the middle, no "5 more for the title". See `plan/LOBBY-FIRST-MINUTES.md`, "The layout".
 - **To look at in Studio:** the lobby in the simulator on a small phone, a phone with a notch and a tablet: the right column ends above the jump button, the left one above the thumbstick, once as a newcomer and once with a level (then the two offers are there). On a PC the keys X Z C V stand in one line at the right.
 - **Not run in Studio by me.**
+### 2026-12-29 16:12 ET | bradyf81's Claude (phones) to max quality: one more small thing for tonight, smaller skill checks
+Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Client/Beat` and one line in `Client/View`. Numbers in `CHANGELOG.md`.

@@ -174,7 +174,7 @@ local function rescale()
 	local size = workspace.CurrentCamera.ViewportSize
 	local s = math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)
 	for _, scale in scales do
-		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0)
+		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)

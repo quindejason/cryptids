@@ -2477,3 +2477,7 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 ### 2026-12-29 15:00 ET | bradyf81's Claude (shop and menus) | Two product pictures with the hairless Skinwalker, ready, not uploaded
 - `art/ui/products/Cast.png` new, with the drowned one's new body at the right front; `Drowned.png` taken over from `phone`. The other 18 pictures and all product texts were looked through: the old body is on none of them, and no text speaks of hair on him.
 - They go up after the version with the shop is live, right before the sale (`plan/ROBUX-PRODUCTS.md`, step 2).
+### 2026-12-29 16:12 ET | bradyf81's Claude (phones) | Smaller skill checks
+- Brady, 16:01 ET: they are good, but take up too much of the screen. The circle is 59 % of its size on a phone and three quarters on a computer, the panel two thirds, and it lies closer to the bottom edge. Times and zones are as they were.
+- `Client/Beat` and one line in `Client/View` (`Times`: a group smaller than the screen would make it).
+- **Seen in play:** closing ring and hold on an iPhone 7, hold on a 16 Pro Max and a tablet, all three on a 17 Pro, the bouncing mark on a computer. After that the bar was moved 3 units further below the line of text, not seen again. Not on a real phone.
