@@ -40,7 +40,7 @@
 | `ToldDoubleHandTwo` | 5.4 | 52.4 | But it holds its light... in the wrong hand. |
 
 `ToldDoubleHand` without "Two" is the old film's line, "in the left hand". This film no longer plays it.
-In `Board` the second sentence should begin about 2.5 s after the first word, in `Graves` about 3 s: that is when the captions change.
+In `Board` the second sentence begins 1.38 s after the start of the line, in `Graves` 1.88 s: that is when the captions change. `PlaceTwo` takes 4.5 s, longer than a slot of 4, so it stands whole at 40 s in the recording.
 
 ## How it is made
 - **The truck** is Bigfoot's crew truck. During a round no other map is on a player's device, so the film fetches its meshes by id (`AssetService:CreateMeshPartAsync`) and gives them the surfaces of `MaterialService`. If that fails, a plain truck of parts takes its place

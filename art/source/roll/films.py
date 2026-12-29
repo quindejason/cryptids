@@ -37,7 +37,9 @@ LATER = {
     "plain": [("bigfoot", "Drive", 3.35), ("bigfoot", "Engine", 3.4), ("bigfoot", "Crickets", 2.95), ("krampus", "Midnight", 3.4), ("wendigo", "Enough", 2.85)],
     "plainloch": [("lochness", "Else", 2.0), (None, None, 3.0)],
 }
-USE = {}                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
+USE = {("missing", "KrampusShrines"): 2, ("crowd", "DoublePlaceTwo"): 2}
+WHOLE = {"crowd": "DoublePlaceTwo"}                             # longer than a slot: cut off in its own, and once more whole behind the last one
+# USE                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
 
 
 def read(path):
@@ -101,7 +103,7 @@ for film, script in FILMS.items():
             if of == film:
                 for n in 0, 1:
                     takes[n][list(script).index(line)] = later[name][n][i]
-    y = np.zeros(int(SLOT * len(script) * RATE))
+    y = np.zeros(int(SLOT * (len(script) + 2 * (film in WHOLE)) * RATE))
     for i, line in enumerate(script):
         told = []
         for z, long in (t[i] for t in takes):
@@ -110,12 +112,13 @@ for film, script in FILMS.items():
             told.append((long, float(np.median(f)), float(np.percentile(f, 90) / np.percentile(f, 10))))
         calm = min((0, 1), key=lambda n: told[n][1] / 100 + told[n][2] / 2)   # low, and little melody: "the narrator should never sound excited"
         n = USE.get((film, line), calm + 1) - 1
-        z = level(takes[n][i][0], .13)[:int((SLOT - .1) * RATE)]
-        e = int(.03 * RATE)
-        z[:e // 2] *= np.linspace(0, 1, e // 2)
-        z[-3 * e:] *= np.linspace(1, 0, 3 * e)
-        at = int((i * SLOT + .04) * RATE)
-        y[at:at + len(z)] += z
+        for slot, room_for in [(i, SLOT)] + [(len(script), 2 * SLOT)] * (WHOLE.get(film) == line):
+            z = level(takes[n][i][0], .13)[:int((room_for - .1) * RATE)].copy()
+            e = int(.03 * RATE)
+            z[:e // 2] *= np.linspace(0, 1, e // 2)
+            z[-3 * e:] *= np.linspace(1, 0, 3 * e)
+            at = int((slot * SLOT + .04) * RATE)
+            y[at:at + len(z)] += z
         print("TOLD %-9s %-9s take %d | " % (film, line, n + 1) + " | ".join("%.2f s %.0f Hz %.2f" % t for t in told))
     # the same place as in the roll: close to the microphone, chest and breath kept, and the smallest room behind him
     y = shape(y, lambda f: bandpass(48, 15000)(f) * (1 + .22 * np.exp(-((np.maximum(f, 1) - 130) / 70) ** 2) + .25 * np.exp(-((np.maximum(f, 1) - 3200) / 1500) ** 2)))
