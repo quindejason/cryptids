@@ -2300,3 +2300,9 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Found on the way, from the code, not seen:** whoever chose the lobby during a round had the map as the middle of what is loaded, which made bodies stand still like a post when the film was skipped (28 Dec). The server is now told the choice (`InHall`).
 - **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
 - **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.

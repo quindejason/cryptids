@@ -278,6 +278,17 @@ return function(kit)
 	local places = {}
 	for i, way in ways do
 		local handle = props["Plunger" .. i]:FindFirstChild("Handle")
+		if handle and not handle:IsA("Model") then -- bar, rod and grips are several meshes of that name: only the first one went down, the hands left the rest standing (29 Dec 2026)
+			local whole = Instance.new("Model")
+			whole.Name, whole.WorldPivot = "Handle", handle:GetPivot()
+			for _, d in props["Plunger" .. i]:GetChildren() do
+				if d.Name == "Handle" then
+					d.Parent = whole
+				end
+			end
+			whole.Parent = props["Plunger" .. i]
+			handle = whole
+		end
 		if handle then -- every screen moves it with the hands of whoever pumps (Client/Work)
 			local up = handle:GetPivot()
 			local mid, size = up, nil

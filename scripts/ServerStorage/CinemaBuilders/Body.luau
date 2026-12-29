@@ -113,6 +113,7 @@ Specs.DoubleBare = { -- the Skinwalker, second body: hairless and nearly human. 
 
 Specs.Double = { -- the Skinwalker everybody has (Brady, 29 Dec 2026): long black hair and a borrowed face, on the bones of DoubleBare. art/source/double, onto.py
 	tall = 4.72,
+	tint = { skin = Color3.fromRGB(128, 122, 118), fur = Color3.fromRGB(150, 160, 182), Eyes = Color3.fromRGB(150, 146, 140) }, -- as painted, every lamp made a zebra of him: chalk skin, brown hair
 	root = V3(2, 2, 1),
 	mark = { "Jaw", V3(0, 3.89, -1.20) },
 	joints = Specs.DoubleBare.joints, -- one skeleton, so that moves, blow, own view and films fit every look of his

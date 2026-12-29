@@ -324,7 +324,7 @@ function Bodies.struggle(spec, t, caught)
 	if caught then
 		local s = Curve.at(caught.keys, t)
 		local function read(name)
-			return Curve.value(s, name, ZERO, 1), Curve.value(s, name, ZERO, 2), Curve.value(s, name, ZERO, 3)
+			return Curve.value(s, name, ZERO, 1) or 0, Curve.value(s, name, ZERO, 2) or 0, Curve.value(s, name, ZERO, 3) or 0 -- nothing said about it: not at all
 		end
 		local told = math.clamp((read("Told")), 0, 1)
 		if told > 0 then

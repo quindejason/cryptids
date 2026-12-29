@@ -258,7 +258,7 @@ function Scent.use(c, color, id)
 		local way = ways[who]
 		on = way and { s = who, from = math.max(id, way.first), sent = 0, ends = now + S.Seconds, at = now + 0.3 }
 		if on then
-			on.every = math.max(3, math.ceil((way.last - on.from) / S.Lights))
+			on.every = math.max(1, math.ceil((way.last - on.from) / S.Lights)) -- one at every step, or it reads as loose dots
 		end
 		if not on or light(c, now) == 0 then -- caught in the meantime, or the print leads straight into a hiding place: it costs him little
 			on = nil

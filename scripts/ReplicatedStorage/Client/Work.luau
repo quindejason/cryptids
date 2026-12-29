@@ -64,14 +64,25 @@ local function smooth(k)
 end
 
 -- A piece of the thing itself. It can reach this screen later than the thing (streaming), so it is looked for until it is there.
-local rests = setmetatable({}, { __mode = "k" }) -- piece -> where the map has it, from before anything here moved it
+local rests = {} -- piece -> where the map has it, from before anything here moved it. No weak keys: a part nobody in Luau holds is forgotten (see pumped), and then its place would be read anew after it moved
+local function rest(m)
+	if not rests[m] then
+		for old in rests do
+			if not old:IsDescendantOf(game) then
+				rests[old] = nil
+			end
+		end
+		rests[m] = m:GetPivot()
+	end
+	return rests[m]
+end
 local function piece(w, key, name)
 	local m = w[key]
 	if name and not (m and m:IsDescendantOf(workspace)) then
 		m = w.on:FindFirstChild(name)
 		w[key] = m
-		if m and not rests[m] then
-			rests[m] = m:GetPivot()
+		if m then
+			rest(m)
 		end
 	end
 	return m
@@ -317,7 +328,7 @@ Kinds.rock = {
 			if not m then
 				return
 			end
-			rests[m] = rests[m] or m:GetPivot()
+			rest(m)
 		end
 		m:PivotTo(rests[m] * CFrame.Angles(0, 0, math.rad(-s.tilt) * (0.5 - 0.5 * math.cos(pi * (done + flow)))))
 	end,
@@ -334,7 +345,7 @@ local function strike(w, s, n)
 	local parts, largest = {}, nil
 	for _, p in w.on:GetChildren() do
 		if p.Name == s.hangs and p:IsA("BasePart") then
-			rests[p] = rests[p] or p:GetPivot()
+			rest(p)
 			table.insert(parts, p)
 			if not largest or p.Size.Magnitude > largest.Size.Magnitude then
 				largest = p
@@ -589,8 +600,14 @@ end
 -- The handle of a blasting box (tag Pumped, Scenarios/Yeti): it is where the hands of whoever pumps are, so they never let go of it, on nobody's screen and at no height.
 -- The moves are Pump and Slam (art/source/survivor/clips.py). Attribute Bar: so high the bar is over the pivot of the handle. LOW: as far as it goes down, PUMPS: studs a second
 local LOW, PUMPS = -1.55, 7
-local pumpedAt, heldAt, turnedTo = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+-- No weak keys: nothing else in Luau holds on to the handle, so it was forgotten each time the memory was tidied up, and jumped back to the top every second and a half
+local pumpedAt, heldAt, turnedTo = {}, {}, {}
 local function pumped(dt)
+	for handle in pumpedAt do
+		if not handle:IsDescendantOf(workspace) then
+			pumpedAt[handle], heldAt[handle], turnedTo[handle] = nil, nil, nil
+		end
+	end
 	for _, handle in CollectionService:GetTagged("Pumped") do
 		local rest = handle:GetAttribute("Rest")
 		if not rest or not handle:IsDescendantOf(workspace) then
