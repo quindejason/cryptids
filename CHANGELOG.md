@@ -1906,3 +1906,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **`Game/Calls`, `Client/Calls`, `Client/Hud`:** there was already a wait of 4 seconds, but from the start of the line and invisible. Now it is 4 seconds of quiet after the line, for each player, enforced by the server, with the countdown on the button; the wheel stays shut meanwhile.
 - **`Shared/Config`:** `Sense`, `Case`, `Film = 57.6`. **`HallSheets` has to run once in the place,** because the sheet in the lobby shows `Case`.
 - **Run:** `tools/voices_test.py`, 230 checks passed (its part about the lobby's page was broken since that page changed, repaired). All changed scripts compile. **Untested:** everything in Studio.
+
+### 2026-12-28 21:26 ET | bradyf81's Claude (all six opening films)
+**The same mistake was in Krampus's film: "Listen for the bells" was gone, so "When they stop, count again" said nothing. It is back.** Brady, 21:23: "make sure there are none of these issues across all monsters".
+- **`Films/Krampus`, 35.2 s (32.8 before):** the line was cut on 28 Dec, 04:26, to make the film shorter. Its recording was still there. While the bells come closer the carver turns round more slowly, everything after that is 2.4 s later. `Config` has the new length.
+- **`tools/film_lines.py`, new:** reads all films and says which caption nobody reads out, which line runs into the next or past the end of its take, and whether the lengths agree with `Config`. No line overlaps, all lengths agree. **15 lines are only text, because they were never recorded:** Bigfoot 3 (the flood, the pumps, the rope bridge), the Yeti 1 (the wires), Krampus 1 (the shrines), the Skinwalker all 10. Brady has been asked about recording them.
+- **`art/source/tools/graft_map.py`, new:** a test copy with one file's scripts and another file's map.
+- **Untested:** Krampus's film has not been seen or heard with the change yet.
