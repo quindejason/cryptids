@@ -99,5 +99,10 @@ for sheet, names in {
 		Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Symbols[sheet]
 	end
 end
+-- The third sheet (Brady, 29 Dec 2026), 4 x 2 cells, the last two are free: fighting back and what is new for it (Shared/Lessons)
+Art.Third = "rbxassetid://0"
+for i, name in { "Chest", "Climb", "Hide", "Pull", "Bandage", "Cans" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Third
+end
 
 return Art
