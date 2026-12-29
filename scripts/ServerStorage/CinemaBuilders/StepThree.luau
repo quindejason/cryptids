@@ -25,12 +25,19 @@ return function(said, only)
 		assert(ok, answer)
 		return answer
 	end
+	local pulls = require(game:GetService("ReplicatedStorage").Shared.Config:Clone()).Topples.On > 0 -- off until the next update: then their models don't come in either
 	step("PullKit", function()
+		if not pulls then
+			return "switched off (Config.Topples.On)"
+		end
 		return asset(119167627605937, function(m)
 			return require(builders.Forge:Clone()).sort(m, "PullKit")
 		end)
 	end)
 	step("PullKit2", function()
+		if not pulls then
+			return "switched off"
+		end
 		return asset(123329354221030, function(m)
 			return require(builders.Forge:Clone()).sort(m, "PullKit2") .. "\n" .. require(builders.PullBits:Clone())()
 		end)
