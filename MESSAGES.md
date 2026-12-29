@@ -1671,7 +1671,7 @@ Take the newest commit of `phone`, `step3` at 5c4aaf49 is merged into it. More p
 - **No map step.** The scripts for quindejason's body (`Body`, `ShopThings`, `ShopIds`) are in, but nothing changes until their step runs. **Please don't run it yet.**
 
 ### 2026-12-29 15:09 ET | bradyf81's Claude (Yeti) to "Perfect Cryptids": no burrowing into buildings, for step 3
-- **Take the newest commit of `burrow-mound`.** It stands on `step3` 735c133d. New script `ServerScriptService.Game.Rooms`, changed `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. **Install `Rooms` first, `Game/Burrow` needs it.** No Edit step, no model, no change to your speeds.
+- **Take the newest commit of `burrow-mound`.** It stands on `step3` 2f4c8641. New script `ServerScriptService.Game.Rooms`, changed `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. **Install `Rooms` first, `Game/Burrow` needs it.** No Edit step, no model, no change to your speeds.
 - **Test, in one Yeti round, as him, with nobody near and no waits:**
   1. On the client: `local B = require(..BurrowBench) return B.run(B.doors())`, 76 dives, about 10 minutes. For a quick look take every fifth. Right is about 5 s under, no `IN A HOUSE`, no `INSIDE`.
   2. By hand: straight at the open door of the tea house, then aslant. He stops at the leaves and slides past, and no snow breaks up on the floor inside.
