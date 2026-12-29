@@ -86,7 +86,7 @@ function Hides.new(kit)
 		-- For the monster. Whether it shows is decided in step: only right at the place, with somebody in it. At the height of a tall one's middle
 		-- A prompt works only while its point is on the screen: with a low place it was above the picture as soon as he looked down at who lay there, and E did
 		-- nothing (a tall one at the truck, 29 Dec 2026)
-		local tall = math.clamp(part.Size.Y + 1.4, 3, 5.5)
+		local tall = kind == "Log" and 2.5 or math.clamp(part.Size.Y + 1.4, 3, 5.5) -- a log is long: from its end the middle is far off, and at 5.5 it was at the top edge
 		h.grab = kit:task(part, {
 			action = "Drag out", object = h.name, hold = H.Hold, range = math.max(part.Size.X, part.Size.Z) / 2 + H.Near + 4, extra = true, role = "Cryptid",
 			off = part.CFrame:VectorToObjectSpace(Vector3.new(0, part:GetAttribute("Out").Y + tall - part.Position.Y, 0)),
