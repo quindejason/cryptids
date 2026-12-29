@@ -20,7 +20,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (`kit:noise(part, on, says)`): `Client/Noises`, for every monster.
 
 ## Hiding (tried: a closet, from the monster's side)
-- The monster can drag somebody out only once it knows: it saw them go in (8 s), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
+- The monster can drag somebody out only once it knows: it saw them go in (8 s; from 30 studs at the most, in front of its eyes, nothing in between: Brady, 29 Dec, "it counts as seeing someone go into a hiding spot from sooo far away"), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
 - Still to come: looking out through a gap, the move for it.
 
 ## Movement (tried)
@@ -39,13 +39,17 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - **Nobody is told that a trick worked** (Brady, 29 Dec, on the Wendigo's voices: "it shouldnt have a indicator for like someone beleived u"). The monster has to see it in what people do.
 - **Speeds follow the kit** (Brady, 29 Dec: the Yeti and the Skinwalker were too fast for what they can do): El Silbón 17, Wendigo 16.6, Bigfoot and Krampus 16.2, Yeti 15.6, Skinwalker 15.4. A survivor sprints 19.5 and jogs 13.5 without breath. First values, not measured yet. Reasons: above Bigfoot's `Speed` in `Config`.
 - **Krampus's chain** marks only somebody he sees from head to foot, with nothing in the way of the pull, never anybody hiding (`Chain.open` in `Shared/Chain`; the server asks the same).
-- **Every task is press once, then skill checks** (Brady, 28 Dec, evening): `n`, `game` and `tap` in `Shared/Jobs`, all times in `Config.Tasks`. A mistake is heard and costs about a second. `method/hands-on-tasks.md`.
-- **Big lobbies:** more tasks, never longer ones (`long = true` in `Anywhere.new` is gone since 28 Dec: Brady wants every task at 15 to 25 s). Up to `Config.Stun.Gift` survivors each begin with a flare.
-- **How many jobs of each kind:** `COUNT` in `Game/Anywhere`, by survivors 1 to 7: 2, 3, 4, 5, 5, 5, 5. A map with `each` or `most` counts for itself. The map needs one place more than that of each kind.
+- **Every task is press once, then skill checks** (Brady, 28 Dec, evening): `n`, `game` and `tap` in `Shared/Jobs`, all times in `Config.Tasks`. The bar fills by itself, a check pops up every 4 to 5 seconds and speeds it up. A mistake is heard and takes a little back. `method/hands-on-tasks.md`.
+- **Big lobbies:** more tasks, and only a little longer: 23 s for up to 4 survivors, 25 s with 5, 27 with 6, 30 with 7 (`LONGER` in `Game/Anywhere`; Brady, 29 Dec 2026: "maybe MAYBE increase the length of tasks with more players so u dont need to make it a ridiculous amount"). Up to `Config.Stun.Gift` survivors each begin with a flare.
+- **How many jobs:** `MANY` in `Game/Anywhere`, the same on every map: one and a half for each survivor, without the monster, rounded up (Brady, 29 Dec 2026). Survivors 2 to 7: 2+1, 3+2, 4+2, 5+3, 6+3, 7+4. **The first number is the kind that matters most there** ("like in wendigo there should be more ppl to find than fires to light"): the lost, Bigfoot's log jams, the boots, the bones, the Yeti's slides, and at the Skinwalker the graves (`main = true` in the second kind). One spare of each kind stays. A place for each has to be on the map.
 - **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 
-## Signs (not tried yet)
-- `kit:marker(part, label, carrying, icon, him, { seen = true })`: no sign until a player has had it in view, and then only for them. `seen = "never"`: none for anybody.
+## Signs (Brady, 29 Dec 2026, 01:53 ET; not tried in the game yet)
+- **Tasks:** `kit:marker(part, label, carrying, icon, him, { kind = "Task" })`. Survivors see the nearest 3 open ones, the monster (him = true) the nearest 5, through walls, never found first. Both kinds of task count together; what fits the thing in your hands always has one of the three. One that is shown stays until another is clearly nearer (15 % and 8 studs), so they don't flicker.
+- **The last places and the ways out:** `{ kind = "Final" }`, yellow, larger, with their name, all of them, for everybody. `Anywhere.final` and `Leave` do it by themselves.
+- **Not marked:** what a mission wants you to search for. That is one thing on the six maps: **the people in the snow** (Wendigo), for him as well. Marked are his signal fires; Krampus: presents with empty hands, boots with a present, shrines; El Silbon: bones with empty hands, graves with a bone, chimes; Yeti: slides, wires; Bigfoot: jams, pumps; Skinwalker: houses, graves.
+- No sign over what you are working on, none across the skill check, fainter in the middle of the picture (`Client/Marks`).
+- `{ seen = true }` is still there for something that should only be marked once somebody has seen it.
 
 ## Skipping a film (28 Dec 2026, not tried yet)
 Whoever presses Skip is out of the film at once and walks about in the Archive until the others are ready. `Game/Skip` moves the body there and back, `View.phase()` says "Waiting" to that player instead of "Cutscene", `View.skipped()` tells you which it is. When 90 % of the survivors have skipped, the film is over for everybody. The monster keeps watching. Alone in Studio: `TestStays = true` on `ServerScriptService.Game` acts as one more person who keeps watching.

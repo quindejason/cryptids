@@ -346,7 +346,11 @@ function R.whole(id, bots, times)
 				R.dev:FireServer("Set", k, v)
 			end
 			task.wait(0.5)
+			local old = State:GetAttribute("Phase") == "Hunt"
 			R.dev:FireServer("Start")
+			while old and State:GetAttribute("Phase") == "Hunt" do -- the round from before still ends
+				task.wait(0.1)
+			end
 			repeat
 				task.wait(0.3)
 			until State:GetAttribute("Phase") == "Hunt"
@@ -357,7 +361,7 @@ function R.whole(id, bots, times)
 				local work = tostring(State:GetAttribute("Tasks")) .. "/" .. tostring(State:GetAttribute("Stage"))
 				if work ~= last then
 					last = work
-					table.insert(diary, now .. "s " .. work)
+					table.insert(diary, string.format("%ds (clock %d) %s", now, (State:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow(), work))
 				end
 				if State:GetAttribute("Alive") ~= alive then
 					alive = State:GetAttribute("Alive")

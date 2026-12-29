@@ -13,7 +13,7 @@
 
 | Players in the lobby, him included | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|
-| Needed of each kind (one more on the map) | 2 | 2 | 3 | 4 | 4 | 5 |
+| (old numbers, now: `method/shared-rules.md`, Rounds) Needed of each kind (one more on the map) | 2 | 2 | 3 | 4 | 4 | 5 |
 
 ## How to build yours on the shared pieces
 **Read `Scenarios/Wendigo` next to this.** Everything is in `scripts/`, new since today: `Game/Anywhere`, `Client/Closing` and `Client/Closings/<Id>`; changed: `Game/Leave`, `Kit`, `Spots`, `Bots`, `Round`, `Client/Hud`, `Senses`, `Night`, `Eyes`, `Effects`, `Story`, `Shared/Config`, `Shared/Jobs`. **These have one owner (the tasks' Claude). Need something in them? Ask in `MESSAGES.md`, don't change them.** Yours are: your scenario, your map and builder, your jobs in `Shared/Jobs`, your `Closings/<Id>`, your row of `Looks` in `Client/Night`, your block in `Config`.
