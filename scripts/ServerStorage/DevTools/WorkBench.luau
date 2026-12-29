@@ -89,7 +89,17 @@ function B.play(seconds, till, miss, spread) -- spread: off by so many seconds, 
 	p:InputHoldBegin()
 	task.wait(0.1)
 	p:InputHoldEnd()
-	local gui = player.PlayerGui.Beat
+	local gui = nil
+	for _ = 1, 40 do -- a tool that requires Client/Work itself makes a second, empty one of the same name
+		for _, g in player.PlayerGui:GetChildren() do
+			gui = g.Name == "Beat" and g.Enabled and g or gui
+		end
+		if gui then
+			break
+		end
+		task.wait(0.05)
+	end
+	gui = gui or player.PlayerGui.Beat
 	local pressed = 0
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
 		local far = part:GetAttribute("Work") or 0
@@ -158,7 +168,9 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 		return math.sqrt(-2 * math.log(1 - rng:NextNumber())) * math.cos(2 * math.pi * rng:NextNumber()) * spread
 	end
 	local good, bad, presses, last, longest, from = 0, 0, 0, nil, 0, os.clock()
-	local got, worth, Gives = { Perfect = 0, Good = 0, Fine = 0, Miss = 0 }, 0, require(game.ReplicatedStorage.Shared.Config).Tasks.Gives
+	local got, worth, Gives = { Perfect = 0, Good = 0, Fine = 0, Miss = 0 }, 0, nil
+	local T = require(game.ReplicatedStorage.Shared.Config).Tasks
+	Gives = T.Gives
 	local aim, before, speed = nil, nil, nil
 	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, quit = function() end, press = function(ok)
 		local now = os.clock()
@@ -174,7 +186,7 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 			press = c.Press
 		end
 	end
-	while good + bad < n and os.clock() - from < n * 6 do
+	while good + bad < n and os.clock() - from < n * 2.6 do
 		local dt = run.RenderStepped:Wait()
 		Beat.step(dt)
 		local now = os.clock()
@@ -224,8 +236,70 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
 	return (steady and string.format("every %.1f s: ", steady) or "")
-		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. %.2f s a check, 17 plain ones take %.1f s, longest wait %.2f, %d presses",
-			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, (os.clock() - from) / all, (os.clock() - from) / math.max(0.1, worth) * 17, longest, presses)
+		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. %.2f s a check, the whole bar in %.1f s, longest wait %.2f, %d presses",
+			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, (os.clock() - from) / all, 1 / (worth / (os.clock() - from) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
+end
+-- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
+-- B.run({ function() return B.person("turn", 0.09, 20) end, .. })
+function B.run(list)
+	local log = game.ReplicatedStorage:FindFirstChild("BenchLog") or Instance.new("StringValue")
+	log.Name, log.Value, log.Parent = "BenchLog", "", game.ReplicatedStorage
+	task.spawn(function()
+		for _, f in list do
+			local _, text = pcall(f)
+			log.Value ..= tostring(text) .. "\n"
+		end
+		log.Value ..= "ALL DONE"
+	end)
+	return "running"
+end
+-- One map from end to end, in the background (see B.run): every job once as a person does it, one of the finals, then everything about leaving (RoundBench.leavers).
+-- B.map(R, "Wendigo", { "Buried", "SignalFire" }, { "Coal", "HandCar" })
+function B.map(R, id, jobs, finals, leaves)
+	local list = {
+		function()
+			local s = R.H.round(id, "Survivor", 2, true)
+			R.dev:FireServer("Perk", "God", true)
+			R.dev:FireServer("Clock", 1500)
+			return s
+		end,
+	}
+	for _, name in jobs do
+		table.insert(list, function()
+			task.wait(1)
+			local at = B.at(name, R.H)
+			task.wait(1)
+			return at .. " " .. B.play(75, nil, nil, 0.09)
+		end)
+	end
+	table.insert(list, function()
+		R.dev:FireServer("Part")
+		task.wait(8)
+		for _ = 1, 90 do
+			for _, name in finals do
+				if B.find(name) then
+					task.wait(2)
+					local at = B.at(name, R.H)
+					task.wait(1)
+					return "FINAL " .. at .. " " .. B.play(110, nil, nil, 0.09)
+				end
+			end
+			task.wait(0.5)
+		end
+		return "no final found: " .. R.now()
+	end)
+	table.insert(list, function()
+		task.wait(3)
+		return R.now() .. " errors " .. R.errors()
+	end)
+	table.insert(list, leaves ~= false and function()
+		R.leavers(id, 300)
+		repeat
+			task.wait(1)
+		until R.log[#R.log] == "ALL DONE"
+		return table.concat(R.log, "\n") .. "\nerrors " .. R.errors()
+	end or nil)
+	return B.run(list)
 end
 function B.people(n)
 	local out = {}

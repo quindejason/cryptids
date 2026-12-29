@@ -195,6 +195,84 @@ function R.leaves(id, wait)
 	return "running"
 end
 
+-- Leaving while the bots really work (WorkBench.still must be off, the monster stands still): one goes in the middle of a task, one when some kind has a single one left,
+-- one after the last work is open, then the round goes on to its end. In R.log: the tasks right before and after each one, and WRONG if leaving finished a kind.
+function R.leavers(id, limit)
+	table.clear(R.log)
+	task.spawn(function()
+		R.H.round(id, "Survivor", 6, true)
+		R.dev:FireServer("Perk", "God", true)
+		R.dev:FireServer("Clock", 1500)
+		local began = os.clock()
+		local function kinds()
+			local out = {}
+			for kind, done, need in string.gmatch(State:GetAttribute("Tasks") or "", "([^,;]+),(%d+),(%d+)") do
+				out[kind] = tonumber(need) - tonumber(done)
+			end
+			return out
+		end
+		local function busy()
+			local n = 0
+			for _, m in workspace:GetChildren() do
+				n += m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Working") ~= nil and 1 or 0
+			end
+			return n
+		end
+		local function till(f)
+			while os.clock() - began < (limit or 240) and State:GetAttribute("Phase") == "Hunt" do
+				if f() then
+					return true
+				end
+				task.wait(0.1)
+			end
+			return false
+		end
+		local function leave(what, who)
+			local was, before = tostring(State:GetAttribute("Tasks")), kinds()
+			R.dev:FireServer("Leave", 1, who)
+			local wrong, least = "", os.clock()
+			while os.clock() - least < 1.5 do
+				for kind, left in kinds() do
+					if left <= 0 and (before[kind] or 0) > 0 then
+						wrong = " WRONG or done by a bot in the same second: " .. kind
+					end
+				end
+				task.wait()
+			end
+			table.insert(R.log, string.format("%.0f s, %s: %s -> %s, alive %s%s", os.clock() - began, what, was, tostring(State:GetAttribute("Tasks")), tostring(State:GetAttribute("Alive")), wrong))
+		end
+		table.insert(R.log, till(function()
+			return busy() >= 2
+		end) and "bots work" or "nobody worked")
+		task.wait(5)
+		leave("in the middle of a task", "work")
+		local one = till(function()
+			for _, left in kinds() do
+				if left == 1 then
+					return true
+				end
+			end
+			return (State:GetAttribute("Stage") or 1) > 1
+		end)
+		leave(one and "one left in a kind" or "no kind came down to one")
+		till(function()
+			return (State:GetAttribute("Stage") or 1) > 1
+		end)
+		task.wait(3)
+		leave("after the last work is open")
+		task.wait(8)
+		R.dev:FireServer("Leave", 1, "monster")
+		local gone = os.clock()
+		repeat
+			task.wait(0.2)
+		until State:GetAttribute("Phase") ~= "Hunt" or os.clock() - gone > 25
+		table.insert(R.log, string.format("the monster left, the round was over after %.1f s", os.clock() - gone))
+		table.insert(R.log, string.format("%.0f s, end: %s, %s", os.clock() - began, R.now(), tostring(State:GetAttribute("ResultText"))))
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 -- A bot hunts six bots. You stand at the edge and nobody touches you. R.log: how every chase ended and after how many seconds, and how the round stood.
 function R.hunts(list, limit, bots)
 	table.clear(R.log)
