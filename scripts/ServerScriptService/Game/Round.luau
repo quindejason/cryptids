@@ -26,6 +26,7 @@ local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
+local Stuck = require(script.Parent.Stuck)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -485,6 +486,7 @@ function Round.playOne()
 		if fit then
 			fit:close()
 		end
+		Stuck.begin(map, fit)
 
 		-- 5. The hunt. From here on the world is loaded around you, not around the first start: it stayed there for the whole round
 		for _, a in Actors.list do
@@ -536,6 +538,7 @@ function Round.playOne()
 	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
 	kit, bodies = nil, nil
 	Shore.over()
+	Stuck.over()
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
@@ -747,6 +750,7 @@ function Round.start()
 				Combat.look()
 				Actors.step(step)
 				Shore.step(step)
+				Stuck.step(step)
 			end
 			if kit then
 				Breath.step(step)
