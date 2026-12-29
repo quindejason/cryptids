@@ -19,7 +19,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local Combat = { live = false, crowd = {} } -- crowd: people who aren't actors, the townspeople (Game/Crowd)
 
 -- Hits walls, floors and furniture, but nobody in the round.
-local function cast(from, direction)
+local function solid() -- everything somebody can't walk through. The people themselves don't count
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -31,7 +31,10 @@ local function cast(from, direction)
 	end
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
-	return workspace:Raycast(from, direction, params)
+	return params
+end
+local function cast(from, direction)
+	return workspace:Raycast(from, direction, solid())
 end
 
 Combat.cast = cast
@@ -1091,12 +1094,16 @@ end
 
 function Abilities.Krampus(c, value)
 	local A = Config.Cryptids.Krampus.Ability
+	local head = c.char:FindFirstChild("Head")
+	local function open(s, loose) -- the same question his own screen asks before it shows the brackets (Shared/Chain)
+		return not s.hidden and Chain.open(head and head.Position or c.root.Position + Vector3.new(0, 3, 0), c.root.Position, s.root.Position, solid(), loose)
+	end
 	local target
 	local who = type(value) == "table" and value.who
 	for _, s in Actors.survivors() do
 		if s.char == who and not s.beingKilled and not s.hidden and not s.taken then
 			local distance, dot = facing(c, s)
-			if distance <= A.Range + 10 and dot > 0.5 and clearView(c, s) then -- where he saw them was a moment ago
+			if distance <= A.Range + 10 and dot > 0.5 and open(s, true) then -- where he saw them was a moment ago
 				target = s
 			end
 		end
@@ -1109,7 +1116,7 @@ function Abilities.Krampus(c, value)
 			end
 		end
 		target = Chain.pick(c.root.Position, c.root.CFrame.LookVector, people, A, function(p)
-			return clearView(c, p[1])
+			return open(p[1])
 		end)
 	end
 	local function says(s, what, seconds) -- Client/Warn
@@ -1136,7 +1143,7 @@ function Abilities.Krampus(c, value)
 				end
 				return
 			end
-			if target and not target.beingKilled and clearView(c, target) then
+			if target and not target.beingKilled and open(target, true) then
 				seen = os.clock()
 			elseif target and os.clock() - seen > 0.2 then -- behind something
 				says(target, "Broken", 1.6)
@@ -1166,8 +1173,8 @@ function Abilities.Krampus(c, value)
 			local least
 			for _, s in Actors.survivors() do
 				if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
-					local near = Chain.passes(at, to, s.root.Position)
-					if near < Chain.Near and (not least or near < least) then
+					local near, by = Chain.passes(at, to, s.root.Position)
+					if near < Chain.Near and (not least or near < least) and not cast(by, s.root.Position - by) then -- not through a wall it flies along
 						hit, least = s, near
 					end
 				end

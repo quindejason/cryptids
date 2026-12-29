@@ -24,8 +24,9 @@
                      step = function(n, all): after every step of the work, if you need it
      The two rows on the screen: attribute Tasks of State, "Person,1,4;Flame,0,4", drawn by Client/Hud.
 
-     Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
-                          gets a rough direction to the nearest one who doesn't hide. No distance, and it doesn't follow them (Client/Senses.scent) ]]
+     Anywhere.scent(kit)  only for a bot as the monster: when it has had nobody near for a while it learns where the nearest one was who doesn't hide, so that a
+                          test round doesn't stand still. A player saw a wide orange arc towards them until 29 Dec 2026. Brady: "that isnt necessary since
+                          we have the other visual indicators" (every noise has its own sign: Client/Cues.heard) ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
@@ -265,7 +266,7 @@ function Anywhere.deed(kit, text, places)
 end
 
 function Anywhere.scent(kit)
-	local alone, told = 0, false
+	local alone = 0
 	kit:everyTick(function(dt)
 		local c = Actors.cryptid()
 		if not (c and c.alive and Combat.live) or c.frozen or c.killing then
@@ -284,14 +285,7 @@ function Anywhere.scent(kit)
 		alone = near and near > NEAR and alone + dt or 0
 		if alone > ALONE and best then
 			alone = ALONE - AGAIN
-			if c.player then
-				Effect:FireClient(c.player, "Scent", ((best[1].root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Unit)
-				if not told then
-					told = true
-					kit:hint(c, "The wind brings you a scent. Somebody is that way")
-				end
-			end
-			kit.smelled = best[1].root.Position -- for a bot (Game/Bots)
+			kit.smelled = best[1].root.Position
 		end
 	end)
 end

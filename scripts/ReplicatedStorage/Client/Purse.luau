@@ -1025,8 +1025,11 @@ function Purse.step()
 	end
 	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible and not View.volume, open
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
-	panel.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0) -- on a phone a little higher: the last entry stays clear of the thumbstick
-	peek.Position = panel.Position
+	-- At the bottom, clear of Roblox's chat and of Discord's list of voices, which lie on the upper left (Brady, 29 Dec 2026). On a phone the thumb
+	-- walks down there: a little above the middle, where the last entry stays clear of the thumbstick
+	local touch = View.touch()
+	panel.AnchorPoint, panel.Position = Vector2.new(0, touch and 0.5 or 1), touch and UDim2.new(0, 24, 0.38, 0) or UDim2.new(0, 28, 1, -28)
+	peek.AnchorPoint, peek.Position = panel.AnchorPoint, panel.Position
 	for i, e in entries do
 		e.cap.Visible = not View.touch() and (not pad or i == 1)
 		e.setKey(pad and Enum.KeyCode.ButtonY or e.key)
