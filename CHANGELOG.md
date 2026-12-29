@@ -2101,3 +2101,8 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Time limit** (`Config.Length`): 8, 9, 9.5, 10.5, 11, 12 minutes for 2 to 7 survivors, for 3, 5, 6, 8, 9, 11 tasks.
 - **Chess:** the dark men are slate (`Client/Hall`). **Lobby note:** three large people and five small ones instead of "2/8", and "1 more to start" (`Client/Hud`). The real minimum is 3.
 - **Tested:** the sight in Edit on Bigfoot's map, from both sides at 36 studs: he still sees the person, the person now makes out his shape beside the tree. **Untested:** everything in play, the scent's look, all numbers for strength and time. Bots neither hear nor see like people do.
+### 2026-12-29 02:40 ET | bradyf81's Claude (Skinwalker): the Skinwalker with the long black hair, rebuilt in Blender
+- **Why:** Brady wants it back as the free look (29 Dec, 01:15 ET).
+- **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
+- **Checked:** 239 moments of all moves for limbs inside each other: none.
+- **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.
