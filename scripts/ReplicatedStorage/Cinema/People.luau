@@ -247,10 +247,11 @@ end
 
 -- Very pale skin burns to a white glow next to a film's lamps, and the face is gone. In films it is a shade darker. In the round nothing changes.
 local Palest = 0.7
-local function soften(m)
+local function soften(m, limit)
+	limit = limit or Palest
 	local function shade(c)
 		local most = math.max(c.R, c.G, c.B)
-		return most > Palest and Color3.new(c.R * Palest / most, c.G * Palest / most, c.B * Palest / most) or c
+		return most > limit and Color3.new(c.R * limit / most, c.G * limit / most, c.B * limit / most) or c
 	end
 	local colors = m:FindFirstChildOfClass("BodyColors")
 	for _, k in colors and { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" } or {} do
@@ -320,6 +321,14 @@ function People.castAll(f, list, o)
 	local t0 = os.clock()
 	while left > 0 and os.clock() - t0 < 9 do
 		task.wait()
+	end
+end
+-- A film on a map with a wide open lens (Bigfoot's) needs everybody's skin darker still: 0.7 was a white glow there, 0.52 is a face.
+function People.soften(f, names, limit)
+	for _, name in names do
+		if f.cast[name] then
+			soften(f.cast[name].model, limit)
+		end
 	end
 end
 function People.cast(f, name, who)

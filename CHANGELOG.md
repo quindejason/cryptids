@@ -1957,3 +1957,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
 - **Times on the Yeti's map:** wires 16.3 s and dynamite about 16 s without a miss, the blasting box 61.3 s with two slips. No script errors so far.
 - **Not tested:** the view right after a task is finished and right after being hit (only after a cancel), the line at 1280x720, how the red "MISSED: LOUD" looks, a controller, a real phone.
+
+### 2026-12-28 22:30 ET | bradyf81's Claude (all six opening films): watched in Studio with sound, whistle and cooldown tested, Bigfoot's faces mended
+- **This replaces "nothing seen in Studio yet"** in my two entries of 21:26 and 21:46.
+- **El Silbón's film,** from start to end, picture and sound: the part about his whistle is there and every line can be understood. The far whistle is the loudest thing to the ear in it, the near one is 17 dB quieter. After watching: lantern a little softer (faces), the other hand at the chimes.
+- **His whistle in a round,** measured at one survivor's ears: 0.30 and soft at 15 studs, 0.50 at 60, 0.58 at 110, 0.90 at 180, always out of his direction. **As El Silbón:** 0.30 three times in a row, the same each time.
+- **Voice lines:** with the key hammered, one line about every 5.1 to 5.5 s (the line, then 4 s of rest). The seconds count down on the button, seen on a computer and in the phone layout.
+- **Krampus, the Yeti, the Skinwalker:** watched with sound, new lines understood, captions fit. Small things left: the Yeti's junction box is dark at 21 to 23 s and the blast loud, the old woman's white hair is bright in the Skinwalker's at 48 to 52 s.
+- **Bigfoot:** the same, but faces, necks and hands were a white glow at 13, 27 and 30 s. Weaker lantern and moon helped at 13 s only. The cause was the colour of the skin itself: `People.soften(f, players, 0.52)` in `Cinema/People`, used in `Films/Bigfoot`. **Tried by hand on one man** at 27 s and 30.5 s: a normal face. The finished lines have compiled and have not been run.
+- **Not tested:** the Wendigo's film. The countdown with a controller. The whistle with two real players. A film that starts while the map still loads. No script errors in anything above.
