@@ -30,7 +30,10 @@ local function places(map)
 		end
 	end
 	for _, d in map.Props:GetChildren() do
-		if d:IsA("BasePart") then
+		local out = d.Name:match("^Hide") and d:GetAttribute("Out") -- not into the closet itself
+		if out then
+			add(typeof(out) == "CFrame" and out.Position or out, d.Name)
+		elseif d:IsA("BasePart") then
 			add(d.Position, d.Name)
 		elseif d:IsA("Model") then
 			add(d:GetBoundingBox().Position, d.Name)

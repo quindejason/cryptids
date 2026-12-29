@@ -34,7 +34,9 @@ How each one is called stands at the top of its script.
 Nothing stands between them. Under 1.5 studs: everybody walks over it (`Game/Low` gives it a slope or takes its body away). 1.5 to 5.7: a survivor climbs over, the monster goes around. Higher: a wall for both.
 
 ## What is right as it is
-- **Walker, "nothing, a wall":** a start point of the walk that is itself inside a small room or in the air. Look only at names.
+- **Walker, "nothing near x z":** once or twice at a place is a body turning a corner. Three times or more at one spot: go and look.
+- **Reach, monster, "cut off from the others" for every start and nearly the whole map as one TRAP:** its den has a step down and no way back up (El Silbón). It gets out, and it never needs to go back.
+- **Reach LOST, exits of the Yeti:** the tunnels are shut until they are blasted open.
 - **Walker, `Ward` and `Latrine`:** the guard around a hiding place. It keeps the monster out on purpose.
 - **Reach LOST, hiding places on tower tops and under tables:** all 67 were entered and left in the game on 29 Dec 2026.
 - **ZScan `through`, edges of root flares and stumps:** the drawn root is wider than its body by less than a foot. Only the trunk counts.
