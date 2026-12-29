@@ -15,7 +15,7 @@
 **Open**
 - **In the shared place since version 713** (10:49 ET). The real maps needed their `Unit` marks first: `step-two.md`. The tests above were done in copies, not on the real maps.
 - Taken over by the max quality Claude: two whole bot rounds on Bigfoot's map with 2 and with 4, one with 7, one with 4 without hearing. Then the feet from the side, truck and bridge once with times, a hit in the middle of a task.
-- `DevTools/Unseen` found nothing on the Skinwalker's map. It hasn't run on the other five, and it hasn't been shown a block it must find.
+- **Unseen blocks, all six maps, 29 Dec, 12:55 ET: none a body can bump into.** Done with `art/source/tools/unseen.py` on max quality's copies of 12:05 to 12:35 ET (step 3 in work), 9,736 unseen solid parts, and on each map it found the block planted for it. Two harmless names: the floor of the Yeti's den, which is ground there, and the tank house roof of the Wendigo, solid ten studs above the drawn one. `DevTools/Unseen` itself ran on the Skinwalker's map only. Not covered: walls that scripts put up during a round.
 - Reach HELD: dead ends with one way out. Slipping past after a hit covers them, nobody has gone through the list.
 - Props: costume dolls open at the back, the basket in the air, a wood stack on Krampus' map at (18, -29), Stump1 on Bigfoot's at (-43, -279) shows no prompt at a sprint.
 - Two real players on a real connection.

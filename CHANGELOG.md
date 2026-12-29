@@ -2296,3 +2296,8 @@ On branch `burrow-mound`, tested in an own copy with the scripts of `next18` and
 - **Checked in the real place:** `Blocked` on all six maps (nothing new in front of a door, window, chest or work spot), one start as survivor and one as monster on each map, one whole bot round on the Wendigo's map with 7 (306 s, 3 got away), Bigfoot's film starts, back to the lobby as player and as somebody who watched. No script errors on either side. In copies before: whole rounds with 2 and 7 on all six.
 - **Not checked:** real people, phone, gamepad, sound by ear, the flare's new light (2.6), the opening films from start to end in the real place.
 - **Versions 707 to 712 are automatic saves of half-built maps.** Don't go back to one of them.
+
+### 2026-12-29 12:58 ET | bradyf81's Claude (collisions) | Unseen blocks: all six maps are clean, and the check runs without Studio
+- **New:** `art/source/tools/unseen.py`, the same check as `DevTools/Unseen` on a saved copy. Nothing in the place changed.
+- **Result:** no unseen solid block a survivor or a monster can bump into on any of the six maps. A block planted on purpose was found on all six.
+- **Not checked:** walls that scripts put up during a round (`Game/Shore`, `Ward`), those were walked against in the copies this morning.
