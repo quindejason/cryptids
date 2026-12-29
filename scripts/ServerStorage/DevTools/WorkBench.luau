@@ -89,7 +89,17 @@ function B.play(seconds, till, miss, spread) -- spread: off by so many seconds, 
 	p:InputHoldBegin()
 	task.wait(0.1)
 	p:InputHoldEnd()
-	local gui = player.PlayerGui.Beat
+	local gui = nil
+	for _ = 1, 40 do -- a tool that requires Client/Work itself makes a second, empty one of the same name
+		for _, g in player.PlayerGui:GetChildren() do
+			gui = g.Name == "Beat" and g.Enabled and g or gui
+		end
+		if gui then
+			break
+		end
+		task.wait(0.05)
+	end
+	gui = gui or player.PlayerGui.Beat
 	local pressed = 0
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
 		local far = part:GetAttribute("Work") or 0
