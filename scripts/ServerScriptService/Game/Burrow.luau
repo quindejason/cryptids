@@ -5,9 +5,10 @@
                 snow for more than a second. Then he is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out
                 of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
                 His body stays what it is for walls, trees and fences, so he can't get stuck and never comes up inside something
+                Before he comes out the mound swells for Swell seconds, and he goes only Creep fast: the warning (29 Dec 2026). BurrowUp says when, in server time. Only a flare brings him up at once
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
                 Whoever stands within Near studs is slowed for Slow seconds. He stands still for Stand and can't grab for Rest seconds
-     The snow has to be cleared of the way of others: Client/Burrow draws it from two attributes of the body, Burrow and BurrowAt (server time).
+     The snow has to be cleared of the way of others: Client/Burrow draws it from the attributes of the body, Burrow, BurrowAt and BurrowUp (server time).
      Numbers: Config.Cryptids.Yeti.Second. What the four functions have to return: Game/Combat, "The second ability". ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -38,6 +39,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	Burrow.snow = snow
 
 	local function says(c, state)
+		c.char:SetAttribute("BurrowUp", nil)
 		c.char:SetAttribute("BurrowAt", state and workspace:GetServerTimeNow() or nil)
 		c.char:SetAttribute("Burrow", state)
 	end
@@ -100,14 +102,23 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				up(c, true)
 				return
 			end
+			if b.out then -- the mound swells, nothing takes that back
+				if now >= b.out then
+					up(c)
+					return
+				end
+				continue
+			end
 			local on, most, why = snow(c)
 			off = on and 0 or off + dt
-			if now >= b.till or not on and off > most or b.stop and now >= b.since + A.Least then
-				up(c)
-				if c.player and now < b.till and not b.stop then
+			local ends = now >= b.till - A.Swell
+			if ends or not on and off > math.max(most - A.Swell, 0.1) or b.stop and now >= b.since + A.Least then
+				b.out = now + A.Swell
+				c.under = A.Creep
+				c.char:SetAttribute("BurrowUp", workspace:GetServerTimeNow() + A.Swell)
+				if c.player and not ends and not b.stop then
 					Effect:FireClient(c.player, "Hint", why)
 				end
-				return
 			end
 		end
 	end
