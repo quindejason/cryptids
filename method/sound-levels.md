@@ -41,4 +41,6 @@ Measured with an `AudioAnalyzer`, 25 s of each recording. **Ear** = its spectrum
 
 **The limiter** (`Sounds.output`) only stops crackling. It doesn't make a loud sound fine: everything else ducks under it.
 
+**The two sliders** (29 Dec 2026): in front of the limiter are two faders in `SoundRack`, `Sound` and `Music`. All numbers here are with both at 100%. Set both to 100 before you measure.
+
 **Checking a voice effect without ears:** `art/source/tools/voice_spectrum.py` draws a recording as a picture. A person is a stack of clean curves. A broken voice is smeared, lower, and full of small steps.
