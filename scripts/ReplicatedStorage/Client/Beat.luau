@@ -18,16 +18,19 @@
      Which job has which: Shared/Jobs. Every kind has one short line that says all of it (RULE), or it is too complicated (Brady, 28 Dec 2026)
      A check pops up every 4 to 5 seconds (Config.Tasks.Every; Brady, 29 Dec 2026, 03:00 ET: "make the skill checks pop up every like 4-5 seconds"), in between only the word, the line and
      the bar stand there. A quiet tick says that one is coming, and the moment itself is never less than a second later. After it, met or not, it is gone.
-     Nobody has to press: what goes by unpressed is no miss, and the bar fills by itself meanwhile (Shared/Jobs). So the line begins with "Faster:".
+     One that goes by unpressed is a miss too, and no miss takes anything away (Brady, 29 Dec 2026, 13:13 ET: "if you don't click in time ... it counts as a miss, but lowk don't make
+     misses kill ur progress js make them make noise and put u on the naughty list"). Not when they couldn't press: a menu or the chat was open, or the picture stood still (HITCH).
+     hold: not begun in time is a miss. needle: not kept in the orange in time is one, and whoever had it there for more than half gets a "Fine".
      b.pace = how slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between. o.every = seconds, for testing.
      How near the middle decides (Brady, 29 Dec 2026, "kind of like dead by daylight"): the middle is marked white, round it the bright part is good, the rest of the light fine.
-     press(grade) gets "Perfect", "Good", "Fine" or nil for a miss (the hook: true or false). In seconds, the same in every kind: Config.Tasks.Within. The needle: how near the
+     press(grade, late) gets "Perfect", "Good", "Fine" or nil for a miss, late = true: it was let go by (the hook: true or false). In seconds, the same in every kind: Config.Tasks.Within. The needle: how near the
      middle it was kept. It is judged by what stood on the screen, and a finger on glass is always a little late, so there it counts as that much earlier (LATE)
      quit = fn: there is a way out of it, written below, and a round X beside the button on a phone. b.loud = true: a miss that was heard.
      Beat.flash("DONE"): one word in green, where it was, for a moment.
      o.parts = 3: marks on the bar for so many parts. Space, the A button, a click, or one big round button under the right thumb. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
@@ -174,7 +177,8 @@ local DRAG = 0.5 -- needle: the load is heavier and lighter by so much, slowly, 
 local ONCE = { strike = 1.76, turn = 1.8, swing = 1.5, lane = 1.3, hold = 1.58, needle = 1 }
 local READY = 0.25 -- so long it stands there before the mark moves
 local FIRST = 1.2 -- seconds from the first press to the first check
-local GO = { hold = 2.4, needle = 3.8 } -- who doesn't begin, or doesn't get it done, in so many seconds: gone. The others are gone when the mark is past the light
+local GO = { hold = 2.4, needle = 3.8 } -- who doesn't begin, or doesn't get it done, in so many seconds has missed it. The others when the mark is past the light
+local HITCH = 0.2 -- a picture that stood still so long in the middle of a check: it doesn't count, met is met but it is no miss
 local SHOWS = 0.45 -- seconds a check is still to be seen after it is over
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
 	local n = k % 2
@@ -205,7 +209,7 @@ local popped = -99
 local function pop(b)
 	local kind, now = b.o.kind, os.clock()
 	local once = ONCE[kind] * b.pace * (kind == "needle" and 1 or 0.84 + 0.32 * math.random()) -- now quicker, now slower, or all of them are one and the same
-	b.on, b.once, b.begins, b.meets, b.down, b.up, b.gone, b.sum = true, once, now + READY, nil, nil, 0, 0, 0
+	b.on, b.once, b.begins, b.meets, b.down, b.up, b.gone, b.sum, b.excused = true, once, now + READY, nil, nil, 0, 0, 0, false
 	popped = now
 	if kind == "strike" then -- it closes
 		b.at, b.zone, b.meets = 0, AIM, b.begins + AIM * once
@@ -230,7 +234,7 @@ local function pop(b)
 	end
 	Sounds.play("FuseFit", 0.05, 2.1) -- one is coming
 end
-local function gone(b) -- met, missed or let go by
+local function gone(b) -- over, one way or the other
 	local now = os.clock()
 	local every = b.o.every or T.Every[1] + (T.Every[2] - T.Every[1]) * math.random()
 	b.on, b.down, b.over = false, nil, now
@@ -259,7 +263,7 @@ local function graded(b) -- how near, for the ones with a moment
 	return d <= IN.Perfect and "Perfect" or d <= IN.Good and "Good" or d <= IN.Fine and "Fine" or nil
 end
 
-local function result(b, grade) -- grade: nil = missed
+local function result(b, grade, late) -- grade: nil = missed, late: nobody pressed
 	local look = LOOK[grade or "Miss"]
 	b.was, b.look, b.wasAt = grade ~= nil, look, os.clock()
 	if grade then
@@ -270,7 +274,14 @@ local function result(b, grade) -- grade: nil = missed
 		Sounds.play("Swing", look[3], look[4])
 	end
 	gone(b)
-	b.o.press(grade)
+	b.o.press(grade, late)
+end
+local function passed(b) -- let go by. A bar that is full anyway needs no more checks
+	if b.excused or (b.left or 0) > 0.99 then
+		gone(b)
+	else
+		result(b, nil, true)
+	end
 end
 local function release()
 	local b = now
@@ -390,7 +401,7 @@ local WHOLE = { hold = " and hold, let go in the orange", needle = " to keep the
 local function rule(kind)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local press = View.touch() and "tap" or pad and "press" or "click"
-	return (ROUND[kind] and "Faster: " .. press or press:sub(1, 1):upper() .. press:sub(2)) .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the orange"))
+	return press:sub(1, 1):upper() .. press:sub(2) .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the orange"))
 end
 
 -- One check, while it is there. Says whether a hand would press now
@@ -404,7 +415,7 @@ function Beat.turn(b, dt)
 		if b.at >= SPILL then -- too long: it runs over
 			result(b, nil)
 		elseif not b.down and clock - b.begins > GO.hold then
-			gone(b)
+			passed(b)
 		end
 		return b.on and clock >= b.begins and (not b.down or b.at < b.zone) -- so long a hand would hold
 	elseif kind == "needle" then
@@ -426,14 +437,18 @@ function Beat.turn(b, dt)
 			end
 		end
 		if b.on and clock - b.begins > GO.needle then
-			gone(b)
+			if b.gone > LET + KEEP / 2 then
+				result(b, "Fine")
+			else
+				passed(b)
+			end
 		end
 		return b.on and b.at + b.up < b.zone - 0.06
 	end
 	local k = math.max(0, clock - b.begins) / b.once
 	b.at = kind == "strike" and math.min(k, 1) or kind == "turn" and (b.from + k) % 1 or kind == "swing" and across(b.from + math.min(k, 1.4)) or k
-	if off(b) > IN.Fine + LATE + 0.02 then -- let go by: it costs its time, nothing else
-		gone(b)
+	if off(b) > IN.Fine + LATE + 0.02 then
+		passed(b)
 		return false
 	end
 	return clock >= b.begins and Beat.inside(b, IN.Good - IN.Fine)
@@ -453,7 +468,7 @@ function Beat.step(dt)
 	local kind = b.o.kind
 	local says = rule(kind)
 	if b.o.why then -- "Breathe with them: click and hold, let go in the orange"
-		says = b.o.why .. ": " .. says:gsub("^Faster: ", "") -- one colon is enough, and with both it ran out of the panel
+		says = b.o.why .. ": " .. says:sub(1, 1):lower() .. says:sub(2)
 	end
 	line.Text, line.TextColor3 = b.o.line or says, View.Bone
 	below(not b.o.quit)
@@ -461,6 +476,9 @@ function Beat.step(dt)
 	b.frame = os.clock()
 	local inside
 	if ROUND[kind] then
+		if b.on and (dt > HITCH or View.menu or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox()) then
+			b.excused = true
+		end
 		inside = b.on and Beat.turn(b, dt)
 		if not b.on and b.frame >= b.pops then
 			pop(b)

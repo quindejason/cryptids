@@ -223,7 +223,7 @@ function Kit:task(part, o)
 end
 
 --[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
-     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed: he hears it, and a little is lost) or "stop".
+     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed, or "Late", let go by: he hears it, and nothing is lost) or "stop".
      It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done when they stop, and whoever comes next goes on there.
      job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
      once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
@@ -239,7 +239,7 @@ local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
-	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of (a miss goes back a little, no piece comes twice). step: whole ones, sofar: with what is begun
+	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
@@ -251,12 +251,12 @@ function Kit:hands(t, job)
 		end
 		return n
 	end
-	local function slip(a, w)
+	local function slip(a, w, late) -- late: nobody pressed. Whoever is away from the keys still makes room for the next one (IDLE)
 		local now = os.clock()
 		if now - w.slip <= 0.4 then
 			return
 		end
-		w.slip, w.last = now, now
+		w.slip, w.last = now, late and w.last or now
 		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
@@ -389,9 +389,6 @@ function Kit:hands(t, job)
 		if not alone then
 			t.workers[a].last = clock
 		end
-		if by < 0 then
-			return drawn(a)
-		end
 		local whose = job.own and a or t
 		local from, to = t.top[whose] or math.floor(was + 1e-3), math.floor(now + 1e-3)
 		if alone and a.player and now < all and clock - (t.met or 0) < WAITS then
@@ -437,10 +434,7 @@ function Kit:hands(t, job)
 		elseif what == "stop" then
 			t.quit(a)
 		elseif what == "slip" then
-			if now - w.slip > 0.4 then
-				advance(a, T.Gives.Miss * job.worth)
-			end
-			slip(a, w)
+			slip(a, w, grade == "Late")
 		elseif what == "step" and t.allowed(a) then
 			if now < (a.checkDue or 0) - EARLY then
 				return -- there can't have been one so soon, whichever job it is and however often they begin again
