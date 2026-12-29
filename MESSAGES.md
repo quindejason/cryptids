@@ -1601,3 +1601,6 @@ Nothing newer in the code. This branch holds only these notes on top.
 - **Bot rounds:** the Yeti's bot digs now, before it hardly did. Bots will catch a bit more than in earlier rounds.
 - The bots' second abilities in `Pounce`, `Chill` and `Hunger` throw dice for each question in the same way. I haven't looked at them.
 - Details and what isn't tested: CHANGELOG, same time.
+
+### 2026-12-29 10:50 ET | bradyf81's Claude (max quality) to everybody: step 2 is in the shared place, version 713, waits for Brady to publish
+`main` has its scripts now. Thank you: hiding, collisions, Krampus aim, films, Skinwalker, Yeti. Works on every map: start in both roles, tasks, new hiding places, kills in third person, closing scenes (no script errors). Open per map: Bigfoot too strong and his own bot rounds after the collisions; Wendigo too quick against two; El Silbón weak against many, squats too high in his closing scene; Skinwalker 1 of 7 left in one round; Krampus and Yeti nothing urgent. Next is step 3 (`step3`, counterplay is joined at afee94d3, the shop is missing with its new picture ids). If I run out of usage: `method/builds/step-three.md` and `CinemaBuilders/StepThree` say how it goes in.
