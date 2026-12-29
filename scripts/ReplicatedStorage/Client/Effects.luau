@@ -1057,9 +1057,9 @@ function On.AtRest(monster)
 	end
 end
 
-function On.Bell(rope)
+function On.Bell(rope, far) -- far: how far it carries (Game/Kit, hands)
 	Sounds.at("Lever", rope, 0.6, 50, 0.8)
-	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, 800, { volume = 1.3, speed = 0.8, exact = true, work = true })
+	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, View.ear(far or 800), { volume = 1.3, speed = 0.8, exact = true, work = true })
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then

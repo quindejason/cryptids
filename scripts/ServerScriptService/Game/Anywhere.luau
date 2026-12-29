@@ -318,20 +318,28 @@ function Anywhere.final(kit, places, done)
 	local open = {}
 	for _, place in places do
 		local clear = kit:marker(place.part, place.label, nil, place.icon, true, { kind = "Final" })
-		local told, t = false, nil
-		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
+		local told, t, warned = false, nil, -99
+		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent, alarm = "Somebody is at " .. place.title,
+			-- Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map like they can be heard anywhere and visually indicate that someone is trying to ring the bell"
+			onAlarm = function()
+				local him = Actors.cryptid()
+				if him and him.player and os.clock() - warned > 20 then
+					Effect:FireClient(him.player, "Announce", "Somebody is at " .. place.title)
+				end
+				warned = os.clock()
+			end,
 			step = function(n, all)
 				if not told and n >= all * 0.35 then
 					told = true
 					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way
 						local mine = Actors.byPlayer(p)
-						if not (mine and t.workers[mine]) then
+						if not (mine and (mine.role == "Cryptid" or t.workers[mine])) then -- he knows already
 							Effect:FireClient(p, "Announce", "Somebody is at " .. place.title)
 						end
 					end
 				end
 				if place.step then
-					place.step(n, all)
+					place.step(n, all, t.far())
 				end
 			end,
 			done = function(a)
@@ -359,6 +367,14 @@ function Anywhere.final(kit, places, done)
 			table.insert(out, place.part.Position)
 		end
 		return out
+	end
+	kit.alarm = function() -- where somebody is at one now: a bot goes there, as a player would
+		for _, place in places do
+			if place.part:GetAttribute("Alarm") then
+				return place.part.Position
+			end
+		end
+		return nil
 	end
 	return open
 end

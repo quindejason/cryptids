@@ -138,6 +138,10 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
+	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
+	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
+	-- Forgets: so much of After is lost for each second nobody is at it: stopping and going on doesn't begin from nothing. Game/Kit (hands), Client/Cues
+	Alarm = { After = 1.5, Stays = 5, Forgets = 0.25 },
 	-- How loud, at the ear (rms of the loudest 0.3 s, method/sound-levels.md; the night is 0.03). Who listens decides (Brady, 29 Dec 2026: "if im the monster and im jsut barely in range to hear a
 	-- task be completed i get the visual indicator and i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task").
 	-- The monster, for everything that has a sign: Near at the most, right beside it, and Edge where the sign ends. Wind: so much more in the worst of a gust or in the whiteout.
@@ -472,14 +476,17 @@ Config.Cryptids = {
 		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
 		-- He tracks people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he finds them, he can use
-		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together every Every steps, from Near studs on. The key, on a print he looks at:
+		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together here and there (Gap), from Near studs on. The key, on a print he looks at:
 		-- that person's whole way from there. Windup: seconds he sniffs. Seconds: how long he sees the way. Trail: how old prints get. Trail and Near by survivors at the start: with one or two
 		-- on a large map he would only search. Hide: the last studs before somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water?
 		-- false = that is how they shake him off. Step: studs between two prints. Lights: along one way at most, the rest as it grows. Nothing: the wait if the way was empty.
+		-- Gap (Brady, the same day at 14:31: "his scent ability is broken cuz he sees like every other foot print of ppl so he can js follow those to see the path they took, make the footprints he
+		-- can see more sparse so that he cant track someone unless he uses scent"): two prints together, and then none of theirs for Near and by chance 25 to 80 studs more along their way. And no
+		-- two pairs, whoever left them, lie closer to each other than Near + Clear: from one he never sees the next. Until then a pair stood every 18 studs
 		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
 		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
-			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Every = 6, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",

@@ -302,11 +302,11 @@ return function(kit)
 
 	---------------------------------------------------------------- 3. the big bell
 	-- At the church or at the mine. One pair of hands, about twenty seconds, every pull is heard in the whole valley, and what is done stays done
-	local function ring(place, volume)
+	local function ring(place, volume, far) -- far: how far it carries (Kit.hands: from the second pull on, everywhere)
 		if place.how == "Church" then
-			Effect:FireAllClients("Bell", props.BellRope)
+			Effect:FireAllClients("Bell", props.BellRope, far)
 		else
-			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88, "The big bell")
+			kit:sound("Bell", place.part, volume or 1.2, far or 800, 0.88, "The big bell")
 			Effect:FireAllClients("PostBell", place.part)
 		end
 	end
@@ -315,8 +315,8 @@ return function(kit)
 		{ part = props.BellSpot2, how = "Mine", title = "the mine bell", label = "Mine bell", icon = "ChurchBell", job = "BigBell", action = "Ring the bell", said = "The mine bell calls the saint" },
 	}
 	for _, place in places do -- every pull rings it
-		place.step = function()
-			ring(place)
+		place.step = function(_, _, far)
+			ring(place, nil, far)
 		end
 	end
 	local which = Anywhere.deed(kit, "Midnight. Ring a big bell: the church or the mine", places)
