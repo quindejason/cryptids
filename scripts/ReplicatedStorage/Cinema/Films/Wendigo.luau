@@ -77,7 +77,7 @@ return function(f, Film)
 	end
 	birch.WorldPivot = CF(f.c + TREE) * deg(0, 40)
 	local trunk = People.copy(f, "Trunk", birch)
-	People.charm(f, "Wendigo")
+	People.flare(f)
 	trunk:ScaleTo(85 / trunk:GetExtentsSize().Y) -- every birch on the map has its own size
 	local wide = trunk:GetScale()
 	-- the Wendigo, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
@@ -338,7 +338,7 @@ return function(f, Film)
 		if players[2] then
 			local at = V3(-5.6, 0, -149)
 			People.stand(f, players[2], on(at.X, at.Z, 6), PILE, add(add(Stand, breath(t, 2, 1.4)), { RightShoulder = { 26, 0, 14 }, RightElbow = { 40 }, Neck = { 10 * much }, LeftShoulder = People.Holds.LeftShoulder, LeftElbow = People.Holds.LeftElbow }))
-			People.charmed(f, players[2], PILE - at)
+			People.armed(f, players[2], PILE - at)
 			carry("Lantern4", players[2], "Right", -0.1, t * 0.5)
 		end
 	end

@@ -9,6 +9,7 @@
                                          person never fills the screen. o.near: closer than that no word is needed (9 studs). o.ring: how big, in studs
      Cues.word(name)                     the word for a sound of the map: see Known
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Between = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Between"))
@@ -230,6 +231,12 @@ function Cues.heard(position, text, range, o)
 		local off, turn = math.min(far * Noise.Rough, Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
 		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
+	for _, h in heard do -- one of the last jobs: the sign of the alarm stands there already, and every turn, pull and shovelful that he hears makes it beat (stepAlarm)
+		if h.alarm and not (o.key or o.done) and (h.from - from).Magnitude < 14 then
+			h.beat = os.clock()
+			return
+		end
+	end
 	for i = #heard, 1, -1 do -- a job is done there: that is the one thing the place says now
 		local h = heard[i]
 		if not (o.key or h.key) and (h.from - from).Magnitude < 14 then
@@ -268,7 +275,7 @@ function Cues.heard(position, text, range, o)
 		end
 	end
 	table.insert(heard, {
-		key = o.key, done = o.done, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, done = o.done, seen = o.seen, alarm = o.alarm, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
 	})
@@ -301,6 +308,21 @@ local function stepMarked(char)
 		elseif til > t + 0.4 and s:GetAttribute("Alive") then
 			local text = (char:GetAttribute("Reading") or 0) > t and s:GetAttribute("OnList") or "Marked"
 			Cues.heard(root.Position, text, 1e4, { key = s, part = root, stay = til - t, near = 0, seen = true })
+		end
+	end
+end
+-- Somebody is at one of the last jobs: he knows it wherever he is, and which place it is, for as long as they are at it (Game/Kit, alarm). It stands right on the spot, or at the
+-- edge of the picture on that side, and beats with the work he hears. It is the one sign that says exactly where: that place is marked on the map for everybody anyway
+local function stepAlarm()
+	for _, part in CollectionService:GetTagged("Alarm") do
+		local text, sign = part:GetAttribute("Alarm"), nil
+		for _, h in heard do
+			sign = h.key == part and h or sign
+		end
+		if sign and text then
+			sign.stay = os.clock() - sign.since + STAY
+		elseif text then
+			Cues.heard(part.Position, text, 1e4, { key = part, alarm = true, exact = true, near = 0, ring = 44 })
 		end
 	end
 end
@@ -372,7 +394,7 @@ local function stepHeard()
 			mx = size.X / 2 - h.box.AbsoluteSize.X * 0.22
 			h.box.Visible = not full and (math.abs(x) > size.X / 2 or math.abs(y) > size.Y / 2)
 		else
-			h.box.Visible = not full
+			h.box.Visible = not full and not (h.alarm and (h.at - camera.CFrame.Position).Magnitude < 16) -- he stands before it
 		end
 		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
 		local half = h.box.AbsoluteSize.Y / 2
@@ -385,8 +407,13 @@ local function stepHeard()
 		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 1.8) / 1.8, 0, 1))
 		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
+		local beat = h.alarm and math.clamp(1 - (os.clock() - (h.beat or h.since)) / 0.9, 0, 1) or nil
 		for n, a in h.arcs do
-			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))
+			a.Transparency = math.min(1, clear + (n == 2 and (beat and 1 - 0.85 * beat or 0.35) or 0))
+			if beat and n == 2 then -- the outer ring goes out from it
+				local wide = 17 + 20 * (1 - beat)
+				a.Parent.Size = UDim2.fromOffset(wide, wide)
+			end
 		end
 	end
 end
@@ -402,6 +429,7 @@ function Cues.step(dt)
 		now = nil
 		if monster then
 			stepMarked(char)
+			stepAlarm()
 		end
 		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
 			local act, text, high, much, hot, plain = moment(char, View.State:GetAttribute("Cryptid"))

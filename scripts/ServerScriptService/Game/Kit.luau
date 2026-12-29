@@ -251,7 +251,7 @@ function Kit:hands(t, job)
 			return
 		end
 		w.slip, w.last = now, late and w.last or now
-		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or job.loud)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
 		end
@@ -348,12 +348,34 @@ function Kit:hands(t, job)
 		end
 		show(a, true)
 	end
+	-- A last one is an alarm: after a moment of real work he hears it wherever he is, and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
+	local toil, till = 0, 0
+	function t.far() -- how far the work on it carries now
+		return part:GetAttribute("Alarm") and Config.Noise.Final or Config.Noise.Work[2]
+	end
+	local function alarm(dt, busy)
+		local A, now = Config.Noise.Alarm, os.clock()
+		toil = math.clamp(busy and toil + dt or toil - dt * A.Forgets, 0, A.After)
+		if busy and toil >= A.After then
+			till = now + A.Stays
+			if not part:GetAttribute("Alarm") then
+				part:SetAttribute("Alarm", o.alarm)
+				CollectionService:AddTag(part, "Alarm")
+				if o.onAlarm then
+					o.onAlarm()
+				end
+			end
+		elseif part:GetAttribute("Alarm") and (now > till or not t.active) then
+			part:SetAttribute("Alarm", nil)
+			CollectionService:RemoveTag(part, "Alarm")
+		end
+	end
 	local function heard(n) -- the sound of this piece of the work, a little higher with each part of a last one
 		local k = n
 		for _, s in job.stages do
 			if k <= s.n then
 				if s.sound then
-					self:sound(s.sound, part, final and 1.1 or 0.75, final and Config.Noise.Final or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
+					self:sound(s.sound, part, final and 1.1 or 0.75, final and t.far() or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
 				end
 				return
 			end
@@ -444,12 +466,14 @@ function Kit:hands(t, job)
 		end
 	end
 	self:everyTick(function(dt)
+		local busy = false
 		for a in table.clone(t.workers) do
 			if not t.workers[a] then
 				continue -- somebody before them in this loop has just finished it
 			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
 				t.quit(a)
 			elseif a.player then
+				busy = true
 				advance(a, dt * job.alone, true)
 			else
 				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL
@@ -457,12 +481,16 @@ function Kit:hands(t, job)
 					pose(a, still)
 				end
 				if still then
+					busy = true
 					if math.random() < dt * BOTS_SLIP then
 						slip(a, t.workers[a])
 					end
 					advance(a, dt / job.seconds, true)
 				end
 			end
+		end
+		if o.alarm then
+			alarm(dt, busy)
 		end
 	end)
 end

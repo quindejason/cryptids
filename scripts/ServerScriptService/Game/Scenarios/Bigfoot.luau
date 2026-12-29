@@ -15,7 +15,6 @@ local Scent = require(Game.Scent)
 
 local HOLDS = 75 -- seconds for the others once the first is away
 local FALLS = 4 -- seconds the water takes for one step down: quick enough to be seen as falling
-local LOUD = 900 -- studs: the last two jobs are heard from one end of the map to the other
 
 -- What can be wrong with a pump: { job, where, what the button says, what is said when it is the second thing that is wrong }. No two alike until all five are used.
 -- In this order when two are wrong: with the last ones an engine can still cough for a moment before it dies
@@ -341,12 +340,12 @@ return function(kit)
 	kit:announce("The water is gone. Get away")
 	Anywhere.final(kit, {
 		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs. Climb on the back", sound = "TruckStart", way = ride,
-			step = function(n) -- all over the map, with every turn: he knows where, and so does everybody else
-				kit:sound("Crank", props.TruckCrank, 1.3, LOUD, n % 2 == 0 and 0.85 or 0.95)
+			step = function(n, _, far) -- all over the map, with every turn: he knows where, and so does everybody else
+				kit:sound("Crank", props.TruckCrank, 1.3, far, n % 2 == 0 and 0.85 or 0.95)
 			end },
 		{ part = lift, title = "the rope bridge", label = "Rope bridge", icon = "Bridge", job = "RopeBridge", action = "Lower the bridge", said = "The rope bridge is down", sound = "Lever", way = bridge,
-			step = function(n)
-				kit:sound("Crank", lift, 1.3, LOUD, n % 2 == 0 and 0.7 or 0.78)
+			step = function(n, _, far)
+				kit:sound("Crank", lift, 1.3, far, n % 2 == 0 and 0.7 or 0.78)
 			end },
 	}, function(place)
 		leave:unlock(place.way)

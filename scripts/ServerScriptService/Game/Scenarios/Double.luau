@@ -27,7 +27,6 @@ local NAMES = {
 }
 local ROADS = { "the south truck", "the tipple truck", "the ford truck" }
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
-local LOUD = 900 -- studs: a truck being cranked is heard from one end of the map to the other
 local HOLDS = 75 -- how long the others have, once somebody is out
 local INSIDE, SEEN = 6, 1.5 -- somebody boards up a house while it is in there: how fast it still is, and for how long it stays in sight
 local GOLD = Color3.fromRGB(255, 216, 148)
@@ -446,8 +445,8 @@ return function(kit)
 		local crank = props["TruckCrank" .. road.i]
 		table.insert(places, { part = crank, title = road.title, label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine",
 			said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " runs. Climb on the back", sound = "TruckStart", way = road,
-			step = function(n) -- all over the map, with every turn
-				kit:sound("Crank", crank, 1.3, LOUD, n % 2 == 0 and 0.85 or 0.95)
+			step = function(n, _, far) -- all over the map, with every turn
+				kit:sound("Crank", crank, 1.3, far, n % 2 == 0 and 0.85 or 0.95)
 			end })
 	end
 	Anywhere.final(kit, places, function(place)

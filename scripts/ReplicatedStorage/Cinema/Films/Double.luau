@@ -48,7 +48,7 @@ return function(f, Film)
 	People.copy(f, "Brush", kit.HandBrush)
 	People.copy(f, "Can", kit.PaintCan)
 	People.copy(f, "Match", kit.HandMatch)
-	People.charm(f, "Double")
+	People.flare(f)
 	local spark = Instance.new("Model") -- the flame on the match
 	local ball = Instance.new("Part")
 	ball.Shape, ball.Size, ball.Color, ball.Material = Enum.PartType.Ball, V3(0.26, 0.26, 0.26), rgb(236, 112, 30), Enum.Material.Neon
@@ -209,7 +209,7 @@ return function(f, Film)
 			local p = ground(-0.2, far)
 			People.stand(f, friend, p, p - OUTWARD * 5, add(add(People.step(19 * k / 2.7), HOLD), People.Holds))
 			lantern("Lamp1", friend, "Right", -OUTWARD, t)
-			People.charmed(f, friend, -OUTWARD)
+			People.armed(f, friend, -OUTWARD)
 		end
 	end
 
