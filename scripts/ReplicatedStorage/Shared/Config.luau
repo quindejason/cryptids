@@ -453,7 +453,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 60.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine
+	Film = 61.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine and the handcar
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -523,7 +523,7 @@ Config.Cryptids.Double = {
 	Win = "This time, somebody counted.",
 	Closing = 7,
 	Lose = "By morning, the trucks had reached the next town. Twenty-two people got out.",
-	Film = 57.8,
+	Film = 61.4,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's

@@ -695,7 +695,7 @@ return function(f, Film)
 		{ -- 6. the rope bridge
 			long = LONG6, hand = 0.12, cam = fly[6],
 			dark = dips(LONG6, 0.4, 0.45),
-			says = { { 0.3, 3.1, "Then get out over the <red>rope bridge</red>" } },
+			says = { { 0.3, 3.2, "Then get out over the <red>rope bridge</red>.." } },
 			focus = { 28, 30, 0.1, 0.06 },
 			lights = {
 				flame(0.16, 22, true),
@@ -706,7 +706,7 @@ return function(f, Film)
 			act = lower,
 			bed = 0.5,
 			loops = { ForestNight = 0.16, River = 0.16 },
-			cues = { { 0.35, "ToldBigfootBridge", 1 }, { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
+			cues = { { 0.35, "ToldBigfootOutBridge", 1 }, { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
 				f:jolt(0.5)
 			end } },
 		},
@@ -716,7 +716,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.3, 0.8), ramp(t, LONG7 - 0.2, LONG7 - 0.03))
 			end,
 			says = {
-				{ 0.6, 4.2, "Get it <red>running</red>, get in, and you're <red>out</red>" },
+				{ 0.5, 3, ".. or in the <red>truck</red>" }, -- Brady, 29 Dec 2026: "it should say lik eget out with the rope bridge or the truck rather than what it says rn"
 				{ STOP + 0.2, 8.1, "When the <red>crickets</red> go quiet, he is <red>close</red>" },
 			},
 			focus = { function(t)
@@ -747,7 +747,7 @@ return function(f, Film)
 					return (0.2 + 0.6 * ramp(t, 2.8, 4.2)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
 				end,
 			},
-			cues = { { 0.7, "ToldBigfootDrive", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
+			cues = { { 0.55, "ToldBigfootOutTruck", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
 		},
 	}
 end
