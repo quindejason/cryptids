@@ -213,6 +213,19 @@ return function(kit)
 			end,
 		})
 	end
+	for i = 1, 2 do
+		jobs:places(i, function()
+			local list = {}
+			for place in open do
+				if place.kind == i then
+					table.insert(list, { at = place.part.Position, task = place.task, shut = function()
+						stop(place)
+					end })
+				end
+			end
+			return list
+		end)
+	end
 	for i, text in { "Enough slides are cleared", "Enough wires are joined" } do
 		jobs:close(i, function()
 			kit:announce(text)

@@ -5,6 +5,12 @@
        told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
        a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
+       jobs:places(i, fn) what of kind i is still open: fn() returns a list of { at = where, task = its task, shut = takes it away }, how many are carried
+                          and so aren't in the list, and how many hold something for one that is
+     When somebody LEAVES (Brady, 29 Dec 2026: "make sure extra tasks drop if a player leaves, so the tasks stay balanced., but never drop tasks down to being fully complete,
+     always leave one uncompleted if you drop them"): each kind goes down to what a round with that many survivors would have had, never below what is done and one more, and not
+     below what somebody is working on or carrying. Too many open places close by themselves, only ones nobody has begun and nobody is near. Not for the dead or those who
+     are away already (Actors.leave), and not once the last work is open
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
        jobs:close(i, fn)  what to do with what is left of kind i once enough of it is done
        jobs:did(i, at)    one more of kind i is done, at that place. Everybody hears it, and he sees where
@@ -39,20 +45,114 @@ local SAYS = {
 local COUNT, LEAST, MOST = { 2, 3, 4, 5, 5, 5, 5 }, 2, 5
 -- How long a job takes doesn't depend on the lobby any more: 15 to 25 seconds, a last one a minute (Brady, 28 Dec 2026, Config.Tasks)
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
+local UNSEEN = 45 -- a place that isn't needed any more closes when nobody is that near
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 
 local Anywhere = {}
 Anywhere.__index = Anywhere
 
+-- So many of a kind for n survivors
+local function count(k, o, n)
+	if k and k.each then -- a kind of which there are more than of the other
+		return math.clamp(math.round(k.each * (n + 1)), LEAST, k.most)
+	end
+	return math.clamp(o and o.each and math.round(o.each * (n + 1)) or COUNT[math.clamp(n, 1, #COUNT)], LEAST, o and o.most or MOST)
+end
+
 function Anywhere.new(kit, text, kinds, o)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(o and o.each and math.round(o.each * (kit.n + 1)) or COUNT[math.clamp(kit.n, 1, #COUNT)], LEAST, o and o.most or MOST) }, Anywhere)
+	local n = Anywhere.staying(kit) -- one may have left during the film
+	local self = setmetatable({ kit = kit, kinds = kinds, o = o, n = n, spares = SPARES, need = count(nil, o, n) }, Anywhere)
 	for _, k in kinds do
 		k.got = 0
-		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other
+		k.need = count(k, o, n)
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
+	local wait = 0
+	kit:everyTick(function(dt)
+		wait -= dt
+		if wait <= 0 and not self.over then
+			wait = 0.5
+			self:settle()
+		end
+	end)
 	return self
+end
+
+-- How many survivors this round is for: those at the start without the ones who left it alive
+function Anywhere.staying(kit)
+	local n = kit.n
+	for _, a in Actors.list do
+		n -= a.quit and 1 or 0
+	end
+	return math.max(1, n)
+end
+
+function Anywhere:places(i, fn)
+	self.kinds[i].places = fn
+end
+
+local function begun(t) -- somebody is at it, or has left something done there
+	return t and (t.workers and next(t.workers) ~= nil or (t.sofar or 0) > 0)
+end
+function Anywhere:settle()
+	local n = Anywhere.staying(self.kit)
+	if n < self.n then
+		self.n = n
+		local less = 0
+		for _, k in self.kinds do
+			if k.got < k.need then
+				local list, carried, hands = {}, 0, nil
+				if k.places then
+					list, carried, hands = k.places()
+				end
+				local busy = hands or carried or 0
+				for _, p in list do
+					busy += p.task and p.task.workers and next(p.task.workers) and 1 or 0
+				end
+				local new = math.max(count(k, self.o, n), k.got + math.max(1, busy))
+				if new < k.need then
+					less += k.need - new
+					k.need, k.thin = new, true
+				end
+			end
+		end
+		if less > 0 then
+			self:tell()
+			Effect:FireAllClients("Hint", "Somebody left: " .. less .. " fewer to do")
+			if self.changed then
+				self.changed()
+			end
+		end
+	end
+	for _, k in self.kinds do -- one spare of each and no more: "3 is js impossible for one monster to manage"
+		if k.thin and k.places and k.got < k.need then
+			local list, carried = k.places()
+			if #list + (carried or 0) <= k.need - k.got + self.spares then
+				k.thin = nil
+				continue
+			end
+			local best, tight
+			for _, p in list do -- the one that has another nearest to it: what stays is still spread over the map
+				local free = not begun(p.task) and not p.begun
+				for _, s in free and Actors.survivors() or {} do
+					free = free and ((s.root.Position - p.at) * Vector3.new(1, 0, 1)).Magnitude > UNSEEN
+				end
+				if free then
+					local near = math.huge
+					for _, q in list do
+						near = q ~= p and math.min(near, ((q.at - p.at) * Vector3.new(1, 0, 1)).Magnitude) or near
+					end
+					if not tight or near < tight then
+						best, tight = p, near
+					end
+				end
+			end
+			if best then
+				best.shut()
+			end
+		end
+	end
 end
 
 function Anywhere:tell()
@@ -92,6 +192,7 @@ function Anywhere:wait()
 			left += k.need - k.got
 		end
 	until left == 0
+	self.over = true
 	State:SetAttribute("Tasks", "")
 end
 

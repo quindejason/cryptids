@@ -73,6 +73,9 @@ local function showJobs(text)
 	jobs.Visible = text ~= ""
 	if text ~= jobText then
 		jobText = text
+		for _, q in text == "" and jobRows or {} do -- the next round begins with its own number
+			q.need, q.gone = nil, nil
+		end
 		for i, one in text:split(";") do
 			local icon, got, need = one:match("(%a+),(%d+),(%d+)")
 			local q = jobRows[i]
@@ -81,6 +84,9 @@ local function showJobs(text)
 				View.setIcon(q.icon, icon)
 				if got > q.got then
 					q.at = os.clock()
+				end
+				if q.need and need > 0 and need < q.need then -- somebody left, and there is less to do: these go out one last time (Game/Anywhere)
+					q.gone, q.from, q.till = os.clock(), need, q.need
 				end
 				q.got, q.need = got, need
 				for k, b in q.boxes do
@@ -93,6 +99,16 @@ local function showJobs(text)
 		local new = math.clamp(1 - (os.clock() - q.at) / 1.6, 0, 1)
 		local over = q.need and q.got >= q.need and new == 0
 		q.icon.ImageColor3, q.icon.ImageTransparency = View.Bone:Lerp(View.Ember, new), over and 0.55 or 0
+		local fade = q.gone and (os.clock() - q.gone) / 1.6 or 1
+		for k = fade < 1 and q.from + 1 or 1, fade < 1 and q.till or 0 do
+			q.boxes[k].Visible, q.boxes[k].BackgroundTransparency = true, fade
+		end
+		if q.gone and fade >= 1 then
+			q.gone = nil
+			for k, b in q.boxes do
+				b.Visible = k <= q.need
+			end
+		end
 		for k, b in q.boxes do
 			b.BackgroundColor3 = k == q.got and View.Bone:Lerp(View.Ember, new) or View.Bone
 			if k <= q.got then
