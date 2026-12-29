@@ -61,7 +61,9 @@ local function scan(s)
 			looked += 1
 			if top and top.Material == Enum.Material.Water then
 				local y = top.Position.Y
-				local floor = workspace:Raycast(V3(at.X, y + 0.1, at.Z), V3(0, -80, 0), bed)
+				-- From high up. A flood also runs a little way under its banks (Flood), and there the ground lies over the water: a ray that began at the water found
+				-- no floor, dry land counted as 80 studs deep, and both banks of Bigfoot's creek got walls, with tasks behind them (924 spots, measured 29 Dec 2026)
+				local floor = workspace:Raycast(at, V3(0, -400, 0), bed)
 				local d = (floor and y - floor.Position.Y or 80) - s.shows
 				if d > 0 then
 					local deck = workspace:Raycast(V3(at.X, y + LOW, at.Z), V3(0, -LOW - 0.3, 0), decks)
