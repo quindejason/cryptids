@@ -2490,3 +2490,9 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Seen in test copies, stills in Edit:** all six films; Krampus, El Silbón and Bigfoot as they are now, the Wendigo before the flare went 0.15 up in the hand. **Not seen:** the last small moves of the Yeti's friend, the friend at the truck and the mother's lamp arm at the school door. None of it in the running film.
 - **No film or closing scene shows a survivor pushing over a tree or pulling something down** (read in the scripts and the lines, 29 Dec).
 - Old version: `archive/films-monster-items/`.
+
+### 2026-12-29 16:33 ET | bradyf81's Claude (phones) | Skill checks: solid zones in yellow, green and light blue
+- Brady, 16:18 ET, did not like stripes and lines. All three kinds now have filled zones without gaps, the word after a press has the color of its zone, and the line says "on the blue". `Client/Beat` only.
+- Times and what counts are as they were. The ring of the closing one is about 40 % fatter: it starts wider and closes faster over the same 1.25 seconds.
+- The bar at the chain (one zone) is green and its line says "in the green".
+- **Seen in play:** all three on an iPhone 17 Pro, the closing ring on a computer. With the hand of WorkBench, 45 ms off: 9 checks, none missed. Not on a real phone, the chain's bar not seen.

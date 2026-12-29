@@ -37,8 +37,8 @@ local View = require(script.Parent.View)
 local Taps = require(script.Parent.Taps)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
-local Yellow, Good, Blue = Color3.fromRGB(255, 212, 64), Color3.fromRGB(62, 186, 88), Color3.fromRGB(160, 232, 255) -- fine, good, perfect: everywhere the same
-local THROUGH = 0.35 -- so far you see through the yellow
+local Yellow, Good, Blue = Color3.fromRGB(255, 218, 48), Color3.fromRGB(52, 186, 76), Color3.fromRGB(128, 218, 255) -- fine, good, perfect: everywhere the same
+local THROUGH = 0.18 -- so far you see through the yellow
 local T = View.Config.Tasks
 
 local Beat = {}
@@ -110,7 +110,7 @@ local wash, washLine = circle(strike, 30, 4, Yellow, { ZIndex = 1 }) -- three ri
 local core, coreLine = circle(strike, 30, 4, Good, { ZIndex = 2 })
 local heart, heartLine = circle(strike, MEETS - 3, 3, Blue, { ZIndex = 3 })
 local flame = View.icon(strike, "Flame", 28, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
-local rim, rimLine = circle(strike, FROM, 10, View.Black, { ZIndex = 4 }) -- its dark edge
+local rim, rimLine = circle(strike, FROM, 8, View.Black, { ZIndex = 4 }) -- its dark edge
 local closing, closingLine = circle(strike, FROM, 5, White, { ZIndex = 5 })
 local WIDE = 24 -- how fat the ring of the bouncing mark is
 local screw = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
@@ -626,7 +626,7 @@ function Beat.step(dt)
 	if kind == "strike" then
 		coreLine.Color, heartLine.Color, washLine.Transparency = good, blue, through
 		local wide = FROM - (FROM - TO) * b.at
-		closing.Size, rim.Size = UDim2.fromOffset(wide - 5, wide - 5), UDim2.fromOffset(wide - 10, wide - 10) -- a line lies outside its circle
+		closing.Size, rim.Size = UDim2.fromOffset(wide - 5, wide - 5), UDim2.fromOffset(wide - 8, wide - 8) -- a line lies outside its circle
 		closingLine.Transparency = math.clamp((wide - 200) / 100, 0, 0.7) -- large, it lies across the words: it only comes out as it closes in
 		rimLine.Transparency = math.clamp((wide - 160) / 40, 0.1, 1)
 		local a = (FROM - TO) / (b.once or 1) -- so much narrower in a second
