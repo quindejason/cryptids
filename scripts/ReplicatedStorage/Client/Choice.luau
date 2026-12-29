@@ -1,5 +1,9 @@
 --[[ Which monster you are when you are the monster (Game/Choice): a row in the odds menu at the left (Client/Odds), and a page with all of them.
-     It belongs there and not in the shop: the shop holds nothing about being the monster (Brady, 28 Dec 2026).
+     The row sells the pass to whoever hasn't got it, and opens the page for whoever has. The shop sells it too, among the monsters (Client/Purse):
+     the one thing there that has to do with being the monster (both Brady, 29 Dec 2026).
+       Choice.all()       they own the pass       Choice.robux()    what it costs them, nil = not for sale
+       Choice.buy()       Roblox's own window     Choice.open()     the page
+       Choice.changed     called when one of these is different
      At a glance: the one you have equipped stands straight and has a line under it, what you may take is bright, what is locked is dark. Random is
      free and first. Without the pass every monster can be looked at, and there is one button that sells it.
      Every word has to stay true: it doesn't make anybody the monster more often. ]]
@@ -32,9 +36,19 @@ View.make("UIGridLayout", {
 	HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Top,
 }, grid)
 
-local offer, offerButton = Menu.word(sheet.page, 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -52), Size = UDim2.fromOffset(400, 48), Visible = false }, function()
-	remote:FireServer("Buy")
-end)
+local wants = false -- they pressed the row to buy it: the page opens once it is theirs
+function Choice.all()
+	return now ~= nil and now.all
+end
+function Choice.robux()
+	return now and now.shop and not now.all and price.All or nil
+end
+function Choice.buy()
+	if Choice.robux() then
+		remote:FireServer("Buy")
+	end
+end
+local offer, offerButton = Menu.word(sheet.page, 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -52), Size = UDim2.fromOffset(400, 48), Visible = false }, Choice.buy)
 
 local function paid(id)
 	for _, one in C.Paid do
@@ -120,8 +134,21 @@ for i, id in list do
 	tiles[i] = draw
 end
 
-local row = Odds.row(2, View.Art.Shop.Choose, "Eye", function()
+function Choice.open()
+	wants = false
 	sheet.open(first)
+end
+local row = Odds.row(2, View.Art.Shop.Choose, "Eye", function()
+	local any = now and now.all
+	for _, yes in now and now.paid or {} do
+		any = any or yes
+	end
+	if any then
+		Choice.open()
+	else
+		wants = true
+		Choice.buy()
+	end
 end)
 function Choice.draw()
 	if not now then
@@ -132,7 +159,7 @@ function Choice.draw()
 	for _, yes in now.paid do
 		any = any or yes
 	end
-	local sells = now.shop and price.All ~= nil
+	local sells = Choice.robux() ~= nil
 	if any then
 		row(true, "Your monster", called(now.pick), now.pick == "" and "The roll decides" or "Whenever it's your turn", nil, true)
 	else
@@ -145,11 +172,17 @@ function Choice.draw()
 	for _, draw in tiles do
 		draw()
 	end
+	if Choice.changed then
+		Choice.changed()
+	end
 end
 
 remote.OnClientEvent:Connect(function(o)
 	now = o
 	Choice.draw()
+	if wants and Choice.all() then
+		Choice.open()
+	end
 end)
 local function known(name)
 	return function(robux)

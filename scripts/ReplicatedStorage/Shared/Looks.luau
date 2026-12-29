@@ -11,7 +11,8 @@
                                   Client/Living), or the plain one, on which Looks.wear lays the colours
        Looks.beam(name)           colour and how strong, so that every colour is as bright to the eye as the plain one
        Looks.shape(name)          how wide its beam is (degrees), how much dimmer for that, and whether it is a flame that flickers
-     Nothing here has to do with being the monster or its odds: that is the odds menu at the left (Brady, 28 Dec 2026, Client/Odds).
+     Nothing here has to do with being the monster or its odds: that is the odds menu at the left (Brady, 28 Dec 2026, Client/Odds). The pass that
+     lets you pick your monster stands in both (Brady, 29 Dec 2026); its card is made by Client/Purse, its rules are Game/Choice.
      To add one: a line here. Names (the keys) are saved with the players, so never change a key and never give one away twice. ]]
 local rgb = Color3.fromRGB
 local M = Enum.Material

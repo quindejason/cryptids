@@ -8,6 +8,7 @@ import json, os, re, sys, time, urllib.request
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.path.join(HERE, "scripts/ReplicatedStorage/Shared")
 GAME = 10793283032
+GROUP = 965559933
 OTHER = {"A murder of crows": "A flock of crows"}  # the product has a milder name than the shop: Roblox reads product names
 
 def wanted():
@@ -25,8 +26,17 @@ def wanted():
     if i and price:
         yield "Second monster", int(price[1]), int(i[1])
 
+PASSES = set()
+def passes():
+    config = open(os.path.join(SHARED, "Config.luau"), encoding="utf-8").read()
+    m = re.search(r"Config\.Choice = \{.*?\tPass = (\d+).*?\tStudioPrice = (\d+)", config, re.S)
+    PASSES.add(int(m[1]))
+    yield "Pick your monster", int(m[2]), int(m[1])
+
 def ask(i):
     url = f"https://apis.roblox.com/developer-products/v1/developer-products/{i}/details"
+    if i in PASSES:
+        url = f"https://apis.roblox.com/game-passes/v1/game-passes/{i}/product-info"
     for t in range(4):
         try:
             with urllib.request.urlopen(url, timeout=20) as r:
@@ -38,7 +48,7 @@ def ask(i):
 
 bad, seen = 0, set()
 print(f"{'product':22}{'id':>12}{'code':>6}{'Roblox':>8}  sale  icon")
-for name, price, i in wanted():
+for name, price, i in [*wanted(), *passes()]:
     if i == 0:
         print(f"{name:22}{'none':>12}"); bad += 1; continue
     d = ask(i)
@@ -47,7 +57,10 @@ for name, price, i in wanted():
     if i in seen: wrong.append("id used twice")
     seen.add(i)
     if d.get("DisplayName") != name and d.get("Name") != name: wrong.append(f"is called {d.get('DisplayName')!r}")
-    if d.get("UniverseId") != GAME: wrong.append("belongs to another game")
+    if i in PASSES:  # a pass tells its owner, not its game
+        d["DisplayIconImageAssetId"] = d.get("IconImageAssetId")
+        if d.get("Creator", {}).get("CreatorTargetId") != GROUP: wrong.append("belongs to somebody else")
+    elif d.get("UniverseId") != GAME: wrong.append("belongs to another game")
     if sale and there != price: wrong.append("other price")
     if not d.get("DisplayIconImageAssetId"): wrong.append("no icon")
     if "--onsale" in sys.argv and not sale: wrong.append("not on sale")

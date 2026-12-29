@@ -2,7 +2,7 @@
        the lobby's right side    your level, what you have to spend, and four large pictures: the ways into the file (Brady, 28 Dec 2026: "Make the UI
                                  bigger ... spread it out". The left side belongs to the odds menu, Client/Odds)
        the file (Z, X, C, V)     the shop: everything there is as a small photograph with its name and its price, in five drawers, for Evidence or for
-                                 Robux. Nothing in it has to do with being the monster (Brady, 28 Dec). The looks: only what is yours. A click opens it: the
+                                 Robux. Nothing in it has to do with being the monster (Brady, 28 Dec), but for the pass to pick yours (29 Dec, Client/Choice). The looks: only what is yours. A click opens it: the
                                  thing itself, to turn round (Client/Inspect), and at the right a sheet with what it is and the button that buys it or puts it on
                                  (Brady, 29 Dec: "small preview and name, and when you click on it ... u can inspect it closer ... kinda like fortnite item shop")
        the voice                 the second page beside the looks (Client/Lines)
@@ -24,6 +24,7 @@ local Ash = require(script.Parent.Ash)
 local CaseFile = require(script.Parent.CaseFile)
 local Shown = { Crows = true, Burnt = true, Closed = true } -- the catches that have a body to show; the others are a flat picture
 local Lines = require(script.Parent.Lines)
+local Choice = require(script.Parent.Choice)
 local Prefs = require(script.Parent.Prefs)
 local Volume = require(script.Parent:WaitForChild("Volume"))
 local Eyes = require(script.Parent.Eyes)
@@ -810,6 +811,20 @@ for key, pack in Looks.Packs do -- a pack shows what is in it: the first three s
 	table.insert(cards, c)
 end
 
+-- The pass that lets you pick your monster. It lies among the monsters, first; opened, all of them can be looked at one after the other
+local PASS = {
+	Key = "PickMonster", Kind = "Pass", Drawer = "Monsters", Order = 0, Of = View.Config.pool(), Name = "Pick your monster",
+	Line = "Choose which monster you are, every time you're the monster.", About = "Change it whenever you like, in the odds menu. Random stays free.",
+}
+table.insert(cards, card(PASS, #cards + 1))
+View.image(cards[#cards].picture, View.Art.Shop.Choose, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
+local function pieceOf(look, key) -- one of what is in a pack or in the pass
+	if look.Kind == "Pass" then
+		return { Kind = "Monsters", For = key, Name = View.Config.Cryptids[key].Name } -- as it is, without a look
+	end
+	return Looks.get(key)
+end
+
 -- What Robux costs this player: only what is really on sale on the dashboard. In Studio, while a product isn't made yet, the price it is meant to have
 local prices = {}
 for _, c in cards do
@@ -854,7 +869,7 @@ end
 local function fillCard(c, on)
 	for _, v in c.parts or { c } do
 		local look = v.look
-		if on and not v.model and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or Shown[look.Key]) then
+		if on and not v.model and look.Kind ~= "Titles" and look.Kind ~= "Pass" and (look.Kind ~= "Catches" or Shown[look.Key]) then
 			v.model, v.camera.CFrame = thing(look)
 			v.rest = v.camera.CFrame
 			v.model.Parent = v.picture
@@ -867,6 +882,10 @@ end
 
 -- What a look is to this player: whether it is theirs, whether they wear it, what it costs, whether they can have it
 local function facts(look)
+	if look.Kind == "Pass" then
+		local robux = Choice.robux()
+		return "", Choice.all(), false, robux, Choice.all() or robux ~= nil
+	end
 	local slot = look.Of and "" or Looks.slot(look)
 	local own = mine.owns[look.Key] == true
 	local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
@@ -967,12 +986,13 @@ for i, a in { { "Before", "<", 0 }, { "After", ">", 1 } } do
 	end)
 end
 
-local KIND = { Lights = "LIGHT", Monsters = "MONSTER LOOK", Catches = "WHEN YOU CATCH SOMEBODY", Titles = "TITLE", Packs = "PACK" }
+local KIND = { Lights = "LIGHT", Monsters = "MONSTER LOOK", Catches = "WHEN YOU CATCH SOMEBODY", Titles = "TITLE", Packs = "PACK", Pass = "GAME PASS" }
 local FAIR = { -- what buying it doesn't do, said plainly
 	Lights = "Only a look. It shines as far as the plain flashlight and shows you no more.",
 	Monsters = "Only a look. Same size, speed and sounds, and no easier or harder to spot than the free one.",
 	Catches = "Only a look. Works with every monster you are.",
 	Titles = "Only in the lobby.",
+	Pass = "It doesn't make you the monster more often: the wheel still decides who is.",
 }
 local partRows = {}
 local function free() -- how much of the screen the sheet leaves
@@ -1022,7 +1042,7 @@ local function write() -- what stands on the sheet, from what the player has now
 		local key = look.Of and look.Of[i]
 		r.button.Visible = key ~= nil
 		if key then
-			r.words.Text = (piece == key and "> " or "   ") .. Looks.get(key).Name .. (mine.owns[key] and "  (yours)" or "")
+			r.words.Text = (piece == key and "> " or "   ") .. pieceOf(look, key).Name .. (look.Of and look.Kind ~= "Pass" and mine.owns[key] and "  (yours)" or "")
 			r.words.TextColor3 = piece == key and INKRED or INK
 		end
 	end
@@ -1033,7 +1053,7 @@ local function write() -- what stands on the sheet, from what the player has now
 	dCost.Text = cost and tostring(cost) or own and "Yours" or look.Level and "Level " .. look.Level or robux and "" or "Not on sale yet"
 	local words
 	if own then
-		words = on and "Take it off" or "Put it on"
+		words = look.Kind == "Pass" and "Pick one" or on and "Take it off" or "Put it on"
 	elseif robux then
 		words = "Buy it"
 	elseif look.Level then
@@ -1052,7 +1072,7 @@ local function write() -- what stands on the sheet, from what the player has now
 end
 local function lookAt(key) -- put it in the room: the look itself, or a piece of a pack
 	piece = shownCard.look.Of and key or nil
-	Inspect.show(Looks.get(key), free())
+	Inspect.show(piece and pieceOf(shownCard.look, key) or Looks.get(key), free())
 	list.CanvasPosition = Vector2.zero
 	write()
 end
@@ -1089,7 +1109,7 @@ end)
 arrows[2].button.Activated:Connect(function()
 	onward(1)
 end)
-for i = 1, 6 do -- as many as the largest pack holds
+for i = 1, math.max(6, #PASS.Of) do -- as many as the largest pack holds
 	local b = press(dParts, i, 0)
 	b.Size = UDim2.new(1, 0, 0, 38)
 	local w = typed(b, 20, { Size = UDim2.fromScale(1, 1), TextXAlignment = Left, TextWrapped = false })
@@ -1125,7 +1145,15 @@ dBuy.Activated:Connect(function()
 	end
 	dBuyScale.Scale = 0.95
 	TweenService:Create(dBuyScale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	if own then
+	if look.Kind == "Pass" then
+		if own then -- the file shuts and the page with all of them opens (Client/Choice)
+			Purse.shut()
+			Choice.open()
+		else
+			Sounds.play("Type", 0.5)
+			Choice.buy()
+		end
+	elseif own then
 		Sounds.play(on and "Paper" or "PaperSlap", 0.6)
 		remote:FireServer("Wear", on and "" or look.Key, slot)
 	elseif robux then -- Roblox's own window asks, so nothing here asks a second time
@@ -1196,10 +1224,10 @@ function Purse.draw()
 		local look = c.look
 		local slot, own, on, robux, can = facts(look)
 		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
-		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (not look.Of or Looks.worth(look, mine.owns) > look.Robux)
-		c.button.Visible = look.Kind == drawer and (page == "Shop" and sold or page == "Looks" and own)
+		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (look.Kind ~= "Packs" or Looks.worth(look, mine.owns) > look.Robux)
+		c.button.Visible = (look.Drawer or look.Kind) == drawer and (page == "Shop" and sold or page == "Looks" and own and look.Kind ~= "Pass")
 		count += c.button.Visible and 1 or 0
-		c.button.LayoutOrder = c.order + (page == "Shop" and (own and 1000 or robux and -500) or 0) -- the ones with a body of their own first, what is yours already goes to the end
+		c.button.LayoutOrder = c.order + (page == "Shop" and (own and 1000 or look.Drawer and -1000 or robux and -500) or 0) -- the ones with a body of their own first, what is yours already goes to the end
 		fillCard(c, open and c.button.Visible)
 		c.can = can
 		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
@@ -1246,6 +1274,11 @@ local function toggle(on)
 	end
 	Purse.draw()
 end
+function Purse.shut()
+	toggle(false)
+	Purse.open = false -- at once: the page that opens now stands in its place
+end
+Choice.changed = Purse.draw
 local function openTo(to) -- a way in: opens the file at that page, goes to it, or shuts the file if it is the page that is open
 	if watching and to ~= "Cases" then
 		return

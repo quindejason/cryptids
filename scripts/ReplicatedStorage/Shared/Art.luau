@@ -45,7 +45,7 @@ Art.Shop = {
 	Boost3 = "rbxassetid://116543516652506",
 	Boost4 = "rbxassetid://77820428651536",
 	Second = "rbxassetid://99107674782006",
-	Choose = "", -- art/ui/game/shop_choose.png
+	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
