@@ -144,10 +144,10 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UIClick },
 local ROUND = { strike = true, turn = true, swing = true, lane = true, hold = true, needle = true }
 local AIM = 0.6 -- strike: where the two rings meet
 -- How much is lit: a quarter of a second in all of them, an eighth to each side (until 28 Dec a third to half a second. Brady, 29 Dec 2026: "a bit harder to do and u fail more")
-local ROOM = { strike = 0.2, turn = 0.2, swing = 0.08, lane = 0.12, hold = 0.22, needle = 0.28 }
+local ROOM = { strike = 0.2, turn = 0.2, swing = 0.08, lane = 0.12, hold = 0.22, needle = 0.32 }
 local SPILL = 1 -- hold: full, and over
-local SINK, KICK, OVER = 0.5, 0.24, 0.86 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: a little more than one press a second keeps it in the orange, hurrying ends in the red.
-local DRAG = 0.4 -- needle: the load is heavier and lighter by so much, slowly, so the same beat doesn't do for ever
+local SINK, KICK, OVER = 0.42, 0.26, 0.86 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: a press every 1 to 1.2 s keeps it in the orange (worked out, 29 Dec 2026), hurrying ends in the red.
+local DRAG = 0.35 -- needle: the load is heavier and lighter by so much, slowly, so the same beat doesn't do for ever
 local ONCE = { strike = 1.2, turn = 1.2, swing = T.Beat, lane = 1.3, hold = 1.1, needle = 1 } -- seconds for the mark to go its way once
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
 	local n = k % 2
