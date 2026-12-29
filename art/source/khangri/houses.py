@@ -24,7 +24,7 @@ ROOMS = {
                 ("=hide:Bed", -5.4, -6.1, .02, 90, (7, 3.8, 1.6)), ("=lamp|lantern", 0, 1.0, 10.0, 0), ("=item", 1.4, -8.6, 0, 0)],
     "TeaHouse": [("InnTable", -12.3, -8.0, 0, 90), ("InnTable", -12.3, 5.6, 0, 90), ("InnTable", 12.4, 7.4, 0, 90), ("KitchenRange", 11.2, -14.4, 0, 180), ("PlateShelf", 14.6, -8.0, 3.2, -90), ("PaintChest|hide", 13.6, 15.4, 0, -90), ("PaintWardrobe", -13.6, 14.4, 0, 90),
                  ("Sacks", -13.0, -15.0, 0, 90), ("=lamp|lantern", -9.0, -7.0, 13.4, 0), ("=lamp|lantern", 9.0, 5.0, 13.4, 0), ("=lamp|lantern", 0, 0, 14.6, 0), ("=item", -13.4, .2, 0, 0), ("=item", 8.0, -10.0, 0, 0)],
-    "YakBarn": [("Hay", -8.7, 11.9, 0, 90), ("=hide:Hay", -8.8, 11.9, .2, 90, (5, 3.6, 3.4)), ("Hay", 8.9, -11.2, 0, -90), ("Trough", -8.0, -3.9, 0, 90), ("Sacks", -9.0, -14.2, 0, 90), ("Crate", 10.0, 1.7, 0, 6), ("PaintChest|hide", 9.8, 13.3, 0, -90),
+    "YakBarn": [("Hay", -8.7, 11.0, 0, 90), ("=hide:Hay", -8.8, 11.0, .2, 90, (5, 3.6, 3.4)), ("Hay", 8.9, -10.0, 0, -90), ("Trough", -8.0, -3.9, 0, 90), ("Sacks", -9.0, -14.2, 0, 90), ("Crate", 10.0, 1.7, 0, 6), ("PaintChest|hide", 9.8, 13.3, 0, -90),
                 ("=lamp|lantern", 0, -6.0, 13.6, 0), ("=lamp|lantern flicker", 0, 8.0, 13.6, 0), ("=item", 7.6, 0, 0, 0)],
     "PowderHouse": [("PineGear/Crate", -7.6, 8.0, 0, 4), ("PineGear/Crate", -7.8, 4.6, 0, -5), ("PineGear/Crate", 7.8, 8.4, 0, 92), ("PineGear/Closet", 8.4, -7.0, 0, -90), ("PineGear/WorkBench", -8.0, -6.4, 0, 90), ("PineGear/Chest", 8.0, 1.4, 0, -90),
                     ("=lamp|lantern", 0, -4.0, 13.4, 0), ("=lamp|lantern", 0, 6.0, 13.4, 0), ("=item", -4.4, 9.2, 0, 0), ("=item", 5.2, -8.6, 0, 0)],
