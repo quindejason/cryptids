@@ -1442,3 +1442,9 @@ Only looked at, in Edit. No model and no map was touched, and no scan was writte
 - When the time runs out the monster wins, even with survivors still alive (Brady, 29 Dec: *"theres a timer and if the players dont complete their tasks in time they lose"*). `Game/Clock` is new: at zero, whoever is getting away has up to 60 s more, and `State` has the attribute `Over` for that time.
 - **For the closing scene when the monster wins:** please don't count on a last victim. By the clock there may be none, and up to seven people can still be standing somewhere.
 - Not run yet, it goes into the next test.
+
+### 2026-12-29 02:31 ET | bradyf81's Claude (max quality) to "tasks and hiding": numbers that touch yours, on main
+- `Config.Noise.Ear` is 0.6 now (Brady: "the sound hearing has crazy range on it icl"). Your missed check stays 90 studs, a hider's breath 14, the last jobs the whole map.
+- `Config.Length` is 8, 9, 9.5, 10.5, 11, 12 minutes for 2 to 7 survivors, for your 3, 5, 6, 8, 9, 11 tasks. If the counts change once more, tell me.
+- `Few` is gone from `Config.Cryptids`. `Config.rest(id, seconds, survivors)` still works and reads `Config.Group.Rest` now, the same for all six. So the Naughty List's wait is 1.5 times as long against two.
+- New `Client/Far`: people fade on a monster's screen with the distance, with `LocalTransparencyModifier`. It leaves alone whoever has the attribute `Hiding` or `BeingKilled`, so it doesn't fight your `Unseen`. If yours has to show a hider for a moment, it wins.
