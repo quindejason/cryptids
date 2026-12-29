@@ -453,7 +453,7 @@ function Beat.step(dt)
 	local kind = b.o.kind
 	local says = rule(kind)
 	if b.o.why then -- "Breathe with them: click and hold, let go in the orange"
-		says = b.o.why .. ": " .. says:sub(1, 1):lower() .. says:sub(2)
+		says = b.o.why .. ": " .. says:gsub("^Faster: ", "") -- one colon is enough, and with both it ran out of the panel
 	end
 	line.Text, line.TextColor3 = b.o.line or says, View.Bone
 	below(not b.o.quit)
@@ -512,6 +512,8 @@ function Beat.step(dt)
 	smallLeft.Visible, smallFill.Size, smallFill.BackgroundColor3 = left.Visible, leftFill.Size, leftFill.BackgroundColor3
 	local pops = 1.35 - 0.35 * b.seen -- it jumps in, a little too large
 	dialScale.Scale, laneScale.Scale = pops, pops
+	local wide = 590 - 175 * (1 - b.seen) -- no empty dark place beside the word while there is nothing to press
+	smallBack.Position, smallBack.Size = UDim2.new(0.5, 325 - wide / 2, 0.5, -4), UDim2.new(0, wide, 1, 16)
 	dial.Visible, lane.Visible = kind ~= "lane" and b.seen > 0.02, kind == "lane" and b.seen > 0.02
 	dial.Position = UDim2.new(0.5, -62 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 	local faint = b.on and b.frame >= b.begins and 0 or 0.65 -- not yet, or over
