@@ -42,12 +42,12 @@ local function field(piece, size, cols, rows, dx, dz)
 	return list
 end
 local TALL = {
-	Bigfoot = { pineA, { "roots of a giant", 19, 33, { { "RootWall", 0, 0, 0, 1, 0.7 } } }, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineA, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, 0, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
-	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
+	Bigfoot = { pineA, { "roots of a giant", 19, 33, { { "RootWall", 0, -10, 0, 1, 0.7 } } }, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineA, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
+	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
+	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
 	Double = { { "corn", 27, 13, field("CornRow", 1.08, 3, 3, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	Wendigo = { snowA, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } } },
+	Wendigo = { snowA, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
 }
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
 	Bigfoot = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
@@ -607,6 +607,12 @@ return function(map, o)
 		local p = cf.Position - centre
 		table.insert(placed, ("%s %.0f %.0f"):format(kind, p.X, p.Z))
 	end
+	local paint = {} -- the colour the maps gave each piece in the end: a new one looks like the ones that stand there
+	for _, d in map.Scenery:GetDescendants() do
+		if d:IsA("MeshPart") and not d:IsDescendantOf(folder) then
+			paint[d.Name .. d.MaterialVariant] = paint[d.Name .. d.MaterialVariant] or d.Color
+		end
+	end
 	local function lay(kind, cf)
 		for _, p in kind[4] do
 			local spot = cf * CF(p[2], 0, p[3])
@@ -654,8 +660,8 @@ return function(map, o)
 
 	-- the large things, the barest place first
 	local most, rows = o.tall or 34, o.low or 24
-	local tried = {}
-	for _ = 1, 400 do
+	local tried, turn_, last = {}, 1, 0
+	for _ = 1, 900 do
 		if #tall >= most then
 			break
 		end
@@ -673,7 +679,21 @@ return function(map, o)
 			end
 		end
 		if not best or much < (o.least or 5) then
-			break
+			if turn_ == 3 then
+				break
+			end
+			turn_ += 1 -- what we counted on and what is really hidden now are two things: look again, twice
+			local n = #tall
+			measure()
+			for _, s in spots do
+				s.old = true
+			end
+			table.clear(tried)
+			if n == last then
+				break
+			end
+			last = n
+			continue
 		end
 		tried[best.i] = true
 		local done = false
@@ -747,6 +767,11 @@ return function(map, o)
 		end
 	end
 
+	for _, d in folder:GetDescendants() do
+		if d:IsA("MeshPart") then
+			d.Color = paint[d.Name .. d.MaterialVariant] or d.Color
+		end
+	end
 	local after = measure()
 	table.insert(lines, say("after", after))
 	local parts = 0
