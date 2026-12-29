@@ -73,7 +73,7 @@ local function hands(dt)
 	local char = View.char()
 	local name = char and char:GetAttribute("Carrying")
 	local item = name and char:FindFirstChild(name)
-	if not (item and item.PrimaryPart and View.playing()) or char:GetAttribute("BeingKilled") then
+	if not (item and item.PrimaryPart and View.playing()) or char:GetAttribute("BeingKilled") or char:GetAttribute("Working") == "Fill" then -- Fill: it lies in the grave (Client/Work)
 		giveBack()
 		return
 	end

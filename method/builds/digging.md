@@ -23,6 +23,7 @@ Drawn from how hand digging works, not from a filmed reference: both knees down 
 ## Things that move with the hands
 - **Earth** (`Client/Work`, `handful`): it lies in the hands from .17 to .405 of each half and flies .38 s to the side they throw it. `Gait.at(char)` says which move somebody is in and where in it. The heap beside the hole then grows with the bar.
 - **The handle** (tag `Pumped`): it is where the hands are, on every screen, and it turns across whoever stands there. It doesn't matter how tall they are or which side they came from. The server only says `Down` at the end.
+- **What somebody carries to a job** (`lay` in `Client/Work`): while they fill a grave the bone lies in it, on every screen, and it is back in their hand when they stop. It used to go through the ground with their left hand.
 - **A job whose hands lie on the thing** needs `near` in `Shared/Jobs` (1.88 here): then they stand .75 from the wood instead of 1.6.
 
 ## For the next one

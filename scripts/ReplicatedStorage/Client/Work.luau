@@ -168,6 +168,35 @@ local function handful(w, s, char)
 	local k = (os.clock() - f.at) / FLIES
 	f.m:PivotTo(k < 1 and CF(f.from.Position:Lerp(f.to, k) + V3(0, 1.1 * math.sin(k * pi), 0)) * f.from.Rotation * CFrame.Angles(4 * k, 0, 3 * k) or GONE)
 end
+-- While somebody fills a grave, what they brought lies in it, and both hands are free (it went through the ground with their left hand, 29 Dec 2026).
+-- Only here, on this screen: the server still has it in their hand, so they keep it when they stop. Client/Start does the same with your own
+local laid = {} -- char -> { weld, hand, C0 }
+local function lay(char, at)
+	local l = laid[char]
+	if not at then
+		if l then
+			laid[char] = nil
+			if l.weld.Parent and l.hand.Parent then
+				l.weld.Part0, l.weld.C0 = l.hand, l.C0
+			end
+		end
+		return
+	end
+	local item, root = char:FindFirstChild(char:GetAttribute("Carrying") or "?"), char:FindFirstChild("HumanoidRootPart")
+	local grip = item and item:IsA("Model") and item.PrimaryPart
+	local weld = grip and grip:FindFirstChildOfClass("Weld")
+	if not weld or not root or weld:GetAttribute("Own") then -- your own view gives it back first
+		return
+	end
+	if not l and weld.Part0 then
+		l = { weld = weld, hand = weld.Part0, C0 = weld.C0 }
+		laid[char] = l
+	end
+	if l and l.weld == weld then
+		weld.Part0 = root
+		weld.C0 = root.CFrame:ToObjectSpace(at)
+	end
+end
 Kinds.heap = {
 	begin = function(w, s)
 		w.heaps, w.fists = {}, {}
@@ -211,7 +240,14 @@ Kinds.heap = {
 				end
 			end
 		end
-		if not s.feed then
+		if s.feed and not s.pile then
+			for _, char in workspace:GetChildren() do
+				local at = char:GetAttribute("Working") == "Fill" and char:GetAttribute("WorkAt")
+				if at and (at - w.on.Position).Magnitude < 1 then
+					lay(char, CF(w.aim + V3(0, 0.45 - 0.5 * (done + flow) / s.n, 0)) * w.pane.Rotation * CFrame.Angles(pi / 2, 0, 0.3))
+				end
+			end
+		else
 			for _, char in workspace:GetChildren() do
 				local at = char:GetAttribute("Working") == "Dig" and char:GetAttribute("WorkAt")
 				if at and (at - w.on.Position).Magnitude < 1 or w.fists[char] then -- the last one still comes down after they have stopped
@@ -593,6 +629,11 @@ end
 local walked, turned, yaw = 0, nil, nil
 function Work.step(dt)
 	pumped(dt)
+	for char in laid do
+		if not char.Parent or char:GetAttribute("Working") ~= "Fill" then
+			lay(char)
+		end
+	end
 	for _, part in CollectionService:GetTagged("Worked") do
 		if part:IsDescendantOf(workspace) then
 			draw(part, dt)
