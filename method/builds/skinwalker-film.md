@@ -1,6 +1,6 @@
 # The Skinwalker's second opening film: twenty-two arrived
 - **Made by, and when:** quindejason's Claude (a helper for the film), 28 Dec 2026
-- **Status:** built and played in a real round in Studio. **Not switched on:** the game still plays `Cinema/Films/Double`. No voice yet, captions only. quindejason hasn't seen it
+- **Status:** built and played in a real round in Studio. **Not switched on:** the game still plays `Cinema/Films/Double`. Its ten lines were recorded on 28 Dec by our own narrator. quindejason hasn't seen it
 - **Script:** `Cinema/Films/DoubleCrowd`, 57.8 s, six takes. Story and words: `plan/our-four/5b-the-skinwalker-in-the-crowd.md`
 
 ## What the other films do well, and what this one took from them
@@ -37,9 +37,9 @@
 | `ToldDoubleBoard` | 0.7 | 31.1 | Board up the doors. It can't get through. |
 | `ToldDoubleGraves` | 0.8 | 39.2 | Find the ones it buried. It can't wear their faces again. |
 | `ToldDoubleAnyone` | 0.9 | 47.9 | It can look like anyone you came with. |
-| `ToldDoubleHand` | 5.4 | 52.4 | But it holds its light... in the wrong hand. |
+| `ToldDoubleHandTwo` | 5.4 | 52.4 | But it holds its light... in the wrong hand. |
 
-`Client/Films/Double` leaves out sounds that aren't in `Shared/Audio`. **Careful: `ToldDoubleHand` is already there.** It is the old film's line, "in the left hand", and it is heard in take 6 until the new one replaces it.
+`ToldDoubleHand` without "Two" is the old film's line, "in the left hand". This film no longer plays it.
 In `Board` the second sentence should begin about 2.5 s after the first word, in `Graves` about 3 s: that is when the captions change.
 
 ## How it is made

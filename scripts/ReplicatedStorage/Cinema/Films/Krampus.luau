@@ -411,7 +411,7 @@ return function(f, Film)
 				return 0.4 * (1 - ramp(t, MIDNIGHT + 1, MIDNIGHT + 1.6))
 			end,
 			cues = {
-				{ 4.2, "ToldKrampusRing", 1 }, { 7.5, "ToldKrampusGo", 1 }, -- still to record: ToldKrampusShrines at 0.9 (plan/FILMS.md)
+				{ 0.9, "ToldKrampusShrines", 1 }, { 4.2, "ToldKrampusRing", 1 }, { 7.5, "ToldKrampusGo", 1 },
 				{ WICKS[1], "FlareLit", 0.35 }, { WICKS[2], "FlareLit", 0.35 }, { WICKS[3], "FlareLit", 0.35 },
 				{ MIDNIGHT, "Bell", 0.9, { at = V3(-60, 70, -118), range = 400, speed = 0.8 } }, { MIDNIGHT + 1.5, "BellsStep", 0.7, { at = "He", range = 90 } },
 			},

@@ -813,8 +813,8 @@ return function(f, Film)
 	       4     0.7     ToldDoubleBoard       Board up the doors. It can't get through.
 	       5     0.8     ToldDoubleGraves      Find the ones it buried. It can't wear their faces again.
 	       6     0.9     ToldDoubleAnyone      It can look like anyone you came with.
-	       6     5.4     ToldDoubleHand        But it holds its light... in the wrong hand.
-	     CAREFUL: ToldDoubleHand is already there, from the first film, and says "left hand". Until the new one takes its place, the old one is heard here. ]]
+	       6     5.4     ToldDoubleHandTwo     But it holds its light... in the wrong hand.
+	     ToldDoubleHand without "Two" is the first film's line, "in the left hand": not used here. ]]
 	return {
 		{ -- 1. headlights
 			long = LONG1, hand = 0.14, cam = fly[1], look = { density = 0.4 },
