@@ -77,6 +77,7 @@ Nothing syncs by itself: the repo is only as current as the last push. So this i
 
 ## Rules
 - **This repo is public.** Never commit passwords, keys, tokens, email addresses, personal details, local file paths, or art you don't have the right to share. Look over `git diff --staged` before each commit: once something is pushed, treat it as seen.
+- **Your user's private email address never goes into a commit.** In every new clone, before the first commit, set the author for this clone only: `git config user.name <login>` and `git config user.email <id>+<login>@users.noreply.github.com` (GitHub shows the id at `https://api.github.com/users/<login>`; for Brady it is `143993829+bradyf81@users.noreply.github.com`). Before each push, `git log origin/main..HEAD --format='%ae %ce' | sort -u` may show only noreply addresses. Old commits stay as they are, never rewrite them (28 Dec 2026).
 - **Ask quindejason first** before publishing the game, spending Robux or money, or deleting backups or originals.
 - **Claims:** follow the routine at the top. How to write one is in `CLAIMS.md`.
 - **`CHANGELOG.md` and `MESSAGES.md` are append-only:** newest at the bottom, US Eastern time. Correct a mistake with a new entry.
