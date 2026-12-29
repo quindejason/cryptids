@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Hinge = require(script.Parent.Hinge)
+local Unseen = require(script.Parent.Unseen)
 local Sounds = require(script.Parent.Sounds)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local SLOTS, SIZE, GAP = 8, 82, 8
@@ -164,8 +165,9 @@ end)
 -- Doors and lids, for everybody who is near enough to see them.
 local function swing(part)
 	local open = part:GetAttribute("Ajar") == true
+	local crack = not (part:GetAttribute("Quiet") and Unseen.monster()) and part:GetAttribute("Crack") or 0 -- it sees no crack until it knows (Game/Hides)
 	for _, d in part:GetChildren() do
-		Hinge.move(d, open and 1 or part:GetAttribute("Crack") or 0, open and 0.45 or 0.3, open and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+		Hinge.move(d, open and 1 or crack, open and 0.45 or 0.3, open and Enum.EasingDirection.Out or Enum.EasingDirection.In)
 	end
 end
 local function find(map)
@@ -176,9 +178,11 @@ local function find(map)
 			if not part then
 				break
 			end
-			part:GetAttributeChangedSignal("Ajar"):Connect(function()
-				swing(part)
-			end)
+			for _, change in { "Ajar", "Quiet" } do
+				part:GetAttributeChangedSignal(change):Connect(function()
+					swing(part)
+				end)
+			end
 		end
 	end
 end

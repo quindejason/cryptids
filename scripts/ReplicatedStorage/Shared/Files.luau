@@ -58,7 +58,7 @@ Files.Krampus = {
 	Setting = "A village in the Alps on 5 December, the night before Saint Nicholas. Seven straw costumes stand in the streets.",
 	Lore = "Krampus may take somebody from every house the saint has not been to. Tonight the saint is not coming.",
 	Abilities = {
-		Chain = "He looks at you until he has you, then throws his chain and reels you in. A wall or a tree in the way snaps it.",
+		Chain = "He whirls his chain, throws it where he looks and reels you in. A wall or a tree in the way snaps it.",
 		["The Naughty List"] = "For a few seconds he sees everybody who has just made a mistake at their work. His bells ring loudly meanwhile.",
 	},
 	Passive = "When he stands still his bells are silent, and he looks like one of the costumes.",
@@ -91,7 +91,7 @@ Files.Bigfoot = {
 	Lore = "The loggers found prints sixteen inches long, and trees broken off higher than a man can reach. It was here before the camp, and it wants the valley back.",
 	Abilities = {
 		["Ground slam"] = "It strikes the ground, and nobody near it can run for a while. Anything solid between you stops it.",
-		Scent = "It sniffs, and sees every step you took in the last 15 seconds. Creep, wade or hide, and you leave none.",
+		Scent = "It finds your footprints, a minute old and more. From a single one it can smell your whole way, up to where you are now. Creep, climb or wade, and you leave none.",
 	},
 	Passive = "It hears anyone who runs, and any engine.",
 	Goal = {

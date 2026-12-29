@@ -392,7 +392,7 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < math.max(s.smokeUntil or 0, actor.blindUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
@@ -442,7 +442,7 @@ function Bots.cryptid(actor, kit)
 				if d > 45 and os.clock() - (actor.chasedAt or 0) > 5 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
-			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
+			elseif d > 12 and d < (flies and 80 or actor.char:GetAttribute("CryptidId") == "Krampus" and 28 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end

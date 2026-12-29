@@ -161,6 +161,9 @@ local roster, rosterFor = {}, nil
 
 local function noteWitnesses()
 	for _, char in View.actors("Survivor") do
+		if char:GetAttribute("Copy") then -- somebody in the closing film
+			continue
+		end
 		-- by name, not by body: somebody whose body was made again stood in the list twice, once as missing
 		local person = roster[char.Name] or { name = char:GetAttribute("DisplayName") or "Someone" }
 		roster[char.Name] = person
@@ -324,12 +327,12 @@ function Story.step(dt)
 			slash(t / 0.08, 560 * slam(t))
 			say(big, "You went missing", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
-			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and (State:GetAttribute("Cryptid") == "ElSilbon" and 1 or 0.94) or 0.35 -- it is dark in a basket, and black in a sack
+			goal = 0 -- they see it from outside (Client/KillCam), also how they go into a sack or a basket: nothing dark over it until it is done
 		end
 	elseif phase == "Results" then
 		local t = Config.Times.Results - left
 		local won = State:GetAttribute("Winner") == "Survivors"
-		goal = left < 0.7 and 1 or 0.84 * math.min(1, t)
+		goal = left < 0.7 and 1 or (View.closing == "stays" and 0.66 or 0.84) * math.min(1, t) -- behind it he still stands there (Client/Closing)
 		local out = math.clamp((left - 0.2) / 0.4, 0, 1)
 		for l, y in { [small] = -96, [big] = -14, [under] = 129 } do
 			l.Position = UDim2.new(0.5, -232, 0.5, y)
@@ -379,7 +382,7 @@ function Story.step(dt)
 			Story.diedAt = nil
 		end
 	end
-	Skip.step(phase == "Cutscene" and info ~= nil)
+	Skip.step((phase == "Cutscene" or phase == "Hunt" and View.closing ~= nil) and info ~= nil)
 	-- Cuts are instant going dark, and soft coming back.
 	if phase == "Cutscene" or phase == "Roll" then
 		veilNow = math.clamp(goal, 0, 1)

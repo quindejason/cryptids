@@ -71,16 +71,18 @@ local function through(i)
 	end
 end
 Films.East, Films.West = through(1), through(2)
-Films.Dawn = Films.East -- the last one held out until first light
 
--- nobody came out. Their tracks lead up to the shut tunnel, and the wind fills them one after another
+-- Nobody came out. Their tracks go up to the shut tunnel and end where he stands, bent over the last one. The wind fills them behind him. He straightens up, turns round,
+-- sees one more, and roars
 function Films.Lost(stage)
+	local ramp = stage.ramp
 	local way = stage.map.Props.Tunnel1.CFrame
+	local STOOD = -15 -- studs before the tunnel
 	local rays = RaycastParams.new()
 	rays.FilterType, rays.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 	local prints = {}
-	for k = 1, 22 do
-		local at = (way * CF((k % 2 * 2 - 1) * 0.55 + math.sin(k * 0.5) * 0.8, 0, -7 - k * 1.55)).Position
+	for k = 1, 16 do
+		local at = (way * CF((k % 2 * 2 - 1) * 0.55 + math.sin(k * 0.5) * 0.8, 0, STOOD - 3.4 - k * 1.55)).Position
 		local hit = workspace:Raycast(at + V3(0, 8, 0), V3(0, -40, 0), rays)
 		if hit then
 			local on = CFrame.lookAt(hit.Position, hit.Position - way.LookVector, hit.Normal)
@@ -96,21 +98,47 @@ function Films.Lost(stage)
 			table.insert(prints, foot)
 		end
 	end
-	local drift = stage.point(V3(24, 1, 34), (way * CF(0, -7, -22)).Position)
-	stage.cloud(drift, Color3.fromRGB(222, 230, 244), 26, 7, 3, 2.4)
+	local at = stage.floor((way * CF(0.4, -6, STOOD)).Position, 6)
+	local eye = stage.floor((way * CF(4.6, -6, STOOD - 17.5)).Position, 6) + V3(0, 3.1, 0)
+	local him = stage.actor(at, (way * CF(0, 0, 0)).Position)
+	him.pose("Track")
+	him.settle(1.5)
+	local drift = stage.point(V3(24, 1, 34), (way * CF(0, -7, STOOD - 6)).Position)
+	stage.cloud(drift, Color3.fromRGB(222, 230, 244), 20, 7, 3, 2.4)
+	local gust = stage.cloud(stage.point(V3(5, 5, 5), at + V3(0, 5, 0)), Color3.fromRGB(150, 162, 188), 0, 8, 14, 1.5) -- darker than the snow: lit by the lamp behind him it burned the wall white
+	stage.lamp(Color3.fromRGB(160, 184, 226), 34, 1, (way * CF(-9, 5, STOOD - 9)).Position)
+	stage.lamp(Color3.fromRGB(190, 206, 236), 24, 0.5, (way * CF(8, 6, STOOD + 7)).Position) -- the outline of his fur
+	local cue = stage.cues({
+		{ 0.2, function() Sounds.at("YetiSniff", at, 0.9, 200) end },
+		{ 2.1, function() him.pose("Tall") end },
+		{ 4.4, function()
+			him.pose(nil)
+			him.act("Bellow")
+			Sounds.at("YetiRoar", at, 1, 500)
+		end },
+		{ 4.75, function() gust:Emit(16) end },
+		{ 6.5, function() him.pose("Loom") end },
+	})
 	Sounds.play("EerieWind", 0.6)
-	local called = false
+	stage.stays()
 	stage.each(function(t)
-		for k, p in prints do -- the furthest from the tunnel first
-			local gone = math.clamp((t - 0.7 - (#prints - k) * 0.2) / 0.9, 0, 1)
+		cue(t)
+		for k, p in prints do -- the wind takes the ones behind him first
+			local gone = math.clamp((t - 0.9 - (#prints - k) * 0.24) / 0.9, 0, 1)
 			p[1].Transparency, p[2].Transparency = 0.2 + 0.8 * gone, 0.2 + 0.8 * gone
 		end
-		if t > 3.4 and not called then
-			called = true
-			Sounds.at("YetiFar", (way * CF(60, 20, -160)).Position, 1.2, 1200)
+		local turn = math.pi * ramp(t, 2.6, 4.1)
+		local to = CFrame.lookAt(at * V3(1, 0, 1), eye * V3(1, 0, 1))
+		him.go(at, (to * ANG(0, math.pi - turn, 0)).LookVector)
+		him.look(t > 2.8 and eye or nil)
+		if t > 4.8 and t < 6.2 then
+			Eyes.shake = math.max(Eyes.shake, 0.35 * (1 - ramp(t, 5.4, 6.2)))
 		end
-		return CFrame.lookAt((way * CF(5.5 - 0.3 * t, -2.2 + 0.12 * t, -42 + 1.7 * t)).Position, (way * CF(0, -3.4 + 0.35 * t, 0)).Position)
+		local k = ramp(t, 0, 5)
+		return CFrame.lookAt(eye:Lerp(at + V3(0, 3.1, 0), 0.16 * k), at + V3(0, 3.6 + 1.2 * k, 0))
 	end)
 end
+
+Films.Out = Films.East -- if the scenario hasn't said which
 
 return Films

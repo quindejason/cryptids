@@ -5,13 +5,14 @@
 -- One rule for the eyes: what is dark still needs you, what burns is done.
 local Actors = require(script.Parent.Parent.Actors)
 local Anywhere = require(script.Parent.Parent.Anywhere)
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Naughty = require(script.Parent.Parent.Naughty)
 local State = game:GetService("ReplicatedStorage").State
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
 local APART = 150 -- studs between two of tonight's places of one kind, so that he can't stand beside both
 local BETWEEN = 60 -- and between a shrine and a pair of boots
-local FAR_OFF = 95 -- nothing to do closer than this to where they start
+local FAR_OFF = Config.Start.Far -- nothing to do closer than this to where they start
 local AREA = { 260, 270, 290, 320, 360, 420 } -- with 3, 4, .. 8 people: how far from where they start tonight's work may lie. A small lobby plays on a small part of the map
 local AGAIN = 7 -- seconds until a present that got lost lies there again
 

@@ -94,7 +94,7 @@ Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shou
 	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
 }
 
-Specs.Double = { -- the Skinwalker, second body: hairless and nearly human. 9.4 studs on its legs, 4 on its hands and feet. art/source/skinwalker
+Specs.DoubleBare = { -- the Skinwalker, second body: hairless and nearly human. 9.4 studs on its legs, 4 on its hands and feet. art/source/skinwalker
 	tall = 4.72,
 	tint = { skin = Color3.fromRGB(134, 125, 117), Eyes = Color3.fromRGB(128, 122, 112) }, -- as painted, every flashlight burned him paper white
 	root = V3(2, 2, 1),
@@ -108,6 +108,18 @@ Specs.Double = { -- the Skinwalker, second body: hairless and nearly human. 9.4 
 	soft = {},
 	hull = { V3(1.9, 4.6, 1.9), V3(0, -0.22, 0) }, -- where the first body had it over the ground: it still fits through every door, on all fours as it goes
 	eyes = { V3(0.18, 4.05, -1.17), V3(-0.18, 4.05, -1.17) },
+}
+
+Specs.Double = { -- the Skinwalker everybody has (Brady, 29 Dec 2026): long black hair and a borrowed face, on the bones of DoubleBare. art/source/double, onto.py
+	tall = 4.72,
+	tint = { skin = Color3.fromRGB(128, 122, 118), fur = Color3.fromRGB(150, 160, 182), Eyes = Color3.fromRGB(150, 146, 140) }, -- as painted, every lamp made a zebra of him: chalk skin, brown hair
+	root = V3(2, 2, 1),
+	mark = { "Jaw", V3(0, 3.89, -1.20) },
+	joints = Specs.DoubleBare.joints, -- one skeleton, so that moves, blow, own view and films fit every look of his
+	on = { Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg" },
+	soft = { Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
+	hull = Specs.DoubleBare.hull,
+	eyes = { V3(0.15, 4.23, -1.48), V3(-0.16, 4.17, -1.50) }, -- one of them has slipped
 }
 
 Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Client/Wings moves. art/source/mothman

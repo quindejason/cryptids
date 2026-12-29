@@ -77,6 +77,7 @@ return function(f, Film)
 	end
 	birch.WorldPivot = CF(f.c + TREE) * deg(0, 40)
 	local trunk = People.copy(f, "Trunk", birch)
+	People.charm(f, "Wendigo")
 	trunk:ScaleTo(85 / trunk:GetExtentsSize().Y) -- every birch on the map has its own size
 	local wide = trunk:GetScale()
 	-- the Wendigo, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
@@ -224,7 +225,7 @@ return function(f, Film)
 	-- her way home: past the two of you, not through you, and then along the rope. s = how far she has walked
 	local way = {}
 	do
-		local a, b, c = V3(MOUND.X, 0, MOUND.Z + 0.4), V3(MOUND.X - 8, 0, MOUND.Z + 0.4), V3(-24.6, 0, -74.5)
+		local a, b, c = V3(MOUND.X, 0, MOUND.Z + 0.4), V3(MOUND.X - 8, 0, MOUND.Z + 0.4), V3(-22.6, 0, -74.5) -- two studs beside the rope: at -24.6 she walked into it and its post
 		local last, s = a, 0
 		for i = 0, 60 do
 			local u = i / 60
@@ -255,10 +256,10 @@ return function(f, Film)
 				-- the first one is done sooner and leans away when her face comes free, or his hat goes right through it (27 Dec 2026)
 				local work = 1 - (i == 1 and ramp(t, 2.1, 2.9) or ramp(t, FREE - 0.3, FREE + 0.4))
 				local x, z = i == 1 and -2.1 - 1.1 * ramp(t, 1.7, 2.9) or 2.9, i == 1 and 2.5 or 2.2
-				local at = V3(g.X + x, 0, g.Z + z)
+				local at = V3(g.X + x, 0, g.Z + z + work) -- a step back: nearer, the arm folded into its own sleeve
 				local w = t * 6.2 + i * 1.9
 				local stand = ramp(t, UP - 0.1, UP + 1.1)
-				local pose = mix(add(Kneel, { Waist = { -30 * work - 4 + 6 * work * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
+				local pose = mix(add(Kneel, { Waist = { -16 * work - 4 + 6 * work * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
 				pose = add(pose, { Neck = { 12 * (1 - stand), 0 } })
 				local see = V3(g.X, g.Y + 1 + 3.2 * rise, g.Z)
 				local toward = V3(g.X, 0, g.Z - 0.6):Lerp(V3(-24, 0, -66), ramp(t, AWAY + 0.5 + i * 0.35, AWAY + 1.9 + i * 0.35)) -- both watch her go
@@ -266,10 +267,10 @@ return function(f, Film)
 					local show = ramp(t, AWAY - 1, AWAY - 0.2) -- there, along the rope
 					pose = add(pose, mix({}, People.look(at, toward, V3(-24, 5, -66), 85), show * 0.8))
 				end
-				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose, { lift = -1.05 * (1 - stand) * (0.4 + 0.6 * work) }) -- on their knees they sink into the snow, or their hands would dig in the air
+				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose, { lift = -0.5 * (1 - stand) * (0.4 + 0.6 * work) }) -- on their knees they sink into the snow, or their hands would dig in the air
 				for k, side in { "Right", "Left" } do
 					local p = w + (k == 1 and 0 or math.pi)
-					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.6 or -0.6), g.Y + 0.7 - 0.6 * open + 1.1 * max(sin(p), 0), g.Z + 0.8 + 0.7 * cos(p))
+					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.85 or -0.85), g.Y - 0.4 - 0.6 * open + 0.3 * max(sin(p), 0), g.Z + 0.7 + 0.5 * cos(p)) -- low and wide: higher up a hand went into her hair, and past their own faces
 					People.reach(f, who, side, scoop, work)
 				end
 				if i == 1 and f.cast.Edith and t > FREE then -- take my hand
@@ -336,13 +337,14 @@ return function(f, Film)
 		end
 		if players[2] then
 			local at = V3(-5.6, 0, -149)
-			People.stand(f, players[2], on(at.X, at.Z, 6), PILE, add(add(Stand, breath(t, 2, 1.4)), { RightShoulder = { 26, 0, 14 }, RightElbow = { 40 }, Neck = { 10 * much } }))
+			People.stand(f, players[2], on(at.X, at.Z, 6), PILE, add(add(Stand, breath(t, 2, 1.4)), { RightShoulder = { 26, 0, 14 }, RightElbow = { 40 }, Neck = { 10 * much }, LeftShoulder = People.Holds.LeftShoulder, LeftElbow = People.Holds.LeftElbow }))
+			People.charmed(f, players[2], PILE - at)
 			carry("Lantern4", players[2], "Right", -0.1, t * 0.5)
 		end
 	end
 
 	------------------------------------------------ 5. the engine
-	local LONG_STEAM = 5
+	local LONG_STEAM = 3
 	local STACK = V3(-90.6, 17, 0) -- as in Client/Closings/Wendigo
 	local beam = {}
 	for _, d in f.map.Scenery:GetDescendants() do
@@ -368,8 +370,8 @@ return function(f, Film)
 	end
 	local function steam(t)
 		f:place("Smoke", STACK)
-		smoke.Enabled = t > 0.7
-		local on_ = ramp(t, 0.5, 1.1)
+		smoke.Enabled = t > 0.1
+		local on_ = ramp(t, 0.1, 0.6)
 		for _, d in beam do
 			if d:IsA("Light") then
 				f:borrow(d, "Enabled", on_ > 0)
@@ -387,6 +389,39 @@ return function(f, Film)
 				if i == 1 then
 					carry("Lantern", who, "Right", -0.1, t)
 				end
+			end
+		end
+	end
+
+	------------------------------------------------ the other way out: the handcar at the far end of the line (Brady, 29 Dec 2026: the film has to say how you get out)
+	local LONG_CART = 3
+	local DECK, BAR = 4.1, 3.2 -- how high its boards are, and how far from the middle the bars of the lever
+	local cart = f.map.Props:FindFirstChild("Cart")
+	local lever = cart and cart:FindFirstChild("Lever")
+	local hub = lever and lever:GetPivot()
+	local function pump(t)
+		local go = V3(0.35 * max(t - 0.3, 0) ^ 2, 0, 0)
+		local rock = 0.22 * sin(t * 6)
+		local mid = hub and hub.Position - f.c or V3(232, 6.55, 0)
+		for _, d in cart and cart:GetDescendants() or {} do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				local was = f:was(d, "CFrame")
+				if lever and d:IsDescendantOf(lever) then
+					was = CF(hub.Position) * CFrame.Angles(0, 0, rock) * hub:ToObjectSpace(was)
+				end
+				f:borrow(d, "CFrame", was + go)
+			end
+		end
+		for i, side in { 1, -1 } do -- they stand between the post and the bars, and look outwards
+			local who = players[i]
+			if who and f.cast[who] then
+				local bar = mid + go + V3(side * BAR * math.cos(rock), side * BAR * sin(rock), 0)
+				local at = V3(mid.X + go.X + side * 2, DECK, 0)
+				local low = math.clamp((mid.Y - bar.Y) / 0.7, -1, 1)
+				local pose = add(add(Stand, breath(t, i, 1.6)), { Waist = { -34 - 16 * low }, Neck = { 6 + 6 * low }, RightKnee = { -10 - 8 * low }, LeftKnee = { -14 - 8 * low }, RightHip = { 8 + 6 * low }, LeftHip = { 10 + 6 * low } })
+				People.stand(f, who, at, at + V3(side * 10, 0, 0), pose, { lift = DECK - (f:floor(at).Y - f.c.Y) })
+				People.reach(f, who, "Right", bar + V3(0, 0.1, side * 0.7), 1)
+				People.reach(f, who, "Left", bar + V3(0, 0.1, -side * 0.7), 1)
 			end
 		end
 	end
@@ -469,6 +504,10 @@ return function(f, Film)
 			{ 5.8, V3(18, 5.6, -88), V3(13, 5.6, -104), 42 },
 			{ AGAIN + 0.4, V3(15.6, 5.8, -85.4), V3(16.4, 6.4, -120), 39 },
 			{ LONG4, V3(15.2, 5.9, -86.6), V3(18, 7, -126), 33, rest = true },
+		}),
+		rail({ -- before the car, beside the rails: one of the two looks at us
+			{ 0, V3(242.5, 6.4, 7.4), V3(232.4, 6.5, 0), 46, rest = true },
+			{ LONG_CART, V3(245, 6.6, 7.8), V3(234, 6.5, 0), 46, rest = true },
 		}),
 	}
 	local LAMP = rgb(255, 190, 104)
@@ -586,12 +625,12 @@ return function(f, Film)
 			bed = 0.6,
 			cues = { { 0.8, "ToldWendigoFires", 1 }, { LIT - 0.7, "FlareLit", 0.35 }, { LIT, "FireWhoosh", 0.6, { at = PILE, range = 120 } } },
 		},
-		{ -- 5. steam
+		{ -- 5. steam: one way out
 			long = LONG_STEAM, hand = 0.18, cam = fly[5], look = NIGHT, gust = 0.4,
 			dark = function(t)
-				return max(1 - ramp(t, 0.4, 1), ramp(t, LONG_STEAM - 0.6, LONG_STEAM - 0.05))
+				return max(1 - ramp(t, 0.1, 0.5), ramp(t, LONG_STEAM - 0.3, LONG_STEAM - 0.05))
 			end,
-			says = { { 0.9, 4.4, "Then get the <red>engine</red> running, and get out" } },
+			says = { { 0.4, 2.7, "Then get out by <red>train</red>.." } },
 			lights = {
 				flame("Lantern", 0.8, 14),
 				{ at = V3(-70, 13, 14), look = V3(-80, 5, 3), angle = 80, color = "lamp", power = 0.8, range = 34, shadow = false },
@@ -599,8 +638,23 @@ return function(f, Film)
 			},
 			act = steam,
 			bed = 0.6,
-			cues = join({ { 0.9, "ToldWendigoEngine", 1 }, { 0.7, "Steam", 0.4, { at = STACK, range = 200 } }, { 1.8, "Steam", 0.4, { at = STACK, range = 200 } }, { 2.8, "Steam", 0.4, { at = STACK, range = 200 } } },
-				steps(1, LONG_STEAM - 0.4, 0.42, "Player1", 0.35, 1.05)),
+			cues = join({ { 0.45, "ToldWendigoTrain", 1 }, { 0.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 1.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 2.1, "Steam", 0.4, { at = STACK, range = 200 } } },
+				steps(0.4, LONG_STEAM - 0.3, 0.42, "Player1", 0.35, 1.05)),
+		},
+		{ -- and the other
+			long = LONG_CART, hand = 0.16, cam = fly[7], look = NIGHT, gust = 0.4,
+			dark = function(t)
+				return max(1 - ramp(t, 0.05, 0.4), ramp(t, LONG_CART - 0.5, LONG_CART - 0.05))
+			end,
+			says = { { 0.2, 2.5, ".. or by <red>handcar</red>" } },
+			lights = {
+				{ at = V3(240, 13, 10), look = V3(232, 5, 0), angle = 80, color = "lamp", power = 0.8, range = 34, shadow = true },
+				{ at = V3(214, 20, -20), look = V3(232, 6, 0), angle = 60, color = "cold", power = 1.3, range = 60, shadow = false },
+			},
+			act = pump,
+			bed = 0.6,
+			loops = { Winch = 0.3 },
+			cues = { { 0.25, "ToldWendigoCart", 1 } },
 		},
 		{ -- 6. not a person
 			long = LONG4, hand = 0.2, cam = fly[6],

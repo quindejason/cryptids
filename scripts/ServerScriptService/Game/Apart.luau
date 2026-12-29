@@ -48,8 +48,21 @@ function Apart.monster(char, id)
 end
 
 local OWN = { Default = true, Person = true, Slip = true }
+local within = setmetatable({}, { __mode = "k" }) -- who is in a hiding place
 function Apart.set(char)
-	local slips = char:GetAttribute("Slip")
+	local slips, hides = char:GetAttribute("Slip"), char:GetAttribute("Hiding") ~= nil
+	if hides or within[char] then -- the monster doesn't see them in there (Client/Unseen), so it mustn't bump into them either
+		within[char] = hides or nil
+		for _, name in { "CollisionPart", "Shins" } do
+			local part = char:FindFirstChild(name)
+			if part and (hides or part.CollisionGroup == "Vault") then
+				part.CollisionGroup = hides and "Vault" or "Default" -- Vault touches nothing (Game/Ward)
+			end
+		end
+		if hides then
+			return
+		end
+	end
 	local shins = char:FindFirstChild("Shins")
 	if shins and OWN[shins.CollisionGroup] then
 		shins.CollisionGroup = slips and "Slip" or "Default"

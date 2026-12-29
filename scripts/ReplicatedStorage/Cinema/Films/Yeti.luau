@@ -28,6 +28,7 @@ return function(f, Film)
 	local players = People.players(f, 4, { "Surveyor", "Porter", "Climber", "Cook" })
 	local you, friend, third, last = players[1], players[2], players[3], players[4]
 	People.prop(f, "Lantern")
+	People.charm(f, "Yeti")
 	f:beast("It", "Yeti")
 	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
 		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
@@ -193,14 +194,15 @@ return function(f, Film)
 		if f.cast[third] then -- holds the light, and looks the other way
 			local at = BOARD + FACE * 4.4 + SIDE * 3.2
 			local p = on(at.X, at.Z)
-			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), { Neck = { 0, 22 * sin(t * 0.8) } }))
+			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
 			lantern(third, FACE, t)
+			People.charmed(f, third, FACE)
 		end
 	end
 
 	------------------------------------------------ 4. your footprints
 	local LONG3 = 10
-	local LINE, X0, PACE = -81, 126, 3.4
+	local LINE, X0, PACE = -76.5, 126, 3.4 -- not nearer to the flat rock at (138, -90): it reaches to -80, and they walked through its edge (Brady, 29 Dec 2026)
 	local COMES, STRIDE = 4.6, 6.4
 	local function follow(t)
 		local x = X0 + PACE * t
@@ -233,13 +235,19 @@ return function(f, Film)
 	local OPEN = FIRE + 1.1 -- the third charge brings it down
 	local tunnel, box = props.Tunnel1, props.Plunger1
 	local P = box.Position - f.c
-	local UP = box.Handle:GetPivot()
-	-- where each of them stands, and the corners of their way in: round the shelter, past the pole, into the mouth
+	local bar = {} -- the bar is several pieces of one name (or already one model: Scenarios/Yeti)
+	for _, d in box:GetChildren() do
+		if d.Name == "Handle" then
+			table.insert(bar, { d, d:GetPivot() })
+		end
+	end
+	-- where each of them stands, when they go, and the corners of their way in: round the end of the sandbags, between the stones the blast
+	-- throws down (they lie at z -5 to -15 before the mouth and up against its sides), never through each other and never through the camera
 	local WAYS = {
-		{ you, 0, { V3(P.X, 0, P.Z + 3.4), V3(P.X + 7.4, 0, P.Z + 3.6), V3(188, 0, -17), V3(230, 0, -20) } },
-		{ friend, 0.5, { V3(169, 0, 0.6), V3(186, 0, -16), V3(230, 0, -18) } },
-		{ third, 0.9, { V3(170.6, 0, 5.4), V3(184, 0, -13.6), V3(230, 0, -22) } },
-		{ last, 1.1, { V3(167.6, 0, 9.4), V3(184, 0, -15), V3(230, 0, -20) } },
+		{ you, 0.3, { V3(P.X, 0, P.Z + 2.1), V3(P.X + 3.6, 0, P.Z + 6), V3(P.X + 8.2, 0, P.Z + 5.2), V3(181, 0, -16.6), V3(189, 0, -19.4), V3(230, 0, -19.8) } },
+		{ friend, 0, { V3(169, 0, 0.6), V3(181.5, 0, -17), V3(230, 0, -17.4) } },
+		{ third, 0.15, { V3(171.4, 0, 4.6), V3(181, 0, -19.6), V3(230, 0, -22.4) } },
+		{ last, 1.1, { V3(170.4, 0, 10.4), V3(181.4, 0, -18.2), V3(230, 0, -21.2) } },
 	}
 	local function along(way, far) -- where, and which way it goes from there
 		for i = 2, #way do
@@ -252,8 +260,10 @@ return function(f, Film)
 	end
 	local function blast(t)
 		local down = ramp(t, PUSH - 0.05, PUSH + 0.13)
-		local dy = 0.5 * ramp(t, 0.8, 1.8) - 2.2 * down -- up, and down
-		f:borrow(box.Handle, "Pivot", UP * CF(0, dy, 0))
+		local dy = -0.95 + 0.1 * ramp(t, 0.8, 1.8) - 0.85 * down -- it stands half up, at their chest, and goes down to the bottom. All the way up it is as high as their chin: the hands hung in the air beside it (Brady, 29 Dec 2026)
+		for _, h in bar do
+			f:borrow(h[1], "Pivot", h[2] + V3(0, dy, 0))
+		end
 		for i, s in WAYS do
 			local name = s[1]
 			if name and f.cast[name] then
@@ -271,11 +281,11 @@ return function(f, Film)
 					local pose = mix(still, add(People.step(far / 3.6, 1.45), { Waist = { -14 }, RightElbow = { 56 }, LeftElbow = { 56 } }), run)
 					local toward = i == 1 and V3(P.X, 0, P.Z) or V3(197, 0, -20)
 					local face = ((toward - at) * V3(1, 0, 1)).Unit:Lerp(dir, run)
-					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 7 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
+					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 10 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
 					if i == 1 and t < FIRE + 0.2 then
-						local bar = P + V3(0, 3.6 + dy, 0)
-						People.reach(f, name, "Right", bar + V3(0.75, 0, 0.1), 1)
-						People.reach(f, name, "Left", bar + V3(-0.75, 0, 0.1), 1)
+						local at = P + V3(0, 3.65 + dy, 0)
+						People.reach(f, name, "Right", at + V3(0.75, 0, 0.1), 1)
+						People.reach(f, name, "Left", at + V3(-0.75, 0, 0.1), 1)
 					elseif i == 2 then
 						lantern(name, dir, t)
 					end
@@ -326,13 +336,14 @@ return function(f, Film)
 			{ LONG3, V3(120.2, g + 3.6, LINE - 6.4), V3(146, a + 4.2, LINE), 40, rest = true },
 		})
 		cam[5] = rail({
-			{ 0, V3(P.X - 5.4, P.Y + 4, P.Z + 9.4), V3(P.X + 1.4, P.Y + 1.6, P.Z + 1.4), 48 },
-			{ 2.6, V3(P.X - 5, P.Y + 4, P.Z + 9), V3(P.X + 2, P.Y + 1.8, P.Z + 0.8), 46 },
-			{ PUSH + 0.5, V3(P.X - 4, P.Y + 4.4, P.Z + 9.8), V3(P.X + 12, P.Y + 3, P.Z - 6), 50 },
-			{ OPEN + 0.6, V3(P.X + 1.6, P.Y + 5, P.Z + 11), V3(192, 24, -18), 50 },
-			{ OPEN + 3.2, V3(170, P.Y + 4.6, 5.4), V3(196, 23, -19), 48 },
-			{ LONG4 - 2.6, V3(178, P.Y + 4, -7), V3(200, 22.4, -20), 44 },
-			{ LONG4, V3(180, P.Y + 4, -9), V3(202, 22.4, -20), 42, rest = true },
+			-- from the side, over the sandbags and between the two posts of the shelter: box, bar and hands. From behind, his back hid them
+			{ 0, V3(P.X - 7.8, P.Y + 3.5, P.Z + 0.3), V3(P.X + 0.4, P.Y + 1.7, P.Z + 0.9), 47 },
+			{ PUSH - 0.2, V3(P.X - 7.2, P.Y + 3.3, P.Z + 0.5), V3(P.X + 0.5, P.Y + 1.7, P.Z + 0.9), 44 },
+			{ PUSH + 0.6, V3(P.X - 7.2, P.Y + 3.8, P.Z + 1.4), V3(P.X + 9, P.Y + 3, P.Z - 4), 48 },
+			{ OPEN + 0.7, V3(P.X - 1, P.Y + 4.4, P.Z + 9.4), V3(192, 23, -18), 50 },
+			{ OPEN + 3.2, V3(164.6, P.Y + 4.6, 11.6), V3(196, 23, -19), 48 },
+			{ LONG4 - 2.6, V3(171.4, P.Y + 4, 3), V3(200, 22.4, -20), 44 },
+			{ LONG4, V3(174, P.Y + 4, -1), V3(202, 22.4, -20), 42, rest = true },
 		})
 	end
 	local glow = rgb(255, 190, 104)
@@ -420,11 +431,11 @@ return function(f, Film)
 			end, 16, 0.2, 0.14 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 1.1, range = 30, flicker = "flame", shadow = true },
-				{ at = V3(100, 40, -106), look = V3(132, 19, -81), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
+				{ at = V3(100, 40, -106), look = V3(132, 19, LINE), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
 					return 1 - 0.75 * ramp(t, COMES - 0.6, COMES + 1.2)
 				end, range = 70, shadow = true },
 			},
-			mist = { V3(158, 21, -81), V3(50, 8, 40), 20 },
+			mist = { V3(158, 21, LINE), V3(50, 8, 40), 20 },
 			act = follow,
 			bed = function(t)
 				return 0.7 - 0.5 * ramp(t, 3.3, 4.6)

@@ -86,7 +86,8 @@ return function(kit)
 				table.insert(usable, door)
 			end
 		end
-		local bells, widest = all("Chime"), -1
+		usable = Anywhere.far(usable, many[1])
+		local bells, widest = Anywhere.far(all("Chime"), many[2]), -1
 		for _ = 1, 30 do
 			local left, out, tight = { table.clone(usable), table.clone(bells) }, { {}, {} }, math.huge
 			local first = kit.rng:NextInteger(0, 1)

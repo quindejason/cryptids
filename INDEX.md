@@ -23,6 +23,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 | Folder | What is in it |
 |---|---|
 | `plan/PLAYTEST-RULES-2026-12-28.md` | **Brady's newest rules from the playtest of 27-28 Dec. They win over every older note** |
+| `plan/CHASE-MOMENTS.md` | One more moment in a chase for Bigfoot, the Wendigo, El Silbón and the Yeti. A suggestion, waits for Brady |
 | `plan/ISSUES-2026-12-28.md` | The issues of the playtest of 28 Dec, 21:00 ET, against all six monsters: seen in the game, built, or open |
 | `plan/CASE-FILE-LEGENDS.md` | The real legend of each monster in its case file: rules for the words, and the source of every line |
 | `plan/` | The plan: under-16s and DevEx 18+ (`plan/AGES-AND-DEVEX.md`), later Robux ideas (`plan/LATER-ROBUX-IDEAS.md`), the opening films brought up to date (`plan/FILMS.md`), goal, core loop, how it compares with the built game, next steps, picture requests, and Brady's four monsters (`plan/our-four/`), and the other four as they are built again (`plan/other-four/`). Start at `plan/README.md`. Who becomes the monster, and everything sold for Robux: `plan/MONSTER-ODDS.md`. The new shape of every mission, planned: `plan/TASKS-ANYWHERE.md`. |

@@ -335,6 +335,7 @@ told("Yeti", 74308730265455, { "Tunnels", "Blast", "Plant", "Hears", "Prints", "
 told("", 132092764883634, { "BigfootCreek", "BigfootWinch", "KrampusRing", "KrampusGo", "ElSilbonHere", "ElSilbonWhistle", "ElSilbonChimes", "ElSilbonRest" }) -- the new missions, 27 Dec
 told("", 126127954098969, { "WendigoFires", "WendigoEngine" }) -- the two jobs of 27 Dec, recorded that evening
 told("", 79711825841553, { "BigfootFlood", "BigfootPumps", "BigfootBridge", "KrampusShrines", "YetiWires" }) -- 28 Dec, the last that were only text
+told("", 94252121662215, { "BigfootOutBridge", "BigfootOutTruck", "WendigoTrain", "WendigoCart", "DoubleTruck" }) -- 29 Dec, how you get out
 told("Double", 82771664613135, { "PlaceTwo", "Taking", "Ran", "Left", "Arrived", "Counted", "Board", "Graves", "Anyone", "HandTwo" }) -- the film DoubleCrowd
 Library.ToldDoublePlaceTwo = { { 82771664613135, 1.00, 40, 0.04, 4.7 } } -- longer than a slot, so it stands whole behind the others
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train", "Marco", "Promise", "Human", "Part", "Coming", "Bear", "Smell", "Feet", "Slow", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" }, {

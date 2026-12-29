@@ -99,3 +99,5 @@ old:Destroy()
 new.Parent = m
 got:Destroy()
 ```
+
+**29 Dec, his own aim:** the point in the middle only works while the picture stands still. `Cinema/Hands` takes his head's own turning off while `Casting` is on (`s.aims`), all other moves keep it. Any new ability that is aimed with the middle of the picture needs the same.

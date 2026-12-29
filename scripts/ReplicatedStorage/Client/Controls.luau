@@ -111,7 +111,8 @@ function Controls.start()
 	end)
 	c:WaitForChild("Second").Pressed:Connect(function()
 		if not View.calling then
-			Action:FireServer("Second")
+			local print = View.print -- Bigfoot: the one he looks at (Client/Scent)
+			Action:FireServer("Second", print and print.color, print and print.id)
 		end
 	end)
 	Calls.start()
@@ -140,7 +141,7 @@ function Controls.step()
 	Inputs.Cryptid.Enabled = mine and role == "Cryptid" and phase == "Hunt"
 	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil and not View.menu
 	local char = View.char()
-	ProximityPromptService.Enabled = mine and not View.tapping and os.clock() - (View.workedAt or 0) > 0.2 and not (char and (char:GetAttribute("Taken") or char:GetAttribute("Aboard") or char:GetAttribute("Seat") or char:GetAttribute("Hiding")))
+	ProximityPromptService.Enabled = mine and not View.tapping and os.clock() - (View.workedAt or 0) > 0.2 and not (char and (char:GetAttribute("Taken") or char:GetAttribute("BeingKilled") or char:GetAttribute("Aboard") or char:GetAttribute("Seat") or char:GetAttribute("Hiding")))
 	if not Inputs.Survivor.Enabled then
 		sprinting = false
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then

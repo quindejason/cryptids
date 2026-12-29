@@ -31,6 +31,15 @@
 - **The model kit** is `YetiBurrow`, asset **76546599714023**, made by `art/source/yeti/burrow.py`. In Edit: into `ReplicatedStorage.YetiBurrow`, the parts renamed without `_Snow0`, children cleared, `Forge.wear(p, "Snow")`, anchored, no collide, query or touch, CFrame at the origin.
 - **Test tool:** `DevTools/BurrowBench`.
 
+### The mound (29 Dec 2026, Brady: "burrow looks dumb from the outside, make the mound a bit better"). On branch `burrow-mound`, not run in Studio yet
+- **What was wrong:** a stiff shell with scales slid over the snow, and its trail was a row of equal pieces that popped up. In Tremors a thing is pulled along under real dirt: the ground stays, only the bulge moves.
+- **How it works now:** nothing slides. Two grids fixed to the map: blocks of crust (`CELL` 2.35 studs) and under them heaps of loose snow (`SOFT` 3.5) that close the gaps. `bulge(u, w)` is the height of the snow around him. Each block follows that height, leans with its slope, and falls back by gravity. Behind him it lies higher at the sides than in the middle for `LIES` 6 s, then sinks.
+- **Where no block stands:** where something solid is between it and him, or where the ground is a rock. One ray down and one across, once for each block.
+- **Look at it without Studio:** `art/source/yeti/burrow_film.py`, shots `near`, `far`, `slope`, `burst`. The numbers are the same as in `Client/Burrow`: change them in both.
+- **The warning:** `Swell` 0.3 s before he bursts out the mound swells and he goes only `Creep` 12 fast. `Game/Burrow` sets `BurrowUp` (server time of the burst). A flare still brings him up at once.
+- **Needs the new kit:** `BlockA` to `BlockE`, `DriftA`, `DriftB`, `Pit` have to be in `ReplicatedStorage.YetiBurrow` first. Without them survivors see no mound at all, so never install the script before the kit.
+- **To check in Studio:** how bright the blocks are in a flashlight, how well he is seen from 40 studs next to the old one, his own view, the time a dive costs on a phone, `BurrowBench`.
+
 ## What makes him him
 - **The animal is a bear on its hind legs:** feet wide apart, the trunk rolls over the foot that carries it, paws hang in front and flop, he stops and smells.
 - **He is Bigfoot's cousin on purpose:** building on a finished monster took a fraction of the time. What must differ is the outline, the gait and how he plays.

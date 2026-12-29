@@ -10,6 +10,7 @@ local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Calls = require(Game.Calls)
 local Combat = require(Game.Combat)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Hearth = require(Game.Hearth)
 local Leave = require(Game.Leave)
 local Roosts = require(Game.Roosts)
@@ -19,6 +20,7 @@ local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
+local RISES = 2.3 -- seconds until somebody who was curled up stands (Lifted in Cinema/Acts/Lost)
 local ANSWERS, AT_ONCE = 150, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
 local LONELY = 75 -- nobody found for so long: the nearest one calls, and it carries across the map
@@ -67,12 +69,7 @@ return function(kit)
 	end
 	local count = math.min(need + jobs.spares, #signals)
 	do
-		local pool = {}
-		for _, fire in signals do
-			if away(fire.Position, middle) > HOME then
-				table.insert(pool, fire)
-			end
-		end
+		local pool = Anywhere.far(signals, count)
 		local fire = table.remove(pool, kit.rng:NextInteger(1, #pool))
 		while fire do
 			unlit[fire] = true
@@ -193,24 +190,38 @@ return function(kit)
 		end
 		place.CFrame = at
 	end
-	local function new(from, cf) -- a copy of one of the map's own places, somewhere else
+	local function new(from, cf, kind) -- a copy of one of the map's own places, somewhere else
 		local place = from:Clone()
+		place:SetAttribute("Kind", kind)
 		put(place, cf)
 		place.Name = "LostSpot"
 		place.Parent = props
 		lose(place)
 	end
 	local ROOM = Vector3.new(7, 5, 5)
+	local home = Config.Start.Far
 	local function only(p) -- not where they begin, not beside the train and not at a fire
 		for _, fire in signals do
 			if away(fire.Position, p) < FIRE then
 				return false
 			end
 		end
-		return away(p, middle) > HOME and math.abs(p.Z - car.Z) > 30
+		return away(p, middle) > home and math.abs(p.Z - car.Z) > 30
 	end
-	for i, cf in Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP }) do
-		new(i % 3 == 2 and walker or graves[i % #graves + 1], cf)
+	local found = Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP })
+	if #found < many - #lost then -- not enough room that far out
+		home = HOME
+		local near = table.clone(taken)
+		for _, cf in found do
+			table.insert(near, cf.Position)
+		end
+		table.move(Spots.find(kit, many - #lost - #found, { apart = 50, taken = near, only = only, size = ROOM, lies = HEAP }), 1, many, #found + 1, found)
+	end
+	for i, cf in found do
+		-- one in the snow, one curled up on it, one who walks in circles, and again (Brady, 29 Dec 2026: "like dig them out, or they should be curled up in a ball on the
+		-- ground and you have to help them up or convince them to go")
+		local kind = ({ "Buried", "Curled", "Wandering" })[(i - 1) % 3 + 1]
+		new(kind == "Buried" and graves[i % #graves + 1] or walker, cf, kind)
 	end
 	for _, place in graves do -- the map's own: only if there was no room for enough of them. No glove in the snow without somebody
 		if #lost < many and (not kit.fit or kit.fit.inside(place.Position)) then
@@ -273,6 +284,8 @@ return function(kit)
 		p.hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 		p.root.Anchored = true
 		stand(p, cf)
+		p.model:SetAttribute("Working", p.kind == "Curled" and not p.state and "Curled" or nil) -- Client/Gait
+		p.model:AddTag("LostOne") -- from here on they move like everybody else (Client/Bodies)
 		p.model.Parent = kit.map
 		animate(p, "idle")
 	end
@@ -378,6 +391,14 @@ return function(kit)
 	end
 	local function walkHome(p)
 		p.out, p.state = true, "walking"
+		if p.kind == "Curled" then -- up they get, on the arm of whoever helped them
+			p.model:SetAttribute("Working", "Lifted")
+			task.wait(RISES)
+			if not on() then
+				return
+			end
+			p.model:SetAttribute("Working", nil)
+		end
 		p.root.Anchored = false
 		p.root:SetNetworkOwner(nil)
 		task.wait(0.6)
@@ -473,7 +494,7 @@ return function(kit)
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)
 			p.out = true -- nothing muffles them, wherever they are
-			p.task = kit:task(p.root, { action = "Calm them down", object = p.name, job = "Calm", range = 9, step = function(n, all)
+			p.task = kit:task(p.root, { action = p.kind == "Curled" and "Help them up" or "Calm them down", object = p.name, job = p.kind == "Curled" and "HelpUp" or "Calm", range = 9, step = function(n, all)
 				if n == math.floor(all / 2) then
 					speak(p, other({ "Hands", "Leave", "Light" }), 60)
 				end

@@ -191,6 +191,7 @@ local function goLimp(char)
 				d.CollisionGroup = "CryptidSkin"
 			end
 			if ends ~= "still" and (d:IsA("BasePart") or d:IsA("Decal")) then
+				d:SetAttribute("Whole", d.Transparency) -- the closing film shows them once more (Client/Closing, copy)
 				d.Transparency = 1
 			end
 		end
@@ -447,7 +448,7 @@ function Actors.step(dt)
 				a.turning = nil
 			end
 		end
-		speed = a.under or speed -- the Yeti under the snow (Game/Burrow)
+		speed = a.under and a.under * (now < (a.tameUntil or 0) and a.tame or 1) or speed -- the Yeti under the snow (Game/Burrow)
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = a.away or 0 -- away = out of the film, in the Archive (Game/Skip)

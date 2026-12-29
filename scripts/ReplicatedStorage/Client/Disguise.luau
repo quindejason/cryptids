@@ -45,7 +45,7 @@ local function flakes(char, many)
 end
 
 -- What it leaves where it folded, for whoever comes by later: its own skin, empty, on its back. Piece, size, place, turned by
-local HEAP, LIES = { { "UpperTorso", 2.9, 2.5, 0.2, 0, 0, 0 }, { "Head", 0.95, 1.5, 0.24, 0.15, 1.75, 0.5 }, { "LowerTorso", 1.4, 1.6, 0.16, 0.05, -1.75, 0.15 }, { "LeftUpperArm", 0.8, 2.4, 0.13, -1.75, 0.5, -0.7 }, { "RightUpperArm", 0.8, 2.4, 0.13, 1.7, 0.2, 1.1 } }, 60
+local HEAP, LIES = { { "UpperTorso", 2.9, 2.5, 0.2, 0, 0, 0 }, { "Head", 0.95, 1.5, 0.24, 0.15, 1.75, 0.5 }, { "LowerTorso", 1.4, 1.6, 0.16, 0.05, -1.75, 0.15 }, { "Mane", 2.3, 3, 0.1, 0, 0.3, 0.1 }, { "Scalp", 1.5, 2.4, 0.18, 0.2, 1.7, 0.6 }, { "LeftUpperArm", 0.8, 2.4, 0.13, -1.75, 0.5, -0.7 }, { "RightUpperArm", 0.8, 2.4, 0.13, 1.7, 0.2, 1.1 } }, 60
 local ground = RaycastParams.new()
 ground.FilterType, ground.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local function shed(char)
@@ -152,6 +152,7 @@ local function breathe(now)
 	end
 end
 
+local unshown
 function Disguise.step() -- last of all, so that nobody else shows the body again
 	Getaway.step()
 	local char, now = View.cryptid(), os.clock()
@@ -169,7 +170,15 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 	end
 	local mask = View.mask()
 	local mine = char == View.char() and View.playing() and not View.away -- it looks out of its own eyes
-	local early = mine and not mask and char:FindFirstChild("Mask") -- the copy can be here a frame before Masked: its face filled the whole picture
+	local early = not mask and char:FindFirstChild("Mask") -- the copy can be here before Masked: its face filled the whole picture, and beside him a hand of it stuck out
+	if mask and unshown == mask and mask ~= View.face() then -- now it counts
+		for _, d in mask:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 0
+			end
+		end
+	end
+	unshown = early or nil
 	if early then
 		for _, d in early:GetDescendants() do
 			if d:IsA("BasePart") or d:IsA("Decal") then

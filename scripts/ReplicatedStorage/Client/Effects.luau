@@ -132,7 +132,7 @@ function On.Released()
 	Cues.title(View.role() == "Cryptid" and "THE HUNT BEGINS" or "IT IS AWAKE")
 end
 
--- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
+-- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed, true = nothing shakes }.
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
 	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
@@ -140,7 +140,7 @@ local Blows = {
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.6, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
-	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
+	Double = { { 0.15, "BodyFall", 0.6, 1.35 }, { 0.835, "BoneSnap", 0.45, 1.3, true }, { 1.135, "BoneSnap", 0.6, 1.15, true }, { 1.34, "BodyFall", 0.6, 1.7 }, { 1.52, "Swing", 0.7, 1.2 }, { 1.745, "BodyFall", 1.1, 0.95 }, { 2.14, "BodyFall", 0.5, 1.2, true } }, -- taken, two ticks of his neck, the hand on their face and off again, dropped on their knees, over
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.14, "ChainHit", 1, 1 }, { 0.27, "BodyFall", 0.5, 1.3 }, { 1.36, "Swing", 0.9, 0.9 }, { 1.78, "LogDrop", 1.2, 0.95 }, { 2.01, "BodyFall", 0.7, 1.2 }, { 2.1, "BodyFall", 1, 0.85 }, { 2.31, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -344,7 +344,11 @@ function On.KillStart(monster, victim)
 	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+		on(id == "Double" and 0.2 or 0, function() -- his was cut for the older finisher: a little later it folds, and lets the hair fall, when he does
+			if rootOf(monster) and (id ~= "Double" or monster:GetAttribute("Killing")) then
+				Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+			end
+		end)
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonLoud", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			on(1.6, Sounds.fade, last, 0.2)
@@ -368,7 +372,7 @@ function On.KillStart(monster, victim)
 			on(math.max(0, blow[1] - 0.04), function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
 					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
-					if mine(victim) then
+					if mine(victim) and not blow[5] then
 						Eyes.shake = math.max(Eyes.shake, 1.1)
 					end
 				end
@@ -703,9 +707,9 @@ function On.Alight(monster)
 end
 
 -- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
-function On.Chain(monster, target, from, dir)
+function On.Chain(monster, target, from, dir, turn)
 	if rootOf(monster) then
-		Chain.throw(monster, target, from, dir)
+		Chain.throw(monster, target, from, dir, turn)
 	end
 end
 function On.ChainEnd(monster, victim, at, wall)

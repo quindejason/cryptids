@@ -1,4 +1,4 @@
---[[ Skipping the opening film, in the lower right corner: a key, "Skip", and one small mark for every person who has to skip
+--[[ Skipping the opening film, and the short one at the end of a round (Client/Closing), in the lower right corner: a key, "Skip", and one small mark for every person who has to skip
      before it is over for everybody. Whoever presses is out of it at once and waits in the Archive (Game/Skip).
      It is quiet on purpose: after a few seconds it dims, so that it never pulls the eye off the film. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -52,11 +52,14 @@ function Skip.step(on)
 	last = now
 	local need, yes = State:GetAttribute("SkipNeed") or 0, State:GetAttribute("SkipYes") or 0
 	local at = State:GetAttribute("SkipAt") or 0
-	Film.gone = on and at > 0 and math.clamp((workspace:GetServerTimeNow() - at) / (Config.Skip.Fade * 0.8), 0, 1) or 0
+	Film.gone = on and not View.closing and at > 0 and math.clamp((workspace:GetServerTimeNow() - at) / (Config.Skip.Fade * 0.8), 0, 1) or 0
 	if Film.gone > 0 and not silent then
 		Sounds.cut() -- a whistle from the film must not sound over the hunt
 	end
-	silent = Film.gone > 0
+	if View.closing and at > 0 and not silent then
+		Sounds.cut()
+	end
+	silent = Film.gone > 0 or View.closing ~= nil and at > 0
 	if not on then
 		mine = false
 	end

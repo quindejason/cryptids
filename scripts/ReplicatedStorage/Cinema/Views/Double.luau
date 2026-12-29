@@ -1,6 +1,7 @@
 -- What the Skinwalker's hands do in its own view. Written by art/source/tools/hands.py, which also explains the numbers.
 return {
 	Eye = { 0, 4.05, -1.1 },
+	Keep = { "LeftArmHair", "RightArmHair" },
 	Height = 7,
 	Ahead = 1.6,
 	Pole = { 1, -0.7, 0.5 },

@@ -23,6 +23,7 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
+local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
@@ -499,17 +500,18 @@ function Round.playOne()
 		winner, text = play(id)
 
 		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")
-		local closing = Config.Cryptids[id].Closing
-		if closing and winner ~= "Nobody" and not Dev.cut then
+		local how = winner == "Survivors" and (kit.closing or "Out") or "Lost"
+		local monster = Actors.cryptid()
+		-- its player left: nobody won or lost against anybody, and no ending fits
+		if Config.Cryptids[id].Closing and winner ~= "Nobody" and monster and not monster.gone and not Dev.cut then
 			for _, a in Actors.list do
 				a.frozen = true
 			end
+			State:SetAttribute("SkipAt", 0) -- that of the opening film
 			State:SetAttribute("Ending", true)
-			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.closing or "Out") or "Lost")
-			local over = os.clock() + closing
-			while os.clock() < over and not Dev.cut do
-				task.wait(0.1)
-			end
+			Stages.go(id, how)
+			Remotes.Effect:FireAllClients("Closing", id, how)
+			Skip.ending(Config.closing(id, how) + Config.ClosingLead)
 		end
 	end
 
@@ -691,9 +693,14 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
-function Actions.Second(a)
+function Actions.Point(a, value) -- where he looks while he whirls the chain (Client/Chain)
+	if a.role == "Cryptid" and a.cast and a.cast.whirl then
+		Combat.point(a, value)
+	end
+end
+function Actions.Second(a, value, more)
 	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
-		Combat.second(a)
+		Combat.second(a, value, more)
 	end
 end
 function Actions.Breath(a, on) -- Game/Breath
