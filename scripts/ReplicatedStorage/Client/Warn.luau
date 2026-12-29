@@ -192,6 +192,7 @@ function Warn.step(dt)
 	Warn.shown = name ~= nil and sign.Position.Y.Scale > 0.24
 	all.GroupTransparency = View.ease(all.GroupTransparency, name and 0 or 1, name and 22 or 6, dt)
 	sign.Visible = all.GroupTransparency < 0.99
+	View.warnTop = sign.Visible and disc.AbsolutePosition.Y or nil -- on a phone it lies where the clock is: the clock makes room (Client/Hud)
 	local s = name and Signs[name]
 	if s then
 		bar.Visible = left > 0
