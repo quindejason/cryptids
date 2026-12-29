@@ -167,6 +167,9 @@ local ROUND = { strike = true, hold = true, bounce = true }
 local AIM = (FROM - MEETS) / (FROM - TO) -- strike: where the two rings meet
 local IN = T.Within -- on a phone Config.Tasks.Touch, for the two presses of a bounce so many times as wide (Config.Tasks.Twice): set when a job begins (Beat.start)
 local LATE = 0.03 -- seconds from a finger on the glass to here: a guess, no phone was measured
+-- Brady, 29 Dec 2026, 16:01 ET: "the skill checks take up too much screen rn reduce their size". Of what they were; the words shrink less than the picture, or nobody reads them
+local SMALL = { Touch = 0.67, Else = 0.75 }
+local WORDS = 236 -- units: how wide the line may be on a phone
 local LOOK = { -- what a check says when it is over: the word, its colour, how loud and how high. Told apart by the word and the pitch, not only by the colour
 	Perfect = { "PERFECT", Color3.fromRGB(255, 214, 110), 0.22, 1.75, 3 },
 	Good = { "GOOD", Good, 0.15, 1.45, 2 },
@@ -579,23 +582,24 @@ function Beat.step(dt)
 	setSmall(key)
 	smallCap.Visible = not touch and b.seen > 0.02 -- the button is there with the check, not in between
 	roundLine.Transparency, round.BackgroundTransparency = b.on and 0 or 0.65, b.on and 0.25 or 0.55
-	-- On a phone: as large as it can be between the thumbs. Its right end stands clear of the buttons, its foot at the bottom of the screen
-	if small.UIScale:GetAttribute("Least") ~= (touch and 1 or 0.72) then
-		small.UIScale:SetAttribute("Least", touch and 1 or 0.72)
+	-- On a phone it stands between the thumbs: its right end clear of the buttons, its foot at the bottom of the screen
+	if small.UIScale:GetAttribute("Times") ~= (touch and SMALL.Touch or SMALL.Else) then
+		small.UIScale:SetAttribute("Least", touch and 1 or 0.9)
+		small.UIScale:SetAttribute("Times", touch and SMALL.Touch or SMALL.Else)
 		View.rescale()
 	end
 	local room, scale = gui.AbsoluteSize, small.UIScale.Scale
 	if touch then
-		local right = room.X - View.edge(true) - 14 - 190 * scale
-		small.Position = UDim2.fromOffset(math.min(room.X * 0.5, right), math.min(room.Y * 0.78, room.Y - 88 * scale))
+		local right = room.X - View.edge(true) - 10 - (6 + WORDS) * scale
+		small.Position = UDim2.fromOffset(math.min(room.X * 0.5, right), math.min(room.Y * 0.87, room.Y - 88 * scale))
 	else
-		small.Position = UDim2.fromScale(0.5, 0.78)
+		small.Position = UDim2.fromScale(0.5, 0.82)
 	end
 	smallBelow(not b.o.quit)
 	local told = b.told ~= nil and b.frame < b.toldUntil
 	smallLine.Text, smallLine.TextColor3 = told and b.told or line.Text, told and Color3.fromRGB(240, 104, 86) or View.Bone
-	smallLine.TextWrapped, smallLine.Size = touch, UDim2.fromOffset(touch and 186 or 200, touch and 56 or 20)
-	smallLeft.Position = UDim2.new(0.5, 6, 0, touch and 44 + 19 * math.ceil(#smallLine.Text / 22) or 70)
+	smallLine.TextWrapped, smallLine.TextSize, smallLine.Size = touch, touch and 19 or 18, UDim2.fromOffset(touch and WORDS or 200, touch and 66 or 20)
+	smallLeft.Position = UDim2.new(0.5, 6, 0, touch and 48 + math.max(20, smallLine.TextBounds.Y / scale) or 70)
 	local says = b.look and since < (b.was and 0.7 or 1) -- how it went, where the word stands, and it jumps a little: more for a perfect one
 	smallWord.Text = says and (b.was and b.look[1] or "MISS: LOUD") or b.o.word
 	smallWord.TextColor3 = says and (b.was and tint or Color3.fromRGB(240, 104, 86)) or View.Bone
