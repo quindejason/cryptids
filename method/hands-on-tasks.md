@@ -7,18 +7,25 @@ One system for every job a survivor does with their hands. Rebuilt on 27 Dec 202
 So: no camera of its own, no tool and no hand in the picture, no dragging or circling. The first version (camera leans in, five kinds of small games) is gone. Don't bring it back.
 
 ## What the player gets
-1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **The view stays theirs:** they look around freely and hear the monster. Nothing in the game may turn the view during a job.
+1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look around as far as a head turns on a still body** (72 degrees to each side, 45 up, 68 down; `Work.look`), not behind them: for that they cancel (Brady, 28 Dec 2026). Nothing else in the game may turn the view during a job.
 2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. Between checks there is at most half a second of nothing. A check passed moves the task on by one. A miss is loud and costs about a second, never progress. No holding any more.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
 
-**The three mini-games** (`Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Work`):
-| `game` | What you see | For |
-|---|---|---|
-| `strike` | a ring shrinks onto another, a match | fires, candles, nests |
-| `turn` | a mark goes round a screw, press in the light | plugs, belts, hoses, wires, a crank |
-| `swing` | a lever swings, press at each end | handcar, bells, chimes, gate, blasting box |
+**The six kinds of skill check** (Brady approved the list on 28 Dec 2026: "sounds freakin good"). `Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Beat`. One button for all: a click, Space, A, a tap.
+
+| `game` | What you see | The one line on the screen | Jobs |
+|---|---|---|---|
+| `turn` | a mark goes round a screw | Click when the mark is in the orange | Yeti's wires; Bigfoot's belt, plugs, hose |
+| `strike` | a ring shrinks onto another | Click when the ring is on the orange | signal fire, shrine, dynamite, boards |
+| `lane` | dots come along a line in a rhythm | Click when a dot is in the ring | digging (Wendigo, bones, graves), coal, El Silbón's tune |
+| `needle` | a gauge whose needle sinks, every press lifts it, red on top | Click to keep the needle in the orange | winches, truck, blasting box |
+| `swing` | a lever swings to and fro | Click when the lever is in the orange | big bell, handcar, chimes |
+| `hold` | a tube fills while you hold | Click and hold, then let go in the orange | fuel, clog, boots, rope bridge |
+
+- **Pick the one that is most like what the hands do there.** The two kinds of task on a map never use the same one, so every map has at least two.
+- **One line must say all of it** (Brady: "always shoudl be SIMPLE skill check and easy to understand, should be able to be explained in one line thats on the screen"). A kind that needs a second line is out. No fast clicking: it tires a thumb on a phone.
 
 **Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
 
@@ -107,4 +114,4 @@ These are the times of `WorkBench`, which never misses. A person needs a little 
 Brady, 27 Dec 2026: the snow mound "is not flush with the surface it's always flat and then that makes it hover sometimes". `Spots.lie` leans a thing with the ground and sinks it until no edge is free, `Spots.settle` does the same at the start of a round for what a map was built with. Used for the mounds, the signal fires and the Skinwalker's nests. **After every new thing on uneven ground:** `WorkBench.gaps(0.25)` on the server lists what stands free. Look at each line, it also finds things that hang on purpose. All six maps are clean.
 
 ## Not tried
-A real finger on a real phone, a controller, and two real people at one mini-game. Misses were tried with `strike` only, the other two use the same code.
+A real finger on a real phone, a controller, and two real people at one mini-game. 
