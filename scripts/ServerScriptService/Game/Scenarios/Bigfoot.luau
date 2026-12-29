@@ -15,8 +15,6 @@ local Scent = require(Game.Scent)
 
 local HOLDS = 75 -- seconds for the others once the first is away
 local FALLS = 4 -- seconds the water takes for one step down: quick enough to be seen as falling
-local LOUD = 900 -- studs: the last two jobs are heard from one end of the map to the other
-local EASY = 4 -- a small lobby gets places near each other: one of the so many nearest choices
 
 -- What can be wrong with a pump: { job, where, what the button says, what is said when it is the second thing that is wrong }. No two alike until all five are used.
 -- In this order when two are wrong: with the last ones an engine can still cough for a moment before it dies
@@ -29,10 +27,6 @@ local FAULTS = {
 }
 local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
-
-local function away(a, b)
-	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
-end
 
 local function show(model, on)
 	for _, d in model:GetDescendants() do
@@ -88,33 +82,15 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ which of them tonight
-	local middle, people = Vector3.zero, Actors.survivors()
-	for _, s in people do
-		middle += s.root.Position / math.max(1, #people)
-	end
-	local function pick(name, many) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
-		local all = {}
-		while props:FindFirstChild(name .. #all + 1) do
-			table.insert(all, #all + 1)
+	local function every(name)
+		local out = {}
+		while props:FindFirstChild(name .. #out + 1) do
+			table.insert(out, props[name .. #out + 1])
 		end
-		local groups = {}
-		local function add(from, group, far)
-			if #group == math.min(many, #all) then
-				table.insert(groups, { group, far })
-				return
-			end
-			for i = from, #all do
-				local more = table.clone(group)
-				table.insert(more, i)
-				add(i + 1, more, far + away(props[name .. i].Position, middle))
-			end
-		end
-		add(1, {}, 0)
-		table.sort(groups, function(a, b)
-			return a[2] < b[2]
-		end)
-		return groups[kit.rng:NextInteger(1, math.min(EASY, #groups))][1], #all
+		return out
 	end
+	local winches, engines = every("Winch"), every("Pump")
+	local useWinches, usePumps = Anywhere.choose(kit, { winches, engines }, { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares })
 
 	local open = {} -- sign -> what there is to do at that place, while there is something
 	local done = 0
@@ -145,7 +121,7 @@ return function(kit)
 		local function begin(i)
 			local o = steps[i]
 			p.part, p.tick, p.second = o.part, o.tick, i > 1
-			kit:noise(o.part, false)
+			o.part:SetAttribute("On", false)
 			p.t = kit:task(o.part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function(who)
 				if steps[i + 1] then
 					stop()
@@ -197,7 +173,7 @@ return function(kit)
 			end
 			local busy = next(p.t.workers) ~= nil
 			if p.part:GetAttribute("On") ~= busy then
-				p.part:SetAttribute("On", busy) -- he hears it (Client/Senses)
+				p.part:SetAttribute("On", busy)
 				if p.tick then
 					p.tick(busy)
 				end
@@ -213,10 +189,9 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ 1. the log jams
-	local jams, last = pick("Jam", jobs.kinds[1].need + jobs.spares)
-	for i = 1, last do
+	for i = 1, #winches do
 		local jam, winch = props["Jam" .. i], props["Winch" .. i]
-		if not table.find(jams, i) then
+		if not table.find(useWinches, winch) then
 			jam:Destroy()
 			winch:Destroy()
 			continue
@@ -227,7 +202,6 @@ return function(kit)
 				kit:sound("Crank", winch, 1, 170)
 			end,
 			mend = function()
-				kit:sound("Collapse", jam, 1, 260)
 				kit:sound("Splash", jam, 1, 200)
 				local from, gone = jam:GetPivot(), jam:GetAttribute("Gone")
 				task.spawn(function() -- it gives way, tips, and the water takes it down
@@ -244,10 +218,9 @@ return function(kit)
 	------------------------------------------------------------ 2. the pumps
 	local faults = table.clone(FAULTS)
 	kit.rng:Shuffle(faults)
-	local pumps, all = pick("Pump", jobs.kinds[2].need + jobs.spares)
-	for i = 1, all do
+	for i = 1, #engines do
 		local pump = props["Pump" .. i]
-		local which = table.find(pumps, i)
+		local which = table.find(usePumps, pump)
 		if not which then
 			pump:Destroy()
 			continue
@@ -330,7 +303,6 @@ return function(kit)
 				end })
 		end
 		work(pump[broken[1][2]], 2, "Water pump", "Pump", steps, function()
-			kit:sound("TruckStart", pump, 0.7, 150, 1.25)
 			pump:SetAttribute("Volume", 0.4)
 			for _, d in pump:GetDescendants() do
 				if d:IsA("ParticleEmitter") then
@@ -356,7 +328,6 @@ return function(kit)
 	local up, down = leaf:GetAttribute("Up"), leaf:GetAttribute("Gone")
 	for _, p in { lift, props.TruckCrank } do
 		p.Lever:SetAttribute("Rest", p.Lever.CFrame)
-		kit:noise(p, false)
 	end
 	local rod, spindle = Instance.new("Part"), props.TruckCrank.Lever -- the crank stood free in front of the bumper. Under the lever, so it turns and goes with it
 	rod.Name, rod.Shape, rod.Material, rod.Color = "CrankRod", Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(46, 43, 40)
@@ -369,12 +340,12 @@ return function(kit)
 	kit:announce("The water is gone. Get away")
 	Anywhere.final(kit, {
 		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs. Climb on the back", sound = "TruckStart", way = ride,
-			step = function(n) -- all over the map, with every turn: he knows where, and so does everybody else
-				kit:sound("Crank", props.TruckCrank, 1.3, LOUD, n % 2 == 0 and 0.85 or 0.95)
+			step = function(n, _, far) -- all over the map, with every turn: he knows where, and so does everybody else
+				kit:sound("Crank", props.TruckCrank, 1.3, far, n % 2 == 0 and 0.85 or 0.95)
 			end },
 		{ part = lift, title = "the rope bridge", label = "Rope bridge", icon = "Bridge", job = "RopeBridge", action = "Lower the bridge", said = "The rope bridge is down", sound = "Lever", way = bridge,
-			step = function(n)
-				kit:sound("Crank", lift, 1.3, LOUD, n % 2 == 0 and 0.7 or 0.78)
+			step = function(n, _, far)
+				kit:sound("Crank", lift, 1.3, far, n % 2 == 0 and 0.7 or 0.78)
 			end },
 	}, function(place)
 		leave:unlock(place.way)
@@ -383,9 +354,8 @@ return function(kit)
 			props.TruckCrank.Lever:Destroy()
 		end
 	end)
-	local crank, winch
+	local winch
 	for _, t in kit.tasks do
-		crank = t.part == props.TruckCrank and t or crank
 		winch = t.part == lift and t or winch
 	end
 	local steps, at = 0, 0
@@ -393,12 +363,6 @@ return function(kit)
 		steps += s.n
 	end
 	kit:everyTick(function(dt)
-		for _, t in { crank, winch } do
-			local busy = not (t == crank and ride.open or t == winch and bridge.open) and next(t.workers) ~= nil
-			if t.part:GetAttribute("On") ~= busy then
-				t.part:SetAttribute("On", busy)
-			end
-		end
 		local want = bridge.open and 1 or 0.96 * winch.step / steps -- the boards come down with every turn
 		if at < want then
 			at = math.min(want, at + 0.35 * dt)

@@ -6,7 +6,7 @@
 --                    SlowedUntil          the ground shook, I am slow
 --                    SlamOver             it shook, and something solid stood between him and me
 --                    LostUntil            it chased me and lost me
---                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
+--                    ChainAs, ChainUntil  Krampus and his chain: "Aimed" (he whirls it and looks about my way), "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
@@ -49,15 +49,17 @@ local Signs = {
 	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "Something made him stop counting" },
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
 	Away = { icon = "Check", color = Calm, edge = 0.12, head = "YOU GOT AWAY", line = "It lost sight of you. Catch your breath and stay out of view" },
-	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
+	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it your way. Turn, or get behind something", sound = { "Spotted", 0.4 } },
 	Dive = { icon = "Mothman", high = true, color = Marked, edge = 0.07, head = "HE IS ABOVE YOU", line = "Get under a roof, or jump aside when the circle stops", sound = { "Spotted", 0.5 } },
 	Aside = { icon = "Run", high = true, color = Marked, edge = 0.13, head = "JUMP ASIDE", line = "Out of the circle", sound = { "LowHit", 0.4 } },
-	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
+	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't hit you there" },
 	Lured = { icon = "Check", color = Calm, edge = 0.1, head = "HE GOES FOR THE LAMP", line = "Run while he can't help it" },
 	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He needs a moment. Go" },
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Heard = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "YOU WERE HEARD", line = "Hold your breath, or get out and run", sound = { "Spotted", 0.35 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
+	Soon = { icon = "Eye", high = true, color = View.Ember, edge = 0.16, head = "GET OUT SOON", line = "In a moment it can see you in here", sound = { "LowHit", 0.2 } },
+	Late = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "IT CAN SEE YOU IN HERE", line = "You stayed too long. Get out", sound = { "Spotted", 0.3 } },
 	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
 	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get out of the way" } },
@@ -107,7 +109,15 @@ local function pick(t)
 		return nil
 	end
 	if me:GetAttribute("Hiding") then
-		return (me:GetAttribute("FoundUntil") or 0) > t and "Found" or (me:GetAttribute("HeardUntil") or 0) > t and "Heard" or nil, 0
+		local left, warn = (me:GetAttribute("ShownAt") or math.huge) - t, View.Config.Hide.Warn
+		if (me:GetAttribute("FoundUntil") or 0) > t then
+			return "Found", 0
+		elseif (me:GetAttribute("HeardUntil") or 0) > t then
+			return "Heard", 0
+		elseif left < warn then -- only the hider sees this
+			return left > 0 and "Soon" or "Late", math.clamp(left / warn, 0, 1)
+		end
+		return nil, 0
 	end
 	local chain = me:GetAttribute("ChainAs")
 	if chain and (me:GetAttribute("ChainUntil") or 0) > t then

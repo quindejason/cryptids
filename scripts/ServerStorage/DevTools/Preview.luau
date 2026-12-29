@@ -101,7 +101,7 @@ return function()
 		local c = _G.kit()
 		local View = require(c.View)
 		local never = { Connect = function() end }
-		View.player = { CharacterAdded = never, CharacterRemoving = never, GetAttribute = function() end }
+		View.player = { CharacterAdded = never, CharacterRemoving = never, GetAttribute = function() end, WaitForChild = function() return StarterGui end, FindFirstChild = function() end }
 		View.phase = function() return phase end
 		View.map = function() return workspace.Maps[id] end
 		View.info = function() return View.Config.Cryptids[id] end
@@ -176,7 +176,7 @@ return function()
 			Bodies.preview, Film.mute, Film.at = true, true, 0
 			local set = Film.ready(id, workspace.Maps[id])
 			for _, d in workspace.Film:GetDescendants() do
-				if d:IsA("BasePart") then
+				if d:IsA("BasePart") and not d:FindFirstAncestorOfClass("Accessory") then -- hats and clothes hang from the body, or they stay far away
 					d.Anchored = true
 				end
 			end

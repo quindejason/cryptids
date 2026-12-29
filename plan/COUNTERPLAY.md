@@ -1,6 +1,8 @@
 # More ways to fight back
 
-**Status: chosen by Brady, 29 Dec 2026, 03:11 ET: *"everything except wind up toy for now"*. Being built on the branch `claude/project-thread-mvucl6`, nothing is in the game yet.** What he added: really test all of it; the trap must be hard to see in a chase and findable for a monster that takes its time; everything new that can be used is highlighted; whatever is in your hand has a line on the screen that says what it does; all of it goes into the teaching. Asked for by Brady, 29 Dec: *"Steal dbd ideas for counterplay, my friend thinks there either arent enough items or the counterplay isnt good enough"*. Numbers are first values, not measured.
+> **What counts now (Brady, 29 Dec 2026, 13:33 to 14:17 ET):** only **flares, bandages and pull-downs**. Two places to carry things, any mix: *"make sure players can hold 2 bandages, 2 flares, 1 flare 1 bandage"*. The items against single monsters are off, because they *"seem a bit like flare reworks"*; the string of cans and the toy wait. Pull-downs stay, but *"easier to do as u run by"*, clearly marked, and enough of them. How it is built: `method/builds/counterplay.md`. What follows is how it came to this.
+
+**Status: chosen by Brady, 29 Dec 2026, 03:11 ET: *"everything except wind up toy for now"*. Built and played in copies of all six maps (results: `method/builds/counterplay.md`), 29 Dec, 10:35 ET. Not live yet.** What he added: really test all of it; the trap must be hard to see in a chase and findable for a monster that takes its time; everything new that can be used is highlighted; whatever is in your hand has a line on the screen that says what it does; all of it goes into the teaching. Asked for by Brady, 29 Dec: *"Steal dbd ideas for counterplay, my friend thinks there either arent enough items or the counterplay isnt good enough"*. Numbers are first values, not measured.
 Read from the scripts and notes on `main` (`86d748f6`). Nobody played for this page.
 
 ## What survivors have today
@@ -9,7 +11,7 @@ Read from the scripts and notes on `main` (`86d748f6`). Nobody played for this p
 | Flare: blinds him 4.5 s, saves somebody he is killing | 3 on the map with 2 or 3 survivors, 7 with 7. Up to three survivors also begin with one | One in the hand, used once. After a stun he can't be stunned for 7 s |
 | The thing he can't stand | 3 on the map, 4 with 7 | Same hand as the flare: you have one or the other |
 | Dead trees to push over: 2.5 s if it hits him | Wendigo 16, El Silbón 12, Krampus 14, Bigfoot about 30, Yeti 14, Skinwalker 13 | Once each. Outdoors, by the paths. **None in or beside most houses** |
-| Climbing: windows, fences, logs, rocks | Everywhere | Slow without breath, closed after three times |
+| Climbing: windows, fences, logs, rocks | Everywhere | Slow without breath, and no breath comes back on the way over. As often as they like (Brady, 29 Dec) |
 | Hiding, holding breath | 29 to 64 places | Not once he saw you go in |
 | Flashlight, calls | Always | They help to find things, they do nothing against him |
 

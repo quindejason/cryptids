@@ -11,6 +11,8 @@ local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
 local Marks = require(script.Parent.Marks)
+local Pack = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Pack)
+local Lessons = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Lessons"))
 local State, Config, Art = View.State, View.Config, View.Art
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
@@ -167,6 +169,7 @@ local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), S
 local lobbyLine = View.text(note, 31, { Position = UDim2.fromOffset(30, 40), Size = UDim2.fromOffset(440, 36), TextXAlignment = Left, TextColor3 = View.Ink })
 local GAMES = "Meanwhile: play chess, alone or together."
 local lobbyHint = View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink })
+Hud.lobbyHint = lobbyHint -- Client/Teach says there how to survive, in turn with these words
 View.frame(note, { Position = UDim2.fromOffset(482, 22), Size = UDim2.new(0, 1, 1, -44), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.6 })
 -- While a round runs and you walk the hall: a large eye in their place, the one way to it (Brady, 29 Dec 2026: "make sure it's clear u can spectate
 -- while in the lobby and waiting"). Its key is B, on a gamepad the cross, up (both bound in Client/Purse)
@@ -249,6 +252,7 @@ local T = {
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
+	Help = tool("Survivor", "Help", 5, "Bandage", 58), -- bandages (Game/Helpers)
 	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
 	Second = tool("Cryptid", "Second", 6, "Eye", 58),
 	Attack = tool("Cryptid", "Attack", 7, "Attack", 58),
@@ -268,32 +272,45 @@ local _, setWatchKey = View.key(watchFoot, 20, {})
 View.tag(watchFoot, 15, { Size = UDim2.fromOffset(116, 18), Text = "Someone else", TextXAlignment = Left, LayoutOrder = 1 })
 
 -- Thumb buttons for phones, above and left of the jump button
-local thumbs = View.group(gui, Vector2.new(1, 1), UDim2.new(1, 0, 1, 0), UDim2.fromOffset(340, 340))
-local function thumb(context, action, icon, text, x, y, size)
+local thumbs = View.thumbs(gui) -- where each one is: View.Spot
+local On = Color3.fromRGB(240, 164, 82)
+local function thumb(context, action, icon, text)
+	local size = View.Spot[action][3]
 	local b = View.make("TextButton", {
-		Name = action, AnchorPoint = Middle, Position = UDim2.new(1, x, 1, y), Size = UDim2.fromOffset(size, size), Text = "", Visible = false,
-		BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.74, AutoButtonColor = true,
+		Name = action, AnchorPoint = Middle, Position = View.at(action), Size = View.wide(action), Text = "", Visible = false,
+		BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true,
 	}, thumbs)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
-	View.make("UIStroke", { Color = View.Bone, Transparency = 0.62, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.62, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local pic = View.icon(b, icon, math.round(size * 0.48), { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.42) })
-	local words = View.tag(b, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = text, TextWrapped = false })
+	local words = View.tag(b, 16, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 17), Text = text, TextWrapped = false })
 	local number = View.tag(b, 26, { Size = UDim2.fromScale(1, 0.86) })
 	Inputs[context][action]:WaitForChild("Touch").UIButton = b
 	Hud.touchButtons[action] = b
-	return { button = b, pic = pic, label = words, number = number }
+	return { button = b, pic = pic, label = words, number = number, edge = edge }
+end
+-- What is switched on is a full, bright disc with dark signs and a thick ring, not only another tint (Brady, 29 Dec 2026: running is a toggle, so it has to be seen from the corner of the eye)
+local function lights(t, on)
+	if t.on ~= on then
+		t.on = on
+		t.button.BackgroundColor3, t.button.BackgroundTransparency = on and On or Color3.fromRGB(12, 11, 10), on and 0.12 or 0.6
+		t.edge.Transparency, t.edge.Thickness = on and 0 or 0.62, on and 3 or 1
+		t.pic.ImageColor3, t.label.TextColor3 = on and View.Ink or View.Bone, on and View.Ink or View.Bone
+		t.label.UIStroke.Enabled = not on
+	end
 end
 local Thumbs = {
-	Sprint = thumb("Survivor", "Sprint", "Run", "Run", -190, -62, 84),
-	Stun = thumb("Survivor", "Stun", "Flare", "Flare", -178, -160, 84),
-	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light", -84, -204, 74),
-	Drop = thumb("Survivor", "Drop", "Drop", "Drop", -272, -118, 66),
-	Crouch = thumb("Survivor", "Crouch", "Crouch", "Crouch", -84, -290, 66),
-	Call = thumb("Survivor", "Call", "Call", "Call", -262, -204, 66),
-	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
-	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
-	Second = thumb("Cryptid", "Second", "Eye", "Second", -204, -182, 84),
-	Next = thumb("Spectate", "Next", "Eye", "Next", -90, -204, 80),
+	Sprint = thumb("Survivor", "Sprint", "Run", "Run"),
+	Stun = thumb("Survivor", "Stun", "Flare", "Flare"),
+	Help = thumb("Survivor", "Help", "Bandage", "Bandage"),
+	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light"),
+	Drop = thumb("Survivor", "Drop", "Drop", "Drop"),
+	Crouch = thumb("Survivor", "Crouch", "Crouch", "Crouch"),
+	Call = thumb("Survivor", "Call", "Call", "Call"),
+	Attack = thumb("Cryptid", "Attack", "Attack", "Attack"),
+	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability"),
+	Second = thumb("Cryptid", "Second", "Eye", "Second"),
+	Next = thumb("Spectate", "Next", "Eye", "Next"),
 }
 
 -- Prompts
@@ -331,8 +348,9 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 	end
 end)
 promptButton.InputBegan:Connect(function(input)
-	if View.leave and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
-		View.leave.go()
+	local own = View.leave or View.pull
+	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
+		own.go()
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
@@ -345,15 +363,39 @@ promptButton.InputEnded:Connect(function(input)
 	end
 end)
 
+-- On a phone the prompt is a button as wide as its words, and stands clear of the buttons on the right: with its old width the end of it lay under them on a small screen, and
+-- whoever meant Crouch pressed it.
+local function promptFits()
+	local touch, scale = View.touch(), promptBox.UIScale.Scale
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 120, 200, 520) or 520
+	local x = gui.AbsoluteSize.X / 2
+	if touch then
+		x = math.min(x, gui.AbsoluteSize.X - View.edge() - 8 - wide * scale / 2)
+	end
+	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, 0.79, 0)
+end
 local function showPrompt()
 	Cues.busy = false
-	if View.leave and View.playing() then -- out of a hiding place (Client/Hides)
+	promptFits()
+	local own = View.leave or not View.touch() and View.pull -- on a phone pulling has its own button (Client/Vault)
+	View.promptAt = nil
+	if own and View.playing() then -- out of a hiding place (Client/Hides), or something to pull down in passing (Client/Pulls)
 		promptButton.Visible, promptBar.Visible = true, false
-		promptText.Text, promptObject.Text, promptObject.Visible = View.leave.text, View.leave.object, View.leave.object ~= ""
+		promptText.Text, promptObject.Text, promptObject.Visible = own.text, own.object, own.object ~= ""
+		if own == View.pull then
+			View.prompting, Cues.busy = false, true
+		end
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
-	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
+	if View.pull then
+		View.prompting, Cues.busy = false, true
+		promptButton.Visible = false
+		return
+	end
+	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken") and not View.char():GetAttribute("BeingKilled")
+	local at = ok and current.Parent -- where it is: nobody jumps over what they came to use (Client/Vault)
+	View.promptAt = at and (at:IsA("BasePart") and at.Position or at:IsA("Attachment") and at.WorldPosition) or nil
 	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
 	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
@@ -362,6 +404,12 @@ local function showPrompt()
 	end
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
+	if current.ActionText == "Pick up" and View.Config.Packed[current.ObjectText] then -- both places full: what they would leave here for it (Shared/Pack)
+		local _, left = Pack.leaves(View.char(), current.ObjectText)
+		if left then
+			promptText.Text, promptObject.Text = "Swap for a " .. string.lower(current.ObjectText), "Your " .. string.lower(left) .. " stays here"
+		end
+	end
 	promptObject.Visible = current.ObjectText ~= ""
 	local begun = current:GetAttribute("Job") == true and current:GetAttribute("Work") or 0 -- somebody has begun it: it goes on from there (Game/Kit)
 	if begun > 0 then
@@ -405,7 +453,9 @@ local function busy()
 end
 function Hud.hint(text)
 	if busy() then
-		later = { text, os.clock() }
+		if not (View.tapping and require(script.Parent.Beat).tell(text)) then -- at work it stands beside the check: held back it was too old when they let go
+			later = { text, os.clock() }
+		end
 		return
 	end
 	hint.Text = text
@@ -452,6 +502,7 @@ local function cooldown(char, attribute)
 	return math.max(0, (char:GetAttribute(attribute) or 0) - workspace:GetServerTimeNow())
 end
 
+local AtWork = { Stun = true, Call = true } -- on a phone: all that is left at a task, beside its own two (Client/Beat). The rest would be out of it anyway, or is of no use there
 -- o = { ready, on, wait (seconds left), icon }
 local function setTool(name, shown, text, o)
 	local t, touch, b = T[name], View.touch(), Thumbs[name]
@@ -473,7 +524,15 @@ local function setTool(name, shown, text, o)
 			View.setIcon(t.shade, o.icon)
 		end
 	end
-	b.button.Visible = shown and touch and not (View.tapping and (name == "Crouch" or name == "Flashlight")) -- the big button of a mini-game (Client/Beat) lies there
+	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
+	lights(b, o.on == true)
+	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
+	if hint or b.hint then
+		b.hint = hint
+		b.edge.Color = hint and On or View.Bone
+		b.edge.Thickness = hint and 3 or b.on and 3 or 1
+		b.edge.Transparency = hint and 0.25 + 0.25 * math.sin(os.clock() * 5) or b.on and 0 or 0.62
+	end
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
@@ -511,8 +570,8 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	-- The name stood over the hall the whole time, across its own sign or the moth under the roof (polish pass, 27 Dec). Now it greets you
-	-- for six seconds and fades in two.
-	titleSince = inLobby and not View.skipped() and (titleSince or os.clock()) or nil
+	-- for six seconds and fades in two. Not on a phone: there it lay across the chance and the boosts, and the loading screen has just said it.
+	titleSince = inLobby and not View.touch() and not View.skipped() and (titleSince or os.clock()) or nil
 	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
 	-- the waiting card stood half under an open file and under the chess board's words (seen 28 Dec 2026)
 	local purse = require(script.Parent.Purse)
@@ -523,11 +582,12 @@ function Hud.step(dt)
 		eyeCap.Visible = not View.touch()
 		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
 		lobbySmall.Text, lobbyLine.Text = "A ROUND IS RUNNING", "You're in the next one"
-		lobbyHint.Text = GAMES
+		lobbyHint.Text = purse.nextIn() .. "\n" .. GAMES
 		for _, p in places do
 			p.Visible = false
 		end
 	end
+	lobby.Position = UDim2.new(0.5, 0, 1, View.touch() and -10 or -30) -- on a phone as low as it goes: the middle stays free (Brady, 29 Dec 2026)
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)
@@ -535,13 +595,12 @@ function Hud.step(dt)
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
 		local early = View.skipped()
-		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
-		local missing = Config.MinPlayers - here
-		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Opens in " .. math.ceil(View.left())
-			or missing > 0 and missing .. " more to start" or "Somebody is loading in" -- only who has finished loading counts (Game/Round)
+		local missing = phase == "Waiting" and Config.MinPlayers - here or 0
+		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or missing > 0 and "WAITING FOR PLAYERS" or "NEXT ROUND"
+		lobbyLine.Text = early and "Starts in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Starts in " .. math.ceil(View.left())
+			or missing > 0 and missing .. " more to start" or "A player is loading in" -- only who has finished loading counts (Game/Round)
 		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
-			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play.\n" .. GAMES
-			or "One of you will be the monster. Everyone else has to solve the case."
+			or phase == "Waiting" and View.fresh == false and GAMES or Lessons.Rule
 		for i, p in places do
 			local need = i <= Config.MinPlayers
 			p.Visible = true
@@ -629,7 +688,7 @@ function Hud.step(dt)
 		end
 	end
 
-	body.Visible = survivor and not caught
+	body.Visible = survivor and not caught and not (View.tapping and View.touch()) -- on a phone the check of a task stands there
 	if survivor then
 		local stamina = char:GetAttribute("Stamina") or 1
 		breath.Visible = stamina < 0.995
@@ -643,14 +702,19 @@ function Hud.step(dt)
 	local hush = free and cooldown(char, "CallReadyAt") or 0 -- a few seconds after every call (Game/Calls)
 	setTool("Call", calm and require(script.Parent.Calls).on(), "Call", { ready = hush == 0, wait = hush })
 	local face = monster and View.face() -- the Skinwalker as somebody else
+	Thumbs.Attack.button.Position, Thumbs.Attack.button.Size = View.at(face and "Tear" or "Attack"), View.wide(face and "Tear" or "Attack")
+	Thumbs.Ability.button.Position, Thumbs.Ability.button.Size = View.at(face and "Back" or "Ability"), View.wide(face and "Back" or "Ability")
+	local toggled = View.touch() and View.running == true -- at once, not when the server has said so
+	local run = toggled and (char:GetAttribute("Puffed") and "Tired" or "Running") or "Run"
 	if face then
 		local kept = math.ceil(math.max(0, (char:GetAttribute("MaskUntil") or 0) - workspace:GetServerTimeNow()))
 		setTool("Call", Config.Cryptids.Double.Ability.Calls and not char:GetAttribute("Said"), "Say it again", { ready = true })
 		setTool("Drop", false, "", { ready = true })
 		setTool("Crouch", true, char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = char:GetAttribute("Crouch") == true })
-		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
+		setTool("Sprint", true, run, { ready = toggled or (char:GetAttribute("Stamina") or 1) > 0.05, on = toggled or not View.touch() and char:GetAttribute("Sprinting") })
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
+		setTool("Help", false, "", { ready = true })
 		setTool("Attack", true, "Tear out", { ready = true })
 		setTool("Ability", true, "Back " .. kept, { ready = true, icon = "Person" })
 		setTool("Second", false, "", { ready = true })
@@ -658,19 +722,23 @@ function Hud.step(dt)
 	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Crouch", calm and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
-	setTool("Sprint", calm and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
+	setTool("Sprint", calm and not char:GetAttribute("Hiding"), run, { ready = toggled or survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = toggled or survivor and not View.touch() and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
 	local charm = survivor and char:GetAttribute("Charm") and Config.Charms[State:GetAttribute("Cryptid")] or nil -- what he can't stand (Game/Charms)
-	setTool("Stun", free, charm and charm.Short .. (char:GetAttribute("Shots") and " " .. char:GetAttribute("Shots") or "") or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
+	setTool("Stun", free, charm and charm.Short .. (char:GetAttribute("Shots") and " " .. char:GetAttribute("Shots") or "") or flares > 1 and flares .. " flares" or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
+	local H = Config.Helpers
+	local helper = survivor and char:GetAttribute("Helper")
+	helper = helper and (helper == H.Bandage.Name and H.Bandage or H.Cans)
+	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or (char:GetAttribute("Helpers") or 1) > 1 and "2 " .. string.lower(helper.Short) .. "s" or helper.Short) or "", { ready = helper == H.Cans or View.mate ~= nil or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
-	local casts, two = hunting and char:GetAttribute("Casting") == true, hunting and info and info.Second -- the same key takes it back (Game/Combat)
+	local casts, two = hunting and char:GetAttribute("Stops") == true, hunting and info and info.Second -- it can be cancelled now, with the same key or button (Game/Combat)
 	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
 	local again = two and cooldown(char, "SecondReadyAt") or 0
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
-	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
-	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and (two and two.Name ~= "Scent" or View.print ~= nil), wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (takes and View.touch() or under or (View.trail or 0) > os.clock() or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
+	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = counts and 0 or ability, on = counts and View.touch(), icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

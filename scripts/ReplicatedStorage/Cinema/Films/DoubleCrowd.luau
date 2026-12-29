@@ -8,14 +8,14 @@
        6. supper. Everybody has the lamp on the right side. One doesn't
      The creature is never seen as itself, and nobody says that it is him. He is a townsman, never a player. Small things for people who watch twice:
      the man in the pale hat never breathes (everybody else does), he lights his lamp with nobody near, and in the left hand.
-     Config.Cryptids.Double.Film = the six "long" together: 57.8.
+     Config.Cryptids.Double.Film = the six "long" together: 61.4.
      The truck is the crew truck of Widow Fork (CinemaBuilders/Bigfoot). No other map is on a player's device during a round, so its meshes are fetched
      again here. Spade, earth: WorkKit. Suitcases, blankets, boards, hammer and the sign are parts, made here. ]]
 local AssetService = game:GetService("AssetService")
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
-local sin, cos, rad, max, min, clamp = math.sin, math.cos, math.rad, math.max, math.min, math.clamp
+local sin, cos, rad, max, min, clamp, exp = math.sin, math.cos, math.rad, math.max, math.min, math.clamp, math.exp
 local M = Enum.Material
 local FLAT, UP = V3(1, 0, 1), V3(0, 1, 0)
 local function deg(x, y, z)
@@ -51,6 +51,7 @@ return function(f, Film)
 	for i = 1, 8 do
 		People.prop(f, "Lamp" .. i, "Lantern")
 	end
+	People.flare(f)
 
 	------------------------------------------------ things made of parts
 	local function part(m, size, cf, color, material, surface, more)
@@ -589,7 +590,8 @@ return function(f, Film)
 			local k = clamp((t + 0.8) / 2.7, 0, 1)
 			local p = at(-0.1, 5.2 - 8.2 * k)
 			local g = on(p.X, p.Z, p.Y + 2)
-			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { RightShoulder = { 14, 0, -34 * (1 - ramp(t, 1, 1.6)) }, -- past the open door
+				 Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 			People.stand(f, "Mother", g, g - OUT * 5, pose)
 			lamp("Lamp1", "Mother", "Right", t)
 		end
@@ -689,6 +691,56 @@ return function(f, Film)
 		end
 	end
 
+	------------------------------------------------ the way out: one of the trucks (Brady, 29 Dec 2026: every film says how you get out)
+	local LONGT = 3.6
+	local RUNS = 2.1 -- it catches
+	local parked, crank = props:WaitForChild("Truck1", 5), props:WaitForChild("TruckCrank1", 5)
+	local handle = crank and crank:FindFirstChild("Lever")
+	local still = handle and handle:GetPivot()
+	local stood = parked and parked:GetPivot() or CF(0, 2.2, 266.8) * deg(0, 180)
+	local NOSE = V3(0, 5, 277)
+	local function start(t)
+		away(scenery:FindFirstChild("Slide1")) -- the rocks come down on one of the roads, and only later
+		dim(NOSE, 40, 0.5)
+		local runs = t > RUNS
+		if parked then
+			local shake = runs and 0.05 * sin(t * 41) * (0.5 + exp(-3 * (t - RUNS))) or 0
+			f:borrow(parked, "Pivot", stood * CF(0, shake, 0) * deg(0, 0, shake * 5))
+			for _, d in parked:GetDescendants() do
+				if d.Name == "Headlight" and d:IsA("BasePart") then
+					f:borrow(d, "Material", runs and M.Neon or M.Glass)
+					f:borrow(d, "Color", runs and rgb(255, 226, 176) or rgb(60, 56, 48))
+				end
+			end
+		end
+		if handle then
+			local now = still * deg(360 / 1.05 * min(t, RUNS))
+			f:borrow(handle, "Pivot", now)
+			if you and f.cast[you] then -- hands on the crank all the way round, as in the round
+				local axle = (still.RightVector * FLAT).Unit
+				local p = still.Position - f.c - axle * 1.7 -- at 2.5 the hands came short by up to 1.3 at the top
+				local earth = RaycastParams.new() -- only the ground: whatever else lies at the nose once put them knee-high in the air
+				earth.FilterType, earth.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+				local ground = workspace:Raycast(f.c + p, V3(0, -12, 0), earth)
+				p = ground and ground.Position - f.c or on(p.X, p.Z, p.Y + 1)
+				local grip = (now * CF(-0.62, 1.64, 0)).Position - f.c
+				local bend = clamp(p.Y + 3.6 - grip.Y, -2, 2)
+				local off = ramp(t, RUNS + 0.1, RUNS + 0.5)
+				local pose = add(add(Stand, alive(t, 1, 1.6)), { Waist = { (-12 - 8 * bend) * (1 - off) }, Neck = { 6 * bend * (1 - off) }, RightKnee = { -14 }, LeftKnee = { -10 }, RightHip = { 14 }, LeftHip = { 6 } })
+				People.stand(f, you, p, p + axle * 10, pose)
+				People.reach(f, you, "Right", grip, 1 - off)
+				People.reach(f, you, "Left", grip + axle * 0.3, 1 - off)
+			end
+		end
+		if friend and f.cast[friend] then -- along its side, to climb on behind
+			local far = 1.8 * t
+			local p = on(-5.8, 279.8 - far) -- close past the camera, so that the flare is seen
+			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(People.step(far / 2.7, 0.45), { RightShoulder = { 4, 0, 2 }, RightElbow = { 4 }, LeftShoulder = { 50, 0, -14 }, LeftElbow = { 58 } })) -- the lamp hangs low, or it goes through the fender
+			lamp("Lamp2", friend, "Right", t)
+			People.armed(f, friend, V3(0, 0, -1))
+		end
+	end
+
 	------------------------------------------------ 6. supper
 	local LONG6 = 10.8
 	local ROW = -61.5
@@ -762,6 +814,10 @@ return function(f, Film)
 			{ 6.4, V3(-117, 6.6, -48.6), V3(-115, 5.7, -64), 38 },
 			{ 8, V3(-113.8, 6.6, -48), V3(-113.8, 5.6, -64), 36, rest = true },
 			{ LONG6, V3(-113.8, 6.5, -50), V3(-113.8, 5.6, -64), 34, rest = true },
+		}),
+		rail({ -- before its nose, on the side where they climb on
+			{ 0, V3(-10.6, 7.8, 283.4), V3(0.8, 5.9, 276.4), 52, rest = true },
+			{ LONGT, V3(-9.8, 7.6, 283.8), V3(0, 6, 275.4), 50, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -937,6 +993,27 @@ return function(f, Film)
 				return 0.5 * (1 - ramp(t, 3.4, 3.8))
 			end },
 			cues = { { 0.8, "ToldDoubleGraves", 1 }, { 4.2, "LogDrop", 0.2 }, { TAKES + 0.1, "Rustle", 0.6 } },
+		},
+		{ -- the way out
+			long = LONGT, hand = 0.16, cam = fly[7],
+			dark = function(t)
+				return max(1 - ramp(t, 0.1, 0.5), ramp(t, LONGT - 0.45, LONGT - 0.05))
+			end,
+			says = { { 0.4, 3.2, "Then start a <red>truck</red>, and get out" } },
+			lights = {
+				flame("Lamp2", 0.16, 14),
+				{ at = V3(-18, 24, 292), look = NOSE, angle = 70, color = "moon", power = 1, range = 60, shadow = true },
+				{ at = function()
+					return stood * CF(0, 5.4, -10) * deg(-4)
+				end, angle = 62, color = "car", power = function(t)
+					return t > RUNS and 0.5 * (1 - 0.5 * exp(-9 * (t - RUNS)) * (1 + sin(60 * t))) or 0
+				end, range = 50, shadow = false, shaft = { 26, 3, 15, 0.07 } },
+			},
+			mist = { V3(0, 4, 272), V3(40, 5, 30), 14 },
+			act = start, bed = 0.5, loops = { ForestNight = 0.18, TruckRun = function(t)
+				return t > RUNS and 0.35 or 0
+			end },
+			cues = { { 0.5, "ToldDoubleTruck", 1 }, { 0.1, "Crank", 0.5 }, { 1.1, "Crank", 0.5 }, { RUNS - 0.5, "TruckStart", 0.6, { speed = 1.2 } } },
 		},
 		{ -- 6. the wrong side
 			long = LONG6, hand = 0.12, cam = fly[6],

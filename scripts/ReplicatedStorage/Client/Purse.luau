@@ -67,19 +67,25 @@ local function bar(parent, x, y, w, h)
 	return View.frame(back, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.1 }), back
 end
 
--- The lobby's right side: ivory letters and pictures straight on the picture, no boxes (Brady, 26 Dec, ART_DIRECTION)
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -30, 0.46, 0), Size = UDim2.fromOffset(264, 372), Visible = false }))
+-- The lobby's right side: ivory letters and pictures straight on the picture, no boxes (Brady, 26 Dec, ART_DIRECTION). ONE column at the edge, pictures under pictures and
+-- words under words, so that the middle of the screen stays free (Brady, 29 Dec 2026: "shouldn't have these things leaking into the center of their screen and should instead be
+-- neatly stacked on the side"). It was two and two, 264 wide.
+local COLUMN, HEAD, HINT, ENTRY = 196, 78, 44, 52 -- how wide; level and Evidence; what Evidence is for; one button
+local NARROW = 168 -- the column on a phone, where no keys stand at its end
+local WORDS = 56 -- where the words begin, right of the pictures
+local panel = View.frame(gui, { Size = UDim2.fromOffset(COLUMN, HEAD + ENTRY * 4), Visible = false })
+local panelScale = View.make("UIScale", {}, panel)
 View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Left", 40, 0.08)
-local levelText = View.say(panel, 38, { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(264, 44), TextXAlignment = Right, TextWrapped = false })
-local levelTrack = View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(264, 50), Size = UDim2.fromOffset(220, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
+local levelText = View.say(panel, 28, { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -4, 0, 32), TextXAlignment = Left, TextWrapped = false })
+local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(4, 35), Size = UDim2.new(1, -4, 0, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
-local moneyLine = View.frame(panel, { Position = UDim2.fromOffset(0, 62), Size = UDim2.fromOffset(264, 38) })
-View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, moneyLine)
-View.image(moneyLine, View.Art.Evidence, { Size = UDim2.fromOffset(38, 38) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
-local money = View.tag(moneyLine, 24, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34), TextXAlignment = Right, TextTransparency = 0.1, TextWrapped = false })
--- The ways into the file: a large picture each, one word under it and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
+View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
+local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size = UDim2.new(1, -WORDS, 0, 32), TextXAlignment = Left, TextTransparency = 0.1, TextWrapped = false })
+-- What Evidence is for, only until they have the first of it (Brady, 29 Dec 2026: "before they earn any the text that explains how to earn it is good"; no line about the next thing)
+local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
+-- The ways into the file: a picture each, its word and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
 -- "change the keybinds for lobby menus", "add a lobby menu for robux shop as well and some other thing"; 28 Dec: a settings menu, icons on the buttons).
-local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Looks", "Z", "Flashlight" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
+local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
 local entries = {}
 local function way(parent, e, y) -- one way in: its picture, its words, its key
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(250, 33) }, parent)
@@ -108,8 +114,8 @@ local function way(parent, e, y) -- one way in: its picture, its words, its key
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
-local function big(e, x, y, on) -- one of the four, or a choice on another card: 72 of picture. Under the mouse it comes nearer, pressed it gives
-	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, on or panel)
+local function big(e, x, y, on) -- a choice on a card: 76 of picture. Under the mouse it comes nearer, pressed it gives
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, on)
 	local sign = View.icon(b, e[4], 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(64, 44) })
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(0, 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
@@ -139,8 +145,56 @@ local function big(e, x, y, on) -- one of the four, or a choice on another card:
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
+local function entry(e) -- one of the four in the column: the whole width of it can be pressed
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, ENTRY) }, panel)
+	local sign = View.icon(b, e[4], 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, ENTRY / 2) })
+	local near = View.make("UIScale", {}, sign)
+	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
+	local cap, setKey = View.key(b, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
+	local function over(on)
+		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
+		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
+		text.TextTransparency = on and 0 or 0.08
+	end
+	over(false)
+	b.MouseEnter:Connect(function()
+		over(true)
+		Sounds.play("Type", 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		over(false)
+	end)
+	b.SelectionGained:Connect(function()
+		over(true)
+	end)
+	b.SelectionLost:Connect(function()
+		over(false)
+	end)
+	b.Activated:Connect(function()
+		near.Scale = 0.86
+		over(View.touch() == false)
+	end)
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
+end
 for i, e in ENTRIES do
-	entries[i] = big(e, (i - 1) % 2 * 136, 112 + (i - 1) // 2 * 130)
+	entries[i] = entry(e)
+end
+local function stack() -- where the column stands and how large it is, every frame it is seen
+	local size, touch = gui.AbsoluteSize, View.touch()
+	local top = HEAD + (earnLine.Visible and HINT or 0)
+	local high = top + ENTRY * #entries
+	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
+	for i, e in entries do
+		e.button.Position = UDim2.fromOffset(0, top + (i - 1) * ENTRY)
+	end
+	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
+		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
+		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, 1.2)
+		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
+	else
+		panelScale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.72, 2.6)
+		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)
+	end
 end
 -- Whoever only watches a round has one of them: tonight's file (Brady, 28 Dec: "to the lobby or while spectating")
 local peek = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 30, 0.43, 0), Size = UDim2.fromOffset(250, 41), Visible = false }))
@@ -155,7 +209,7 @@ local toHall = way(peek, { "Hall", "Back to the lobby", "X", "Run" }, 37) -- whi
 local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 262), Visible = false }))
 View.shade(View.frame(lateCard, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
 View.say(lateCard, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
-View.tag(lateCard, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
+local lateWhen = View.tag(lateCard, 17, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 20), TextTransparency = 0.15, TextWrapped = false, Text = "" })
 View.frame(lateCard, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(300, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.6 })
 local cardWatch = big({ "Round", "Watch", "Z", "Eye" }, 96, 94, lateCard)
 local cardHall = big({ "Hall", "Lobby", "X", "Run" }, 296, 94, lateCard)
@@ -179,6 +233,11 @@ for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true } } do
 	end)
 end
 
+-- When it goes on, for whoever is not in the round and in the hall. Only once the end is near: "ten minutes" sends people away, and most rounds end sooner
+function Purse.nextIn()
+	local left = View.phase() == "Hunt" and View.left() + 25 -- the results and the way back
+	return left and left <= 300 and "It starts in " .. math.ceil(left / 60) .. " min at most." or "It starts when this round ends."
+end
 function Purse.canWatch() -- they walk the hall while a round runs
 	return View.hall == true and View.round()
 end
@@ -274,7 +333,7 @@ do
 		opened[id] = true
 	end
 	for i, id in View.Config.Order do
-		local info, charm = View.Config.Cryptids[id], View.Config.Charms[id]
+		local info, live = View.Config.Cryptids[id], Files.live(id)
 		local f = opened[id] and View.make("TextButton", { Name = id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, LayoutOrder = i }, cases) or View.frame(cases, { Name = id, LayoutOrder = 100 + i })
 		View.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, f)
 		local top = View.frame(f, { Size = UDim2.new(1, 0, 0, 112), AutomaticSize = Enum.AutomaticSize.Y }) -- the photograph, and beside it what is known
@@ -298,9 +357,9 @@ do
 			View.frame(col, { LayoutOrder = 6, Size = UDim2.fromOffset(1, 5) }) -- a breath: after four lines the red one sat right under the last word
 			local go = line(col, 13, 7, "READ THE FILE >", { TextColor3 = INKRED, TextTransparency = 0.25 }) -- the whole card opens it
 			caseCards[id] = { button = f, go = go }
-			if charm then -- how to live through it
-				View.small(f, 12, { LayoutOrder = 1, Size = UDim2.new(1, -12, 0, 14), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "  YOU CARRY: " .. string.upper(charm.Name) })
-				local tip = line(f, 13, 2, charm.Tip, { TextTransparency = 0.15 })
+			if live then -- how to live through it: what you DO (Brady, 29 Dec 2026: no more things of their own against each monster)
+				View.small(f, 12, { LayoutOrder = 1, Size = UDim2.new(1, -12, 0, 14), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "  HOW TO LIVE" })
+				local tip = line(f, 13, 2, live[1], { TextTransparency = 0.15 })
 				View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tip)
 			end
 		else
@@ -444,7 +503,7 @@ local function fileDraw() -- the leaf that is open, written anew
 	for i, t in leafTabs do
 		t.words.TextTransparency, t.line.Visible = i == leaf and 0 or 0.5, i == leaf
 	end
-	local info, file, charm = View.Config.Cryptids[reading], Files.of(reading), View.Config.Charms[reading]
+	local info, file = View.Config.Cryptids[reading], Files.of(reading)
 	if not info then
 		return
 	end
@@ -485,8 +544,8 @@ local function fileDraw() -- the leaf that is open, written anew
 		for i, line in file and file.Goal or {} do
 			add(i == 1 and "What you have to do", i .. ". " .. line)
 		end
-		if charm then
-			add("You carry: " .. charm.Name, charm.Tip)
+		for i, line in Files.live(reading) or {} do
+			add(i == 1 and "How to live", line)
 		end
 	end
 end
@@ -573,8 +632,8 @@ for id, card in caseCards do
 end
 
 -- Five pages, their names at the top left: typed on the paper, the open one dark with a red line under it
-local TABS = { { "Shop", "Shop", 84 }, { "Looks", "Looks", 96 }, { "Voice", "Voice", 96 }, { "Cases", "Cases", 96 }, { "Settings", "Settings", 136 } } -- page, words, how wide
-local page, tabs, pages = "Looks", {}, { Looks = { rows, drawers }, Voice = { Lines.build(sheet) }, Shop = { rows, drawers }, Cases = { cases }, Settings = { settings } }
+local TABS = { { "Shop", "Shop", 84 }, { "Looks", "Inventory", 158 }, { "Voice", "Voice", 96 }, { "Cases", "Case files", 170 }, { "Settings", "Settings", 136 } } -- page, words, how wide
+local page, tabs, pages = "Shop", {}, { Looks = { rows, drawers }, Voice = { Lines.build(sheet) }, Shop = { rows, drawers }, Cases = { cases }, Settings = { settings } }
 local function turn(to)
 	page = to
 	Lines.pick(nil)
@@ -611,7 +670,8 @@ for _, tab in TABS do
 		end
 	end)
 end
-turn("Looks")
+local tabsWide = tabAt - 24
+turn("Shop")
 -- On a phone the page fills the screen, and its top row lies in the row of Roblox's own buttons (top left, 164 wide on an iPhone 7):
 -- the first names were under them. The names and the cross keep to the part of that row that is free (GuiService.TopbarInset).
 local sheetScale = sheet:FindFirstChildOfClass("UIScale")
@@ -622,7 +682,7 @@ local function header()
 	local under = at.Y + top < free.Max.Y and free.Width > 0 -- the top row is in theirs
 	local left = under and math.max(0, (free.Min.X + 6 - at.X) / k - 24) or 0
 	local right = under and math.max(0, (at.X + size.X - free.Max.X + 6) / k - 22) or 0
-	local small = sheet.Size.X.Offset < 1000 and 0.8 or 1 -- a narrow page (a phone): the five names closer together
+	local small = math.clamp((sheet.Size.X.Offset - left - right - 24 - 86 - 120) / tabsWide, 0.7, 1) -- a narrow page (a phone): the five names closer together, up to the sum at the right
 	for name, t in tabs do
 		t.scale.Scale = small
 		t.button.Visible = not watching or name == "Cases"
@@ -1040,7 +1100,7 @@ local function write() -- what stands on the sheet, from what the player has now
 	end
 	local look = c.look
 	local slot, own, on, robux, can = facts(look)
-	dBackWords.Text = page == "Shop" and "< Back to the shop" or "< Back to my looks"
+	dBackWords.Text = page == "Shop" and "< Back to the shop" or "< Back to my inventory"
 	dKind.Text = KIND[look.Kind] .. (look.For and "  /  " .. string.upper(View.Config.Cryptids[look.For].Name):gsub("ó", "Ó") or "")
 	dName.Text, dLine.Text = look.Name, look.Line
 	dAbout.Text = look.About or ""
@@ -1223,6 +1283,7 @@ function Purse.draw()
 	levelText.Text = "Level " .. mine.level
 	levelBar.Size = UDim2.fromScale(math.clamp(mine.into / mine.need, 0, 1), 1)
 	money.Text = mine.purse .. " " .. P.Money
+	earnLine.Visible = View.fresh == true or mine.purse == 0 and next(mine.owns) == nil
 	if (page == "Looks" and drawer == "Packs") then
 		drawer = "Lights"
 	end
@@ -1258,7 +1319,7 @@ function Purse.draw()
 	end
 	empty.Visible = count == 0 and (page == "Shop" or page == "Looks")
 	write()
-	empty.Text = page == "Looks" and "Nothing here yet. The shop has some." or "Nothing here right now."
+	empty.Text = page == "Looks" and "Nothing here yet. What you get in the shop is kept here." or "Nothing here right now."
 end
 
 local function toggle(on)
@@ -1320,6 +1381,15 @@ close.Activated:Connect(function()
 	toggle(false)
 end)
 local context = View.make("InputContext", { Name = "PurseKeys", Enabled = false }, script)
+local shutAction = View.make("InputAction", { Name = "Shut" }, context) -- B on a gamepad goes one step back and then out, as on every page (Client/Menu)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonB }, shutAction)
+shutAction.Pressed:Connect(function()
+	if shownCard then
+		backToPage()
+	elseif open then
+		toggle(false)
+	end
+end)
 for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the lobby, none of them Roblox's own. It was L alone
 	local action = View.make("InputAction", { Name = e[1] }, context)
 	View.make("InputBinding", { KeyCode = Enum.KeyCode[e[3]] }, action)
@@ -1426,6 +1496,10 @@ end
 remote.OnClientEvent:Connect(function(what, o)
 	if what == "Mine" then
 		mine = o
+		if View.fresh == nil and o.level == 1 and o.into == 0 then
+			drawer = "Lights" -- their first look into the shop shows something they can earn, not a row of Robux prices only
+		end
+		View.fresh = o.level == 1 and o.into == 0
 		Prefs.load(o.prefs)
 		Purse.draw()
 	elseif what == "Earned" then
@@ -1496,6 +1570,7 @@ function Purse.step()
 		GuiService.SelectedObject = cardWatch.button
 	end
 	lateCard.Visible = lateAsk
+	lateWhen.Text = "You're in the next one. " .. Purse.nextIn()
 	toHall.button.Visible = late and chosen
 	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
 	for _, w in { toHall, cardWatch, cardHall } do
@@ -1507,8 +1582,9 @@ function Purse.step()
 	-- The entries at the right, the odds at the left (Brady, 28 Dec 2026). While watching, the hint is at the bottom left, clear of Roblox's chat and
 	-- of Discord's list of voices, which lie on the upper left (Brady, 29 Dec 2026); on a phone a little above the middle, clear of the thumbstick
 	local touch = View.touch()
-	panel.AnchorPoint = Vector2.new(1, touch and 0 or 0.5)
-	panel.Position = touch and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
+	if panel.Visible then
+		stack()
+	end
 	peek.AnchorPoint, peek.Position = Vector2.new(0, touch and 0.5 or 1), touch and UDim2.new(0, 24, 0.38, 0) or UDim2.new(0, 28, 1, -28)
 	for i, e in entries do
 		e.cap.Visible = not View.touch() and (not pad or i == 1)

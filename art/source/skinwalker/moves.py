@@ -112,25 +112,14 @@ SPEC = {
             (2.2, {}),
         ]},
     },
-    # The Borrowed Face: it brings you to your knees, holds your head and looks. Then it folds, and you stand up and walk away without yourself
-    "Kill": [
-        (0, dict({"Hips": (-10, 0, 0), "Waist": (-14, 0, 0), "Head": (0, 0, 0)}, **pair(Shoulder=(84, 0, 16), Elbow=(10, 0, 0), Hand=(0, 1, 0)))),
-        (.26, dict({"Hips": (-12, 0, 0), "Waist": (-26, 0, 0), "Head": (-20, 0, 0), "Shift": (0, -.09, .04)}, **pair(Shoulder=(92, 0, -3), Elbow=(22, 0, 0), Wrist=(6, 0, 0), Hand=(.35, .3, 0))), "snap"),
-        (.70, dict({"Jaw": (.25, 0, 0), "Hips": (-14, 0, 0), "Waist": (-34, 0, 0), "Head": (-28, 0, 26), "Shift": (0, -.13, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(38, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
-        (1.25, dict({"Jaw": (.85, 0, 0), "Hips": (-14, 0, 0), "Waist": (-36, 0, 0), "Head": (-30, 0, 32), "Shift": (0, -.14, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(40, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
-        (1.45, dict({"Hips": (-12, 0, 5), "Waist": (-26, 12, 0), "Head": (-30, 0, -24), "Shift": (0, -.16, .10)}, **pair(Shoulder=(58, 0, 24), Elbow=(56, 0, 0), Hand=(.7, .2, 0))), "snap"),
-        (1.70, dict(FOLDED), "snap"),
-        (2.0, dict(FOLDED)),
-    ],
-    # it stays on its knees and looks after itself. "gone": there is nobody there when the others come
-    "Victim": {"near": 4.9, "limp": 1.5, "long": 3, "sure": 1.3, "kneel": True, "ends": "gone", "from": 5, "fight": (58, 24, 70), "loose": (4, 8, 12), "keys": [
-        (.26, (0, -1.9, -5.05), (0, .10, 1), (0, 1, -.10), "snap"),
-        (.70, (0, -2.40, -4.85), (0, .22, 1), (0, 1, -.22)),
-        (1.25, (0, -2.40, -4.85), (0, .24, 1), (0, 1, -.24)),
-        (1.50, (0, -2.5, -4.90), (0, -.14, 1), (0, 1, .14)),
-        (3.0, (0, -2.55, -4.90), (0, .06, 1), (0, 1, -.06)),
-    ]},
+    "Kill": [], "Victim": {},                                                      # the finisher: kill.py
 }
 
 import pulls                                                                    # Pull and PullLow: tracks and hands as places, too long for here
 SPEC["Acts"].update(pulls.acts())
+
+import kill                                                                     # he takes your face
+SPEC["Kill"], SPEC["Victim"], SPEC["Acts"]["Caught"] = kill.kill(), kill.VICTIM, kill.CAUGHT
+
+import smash                                                              # what somebody pulled down in its way: ../tools/smash.py
+SPEC["Acts"]["Smash"] = smash.act(pulls.BODY, pulls.REST, 3.0, claw=True, wide=.55, bow=1.0, low=.3)

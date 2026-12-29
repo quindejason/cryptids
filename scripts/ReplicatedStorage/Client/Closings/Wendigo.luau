@@ -1,5 +1,6 @@
 -- How the Wendigo's night ends (Client/Closing says what a stage can do)
 local Sounds = require(script.Parent.Parent.Sounds)
+local Glint = require(script.Parent.Parent.Glint)
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local Films = {}
 
@@ -83,23 +84,57 @@ function Films.Cart(stage)
 		return CFrame.lookAt(stage.at(246.5 + 1.2 * t, 6.4, 7 + 0.35 * t), stage.at(232, 6, 0) + go)
 	end)
 end
-Films.Dawn = Films.Train -- the last one held out: the crew came back for them
--- nobody came back. The lamps of the train go out one after another, something stands beside it, and somebody inside is still calling
+-- Nobody came back. He goes along the windows of the train and looks in, and behind each of them the light goes out. The last one shows us his face. Then he turns round to
+-- us, and the voice that calls for help is his.
 function Films.Lost(stage)
+	local ramp = stage.ramp
+	local X, SIDE = 25, 11.4 -- where he stands at the end, and how far from the middle of the train. Not at 44: the way there goes through the ramp of the box car
 	local windows = {}
 	for _, d in stage.map.Scenery.Train:GetDescendants() do
 		if d:IsA("BasePart") and (d.Name == "Window" or d.Name == "Flame") then
 			table.insert(windows, d)
 		end
 	end
-	local middle = stage.at(36, 0, 0).X
+	local middle = stage.at(X, 0, 0).X
 	table.sort(windows, function(a, b)
 		return math.abs(a.Position.X - middle) > math.abs(b.Position.X - middle)
 	end)
-	stage.monster(stage.at(48.4, 1.2, 17), stage.at(36, 1.2, 40))
-	local out, called = 0, 0
+	local WALK = 2.6
+	local function on(t) -- slower and slower, and he stops at the last lit window
+		local k = math.clamp(t / WALK, 0, 1)
+		return stage.at(X - 9 * (1 - k) ^ 1.6, 1.2, SIDE)
+	end
+	local him = stage.actor(on(0), on(WALK))
+	him.settle(1)
+	local eye = stage.at(X - 15.5, 5.4, 26)
+	stage.lamp(Color3.fromRGB(150, 176, 224), 34, 1, stage.at(X - 9, 13, 25))
+	local face, _, shine = stage.lamp(Color3.fromRGB(255, 196, 120), 15, 1, stage.at(X, 8.6, 6)) -- the last window
+	local out, last = 0, false
+	local cue = stage.cues({
+		{ WALK + 0.1, function()
+			him.look(face.Position)
+			him.pose("Door")
+		end },
+		{ 4.3, function() -- that one too
+			last = true
+			shine(0)
+			Sounds.at("FireOut", face.Position, 0.7, 200)
+		end },
+		{ 4.7, function()
+			him.pose(nil)
+			him.look(eye)
+		end },
+		{ 5.5, function()
+			him.act("Call")
+			Sounds.voice("LostClaraHelpMe", him.model.PrimaryPart.Position + V3(0, 4, 0), { range = 400, wrong = true })
+		end },
+	})
+	Sounds.voice("LostClaraHello", stage.at(X, 8, 0), { range = 400 })
+	stage.stays()
 	stage.each(function(t)
-		while out < #windows and out < #windows * math.clamp((t - 0.6) / 3.6, 0, 1) do
+		cue(t)
+		local most = #windows * (last and 1 or 0.92 * math.clamp((t - 0.4) / 3.2, 0, 1))
+		while out < #windows and out < most do
 			out += 1
 			local w = windows[out]
 			w.Material, w.Transparency = Enum.Material.Glass, w.Name == "Flame" and 1 or 0.5
@@ -113,12 +148,16 @@ function Films.Lost(stage)
 				Sounds.at("FireOut", w.Position, 0.5, 200)
 			end
 		end
-		if called == 0 and t > 1.2 or called == 1 and t > 4.7 then -- the second time nobody is left who could be calling
-			called += 1
-			Sounds.voice("LostClara" .. (called == 1 and "Hello" or "HelpMe"), stage.at(36, 8, 0), { range = 400, wrong = called == 2 })
-		end
-		return CFrame.lookAt(stage.at(19 + 0.6 * t, 6.4 + 0.12 * t, 30 - 0.7 * t), stage.at(39 + 0.4 * t, 8.2, 3))
+		-- along the train, then to the window, then round to us
+		local a, b = ramp(t, WALK - 0.8, WALK + 0.3), ramp(t, 4.7, 5.6)
+		local way = V3(1, 0, 0):Lerp(V3(0.25, 0, -1), a)
+		him.go(on(t), way:Lerp((eye - on(t)).Unit, b))
+		Glint.set(him.model, ramp(t, 4.7, 5.5))
+		local k = ramp(t, 0, 6)
+		return CFrame.lookAt(eye + V3(2.6 * k, 0.4 * k, -2.4 * k), stage.at(X - 4 + 3 * k, 6.6, SIDE - 1))
 	end)
 end
+
+Films.Out = Films.Train -- if the scenario hasn't said which
 
 return Films

@@ -7,7 +7,10 @@
        3. The other end: a round as Survivor with at least one other bot, Krampus a bot too (TestPeace keeps him still), then
                    return B.caught(32, { walled = 3, press = true, friend = true })
                        walled: a post this wide between the two.  press: hit the bar in time, on the real button
-                       friend: another bot hangs on the chain and I stand beside it ]]
+                       friend: another bot hangs on the chain and I stand beside it
+       4. His aim: a round as Krampus with one bot, then  return B.aim(24, { times = 8, way = "across", off = 3, lead = 0.5, pad = true })
+                       way: "still", "away", "across" or "turn" (the other way 0.12 s after it left his hand). off: up to so many degrees wrong, to every side.
+                       lead: 0 he looks at them, 1 where they will be. Needs endless abilities (F2). Says how many were caught ]]
 local Bench = {}
 
 function Bench.server()
@@ -62,6 +65,25 @@ function Bench.server()
 		end
 		return one and one.Name
 	end
+	local run = game:GetService("RunService")
+	local runner
+	local walk = Instance.new("RemoteEvent") -- somebody runs over the floor, whatever their own head wants
+	walk.Name, walk.Parent = "ChainBenchWalk", game.ReplicatedStorage
+	walk.OnServerEvent:Connect(function(_, name, velocity)
+		if runner then
+			runner:Disconnect()
+			runner = nil
+		end
+		local m = name and workspace:FindFirstChild(name)
+		if m and m.PrimaryPart then
+			m.PrimaryPart.Anchored = false
+			runner = run.Heartbeat:Connect(function()
+				if m.Parent and m.PrimaryPart and not m:GetAttribute("ChainLeft") then
+					m.PrimaryPart.AssemblyLinearVelocity = velocity + Vector3.new(0, math.min(0, m.PrimaryPart.AssemblyLinearVelocity.Y), 0) -- let go, they would hop
+				end
+			end)
+		end
+	end)
 	put = function(player, far, walled, friend) -- I am the one he throws at, or I stand beside them
 		local me, monster = player.Character, workspace:FindFirstChild("Cryptid")
 		if not (floor and floor.Parent) then
@@ -209,6 +231,75 @@ function Bench.throw(far, walled, seconds)
 	c:Disconnect()
 	run:UnbindFromRenderStep("ChainLook")
 	return string.format("%d studs%s, %s after %.1f s: %s", far, walled and " and a wall" or "", tostring(ended), os.clock() - from - 1.2, table.concat(out, " "))
+end
+
+function Bench.aim(far, o)
+	o = o or {}
+	local player, run = game.Players.LocalPlayer, game:GetService("RunService")
+	local camera, key = workspace.CurrentCamera, game.ReplicatedStorage.Inputs.Cryptid.Ability
+	local walk, A = game.ReplicatedStorage.ChainBenchWalk, require(game.ReplicatedStorage.Shared.Config).Cryptids.Krampus.Ability
+	local caught, out = 0, {}
+	for try = 1, o.times or 8 do
+		local name = game.ReplicatedStorage.ChainBenchPut:InvokeServer(far, false)
+		if not name then
+			return "nobody left"
+		end
+		local me, them = player.Character, workspace:WaitForChild(name)
+		local side = try % 2 == 0 and 1 or -1
+		local speed = o.way == "away" and Vector3.new(0, 0, -16) or (o.way == "across" or o.way == "turn") and Vector3.new(16 * side, 0, 0) or Vector3.zero
+		local yaw, pitch = (math.random() * 2 - 1) * (o.off or 0), (math.random() * 2 - 1) * (o.off or 0) * 0.5
+		local moving, ended, flown, hit = Vector3.zero, false, nil, nil
+		local c = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(what, _, victim)
+			if what == "Chain" then
+				flown = os.clock()
+				hit = victim ~= nil -- did it help?
+				if o.way == "turn" then
+					task.delay(0.12, function()
+						walk:FireServer(name, -speed)
+					end)
+				end
+			elseif what == "ChainEnd" then
+				ended = victim and "caught" or "missed"
+			end
+		end)
+		local eyes
+		run:BindToRenderStep("ChainEyes", Enum.RenderPriority.Camera.Value + 20, function()
+			eyes = camera.CFrame.Position
+		end)
+		run:BindToRenderStep("ChainLook", Enum.RenderPriority.Camera.Value - 1, function()
+			local at = them.PrimaryPart and them.PrimaryPart.Position
+			if at then
+				at += moving * (at - me.PrimaryPart.Position).Magnitude / A.Speed * (o.lead or 0)
+				-- like the mouse: from his eyes, not from the camera behind him that Roblox moves, and at what the picture showed a moment ago
+				camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, at - (eyes or camera.CFrame.Position)) * CFrame.Angles(math.rad(pitch), math.rad(yaw), 0)
+			end
+		end)
+		task.wait(0.8)
+		key:Fire(true)
+		task.wait(0.05)
+		key:Fire(false)
+		task.wait(A.Windup - 0.25) -- they run only at the end, so that the distance is right
+		moving = speed
+		walk:FireServer(name, speed)
+		local from = os.clock()
+		repeat
+			task.wait()
+		until ended or os.clock() - from > 3
+		run:UnbindFromRenderStep("ChainLook")
+		run:UnbindFromRenderStep("ChainEyes")
+		c:Disconnect()
+		caught += ended == "caught" and 1 or 0
+		table.insert(out, (ended or "nothing") .. (hit and "+" or ""))
+		walk:FireServer()
+		if ended == "caught" then -- the same key lets go
+			task.wait(0.4)
+			key:Fire(true)
+			task.wait(0.05)
+			key:Fire(false)
+		end
+		task.wait(1.4)
+	end
+	return string.format("%d studs, %s, off %s, lead %s: %d of %d caught (%s)", far, o.way or "still", tostring(o.off or 0), tostring(o.lead or 0), caught, o.times or 8, table.concat(out, " "))
 end
 
 return Bench

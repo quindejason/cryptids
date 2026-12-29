@@ -1,4 +1,5 @@
 -- Things that happen in a moment: flares, slams, kills, the bell, the bridge.
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -21,6 +22,8 @@ local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
 local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
+local Helpers = require(script.Parent.Helpers)
+local Topples = require(script.Parent.Topples)
 local Breath = require(script.Parent.Breath)
 local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
@@ -74,10 +77,18 @@ function On.Quiet(position)
 		end
 	end
 end
-function On.Sound(name, position, volume, range, speed, says)
-	range = View.ear(range)
-	local p = Sounds.at(name, position, volume, range, speed)
-	if says then
+function On.Sound(name, position, volume, range, speed, says, done) -- says: false = no word for it. done: a job is finished there (Game/Anywhere)
+	local words = says
+	if says == nil then
+		words = Cues.word(name)
+	end
+	local everywhere = range >= View.Config.Noise.Loud -- the last jobs of a map: everybody knows where that is
+	local work = says ~= nil and says ~= false
+	for _, part in work and {} or CollectionService:GetTagged("Worked") do -- a winch, a bell: what turns or rings while somebody works at it
+		work = work or part:IsA("BasePart") and (part.Position - position).Magnitude < 3
+	end
+	local p = Cues.noise(name, position, words, View.ear(range), { volume = volume, speed = speed, exact = everywhere, work = work, done = done, near = done and 0 or nil, ring = done and 44 or nil })
+	if says and not done then
 		for old in works do
 			if not old.Parent then
 				works[old] = nil
@@ -86,9 +97,6 @@ function On.Sound(name, position, volume, range, speed, says)
 		if p then
 			works[p] = position
 		end
-		Cues.heard(position, says, range)
-	else
-		Cues.sound(name, position, range)
 	end
 end
 
@@ -99,7 +107,7 @@ function On.Voice(name, position, under, wrong, range, who, flat)
 		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
 	end
 	Calls.hear(name, position, wrong, range, who)
-	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5, flat = flat })
+	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.2, flat = flat, told = true }) -- 0.2 at the ear beside you, 0.035 at the end of the range (Client/Sounds, falls)
 end
 
 -- The body is somewhere else now: black for a moment (getting on the train).
@@ -109,13 +117,6 @@ function On.Blink(look)
 	if look then
 		camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, look)
 	end
-end
-
--- Only the monster sees this, however far away it is: a job is done there. exact: a last job of the map, everybody knows where that is.
--- Until 29 Dec 2026 the Wendigo also read here that somebody had believed one of his voices. Brady: "on wendigo it shouldnt have a indicator for like someone
--- beleived u". He has to see it in what they do.
-function On.Ripple(position, text, exact)
-	Cues.heard(position, text, 1e4, { near = 0, ring = 44, exact = exact })
 end
 
 function On.Released()
@@ -132,7 +133,7 @@ function On.Released()
 	Cues.title(View.role() == "Cryptid" and "THE HUNT BEGINS" or "IT IS AWAKE")
 end
 
--- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
+-- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed, true = nothing shakes }.
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
 	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
@@ -140,7 +141,7 @@ local Blows = {
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.6, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
-	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
+	Double = { { 0.15, "BodyFall", 0.6, 1.35 }, { 0.835, "BoneSnap", 0.45, 1.3, true }, { 1.135, "BoneSnap", 0.6, 1.15, true }, { 1.34, "BodyFall", 0.6, 1.7 }, { 1.52, "Swing", 0.7, 1.2 }, { 1.745, "BodyFall", 1.1, 0.95 }, { 2.14, "BodyFall", 0.5, 1.2, true } }, -- taken, two ticks of his neck, the hand on their face and off again, dropped on their knees, over
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.14, "ChainHit", 1, 1 }, { 0.27, "BodyFall", 0.5, 1.3 }, { 1.36, "Swing", 0.9, 0.9 }, { 1.78, "LogDrop", 1.2, 0.95 }, { 2.01, "BodyFall", 0.7, 1.2 }, { 2.1, "BodyFall", 1, 0.85 }, { 2.31, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -313,8 +314,7 @@ end
 
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
-		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.ear(View.Config.Survivor.Vault.Heard[kind]), { key = char })
+		require(script.Parent.Vault).sound(rootOf(char), kind, false, char)
 	end
 end
 
@@ -327,8 +327,7 @@ end
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
 	local far = loud or Slip[2]
-	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, far * 1.4)
-	Cues.heard(position, Slip[1], far, { ring = 26 })
+	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 26 })
 end
 
 function On.Box(part, name, list)
@@ -347,7 +346,11 @@ function On.KillStart(monster, victim)
 	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+		on(id == "Double" and 0.2 or 0, function() -- his was cut for the older finisher: a little later it folds, and lets the hair fall, when he does
+			if rootOf(monster) and (id ~= "Double" or monster:GetAttribute("Killing")) then
+				Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+			end
+		end)
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonLoud", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			on(1.6, Sounds.fade, last, 0.2)
@@ -371,7 +374,7 @@ function On.KillStart(monster, victim)
 			on(math.max(0, blow[1] - 0.04), function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
 					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
-					if mine(victim) then
+					if mine(victim) and not blow[5] then
 						Eyes.shake = math.max(Eyes.shake, 1.1)
 					end
 				end
@@ -555,7 +558,7 @@ function On.Flare(who, hit)
 		return
 	end
 	local p = ghostPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.5, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 90, 60), CFrame = root.CFrame * CFrame.new(0.8, 0.8, -1.8) })
-	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 7, Shadows = false }, p)
+	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 2.6, Shadows = false }, p) -- 7 until 29 Dec 2026: two flares beside a kill, and monster and victim were white
 	View.make("ParticleEmitter", {
 		Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 130, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 16), SpreadAngle = Vector2.new(70, 70),
 		Size = NumberSequence.new(0.5, 0), Color = ColorSequence.new(Color3.fromRGB(255, 190, 150), Color3.fromRGB(255, 60, 30)), LightEmission = 1, Acceleration = Vector3.new(0, -16, 0),
@@ -614,6 +617,9 @@ end
 
 -- What tonight's monster can't stand (Game/Charms)
 On.Charm = Charms.use
+-- The second pocket (Game/Helpers), and what he smashes (Game/Topples)
+On.CansRing, On.CansFall, On.Mended = Helpers.ring, Helpers.fall, Helpers.mended
+On.Smash, On.Smashed, On.Shoved = Topples.smash, Topples.shatter, Topples.shoved
 function On.Charmed(monster, id, seconds, at)
 	Charms.hit(monster, id, seconds, at)
 	local blind = View.Config.Charms[id].Blind
@@ -721,9 +727,9 @@ function On.Alight(monster)
 end
 
 -- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
-function On.Chain(monster, target, from, dir)
+function On.Chain(monster, target, from, dir, turn)
 	if rootOf(monster) then
-		Chain.throw(monster, target, from, dir)
+		Chain.throw(monster, target, from, dir, turn)
 	end
 end
 function On.ChainEnd(monster, victim, at, wall)
@@ -1051,9 +1057,9 @@ function On.AtRest(monster)
 	end
 end
 
-function On.Bell(rope)
+function On.Bell(rope, far) -- far: how far it carries (Game/Kit, hands)
 	Sounds.at("Lever", rope, 0.6, 50, 0.8)
-	Sounds.at("Bell", rope, 1.3, 800, 0.8)
+	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, View.ear(far or 800), { volume = 1.3, speed = 0.8, exact = true, work = true })
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then

@@ -1,21 +1,22 @@
 --[[ One thing per monster that it can't stand, to find, carry and use once (Bigfoot's camera: Shots times) (Brady, 26 Dec 2026: "make more items that relate to the cryptid ... players can get
      something or find things that slow them down so they can get away"). Numbers and words: Config.Charms. What it looks like: Client/Charms.
-     It goes where the flare goes: one hand, one key. Whoever has a flare and takes this one leaves the flare lying there, and the other way round.
+     It takes one of the two places somebody has (Shared/Pack), and the key of the flare: it goes first.
        Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
        El Silbon a whip            he can neither swing nor count for a while
        Wendigo   a pot of hot fat  thrown: a patch of fire that drives it back, and it has to go round (Game/Hearth)
-       Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
+       Yeti      burning juniper   thrown: a cloud in which he is slow and almost blind, and for a few seconds after it. It hides whoever stands in it
        Bigfoot   a flash camera    he sees nothing but white
        Skinwalker a bag of salt thrown: a white patch it can only wade through. Whoever it looks like, the face is gone. A friend feels nothing
        Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
      Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
        kit.charms:use(a)          the key: a flare or the charm. Also for bots
-       kit.charms:hold(a, name)   "Flare", a charm's name, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
+       kit.charms:hold(a, name)   exactly one "Flare", or a charm, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Hearth = require(script.Parent.Hearth)
+local Pack = require(ReplicatedStorage.Shared.Pack)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -28,7 +29,7 @@ Charms.__index = Charms
 
 function Charms.new(kit)
 	local self = setmetatable({ kit = kit, id = State:GetAttribute("Cryptid"), areas = {}, used = {} }, Charms)
-	self.kind = C[self.id]
+	self.kind = Config.charm(self.id) -- nil while all of this is off (Config.Charms.On): then there are only flares
 	kit:everyTick(function()
 		self:step(os.clock())
 	end)
@@ -146,12 +147,10 @@ function Charms:use(a)
 	end
 	a.char:SetAttribute("Using", true) -- the arm comes up (Client/Bodies)
 	Effect:FireAllClients("Charm", a.char, self.id, at, time)
-	self.kit:noise(a.root, true, self.kind and self.kind.Short)
 	task.delay(1.5, function()
 		a.using = nil
 		if a.char.Parent then
 			a.char:SetAttribute("Using", nil)
-			self.kit:noise(a.root, false)
 		end
 	end)
 	task.delay(time, function()
@@ -204,7 +203,14 @@ function Charms:step(now)
 				self:hits(c, area.by, area.at)
 				c.tameUntil = now
 			end
-			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
+			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + (K.Lingers or 0.35))
+			if K.Lingers then -- his eyes run: Client/Charms draws it, Shared/Swings and Game/Burrow ask for it, and a bot can't see either
+				c.blindUntil = now + K.Lingers
+				if c.blindUntil > (c.blindSent or 0) + 0.25 then -- not ten times a second to everybody
+					c.blindSent = c.blindUntil
+					c.char:SetAttribute("Smoked", workspace:GetServerTimeNow() + K.Lingers)
+				end
+			end
 		end
 		if area.wall and c and c.alive then -- a fire: he doesn't wade through it, it drives him back
 			Hearth.keep(area, c, now)

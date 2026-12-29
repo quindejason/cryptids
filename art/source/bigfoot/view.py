@@ -213,3 +213,6 @@ VIEW = {
     ],
     "Shots": ["Swing:.24", "Swing:.4", "Swing:.56", "Slam:.54", "Slam:.7", "Bellow:.6", "Beat:.37", "Beat:.49", "Hurl:1.0", "Hurl:1.34"], "Ground": (.05, .055, .035),
 }
+
+import smash_view, moves                  # what somebody pulled down in his way: ../tools/smash_view.py
+VIEW["Acts"]["Smash"] = smash_view.act(VIEW, moves.SPEC["Acts"]["Smash"], 3.6, "fist")

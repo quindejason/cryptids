@@ -3,6 +3,8 @@
      shoulder, looking at the two of them all the way, around to the side, slowly on, and at the end the same way back behind it and in.
      Its own body fades in when the camera is out of it, and away again before the camera goes back in, so nobody sees a head from inside.
      The camera looks for a side with free sight: a wall, a tree or a slope there means another side, or closer.
+     Whoever is caught is pulled out of their own eyes the same way (Brady, 29 Dec 2026: "make sure players are pulled in third person during a kill as well"): straight to a
+     side from which both of them are in the picture, and there it stays until it is dark. Only somebody who is saved goes back into their eyes.
      What the others see is the same animation. Eyes keeps the mouse, Hands (the view from its own eyes) rests meanwhile. ]]
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
@@ -11,6 +13,7 @@ local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
+local FACED, PULLED = { Bigfoot = 0, Krampus = 0 }, 0.7 -- and for whoever is caught: first 0.3 s of its face in their own eyes, then out. Of these two they would see nothing but fur
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
 local STAY = 2.6 -- seconds it stays outside after the kill when the monster has a catch effect (Client/Catches): it was over behind its back before it was in its eyes again (29 Dec 2026). The first step or click ends it
 local ASIDE = 14 -- studs from which it looks on
@@ -19,8 +22,12 @@ local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from behind it, the best first
 local FRONT = { 122, -122, 104, -104, 86, -86, 66, -66, 140, -140 } -- where something is only to be seen from there: the open sack
 local HUG = { 100, -100, 116, -116, 82, -82, 132, -132, 62, -62 } -- the one it holds is at its chest: from behind its own back hides them (the Yeti, 27 Dec 2026)
-local FROM = { ElSilbon = FRONT, Yeti = HUG }
+local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalker holds them up and tears the face off with his right hand: from his right both faces show, up to 110 (29 Dec 2026)
+local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
+local LEAST = 13 -- never nearer than this in the open: the Skinwalker is small, but he lifts them up and raises his hand to 9.5 studs, and the picture cut both off (29 Dec 2026)
+local AWAY = { Krampus = 1.2, Wendigo = 0.88 } -- Krampus lifts them over his head: from nearer the picture holds that or his feet. The Wendigo has them on the ground before him
+local HIGH = { "Head", "LeftHand", "RightHand" } -- what has to stay below the top edge
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local leaves = RaycastParams.new() -- branches don't stop it, but nobody sees through them
@@ -34,18 +41,19 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.24, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
+local EDGE = { Double = 3.4, Wendigo = 1.8 } -- and more from behind, or he is a hole in the night
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
-local function lit(much, mid)
+local function lit(much, mid, monster)
 	if (key.Parent ~= nil) ~= (much > 0) then
 		key.Parent, rim.Parent = much > 0 and workspace or nil, much > 0 and workspace or nil
 	end
 	if much > 0 then
-		local id = View.char() and View.char():GetAttribute("CryptidId")
+		local id = monster and monster:GetAttribute("CryptidId")
 		much *= BRIGHT[id] or 1
-		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
+		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much * (EDGE[id] or 1)
 		local cf = workspace.CurrentCamera.CFrame
 		key.Position = CLOSE[id] and mid - cf.LookVector * 5 - cf.RightVector * 3 + Vector3.new(0, 5, 0) or cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
 		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
@@ -170,11 +178,11 @@ local function free(from, way, far) -- how far the camera can go from them
 	return hit and hit.Distance or far
 end
 
-local function begin(char, them)
+local function begin(char, them, prey) -- prey: it is seen by the one who is caught
 	local root = char.PrimaryPart
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local base = math.atan2(-look.X, -look.Z)
-	local far = FAR * char:GetScale()
+	local far = math.max(LEAST, FAR * char:GetScale()) * (AWAY[char:GetAttribute("CryptidId")] or 1)
 	ray.FilterDescendantsInstances = { View.actors(), char }
 	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
 	local camera = workspace.CurrentCamera
@@ -208,6 +216,9 @@ local function begin(char, them)
 			end
 		end
 		s -= math.min(through * 1.5, 4.5)
+		if prey then -- of two good sides the one they have to turn less for
+			s -= 3 * math.abs((yaw - math.atan2(-new.from.LookVector.X, -new.from.LookVector.Z) + math.pi) % (2 * math.pi) - math.pi) / math.pi
+		end
 		if s > best then
 			best, new.yaw, new.side, new.far = s, yaw, math.sign(side), room
 		end
@@ -228,7 +239,7 @@ local function begin(char, them)
 	new.around = AROUND * math.max(1, math.abs(new.turn) / 1.6)
 	-- no room behind it (its back to a wall), or no wish for a moving picture: straight to the side
 	local behind = free(pivot, CFrame.fromOrientation(math.rad(-13), base, 0).ZVector, far)
-	new.straight = behind < 6 * char:GetScale() or GuiService.ReducedMotionEnabled
+	new.straight = prey or behind < 6 * char:GetScale() or GuiService.ReducedMotionEnabled
 		or char:GetAttribute("CryptidId") == "Krampus" -- the basket on his back is as big as a player now: backwards would go through it
 	return new
 end
@@ -257,6 +268,28 @@ local function whole(char, from)
 	for _, p in char:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.LocalTransparencyModifier = gone
+		end
+	end
+end
+
+-- The same for whoever is caught. Written only when it changes: in his sack Client/Bodies takes them out of the picture, and that has to stay so.
+local function mine(char, from)
+	local near = math.huge
+	for _, name in { "Head", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" } do -- a raised hand filled the picture on the way out
+		local p = char:FindFirstChild(name)
+		if p then
+			local at, half = p.CFrame:PointToObjectSpace(from), p.Size / 2
+			near = math.min(near, Vector3.new(math.max(0, math.abs(at.X) - half.X), math.max(0, math.abs(at.Y) - half.Y), math.max(0, math.abs(at.Z) - half.Z)).Magnitude)
+		end
+	end
+	local gone = math.floor((1 - math.clamp((near - 0.6) / 1.6, 0, 1)) * 40 + 0.5) / 40
+	View.away = 1 - gone
+	if shot.gone ~= gone then
+		shot.gone = gone
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then -- the face too: Roblox took it away with the rest, for the view from their own eyes
+				d.LocalTransparencyModifier = gone
+			end
 		end
 	end
 end
@@ -308,6 +341,7 @@ local function staying(char, dt)
 	camera.Focus, camera.FieldOfView, last = CFrame.new(shot.mid), 62, camera.CFrame
 	part(last.Position, shot.mid, dt)
 	lit(0.6, shot.mid, char)
+	arms(0) -- the kill is over, so Cinema/Hands has drawn them again: a second pair stuck out of its neck (seen 29 Dec 2026)
 	return true
 end
 
@@ -326,22 +360,45 @@ RunService:BindToRenderStep("KillCamOwn", Enum.RenderPriority.Camera.Value + 1, 
 end)
 RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, function(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
-	local on = char ~= nil and char.PrimaryPart ~= nil and View.role() == "Cryptid" and View.playing() and char:GetAttribute("Killing") == true and not camera:GetAttribute("TestEye")
-	KillCam.on = on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.8 -- the arms before its eyes come back when the camera is nearly there
+	if View.closing then -- the closing film begins with a cut. Going back into its eyes first, the camera flew through the film's first half second (29 Dec 2026)
+		if shot then
+			shot, leftAt, last, own, View.away, KillCam.on = nil, nil, nil, nil, nil, false
+			lit(0)
+		end
+		part(nil, nil, 1)
+		shown(nil, camera, 0)
+		return
+	end
+	local prey = View.role() == "Survivor"
+	local killer = char -- whose kill it is
+	if prey then
+		killer = View.playing() and char:GetAttribute("BeingKilled") and View.cryptid() or nil
+		killer = killer and killer.PrimaryPart and killer
+	end
+	local on = char ~= nil and char.PrimaryPart ~= nil and killer ~= nil and View.role() ~= nil and View.playing() and (prey or char:GetAttribute("Killing") == true) and not camera:GetAttribute("TestEye")
+	KillCam.on = not prey and on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.8 -- the arms before its eyes come back when the camera is nearly there
 	if on then
-		local them = victim()
+		local them = prey and char or victim()
 		if not shot then
-			shot = begin(char, them)
-			shot.look = KillCam.look -- where he looked before: there he looks again afterwards, whatever the mouse did
+			shot = begin(killer, them, prey)
+			shot.look = not prey and KillCam.look or nil -- where he looked before: there he looks again afterwards, whatever the mouse did
 		end
 		leftAt = nil
-		local root = char.PrimaryPart
-		local mid = root.Position + root.CFrame.LookVector * 1.6 * char:GetScale()
+		local root, out = killer.PrimaryPart, prey and PULLED or OUT
+		local mid = root.Position + root.CFrame.LookVector * 1.6 * killer:GetScale()
 		if them then
 			local head = them:FindFirstChild("Head") or them.PrimaryPart
 			mid = root.Position:Lerp(head.Position, 0.5)
-			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * char:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
+			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * killer:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
 		end
+		local top = -math.huge
+		for _, body in { killer, them } do
+			for _, name in HIGH do
+				local p = body:FindFirstChild(name)
+				top = p and math.max(top, p.Position.Y + p.Size.Y / 2) or top
+			end
+		end
+		mid += Vector3.new(0, math.clamp(top + 0.6 - mid.Y - 0.48 * (shot.room or shot.far), 0, 3), 0) -- half the picture's height is 0.6 of the distance, less towards the top because it looks down
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
 		-- behind it first, then around, and at the end back behind it
@@ -351,22 +408,36 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
 		-- closer at once, or it would be in the wall; further away again slowly
 		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
-		local k = smooth(t / OUT)
+		local waits = prey and (FACED[killer:GetAttribute("CryptidId")] or 0.3) or 0
+		if t < waits then
+			shot.from, shot.fov = camera.CFrame, camera.FieldOfView
+		end
+		local k = smooth((t - waits) / out)
 		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
 		-- it turns towards how it will look from there. Looking at them all the way whipped it round while it was still close to them
 		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(turned, k)
 		camera.Focus = CFrame.new(shot.mid)
 		camera.FieldOfView = shot.fov + (62 - shot.fov) * k
-		whole(char, at)
+		if prey then
+			mine(char, at)
+		else
+			whole(char, at)
+		end
 		part(at, shot.mid, dt)
 		last = camera.CFrame
-		lit(smooth(t / OUT), shot.mid)
+		shot.of, shot.prey = killer, prey
+		lit(k, shot.mid, killer)
 	elseif shot and not shot.prey and not leftAt and char and last and View.playing() and staying(char, dt) then
 		KillCam.on = true
 		whole(char, camera.CFrame.Position)
 	elseif shot then -- back into its eyes
 		leftAt = leftAt or os.clock()
 		local t = (os.clock() - leftAt) / BACK
+		if shot.prey and last and not View.playing() and not View.alive() and t < 2 then -- dead: the picture stands still, and its lamps burn until it is dark (Client/Story)
+			camera.CFrame, camera.FieldOfView = last, 62
+			lit(1 - smooth(t - 1), shot.mid, shot.of)
+			return
+		end
 		if t >= 1 or not View.playing() or not last then
 			shot, leftAt, last, View.away = nil, nil, nil, nil
 			lit(0)
@@ -379,12 +450,14 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		local aim = look.Magnitude > 0.5 and CFrame.lookAlong(Vector3.zero, look) or eyes.Rotation
 		camera.CFrame = CFrame.new(at) * aim:Lerp(eyes.Rotation, k)
 		camera.FieldOfView = 62 + (fov - 62) * k
-		if char then
+		if char and prey then
+			mine(char, at)
+		elseif char then
 			whole(char, at)
 		end
 		part(at, shot.mid, dt)
 		arms(math.clamp((t - 0.75) / 0.25, 0, 1))
-		lit(1 - smooth(t), shot.mid)
+		lit(1 - smooth(t), shot.mid, shot.of)
 	elseif char then
 		field()
 		local monster = View.playing() and char:GetAttribute("BeingKilled") and View.cryptid()

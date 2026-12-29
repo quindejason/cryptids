@@ -56,4 +56,15 @@ function Ward.wall(map, cf, size, shape)
 	return wall
 end
 
+-- A closet, a chest, an outhouse: solid for the monster right through, its door as well, however it stands. It could walk into them (Brady, 29 Dec 2026: "krampus could walk
+-- inside of a locker?"). People don't feel it, they climb in there. Only what has a door or a lid, not a tent or the room under a bridge
+function Ward.shut(map, part)
+	for _, d in part:GetChildren() do
+		if d:IsA("BasePart") and d:GetAttribute("Shut") then
+			return Ward.wall(map, part.CFrame, part.Size + Vector3.new(0.8, 0.4, 0.6))
+		end
+	end
+	return nil
+end
+
 return Ward

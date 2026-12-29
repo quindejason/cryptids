@@ -549,7 +549,7 @@ function Night.step(dt)
 	end
 	white = View.ease(white, whiteout and not monster and 1 or 0, 2.2, dt)
 	now.density = View.ease(now.density, whiteout and math.min(1, 0.86 - math.log(monster and Config.Cryptids.Yeti.Ability.Sees or Config.Cryptids.Yeti.Ability.Blinds) / FADES) or thick, 2.2, dt)
-	air.Density = now.density
+	air.Density = now.density + (1 - now.density) * View.smoked() -- burning juniper (Client/Charms has the thick of it)
 	local dim = look.indoors and 0 or DARKER
 	if os.clock() > under.at then
 		under.at = os.clock() + 0.15

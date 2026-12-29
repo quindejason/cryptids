@@ -2,8 +2,11 @@
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Climb = require(ReplicatedStorage.Shared.Climb)
 local Actors = require(script.Parent.Actors)
+local Apart = require(script.Parent.Apart)
 local Calls = require(script.Parent.Calls)
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local Combat = require(script.Parent.Combat)
@@ -65,6 +68,54 @@ local function go(actor, at)
 	actor.hum:MoveTo(at)
 end
 
+-- Over what is in front of it, the way a player goes (Shared/Climb). false: there is nothing to climb
+local function climb(actor, to)
+	local root, hum, char = actor.root, actor.hum, actor.char
+	local way = flat(to - root.Position)
+	if way.Magnitude < 0.1 or root.Anchored then
+		return false
+	end
+	local ignore = {}
+	for _, a in Actors.list do
+		table.insert(ignore, a.char)
+	end
+	local at = Climb.find(root, hum, way.Unit, ignore)
+	if not at then
+		return false
+	end
+	local speed = flat(root.AssemblyLinearVelocity).Magnitude
+	local kind = actor.puffed and "Tired" or char:GetAttribute("Sprinting") and (speed > Config.Survivor.Sprint * 0.7 and "Fast" or "Medium") or "Slow"
+	local t0, from = os.clock(), root.Position
+	local seconds = Climb.time(at, from, kind, speed, char:GetAttribute("Carrying"))
+	local groups = {}
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") then
+			groups[d] = d.CollisionGroup
+			d.CollisionGroup = "Vault"
+		end
+	end
+	Bots.vaulted(actor, kind, seconds)
+	local k = 0
+	while k < 1 and actor.alive and root.Parent and not root.Anchored and not actor.beingKilled do
+		k = math.min(1, (os.clock() - t0) / seconds)
+		root.CFrame = Climb.at(at, from, kind, k)
+		root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+		RunService.Heartbeat:Wait()
+	end
+	for d, group in groups do
+		d.CollisionGroup = group
+	end
+	Apart.set(char) -- it may have been hit meanwhile
+	if k >= 1 then
+		local rest = Climb.rest(at, from)
+		if rest ~= at.land then
+			root.CFrame = CFrame.lookAlong(rest, at.into)
+		end
+		root.AssemblyLinearVelocity = at.into * Climb.speed(kind, speed, char:GetAttribute("Carrying"))
+	end
+	return true
+end
+
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
@@ -104,8 +155,10 @@ local function walk(actor, goal, close, keep)
 	local stuck, last = 0, actor.root.Position
 	for i = first, #points do
 		local w = points[i]
-		if w.Action == Enum.PathWaypointAction.Jump and os.clock() > (actor.slowUntil or 0) then
-			actor.climbs = os.clock() + 0.8 -- a bot can't climb as Client/Vault does it: it jumps as high as everybody used to, and is slower for as long
+		if w.Action == Enum.PathWaypointAction.Jump and actor.role ~= "Cryptid" and climb(actor, w.Position) then
+			return walk(actor, goal, close, keep) -- the points that led over the top of it are behind it now
+		elseif w.Action == Enum.PathWaypointAction.Jump and os.clock() > (actor.slowUntil or 0) then
+			actor.climbs = os.clock() + 0.8 -- nothing Shared/Climb knows: then it jumps as high as everybody used to, and is slower for as long
 			actor.slowUntil = math.max(actor.slowUntil, actor.climbs)
 			actor.hum.JumpHeight = 5
 			actor.hum.Jump = true
@@ -172,6 +225,7 @@ function Bots.survivor(actor, kit)
 			face(actor, c.root.Position)
 			kit.charms:use(actor)
 		elseif c and not c.killing then
+			kit.topples:pull(actor, c)
 			-- Run at once, straight away from it, and then to whichever spot is furthest from it. Never past it.
 			local here = actor.root.Position
 			local away = flat(here - c.root.Position)
@@ -202,6 +256,9 @@ function Bots.survivor(actor, kit)
 			local arrived = walk(actor, best.Position, 6, function()
 				actor.sprintHeld = true
 				local near, gap = danger()
+				if near then
+					kit.topples:pull(actor, near)
+				end
 				return os.clock() < untilTime and not actor.beingKilled and not (armed(actor) and near and gap < 16)
 			end)
 			if not arrived and os.clock() < untilTime then
@@ -209,6 +266,9 @@ function Bots.survivor(actor, kit)
 			end
 		else
 			actor.sprintHeld = false
+			if kit.helpers:bot(actor) then -- it stands still until that is done
+				continue
+			end
 			if os.clock() > (actor.shoutAt or 0) then
 				local lost = kit.props:FindFirstChild("Lost1") ~= nil
 				Calls.call(actor, Voices.Own[math.random(Voices.Slots)])
@@ -337,7 +397,7 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < math.max(s.smokeUntil or 0, actor.blindUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
@@ -364,6 +424,9 @@ function Bots.cryptid(actor, kit)
 		if target == at and os.clock() - since > 1.5 and flees < 4 then -- it doesn't get any closer to this one: then from as far as its arm reaches
 			near = math.max(near, reach / 0.68 * 0.92)
 		end
+		if target and d < 60 and kit.topples:smash(actor, target) then
+			continue
+		end
 		if target and not outruns and d < near and (target.hidden or Combat.inReach(actor, target)) then -- a window between them: round to the door first
 			face(actor, spot(target))
 			if target.hidden then -- no blow reaches in there: out with them first
@@ -387,7 +450,7 @@ function Bots.cryptid(actor, kit)
 				if d > 45 and os.clock() - (actor.chasedAt or 0) > 5 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
-			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
+			elseif d > 12 and d < (flies and 80 or actor.char:GetAttribute("CryptidId") == "Krampus" and 28 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
@@ -402,7 +465,7 @@ function Bots.cryptid(actor, kit)
 		else
 			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
 			local haunts = kit.haunts and kit.haunts() or {}
-			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			local goal = kit.alarm and kit.alarm() or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
 			kit.smelled = nil
 			if counts then
 				Combat.ability(actor)

@@ -3,7 +3,8 @@
 
      They aren't in Actors: nobody can hurt them, they count for nothing, they do no work and they point at nobody. On every screen they are drawn as people
      like all the others (role "Town", Client/View.people): the same walk, and in the right hand a lantern, never a flashlight (quindejason, 28 Dec 2026).
-     They walk as fast as a player walks and are never idle for long, or real players would stand out among them.
+     They stand most of the time, look round, talk, kneel down, and now and then stroll a short way (Brady, 29 Dec 2026: "dont walk around too much or
+     too fast"). Every fourth walk is at a player's pace, so nobody who walks like a player stands out. Never more than STROLL of them are under way at once.
        Crowd.start(kit)       before Disguise.start: everybody gets a place
        Crowd.list             who is here. Each looks enough like an actor for Game/Disguise: char, root, hum, name, alive
        Crowd.worn(p, on)      he wears that one's face now, or no longer: the real one goes out of sight, as soon as no survivor can see it
@@ -21,13 +22,16 @@ local State = ReplicatedStorage.State
 local Crowd = { list = {} }
 Combat.crowd = Crowd.list -- no ray stops at them either
 local MANY = 12 -- to begin with. Measured before there are more (method/builds/skinwalker-crowd.md)
-local FEAR, SHOCK = 42, 70 -- studs: how near he can come as himself until they run, and from how far they see him turn back
+local FEAR, SHOCK = 26, 50 -- studs: how near he can come as himself until they run, and from how far they see him turn back
 local AWAY, SIGHT = 26, 85 -- nobody vanishes or appears nearer to a survivor than AWAY, nor within SIGHT if nothing stands in between
-local FLEE = { 5, 8 } -- seconds
+local FLEE = { 3.5, 5.5 } -- seconds
+local BRAVE = 14 -- seconds after a flight in which only half as near frightens them again, or they would run the whole night
+local STROLL, PACE, HASTE = 4, 7.4, 0.25 -- how many walk at once, studs a second, how often somebody walks as fast as a player does
+local STAY = { 12, 34 } -- seconds in one place
 local SCREAM = 5 -- seconds between two screams, or the whole village screams at once
 local FLAT = Vector3.new(1, 0, 1)
 local rng = Random.new()
-local screamed = 0
+local screamed, under = 0, 0 -- under: how many are on their way
 
 -- They walk through each other and through players, so that nobody stands in a doorway while he comes
 if not PhysicsService:IsCollisionGroupRegistered("Town") then
@@ -65,18 +69,20 @@ local function danger(p, far)
 	return (c.root.Position - p.root.Position).Magnitude < far and Combat.clearView(c, p) and c or nil
 end
 
-local function look(p, at, pace) -- turns round to something, as a person does and not at once
+-- Turns round to something, as a person does and not at once. A constraint turns them: a root part that is set anew twenty times a second jerks on every screen
+local function look(p, at)
 	local way = (at - p.root.Position) * FLAT
 	if way.Magnitude < 0.5 then
 		return
 	end
-	local to = CFrame.lookAlong(Vector3.zero, way.Unit)
-	for _ = 1, 14 do
-		if not here(p) or p.frightAt then
-			return
-		end
-		p.root.CFrame = CFrame.new(p.root.Position) * p.root.CFrame.Rotation:Lerp(to, pace or 0.24)
-		task.wait(0.04)
+	p.hum.AutoRotate = false
+	p.turn.CFrame, p.turn.Enabled = CFrame.lookAlong(Vector3.zero, way.Unit), true
+	local ends = os.clock() + 1.6
+	while here(p) and not p.frightAt and os.clock() < ends and p.root.CFrame.LookVector:Dot(way.Unit) < 0.996 do
+		task.wait(0.05)
+	end
+	if p.char.Parent then
+		p.turn.Enabled, p.hum.AutoRotate = false, true
 	end
 end
 
@@ -87,6 +93,35 @@ local function low(p, on) -- down on one knee, looking for something
 	p.char:SetAttribute("Crouch", on or nil)
 end
 
+-- A little to the right of whoever is in the way, as people do
+local function around(p, to)
+	if p.aside and os.clock() < p.asideUntil then -- half a second at least, or they would shake between two ways
+		return p.aside
+	end
+	p.aside = nil
+	local way = (to - p.root.Position) * FLAT
+	if way.Magnitude < 1 then
+		return to
+	end
+	local ahead = way.Unit
+	local function blocks(o)
+		local d = (o.root.Position - p.root.Position) * FLAT
+		return d.Magnitude < 6 and d.Magnitude > 0.1 and d.Unit:Dot(ahead) > 0.7 and math.abs(o.root.Position.Y - p.root.Position.Y) < 4
+	end
+	for _, list in { Crowd.list, Actors.list } do
+		for _, o in list do
+			if o ~= p and o.alive and not o.away and o.root and o.root.Parent and blocks(o) then
+				local side = ahead:Cross(Vector3.yAxis) * 1.9
+				if not Combat.cast(p.root.Position, side + ahead * 2.5) then -- not into a wall
+					p.aside, p.asideUntil = p.root.Position + ahead * 4 + side, os.clock() + 0.5
+					return p.aside
+				end
+			end
+		end
+	end
+	return to
+end
+
 -- To a place. keep() is asked often, false gives up. true: got there
 local function walk(p, goal, run, keep)
 	local S = Config.Survivor
@@ -95,7 +130,7 @@ local function walk(p, goal, run, keep)
 	if not (pcall(path.ComputeAsync, path, from, goal) and path.Status == Enum.PathStatus.Success) then
 		return false
 	end
-	p.hum.WalkSpeed = run and S.Sprint * 0.86 or S.Walk
+	p.hum.WalkSpeed = run and S.Sprint * 0.8 or rng:NextNumber() < HASTE and S.Walk or PACE * rng:NextNumber(0.92, 1.08)
 	p.char:SetAttribute("Sprinting", run or false)
 	local last, stuck, there = p.root.Position, 0, true
 	for i, w in path:GetWaypoints() do
@@ -106,7 +141,7 @@ local function walk(p, goal, run, keep)
 					there = false
 					break
 				end
-				p.hum:MoveTo(w.Position)
+				p.hum:MoveTo(run and w.Position or around(p, w.Position))
 				task.wait(0.1)
 				stuck = (p.root.Position - last).Magnitude < 0.3 and stuck + 1 or 0
 				last = p.root.Position
@@ -152,7 +187,7 @@ local function flee(p, from, places)
 			task.wait(0.2)
 		end
 	end
-	p.scared = nil
+	p.scared, p.brave = nil, os.clock() + BRAVE
 	p.char:SetAttribute("Sprinting", false)
 end
 
@@ -163,10 +198,11 @@ local function rest(p, seconds) -- until something frightens them
 	end
 end
 
--- What they do in one place. None of it may last: whoever stands still is looked at
+-- What they do in one place
 local function linger(p, mate)
-	local ends = os.clock() + rng:NextNumber(3, 11)
-	local kneels = not mate and rng:NextNumber() < 0.3
+	local ends = os.clock() + rng:NextNumber(STAY[1], STAY[2])
+	local kneels = not mate and rng:NextNumber() < 0.3 -- down on one knee, for a while, then up again
+	local up = os.clock() + rng:NextNumber(4, 9)
 	if mate then
 		look(p, mate.root.Position)
 	end
@@ -175,16 +211,19 @@ local function linger(p, mate)
 		p.char:SetAttribute("Pitch", -0.5)
 	end
 	while here(p) and not p.frightAt and os.clock() < ends do
-		rest(p, rng:NextNumber(0.8, 2.4))
+		rest(p, rng:NextNumber(1.8, 5))
 		if not here(p) or p.frightAt then
 			break
 		end
-		if not kneels then
+		if kneels and os.clock() > up then
+			kneels = false
+			low(p, false)
+		elseif not kneels then
 			p.char:SetAttribute("Pitch", rng:NextNumber(-0.28, 0.16))
 			if mate and here(mate) and flat(mate.root.Position, p.root.Position) < 12 then
 				look(p, mate.root.Position)
-			elseif rng:NextNumber() < 0.6 then
-				look(p, p.root.Position + p.root.CFrame:VectorToWorldSpace(Vector3.new(rng:NextNumber(-8, 8), 0, -5)), 0.16)
+			elseif rng:NextNumber() < 0.4 then
+				look(p, p.root.Position + p.root.CFrame:VectorToWorldSpace(Vector3.new(rng:NextNumber(-8, 8), 0, -5)))
 			end
 		end
 	end
@@ -197,9 +236,14 @@ local function choose(p, places)
 	local all = Actors.survivors()
 	local to = #all > 0 and rng:NextNumber() < 0.6 and all[rng:NextInteger(1, #all)].root.Position or nil
 	local best, score
-	for _ = 1, 9 do
+	for _ = 1, 16 do
 		local at = places[rng:NextInteger(1, #places)]
-		local s = flat(at, p.root.Position) * 0.5 + (to and flat(at, to) or 0) + rng:NextNumber(0, 40)
+		local s = flat(at, p.root.Position) + (to and 0.5 * flat(at, to) or 0) + rng:NextNumber(0, 40) -- not far: a short stroll
+		for _, o in Crowd.list do
+			if o ~= p and o.goal and flat(o.goal, at) < 6 then -- somebody stands there or is on the way there
+				s += 200
+			end
+		end
 		if flat(at, p.root.Position) > 12 and (not score or s < score) then
 			best, score = at, s
 		end
@@ -208,7 +252,7 @@ local function choose(p, places)
 end
 
 local function live(p, places)
-	task.wait(rng:NextNumber(0, 2.5))
+	rest(p, rng:NextNumber(0, 20)) -- or they all set off together
 	while p.alive and p.char.Parent do
 		if not here(p) then
 			task.wait(0.5)
@@ -217,11 +261,15 @@ local function live(p, places)
 		local calm = function()
 			return p.frightAt == nil
 		end
+		if under >= STROLL and not p.frightAt then
+			linger(p)
+			continue
+		end
 		local mate
 		if rng:NextNumber() < 0.35 then -- over to somebody
 			for _ = 1, 6 do
 				local o = Crowd.list[rng:NextInteger(1, #Crowd.list)]
-				if o ~= p and here(o) and not o.scared and flat(o.root.Position, p.root.Position) < 90 then
+				if o ~= p and here(o) and not o.scared and flat(o.root.Position, p.root.Position) < 45 then
 					mate = o
 					break
 				end
@@ -234,10 +282,12 @@ local function live(p, places)
 			continue
 		end
 		local goal = mate and mate.root.Position + CFrame.Angles(0, rng:NextNumber(0, 6.28), 0).LookVector * 4.5 or choose(p, places)
-		if walk(p, goal, false, calm) and not p.frightAt then
-			linger(p, mate)
-		else
-			task.wait(0.15)
+		p.goal = goal
+		under += 1
+		local there = walk(p, goal, false, calm)
+		under -= 1
+		if not p.frightAt then
+			linger(p, there and mate or nil) -- also where they got stuck: turning back at once looks like a machine
 		end
 	end
 end
@@ -306,6 +356,11 @@ function Crowd.start(kit)
 			end
 		end
 		root.Anchored = false
+		local hold = Instance.new("Attachment")
+		hold.Name, hold.Parent = "Turn", root
+		p.turn = Instance.new("AlignOrientation")
+		p.turn.Mode, p.turn.Attachment0, p.turn.Responsiveness, p.turn.MaxAngularVelocity, p.turn.MaxTorque = Enum.OrientationAlignmentMode.OneAttachment, hold, 9, 3.4, 1e5
+		p.turn.Enabled, p.turn.Parent = false, root
 		-- the first half among the people, the others over the village
 		local good = false
 		for try = 1, 12 do
@@ -346,7 +401,7 @@ function Crowd.start(kit)
 					pcall(p.root.SetNetworkOwner, p.root, nil)
 				end
 			elseif here(p) and not p.scared and not p.frightAt then
-				local c = danger(p, FEAR)
+				local c = danger(p, os.clock() < (p.brave or 0) and FEAR / 2 or FEAR)
 				if c then
 					p.frightAt = c.root.Position
 				end

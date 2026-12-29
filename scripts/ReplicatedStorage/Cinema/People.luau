@@ -724,6 +724,15 @@ People.Props = {
 		piece(m, V3(0.46, 0.34, 0.12), CF(2.5, 0, -0.1), wood, M.Wood)
 		piece(m, V3(0.1, 0.6, 0.08), CF(-0.42, 0, -0.24), dark, M.Wood)
 	end,
+	Flare = function(m) -- the one from the game (Game/Kit, Items), upright, and the hand has its lower third
+		local function part(long, wide, up, color, material)
+			piece(m, V3(long, wide, wide), CF(0, up + 0.45, 0) * UP, color, material, ROUND)
+		end
+		part(1.3, 0.3, 0, rgb(158, 34, 26), M.Plastic)
+		part(0.42, 0.31, -0.1, rgb(206, 190, 150), M.Cardboard)
+		part(0.24, 0.36, 0.68, rgb(36, 32, 30), M.Plastic)
+		part(0.08, 0.34, -0.66, rgb(120, 104, 70), M.Metal)
+	end,
 	Maraca = function(m)
 		piece(m, V3(0.72, 0.13, 0.13), CF(0, 0.1, 0) * UP, rgb(96, 62, 38), M.Wood, ROUND)
 		piece(m, V3(0.6, 0.6, 0.6), CF(0, 0.68, 0), rgb(150, 74, 42), M.Wood, BALL)
@@ -773,7 +782,7 @@ People.Props = {
 		m:GetAttributeChangedSignal("Go"):Connect(slide)
 		slide()
 		-- pictures of models only show from PlayerGui, not from inside the world
-		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer:WaitForChild("PlayerGui")
+		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer and Players.LocalPlayer:WaitForChild("PlayerGui") or game:GetService("StarterGui") -- none while editing (DevTools/Preview)
 		pane.Destroying:Connect(function()
 			gui:Destroy()
 		end)
@@ -804,6 +813,23 @@ function People.copy(f, name, thing)
 	m:PivotTo(CF(0, 3000, 0))
 	m.Parent = f.folder
 	return m
+end
+
+-- A flare in somebody's other hand: a silent look at what every survivor can fight back with, in every film (Brady, 29 Dec 2026: "Monster specific counterplay
+-- should be explained more"). Until 29 Dec, 13:43 ET, it was the one thing each monster can't stand; those are out of the game for now, and how the films
+-- showed them is kept in archive/films-monster-items.
+--   People.flare(f)                         once, before the shots
+--   People.armed(f, who, way, side)         in act, after People.stand. The arm for it: People.Holds
+People.Holds = { LeftShoulder = { 36, 0, -8 }, LeftElbow = { 64 } }
+function People.flare(f)
+	People.prop(f, "Flare", "Flare")
+end
+function People.armed(f, who, way, side)
+	local body = f.cast[who]
+	local hand = body and body.model:FindFirstChild((side or "Left") .. "Hand")
+	if hand and f.cast.Flare then
+		f:place("Flare", hand.Position + V3(0, -0.12, 0) - f.c, CFrame.lookAlong(V3(), way * V3(1, 0, 1)) * CFrame.Angles(rad(-14), 0, 0))
+	end
 end
 
 return People

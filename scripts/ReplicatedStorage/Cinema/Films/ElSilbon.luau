@@ -35,6 +35,7 @@ return function(f, Film)
 	People.prop(f, "Lantern2", "Lantern")
 	People.prop(f, "Maraca1", "Maraca")
 	People.prop(f, "Maraca2", "Maraca")
+	People.flare(f)
 
 	-- the coloured bulbs of the map, which can fail
 	local bulbs = {}
@@ -225,7 +226,7 @@ return function(f, Film)
 		local u = min((t - 3.2) / 3.4, 1)
 		local left = 19 * (1 - u) ^ 2
 		local go, turn = 1 - ramp(t, 5.7, 6.6), ramp(t, 5.3, 6.7)
-		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.93 * left)
+		local at = BEHIND + V3(0.55 * left, 1.4 * ramp(left, 1, 9), -0.93 * left) -- past the bush at (31, -97), not through it
 		local yaw = rad(116 - 92 * turn)
 		local sway = sin(t * 1.1) * 0.8
 		local still = { RightHip = { 0, 0, 2.5 }, RightAnkle = { 0, 0, -2.5 }, LeftHip = { 3, 0, -2.5 }, LeftKnee = { -5 }, LeftAnkle = { 2, 0, 2.5 } } -- feet together: apart, he looks broad
@@ -350,13 +351,19 @@ return function(f, Film)
 		}),
 	}
 
+	-- The lamps of the square wake up while the picture comes out of the dark. After the camera's jump the engine switches them on 3 to 4 seconds late, and for
+	-- one or two frames far too bright: at full power the white shirts were a flash (seen in two recordings, 28 and 29 Dec 2026)
+	local function wake(t)
+		return ramp(t, 3.2, 4.9)
+	end
+
 	return {
 		{ -- 1. over the water to the lights; the band; it falls silent; he whistles; she knows what that means
 			long = 22.6, hand = 0.18, cam = function(t)
 				return fly[1](t)
 			end,
 			dark = function(t)
-				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
+				return max(1 - ramp(t, 2.7, 4.3), ramp(t, 21.9, 22.5))
 			end,
 			says = {
 				{ 1.1, 4.4, "Caño Callado, Venezuela, <red>1974</red>" },
@@ -369,10 +376,10 @@ return function(f, Film)
 			end, 11, 0.2, 0.12 },
 			lights = {
 				{ at = V3(9, 15, 3), color = "lamp", power = function(t)
-					return 0.18 - 0.08 * ramp(t, 12.4, 13.8)
+					return (0.18 - 0.08 * ramp(t, 12.4, 13.8)) * wake(t)
 				end, range = 40, shadow = false },
 				{ at = V3(26, 13, 2), look = V3(37, 3, 1.5), angle = 90, color = "lamp", power = function(t)
-					return 0.3 - 0.13 * ramp(t, 12.4, 13.8)
+					return (0.3 - 0.13 * ramp(t, 12.4, 13.8)) * wake(t)
 				end, range = 32, shadow = false },
 				{ at = "Candle", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.1, power = function(t)
 					return 0.12 + 0.16 * ramp(t, 15, 18)
@@ -382,7 +389,7 @@ return function(f, Film)
 				for _, d in horn do -- the loudspeaker over the stage: from here only a pale disc, so it stays in the dark
 					f:borrow(d, "Color", Color3.fromRGB(34, 32, 30))
 				end
-				burn(1 - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
+				burn(wake(t) - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
 				for _, d in out do
 					f:borrow(d, "Transparency", 1)
 				end
@@ -551,7 +558,8 @@ return function(f, Film)
 				local who = players[2]
 				if who then
 					local at = V3(CHIME.X - 2.5, 0.6, CHIME.Z - 0.5)
-					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(Stand, breath(t, 2)), { Neck = { 14 }, RightShoulder = { 0, 0, 3 } }))
+					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(add(Stand, breath(t, 2)), { Neck = { 14 }, RightShoulder = { 0, 0, 3 } }), People.Holds))
+					People.armed(f, who, V3(1, 0, 0))
 					local k = strike(t, BLOWS)
 					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
 				end

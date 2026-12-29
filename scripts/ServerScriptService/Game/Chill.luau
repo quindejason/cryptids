@@ -1,6 +1,6 @@
 --[[ El Silbón's second ability, the Chilling Whistle (Brady, 28 Dec 2026: "I like chilling whistle, it's like Bigfoot stomp a lil"): the one that helps him catch
      somebody. Counting is the one that finds them.
-       He whistles, long and cold, and walks on a little slower meanwhile (Windup, Pace; the same key takes it back). Then the cold runs over the ground from him,
+       He whistles, long and cold, and walks on a little slower meanwhile (Windup, Pace; once begun it goes through). Then the cold runs over the ground from him,
        Wave studs a second, out to Range. Whoever it reaches is slow for Slow seconds.
        Something solid between him and them stops it, like Bigfoot's slam. So does a hiding place, a truck, a train.
      Good for closing the last gap, and wasted on somebody far away or behind a wall.

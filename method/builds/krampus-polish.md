@@ -3,7 +3,7 @@
 
 ## Decisions
 1. **Every house lets him in.** Until now cabins, both painted houses, the bakery and the living half of the farms were for people only. Now each has at least one way in of his size; windows stay for people (vault), so a house is a loop with a price, not a safe place. The mine's low side gallery stays the one place he can't follow.
-2. **Tasks further apart:** `APART` in `Scenarios/Krampus` up from 105, nothing near where people start.
+2. **Tasks further apart:** `APART` in `Scenarios/Krampus` up from 105 (since 29 Dec `Anywhere.choose`), nothing near where people start.
 3. **Presents, boots and shrines are unmarked until somebody has seen them,** and then only for that person. He keeps seeing where work is open.
 4. **The bowls of sweets go** (off since 26 Dec, now out of the code and the map's props). He has: birch, chain, Naughty List, costume/bells, hand bell against him.
 5. **The Naughty List** (second ability): Brady's list of 28 Dec says build it. Whoever slipped at a task last stands on it, always one name. They are told at once. For six seconds he sees them through walls, and his bells ring so loud that everybody knows where he is. Nobody has slipped yet = the button is grey. Cooldown 32 s to start with.
@@ -99,3 +99,5 @@ old:Destroy()
 new.Parent = m
 got:Destroy()
 ```
+
+**29 Dec, his own aim:** the point in the middle only works while the picture stands still. `Cinema/Hands` takes his head's own turning off while `Casting` is on (`s.aims`), all other moves keep it. Any new ability that is aimed with the middle of the picture needs the same.

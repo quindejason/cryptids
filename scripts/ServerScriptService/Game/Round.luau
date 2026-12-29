@@ -4,12 +4,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
+local Crags = require(script.Parent.Crags)
+local Low = require(script.Parent.Low)
 local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
@@ -22,11 +25,13 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
+local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
+local Stuck = require(script.Parent.Stuck)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -331,6 +336,8 @@ function Round.playOne()
 		map.Name = "ActiveMap"
 		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
+		Crags.raise(map)
+		Low.sort(map)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)
@@ -436,44 +443,53 @@ function Round.playOne()
 		if not Config.Cryptids[id].Swim then
 			task.spawn(Shore.begin, map, den.Position, id)
 		end
-		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
-		local half = flares // 2
-		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
-			if kit.boxes:put("Flare") and i <= half then
-				flares -= 1
+		local n = math.clamp(count, 1, 7)
+		local flares = Config.Stun.Flares[n]
+		-- most of them in chests and closets: a chest has to be worth a look. One always near where they begin (Brady, 28 Dec 2026)
+		local start = Actors.survivors()[1]
+		local from, far = start and start.root.Position or den.Position, {}
+		for _, box in kit.boxes.all do
+			table.insert(far, (box.part.Position - from).Magnitude)
+		end
+		table.sort(far)
+		local close = far[math.min(3, #far)]
+		for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
+			local d = (box.part.Position - from).Magnitude
+			if box.part:GetAttribute("StartChest") and d < 40 then
+				close = d
 			end
 		end
-		kit:scatter("Flare", flares, map.Points.Flares)
-		local charm = Config.Charms[id] -- the one thing he can't stand. The first of them in a chest, if there are any
+		local function near(at)
+			return (at - from).Magnitude <= close + 0.1
+		end
+		local open = math.min(Config.Stun.Open, flares // 2)
+		for i = 1, flares - open do
+			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
+				open += 1 -- a map without anything to open
+			end
+		end
+		kit:scatter("Flare", open, map.Points.Flares)
+		local charm = Config.charm(id) -- the one thing he can't stand, if that is on
 		if charm then
 			local many = math.max(Config.Charms.Least, math.ceil(count * Config.Charms.PerSurvivor))
-			-- always in something that is opened, and one of them always near where they begin (Brady, 28 Dec 2026)
-			local start = Actors.survivors()[1]
-			local from, far = start and start.root.Position or den.Position, {}
-			for _, box in kit.boxes.all do
-				table.insert(far, (box.part.Position - from).Magnitude)
-			end
-			table.sort(far)
-			local close = far[math.min(3, #far)]
-			for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
-				local d = (box.part.Position - from).Magnitude
-				if box.part:GetAttribute("StartChest") and d < 40 then
-					close = d
-				end
-			end
-			if close and kit.boxes:put(charm.Name, function(at)
-				return (at - from).Magnitude <= close + 0.1
-			end) then
+			if close and kit.boxes:put(charm.Name, near) then
 				many -= 1
 			end
 			while many > 0 and kit.boxes:put(charm.Name) do
 				many -= 1
 			end
-			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
+			kit:scatter(charm.Name, many, map.Points.Flares)
+		end
+		local H = Config.Helpers -- bandages
+		for i = 1, (H.On > 0 and H.Many[n] or 0) + (H.On > 0 and H.Strings > 0 and count + H.Extra or 0) do
+			local name = i <= H.Many[n] and H.Bandage.Name or H.Cans.Name
+			if not kit.boxes:put(name) then
+				kit:scatter(name, 1, map.Points.Flares)
+			end
 		end
 		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
 			for _, s in Actors.survivors() do
-				kit.charms:hold(s, "Flare")
+				Pack.give(s, "Flare")
 			end
 		end
 
@@ -496,6 +512,7 @@ function Round.playOne()
 		if fit then
 			fit:close()
 		end
+		Stuck.begin(map, fit)
 
 		-- 5. The hunt. From here on the world is loaded around you, not around the first start: it stayed there for the whole round
 		for _, a in Actors.list do
@@ -506,17 +523,18 @@ function Round.playOne()
 		winner, text = play(id)
 
 		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")
-		local closing = Config.Cryptids[id].Closing
-		if closing and winner ~= "Nobody" and not Dev.cut then
+		local how = winner == "Survivors" and (kit.closing or "Out") or "Lost"
+		local monster = Actors.cryptid()
+		-- its player left: nobody won or lost against anybody, and no ending fits
+		if Config.Cryptids[id].Closing and winner ~= "Nobody" and monster and not monster.gone and not Dev.cut then
 			for _, a in Actors.list do
 				a.frozen = true
 			end
+			State:SetAttribute("SkipAt", 0) -- that of the opening film
 			State:SetAttribute("Ending", true)
-			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.closing or "Out") or "Lost")
-			local over = os.clock() + closing
-			while os.clock() < over and not Dev.cut do
-				task.wait(0.1)
-			end
+			Stages.go(id, how)
+			Remotes.Effect:FireAllClients("Closing", id, how)
+			Skip.ending(Config.closing(id, how) + Config.ClosingLead)
 		end
 	end
 
@@ -547,6 +565,7 @@ function Round.playOne()
 	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
 	kit, bodies = nil, nil
 	Shore.over()
+	Stuck.over()
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
@@ -637,20 +656,33 @@ function Actions.Stun(a)
 		kit.charms:use(a)
 	end
 end
+function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples)
+	if kit then
+		kit.topples:ask(a, i)
+	end
+end
+function Actions.Help(a) -- the bandage (Game/Helpers)
+	if kit and a.role == "Survivor" then
+		kit.helpers:use(a)
+	end
+end
 function Actions.Heave(a, good)
 	if a.role == "Survivor" then
 		Combat.heave(a, good == true)
 	end
 end
-function Actions.Vault(a, kind) -- Client/Vault moves the body. Here everybody else hears and sees it
+function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		a.char:SetAttribute("VaultFor", V[kind])
-		task.delay(V[kind] + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
+		a.char:SetAttribute("VaultFor", seconds)
+		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
 	end
 end
+Bots.vaulted = Actions.Vault
 function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 	if kit and a.role == "Survivor" then
 		kit.boxes:asked(a, slot)
@@ -696,9 +728,14 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
-function Actions.Second(a)
+function Actions.Point(a, value) -- where he looks while he whirls the chain (Client/Chain)
+	if a.role == "Cryptid" and a.cast and a.cast.whirl then
+		Combat.point(a, value)
+	end
+end
+function Actions.Second(a, value, more)
 	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
-		Combat.second(a)
+		Combat.second(a, value, more)
 	end
 end
 function Actions.Breath(a, on) -- Game/Breath
@@ -742,6 +779,7 @@ function Round.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()
 	Calls.start()
+	require(script.Parent.Teach).start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -758,6 +796,7 @@ function Round.start()
 				Combat.look()
 				Actors.step(step)
 				Shore.step(step)
+				Stuck.step(step)
 			end
 			if kit then
 				Breath.step(step)

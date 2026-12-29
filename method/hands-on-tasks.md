@@ -8,31 +8,42 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 ## What the player gets
 1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look all the way round meanwhile** (Brady, 29 Dec 2026, 01:38 ET: "Change back to looking around 360 when doing tasks"; on 28 Dec it was only as far as a head turns). The body stays at the thing, the check and its line stay on the screen. Nothing else in the game may turn the view during a job.
-2. **The bar fills by itself, and skill checks speed it up. A check pops up every 4 to 5 seconds** (Brady, 29 Dec 2026, 03:00 ET), with a quiet tick, and the moment to press comes at least a second later. In between only the word, the line and the bar stand there. One button for all of them, one small dial low on the screen. **Nobody has to press:** one that goes by is no miss, it is gone and the next one comes. A miss is loud and takes a little back. What is saved stays saved when you stop. Numbers below.
+2. **The bar fills by itself, and skill checks speed it up. A check pops up every 4 to 5 seconds** (Brady, 29 Dec 2026, 03:00 ET), with a quiet tick, and the moment to press comes at least a second later. In between only the word, the line and the bar stand there. One button for all of them, one small dial low on the screen. **One that goes by unpressed is a miss too, and a miss takes nothing away:** it is loud and puts you on Krampus's list (Brady, 29 Dec 2026, 13:13 ET). What is saved stays saved when you stop. Numbers below.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
 
-**The six kinds of skill check** (Brady approved the list on 28 Dec 2026: "sounds freakin good"). `Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how fast the mark moves: `ONCE` in `Client/Beat`. One button for all: a click, Space, A, a tap.
+**Three kinds of skill check in the whole game** (Brady, 29 Dec 2026, 14:37 ET: "Yeah cut the skill checks to three that seems good ... each mission has all of the three cuz the primary two have two skill check types and then the escape task has the third"). `Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how fast the mark moves: `ONCE` in `Client/Beat`. One button for all: a click, Space, A, a tap anywhere. There were six (`turn`, `lane`, `needle`, `swing` are gone); the code of all of them: git tag `six-skill-checks`. Don't bring them back without Brady.
 
-| `game` | What you see | The one line on the screen | Jobs |
-|---|---|---|---|
-| `turn` | a mark goes round a screw | Faster: click when the mark is in the orange | Yeti's wires; Bigfoot's belt, plugs, hose |
-| `strike` | a ring shrinks onto another | Faster: click when the ring is on the orange | signal fire, shrine, dynamite, boards |
-| `lane` | a dot comes along a line | Faster: click when a dot is in the ring | digging (Wendigo, bones, graves), coal, El Silbón's tune |
-| `needle` | a gauge whose needle sinks, every press lifts it, red on top. A good second in the orange is one check | Faster: click to keep the needle in the orange | winches, truck, blasting box |
-| `swing` | a lever swings to and fro | Faster: click when the lever is in the orange | big bell, handcar, chimes |
-| `hold` | a tube fills while you hold | Faster: click and hold, let go in the orange | fuel, clog, boots, rope bridge |
+| `game` | What you see | The one line on the screen |
+|---|---|---|
+| `strike` | a ring closes onto another | Click when the ring is on the orange |
+| `hold` | a tube fills while you hold | Click and hold, let go in the orange |
+| `bounce` | a mark goes round a circle. Press in the light: it turns round at once and goes for a second light on the opposite side. Both together are ONE check (Brady's idea) | Click when the mark is in the orange, twice |
 
-- **The bar** (Brady, 29 Dec 2026, 03:00 ET): "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers". This replaces the check every 1.5 s of 00:21 ET and the bar that took four times as long. What stays from 00:37 to 00:40 ET: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s"; "without being too hard or complex or anything or boring". Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`). A piece that has come by itself waits up to 2.2 s for a check (`WAITS`).
+| Mission | Two kinds of task | The final |
+|---|---|---|
+| Bigfoot | winches `strike`, pumps `hold` | truck, rope bridge `bounce` |
+| Wendigo | digging people out `hold`, signal fires `strike` | coal, handcar `bounce` |
+| Krampus | boots `hold`, shrines `strike` | big bell `bounce` |
+| El Silbón | bones `hold`, chimes `bounce` | his tune `strike` |
+| Yeti | dynamite `strike`, wires `bounce` | blasting box `hold` |
+| Skinwalker | boards `strike`, graves `hold` | truck `bounce` |
+
+- **`bounce`:** the grade is the weaker of the two presses, a miss on either is one miss. The light is a quarter wider in time than in the others (`Config.Tasks.Twice`), because two have to be met. The second one only counts 0.2 s after the turn, so a finger that trembles doesn't miss it.
+- **Clear zones, told apart by shape as well as by colour:** white is perfect, solid bright is good, thin broken lines are fine.
+- **A tap anywhere on a phone** (`Client/Beat`, "a finger anywhere", with `Client/Taps`): inside the light it counts the moment it comes down; beside it only a real tap (under 0.32 s, under 16 pixels) is a miss, so walking and looking round cost nothing.
+- **Heaving at Krampus's chain** still is the hook over a bar (no `game`): Brady said on 29 Dec that getting off the chain stays as it is.
+
+- **The bar** (Brady, 29 Dec 2026, 03:00 ET): "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers". This replaces the check every 1.5 s of 00:21 ET and the bar that took four times as long. What stays from 00:37 to 00:40 ET: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s"; "without being too hard or complex or anything or boring". **Since 13:13 ET, after he had played 713:** "if you don't click in time during the quick time event and it goes past the thing or wtv it counts as a miss, but lowk don't make misses kill ur progress js make them make noise and put u on the naughty list for krampus". It replaces "letting one pass costs nothing" and the minus 5 %. Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`). A piece that has come by itself waits up to 2.2 s for a check (`WAITS`).
 
 | Worked out, not measured yet | A task | A final |
 |---|---|---|
 | his mix, no miss | 23 s | 61 s |
-| an ordinary player, one in eleven missed | 25 s | 65 s |
+| an ordinary player, one in eleven missed | 24 s | 63 s |
 | only perfect | 18 s | 47 s |
-| one in three missed | 31 s | 81 s |
-| nothing pressed | 46 s | 2 min |
+| one in three missed | 28 s | 74 s |
+| nothing pressed | 46 s and about ten misses | 2 min |
 
 - **Not to a beat:** somewhere between 4 and 5 s (`Every`), and each mark a little quicker or slower than the last, so nobody taps along. Stopping and starting again brings no check any sooner (`popped` in `Client/Beat`, `checkDue` in `Game/Kit`).
 - **About five checks in a task** instead of fifteen, so an ordinary player misses about one in every second task (it was one or two in each). Krampus's list and the noise get less from it.
@@ -43,9 +54,10 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | PERFECT | 0.012 s | 15 % | 1 in 10, or fewer |
 | GOOD | 0.076 s | 10 % | half |
 | FINE | 0.152 s | 7.5 % | most of the rest |
-| MISS: LOUD | more | minus 5 %, noise, Krampus's list | 1 in 11 |
+| MISS: LOUD | more, or not pressed | nothing, noise, Krampus's list | 1 in 11 |
 
-  The same seconds in all kinds, so the light gets wider where the mark is quicker. The needle: how near the middle it stood on the average of one check (`KEPT`), and it slips in the red. It begins just under the orange, and whoever leaves it there loses nothing. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`. One miss is seen on the bar only. When more than a piece is gone, that piece goes back the way it came (`Client/Work`, `top`).
+  The same seconds in all kinds, so the light gets wider where the mark is quicker. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`.
+- **No miss is counted when they couldn't press or no longer had to:** stopped with `E`, walked away, were hit, the bar was full, a menu or the chat was open, or the picture stood still for more than 0.2 s (`excused`, `passed` in `Client/Beat`). `hold`: 2.4 s to begin. Letting checks go by doesn't count as being there: after 20 s without a press somebody else may take over (`IDLE` in `Game/Kit`).
 - **Small and large pieces:** `per` in a stage of `Shared/Jobs` = so many of its `n` for one thing (a nut is in after three or four). Never where a piece flies (`heap`, `fit`): it would hang in the air.
 - **Pick the one that is most like what the hands do there.** The two kinds of task on a map never use the same one, so every map has at least two.
 - **One line must say all of it** (Brady: "always shoudl be SIMPLE skill check and easy to understand, should be able to be explained in one line thats on the screen"). A kind that needs a second line is out. No fast clicking: it tires a thumb on a phone.
@@ -76,7 +88,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Skinwalker | boards, grave | about 16, 20.6 with 1 miss |
 | Skinwalker | truck (final) | 60.3 with 2 misses |
 
-**The six kinds, first test, still slow, 28 Dec 2026, 23:31 to 23:46 ET** (test copies, by the test hand unless it says real clicks; no script errors on Krampus, Yeti, Wendigo and Bigfoot):
+**The six old kinds, first test, still slow, 28 Dec 2026, 23:31 to 23:46 ET** (test copies, by the test hand unless it says real clicks; no script errors on Krampus, Yeti, Wendigo and Bigfoot):
 
 | Kind | Job | Seconds |
 |---|---|---|
@@ -90,7 +102,6 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | `lane` | Wendigo's coal (final) | 61.0 with 1 miss |
 | `swing` | Krampus's bell | only the first 9 s played |
 
-- **`needle` must hold by itself at one calm press a second.** First values (sinks 0.42 a second, a press lifts 0.24) needed 1.8 presses a second. A smaller number alone doesn't help: with 0.24 and 0.22 a press a second made no progress at all. Now it sinks by 0.42 of its height a second (`SINK`), a press lifts 0.2 (`KICK`), and the load goes a little up and down (`DRAG`): about 1.2 presses a second keep it in the orange, hurrying ends in the red (worked out on 29 Dec, not run yet).
 - **`hold`: a press that comes a little too early counts as soon as the tube is ready.** Before, it was lost and they held for nothing. Tested with a real mouse button: let go too early, held too long, `E` while holding. Nothing hangs, no progress is lost.
 - **A small phone (iPhone 7 in the simulator), 29 Dec 2026:** all six kinds seen, one line each. The end of the longest one (`hold`) lay under the round Call button, so on phones the check sits a little further left (0.455 instead of 0.5 of the width).
 - **Real clicks:** they reach all six. A wrong one is a miss in `turn`, `strike`, `swing` and `lane`. Clicking blindly about every 0.7 s got 0 of 5, 0 of 5, 0 of 5 and 1 of 7, so hammering the button is no way through.

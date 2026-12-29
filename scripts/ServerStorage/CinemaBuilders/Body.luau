@@ -95,7 +95,7 @@ Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shou
 	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
 }
 
-Specs.Double = { -- the Skinwalker, second body: hairless and nearly human. 9.4 studs on its legs, 4 on its hands and feet. art/source/skinwalker
+Specs.Double = { -- the Skinwalker everybody has: quindejason's body, model 129891712221247. Brady, 29 Dec 2026, 14:07 ET: "change the skinwalker into the old version of his model". Hairless and nearly human. 9.4 studs on its legs, 4 on its hands and feet. art/source/skinwalker
 	tall = 4.72,
 	tint = { skin = Color3.fromRGB(134, 125, 117), Eyes = Color3.fromRGB(128, 122, 112) }, -- as painted, every flashlight burned him paper white
 	root = V3(2, 2, 1),
@@ -109,6 +109,18 @@ Specs.Double = { -- the Skinwalker, second body: hairless and nearly human. 9.4 
 	soft = {},
 	hull = { V3(1.9, 4.6, 1.9), V3(0, -0.22, 0) }, -- where the first body had it over the ground: it still fits through every door, on all fours as it goes
 	eyes = { V3(0.18, 4.05, -1.17), V3(-0.18, 4.05, -1.17) },
+}
+
+Specs.DoubleHaired = { -- his other body, kept: model 74151800100957, the free one from version 713 until step 3. Long black hair and a borrowed face, on the same bones. art/source/double, onto.py
+	tall = 4.72,
+	tint = { skin = Color3.fromRGB(128, 122, 118), fur = Color3.fromRGB(150, 160, 182), Eyes = Color3.fromRGB(150, 146, 140) }, -- as painted, every lamp made a zebra of him: chalk skin, brown hair
+	root = V3(2, 2, 1),
+	mark = { "Jaw", V3(0, 3.89, -1.20) },
+	joints = Specs.Double.joints, -- one skeleton, so that moves, blow, own view and films fit every look of his
+	on = { Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg" },
+	soft = { Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
+	hull = Specs.Double.hull,
+	eyes = { V3(0.15, 4.23, -1.48), V3(-0.16, 4.17, -1.50) }, -- one of them has slipped
 }
 
 Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Client/Wings moves. art/source/mothman
@@ -216,17 +228,22 @@ Specs.Straw = setmetatable({ -- The scarecrow, with a fire behind the stitches a
 	air = { { "Head", V3(0, 3.95, -1.25), "Cinders" }, { "UpperTorso", V3(0, 2.2, -0.5), "Chaff" } },
 }, { __index = Specs.ElSilbon })
 
-Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, the chain that held him down, and waterweed on the cards of the free one's hair. art/source/skinwalker-drowned
+Specs.Drowned = setmetatable({ -- The drowned one, on quindejason's body: eels in the ribs, one of them in the eye, the chain that held him down, straps of kelp. art/source/skinwalker-drowned
 	rename = { Lock = "Padlock" }, -- comes in under the name of its mesh
 	on = {
-		Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg",
+		Eyes = "Head", HeadKelp = "Head", BackKelp = "UpperTorso", HipKelp = "LowerTorso",
 		Eels = "UpperTorso", Looker = "UpperTorso", Peeper = "Head", Chain = "LowerTorso", Padlock = "LowerTorso", Shackle = "LowerTorso", HeadMussels = "Head", BackMussels = "UpperTorso", HipMussels = "LowerTorso",
 	},
-	soft = { Eels = true, Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
+	drop = { Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true }, -- the weed he wore over the haired body's hair is still in the file
+	-- pieces from a file of their own (kelp.py): the middle from the root, and how big
+	extra = {
+		HeadKelp = { V3(0.004, 4.083, -0.478), V3(0.756, 1.184, 1.447) }, BackKelp = { V3(0.269, 2.235, 0.300), V3(1.943, 2.498, 1.281) }, HipKelp = { V3(0.043, -0.052, 0.202), V3(1.396, 0.679, 0.873) },
+	},
+	soft = { Eels = true, HeadKelp = true, BackKelp = true, HipKelp = true },
 	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(-0.483, 0.08, -0.02) }, -- Client/Living moves them round these
 	sheets = {
 		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, pic("DrownedFace"), 2.2, 1, { 1, 0.895, 0.87 } }, { { "Eels", "Chain", "Shackle" }, pic("DrownedEel"), 2.4, 0.53 },
-		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, pic("DrownedSkin"), 2, 1, { 0.947, 0.842, 0.894 } },
+		{ { "HeadKelp", "BackKelp", "HipKelp" }, "", 0, 1 }, { nil, pic("DrownedSkin"), 2, 1, { 0.947, 0.842, 0.894 } },
 	},
 	air = { { "Head", V3(0, 3.3, -1.2), "Drip" }, { "UpperTorso", V3(0, 0.6, -0.5), "Drip" }, { "LeftHand", V3(-2.33, -2.9, -0.1), "Drip" }, { "RightHand", V3(2.33, -2.9, -0.1), "Drip" } },
 }, { __index = Specs.Double })
@@ -248,9 +265,14 @@ local function put(class, props, into)
 	return i
 end
 
-local function build(id, file, at, look)
+local function build(id, file, at, look, more) -- more: the file with what Specs.*.extra names
 	local s = assert(Specs[look or id], "No measurements for " .. (look or id))
 	local raw = file:Clone()
+	for _, d in s.drop and raw:GetDescendants() or {} do
+		if s.drop[d.Name] and d:IsA("MeshPart") then
+			d:Destroy()
+		end
+	end
 	if s.scale then
 		raw:ScaleTo(s.scale)
 	end
@@ -278,7 +300,7 @@ local function build(id, file, at, look)
 		if p:IsA("MeshPart") then
 			p.DoubleSided = s.soft[p.Name] == true
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
-				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[p.Name] or s.tint[s.soft[p.Name] and "fur" or "skin"]
+				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[p.Name] or s.soft[p.Name] and s.tint.fur or s.tint.skin
 			end
 		end
 		local shine = s.glow and s.glow[p.Name]
@@ -295,6 +317,18 @@ local function build(id, file, at, look)
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false
 		end
+	end
+	for name, e in s.extra or {} do
+		local p = assert(more and more:FindFirstChild(name, true), name .. " is missing"):Clone()
+		for _, d in p:GetDescendants() do
+			if not d:IsA("SurfaceAppearance") then
+				d:Destroy()
+			end
+		end
+		p.Size, p.CFrame, p.CollisionGroup, p.DoubleSided = e[2], p.CFrame.Rotation + at * e[1], "CryptidSkin", true
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, false, true
+		p.Parent = model
+		count += 1
 	end
 	model.PrimaryPart = root
 	for _, g in s.ghosts or {} do
@@ -385,14 +419,14 @@ local function build(id, file, at, look)
 	return model
 end
 
-return function(id, file, look)
+return function(id, file, look, more)
 	if not PhysicsService:IsCollisionGroupRegistered("CryptidSkin") then
 		PhysicsService:RegisterCollisionGroup("CryptidSkin")
 	end
 	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
 		PhysicsService:CollisionGroupSetCollidable("CryptidSkin", group.name, false)
 	end
-	local model = build(id, file, CF(0, Specs[id].tall, 0), look)
+	local model = build(id, file, CF(0, Specs[id].tall, 0), look, more)
 	local folder = ReplicatedStorage.Cryptids
 	if look then
 		folder = ReplicatedStorage:FindFirstChild("LookBodies") or put("Folder", { Name = "LookBodies" }, ReplicatedStorage)

@@ -5,7 +5,9 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
 local State = ReplicatedStorage.State
@@ -37,7 +39,8 @@ function Kit.new(map, survivors)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
-	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
+	kit.helpers = require(script.Parent.Helpers).new(kit) -- bandages, strings of cans
+	kit.topples = require(script.Parent.Topples)(kit) -- dead trees and other things to bring down behind you
 	return kit
 end
 
@@ -73,8 +76,9 @@ function Kit:need(least, most)
 end
 
 -- Everyone within range hears it from that spot.
-function Kit:sound(name, at, volume, range, speed, says) -- says: what the monster reads there (Client/Cues), if the sound alone has no word
-	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says)
+-- says: what the monster reads there (Client/Cues), if the sound alone has no word, false = nothing. done: a job is finished there
+function Kit:sound(name, at, volume, range, speed, says, done)
+	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says, done)
 end
 
 -- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
@@ -94,13 +98,6 @@ function Kit:marker(part, label, carrying, icon, him, o)
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
 	end
-end
-
--- The monster hears these while On is true (Client/Noises). says = the word for it, "A machine" if left out
-function Kit:noise(part, on, says)
-	part:SetAttribute("On", on)
-	part:SetAttribute("Says", says or part:GetAttribute("Says"))
-	CollectionService:AddTag(part, "Noise")
 end
 
 function Kit:everyTick(fn)
@@ -151,7 +148,6 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (o.role or not (job or o.counts) or State:GetAttribute("Phase") ~= "HeadStart") -- nobody begins before the monster is out there
 			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
@@ -162,8 +158,6 @@ function Kit:task(part, o)
 				Purse.job(t, actor)
 			end
 			o.done(actor)
-		elseif t.active and (job or o.counts) and State:GetAttribute("Phase") == "HeadStart" and actor.role == "Survivor" and not o.role then
-			self:hint(actor, "Not yet. Spread out, it wakes in a moment")
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
@@ -212,6 +206,9 @@ function Kit:task(part, o)
 	end
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
+		if actor and actor.role == "Survivor" and not Sight.clear(actor.root, prompt, true) then -- through a wall. On an honest screen it wasn't there (Client/Prompts)
+			return
+		end
 		if actor then
 			(t.join or t.perform)(actor)
 		end
@@ -221,7 +218,7 @@ function Kit:task(part, o)
 end
 
 --[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
-     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed: he hears it, and a little is lost) or "stop".
+     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed, or "Late", let go by: he hears it, and nothing is lost) or "stop".
      It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done when they stop, and whoever comes next goes on there.
      job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
      once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
@@ -237,7 +234,7 @@ local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
-	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of (a miss goes back a little, no piece comes twice). step: whole ones, sofar: with what is begun
+	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
@@ -249,13 +246,13 @@ function Kit:hands(t, job)
 		end
 		return n
 	end
-	local function slip(a, w)
+	local function slip(a, w, late) -- late: nobody pressed. Whoever is away from the keys still makes room for the next one (IDLE)
 		local now = os.clock()
 		if now - w.slip <= 0.4 then
 			return
 		end
-		w.slip, w.last = now, now
-		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
+		w.slip, w.last = now, late and w.last or now
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or job.loud)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
 		end
@@ -305,9 +302,6 @@ function Kit:hands(t, job)
 			a.char:SetAttribute("WorkDone", nil)
 			show(a, false, how)
 			if next(t.workers) == nil then
-				if CollectionService:HasTag(part, "Noise") and part:GetAttribute("On") then
-					part:SetAttribute("On", false) -- nobody is at it: it makes no noise
-				end
 				Effect:FireAllClients("Quiet", part.Position) -- whatever of it is still to be heard (Client/Effects)
 				if job.own then
 					local who = left()
@@ -355,12 +349,34 @@ function Kit:hands(t, job)
 		end
 		show(a, true)
 	end
+	-- A last one is an alarm: after a moment of real work he hears it wherever he is, and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
+	local toil, till = 0, 0
+	function t.far() -- how far the work on it carries now
+		return part:GetAttribute("Alarm") and Config.Noise.Final or Config.Noise.Work[2]
+	end
+	local function alarm(dt, busy)
+		local A, now = Config.Noise.Alarm, os.clock()
+		toil = math.clamp(busy and toil + dt or toil - dt * A.Forgets, 0, A.After)
+		if busy and toil >= A.After then
+			till = now + A.Stays
+			if not part:GetAttribute("Alarm") then
+				part:SetAttribute("Alarm", o.alarm)
+				CollectionService:AddTag(part, "Alarm")
+				if o.onAlarm then
+					o.onAlarm()
+				end
+			end
+		elseif part:GetAttribute("Alarm") and (now > till or not t.active) then
+			part:SetAttribute("Alarm", nil)
+			CollectionService:RemoveTag(part, "Alarm")
+		end
+	end
 	local function heard(n) -- the sound of this piece of the work, a little higher with each part of a last one
 		local k = n
 		for _, s in job.stages do
 			if k <= s.n then
 				if s.sound then
-					self:sound(s.sound, part, final and 1.1 or 0.75, final and Config.Noise.Final or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
+					self:sound(s.sound, part, final and 1.1 or 0.75, final and t.far() or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
 				end
 				return
 			end
@@ -386,9 +402,6 @@ function Kit:hands(t, job)
 		local clock = os.clock()
 		if not alone then
 			t.workers[a].last = clock
-		end
-		if by < 0 then
-			return drawn(a)
 		end
 		local whose = job.own and a or t
 		local from, to = t.top[whose] or math.floor(was + 1e-3), math.floor(now + 1e-3)
@@ -435,10 +448,7 @@ function Kit:hands(t, job)
 		elseif what == "stop" then
 			t.quit(a)
 		elseif what == "slip" then
-			if now - w.slip > 0.4 then
-				advance(a, T.Gives.Miss * job.worth)
-			end
-			slip(a, w)
+			slip(a, w, grade == "Late")
 		elseif what == "step" and t.allowed(a) then
 			if now < (a.checkDue or 0) - EARLY then
 				return -- there can't have been one so soon, whichever job it is and however often they begin again
@@ -457,12 +467,14 @@ function Kit:hands(t, job)
 		end
 	end
 	self:everyTick(function(dt)
+		local busy = false
 		for a in table.clone(t.workers) do
 			if not t.workers[a] then
 				continue -- somebody before them in this loop has just finished it
 			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
 				t.quit(a)
 			elseif a.player then
+				busy = true
 				advance(a, dt * job.alone, true)
 			else
 				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL
@@ -470,12 +482,16 @@ function Kit:hands(t, job)
 					pose(a, still)
 				end
 				if still then
+					busy = true
 					if math.random() < dt * BOTS_SLIP then
 						slip(a, t.workers[a])
 					end
 					advance(a, dt / job.seconds, true)
 				end
 			end
+		end
+		if o.alarm then
+			alarm(dt, busy)
 		end
 	end)
 end
@@ -623,6 +639,8 @@ local Items = {
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
 	["Bag of salt"] = { piece = "CharmSalt", s = 1 },
+	Bandage = { piece = "HelperBandage", s = 1 }, -- the second pocket (Game/Helpers): art/source/helpers
+	["String of cans"] = { piece = "HelperCans", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	["Blue paint"] = { own = 1 }, -- Scenarios/Double
 	Bone = { piece = { "BoneThigh", "BoneArm" }, s = 1, tint = rgb(172, 156, 128) }, -- art/source/timber/bones.py. Long ones only: a piece of spine in the hand didn't read as a bone
@@ -790,14 +808,14 @@ function Kit:item(name, cf, look)
 	model.PrimaryPart:SetAttribute("Far", 32)
 	CollectionService:AddTag(model.PrimaryPart, "Near") -- Client/Usable
 	local t
-	local tool = self.charms:is(name) -- a flare, or what he can't stand: one of them at a time, and what you had stays here instead
+	local pocket = self:pocket(name) -- a flare or a bandage: two of them in any mix, and with both places full the other kind stays here instead (Shared/Pack)
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = tool and "You already have one" or "Your hands are full",
+		why = pocket and "You carry two of these. That is all anybody can carry" or "Your hands are full",
 		can = function(a)
-			if tool then
-				local held = self.charms:held(a)
-				return held ~= name and (a.player ~= nil or held == nil)
+			if pocket then
+				local ok, left = Pack.leaves(a.char, name)
+				return ok and (a.player ~= nil or left == nil)
 			end
 			return a.carrying == nil
 		end,
@@ -805,9 +823,8 @@ function Kit:item(name, cf, look)
 			self:sound("Pickup", model:GetPivot().Position, 0.8, 45)
 			t.remove()
 			model:Destroy()
-			if tool then
-				local had = self.charms:held(a)
-				self.charms:hold(a, name)
+			if pocket then
+				local had = Pack.give(a, name)
 				if had then
 					self:item(had, cf)
 				end
@@ -818,6 +835,11 @@ function Kit:item(name, cf, look)
 	})
 	t.item = name
 	return t
+end
+
+-- Whose thing it is: Game/Charms (flares too), Game/Helpers, or nil: it goes into the hands
+function Kit:pocket(name)
+	return self.charms:is(name) and self.charms or self.helpers:is(name) and self.helpers or nil
 end
 
 -- Puts count items on random points, so every round is a new search.
@@ -846,19 +868,16 @@ end
 function Kit:several(list, o)
 	local got, open = 0, {}
 	for _, part in list do
-		self:noise(part, false)
 		local clear = self:marker(part, o.label)
 		local t
 		local function close()
 			open[part] = nil
 			t.remove()
 			clear()
-			part:SetAttribute("On", false)
 		end
 		t = self:task(part, {
 			action = o.action, object = o.object, job = o.job, range = o.range or 10,
 			step = function()
-				part:SetAttribute("On", true)
 				local r = o.ring
 				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
 				if o.step then

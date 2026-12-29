@@ -92,19 +92,16 @@ return function(kit)
 		if lever:FindFirstChild("Lever") then
 			lever.Lever:SetAttribute("Rest", lever.Lever.CFrame) -- Client/Work turns it
 		end
-		kit:noise(lever, false)
 		local clear = kit:marker(lever, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2))
 		local t
 		t = kit:task(lever, {
 			action = "Raise the barrier", object = way.title, job = "Winch", range = 10,
 			step = function()
-				lever:SetAttribute("On", true)
 				kit:sound("Crank", lever, 1, 170)
 			end,
 			done = function()
 				t.remove()
 				clear()
-				lever:SetAttribute("On", false)
 				kit:sound("GateSqueal", lever, 1, 200, 0.8)
 				opened += 1
 				leave:unlock(way)

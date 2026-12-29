@@ -1,20 +1,27 @@
 --[[ The Yeti's second ability, Snow Burrow (Brady, 28 Dec 2026: "I love snow burrow"). He dives into the snow, goes on as a ridge that everybody can see,
      and bursts out beside somebody. Nothing about it needs explaining: a hump of snow comes at you, so get out of its way.
        "Down"   he jumps up and goes in head first (Dive seconds). The same key takes it back until his paws are in the snow, a flare stops it
-       "Under"  he goes Speed fast for Seconds, but only where there is deep snow over earth: ice, rock, cobbles, floors and anything with a roof end it.
+       "Under"  he goes Speed fast for Seconds. Bare ground, a path, a rock or an eave is crossed. Only what he really can't dig through ends it: a floor in a house, ice, or no
+                snow for more than a second. Then he is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out
+                of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
+                No house, no cave and no tunnel lets him in down there: he slides along it as along a wall (Game/Rooms), and beside one any ground will do, or the trodden
+                strip along every house would throw him out. He can't dive in there either, so he never comes up inside
                 His body stays what it is for walls, trees and fences, so he can't get stuck and never comes up inside something
+                Before he comes out the mound swells for Swell seconds, and he goes only Creep fast: the warning (29 Dec 2026). BurrowUp says when, in server time. Only a flare brings him up at once
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
                 Whoever stands within Near studs is slowed for Slow seconds. He stands still for Stand and can't grab for Rest seconds
-     The snow has to be cleared of the way of others: Client/Burrow draws it from two attributes of the body, Burrow and BurrowAt (server time).
+     The snow has to be cleared of the way of others: Client/Burrow draws it from the attributes of the body, Burrow, BurrowAt and BurrowUp (server time).
      Numbers: Config.Cryptids.Yeti.Second. What the four functions have to return: Game/Combat, "The second ability". ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
+local Rooms = require(script.Parent.Rooms)
 local Effect = ReplicatedStorage.Remotes.Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local ROOF = 15 -- something solid so near over the ground is a roof
-local EDGE, BARE = 0.12, 0.36 -- seconds under a roof or on ice before he has to come up, and on anything else: a path, a stone or a low wall is not the end of it
+local TIGHT, ALONG = 1.1, 8 -- nearer to a room than TIGHT he stands in its doorway. As near as ALONG he goes on over any ground but ice
+local EDGE, ICE, BARE = 0.3, 0.6, 1.2 -- seconds on a floor, on ice, and on anything else, before he has to come up
 
 return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local Burrow = {}
@@ -24,24 +31,36 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		local high = ahead and 13 or 0 -- further on the hill may be higher or lower than here
 		local ground = T.cast(c.root.Position + (ahead or Vector3.zero) + UP * high, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5 + 2 * high))
 		if ground == nil then -- in the air for a moment, over the edge of a hump
-			return false, BARE
-		elseif T.cast(ground.Position + UP * 0.5, UP * ROOF) then
-			return false, EDGE
+			return false, BARE, "There is no snow here"
+		elseif not ground.Instance:IsA("Terrain") then
+			local inside = T.cast(ground.Position + UP * 0.5, UP * ROOF) ~= nil -- not under an eave or a tree: there he is on snow
+			return false, inside and EDGE or BARE, inside and "You can't dig through a floor" or "There is no snow here"
+		elseif ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Glacier then
+			return false, ICE, "You can't dig through ice"
 		end
-		local earth = ground.Instance:IsA("Terrain")
-		return earth and ground.Material == Enum.Material.Snow, earth and (ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Rock) and EDGE or BARE
+		return ground.Material == Enum.Material.Snow, BARE, "There is no snow here"
 	end
 	Burrow.snow = snow
 
+	workspace.ChildAdded:Connect(function(map)
+		if map.Name == "ActiveMap" then
+			Rooms.raise(map)
+		end
+	end)
+
 	local function says(c, state)
+		Rooms.shut(state == "Down" or state == "Under")
+		c.char:SetAttribute("BurrowUp", nil)
 		c.char:SetAttribute("BurrowAt", state and workspace:GetServerTimeNow() or nil)
 		c.char:SetAttribute("Burrow", state)
 	end
 
 	function Burrow.can(c)
-		if c.burrow or not snow(c) then
+		local blind = os.clock() < (c.blindUntil or 0) -- burning juniper (Game/Charms): he can't dive out of it
+		local inside = Rooms.off(c.root.Position) < TIGHT
+		if c.burrow or blind or inside or not snow(c) then
 			if c.player then
-				Effect:FireClient(c.player, "Hint", "The snow is not deep enough here")
+				Effect:FireClient(c.player, "Hint", blind and "You can't dig with smoke in your eyes" or inside and "You can't dig in here" or "The snow is not deep enough here")
 			end
 			return false
 		end
@@ -96,11 +115,24 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				up(c, true)
 				return
 			end
-			local on, most = snow(c)
+			if b.out then -- the mound swells, nothing takes that back
+				if now >= b.out then
+					up(c)
+					return
+				end
+				continue
+			end
+			local on, most, why = snow(c)
+			on = on or most ~= ICE and Rooms.off(c.root.Position) < ALONG
 			off = on and 0 or off + dt
-			if now >= b.till or not on and off > most or b.stop and now >= b.since + A.Least then
-				up(c)
-				return
+			local ends = now >= b.till - A.Swell
+			if ends or not on and off > math.max(most - A.Swell, 0.1) or b.stop and now >= b.since + A.Least then
+				b.out = now + A.Swell
+				c.under = A.Creep
+				c.char:SetAttribute("BurrowUp", workspace:GetServerTimeNow() + A.Swell)
+				if c.player and not ends and not b.stop then
+					Effect:FireClient(c.player, "Hint", why)
+				end
 			end
 		end
 	end
@@ -111,7 +143,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			return false
 		end
 		c.windup = true
-		local o = T.begins(c)
+		local o = T.begins(c, true)
 		says(c, "Down")
 		task.spawn(function()
 			while os.clock() - o.from < A.Paws do -- until his paws are in the snow he can take it back
@@ -151,9 +183,11 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		return false
 	end
 
-	-- For Game/Bots, ten times a second. True: he is busy with it. He dives when somebody is too far to grab and the snow goes on to them, and comes up beside them
+	-- For Game/Bots. True: he is busy with it. He dives when somebody is too far to grab and the snow goes on to them, and comes up beside them
 	function Burrow.bot(c)
 		local now = os.clock()
+		local gone = math.clamp(now - (c.burrowAsked or now), 0.1, 1) -- on the way to somebody he looks for his path and asks once a second, not ten times: he hardly ever dived (29 Dec 2026)
+		c.burrowAsked = now
 		local best, far
 		for _, s in Actors.survivors() do
 			local d = ((s.root.Position - c.root.Position) * FLAT).Magnitude
@@ -162,7 +196,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			end
 		end
 		if c.burrow then
-			if not best then
+			if not best or Rooms.off(best.root.Position) < 0 then -- whoever is in a house is out of his reach down there
 				Burrow.stop(c)
 				return true
 			end
@@ -175,13 +209,13 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		if c.char:GetAttribute("Burrow") == "Down" then
 			return true
 		end
-		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() > 0.12 or not Combat.clearView(c, best) then
+		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() < 0.88 ^ (gone * 10) or Rooms.off(best.root.Position) < TIGHT or not Combat.clearView(c, best) then
 			return false
 		end
 		local way = (best.root.Position - c.root.Position) * FLAT
 		for i = 0, 5 do -- snow all the way, or something he gets across
 			local on, most = snow(c, way * i / 6)
-			if not on and (i == 0 or most == EDGE) then
+			if not on and (i == 0 or most < BARE) then
 				return false
 			end
 		end

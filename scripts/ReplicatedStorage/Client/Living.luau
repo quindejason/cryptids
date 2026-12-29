@@ -384,7 +384,7 @@ local function burnUp(monster, victim)
 	TweenService:Create(light, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
 	if victim ~= View.char() then -- they glow, and go out: named Ice, because Effects takes it off again under that name
 		local skin = View.make("Highlight", { Name = "Ice", Adornee = victim, FillColor = rgb(255, 120, 40), FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, victim)
-		TweenService:Create(skin, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FillTransparency = 0.35 }):Play()
+		TweenService:Create(skin, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FillTransparency = 0.6 }):Play() -- at 0.35 they were one flat orange patch
 		task.delay(0.4, function()
 			TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { FillColor = rgb(16, 12, 11), FillTransparency = 0.22 }):Play()
 		end)
@@ -428,7 +428,7 @@ function Living.step(dt)
 		b.heat = math.max(0, b.heat - dt * 0.75)
 		b.phase = (b.phase + dt * (0.85 + 0.9 * b.pace + 0.9 * b.heat)) % 1
 		local knock = beat(b.phase)
-		local mine = body == me
+		local mine = body == me or body.Name == "MonsterHands" -- Cinema/Hands draws a copy of it for its own eyes: two flames hung in the air there
 		-- without a Role it is in a film or in the roll. whole: 1 = the look as it was painted, 0 = the hunting coat
 		local whole = (mine or b.framed or not body:GetAttribute("Role") or os.clock() < b.over) and 1 or 1 - smooth(NEAR, FAR, away)
 		if math.abs(whole - b.coat) > 0.02 or whole ~= b.coat and (whole == 0 or whole == 1) then

@@ -3,6 +3,7 @@
      Client/Gait; here they get into the truck, are hit, and are caught.
      Whoever is caught goes where the monster carries them: only what you see moves, their
      real place (the hidden root part) stays put until the server decides how it ends. ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
@@ -217,6 +218,8 @@ local function stepMonster(char, list, dt)
 	local victim = victimOf(char)
 	if victim then
 		local here, t = m.root.CFrame, m.killT or 0
+		m.laid = m.id == "Double" and char:GetAttribute("Masked") and (m.laid or here) or nil -- he has their face and turns to stroll off: they stay where he let go of them, and don't swing round with him
+		here = m.laid or here
 		local at, left, right = Moves.hold(m.id, t, m.size, here:ToObjectSpace(victim.PrimaryPart.CFrame))
 		local cf = here * at
 		local floor = m:ground(cf.Position)
@@ -225,7 +228,7 @@ local function stepMonster(char, list, dt)
 		m.target = cf * Vector3.new(0, 1.6, 0)
 		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size, caught = (Moves[m.id].Acts or {}).Caught }
 	else
-		m.hold.Left, m.hold.Right = nil, nil
+		m.hold.Left, m.hold.Right, m.laid = nil, nil, nil
 		m.target = interest(char)
 	end
 	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil
@@ -310,16 +313,6 @@ function Bodies.struggle(spec, t, caught)
 	limp = limp * limp * (3 - 2 * limp)
 	local wild = (1 - limp) * math.clamp(t / 0.12, 0, 1)
 	local a, b = math.sin(t * 17) * wild, math.sin(t * 13 + 1.7) * wild
-	if spec.kneel then -- the Skinwalker: they sink to their knees, stare up at it, and then let go
-		local s, k = math.sin(t * 31) * 1.5 * (1 - limp), math.clamp((t - 0.08) / 0.3, 0, 1)
-		k = k * k * (3 - 2 * k)
-		return {
-			Waist = deg(10 * (1 - limp) - 16 * limp + s, 0, 0), Neck = deg(26 * (1 - limp) - 30 * limp, 0, 10 * limp),
-			RightShoulder = deg(-14 + 12 * limp + s, 0, 16 - 10 * limp), LeftShoulder = deg(-14 + 12 * limp - s, 0, -16 + 10 * limp),
-			RightElbow = deg(26 - 12 * limp), LeftElbow = deg(26 - 12 * limp),
-			RightHip = deg(6 * k, 0, 6), LeftHip = deg(2 * k, 0, -6), RightKnee = deg(-96 * k), LeftKnee = deg(-92 * k), RightAnkle = deg(-34 * k), LeftAnkle = deg(-34 * k),
-		}
-	end
 	local f, l = spec.fight, spec.loose
 	local up, out, bend = f[1] + (l[1] - f[1]) * limp, f[2] + (l[2] - f[2]) * limp, f[3] + (l[3] - f[3]) * limp
 	local pose = {
@@ -333,7 +326,7 @@ function Bodies.struggle(spec, t, caught)
 	if caught then
 		local s = Curve.at(caught.keys, t)
 		local function read(name)
-			return Curve.value(s, name, ZERO, 1), Curve.value(s, name, ZERO, 2), Curve.value(s, name, ZERO, 3)
+			return Curve.value(s, name, ZERO, 1) or 0, Curve.value(s, name, ZERO, 2) or 0, Curve.value(s, name, ZERO, 3) or 0 -- nothing said about it: not at all
 		end
 		local told = math.clamp((read("Told")), 0, 1)
 		if told > 0 then
@@ -646,7 +639,9 @@ end
 
 function Bodies.step(dt)
 	local list = Bodies.crowd()
-	Gait.bodies(list)
+	local nobody = table.clone(list) -- nobody stands on a body. The lost too: whoever was curled up under their own middle climbed onto themselves and fell off again, eight times a second
+	table.move(CollectionService:GetTagged("LostOne"), 1, 99, #nobody + 1, nobody)
+	Gait.bodies(nobody)
 	table.clear(held)
 	local seen = {}
 	for _, char in list do
@@ -657,6 +652,12 @@ function Bodies.step(dt)
 	end
 	for _, char in list do
 		if char:GetAttribute("Role") == "Survivor" or char:GetAttribute("Role") == "Town" then
+			safely(stepPerson, char, dt)
+		end
+	end
+	for _, char in CollectionService:GetTagged("LostOne") do -- the people the Wendigo's survivors look for (Scenarios/Wendigo)
+		if char:IsDescendantOf(workspace) and char.PrimaryPart then
+			seen[char] = true
 			safely(stepPerson, char, dt)
 		end
 	end

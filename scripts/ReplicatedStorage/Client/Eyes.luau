@@ -20,9 +20,8 @@ local function settings()
 	return UserSettings():GetService("UserGameSettings")
 end
 
--- While you are being killed the camera sits inside your own head, and nothing of you may be in the way.
--- A little cold light goes with the camera, so that the last thing you see is a face and not a black shape.
-local hidden = {}
+-- Whoever is being killed is pulled out of their eyes by Client/KillCam (29 Dec 2026; before, the camera sat inside their own head all the time).
+-- What is here is the view it starts from. A little cold light goes with the camera, so that what comes close is a face and not a black shape.
 -- Always there, nearly off, and at the camera as soon as the monster is near (Eyes.step): the engine takes a while to draw a new light, and a
 -- kill lasts four seconds. The Yeti holds them right in front of a nearly black face. There the spotlight showed nothing, however bright; a
 -- point light between the eyes does.
@@ -32,19 +31,10 @@ local glowLight = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 1
 local between = View.make("PointLight", { Range = 20, Brightness = FAINT, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, View.make("Attachment", { Position = Vector3.new(-0.5, -0.4, -0.5) }, glow))
 glow.Parent = workspace
 local FACE = { Yeti = 3 } -- how bright its point light is, for those the spotlight does not reach
-local function hide(char)
-	for _, d in hidden do
-		d.LocalTransparencyModifier = 0
-	end
-	hidden = {}
-	for _, d in char and char:GetDescendants() or {} do
-		if d:IsA("BasePart") or d:IsA("Decal") then
-			table.insert(hidden, d)
-		end
-	end
+local function lastLight(on)
 	local own = View.cryptid() and FACE[View.cryptid():GetAttribute("CryptidId")]
-	glowLight.Brightness = char and not own and 6 or FAINT
-	between.Brightness = char and own or FAINT
+	glowLight.Brightness = on and not own and 6 or FAINT
+	between.Brightness = on and own or FAINT
 end
 
 -- What somebody sees who is being killed: out of their own body, whichever way it is thrown, with their eyes on the monster as
@@ -133,7 +123,7 @@ local function setMode(new)
 		return
 	end
 	if new == "Caught" or mode == "Caught" then
-		hide(new == "Caught" and View.char() or nil)
+		lastLight(new == "Caught")
 		tip = nil
 	end
 	mode = new
@@ -188,12 +178,6 @@ local function setMode(new)
 	camera.FieldOfView = 70
 end
 
--- In Krampus's basket: from the moment the rim closes over them.
-function Eyes.inside()
-	local spec = tip and Moves[View.State:GetAttribute("Cryptid")]
-	return spec ~= nil and spec.Victim.inside ~= nil and tip.t > (spec.Victim.within or spec.Victim.inside + 0.14)
-end
-
 -- The mouse is held in the middle for as long as you play, as anybody. A menu that needs clicking sets it free, and closing it takes
 -- it back. Brady, 26 Dec 2026: as Krampus it wasn't locked. Setting the same value every frame does nothing once Windows or Roblox's own
 -- menu has let the mouse go, so after such a thing it is let go here too, for two frames, and then taken again.
@@ -238,6 +222,30 @@ function Eyes.next()
 	watchIndex += 1
 end
 
+-- The Skinwalker with a borrowed face: its body turns to where it looks, like everybody's (Brady, 29 Dec 2026: "ur body doesnt turn wehn you look
+-- around"). Roblox does that only for the Humanoid the camera hangs on, and here that is the one of the borrowed body.
+local turner, turned
+local function turn(char)
+	local root, hum = char and char.PrimaryPart, char and char:FindFirstChildOfClass("Humanoid")
+	if turned and (turned ~= hum or not root) then
+		turned.AutoRotate = true
+		turner.Parent:Destroy() -- its Attachment, and with that itself
+		turner, turned = nil, nil
+	end
+	if not (root and hum) then
+		return
+	end
+	if not turned then
+		local at = View.make("Attachment", { Name = "TurnsHere" }, root)
+		turner = View.make("AlignOrientation", { Mode = Enum.OrientationAlignmentMode.OneAttachment, Attachment0 = at, MaxTorque = math.huge, Responsiveness = 200 }, at)
+		turned, hum.AutoRotate = hum, false
+	end
+	local look = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude > 0.05 then
+		turner.CFrame = CFrame.lookAlong(Vector3.zero, look)
+	end
+end
+
 function Eyes.step(dt)
 	local phase, role, alive = View.phase(), View.role(), View.alive()
 	local camera, char = workspace.CurrentCamera, View.char()
@@ -250,6 +258,7 @@ function Eyes.step(dt)
 		deadAt = os.clock()
 	end
 	Eyes.watching, tipped = nil, CFrame.identity
+	local facing
 	local near = alive and role == "Survivor" and View.cryptid()
 	if near and near.PrimaryPart and (near.PrimaryPart.Position - camera.CFrame.Position).Magnitude < 70 then
 		glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5) -- on the face in a kill, and there in time for it
@@ -265,19 +274,20 @@ function Eyes.step(dt)
 	elseif View.hunting() or (phase == "Results" and role) then
 		if alive and char:GetAttribute("BeingKilled") then
 			setMode("Caught")
-			for _, d in hidden do
-				d.LocalTransparencyModifier = 1
-			end
 			local monster = View.cryptid()
 			local face, head = monster and monster:FindFirstChild("Head"), char:FindFirstChild("Head")
 			if face and head then
 				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
-				Eyes.shake = math.max(Eyes.shake, 0.6)
+				if tip.t > 0.6 then -- on the way out by now, and there KillCam has its own lamps
+					lastLight(false)
+				end
+				Eyes.shake = 0 -- the picture stands still after they are dead, and a shake would be left in it
 			end
 		elseif alive and (role == "Survivor" or View.face() and not char:GetAttribute("Killing")) then
 			setMode("Survivor")
 			hum = View.face() and View.face():FindFirstChildOfClass("Humanoid") or hum
+			facing = View.face() and char or nil
 			local speed = char.PrimaryPart and (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
 			local sprint = char:GetAttribute("Sprinting")
 			local them = View.cryptid()
@@ -331,6 +341,7 @@ function Eyes.step(dt)
 		setMode("Lobby")
 	end
 
+	turn(facing)
 	local kind = (mode == "Cutscene" or mode == "Caught" or mode == "Roll") and Enum.CameraType.Scriptable or Enum.CameraType.Custom
 	if camera.CameraType ~= kind then
 		camera.CameraType = kind

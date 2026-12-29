@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local Balance = require(ReplicatedStorage.Shared.Balance)
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -368,7 +369,7 @@ function Commands.Flare(player)
 	local a = live(player)
 	local kit = round.kit()
 	if a and kit and a.role == "Survivor" then
-		kit.charms:hold(a, "Flare")
+		Pack.give(a, "Flare")
 	end
 end
 
@@ -416,6 +417,22 @@ function Commands.Hide(player, i)
 		b.root.Anchored = false
 		b.char:PivotTo(h.part:GetAttribute("Out") + Vector3.new(0, 3, 0))
 		kit.hides:enter(h, b)
+	end
+end
+-- For DevTools/HideBench. "Hold": every bot holds its breath for ever, "Out": none does, "Leave": they get out of their hiding places, nil: as they like. They have been in none so far
+function Commands.Drill(player, how)
+	local kit = hunting(player)
+	for _, a in kit and Actors.survivors() or {} do
+		if not a.player then
+			a.stayed = 0
+			if how == "Leave" then
+				if a.hidden and not a.pulled then
+					kit.hides:leave(a)
+				end
+			else
+				a.drill = (how == "Hold" or how == "Out") and how or nil
+			end
+		end
 	end
 end
 -- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it,

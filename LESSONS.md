@@ -258,7 +258,42 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A window's sill is lower than the wall around it, so test the frame 0.2, 0.7 and 1.3 studs in.** Boards of a sill stick out, walls here are 0.4 to 2 studs thick. And the floor to compare with is the lowest just in front of the monster, not whatever chair stands beside it.
 - **To try changed modules in Edit without installing them:** pack them as a model, copy `Shared`, `Client` and `Cinema` into a folder, put the new `Source` into the copies, let the copies require each other (`script.Parent.X`), destroy the folder. Nothing of the place changes.
 - **One curve for both.** What an animation adds on top (here: how far a full sack turns him) belongs in the module that decides the hit, and the animation asks for it. Then they can't drift apart.
+
+## From writing the teaching (29 Dec 2026)
+- **A screen can be looked at without Studio.** Run the real client script in plain Luau against a small stand-in for Roblox, write out position, size, text and opacity of everything it made, and draw that in a browser over game pictures at 1280x720, 844x390 and 667x375. It showed three faults no reading had: text too small on a phone, a long tip running off the edge, the same picture twice side by side. It says nothing about fonts, input or timing in a real round.
+- **Take the words of a lesson from the tables the game runs on** (jobs, items, keys) and let a test compare them. Otherwise a mission changes and its lesson goes on teaching the old one.
+## From the closing scenes and the films (29 Dec 2026, each one seen)
+- **A prop is often several parts with one name.** `FindFirstChild("Handle")` moves one of four pieces, the rest of the bar stands still. Put them into one model, or move all of that name.
+- **The middle of a piece is not the middle of its trunk.** Bigfoot looked out from behind a tree that hung in the air beside it. Send a ray at the height that counts.
+- **Water in layers of 4 studs jumps:** a layer with under a tenth of water is drawn lower than none at all. `Game/Flood`, `LEAST`. And water that belongs to the map stays behind when only the flood sinks.
+- **What two attributes say together arrives one after the other.** "Let go" came before "dead", and for a moment the game took the dead one for saved. Wait 0.15 s before you decide.
+- **A hand that has a place too near the shoulder folds the arm into its own sleeve,** and skin comes through the coat. Move the person back, not the hand.
+- **Test copies older than the shared place lack things** (here the handcar's lever). Before you call something missing, look in the shared place, without changing it.
+- **A builder that runs without an error can still do nothing.** "0 rocks too tall" in the shared place, 120 in the copy: the parts there had no `Unit` marks. Compare what a step says with what it said in the test copy before you go on, and do a dry run first.
+
+## From testing the shop (29 Dec 2026)
 - **Upload a model that glows with a color picture that has no glow in it.** Roblox's import mixes the glow into the color, and everything looks pale and washed out. Upload the color picture by itself and put it on by script (`CinemaBuilders/ShopThings`, `Paint`). Look at every bought thing in the game's own light, not only in Blender (shop, 29 Dec 2026).
 - **An effect somebody pays for must be seen by the one who paid.** The catch effects ran beside and behind the monster while its camera went back into its eyes. Play it as the buyer, with the buyer's camera, before calling it done (shop, 29 Dec 2026).
 - **`UserOwnsGamePassAsync` says yes for every pass to the game's maker.** Whoever tests as the maker always sees the paid version (shop, 29 Dec 2026).
 - **Studio's test mouse reports its position without the top bar's 58 pixels.** For things that use `ScreenPointToRay(input.Position)`, click 58 higher than the viewport point (shop, 29 Dec 2026).
+
+- **`execute_luau` on the client has its own copies of the game's ModuleScripts** (29 Dec 2026). Changing `Sounds.at` or `Cues.heard` from there changes nothing in the running game. Work through instances, attributes and remotes.
+- **The camera attribute `TestEye` only turns and lifts the view near the monster.** To look or listen from somewhere else, move him first (`Dev` remote `"Go", Vector3`), then set it.
+- **A noise that comes from a part sits in that part, not in a `SoundSpot`** (the church bell): a level meter that only looks for `SoundSpot` reads nothing.
+- **Recordings often begin with silence.** Ten of 53 were heard up to a second late. Measure the first 0.3 s of every take.
+
+## From the phone pass (29 Dec 2026)
+- **Studio can play as a phone with real touch:** on the client `StudioDeviceSimulatorService:SetDeviceAsync(id of "iPhone 17 Pro"; ids look like "iphone_7")`, `SetOrientationAsync(Enum.ScreenOrientation.LandscapeLeft)`, `StopSimulationAsync()` to go back. The mouse tool then wants the position on the screen + (62, 20).
+- **A round with peace on stops the monster's own abilities too.** To try a chain, a disguise or a kill, peace has to be off.
+- **A floor that only the client has:** the server fetches the body back after some seconds. Measure in runs of under three seconds.
+- **A test that turns the camera has to turn it from where the eyes really are.** Aimed from the wrong point, the chain "missed" 3 of 3 with nobody at fault but the test.
+- **A builder that `require`s its neighbours fails as a loose copy.** Hang the copy beside them for the run (`StepThree`, "Skinwalker", "ShopThings").
+- **A helper that switches prompts off must not do it for people who stand still**, or a boot next to a dead tree has no prompt any more (`Client/Controls`).
+- **Taps in the phone simulator (`user_mouse_input`), measured on an iPhone 17 Pro, 29 Dec 2026:** the picture is smaller than the device (784 for 874 wide), so x = picture x * 1.115 and y = picture y * 1.115 - 58. Without the 58 every tap lands one row too low, and what stands at the very top seems dead (the X of a page: y = -11).
+
+
+## From putting step three together (29 Dec 2026)
+- **An invisible slope or shell must also go with what it leads down to,** not only with what it belongs to. The rocks before the Skinwalker's trucks are cleared at the start of a round, and slopes that had ended on them hung in the air where one cranks. `Game/Low` ties them to both now.
+- **A film that asks for the floor gets invisible things too.** `f:floor` hits everything solid of the map. Where somebody has to stand on the ground beside a big thing, ask the terrain alone (`Films/DoubleCrowd`, the truck).
+- **`execute_luau` answers:** only the first value comes back, and a table with numbers and names loses the names. Give back a plain list. A call that waits longer than about 240 s breaks the connection, the game goes on: wait in pieces of 200 s.
+- **Publishing from Studio with computer use:** `method/PUBLISHING.md`. Stop every other playtest first, they grab the pointer. Studio's app has to be named by its full path in the versions folder, the plain name isn't found.
