@@ -130,7 +130,7 @@ end
 
 -- One kind of check on its own, pressed as a person does: aims at the best moment and is off by `spread` seconds. Works out the best moment from what the mark does,
 -- so it doesn't have to know how fast Client/Beat is
-function B.person(kind, spread, n, pace)
+function B.person(kind, spread, n, pace, steady) -- steady: only for the needle, a press every so many seconds without looking
 	local Beat, Inputs = require(game.ReplicatedStorage.Client.Beat), game.ReplicatedStorage.Inputs
 	local rng, run = Random.new(), game:GetService("RunService")
 	local function off()
@@ -179,6 +179,8 @@ function B.person(kind, spread, n, pace)
 			press:Fire(true)
 			presses += 1
 			before, speed = nil, nil
+		elseif steady then
+			aim = aim or now + steady + off()
 		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.08 then
 			aim = now + math.max(0, 0.12 + off())
 		elseif kind ~= "needle" and best and best < 0.4 and not aim and now + best > b.waits then
@@ -197,7 +199,7 @@ function B.person(kind, spread, n, pace)
 	end
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
-	return string.format("%s, off by %.0f ms: %d of %d missed (%.0f %%), %.2f s a check, longest %.2f, %d presses", kind, spread * 1000, bad, all, bad / all * 100, (os.clock() - from) / all, longest, presses)
+	return (steady and string.format("every %.1f s: ", steady) or "") .. string.format("%s, off by %.0f ms: %d of %d missed (%.0f %%), %.2f s a check, longest %.2f, %d presses", kind, spread * 1000, bad, all, bad / all * 100, (os.clock() - from) / all, longest, presses)
 end
 function B.people(n)
 	local out = {}
@@ -205,6 +207,9 @@ function B.people(n)
 		for _, spread in { 0.06, 0.09, 0.12 } do
 			table.insert(out, B.person(kind, spread, n or 20))
 		end
+	end
+	for _, steady in { 0.8, 1, 1.2, 1.5 } do
+		table.insert(out, B.person("needle", 0.06, n or 20, nil, steady))
 	end
 	return table.concat(out, "\n")
 end
