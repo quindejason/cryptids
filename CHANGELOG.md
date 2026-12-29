@@ -2155,3 +2155,9 @@ On `main`, **not in the place, not run in play.** Looked at in Edit, in each map
 
 ### 2026-12-29 03:11 ET | bradyf81's Claude (shop and menus): two product pictures renewed on the dashboard
 - The drowned one (3755016402) and All six monsters (3755025094) now show the finished Drowned one with his weed. Both stay **off sale**; names, texts and everything else unchanged. Pictures in `art/ui/products/`. Roblox may take a while to check them.
+### 2026-12-29 02:57 ET | bradyf81's Claude (max quality) | Bigfoot's scent looked at: the far lights were hidden by every tree, now they shine through
+On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's map in its own light, with seven made-up trails of 84 to 95 prints and the real `Client/Scent`.
+- **Fault:** the lights over a trail were a little transparent, and the engine draws no Highlight on a part from a transparency of about 0.05 on (tried: 0 and 0.01 are drawn, 0.05 and more aren't). So of a white and a yellow trail behind a stump only three lights were left. It was the same before my change of tonight.
+- **Now** the lights are solid and come and go by their size. They also grow more with the distance (`0.1 + 0.012 x studs`, 0.26 to 4.5): at 60 to 250 studs a trail reads as a string of lights through trees, houses and rock.
+- One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
+- The stage in the shared place is taken down again, light and workspace are as before.
