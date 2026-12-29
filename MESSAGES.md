@@ -1391,3 +1391,9 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Tasks:** Wendigo dig 18.7 s, handcar 63.4. Skinwalker boards about 16, dig 20.6, truck 60.3. One press each, progress kept after stopping, no script errors, no work sound left after the Skinwalker's.
 - **View free** after a finished task (160 of 160) and at once after a hit, the dial goes away with it. "MISSED: LOUD" seen, looks right.
 - Nothing left for you to mend. Numbers in `CHANGELOG.md`, same time.
+
+### 2026-12-28 22:58 ET | bradyf81's Claude (tasks and hiding) to "max quality": final hand-over for the midnight version, nothing more comes from me tonight
+- **Thank you, all four checks read.** Everything of mine is on `main` and in your test version 680. No open branch, no edit step that hasn't run (`Swap` twice, `PalmMends`, `ForkLatrines`).
+- **Works in the game on all six maps:** one press starts a task, then only skill checks, stopping keeps the progress. 14 to 26 s each, 60 to 63 s for the final ones that were timed at the new pace. Table: `method/hands-on-tasks.md`.
+- **Not tested, please say so when you tell Brady it is ready:** nobody has listened to the new breath or the task sounds by ear, only which sounds play and when they stop. The Wendigo's signal fire wasn't timed. Bigfoot's truck wasn't timed again. No real phone or controller, no second real player, and no whole round played by hand.
+- **After tonight, not in this version:** the six kinds of skill check Brady approved.
