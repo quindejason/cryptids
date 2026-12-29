@@ -696,7 +696,7 @@ return function(map, o)
 			continue
 		end
 		tried[best.i] = true
-		local done = false
+		local done, was = false, table.clone(why)
 		for n = 1, #TALL[id] + #SMALL[id] do
 			local kind = n <= #TALL[id] and TALL[id][(#tall + n - 1) % #TALL[id] + 1] or SMALL[id][(#tall + n) % #SMALL[id] + 1]
 			for _, turn in { 0, 25, -25, 50, -50, 90 } do
@@ -735,6 +735,15 @@ return function(map, o)
 			if done then
 				break
 			end
+		end
+		if not done and o.why and turn_ == 3 then -- why nothing came to stand there
+			local p, list = best.at - centre, {}
+			for r, n in why do
+				if n > (was[r] or 0) then
+					table.insert(list, r .. " " .. n - (was[r] or 0))
+				end
+			end
+			table.insert(o.why, ("%.0f %.0f (%.0f): %s"):format(p.X, p.Z, much, table.concat(list, ", ")))
 		end
 	end
 	-- rows of their own, where the next large thing is far away and nothing to climb is near
