@@ -4,7 +4,7 @@
          _G.S = {} task.spawn(function() require(game.ServerStorage.CinemaBuilders.StepThree:Clone())(_G.S) end)
          return table.concat(_G.S, "\n")        -- a few seconds, until the last line is ALL DONE
 
-     Both model kits come in from the group's assets (PullKit 119167627605937, HelperKit 104197188084739), then for each of the six maps that is there RockSeats (rocks that hang in the air come down) and PullDowns.
+     Both model kits come in from the group's assets (PullKit 119167627605937, HelperKit 104197188084739), then for each of the six maps that is there RockSeats (rocks that hang in the air come down) and PullDowns. Last ShopThings: it needs the haired Skinwalker's body (`Body`).
      It takes its own pieces away first, so it may run again, and has to after every change to a map's houses. Right is 12 of 12 nearly everywhere and "Missing models: none". ]]
 local ServerStorage = game:GetService("ServerStorage")
 local MAPS = { "Bigfoot", "ElSilbon", "Krampus", "Yeti", "Double", "Wendigo" }
@@ -46,6 +46,16 @@ return function(said, only)
 			end)
 		end
 	end
+	step("ShopThings", function() -- signs, lights, looks and effects of the shop, once and last. It looks for its neighbours, so its copy has to hang beside them
+		local b = builders.ShopThings:Clone()
+		b.Name, b.Parent = "ShopThingsRun", builders
+		local ok, answer = pcall(function()
+			return require(b)()
+		end)
+		b:Destroy()
+		assert(ok, answer)
+		return answer
+	end)
 	table.insert(said, "ALL DONE")
 	return table.concat(said, "\n")
 end

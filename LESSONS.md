@@ -270,3 +270,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A hand that has a place too near the shoulder folds the arm into its own sleeve,** and skin comes through the coat. Move the person back, not the hand.
 - **Test copies older than the shared place lack things** (here the handcar's lever). Before you call something missing, look in the shared place, without changing it.
 - **A builder that runs without an error can still do nothing.** "0 rocks too tall" in the shared place, 120 in the copy: the parts there had no `Unit` marks. Compare what a step says with what it said in the test copy before you go on, and do a dry run first.
+
+## From testing the shop (29 Dec 2026)
+- **Upload a model that glows with a color picture that has no glow in it.** Roblox's import mixes the glow into the color, and everything looks pale and washed out. Upload the color picture by itself and put it on by script (`CinemaBuilders/ShopThings`, `Paint`). Look at every bought thing in the game's own light, not only in Blender (shop, 29 Dec 2026).
+- **An effect somebody pays for must be seen by the one who paid.** The catch effects ran beside and behind the monster while its camera went back into its eyes. Play it as the buyer, with the buyer's camera, before calling it done (shop, 29 Dec 2026).
+- **`UserOwnsGamePassAsync` says yes for every pass to the game's maker.** Whoever tests as the maker always sees the paid version (shop, 29 Dec 2026).
+- **Studio's test mouse reports its position without the top bar's 58 pixels.** For things that use `ScreenPointToRay(input.Position)`, click 58 higher than the viewport point (shop, 29 Dec 2026).
