@@ -192,7 +192,7 @@ return function(f, Film)
 			end
 		end
 		if f.cast[third] then -- holds the light, and looks the other way
-			local at = BOARD + FACE * 4 + SIDE * 3.2
+			local at = BOARD + FACE * 4.4 + SIDE * 3.2
 			local way = FACE * 0.5 - SIDE -- down the pass, past the camera: so the flare is seen in front of them
 			local p = on(at.X, at.Z)
 			People.stand(f, third, p, p + way * 10, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))

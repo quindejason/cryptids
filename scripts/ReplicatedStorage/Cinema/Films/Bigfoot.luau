@@ -167,10 +167,10 @@ return function(f, Film)
 	------------------------------------------------ things in hands
 	local HOLD = { RightShoulder = { 34, 0, 10 }, RightElbow = { 62 } } -- a lantern
 	local RAISED = { RightShoulder = { 84, 0, 16 }, RightElbow = { 52 } } -- and one held up, to see over the water
-	local function lantern(who, way, t) -- hangs from the right hand
+	local function lantern(who, way, t, side) -- hangs from the right hand, or the other one
 		local m = f.cast[who] and f.cast[who].model
 		if m then
-			f:place("Lantern", m.RightHand.Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), way * FLAT) * deg(4 * sin(t * 2.1), 0, 3 * sin(t * 1.5)))
+			f:place("Lantern", m[(side or "Right") .. "Hand"].Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), way * FLAT) * deg(4 * sin(t * 2.1), 0, 3 * sin(t * 1.5)))
 		end
 	end
 	local TURN = 1.1 -- seconds for one turn of a crank
@@ -366,9 +366,9 @@ return function(f, Film)
 		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
 		if f.cast[friend] then -- at the bank, with the light, watching the logs
 			local p = on(spot(bank, -5.4, 1, 6.5))
-			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), { LeftShoulder = { 78, 0, -22 }, LeftElbow = { 50 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
-			People.armed(f, friend, LOGS - p) -- held up, or the winch hides it
-			lantern(friend, LOGS - p, t)
+			People.stand(f, friend, p, LOGS, add(add(Stand, breath(t, 2)), { RightShoulder = { 70, 0, 34 }, RightElbow = { 44 }, LeftShoulder = { 34, 0, -10 }, LeftElbow = { 62 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+			People.armed(f, friend, LOGS - p, "Right") -- held up and to the side, or the winch and the hat hide it
+			lantern(friend, LOGS - p, t, "Left")
 		end
 	end
 
