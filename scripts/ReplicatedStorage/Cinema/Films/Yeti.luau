@@ -202,7 +202,7 @@ return function(f, Film)
 
 	------------------------------------------------ 4. your footprints
 	local LONG3 = 10
-	local LINE, X0, PACE = -81, 126, 3.4
+	local LINE, X0, PACE = -76.5, 126, 3.4 -- not nearer to the flat rock at (138, -90): it reaches to -80, and they walked through its edge (Brady, 29 Dec 2026)
 	local COMES, STRIDE = 4.6, 6.4
 	local function follow(t)
 		local x = X0 + PACE * t
@@ -236,12 +236,13 @@ return function(f, Film)
 	local tunnel, box = props.Tunnel1, props.Plunger1
 	local P = box.Position - f.c
 	local UP = box.Handle:GetPivot()
-	-- where each of them stands, and the corners of their way in: round the shelter, past the pole, into the mouth
+	-- where each of them stands, when they go, and the corners of their way in: round the end of the sandbags, between the stones the blast
+	-- throws down (they lie at z -5 to -15 before the mouth and up against its sides), never through each other and never through the camera
 	local WAYS = {
-		{ you, 0, { V3(P.X, 0, P.Z + 2.1), V3(P.X + 7.4, 0, P.Z + 3.6), V3(188, 0, -17), V3(230, 0, -20) } },
-		{ friend, 0.5, { V3(169, 0, 0.6), V3(186, 0, -16), V3(230, 0, -18) } },
-		{ third, 0.9, { V3(170.6, 0, 5.4), V3(184, 0, -13.6), V3(230, 0, -22) } },
-		{ last, 1.1, { V3(167.6, 0, 9.4), V3(184, 0, -15), V3(230, 0, -20) } },
+		{ you, 0.3, { V3(P.X, 0, P.Z + 2.1), V3(P.X + 3.6, 0, P.Z + 6), V3(P.X + 8.2, 0, P.Z + 5.2), V3(181, 0, -16.6), V3(189, 0, -19.4), V3(230, 0, -19.8) } },
+		{ friend, 0, { V3(169, 0, 0.6), V3(181.5, 0, -17), V3(230, 0, -17.4) } },
+		{ third, 0.15, { V3(171.4, 0, 4.6), V3(181, 0, -19.6), V3(230, 0, -22.4) } },
+		{ last, 1.1, { V3(170.4, 0, 10.4), V3(181.4, 0, -18.2), V3(230, 0, -21.2) } },
 	}
 	local function along(way, far) -- where, and which way it goes from there
 		for i = 2, #way do
@@ -273,7 +274,7 @@ return function(f, Film)
 					local pose = mix(still, add(People.step(far / 3.6, 1.45), { Waist = { -14 }, RightElbow = { 56 }, LeftElbow = { 56 } }), run)
 					local toward = i == 1 and V3(P.X, 0, P.Z) or V3(197, 0, -20)
 					local face = ((toward - at) * V3(1, 0, 1)).Unit:Lerp(dir, run)
-					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 7 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
+					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 10 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
 					if i == 1 and t < FIRE + 0.2 then
 						local bar = P + V3(0, 3.6 + dy, 0)
 						People.reach(f, name, "Right", bar + V3(0.75, 0, 0.1), 1)
@@ -331,10 +332,10 @@ return function(f, Film)
 			{ 0, V3(P.X - 5.4, P.Y + 4, P.Z + 9.4), V3(P.X + 1.4, P.Y + 1.6, P.Z + 1.4), 48 },
 			{ 2.6, V3(P.X - 5, P.Y + 4, P.Z + 9), V3(P.X + 2, P.Y + 1.8, P.Z + 0.8), 46 },
 			{ PUSH + 0.5, V3(P.X - 4, P.Y + 4.4, P.Z + 9.8), V3(P.X + 12, P.Y + 3, P.Z - 6), 50 },
-			{ OPEN + 0.6, V3(P.X + 1.6, P.Y + 5, P.Z + 11), V3(192, 24, -18), 50 },
-			{ OPEN + 3.2, V3(170, P.Y + 4.6, 5.4), V3(196, 23, -19), 48 },
-			{ LONG4 - 2.6, V3(178, P.Y + 4, -7), V3(200, 22.4, -20), 44 },
-			{ LONG4, V3(180, P.Y + 4, -9), V3(202, 22.4, -20), 42, rest = true },
+			{ OPEN + 0.6, V3(P.X, P.Y + 5, P.Z + 11.4), V3(192, 24, -18), 50 },
+			{ OPEN + 3.2, V3(164.6, P.Y + 4.6, 11.6), V3(196, 23, -19), 48 },
+			{ LONG4 - 2.6, V3(171.4, P.Y + 4, 3), V3(200, 22.4, -20), 44 },
+			{ LONG4, V3(174, P.Y + 4, -1), V3(202, 22.4, -20), 42, rest = true },
 		})
 	end
 	local glow = rgb(255, 190, 104)
@@ -422,11 +423,11 @@ return function(f, Film)
 			end, 16, 0.2, 0.14 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 1.1, range = 30, flicker = "flame", shadow = true },
-				{ at = V3(100, 40, -106), look = V3(132, 19, -81), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
+				{ at = V3(100, 40, -106), look = V3(132, 19, LINE), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
 					return 1 - 0.75 * ramp(t, COMES - 0.6, COMES + 1.2)
 				end, range = 70, shadow = true },
 			},
-			mist = { V3(158, 21, -81), V3(50, 8, 40), 20 },
+			mist = { V3(158, 21, LINE), V3(50, 8, 40), 20 },
 			act = follow,
 			bed = function(t)
 				return 0.7 - 0.5 * ramp(t, 3.3, 4.6)

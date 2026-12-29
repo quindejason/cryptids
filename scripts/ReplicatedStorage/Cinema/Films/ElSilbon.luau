@@ -226,7 +226,7 @@ return function(f, Film)
 		local u = min((t - 3.2) / 3.4, 1)
 		local left = 19 * (1 - u) ^ 2
 		local go, turn = 1 - ramp(t, 5.7, 6.6), ramp(t, 5.3, 6.7)
-		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.93 * left)
+		local at = BEHIND + V3(0.55 * left, 1.4 * ramp(left, 1, 9), -0.93 * left) -- past the bush at (31, -97), not through it
 		local yaw = rad(116 - 92 * turn)
 		local sway = sin(t * 1.1) * 0.8
 		local still = { RightHip = { 0, 0, 2.5 }, RightAnkle = { 0, 0, -2.5 }, LeftHip = { 3, 0, -2.5 }, LeftKnee = { -5 }, LeftAnkle = { 2, 0, 2.5 } } -- feet together: apart, he looks broad

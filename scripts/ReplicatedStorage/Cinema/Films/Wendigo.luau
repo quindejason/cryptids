@@ -225,7 +225,7 @@ return function(f, Film)
 	-- her way home: past the two of you, not through you, and then along the rope. s = how far she has walked
 	local way = {}
 	do
-		local a, b, c = V3(MOUND.X, 0, MOUND.Z + 0.4), V3(MOUND.X - 8, 0, MOUND.Z + 0.4), V3(-24.6, 0, -74.5)
+		local a, b, c = V3(MOUND.X, 0, MOUND.Z + 0.4), V3(MOUND.X - 8, 0, MOUND.Z + 0.4), V3(-22.6, 0, -74.5) -- two studs beside the rope: at -24.6 she walked into it and its post
 		local last, s = a, 0
 		for i = 0, 60 do
 			local u = i / 60
