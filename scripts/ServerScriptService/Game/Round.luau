@@ -673,8 +673,9 @@ end
 function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V[kind]
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
 		a.char:SetAttribute("VaultFor", seconds)
 		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)

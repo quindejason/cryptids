@@ -173,7 +173,7 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Kept.step(dt)
 	Burrow.step(dt)
 	Controls.step()
-	Vault.step()
+	Vault.step(dt)
 	Breath.step(dt)
 	Prompts.step()
 	Pulls.step(dt)

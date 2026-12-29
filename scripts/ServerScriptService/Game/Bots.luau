@@ -113,7 +113,7 @@ local function climb(actor, to)
 		if rest ~= at.land then
 			root.CFrame = CFrame.lookAlong(rest, at.into)
 		end
-		root.AssemblyLinearVelocity = at.into * (kind == "Fast" and speed or 3)
+		root.AssemblyLinearVelocity = at.into * Climb.speed(kind, speed, char:GetAttribute("Carrying"))
 	end
 	return true
 end
