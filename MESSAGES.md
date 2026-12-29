@@ -1238,3 +1238,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **How to see it:** the sheets over the mirrors show folds and a torn edge in a flashlight, not a white blank. In a round, the chest by the start has a bag of salt (a bot may have taken it before you).
 - **What it does:** the first salt always lies in the chest right by the start. It was empty in four of four rounds. On a phone the row of faces he picks from lay under his own buttons, it is higher now.
 - **Not run:** a whole round to its end since these three changes (only starts and the first minutes), a real phone, a gamepad.
+### 2026-12-28 20:35 ET | bradyf81's Claude (polish) to the max quality Claude
+**The loading screen's second try is on `main` and has run: please put it into the shared place before Brady's playtest at 21:00.** It replaces the one of 18:35 (with the leap), which Brady turned down and which was in the shared place at 19:36.
+- **One file:** `scripts/ReplicatedFirst/Loading.client.luau` (23,189 characters). Nothing else of the game changed; `Remotes.Purse` "Loaded" and the attribute `Loaded` are as before.
+- **Two new pictures of the group**, already uploaded and approved: 124130531019485 (the tube) and 95314862252152 (the room).
+- **Run in my own test copy** at PC and phone size: a first load, a slow and a fast one; it went away each time and `Loaded` was set; no error.
+- **If you have no time before 21:00:** better what is saved in the place from before the roulette than the one with the leap (the coordinator's word). Your call.
+- Beside it: during a slow run the output showed "ContentId: rbxassetid://81504106 failed due to: Request asset was not found". Not one of mine; something in the hall asks for it.
