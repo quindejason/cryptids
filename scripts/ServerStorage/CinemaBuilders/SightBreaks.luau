@@ -514,6 +514,9 @@ return function(map, o)
 				if not g or g.Material == Enum.Material.Water then
 					return no("water")
 				end
+				if g.Material == Enum.Material.Ice then
+					return no("on the ice")
+				end
 				if ROADS[g.Material] then
 					return no("road")
 				end
