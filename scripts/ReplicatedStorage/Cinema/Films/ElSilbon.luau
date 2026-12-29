@@ -345,7 +345,7 @@ return function(f, Film)
 		rail({
 			-- in front of the altar: it reaches to 5.9 studs, and behind its edge the picture was nothing but altar cloth (27 Dec)
 			{ 0, TUNE + V3(-5.2, -3.3, -1.9), TUNE + V3(2, -1, -1.1), 60, rest = true }, -- low and opposite the player: from the side the far bells hang across the face
-			{ 5.6, TUNE + V3(-5, -3.3, 1.3), TUNE + V3(2, -0.9, 1.2), 57 },
+			{ 5.6, TUNE + V3(-5, -3.3, 1.3), TUNE + V3(2, -0.9, 1.2), 57 }, -- from here neither the hand nor the post covers the face (looked at)
 			{ 8.6, TUNE + V3(-4.7, -3.2, 1.9), TUNE + V3(2, -0.8, 1.7), 53, rest = true },
 		}),
 	}
@@ -420,7 +420,7 @@ return function(f, Film)
 			focus = { 10, 5, 0.18, 0.2 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.4, power = function(t)
-					return t > OUT and 0 or (0.35 - 0.15 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
+					return t > OUT and 0 or (0.24 - 0.1 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
 				end, range = 8, flicker = "flame", shadow = false },
 				-- the only other light is behind them both, so that he is no more than an outline
 				{ at = V3(26, 12, -74), look = V3(15, 2, -97), angle = 60, color = "cold", power = 1.2, range = 50, shadow = false },
@@ -553,7 +553,7 @@ return function(f, Film)
 					local at = V3(CHIME.X - 2.5, 0.6, CHIME.Z - 0.5)
 					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(Stand, breath(t, 2)), { Neck = { 14 }, RightShoulder = { 0, 0, 3 } }))
 					local k = strike(t, BLOWS)
-					People.reach(f, who, "Left", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
+					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
 				end
 				hang(reeds, CHIME + V3(0, 1.5, 0), deg(0, 0, 9 * swing(t, BLOWS)))
 			end,
