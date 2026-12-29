@@ -29,6 +29,7 @@ function View.phase()
 	return phase == "Cutscene" and View.player:GetAttribute("Skipped") and "Waiting" or phase
 end
 
+-- View.fresh: true while they have not finished a single round, false after that, nil until the server has said it (set by Client/Purse)
 function View.skipped() -- out of the film before the others, and in the Archive until they are ready (Game/Skip)
 	return State:GetAttribute("Phase") == "Cutscene" and View.player:GetAttribute("Skipped") == true
 end
@@ -106,8 +107,23 @@ function View.actors(role)
 	return out
 end
 
-function View.cryptid()
-	return View.actors("Cryptid")[1]
+-- The monster. In a bought round there are two (Game/Pack): yourself if you are one of them, else the nearest to you, alive before dead. near = to that place.
+function View.cryptid(near)
+	local all, me = View.actors("Cryptid"), View.player.Character
+	if #all < 2 then
+		return all[1]
+	elseif not near and table.find(all, me) then
+		return me
+	end
+	near = near or me and me.PrimaryPart and me:GetAttribute("Alive") and me.PrimaryPart.Position or workspace.CurrentCamera.CFrame.Position
+	local best, far
+	for _, m in all do
+		local d = (m.PrimaryPart.Position - near).Magnitude + (m:GetAttribute("Alive") and 0 or 1e6)
+		if not best or d < far then
+			best, far = m, d
+		end
+	end
+	return best
 end
 
 -- The Skinwalker as somebody else (Game/Disguise): the copy it wears, or nil.
@@ -158,10 +174,11 @@ local function rescale()
 	local size = workspace.CurrentCamera.ViewportSize
 	local s = math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)
 	for _, scale in scales do
-		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0)
+		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+View.rescale = rescale
 
 function View.frame(parent, props)
 	local f = View.make("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 }, nil)
@@ -179,6 +196,34 @@ function View.group(parent, anchor, position, size, least)
 	table.insert(scales, scale)
 	rescale()
 	return f
+end
+
+-- The buttons under the right thumb. ONE list for all scripts, in one unit (View.thumbs), so that nothing lies on anything else: until 29 Dec 2026 Climb, Breath and the round
+-- button of a task counted in pixels and the others in units, and on a phone Climb lay across Run, Flare and Light (Brady: "climb button goes on top of the other buttons").
+-- The middle of each, from the lower right corner of the safe area, and how wide it is. Two that can be there together are at least 6 apart: tools/thumbs.py checks that.
+-- Main = the corner, the easiest place: whatever matters most at the moment. Climb or Pull (Client/Vault), else holding the breath, else the check of a task.
+View.Spot = {
+	Main = { -84, -88, 100 }, Side = { -290, -62, 78 }, -- Side: Climb, while the corner holds the breath. Crouch makes room for it
+	Work = { -84, -82, 112 }, Leave = { -214, -62, 68 },
+	Sprint = { -196, -66, 88 }, Stun = { -182, -186, 84 }, Flashlight = { -80, -206, 76 }, Crouch = { -290, -62, 70 },
+	Drop = { -268, -150, 68 }, Call = { -168, -272, 68 }, Help = { -264, -240, 68 },
+	Attack = { -190, -72, 98 }, Ability = { -90, -204, 88 }, Second = { -204, -182, 84 }, Next = { -90, -204, 80 },
+	Tear = { -84, -88, 100 }, Back = { -256, -236, 72 }, -- the Skinwalker as somebody else has their buttons too: its own two make room
+}
+local LEAST = 0.68 -- of the smallest button on the smallest phone 46 pixels are left
+function View.thumbs(parent)
+	return View.group(parent, Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(340, 340), LEAST)
+end
+function View.at(name)
+	local s = View.Spot[name]
+	return UDim2.new(1, s[1], 1, s[2])
+end
+function View.wide(name)
+	return UDim2.fromOffset(View.Spot[name][3], View.Spot[name][3])
+end
+function View.edge(work) -- pixels from the right edge that these buttons take. work: at a task, where fewer are left
+	local size = workspace.CurrentCamera.ViewportSize
+	return math.max(LEAST, math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)) * (work and 250 or 328)
 end
 
 local function label(parent, font, size, props)
@@ -355,7 +400,7 @@ task.spawn(function()
 			table.insert(ids, v)
 		end
 	end
-	for _, list in { Art.Photos, Art.Frost } do
+	for _, list in { Art.Photos, Art.Frost, Art.Shop } do
 		for _, v in list do
 			table.insert(ids, v)
 		end

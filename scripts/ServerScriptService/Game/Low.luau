@@ -8,6 +8,7 @@
      A chair, a shelf or a window counts as a whole: its low parts stay solid. DevTools/Walker finds what still catches somebody. ]]
 local PhysicsService = game:GetService("PhysicsService")
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+local Crags = require(script.Parent.Crags)
 local V3, UP, FLAT = Vector3.new, Vector3.yAxis, Vector3.new(1, 0, 1)
 local LINE = Config.Hop.Step
 local NEAR = 0.35 -- so far above the line a roller still slips over
@@ -15,7 +16,7 @@ local FLUSH, STEEP = 0.3, 2.2 -- lower nobody feels; a slope is so many times lo
 local SMALL = 2.6 -- narrower than this is nothing one stands on
 local STEP = 4 -- unless it is this long: a tread of some stairs, a kerb. That keeps its body and gets slopes
 local LOG = 5 -- a round thing this long: nobody walks through it up to the shins. It gets a flat hump instead of its own body
-local KEEP = { Ward = true, Crag = true, Shore = true, Rail = true, Coupling = true, Roof = true, Window = true }
+local KEEP = { Ward = true, Crag = true, Shore = true, Rail = true, Coupling = true, Roof = true, Window = true, WinchLever = true }
 
 local Low = {}
 
@@ -133,6 +134,7 @@ function Low.sort(map, dry)
 	for _, w in work do
 		local what, e = w[1], w[2]
 		local d = e.d
+		local new = {} -- goes when d goes
 		if what ~= "slopes" then
 			note(did[what], d)
 		end
@@ -150,6 +152,7 @@ function Low.sort(map, dry)
 				p.CFrame = CFrame.new(d.Position.X, e.top, d.Position.Z)
 			end
 			unseen(p, folder)
+			table.insert(new, p)
 		elseif what == "slopes" then
 			local cf, sx, sz = w[3], w[4], w[5]
 			local y = e.top
@@ -159,6 +162,7 @@ function Low.sort(map, dry)
 					local p = Instance.new("Part")
 					p.Name, p.Size, p.CFrame = "Slope", V3(sx, 0.4, sz), cf.Rotation + V3(cf.X, y - 0.2, cf.Z)
 					unseen(p, folder)
+					table.insert(new, p)
 				end
 			end
 			local made = false
@@ -184,6 +188,7 @@ function Low.sort(map, dry)
 							p.Name, p.Size = "Slope", V3(wide, fall, long)
 							p.CFrame = CFrame.lookAlong(at + way * long / 2 - UP * fall / 2, way) -- a wedge is high at its back
 							unseen(p, folder)
+							table.insert(new, p)
 						end
 					end
 				end
@@ -191,6 +196,9 @@ function Low.sort(map, dry)
 			if made then
 				note(did.slopes, d)
 			end
+		end
+		if #new > 0 then
+			Crags.tie(d, new)
 		end
 	end
 	if not dry then

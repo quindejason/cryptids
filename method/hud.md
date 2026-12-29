@@ -12,6 +12,15 @@ From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md
 
 **Phones:** `View.group(..., least)` sets the smallest scale, or text is unreadable at 390 pixels of height. To try the thumb buttons in Studio: `game.Players.LocalPlayer:SetAttribute("AsTouch", true)`. While somebody is chained, only the flare and the big button stay.
 
+**Touch** (Brady, 29 Dec 2026: "easy to click things ... rather than everything needing its own button"). Mouse, keyboard and gamepad stay as they are.
+- **Run** is a toggle, amber with "Running" while it is on (`Client/Controls`). Being out of breath doesn't switch it off.
+- **Touch the thing itself** (`Client/Taps`): survivors tap the hiding place, task, chest, item or pull-down that has the light edge, 34 pixels beside it still counts, and what has to be held holds itself. **The monster's tap anywhere is a blow.** On something it can use, the tap uses it, but never while somebody stands in reach in front of it. No tap attack in a borrowed skin (it would give it away), none from the thumb that just let go of the stick.
+- A tap is under 0.32 s and under 16 pixels, on no button. In a skill check any tap is the press (`Client/Beat`).
+- **An ability is canceled with its own button**, which is amber and says "Cancel" while that is possible. Two taps within 0.45 s are one. No text in the middle for it.
+- What would only name a button ("Throw the chain") doesn't stand in the middle on a phone: that button's ring pulses (`View.hint`).
+- **A skill check is small and lies at the bottom edge,** so that you see who comes (Brady, 29 Dec 2026, 16:01 ET: "the skill checks take up too much screen rn reduce their size pls"). The circle is 88 pixels on a phone of 375 to 440 (it was 150), 106 on a tablet, about an eighth of the height on a computer. `SMALL` and `dialScale` in `Client/Beat`; the words shrink less than the circle.
+- **Two round buttons never overlap:** all sizes and places are in one table, `View.Spot`; `tools/thumbs.py` works them out for every phone.
+
 **During a kill** every hint, sign and the dot are hidden.
 
 **A label that wraps** gets its height from `TextService:GetTextBoundsAsync`. `AutomaticSize` cut off the second line of the objective (26 Dec).

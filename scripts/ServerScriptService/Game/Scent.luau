@@ -1,6 +1,7 @@
 --[[ Bigfoot tracks people, and his second ability is part of it (Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he
      finds them, he can use scent on them to get a trail leading to that person following the path they took").
-       always      near him he sees two footprints together every few steps, up to a minute old or more. No colour, the older the fainter
+       always      near him he sees two footprints together here and there, up to a minute old or more. No colour, the older the fainter. They say that somebody was there and never
+                   where they went on to: from one pair the next is out of sight (Gap, since 29 Dec 2026)
        the key     he looks at one of them and sniffs: that person's way from there lights up in their colour, as they really went, up to where they are now, for a few seconds.
                    Without a print in his view it costs nothing, a line says why
      What people can do about it (the first three can be switched off: Creep, Water and Hide in the numbers):
@@ -12,8 +13,7 @@
      Against few people he sees prints from further away, and they last longer: on a large map he would only search (Trail and Near, by survivors at the start).
        Scent.new(kit)             at the start of a round (Scenarios/Bigfoot): from then on it remembers where they walk
        Scent.can(c)               may he now?
-       Scent.use(c, color, id)    the key, and which print he looks at. While he still sniffs the same key takes it back, as with every ability. true = he has begun
-       Scent.cancel(c)            takes it back from outside
+       Scent.use(c, color, id)    the key, and which print he looks at. Once begun it goes through. true = he has begun
      Attribute SecondReadyAt of his body: when he can do it again, like AbilityReadyAt. It and the slam are never used right after each other (Second.Apart).
      Until 29 Dec 2026 a sniff showed every print of the last 15 seconds on the whole map. Numbers: Config.Cryptids.Bigfoot.Second. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -28,6 +28,7 @@ local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local Scent = {}
 local ways = {} -- actor -> { first, last, [n] = print }, a ring: the old ones fall out at the front
 local on = nil -- while he sees somebody's way: { s = whose, from = its first print, every = how many steps from light to light, ends, sent = the last one that went out }
+local marks = {} -- where the prints lie that he can see: { at, born }
 local known = {} -- prints his screen has: { [print] = true }
 local colors, used = {}, 0 -- survivor -> which of Second.Colors, 1 to 7, for the whole round
 local round = nil
@@ -99,7 +100,26 @@ local function walked(s, now)
 		return
 	end
 	way.last += 1
-	way[way.last] = { at = hit.Position, up = hit.Normal, ahead = ahead, side = way.side, born = now, color = way.color, id = way.last }
+	-- does he see this one? Two together (left and right), then a long gap by chance, and never within sight of another pair, whoever left it
+	way.gone = (way.gone or math.random(0, S.Gap[2])) + moved.Magnitude
+	local shown = way.two and flat(way.two, hit.Position) < 8 or nil -- the second of a pair, unless they climbed or waded in between
+	way.two = nil
+	if not shown and way.gone >= (way.gap or S.Gap[2]) then
+		local clear = by(S.Near) + S.Clear
+		shown = true
+		for i = #marks, 1, -1 do
+			if now - marks[i].born > trail then
+				table.remove(marks, i)
+			elseif flat(marks[i].at, hit.Position) < clear then
+				shown = nil
+			end
+		end
+		if shown then
+			table.insert(marks, { at = hit.Position, born = now })
+			way.two, way.gone, way.gap = hit.Position, 0, by(S.Near) + math.random(S.Gap[1], S.Gap[2])
+		end
+	end
+	way[way.last] = { shown = shown, at = hit.Position, up = hit.Normal, ahead = ahead, side = way.side, born = now, color = way.color, id = way.last }
 end
 
 -- fn(print) for every print he may know about now
@@ -162,12 +182,12 @@ local function pack(list, now)
 	return b
 end
 
--- the prints around him that his screen doesn't have yet. Two together, left and right, every few steps
+-- the prints around him that his screen doesn't have yet
 local function look(c, now)
 	local S, list = second(), {}
 	local near, mine = by(S.Near) + 8, c.root.Position
 	each(now, function(p)
-		if p.id % S.Every < 2 and not known[p] and flat(p.at, mine) < near then
+		if p.shown and not known[p] and flat(p.at, mine) < near then
 			table.insert(list, p)
 		end
 	end)
@@ -211,17 +231,8 @@ function Scent.can(c)
 		and now >= c.stunnedUntil and now >= (c.secondAt or 0) and c.char:GetAttribute("CryptidId") == "Bigfoot"
 end
 
-function Scent.cancel(c)
-	if c.cast and c.cast.scent then
-		Combat.cancel(c)
-	end
-end
-
 function Scent.use(c, color, id)
-	if c.cast and c.player then -- he still winds something up: the key takes it back
-		Combat.cancel(c)
-		return false
-	elseif not Scent.can(c) then
+	if not Scent.can(c) then
 		return false
 	end
 	local S, now = second(), os.clock()
@@ -244,10 +255,7 @@ function Scent.use(c, color, id)
 	Effect:FireAllClients("Sniff", c.char)
 	task.delay(S.Windup, function()
 		now = os.clock()
-		if o.stopped then
-			ready(c, "SecondReadyAt", "secondAt", now + Config.Cancel)
-			return
-		elseif c.cast == o then
+		if c.cast == o then
 			c.cast, c.windup = nil, nil
 			c.char:SetAttribute("Casting", nil)
 		end
@@ -294,7 +302,7 @@ local function follow(c, bot, now)
 		local S, best = second(), nil
 		local far = by(S.Near)
 		each(now, function(p)
-			if p.id % S.Every < 2 and flat(p.at, c.root.Position) < far and (not best or p.born > best.born) then
+			if p.shown and flat(p.at, c.root.Position) < far and (not best or p.born > best.born) then
 				best = p
 			end
 		end)
@@ -327,6 +335,7 @@ end
 
 function Scent.new(kit)
 	table.clear(ways)
+	table.clear(marks)
 	table.clear(colors)
 	table.clear(known)
 	on, round, used = nil, kit, 0

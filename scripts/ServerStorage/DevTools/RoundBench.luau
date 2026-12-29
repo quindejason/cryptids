@@ -6,6 +6,11 @@
      A closing film (Client/Closing) without playing the round: during a round, on the SERVER:
        game.ReplicatedStorage.Remotes.Effect:FireAllClients("Closing", "Wendigo", "Cart")     Start a new round afterwards, it moves the map about
      R.now()                          where the round is
+     R.series("Yeti", { { name = "as it is", tune = {}, plan = { { 2, 2 }, { 7, 2 } } }, { name = "slower", tune = { Speed = 15 }, plan = { { 2, 2 } } } })
+                                      whole bot rounds, { survivors, how often }, with the sliders of Shared/Balance. R.all fills up, last line "RUNS DONE"
+     R.finish(peek)                   you are the monster: hit somebody and finish them, for a recording. peek() runs 0.8 s after it
+     R.wear("Ghost", "Crows")         you wear this monster look and catch effect from the next round on. R.wear(nil, nil, "Ghost", "Crows") takes them off
+     R.pairs("Bigfoot", "Ghost")      you are a survivor: the bought look (left) beside the free one at 40, 60 and 100 studs, R.pairs() clears them away
      Survivors who leave (Game/Anywhere):
        R.leaves("Yeti")                 you and 6 bots against a bot: one leaves, two at once, one at its work, a dead one, then until you are alone. R.log fills up,
                                         game.ReplicatedStorage.Open.Value (written by the server) says after every change what is still open
@@ -526,6 +531,150 @@ function R.ripseen(list)
 	end
 	camera:SetAttribute("TestEye", nil)
 	return table.concat(out, "\n") .. "\n" .. R.errors()
+end
+
+function R.series(id, sets)
+	R.all = R.all or {}
+	task.spawn(function()
+		for _, set in sets do
+			R.dev:FireServer("Tune")
+			task.wait(0.5)
+			for k, v in set.tune do
+				R.dev:FireServer("Tune", k, id, v)
+				task.wait(0.2)
+			end
+			table.insert(R.all, "== " .. id .. ", " .. set.name)
+			for _, row in set.plan do
+				R.whole(id, row[1], row[2])
+				repeat
+					task.wait(1)
+				until R.log[#R.log] == "ALL DONE"
+				for _, l in R.log do
+					if l ~= "ALL DONE" then
+						table.insert(R.all, l)
+					end
+				end
+			end
+		end
+		R.dev:FireServer("Tune")
+		R.dev:FireServer("Set", "TestWatch", false)
+		table.insert(R.all, "RUNS DONE")
+	end)
+	return "running"
+end
+function R.finish(peek)
+	local H, out = R.H, {}
+	R.dev:FireServer("Set", "TestPeace", false) -- or no blow counts
+	for _ = 1, 5 do
+		H.ready()
+		H.stand(H.open(), Vector3.xAxis)
+		local hurt
+		for _, m in workspace:GetChildren() do
+			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Hurt") and m:GetAttribute("Alive") then
+				hurt = m
+			end
+		end
+		if hurt then
+			table.insert(out, H.kill(3.5))
+			if string.find(out[#out], "killing true") then
+				break
+			end
+		else
+			table.insert(out, "first " .. tostring(H.ask("victim", 3.5, true)))
+			task.wait(0.2)
+			H.strike()
+			task.wait(0.6)
+		end
+	end
+	if peek then
+		task.wait(0.8)
+		table.insert(out, peek())
+	end
+	task.wait(2.6)
+	return table.concat(out, "\n") .. "\n" .. R.errors()
+end
+function R.wear(look, catch, noLook, noCatch)
+	local purse = ReplicatedStorage.Remotes.Purse
+	for _, key in { look or false, catch or false } do
+		if key then
+			purse:FireServer("Robux", key)
+			task.wait(0.6)
+			purse:FireServer("Wear", key)
+			task.wait(0.6)
+		end
+	end
+	local Looks = require(ReplicatedStorage.Shared.Looks)
+	for _, key in { noLook or false, noCatch or false } do
+		if key then
+			purse:FireServer("Wear", "", Looks.slot(Looks.get(key)))
+			task.wait(0.6)
+		end
+	end
+end
+local function lane() -- 100 studs of open, level ground
+	local mid, rng = workspace.ActiveMap:GetPivot().Position, Random.new(5)
+	for _ = 1, 1500 do
+		local from = Vector3.new(mid.X + rng:NextNumber(-190, 190), mid.Y + 90, mid.Z + rng:NextNumber(-190, 190))
+		local g = workspace:Raycast(from, Vector3.new(0, -200, 0))
+		if g and g.Instance:IsA("Terrain") and g.Material ~= Enum.Material.Water then
+			for i = 0, 7 do
+				local d = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4))
+				local eye = g.Position + Vector3.new(0, 4.5, 0)
+				local far = not workspace:Spherecast(eye, 1.5, d * 106) and workspace:Raycast(eye + d * 100, Vector3.new(0, -14, 0))
+				if far and math.abs(far.Position.Y - g.Position.Y) < 4 then
+					return g.Position, d
+				end
+			end
+		end
+	end
+	return nil
+end
+function R.pairs(id, look)
+	local old = workspace:FindFirstChild("PairTest")
+	if old then
+		old:Destroy()
+	end
+	if not id then
+		return "gone"
+	end
+	local s = R.H.round(id, "Survivor", 3, true)
+	local at, d = lane()
+	if not at then
+		return "no open lane on this map"
+	end
+	R.H.go(at + Vector3.new(0, 3, 0), at + d * 50 + Vector3.new(0, 3, 0))
+	task.wait(0.5)
+	local eye = game.Players.LocalPlayer.Character.PrimaryPart.CFrame
+	local f = Instance.new("Folder")
+	f.Name, f.Parent = "PairTest", workspace
+	for _, row in { { 40, -11 }, { 60, 1 }, { 100, 8 } } do
+		for k, src in { ReplicatedStorage.LookBodies[look], ReplicatedStorage.Cryptids[id] } do
+			local m = src:Clone()
+			m:SetAttribute("Role", "Cryptid") -- so that Client/Living puts on its hunting coat
+			m:SetAttribute("Look", k == 1 and look or nil)
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Anchored, p.CanCollide, p.CanQuery = true, false, false
+				end
+			end
+			local spot = (eye * CFrame.Angles(0, -math.rad(row[2]), 0) * CFrame.new(k == 1 and -3.6 or 3.6, 0, -row[1])).Position
+			local g = workspace:Raycast(spot + Vector3.new(0, 12, 0), Vector3.new(0, -60, 0))
+			local y = g and g.Position.Y or spot.Y
+			m.Parent = f
+			m:PivotTo(CFrame.lookAt(Vector3.new(spot.X, y, spot.Z), Vector3.new(eye.X, y, eye.Z)))
+			local low = math.huge
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") and p.Transparency < 0.9 then
+					low = math.min(low, p.Position.Y - p.Size.Y / 2)
+				end
+			end
+			m:PivotTo(m:GetPivot() + Vector3.new(0, y - low, 0))
+		end
+	end
+	R.H.ask("monster", eye * CFrame.new(0, 3, 0), -60, true)
+	R.H.look((eye * CFrame.new(0, 0, -60)).Position)
+	task.wait(1)
+	return s
 end
 
 return R

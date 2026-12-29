@@ -294,12 +294,13 @@ local function choose(g, now, dt, speed, air)
 	local char = g.char
 	local vault = overOf(g, now)
 	if vault then
-		local name = vault < 0.7 and "VaultFast" or vault < 1.2 and "VaultMedium" or "VaultSlow"
+		local kind = g.char:GetAttribute("VaultKind")
+		local name = kind == "Fast" and "VaultFast" or kind == "Tired" and "VaultSlow" or "VaultMedium"
 		local M = Acts.of(name).marks
 		local w, u = g.sill, (now - g.vaultSince) / vault
 		if w then -- where they really are decides, not the clock: the hand is on the wood when they are above it
 			local gone = (g.root.Position * FLAT - w.front):Dot(w.into)
-			local wide = vault < 0.7 and 0.7 or 0.2 -- in a run the legs begin to go over earlier
+			local wide = kind == "Fast" and 0.7 or 0.2 -- in a run the legs begin to go over earlier
 			u = evenly(gone, { min(w.from, -wide - 0.2), -wide, w.thick + wide, w.thick + max(S.Vault.Beyond, wide + 0.2) }, { 0, M.A, M.B, 1 })
 			w.u = max(w.u, u)
 			u = w.u
@@ -645,6 +646,13 @@ function Gait.step(g, dt, blow)
 		if using then
 			local K = Config.Charms and Config.Charms[State:GetAttribute("Cryptid") or ""]
 			g.over, g.overAt = K and K.Throw and "Throw" or "Show", now
+		end
+	end
+	local yank = char:GetAttribute("Yank") -- pulls something down in passing (Game/Topples)
+	if yank ~= g.yank then
+		g.yank = yank
+		if not busy then
+			g.over, g.overAt = "Throw", now - 0.12
 		end
 	end
 	if (load ~= nil) ~= (g.had ~= nil) then

@@ -1,4 +1,6 @@
 # Who becomes the monster: tickets, and boosts that stack
+> **Newer, 28 Dec 2026, 21:45 ET: what is sold where, with prices, is in [`SHOP.md`](SHOP.md).** The boosts and the second monster sit in the odds menu at the left. The group's 1.5x is no longer for as long as you are a member: it is one gift for each account and ends when you have been the monster (field `group` in the save). Boosts and that gift are read again 12 seconds after joining, so nothing is lost when the old server saves late.
+
 > **Replaced by Brady on 28 Dec 2026, section 9 of [the playtest rules](PLAYTEST-RULES-2026-12-28.md):** four boosts bought in order that stack, 5 R$ = tickets x1.25, 15 = x1.5, 39 = x2, 99 = x2, all reset when you become the monster, and the change in your odds is shown before buying. The 2x Odds pass goes off sale, owners keep it. Prices, the pass and the single 29 boost below are history. Free tickets and the guarantee stand.
 
 **bradyf81's Claude, 26 Dec 2026.** Read this before touching `Game/Odds`, `Game/Chance`, `Game/Save`, `Game/Shop` or `Client/Odds`, or selling anything.
@@ -66,7 +68,7 @@
 >
 > So a buyer gets about twice as many turns, and nobody ever waits longer than 16 rounds, however much the others buy. If many buy at once, each gets less for the money, and the button says so before they pay.
 >
-> **Switching over, in this order, with the publish that Brady approves:**
+> **Switching over, in this order, with the publish that Brady approves** (newer, for everything that is sold: [`ROBUX-PRODUCTS.md`](ROBUX-PRODUCTS.md)):
 > 1. The new scripts go into the shared place: `Game/Chance`, `Game/Odds`, `Game/Save`, `Client/Odds`, the `Odds` block of `Shared/Config`.
 > 2. Test one round in Studio, on phone size too. Studio opens only test purchases.
 > 3. Publish.

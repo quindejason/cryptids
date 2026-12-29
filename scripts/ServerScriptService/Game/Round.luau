@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
@@ -12,6 +13,7 @@ local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
 local Low = require(script.Parent.Low)
+local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -25,6 +27,7 @@ local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
@@ -79,6 +82,13 @@ local function join(player)
 				spawnInLobby(player)
 			end
 		end)
+	end)
+	-- Whoever came while a round runs and walks the hall: with the map as the middle of what is loaded, their own body far from it stands still like a
+	-- post (seen with Skip, 28 Dec 2026). InHall is their choice (Client/Purse, through Game/Hall)
+	player:GetAttributeChangedSignal("InHall"):Connect(function()
+		if watchPoint and not Actors.byPlayer(player) then
+			player.ReplicationFocus = not player:GetAttribute("InHall") and watchPoint or nil
+		end
 	end)
 	while player.Parent and player.Presence ~= Enum.PlayerPresence.Connected do
 		player:GetPropertyChangedSignal("Presence"):Wait()
@@ -315,7 +325,7 @@ function Round.playOne()
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
 	local pool = Config.pool(test("TestPlaytest"))
-	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
+	local id = test("TestCryptid") or Choice.of(monster) or pool[rng:NextInteger(1, #pool)] -- Choice: whoever has the pass plays the one they picked
 	local map, fit
 	local crowd = #players
 	if bots then
@@ -337,6 +347,8 @@ function Round.playOne()
 	end
 
 	-- 3. Roll the cryptid
+	local look = Purse.look(monster, id) or test("TestLook") -- what the roll, the films and the body show (Shared/Looks.body)
+	State:SetAttribute("Look", look)
 	State:SetAttribute("Cryptid", id)
 	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
@@ -370,7 +382,9 @@ function Round.playOne()
 	bodies = addSurvivor
 	-- Whoever was picked is given the creature's body in place of their own.
 	local function addCryptid(player, name)
-		local body = ReplicatedStorage.Cryptids[id]:Clone()
+		local wears = Purse.look(player, id) or not player and look or nil
+		local body = Looks.body(id, wears):Clone()
+		body:SetAttribute("Look", wears)
 		body.Name = player and player.Name or "Cryptid"
 		body.PrimaryPart.Anchored = true
 		-- Everybody has everybody's body all the time. A device with little memory drops what is more than 64 studs from its focus: the
@@ -429,44 +443,53 @@ function Round.playOne()
 		if not Config.Cryptids[id].Swim then
 			task.spawn(Shore.begin, map, den.Position, id)
 		end
-		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
-		local half = flares // 2
-		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
-			if kit.boxes:put("Flare") and i <= half then
-				flares -= 1
+		local n = math.clamp(count, 1, 7)
+		local flares = Config.Stun.Flares[n]
+		-- most of them in chests and closets: a chest has to be worth a look. One always near where they begin (Brady, 28 Dec 2026)
+		local start = Actors.survivors()[1]
+		local from, far = start and start.root.Position or den.Position, {}
+		for _, box in kit.boxes.all do
+			table.insert(far, (box.part.Position - from).Magnitude)
+		end
+		table.sort(far)
+		local close = far[math.min(3, #far)]
+		for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
+			local d = (box.part.Position - from).Magnitude
+			if box.part:GetAttribute("StartChest") and d < 40 then
+				close = d
 			end
 		end
-		kit:scatter("Flare", flares, map.Points.Flares)
-		local charm = Config.Charms[id] -- the one thing he can't stand. The first of them in a chest, if there are any
+		local function near(at)
+			return (at - from).Magnitude <= close + 0.1
+		end
+		local open = math.min(Config.Stun.Open, flares // 2)
+		for i = 1, flares - open do
+			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
+				open += 1 -- a map without anything to open
+			end
+		end
+		kit:scatter("Flare", open, map.Points.Flares)
+		local charm = Config.charm(id) -- the one thing he can't stand, if that is on
 		if charm then
 			local many = math.max(Config.Charms.Least, math.ceil(count * Config.Charms.PerSurvivor))
-			-- always in something that is opened, and one of them always near where they begin (Brady, 28 Dec 2026)
-			local start = Actors.survivors()[1]
-			local from, far = start and start.root.Position or den.Position, {}
-			for _, box in kit.boxes.all do
-				table.insert(far, (box.part.Position - from).Magnitude)
-			end
-			table.sort(far)
-			local close = far[math.min(3, #far)]
-			for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
-				local d = (box.part.Position - from).Magnitude
-				if box.part:GetAttribute("StartChest") and d < 40 then
-					close = d
-				end
-			end
-			if close and kit.boxes:put(charm.Name, function(at)
-				return (at - from).Magnitude <= close + 0.1
-			end) then
+			if close and kit.boxes:put(charm.Name, near) then
 				many -= 1
 			end
 			while many > 0 and kit.boxes:put(charm.Name) do
 				many -= 1
 			end
-			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
+			kit:scatter(charm.Name, many, map.Points.Flares)
+		end
+		local H = Config.Helpers -- bandages
+		for i = 1, (H.On > 0 and H.Many[n] or 0) + (H.On > 0 and H.Strings > 0 and count + H.Extra or 0) do
+			local name = i <= H.Many[n] and H.Bandage.Name or H.Cans.Name
+			if not kit.boxes:put(name) then
+				kit:scatter(name, 1, map.Points.Flares)
+			end
 		end
 		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
 			for _, s in Actors.survivors() do
-				kit.charms:hold(s, "Flare")
+				Pack.give(s, "Flare")
 			end
 		end
 
@@ -547,6 +570,7 @@ function Round.playOne()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
 		p.ReplicationFocus = nil
+		p:SetAttribute("InHall", nil)
 	end
 	for _, p in Players:GetPlayers() do
 		if ready[p] then
@@ -632,6 +656,16 @@ function Actions.Stun(a)
 		kit.charms:use(a)
 	end
 end
+function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples)
+	if kit then
+		kit.topples:ask(a, i)
+	end
+end
+function Actions.Help(a) -- the bandage (Game/Helpers)
+	if kit and a.role == "Survivor" then
+		kit.helpers:use(a)
+	end
+end
 function Actions.Heave(a, good)
 	if a.role == "Survivor" then
 		Combat.heave(a, good == true)
@@ -640,8 +674,9 @@ end
 function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V[kind]
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
 		a.char:SetAttribute("VaultFor", seconds)
 		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
@@ -740,9 +775,11 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
-	Odds.start(seated)
+	Choice.start()
+	Odds.start(seated, Purse.gift)
 	Purse.start()
 	Calls.start()
+	require(script.Parent.Teach).start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

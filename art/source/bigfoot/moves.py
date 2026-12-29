@@ -465,3 +465,6 @@ SPEC = {
     "Kill": finisher(),
     "Victim": {"near": 3.6, "limp": 2.1, "long": 3.0, "ends": "still", "fight": (70, 40, 52), "loose": (12, 62, 16), "keys": CAUGHT},
 }
+
+import smash                                                                                  # what somebody pulled down in his way: ../tools/smash.py. He needs one blow
+SPEC["Acts"]["Smash"] = smash.act(smash.body("Bigfoot"), smash.rest(SPEC), 3.6, wide=.62, bow=.9, heavy=True)

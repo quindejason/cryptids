@@ -4,7 +4,7 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 
 **Rules for all of them**
 - **An attack hits exactly where the arm goes** (`Shared/Swings`), never through a wall. Reaching through a window at somebody who stands right behind it is fair.
-- **An ability makes a new problem, not a better slap.** It has a clear sign, long enough to react to on a phone (0.6 s or more), and it can be taken back with the same key.
+- **An ability makes a new problem, not a better slap.** It has a clear sign, long enough to react to on a phone (0.6 s or more). It can be canceled only where that is a real choice (Brady, 29 Dec 2026): Krampus's chain, El Silbón's count, the Yeti's burrow, the Skinwalker's disguise. `begins(c, true)` in `Game/Combat`.
 - **Every answer costs something:** breath, noise, a limited number, a cooldown. Stuns can't be chained (`immuneUntil` in `Game/Combat`).
 - **Teach it in one line,** at the start of the round and on the death screen.
 - **Aim: a good player gets away in about half of all chases,** and a chase lasts 20 to 40 seconds. Bots can't prove that. Measure it with people.

@@ -74,8 +74,9 @@ def ring(s, at, axis, r, thick, strip, sides=18, around=6, squash=1.0, arc=1.0, 
     s.tube(q, thick, strip, around, caps=arc < 1, squash=squash, side=axis)
 
 
-def lathe(s, at, axis, profile, strip, sides=14, scale=None):
-    """A turned piece: profile = [(distance along axis, radius), ...]. Round where the profile bends gently, sharp where it turns by more than 50 degrees."""
+def lathe(s, at, axis, profile, strip, sides=14, scale=None, caps=True):
+    """A turned piece: profile = [(distance along axis, radius), ...]. Round where the profile bends gently, sharp where it turns by more than 50 degrees.
+    caps=False: a ring you can look through, its ends stay open."""
     axis, at = unit(axis), V(*at)
     a = np.cross(axis, (0, 0, 1) if abs(axis[2]) < .9 else (1, 0, 0))
     a = unit(a)
@@ -107,7 +108,7 @@ def lathe(s, at, axis, profile, strip, sides=14, scale=None):
                 fs.append(f if g @ (nrm[f[0]] + nrm[f[2]]) > 0 else f[::-1])
             s.add(pts, nrm, fs, [tuple((q[i][0] if j <= sides else q[i + 1][0], v) for j in f) for f in fs])
         for p, way in ((q[0], -1), (q[-1], 1)):
-            if p[1] > .02:
+            if caps and p[1] > .02:
                 pts = ring(p)[:-1]
                 n = axis * way * (1 if q[-1][0] >= q[0][0] else -1)
                 g = np.cross(pts[1] - pts[0], pts[2] - pts[0])
@@ -160,6 +161,8 @@ def shoot(name, names):
         sc.render.engine = "BLENDER_EEVEE"
     except TypeError:
         sc.render.engine = "BLENDER_EEVEE_NEXT"
+    if os.environ.get("CYCLES"):                 # a machine without a screen (our cloud): pip install bpy, no window needed
+        sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", int(os.environ["CYCLES"]), False
     w = sc.world = bpy.data.worlds.new("W")
     w.use_nodes = True
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
@@ -208,7 +211,7 @@ def main(name, file, folder=None):
             q = [-(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, (lo[1] + hi[1]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1]]
             rows.append("\t%s = { %s }," % (o.name, ", ".join("%.3f" % v for v in q)))
         print("PROP", n, [kit.tris(o) for o in obs])
-    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written by art/source/%s/props.py, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, folder or name, "\n".join(rows)))
+    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written in art/source/%s, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, folder or name, "\n".join(rows)))
     if os.environ.get("TINY"):
         for i in bpy.data.images:
             if i.size[0] > 16:

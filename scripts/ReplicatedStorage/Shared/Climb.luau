@@ -5,12 +5,13 @@
              more  so many times longer than a low, thin sill: high and deep things take their time
              key   what counts as the same thing: the rock, the trunk, or one window of a wall (nobody runs circles round it)
        Climb.at(at, from, kind, k)          where the root is, k = 0..1 of the way
-       Climb.time(at, from, kind, speed, carries)   how many seconds it takes. At a sprint: as long as the way takes at that speed
+       Climb.time(at, from, kind, speed, carries)   how many seconds it takes: the way at nine tenths of their speed (Config.Survivor.Vault.Keep), without breath the long one
        Climb.rest(at, from)                 where they stand afterwards: where it ends, or if something is in the way there now, the nearest place that is free
        Climb.shut(used, key), Climb.use(used, key)   three times the same thing in a short while, and it is closed to them. A part with the attribute Loop
              counts as the same thing as all others with that word: the couplings of a train
      It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind. ]]
-local V = require(script.Parent.Config).Survivor.Vault
+local S = require(script.Parent.Config).Survivor
+local V = S.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local STEEP = 0.75 -- a rock may lean back this far, more is a slope one walks up
 local HEIGHTS = { 1.35, 1.8, 2.5 }
@@ -119,11 +120,19 @@ function Climb.find(root, hum, look, ignore, ahead) -- ahead: look so many secon
 	return measure(hit, foot, tall, V.Sill, V.Thick) or measure(hit, foot, tall, V.High, V.Deep)
 end
 
-function Climb.time(at, from, kind, speed, carries)
+function Climb.speed(kind, speed, carries) -- how fast they go over it, and come out behind it. Tired: only the coming out
 	if kind == "Fast" then
-		return math.max(V.Fast, ((at.land - from) * FLAT).Magnitude / math.max(speed, 1))
+		return math.max(speed, S.Walk) * V.Keep
+	elseif kind == "Tired" then
+		return 3
 	end
-	return V[kind] * at.more * (carries and V.Carry or 1)
+	return (kind == "Medium" and (S.Walk + S.Sprint) / 2 or S.Walk) * (carries and S.CarrySlow or 1) * V.Keep
+end
+function Climb.time(at, from, kind, speed, carries)
+	if kind == "Tired" then
+		return V.Tired * at.more * (carries and V.Carry or 1)
+	end
+	return math.max(V.Fast, ((at.land - from) * FLAT).Magnitude / Climb.speed(kind, speed, carries))
 end
 
 local function stands(p, into) -- is there room for a body whose root is at p
@@ -166,7 +175,7 @@ local function smooth(k)
 end
 
 function Climb.at(at, from, kind, k)
-	local way = kind == "Fast" and k or kind == "Medium" and k + 0.06 * math.sin(k * 2 * math.pi) or k + 0.11 * math.sin(k * 2 * math.pi)
+	local way = kind == "Tired" and k + 0.11 * math.sin(k * 2 * math.pi) or k -- only without breath do they hang on it for a moment
 	local a, b = from * FLAT, at.land * FLAT
 	local flat = a:Lerp(b, way)
 	local gone = (flat - at.front):Dot(at.into) -- studs behind the front of the sill

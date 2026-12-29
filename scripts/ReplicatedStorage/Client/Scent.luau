@@ -1,7 +1,7 @@
 --[[ Bigfoot tracks people, on the screens (Game/Scent decides who left what, and what he may see).
      For everybody near him: he sniffs, deep and through the nose, and his body does it (the move Sniff, if he has one).
      For him alone (Brady, 29 Dec 2026):
-       - prints, always: two together every few steps, a boot each (art/source/bigfoot/bootprint.py), turned the way they went and lying on whatever was walked on. Without a colour, the older the fainter.
+       - prints, always: two together here and there, never two pairs within sight of each other (Config, Gap), a boot each (art/source/bigfoot/bootprint.py), turned the way they went and lying on whatever was walked on. Without a colour, the older the fainter.
          Those of the person whose print he looks at take that person's colour, which stays theirs for the whole round
        - a way, for some seconds after a sniff: a string of lights in that colour, running from the print he looked at to where they are now, along the way they really went. They shine
          through trees and houses (one Highlight), small beside him and larger the further away they are. The one at the end is the largest

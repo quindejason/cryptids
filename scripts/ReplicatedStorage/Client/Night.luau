@@ -4,6 +4,7 @@ local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
 local Arms = require(script.Parent.Arms)
 local HandLamp = require(script.Parent.HandLamp)
+local Swarm = require(script.Parent.Swarm)
 local Film = require(script.Parent.Film)
 local Eyes = require(script.Parent.Eyes)
 local Far = require(script.Parent.Far)
@@ -174,7 +175,8 @@ local function dress(t, key, model, pieces)
 	t.lookOf = key
 	t.color, t.even = Lamps.beam(key)
 	t.cone, t.thin, t.flame = Lamps.shape(key)
-	t.grip = look.hold and look.long and look.hold * look.long * (t.own and 0.56 or 1) or nil -- held by its body: so far under its top
+	local hold = look.hold or t.own and look.lift -- lift: hangs from everybody else's hand, but I hold mine up before my eyes. Hanging, the lower edge of the picture cut it off (seen 29 Dec 2026)
+	t.grip = hold and look.long and hold * look.long * (t.own and 0.56 or 1) or nil -- held by its body: so far under its top
 end
 
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
@@ -669,7 +671,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if mineLook.lantern then
-				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1)
+				mineLook.lantern.CFrame = Swarm.hang(mineLook.lantern, upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1), dt)
 			end
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
@@ -681,7 +683,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if t.lantern then
-				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0)
+				t.lantern.CFrame = Swarm.hang(t.lantern, upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0), dt)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end

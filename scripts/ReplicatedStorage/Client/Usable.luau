@@ -1,6 +1,7 @@
 --[[ What can be used shows itself by a thin light edge (Brady, 28 Dec 2026: "everything interactable is highlighted at least when it can be used").
        - whatever the prompt on the screen belongs to
        - things to pick up and chests from a few steps away (tag "Near", attribute Far = studs), at most MANY at a time
+       - what can be pulled down has an edge of its own, red, and it lights up seconds before you are there (Client/Pulls)
        - hiding places only from close by and only while you look at them: their prompt does that by itself
      Never through walls: this is no radar. A place on the map is often an invisible part around the thing, then the visible things inside it get the edge. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -10,6 +11,7 @@ local View = require(script.Parent.View)
 local Usable = {}
 local MANY, FADE = 5, 7
 local EDGE = Color3.fromRGB(255, 226, 170)
+local RED = Color3.fromRGB(255, 92, 66) -- only what can be pulled down, like the rag on it (Client/Pulls says which, and how strongly)
 local shown = {} -- thing -> { lines, k }
 local prompt, asked = nil, 0
 local wanted = {}
@@ -27,7 +29,7 @@ local function visible(d)
 	return d:IsA("BasePart") and d.Transparency < 0.95 and d.Name ~= "Glow"
 end
 -- The visible things that belong to a part: itself, its model, what hangs on it, or what stands inside it
-local function things(part)
+function Usable.things(part) -- also for a finger (Client/Taps)
 	local list = seen[part]
 	if list and list[1] and list[1].Parent then
 		return list
@@ -64,15 +66,15 @@ local function things(part)
 	return list
 end
 
-local function find(root)
+local function find(root, him)
 	table.clear(wanted)
 	local at = prompt and prompt.Parent
 	at = at and at:IsA("Attachment") and at.Parent or at
-	if at and at:IsA("BasePart") and prompt.Enabled then
+	if at and at:IsA("BasePart") and prompt.Enabled and prompt:GetAttribute("ForRole") == View.role() then
 		wanted[at] = 1
 	end
 	local near = {}
-	for _, part in CollectionService:GetTagged("Near") do
+	for _, part in him and {} or CollectionService:GetTagged("Near") do
 		if part:IsA("BasePart") then
 			local d = (part.Position - root.Position).Magnitude
 			if d < (part:GetAttribute("Far") or 26) and not wanted[part] then
@@ -91,18 +93,29 @@ end
 function Usable.step(dt)
 	local char = View.char()
 	local root = char and char.PrimaryPart
-	local on = root and View.playing() and View.role() == "Survivor" and not char:GetAttribute("Hiding") and not View.menu
+	local him = View.role() == "Cryptid" -- he only gets the edge of what his own prompt is about (Client/Hud), never of what is there for the others
+	local on = root and View.playing() and (him or View.role() == "Survivor") and not char:GetAttribute("Hiding") and not View.menu
 	if not on then
 		table.clear(wanted)
 	elseif os.clock() > asked then
 		asked = os.clock() + 0.15
-		find(root)
+		find(root, him)
+	end
+	for part, k in on and not him and View.pulls or {} do
+		wanted[part] = k
+	end
+	for part in wanted do
+		if not (on and View.pulls and View.pulls[part]) and CollectionService:HasTag(part, "Pull") then
+			wanted[part] = nil -- it lies behind them by now
+		end
 	end
 	for part in wanted do
 		if not shown[part] then
 			local lines = {}
-			for _, d in things(part) do
-				table.insert(lines, View.make("Highlight", { Adornee = d, FillColor = EDGE, FillTransparency = 1, OutlineColor = EDGE, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, gui))
+			local pull = part:GetAttribute("Index") ~= nil
+			local color = pull and RED or EDGE
+			for _, d in pull and { part } or Usable.things(part) do -- a part and all that hangs in it: one line round the whole of it
+				table.insert(lines, View.make("Highlight", { Adornee = d, FillColor = color, FillTransparency = 1, OutlineColor = color, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, gui))
 			end
 			shown[part] = { lines = lines, k = 0 }
 		end
@@ -118,7 +131,7 @@ function Usable.step(dt)
 		elseif math.abs(k - s.k) > 0.001 then
 			s.k = k
 			for _, l in s.lines do
-				l.OutlineTransparency, l.FillTransparency = 1 - 0.75 * k, 1 - 0.1 * k
+				l.OutlineTransparency, l.FillTransparency = math.max(0.02, 1 - 0.75 * k), 1 - (l.OutlineColor == RED and 0.2 or 0.1) * k
 			end
 		end
 	end

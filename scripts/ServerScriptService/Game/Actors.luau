@@ -93,7 +93,8 @@ function Actors.add(char, role, player, name)
 		stamina = 1,
 		sprintHeld = false,
 		tired = 0,
-		flares = 0,
+		flares = 0, -- and bandages: Shared/Pack
+		helps = 0,
 		safe = false, -- true: nothing can catch them (Dev)
 		carrying = nil,
 		warmth = 1,
@@ -381,7 +382,7 @@ function Actors.step(dt)
 			end
 		else
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
-			speed = (info.Swim and Actors.inWater(a) and info.Swim or info.Speed) * Config.group("Pace", State:GetAttribute("Survivors")) + (info.Gust and info.Gust * Storm.gust() or 0)
+			speed = (info.Swim and Actors.inWater(a) and info.Swim or info.Speed) * Config.group("Pace", State:GetAttribute("Survivors"), State:GetAttribute("Cryptid")) + (info.Gust and info.Gust * Storm.gust() or 0)
 			if now < a.slowMissUntil then
 				speed *= 0.5
 			end
@@ -433,6 +434,9 @@ function Actors.step(dt)
 			end
 		end
 		speed = math.max(speed, 0)
+		if a.role == "Cryptid" and not a.mask then
+			speed = math.min(speed, Config.Fastest)
+		end
 		local wading = Actors.depth(a, now) > WATER.From and not (a.role ~= "Survivor" and Config.Cryptids[State:GetAttribute("Cryptid")].Swim)
 		setAttr(a.char, "Wading", wading or nil)
 		if wading then

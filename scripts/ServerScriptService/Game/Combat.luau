@@ -41,8 +41,8 @@ end
 
 Combat.cast, Combat.solid = cast, solid
 
-local function after() -- how long a hit and a miss cost him, against so many (Config.Group)
-	return Config.group("After", State:GetAttribute("Survivors"))
+local function after(c) -- how long a hit and a miss cost him, against so many (Config.Group)
+	return Config.group("After", State:GetAttribute("Survivors"), c.char:GetAttribute("CryptidId"))
 end
 
 -- Where a monster looks and bites from. One that swims walks along the bed, but its neck stands four studs out of the water.
@@ -71,6 +71,9 @@ Combat.clearView = clearView
 function Combat.inReach(c, s, from, to)
 	if c.char:GetAttribute("Swims") then -- its neck comes over a railing
 		return clearView(c, s)
+	end
+	if Combat.shut and Combat.shut(c, s) then -- something is just coming down between them (Game/Topples)
+		return false
 	end
 	local params = solid()
 	return not Between.wall(c.root.Position, s.root.Position, params) and not (from and Between.wall(from, to, params))
@@ -249,7 +252,7 @@ local function startKill(c, s)
 		if not Combat.live then
 			return
 		end
-		c.attackAt = os.clock() + Config.Kill.Cooldown * after()
+		c.attackAt = os.clock() + Config.Kill.Cooldown * after(c)
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if again then
 			Combat.chance:take(c, s)
@@ -312,8 +315,8 @@ local function hurt(c, s, w)
 	s.slowUntil = 0
 	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
 	c.mods.pounce = nil
-	c.slowMissUntil = now + H.Slow * after()
-	c.attackAt = now + H.Rest * after()
+	c.slowMissUntil = now + H.Slow * after(c)
+	c.attackAt = now + H.Rest * after(c)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	Apart.slip(s, c, math.max(now + H.Slip, c.attackAt))
 	local id = c.char:GetAttribute("CryptidId")
@@ -367,7 +370,7 @@ end
 
 local KILL = { Cooldown = 0, Slow = 0 }
 local function missed(c) -- what a blow into the air costs it
-	local m, k = Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss, after()
+	local m, k = Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss, after(c)
 	KILL.Cooldown, KILL.Slow = (m and m.Cooldown or Config.Kill.MissCooldown) * k, (m and m.Slow or Config.Kill.MissSlow) * k
 	return KILL
 end
@@ -382,7 +385,7 @@ local function spent(c, S, now, m)
 	if from then
 		local took = now - from.t + (S.slide or 0)
 		local far = ((c.root.Position - from.at) * FLAT).Magnitude + (S.slide and 21 * S.slide / 2.4 or 0) -- the slide only begins now (Swings.slide)
-		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed * Config.group("Pace", State:GetAttribute("Survivors"))
+		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed * Config.group("Pace", State:GetAttribute("Survivors"), c.char:GetAttribute("CryptidId"))
 		local whole = took + slow -- in this time it would have walked so far
 		local over = far + pace * 0.5 * slow - pace * Config.Kill.Travel * whole
 		if over > 0 then -- 0.5: how fast it is while slowed (Actors.step)
@@ -642,27 +645,30 @@ end
 
 local Abilities = {}
 
---[[ Every ability can be cancelled while it winds up (Brady, 26 Dec 2026): the same key again, and it is as if nothing had happened,
-     only that it takes Config.Cancel seconds until the next try. So he can pretend. Once it has left his hand it is too late.
-       local o = begins(c)      at the start of the wind-up. o.stopped = he took it back: clean up what only this ability knows of
+--[[ Some abilities can be cancelled (Brady, 29 Dec 2026: "only make certain abilities cancelable", where it is a real choice): Krampus's chain, while he whirls it and while
+     somebody is on it; El Silbon's count; the Yeti's burrow; the Skinwalker while it folds. The same key again, on a phone the same button, and it is as if nothing had
+     happened, only that it takes Config.Cancel seconds until the next try. All the others go through once they have begun: the key does nothing meanwhile.
+       local o = begins(c, true)   at the start of the wind-up. true: it can be cancelled. o.stopped = he did: clean up what only this ability knows of
        lands(c, o)              the moment it can't be taken back any more. Also when a flare ends it
-     The body has the attribute Casting in between (Client/Hud says "Cancel" on the button), and every screen hears "Cancel". ]]
-local function begins(c)
-	local o = { from = os.clock(), short = true }
+     The body has the attribute Casting in between, and Stops if it can be cancelled (Client/Hud says "Cancel" on the button), and every screen hears "Cancel". ]]
+local function begins(c, stops)
+	local o = { from = os.clock(), short = true, stops = stops == true }
 	c.cast = o
 	c.char:SetAttribute("Casting", true)
+	c.char:SetAttribute("Stops", stops == true or nil)
 	return o
 end
 local function lands(c, o)
 	if c.cast == o then
 		c.cast = nil
 		c.char:SetAttribute("Casting", nil)
+		c.char:SetAttribute("Stops", nil)
 	end
 end
 Combat.begins, Combat.lands = begins, lands
 function Combat.cancel(c)
 	local o, now = c.cast, os.clock()
-	if not o or now - o.from < 0.15 then -- one key press that came twice
+	if not o or not o.stops or now - o.from < 0.15 then -- one key press that came twice
 		return
 	end
 	o.stopped = true
@@ -929,7 +935,7 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("CountTo", clock + COUNTS)
 	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
-	local o = begins(c)
+	local o = begins(c, true)
 	local own = Config.Cryptids.ElSilbon.Speed
 	c.mods.count = { add = -own, untilTime = over }
 	c.attackAt = math.max(c.attackAt, over)
@@ -971,7 +977,7 @@ end
 -- It folds together, and stands up as somebody else. Whose face, and everything after it: Game/Disguise.
 function Abilities.Double(c)
 	c.windup = true
-	local o = begins(c)
+	local o = begins(c, true)
 	task.delay(Config.Cryptids.Double.Ability.Windup, function()
 		if o.stopped then
 			return
@@ -1016,7 +1022,7 @@ end
 
 local function link(c, s, A)
 	local L = A.Link
-	local o = begins(c) -- the same key lets go
+	local o = begins(c, true) -- the same key lets go
 	o.short = false
 	local knot, pull = Instance.new("Attachment"), Instance.new("LinearVelocity")
 	knot.Name, pull.Name = "ChainKnot", "ChainPull"
@@ -1116,14 +1122,15 @@ function Combat.heave(s, good)
 	Effect:FireAllClients("Heave", on.char, good == true)
 end
 
--- What his screen says while he whirls it: where his eye is, where he looks, and pad: a phone or a controller, which get a little more help.
+-- What his screen says while he whirls it: where his eye is, where he looks, pad: a controller, which gets a little more help, touch: a phone, which gets a lot more,
+-- and who: whom the brackets on that phone stand around. Whether it can go for them is asked here.
 function Combat.point(c, value)
 	if type(value) ~= "table" or typeof(value.look) ~= "Vector3" or typeof(value.eye) ~= "Vector3" then
 		return
 	end
 	local long, far = value.look.Magnitude, (value.eye - c.root.Position).Magnitude
 	if long > 0.9 and long < 1.1 and far < 26 then -- also false for a number that is none
-		c.sight = { eye = value.eye, look = value.look.Unit, pad = value.pad == true }
+		c.sight = { eye = value.eye, look = value.look.Unit, pad = value.pad == true, touch = value.touch == true, who = typeof(value.who) == "Instance" and value.who or nil }
 	end
 end
 
@@ -1153,7 +1160,7 @@ function Abilities.Krampus(c, value)
 	end
 	local function sight()
 		if c.sight then
-			return c.sight.eye, c.sight.look, c.sight.pad
+			return c.sight.eye, c.sight.look, c.sight.pad, c.sight.touch
 		end
 		local eye = c.root.Position + Vector3.new(0, 3, 0)
 		if mark and mark.char.Parent and there(mark) then
@@ -1171,7 +1178,7 @@ function Abilities.Krampus(c, value)
 		return not (Combat.live and c.alive and c.char.Parent) or os.clock() < c.stunnedUntil
 	end
 	c.windup = true
-	local o = begins(c)
+	local o = begins(c, true)
 	o.whirl = true
 	-- Everybody he looks at more or less, in reach and not behind something, gets the sign. So it says that he throws their way, and not whom he will hit
 	local warned, asked = {}, 0 -- somebody -> when he could last hit them
@@ -1217,16 +1224,17 @@ function Abilities.Krampus(c, value)
 		apart(c)
 		-- He lets go: at what is under the point in the middle of his screen. The hand is beside his eye, so the two lines meet there
 		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
-		local eye, look, pad = sight()
-		local help, people = pad and A.Pad or A, {}
+		local eye, look, pad, touch = sight()
+		local help, people, kept = touch and A.Touch or pad and A.Pad or A, {}, nil
 		for _, s in Actors.survivors() do
 			if there(s) then
+				kept = touch and s.char == c.sight.who and s or kept
 				table.insert(people, { s, s.root.Position, s.root.AssemblyLinearVelocity })
 			end
 		end
 		local target, along = Chain.near(eye, look, at, people, A, help.Lock, function(p)
 			return open(p[1], true)
-		end)
+		end, help.Least, kept)
 		if not target then
 			local long = (at - eye):Dot(look) + A.Range
 			local wall = cast(eye + look * math.max(0, (at - eye):Dot(look)), look * A.Range)
@@ -1234,7 +1242,12 @@ function Abilities.Krampus(c, value)
 		end
 		local way = eye + look * along - at
 		local dir = way:Dot(look) > 4 and way.Unit or look
-		local bend = target and help.Turn * Chain.share((target.root.Position - at).Magnitude, A) or 0
+		local bend = target and help.Turn * math.max(help.Least or 0, Chain.share((target.root.Position - at).Magnitude, A)) or 0
+		if target and touch then -- nearer to them than the thumb pointed
+			local pos = target.root.Position
+			way = pos:Lerp(Chain.soon(at, pos, target.root.AssemblyLinearVelocity, A), help.Lead) - at
+			dir = way.Magnitude > 1 and dir:Lerp(way.Unit, help.Pull).Unit or dir
+		end
 		local flight = { Speed = A.Speed, Turn = bend }
 		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir, bend)
 		local gone, hit, wall, last = 0, nil, false, os.clock()
@@ -1339,11 +1352,11 @@ end
 
 --[[ The second ability (Brady, 28 Dec 2026: every monster has two, "one more strategic, one more attack related"). It has a key of its own. A monster has one when
      Config.Cryptids.<id>.Second is there (Name, Cooldown, Tip, and whatever else it needs) and Combat.Second.<id> is:
-       start(c)    begins it, and returns true. Winding up: T.begins / T.lands as above, then the same key takes it back
+       start(c)    begins it, and returns true. Winding up: T.begins / T.lands as above
        stop(c)     ends it if it runs, and returns true if it did (nil: it can't be ended)
        can(c)      nil or a function: may it now
        bot(c)      for Game/Bots, every tenth of a second: true if it used it
-       use(c, a, b)  instead of all that: it does its waits and its taking back by itself (Game/Scent)
+       use(c, a, b)  instead of all that: it does its waits by itself (Game/Scent)
      Ready from the moment the hunt begins. The two of a monster are never used right after each other (Config.Apart), whichever was first. A module that ends later
      sets c.secondAt and the attribute SecondReadyAt itself, further out. The button: Client/Hud. ]]
 Combat.Second = {}

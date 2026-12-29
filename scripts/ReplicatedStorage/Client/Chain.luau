@@ -5,7 +5,8 @@
      goes tight, or it hits something or its end, bounces off, falls and lies there. Then he hauls it in hand over hand, and it is always the hand
      that pulls which has it, until the loops hang on his belt again. It goes through nothing: not through walls, not through the ground, and with
      somebody on it it bends round the corners in between.
-     For him: a point in the middle of the picture, and nothing that says who is in reach (Brady, 29 Dec 2026). He tells the server where he looks while he whirls it.
+     For him: a point in the middle of the picture, and nothing that says who is in reach (Brady, 29 Dec 2026). On a phone brackets around whom it goes for: there it helps a lot more.
+     Chain.prey() = is there anybody he could catch now, more or less in front of him (Client/Cues). He tells the server where he looks while he whirls it.
      Only once somebody is on it he sees how much of the chain is left.
      The moves are Chain, Brace, Reel, Gather and Topple (art/source/krampus/moves.py). The hook is art/source/krampus/hook.py, ReplicatedStorage.Cinema.ChainHook;
      without it the last link is a big one. ]]
@@ -996,7 +997,7 @@ local dot = View.frame(point, { AnchorPoint = Vector2.new(0.5, 0.5), Position = 
 View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
 local dotLine = View.make("UIStroke", { Color = View.Black, Thickness = 1.5, Transparency = 0.4 }, dot)
 
--- The brackets are only Mothman's now, who picks somebody in the air (Client/Dive). Krampus gets the line under them, once somebody is on his chain.
+-- The brackets: Mothman, who picks somebody in the air (Client/Dive), and Krampus on a phone. With a mouse or a controller Krampus only gets the line under them, once somebody is on his chain.
 local gui = View.screen("ChainLock", 4)
 gui.IgnoreGuiInset = true
 local box = View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Visible = false })
@@ -1031,7 +1032,38 @@ function Chain.value() -- what goes to the server: with the key, and again and a
 		return { who = Chain.target, look = workspace.CurrentCamera.CFrame.LookVector }
 	end
 	local cf = workspace.CurrentCamera.CFrame
-	return { eye = cf.Position, look = cf.LookVector, pad = UserInputService.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse }
+	return { eye = cf.Position, look = cf.LookVector, pad = UserInputService.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse, touch = View.touch(), who = View.touch() and Chain.target or nil }
+end
+
+-- Whom could he catch from here? Nobody who is caught, dead, away or in a hiding place, and only who he sees all of (Shared/Chain, open): it never gives anybody away.
+local sight = RaycastParams.new()
+sight.FilterType, sight.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local function catchable(char)
+	local people = {}
+	for _, s in View.actors("Survivor") do
+		if s:GetAttribute("Alive") and not s:GetAttribute("Out") and not s:GetAttribute("BeingKilled") and not s:GetAttribute("Hiding") and not s:GetAttribute("Taken") and not s:GetAttribute("Aboard") then
+			table.insert(people, { s, s.PrimaryPart.Position, s.PrimaryPart.AssemblyLinearVelocity })
+		end
+	end
+	sight.FilterDescendantsInstances = View.actors()
+	local head = char:FindFirstChild("Head")
+	local from = head and head.Position or char.PrimaryPart.Position + V3(0, 3, 0)
+	return people, function(p)
+		return Flight.open(from, char.PrimaryPart.Position, p[2], sight)
+	end
+end
+local preyAt, preyIs = 0, false
+function Chain.prey()
+	local char = wants()
+	if not char or moth(char) then
+		return false
+	elseif os.clock() > preyAt then
+		preyAt = os.clock() + 0.12
+		local cf = workspace.CurrentCamera.CFrame
+		local people, sees = catchable(char)
+		preyIs = Flight.near(cf.Position, cf.LookVector, char.PrimaryPart.Position, people, A, 24, sees, 1) ~= nil
+	end
+	return preyIs
 end
 
 local function frame(who, name, color, held, dt) -- the brackets or the line under them, around somebody
@@ -1046,7 +1078,7 @@ local function frame(who, name, color, held, dt) -- the brackets or the line und
 	word.Text, word.TextColor3 = name, color
 end
 
-local told = 0
+local told, pickedAt = 0, 0
 local function aims(char, dt) -- Krampus
 	local now = os.clock()
 	local whirls = char:GetAttribute("Casting") and not char:GetAttribute("CastSecond")
@@ -1061,6 +1093,22 @@ local function aims(char, dt) -- Krampus
 		end
 	end
 	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and not char:GetAttribute("Stunned") and not char:GetAttribute("Dragging")
+	if on or not View.touch() or not (whirls or ready) then
+		Chain.target = nil
+	elseif now > pickedAt then -- a phone: whom it goes for, asked the same way as the server does when he lets go
+		pickedAt = now + 0.05
+		local cf = workspace.CurrentCamera.CFrame
+		local people, sees = catchable(char)
+		Chain.target = Flight.near(cf.Position, cf.LookVector, (char.PrimaryPart.CFrame * CF(-1.2, 1.2, -1.4)).Position, people, A, A.Touch.Lock, sees, A.Touch.Least, Chain.target)
+	end
+	local who = Chain.target
+	if who and who.Parent and who.PrimaryPart then
+		local color = whirls and View.Ember or View.Bone
+		for _, f in corners do
+			f.Visible, f.BackgroundColor3 = true, color
+		end
+		frame(who, "", color, whirls, dt)
+	end
 	dot.Visible = not on and (whirls or ready) and true or false
 	if dot.Visible then
 		dot.BackgroundTransparency = View.ease(dot.BackgroundTransparency, whirls and 0 or 0.45, 12, dt)
@@ -1135,9 +1183,11 @@ function Chain.step(dt)
 	if flies then
 		dives(char, dt)
 	else
-		Chain.target, held = nil, nil
+		held = nil
 		if char then
 			aims(char, dt)
+		else
+			Chain.target = nil
 		end
 	end
 	if not box.Visible then

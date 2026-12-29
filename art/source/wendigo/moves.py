@@ -105,3 +105,6 @@ SPEC = {
 
 import pulls                                                                                                          # Pull, PullLow and Howl: tracks and hands as places, too long for here
 SPEC["Acts"].update(pulls.acts())
+
+import smash                                                                                                          # what somebody pulled down in its way: ../tools/smash.py
+SPEC["Acts"]["Smash"] = smash.act(pulls.BODY, pulls.REST, 3.8, claw=True, wide=.60, bow=1.0, low=.5)

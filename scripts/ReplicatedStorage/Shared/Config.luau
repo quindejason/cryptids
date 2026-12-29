@@ -58,11 +58,13 @@ Config.Survivor = {
 	Crouch = 6.5,
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
-	-- them passes above the sill. Medium, Slow, Tired: seconds. Whoever sprints goes over as fast as they run, however high it is and from whatever side (Brady, 29 Dec 2026: "it should
+	-- them passes above the sill. Keep (Brady, 29 Dec 2026, 14:17 ET: "vaulting at sprinting speed should barely be slower than sprinting by like maybe 10%",
+	-- "vaulting while walking should be like 10% slower than walking speed"): so much of their speed is left on the way over, sprinting, walking and in between, whatever the height. Tired: seconds, and
+	-- Up and Across count only for it: "when out of stamina should be the slow one".  Whoever sprints goes over as fast as they run, however high it is and from whatever side (Brady, 29 Dec 2026: "it should
 	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
 	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
 	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
-	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Medium = 0.75, Slow = 1.5, Tired = 2.7,
+	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Keep = 0.9, Tired = 2.7,
 		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
@@ -107,14 +109,18 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). The bar of a task fills by itself, and skill checks speed it up: "you dont NEED to do the skill checks, but they
 -- speed up ur progress but they are also a lil hard and its a risk" (Brady, 29 Dec 2026, 00:37 ET). "with half goods, 40% fines, 10% perfects, no misses you finish in 23s".
 -- Since 03:00 ET a check pops up only now and then: "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every
--- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10, 7.5 and minus 5 %.
+-- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10 and 7.5 %.
+-- 29 Dec, 13:13 ET, after playing 713: one that is let go by is a miss as well, and a miss takes nothing away any more (it was 5 %). It is loud and puts them on Krampus's list.
 -- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar. Final: in a last one so
 -- much of that. Every: seconds from one check to the next, somewhere in between, so nobody can tap along.
--- Within: how near the middle, in seconds. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Within: how near the middle, in seconds. Touch: the same with a finger on glass, which comes less exactly (Brady, 29 Dec 2026, on his phone: "the area was rly small and I couldn't differentiate
+-- perfect from good and good from fine"). Only a quarter more: he asked for zones that are "more clear", rather than easier
+-- (29 Dec, 14:17 ET), and that is done by how they are drawn (Client/Beat). Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, and a check of it is worth as much as any other.
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
--- Worked out: 23 s with his mix, 25 s for an ordinary player, 18 s for one who never leaves the middle, 46 s for one who presses nothing. A last one: 61, 65, 47, 122 s.
-Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = -0.05 }, Final = 0.39, Every = { 4, 5 },
-	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
+-- Worked out: 23 s with his mix, 24 s for an ordinary player, 18 s for one who never leaves the middle, 46 s and ten misses for one who presses nothing. A last one: 61, 63, 47, 122 s.
+Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.39, Every = { 4, 5 },
+	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Touch = { Perfect = 0.018, Good = 0.095, Fine = 0.185 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
@@ -137,19 +143,40 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Machine = { "A machine", 130 },
+	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
+	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
+	-- Forgets: so much of After is lost for each second nobody is at it: stopping and going on doesn't begin from nothing. Game/Kit (hands), Client/Cues
+	Alarm = { After = 1.5, Stays = 5, Forgets = 0.25 },
+	-- How loud, at the ear (rms of the loudest 0.3 s, method/sound-levels.md; the night is 0.03). Who listens decides (Brady, 29 Dec 2026: "if im the monster and im jsut barely in range to hear a
+	-- task be completed i get the visual indicator and i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task").
+	-- The monster, for everything that has a sign: Near at the most, right beside it, and Edge where the sign ends. Wind: so much more in the worst of a gust or in the whiteout.
+	-- Survivors, for work, misses, finished jobs and people climbing: Own beside it, gone Around studs away. The last jobs of a map ring as far as All.
+	-- Edge was 0.06, and he hardly heard a difference (Brady, the same day at 14:41): now halfway sounds half as loud as beside it, and the end half as loud again. Wide: the far end of a map, for what
+	-- the whole map hears. Call: how much of a call is left at the end of its range. Dip: so much of the wind goes away while a noise from far off plays.
+	Level = { Near = 0.15, Edge = 0.026, Wide = 420, Call = 0.17, Dip = 0.5, Wind = 1.2, Own = 0.11, Around = 40, All = 200 },
+	-- Feet of survivors, as survivors hear them (Brady, 29 Dec 2026: running "ESP those of the other players shouldnt be allat loud cuz rn its a bit loud and at the start theres js so much running noise").
+	-- Volumes: one's own, the others', and how far those carry. Most: only the nearest so many of the others at a time. Before: Step 0.32, 0.6, 42. Creep 0.16, 0.35, 14. Run 0.45, 1, 90, and everybody at once.
+	-- His own feet stay as they were (Client/Steps, Weight): they are a warning. He hears people run by the rule above.
+	Feet = { Step = { 0.24, 0.25, 22 }, Creep = { 0.14, 0.2, 10 }, Run = { 0.28, 0.35, 28 }, Most = 2 },
+	Charm = 130, -- somebody uses the thing against this monster. The word: its Short name
+	Done = 330, -- a job is finished (Game/Anywhere). Until 29 Dec 2026 he saw that across the whole map and heard nothing
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
 -- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
+-- Small: for those who are still too much for two, three and four (Config.Cryptids.<id>.Group = "Small"). Bot rounds of 29 Dec 2026: Bigfoot and the Wendigo caught both of
+-- two every time and were fair against seven, the Skinwalker let three of four go.
 Config.Group = {
+	Small = { After = { 1.7, 1.7, 1.4, 1.1, 1, 0.94, 0.88 }, Pace = { 0.94, 0.94, 0.96, 0.985, 1, 1.01, 1.02 } },
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
-function Config.group(what, survivors)
-	local list = Config.Group[what]
+Config.Fastest = 18.5 -- no monster on its feet is ever faster, whatever adds up (gust, Hunger, the size of the group): a fresh sprint, 19.5, always gets away. Not for the Yeti under the snow and for leaps
+function Config.group(what, survivors, id)
+	local own = Config.Cryptids[id].Group
+	local list = (own and Config.Group[own] or Config.Group)[what]
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
 -- How long his abilities rest, by survivors at the start: times Config.Cryptids.<id>.Few, only where it is written. The powerful ones rest as long as in version 683, what somebody can get out
@@ -185,10 +212,13 @@ Config.Second = { On = 0, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
+	Tip = "Blinds it when it is close. Saves a friend it holds", -- the line on the screen while you have one (Client/Held)
 	Breath = 0.5, -- whoever fires one gets so much of their breath back
 	Immunity = 7, -- after a stun ends
-	FlaresPerSurvivor = 0.9, -- how many flares are on the map
-	MinFlares = 3,
+	-- How many lie on the map, for 1 to 7 survivors. Brady, 29 Dec 2026, 14:43 ET: flares, the bandage and pull-downs, no more things of their own against each monster (Config.Charms.On).
+	-- Until then there were 3 3 3 4 5 6 7 flares and as many as 3 3 3 3 3 3 4 of those: together the same as now, so that nobody has less to fight back with
+	Flares = { 5, 6, 6, 7, 8, 9, 11 },
+	Open = 3, -- so many at the most lie about in the open, the others are in chests and closets
 	Gift = 3, -- up to so many survivors, each of them begins with a flare (28 Dec 2026: two of them lost every round of bots)
 }
 
@@ -201,6 +231,7 @@ Config.Stun = {
      Lingers = in it he is almost blind, sees Sees studs, leaps only Leap times as far and can't dig, and all of it stays for so many seconds after he is out (29 Dec 2026).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
+	On = 0, -- OFF since 29 Dec 2026 (Brady: "they don't do much more than the flare does"). 1 brings all of it back: things, buttons, chests. Its words in the lessons are in git before that day
 	PerSurvivor = 0.5, Least = 3, Rest = 10, Flinch = 0.7, Wind = 0.25,
 	Again = 4, -- a miss doesn't use it up: seconds until the next try (Brady, 28 Dec 2026)
 	Krampus = {
@@ -240,6 +271,45 @@ Config.Charms = {
 	},
 }
 
+function Config.charm(id) -- what tonight's monster can't stand, nil as long as that is off
+	return Config.Charms.On > 0 and Config.Charms[id or ""] or nil
+end
+
+-- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). THE SWITCH: On = 0 (F2 > Balance too, from the next round on): nothing can be pulled down, nothing of it stands on the map, dead trees are only trees, and the lessons don't speak of it. Falls: seconds a tree takes, and
+-- everything smaller. Half: from this part of the fall on it stops blows and hits him, Catch: until so long after it landed, Shut: and so long no blow goes over it.
+-- Stun: seconds; it shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a
+-- fallen tree closed the way for him for the rest of the night), After: and so long until he can strike.
+-- Tap: one tap counts from so many studs ahead of it to so many behind; Wait: seconds until it is forgotten; Reach: how near they pass it.
+-- Light: it lights up for somebody who runs towards it, so many SECONDS ahead (Brady, 29 Dec 2026: "highlighted when ur running towards them and have sum time to plan")
+Config.Topples = {
+	On = 0, -- nothing falls until the next update (Brady, 29 Dec 2026, 15:12 ET: "we can do pull downs in the next update but if we do that remove the pushing over trees thats in the game rn. And make sure
+	-- its not in the tutorial"). 0.5 = only the dead trees, 1 = everything
+	Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
+	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
+	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
+	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge", Logs = "Log stack", Hay = "Haystack" },
+}
+
+-- What somebody carries (Shared/Pack): two places, any mix of flares (Q) and bandages (R) (Brady, 29 Dec 2026, 14:17 ET). Each kind has its own key, so there is nothing to choose.
+-- Here: the bandage (Game/Helpers, Client/Helpers). Many: bandages in the chests, for 1 to 7 survivors.
+-- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
+-- Strings = 0: the string of cans is built and tested, but waits for a later update. Extra: strings in the chests for everybody and so many more.
+Config.Helpers = {
+	On = 1, Many = { 1, 2, 2, 3, 4, 4, 5 }, Strings = 0, Extra = 0,
+	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
+		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
+	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly
+		Tip = "Tie it here. When he walks in, all of you see him", Where = "Stand in a door or between two trees, then tie it" },
+}
+Config.Packed = { Flare = true, [Config.Helpers.Bandage.Name] = true, [Config.Helpers.Cans.Name] = true } -- what goes into one of the two places, not into the hands
+-- What stands on the screen for a thing in the hands (Client/Held), by its name
+Config.Carries = {
+	Bone = "Bring it to the grave", ["Blue paint"] = "Paint a door with it, so that it stays out", Dynamite = "Bring it to the tunnel", Present = "Put it in the boots by a door",
+	Firewood = "Put it on the fire", Fuse = "Put it into the box", ["Fuel can"] = "Fill the tank with it", ["Gas can"] = "Fill the tank with it", ["Oil can"] = "Pour it where it is needed",
+	["Windmill part"] = "Build it into the windmill", ["Signal part"] = "Build it into the signal", Battery = "It belongs in the truck", Wheel = "It belongs on the truck", ["Fan belt"] = "It belongs in the truck",
+	Radiator = "It belongs in the truck", ["Spark plugs"] = "They belong in the truck", Headlight = "It belongs on the truck",
+}
+
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
@@ -261,9 +331,13 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- lamp that burns they are seen so many times as far (Client/Far)
 Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
-Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
+Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
+-- Somebody who has not finished a round yet (level 1, nothing on the bar): the lobby shows them one thing at a time (Brady, 29 Dec 2026: "simple onboarding").
+-- Offers: true = the boosts and "Pick your monster" stand beside the chance from the first second. false = from the first finished round on. The shop is open either way
+Config.Fresh = { Offers = false }
+
 Config.Odds = {
 	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
 	Cap = 0.6, -- bought tickets lift nobody above this chance. 0.4 until 28 Dec 2026: the fourth boost would have done next to nothing
@@ -284,8 +358,34 @@ Config.Odds = {
 	Escapes = 3, -- rounds survived for the first boost free, if they hold none
 	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
 	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
-	Pass = 2133730767, -- the pass "2x Odds"
+	-- The pass "2x Odds" (2133730767) counts no longer: Brady took it away on 28 Dec 2026 and nobody had bought it. But Roblox says "owned" for whoever made the game, so
+	-- Brady's own chance was doubled in every lobby, with a "2x Odds" over the head ("idk why my odds r so high", 29 Dec). 0 = there is none
+	Pass = 0,
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
+}
+
+-- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
+Config.Choice = {
+	Selling = true, -- offered in the odds menu and in the shop (Brady's yes, 29 Dec 2026). While the pass is off sale on the Creator Dashboard players see nothing of it
+	Pass = 2134501775, -- the pass "Pick your monster", made 29 Dec 2026, off sale
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
+	Paid = {}, -- monsters with a pass of their own, never in the normal roll: { Id = "JerseyDevil", Pass = 0, StudioPrice = 599 }. plan/PAID-MONSTER.md
+}
+
+-- A second monster for one round (Brady, 26 Dec 2026: 299 Robux, a copy of the mission's monster, the buyer picks who plays it). Rules: Game/Pack.
+-- The survivors have less to do then, and nothing on the screen says so (Brady). How much less was measured with bots: plan/ROBUX-ITEMS.md.
+Config.Pack = {
+	Work = 0.65, -- part of the usual number of tasks
+	Spare = 3, -- seconds after a hit in which neither of the two can hit the same person again
+	Wait = 1.3, -- their abilities take so much longer
+	Bots = 1, -- only for tests: 1 = two bots share the people out, -1 = both go for the same one
+	Least = 6, Friends = 4, -- so many people have to be on the server. Friends: on a private server
+	Answer = 20, -- seconds the picked one has to say yes
+	Alone = { "Double", "Mothman", "Chupacabra" }, -- their missions only work with one of them. Never drawn for a round with two
+	No = 2, -- after so many times no the same buyer can't ask them again
+	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Product = 3755025911, -- the developer product "Second monster" (299), off sale
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
@@ -382,14 +482,17 @@ Config.Cryptids = {
 		-- 17 until then: his slam stops everybody near him, and of 28 bots in rounds of four one got away, of 14 in rounds of seven six
 		-- All six side by side, 29 Dec 2026 (Brady: "i think yeti is too fast considering he has a movement ability and a tracking passive plus a trracking ability",
 		-- "the skin walker shouldnt be so dam fast since he has his lunge"): whoever has more to catch or to find people with walks slower.
-		--   El Silbon 17    counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
-		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
-		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
+		--   El Silbon 16.7  counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
+		--   Wendigo   16.2  voices, gusts (up to 1.2 more), and Hunger: 2 faster for 8 s. Never more than Config.Fastest, 18.5
 		--   Krampus   16.2  the chain from 34 studs, the list
-		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
-		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
+		--   Bigfoot   15.8  the slam stops everybody near him, hears runners
+		--   Yeti      15.3  footprints all the time, Whiteout, a dive at 21, the longest leap
+		--   Skinwalker 15.1 the lunge: 22 studs every 30 s, and nobody knows its face
+		-- Since 14:54 ET (Brady: "just drop the guys with movement abilities slightly and drop the guys with slow abilities a bit less than the movement abilities but do only slight drops",
+		-- "Make Bigfoot faster than yeti make him about 15.8 since he only has a short range slow while yeti can speed himself up", "Burrow is a bit fast drop that to 21").
 		-- 16.4 until then
-		Speed = 16.2,
+		Speed = 15.8, -- Brady's number, 29 Dec 2026, 14:54 ET. 16.2 until 12:40 (nobody of two and of four got away from him in six bot rounds), then 15.4. Too strong again: the slam first, not his speed
+		Group = "Small", -- Config.Group
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
@@ -402,14 +505,17 @@ Config.Cryptids = {
 		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
 		-- He tracks people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he finds them, he can use
-		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together every Every steps, from Near studs on. The key, on a print he looks at:
+		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together here and there (Gap), from Near studs on. The key, on a print he looks at:
 		-- that person's whole way from there. Windup: seconds he sniffs. Seconds: how long he sees the way. Trail: how old prints get. Trail and Near by survivors at the start: with one or two
 		-- on a large map he would only search. Hide: the last studs before somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water?
 		-- false = that is how they shake him off. Step: studs between two prints. Lights: along one way at most, the rest as it grows. Nothing: the wait if the way was empty.
+		-- Gap (Brady, the same day at 14:31: "his scent ability is broken cuz he sees like every other foot print of ppl so he can js follow those to see the path they took, make the footprints he
+		-- can see more sparse so that he cant track someone unless he uses scent"): two prints together, and then none of theirs for Near and by chance 25 to 80 studs more along their way. And no
+		-- two pairs, whoever left them, lie closer to each other than Near + Clear: from one he never sees the next. Until then a pair stood every 18 studs
 		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
 		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
-			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Every = 6, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",
@@ -426,7 +532,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Speed = 15.6, -- 16.6 until 29 Dec 2026, see Bigfoot's
+		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
@@ -440,7 +546,7 @@ Config.Cryptids = {
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 21, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
@@ -457,7 +563,7 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
-	Speed = 17, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. As fast as the Wendigo and Krampus now
+	Speed = 16.7, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
@@ -492,8 +598,10 @@ Config.Cryptids.Wendigo = {
 	Name = "Wendigo",
 	Place = "Siding Nine, Canada",
 	Year = 1913,
-	Speed = 16.6, -- 17 until 29 Dec 2026, see Bigfoot's
-	Gust = 1.8, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. A fresh sprint (19.5) still beats him. In a gust he hunts, in a lull he calls
+	Speed = 16.2, -- 17, then 16.6 until 29 Dec 2026, see Bigfoot's
+	Group = "Small", -- Config.Group
+	Gust = 1.2, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. In a gust he hunts, in a lull he calls. 1.8 until 29 Dec 2026: gust, Hunger and a big group
+	-- together were 20.7, faster than a fresh sprint (Brady: "wendigo felt rlly fast"). Config.Fastest holds everything together now
 	Scale = 1,
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
@@ -537,6 +645,10 @@ Config.Cryptids.Krampus = {
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
 	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
 	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
+		-- A phone gets clearly more (Brady, 29 Dec 2026: "on krampus mobile give more auto aim"): Lock degrees beside somebody it still goes for them. Pull: how much of what the
+		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
+		-- Worked out for somebody who runs across, aimed 6 to 10 degrees wrong: 100 % at 12 studs, 70 at 24, 60 at 32. A mouse, 3 degrees wrong: 99, 63, 41. Who turns round in time: 44 and 5, mouse 47 and 16
+		Touch = { Lock = 12, Turn = 25, Least = 0.5, Lead = 0.6, Pull = 0.5 },
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
@@ -555,7 +667,7 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
-	Speed = 15.4, -- 17 until 29 Dec 2026, see Bigfoot's
+	Speed = 15.1, -- 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,
 	Wide = 1.9,

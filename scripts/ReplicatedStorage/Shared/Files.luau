@@ -4,7 +4,7 @@
      Client/Purse shows them: the page "Cases" of the lobby's file, and the same page for whoever only watches a round.
 
      What the game's numbers already say is NOT written here a second time, so it can't go stale: the name, the place and the year, the names of
-     both abilities and how long they rest (Config.Cryptids[id].Ability and .Second), and what the survivors carry against it (Config.Charms[id]).
+     both abilities and how long they rest (Config.Cryptids[id].Ability and .Second).
      Here is only what no number says. An ability is looked up by its NAME: give Config a second ability called "Hunger" and its line below
      shows up by itself; an ability without a line here is listed by its name alone. So a line for something that is planned may stand here
      before it is built (plan/PLAYTEST-RULES-2026-12-28.md, section 11): nobody sees it until Config has the ability.
@@ -15,6 +15,7 @@
        Unique    the one thing that is true of no other
        Note      the one line of warning, where the one in Config (Case) says something that is no longer so
        Goal      what the survivors do to win, in order: two or three short lines
+       Live      what works against it, without any thing in the hand: the first line also stands on its card (Brady, 29 Dec 2026)
 
      Every line is for somebody who reads it on a phone: one or two short sentences. The monster's own thread keeps its file right.
      Files.of(id) = the file, or nil: then the page shows only what Config says. ]]
@@ -31,6 +32,10 @@ Files.Wendigo = {
 	},
 	Passive = "The harder the storm blows, the faster it is.",
 	Unique = "It never speaks where you can see it. Whoever sees it call knows what it is.",
+	Live = {
+		"When it shrieks, hold your breath.",
+		"Ask who is calling before you go there. Light and fire end its hunger.",
+	},
 	Goal = {
 		"Call out. The lost answer: dig them out. Or light the signal fires. In any order.",
 		"Then leave: get steam up in the engine, or pump the handcar.",
@@ -47,6 +52,10 @@ Files.ElSilbon = {
 	},
 	Passive = "He whistles seven notes, the same tune, all night.",
 	Unique = "The tallest of them all. He has to bend down to look into a window.",
+	Live = {
+		"Stand still while he counts. A faint whistle means he is close.",
+		"A wall between you stops the cold whistle.",
+	},
 	Goal = {
 		"Carry his father's bones from the doorsteps to a grave, or ring a chime and give him back a note. In any order.",
 		"Then play his whole tune, in the chapel or behind the school.",
@@ -63,6 +72,10 @@ Files.Krampus = {
 	},
 	Passive = "When he stands still his bells are silent, and he looks like one of the costumes.",
 	Unique = "Seven costumes stand in the village. If you count eight, run.",
+	Live = {
+		"Keep a wall or a tree between you and his chain.",
+		"Count the costumes. There are seven.",
+	},
 	Goal = {
 		"Do the saint's work: fill the boots at the doors, or light his shrines. In any order.",
 		"Then ring one of the two big bells, at the church or at the mine.",
@@ -79,6 +92,10 @@ Files.Double = {
 	},
 	Passive = "It carries its lamp in the left hand, whoever it looks like.",
 	Unique = "It can be any of you, or any of the townspeople.",
+	Live = {
+		"Ask who they are. It never answers, and its lamp is in the left hand.",
+		"After its lunge it is slow. That is when you run.",
+	},
 	Goal = {
 		"Board up the front doors, or dig up the ones it buried. In any order.",
 		"A boarded door holds it back. Find a grave, and that face is gone for it.",
@@ -94,6 +111,10 @@ Files.Bigfoot = {
 		Scent = "It finds your footprints, a minute old and more. From a single one it can smell your whole way, up to where you are now. Creep, climb or wade, and you leave none.",
 	},
 	Passive = "It hears anyone who runs, and any engine.",
+	Live = {
+		"Get behind something solid before he strikes the ground.",
+		"Creep, climb or wade, and he has no prints to follow.",
+	},
 	Goal = {
 		"Winch the log jams loose, or put the pumps right. In any order. The water falls with every one.",
 		"When it is gone: crank the truck, or let down the boards of the rope bridge.",
@@ -110,6 +131,10 @@ Files.Yeti = {
 	},
 	Passive = "He follows fresh footprints in the snow.",
 	Unique = "Running downhill his hair falls over his eyes. Go down, not up.",
+	Live = {
+		"Run downhill. His hair falls over his eyes.",
+		"When the snow moves, get onto rock or into a house.",
+	},
 	Goal = {
 		"Blast the slides off the line, or join the torn wires on the poles. In any order.",
 		"Then push the plunger at one of the two tunnels.",
@@ -117,21 +142,28 @@ Files.Yeti = {
 	},
 }
 
--- The notices that stand in the hall (Brady, 28 Dec 2026: small physical signs, not UI: join the group, like the game, Roblox Plus,
+-- The signs that stand in the hall (Brady, 28 Dec 2026: physical signs, not UI, big and with few words: join the group, like the game, Roblox Plus,
 -- with a reward only where Roblox's rules allow). Built by CinemaBuilders/HallSigns, asked for by Client/Hall, checked by Game/Hall.
 -- Only the group can be checked by a game, so only the group pays. Nobody can read whether somebody liked a game: that notice only asks.
 Files.Group = 965559933 -- the group the game belongs to
-Files.GroupGift = 50 -- Evidence, once ever, for whoever is in the group (the polish pass's own number: less than the cheapest flashlight)
+Files.GroupGift = 100 -- Evidence, once ever, for whoever is in the group: enough for the first flashlight at once
 Files.Signs = {
-	-- Brady, 28 Dec: members get more tickets in the draw (Config.Odds.Group, Game/Odds). That is what the notice promises first.
-	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group. More chances to be the monster.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
-	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
-	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
+	-- Brady, 28 Dec 2026, 21:09: "when you go to join the group it should tell u how much evidence u get and what ur odds exactly get boosted to".
+	-- So this card is written by the screen of whoever reads it (Client/Hall, live): what stands here is only what a card says without one.
+	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group" },
+	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
+	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus" },
+	Chess = { Title = "PLAY CHESS", Line = "OR FOUR IN A ROW", Small = "ALONE OR TOGETHER" }, -- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall)
 }
 
 function Files.of(id)
 	local f = Files[id]
 	return type(f) == "table" and f or nil
+end
+
+function Files.live(id)
+	local f = Files.of(id)
+	return f and f.Live
 end
 
 -- The one line of warning of a file, if it has its own.

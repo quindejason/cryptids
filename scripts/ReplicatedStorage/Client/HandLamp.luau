@@ -7,6 +7,8 @@
        HandLamp.kit(look, parent)  -> a lamp of several pieces out of ReplicatedStorage.Lamps (a look with `kit`, sorted by CinemaBuilders/Forge:
                                       every piece has the attribute At). One part nobody sees, as large as the whole lamp and look.long tall;
                                       the pieces are welded to it, so moving that one part moves the lamp. nil for a kit of the old kind. ]]
+local Swarm = require(script.Parent.Swarm)
+local Kept = require(script.Parent.Kept)
 local HandLamp = {}
 local AS = { Body = "body", Trim = "dark", Head = "head" }
 local GLASS = Color3.fromRGB(255, 238, 206)
@@ -16,7 +18,7 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 	from = from and look.kit and from:FindFirstChild(look.kit)
 	local parts, low, high = {}, Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, p in from and from:GetChildren() or {} do
-		local at = p:IsA("BasePart") and p:GetAttribute("At")
+		local at = p:IsA("BasePart") and not p:GetAttribute("Moves") and p:GetAttribute("At")
 		if typeof(at) == "CFrame" then -- the old lanterns of one piece carry something else under that name
 			local s = p.Size
 			local half = Vector3.new(
@@ -43,12 +45,29 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 		q.CFrame = CFrame.new((d[2].Position - mid) * k) * d[2].Rotation
 		if q.Material == Enum.Material.Neon and look.beam then -- its glass, or its flame
 			q.Color = look.beam
+		elseif q.Material == Enum.Material.Glass then -- real glass bends what is behind it, and in the dark it tears it to pieces
+			q.Material, q.Transparency = Enum.Material.SmoothPlastic, math.max(q.Transparency, 0.88)
 		end
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0, weld.Part1 = root, q
+		local weld = Instance.new("Weld") -- says itself where the piece sits: a WeldConstraint forgets it when the lamp is moved before it is in the world
+		weld.Part0, weld.Part1, weld.C0 = root, q, q.CFrame
 		weld.Parent = q
 		q.Parent = root
 	end
+	local g = not from:FindFirstChild("Glass") and look.glass -- the tube between its two ends isn't modelled: { how far from the middle, its lower and its upper edge }, in the model's own studs
+	if g then
+		local tube = Instance.new("Part")
+		tube.Name, tube.Shape, tube.Material = "Glass", Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
+		tube.Color, tube.Transparency, tube.Reflectance = look.pane or Color3.fromRGB(196, 214, 206), 0.82, 0.08
+		tube.Anchored, tube.CanCollide, tube.CanQuery, tube.CanTouch, tube.CastShadow, tube.Massless = false, false, false, false, false, true
+		tube.Size = Vector3.new(g[3] - g[2], g[1] * 2, g[1] * 2) * k
+		tube.CFrame = CFrame.new((Vector3.new(0, (g[2] + g[3]) / 2, 0) - mid) * k) * CFrame.Angles(0, 0, math.pi / 2)
+		local weld = Instance.new("Weld")
+		weld.Part0, weld.Part1, weld.C0 = root, tube, tube.CFrame
+		weld.Parent = tube
+		tube.Parent = root
+	end
+	Swarm.live(root, from, k, mid, scale ~= nil and scale < 1) -- what is alive in it, if anything is
+	Kept.live(root, from, k, mid, scale ~= nil and scale < 1)
 	root.Parent = parent
 	return root
 end

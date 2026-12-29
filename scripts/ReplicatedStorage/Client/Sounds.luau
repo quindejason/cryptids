@@ -13,7 +13,8 @@ local Mimic = require(script.Parent:WaitForChild("Mimic"))
 local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
 -- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
-local Sounds = { hush = 0, muffle = 0 }
+-- wind: 0 = the night as always, 1 = the worst of a gust or the Yeti's whiteout (Client/Score)
+local Sounds = { hush = 0, muffle = 0, wind = 0, dipped = 0 }
 
 local rack = Instance.new("Folder")
 rack.Name = "SoundRack"
@@ -40,6 +41,7 @@ local music = part("AudioFader", { Name = "Music" }, limiter)
 local story = part("AudioFader", { Name = "Story" }, sound) -- screens and scares
 local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, sound)
 local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
+local bed = part("AudioFader", { Name = "Bed" }, world) -- the weather and the night around you, from nowhere in particular. It steps back for a noise that tells you something (dip)
 Sounds.output = limiter
 -- What is music. Only mood: whoever turns it off must not miss anything that helps them. The sting when you are seen, his whistle and
 -- his steps are sounds. Tension and Chase say nothing that the sting doesn't say as well. An organ or a radio out there on a map is
@@ -123,7 +125,28 @@ function Sounds.play(name, volume, speed, from)
 	return p
 end
 
-local CARRIES = { [0] = 1, [0.1] = 1, [0.35] = 0.62, [0.7] = 0.36, [1] = 0.22, [1.15] = 0 } -- a voice: heard as far as its words are shown
+-- A voice: heard as far as its words are shown, and there still twice as loud as the wind. Until 29 Dec 2026 it was down to 0.22 at the end, under the wind (0.026 against 0.03 to 0.04):
+-- the arrow stood there and nobody was heard (Brady: "a visual indicator with no actual audio"). How far away it is tells the filter in Sounds.voice.
+local CARRIES = { [0] = 1, [0.08] = 1, [0.35] = 0.76, [0.7] = 0.53, [1] = 0.4, [1.1] = 0 }
+-- A noise with a sign, or a call: the wind makes room for it, the more the further away it is. Loudness alone didn't do it: either the far end was lost in the wind or it was nearly as loud as
+-- right beside you (Brady, 29 Dec 2026, 14:41, about the first clip: "I dont notice much of a change in volume make it a bit fainter at the furthest distance and scale everything accordingly")
+local dips, low = 0, 1
+local function dip(far, seconds)
+	dips, Sounds.dipped = math.max(os.clock() < dips and dips or 0, os.clock() + seconds), math.max(os.clock() < dips and Sounds.dipped or 0, far)
+end
+-- Every stretch of the way takes the same share of it: near for the first 6 %, then down to edge at far studs, and that far it stays to the end of the range
+local function falls(edge, far, range)
+	local out = { [0] = 1 }
+	for _, f in { 0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 1 } do
+		out[f * far / range] = edge ^ ((f - 0.06) / 0.94)
+	end
+	out[1], out[1.1] = edge, 0
+	return out
+end
+local function away(where, range)
+	local at = typeof(where) == "Vector3" and where or where.Position
+	return math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
+end
 local function emitter(where, range, curve)
 	local holder = where
 	if typeof(where) == "Vector3" then
@@ -140,16 +163,51 @@ local function emitter(where, range, curve)
 end
 
 -- From a part or a position. range: how many studs away it fades to nothing.
-function Sounds.at(name, where, volume, range, speed)
+-- air: 0 beside you .. 1 at the end of the range. Distance takes the high notes away
+function Sounds.at(name, where, volume, range, speed, curve, air)
 	local take = where and pick(name)
 	if not take then
 		return
 	end
-	local e, holder = emitter(where, range)
+	local e, holder = emitter(where, range, curve)
 	local p = player(take, volume or 1, e)
-	wire(p, e)
+	if air then
+		local f = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = 16000 * 0.2 ^ air }, e)
+		wire(f, e)
+		wire(p, f)
+	else
+		wire(p, e)
+	end
 	start(p, take, speed, nil, holder == where and e or holder)
 	return p
+end
+
+-- Noises that tell the monster something, and the same noises for everybody else. How loud they are is decided by who listens (Config.Noise.Level, Brady's words are there).
+-- Sounds.at fades to nothing at its range, so at the edge there stood a sign and nothing was heard.
+-- LEVEL: how loud each recording is with its gain, loudest 0.3 s, measured in the game on 29 Dec 2026 (method/sound-levels.md). A new sound with a sign: measure it and write it down here.
+local L = View.Config.Noise.Level
+local EAR = 0.7 -- of that arrives, from right beside you: a place in the world loses 3 dB against the bare recording (measured, 29 Dec 2026)
+local LEVEL = {
+	RunMud = 0.113, RunGrass = 0.128, RunDirt = 0.13, RunSnow = 0.099, RunIce = 0.089, RunWood = 0.133, RunWater = 0.114, RunStone = 0.124, RunMetal = 0.082, RunFloor = 0.12,
+	HideOut = 0.108, HideGo = 0.098, HideGasp = 0.12, HideIn = 0.122, Swing = 0.12, LogDrop = 0.117, FloorCreak = 0.058, GateSqueal = 0.148, Lever = 0.136, HoodSlam = 0.175, Breaker = 0.115,
+	Static = 0.187, DynamiteSet = 0.106, DynamiteBox = 0.122, Plunger = 0.146, FireWhoosh = 0.146, FireOut = 0.157, Pickup = 0.099, RockFall = 0.156, TruckStart = 0.278, Bell = 0.235, Clank = 0.144,
+	Splash = 0.218, Twig = 0.103, Snap = 0.145, Gasp = 0.139, Bones = 0.115, Boom = 0.23, WorkSpark = 0.111, PlankDrop = 0.064, Rustle = 0.092, Crank = 0.102, Ratchet = 0.114, SheetPull = 0.086,
+	Pour = 0.139, Dig = 0.075, Knock = 0.079, FlareLit = 0.172, FuseFit = 0.09, Collapse = 0.217, DoorSafe = 0.129, HouseCreak = 0.16, DinnerBell = 0.175,
+}
+-- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
+function Sounds.told(name, where, volume, range, speed)
+	local level = (LEVEL[name] or 0.1) * EAR
+	local least = L.Edge * (1 + L.Wind * Sounds.wind)
+	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
+	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
+	local air = away(where, far)
+	dip(air, 1.2)
+	return Sounds.at(name, where, near / level, range, speed, falls(least / near, far, range), air)
+end
+-- For survivors: whoever does it hears it well, others only close by.
+function Sounds.work(name, where, volume, speed, last)
+	local level = (LEVEL[name] or 0.1) * EAR
+	return Sounds.at(name, where, math.min((volume or 1) * level, L.Own) / level, last and L.All or L.Around, speed, { [0] = 1, [0.25] = 1, [0.5] = 0.4, [1] = 0 })
 end
 
 -- A hit whose loudest moment lands on time: o.lead seconds from now, or at once.
@@ -196,11 +254,13 @@ function Sounds.voice(name, where, o)
 	end
 	o = o or {}
 	local range, under = o.range or 260, math.clamp(o.under or 0, 0, 1)
-	local e, holder = emitter(where, range, CARRIES)
-	local at = typeof(where) == "Vector3" and where or where.Position
-	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
-	local p = player(take, (o.volume or 1) * (1 - 0.3 * under), e)
-	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(420, 14000 * 0.16 ^ far * 0.1 ^ under) }, e)
+	local e, holder = emitter(where, range, o.told and falls(L.Call, range, range) or CARRIES) -- told: in a round. Films keep the curve they were made with
+	local far = away(where, range)
+	if o.told then
+		dip(far, (take[5] or 1) + 0.2)
+	end
+	local p = player(take, (o.volume or 1) * (1 - 0.15 * under) * (1 + 0.8 * Sounds.wind), e)
+	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(1500, 14000 * 0.3 ^ far * 0.3 ^ under) }, e)
 	wire(air, e)
 	if o.wrong then
 		Mimic.wire(p, air, o.broken or Mimic.seen)
@@ -244,7 +304,7 @@ function Sounds.loop(key, target, o)
 		end
 		l.p = player(take, 0, l.emitter or rack)
 		l.p.Looping = true
-		wire(l.p, l.emitter or (MUSIC[o.name or key] and music or o.story and story or world))
+		wire(l.p, l.emitter or (MUSIC[o.name or key] and music or o.story and story or bed))
 		loops[key] = l
 	end
 	l.target, l.asked = target, true
@@ -262,7 +322,10 @@ function Sounds.step(dt)
 		listener.Parent = workspace.CurrentCamera
 	end
 	world.Volume = 1 - math.clamp(Sounds.hush, 0, 1)
-	sound.Volume, music.Volume = Prefs.volume("Loud"), Prefs.volume("Music")
+	local now = os.clock() < dips
+	low = View.ease(low, now and 1 - L.Dip * (0.3 + 0.7 * Sounds.dipped) or 1, now and 14 or 1.8, dt)
+	bed.Volume = low
+	sound.Volume, music.Volume = Prefs.volume("Loud"), Prefs.volume("Music") * (0.5 + 0.5 * low)
 	local clear = 1 - math.clamp(Sounds.muffle, 0, 1)
 	filter.Frequency = View.ease(filter.Frequency, 420 + 19580 * clear * clear, 9, dt)
 	Sounds.hush, Sounds.muffle = 0, 0

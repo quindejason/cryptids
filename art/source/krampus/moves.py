@@ -322,3 +322,6 @@ SPEC = {
         (2.6, (.03, 1.871, 3.012), (0, -.347, -.938), (-.004, .938, -.347)),
     ]},
 }
+
+import smash                                                                                  # what somebody pulled down in his way: ../tools/smash.py. The birch stays in his right fist
+SPEC["Acts"]["Smash"] = smash.act(smash.body("Krampus"), smash.rest(SPEC), 3.6, wide=.62, bow=.95, low=.3, right=(.85, 0, 0), extra=smash.basket)

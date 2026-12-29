@@ -103,6 +103,8 @@ VIEW = {
 
 import pulls_view                      # Pull, PullLow and Chill: where his left hand holds something it is the hand of the body
 VIEW["Acts"].update(pulls_view.acts(VIEW))
+import smash_view                      # what somebody pulled down in his way: ../tools/smash_view.py
+VIEW["Acts"]["Smash"] = smash_view.act(VIEW, SPEC["Acts"]["Smash"], 5, "claw", right=1, sack=VIEW["Acts"]["Swing"]["keys"], wide=.30, brim=True)
 
 
 def layers(q):

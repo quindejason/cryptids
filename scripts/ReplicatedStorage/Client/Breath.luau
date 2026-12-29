@@ -36,11 +36,11 @@ View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Paddi
 local cap, setKey = View.key(row, 26, {})
 local words = View.say(row, 20, { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, LayoutOrder = 1 })
 
-local thumb = View.make("TextButton", { Name = "Breath", AnchorPoint = Middle, Position = UDim2.new(1, -84, 1, -92), Size = UDim2.fromOffset(104, 104), Text = "", Visible = false,
-	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, gui)
+local thumb = View.make("TextButton", { Name = "Breath", AnchorPoint = Middle, Position = View.at("Main"), Size = View.wide("Main"), Text = "", Visible = false,
+	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, View.thumbs(gui))
 View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, thumb)
 local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, thumb)
-View.tag(thumb, 16, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -12, 0, 36), Text = "Hold your breath" })
+View.tag(thumb, 19, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -10, 0, 60), Text = "Hold your breath" })
 key:WaitForChild("Touch").UIButton = thumb
 
 ---------------------------------------------------------------- the key
@@ -135,7 +135,9 @@ local turn = setmetatable({}, { __mode = "k" })
 -- where: nil = my own, straight to the ears
 local function breathe(char, name, volume, where, range, speed)
 	Sounds.fade(now[char], 0.15)
-	if where then
+	if where and Cues.listens() then -- the monster sees it, so it has to be heard from there (range: at least as far as it is away)
+		now[char] = Sounds.told(name, where, volume, range, speed)
+	elseif where then
 		now[char] = Sounds.at(name, where, volume, range, speed)
 	else
 		now[char] = Sounds.play(name, volume, speed)
@@ -167,7 +169,7 @@ function Breath.out(char, kind, heard, range)
 			return
 		end
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
-		where, volume, far = at, gasp and HISGASP or HIS, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
+		where, volume, far = at, gasp and HISGASP or HIS, math.max(range, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.05)
 		puff(at, hungry and 3.4 or 1.6)
 		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
 	elseif not mine then

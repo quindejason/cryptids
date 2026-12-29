@@ -72,8 +72,7 @@ return function(kit)
 	local many = { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares } -- bones, chimes
 
 	------------------------------------------------------------ tonight's places
-	-- As far apart as tonight's part of the map allows (Brady, 28 Dec 2026). Always the place that is farthest from all the others comes next, or the second or
-	-- third best, so that no two nights are the same. Of thirty such nights it is one of the widest.
+	-- As far apart as tonight's part of the map allows (Brady, 28 Dec 2026), and every doorstep near enough to a grave
 	local doors, chimes = {}, {}
 	do
 		local usable = {}
@@ -86,40 +85,7 @@ return function(kit)
 				table.insert(usable, door)
 			end
 		end
-		usable = Anywhere.far(usable, many[1])
-		local bells, widest = Anywhere.far(all("Chime"), many[2]), -1
-		for _ = 1, 30 do
-			local left, out, tight = { table.clone(usable), table.clone(bells) }, { {}, {} }, math.huge
-			local first = kit.rng:NextInteger(0, 1)
-			for k = 1, many[1] + many[2] do
-				local kind = (k + first) % 2 + 1
-				kind = #out[kind] < many[kind] and kind or 3 - kind
-				local from, order = left[kind], {}
-				for i, p in from do
-					local d = 1e3
-					for _, q in out[1] do
-						d = math.min(d, flat(p.Position, q.Position))
-					end
-					for _, q in out[2] do
-						d = math.min(d, flat(p.Position, q.Position))
-					end
-					order[i] = { p, d }
-				end
-				table.sort(order, function(x, y)
-					return x[2] > y[2]
-				end)
-				local pick = order[math.min(#order, k == 1 and kit.rng:NextInteger(1, math.max(1, #order)) or kit.rng:NextInteger(1, 3))]
-				if pick then
-					table.remove(from, table.find(from, pick[1]))
-					table.insert(out[kind], pick[1])
-					tight = math.min(tight, pick[2])
-				end
-			end
-			tight += #out[1] * 1e3 + #out[2] * 1e3 + kit.rng:NextNumber(0, 12)
-			if tight > widest then
-				widest, doors, chimes = tight, out[1], out[2]
-			end
-		end
+		doors, chimes = Anywhere.choose(kit, { usable, all("Chime") }, many)
 	end
 
 	------------------------------------------------------------ 1. his father's bones, into the closest grave
@@ -231,18 +197,15 @@ return function(kit)
 	------------------------------------------------------------ 2. a chime for each note of his whistle
 	local ringing = {} -- chime -> its task
 	for _, chime in chimes do
-		kit:noise(chime, false, "Chimes")
 		local clear = kit:marker(chime, "Chime", nil, "Chime", true, { kind = "Task" })
 		local t
 		open[chime] = function()
 			open[chime] = nil
 			clear()
 			t.remove()
-			chime:SetAttribute("On", false)
 		end
 		t = kit:task(chime, { action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
 			step = function() -- whichever it is, it gives him his next note
-				chime:SetAttribute("On", true)
 				kit:sound("Bell", chime, 0.55, 170, 1.3 * Notes[math.min(jobs.kinds[2].got + 1, 7)])
 			end,
 			done = function()
@@ -281,8 +244,8 @@ return function(kit)
 
 	------------------------------------------------------------ his whole tune. One player is enough, and either place will do
 	local function note(part)
-		return function(n)
-			kit:sound("Bell", part, 0.8, 500, 1.3 * Notes[(n - 1) % 7 + 1])
+		return function(n, _, far)
+			kit:sound("Bell", part, 0.8, far, 1.3 * Notes[(n - 1) % 7 + 1])
 		end
 	end
 	Anywhere.deed(kit, "Play his tune, at the chapel or the school", {
