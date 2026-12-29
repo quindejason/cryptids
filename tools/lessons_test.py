@@ -16,7 +16,7 @@ out = ["local SOURCES = {}"]
 for name, p in {"Save": "ServerScriptService/Game/Save.luau", "Teach": "ServerScriptService/Game/Teach.luau"}.items():
     out.append(f"SOURCES.{name} = function(game, script, require, task, os, Instance, warn)\n{read(p)}\nend")
 one = lambda name: cfg[cfg.index(f"Config.{name} = {{"):].split("\n}\n")[0] + "\n}" # a table of the real numbers: Lessons asks it which things are in the game
-out.append(f'local Lessons = (function()\nlocal Config = {{}}\n{one("Topples")}\n{one("Helpers")}\nlocal script, require = {{ Parent = {{}} }}, function() return Config end\n{read("ReplicatedStorage/Shared/Lessons.luau")}\nend)()')
+out.append(f'local Lessons = (function()\nlocal Config = {{}}\n{one("Topples")}\n{one("Helpers")}\nConfig.Noise = {{ Past = {"true" if " Past = {" in cfg else "nil"} }}\nlocal script, require = {{ Parent = {{}} }}, function() return Config end\n{read("ReplicatedStorage/Shared/Lessons.luau")}\nend)()')
 out.append("local Vector2 = { new = function(x, y) return setmetatable({}, { __mul = function(a) return a end }) end }")
 out.append(f'local Art = (function()\n{read("ReplicatedStorage/Shared/Art.luau")}\nend)()')
 out.append(f"local Config = {{}}\n{charms}")

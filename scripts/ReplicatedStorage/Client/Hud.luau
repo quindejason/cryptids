@@ -178,6 +178,7 @@ local eye = View.make("TextButton", { Name = "Watch", Text = "", AutoButtonColor
 local eyeSign = View.icon(eye, "Eye", 74, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(65, 42), ImageColor3 = View.InkRed })
 local eyeNear = View.make("UIScale", {}, eyeSign)
 View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, TextColor3 = View.InkRed, Text = "Watch" })
+View.plate(eye, { Color = View.InkRed, Fill = View.InkRed, See = 0.88, Grow = -1 }) -- on a phone: red on the paper
 local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
 for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
 	eye[name]:Connect(function()

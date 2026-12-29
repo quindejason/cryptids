@@ -28,6 +28,7 @@ local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
 local Looks = require(ReplicatedStorage.Shared.Looks)
+local Lessons = require(ReplicatedStorage.Shared.Lessons)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
@@ -210,6 +211,7 @@ local function play(id)
 			task.wait(0.1)
 		end
 	end
+	local late = not winner and not kit.finished and not Dev.cut -- nobody won: the clock did it. They read that, or they don't know why they lost (Brady, 29 Dec 2026)
 	Combat.live, Combat.chance = false, nil
 	hunt = nil
 	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
@@ -225,7 +227,7 @@ local function play(id)
 	elseif winner == "Survivors" then
 		return winner, monster.gone and "The monster vanished into the dark." or info.Win
 	end
-	return "Cryptid", info.Lose
+	return "Cryptid", (late and not winner and Lessons.Time.Out .. "\n" or "") .. info.Lose
 end
 
 -- Where both sides start. A map can have several places for the survivors (SurvivorSpawns, SurvivorSpawnsB, C ..). Each says in its attribute Starts

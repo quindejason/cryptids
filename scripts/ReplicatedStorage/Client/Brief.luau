@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Lessons = require(ReplicatedStorage.Shared.Lessons)
 
 local Brief = {}
 local WIDE, GAP, EDGE = 940, 44, 24 -- in the frame's own units. EDGE: pixels that stay free at the sides
@@ -38,6 +39,7 @@ function Brief.new(gui)
 		sides[i] = { action = action, side = side, pic = pic, cap = cap, setKey = setKey, name = name, tip = tip }
 	end
 	local sense = View.say(box, 19, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Y, TextTransparency = 0.3, LayoutOrder = 2 })
+	View.say(box, 21, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Y, TextColor3 = View.Ember, LayoutOrder = 3, Text = Lessons.Time.Monster })
 
 	local shown, size, small = nil, nil, 1 -- small: so much of its usual size, once it is known that all of it doesn't fit
 	return function(info, top)
