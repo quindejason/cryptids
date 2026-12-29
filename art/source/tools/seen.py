@@ -5,7 +5,7 @@ Brady, 28 Dec 2026: "the skins shoudldnt give or take away an advantage from the
   torch     the same with a flashlight straight at it                                        goal: within 10 percent, with that same tint
   glow      what it gives off by itself in full dark, as a share of the free one by moon     goal in the hunt: 0 beyond 26 studs (Client/Living)
 The tint goes on SurfaceAppearance.Color in the hunt, for everybody but its owner. Brightness = how bright it is to the eye, linear."""
-import sys, os, math
+import sys, os, math, json
 import numpy as np
 import bpy
 from mathutils import Vector
@@ -24,6 +24,15 @@ def measure(out):
     bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend"); sc = bpy.context.scene
     for o in list(bpy.data.objects):
         if o.type in ("LIGHT", "CAMERA"): bpy.data.objects.remove(o)
+    if os.path.exists(out + "/hunt.json"):                                                          # the tint it wears in the hunt (match.py)
+        lin, srgb = lambda c: np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4), lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - .055)
+        for s, t in json.load(open(out + "/hunt.json")).items():
+            from PIL import Image
+            a = np.asarray(Image.open(out + "/%s_color.png" % s).convert("RGBA"), float) / 255; a = np.dstack([srgb(lin(a[..., :3]) * t), a[..., 3]]); q = "/tmp/_hunt_%s.png" % s; Image.fromarray((a * 255 + .5).astype("u1")).save(q)
+            for im in bpy.data.images:
+                if (im.filepath + im.name).find(s + "_color") >= 0:
+                    if im.packed_file: im.unpack(method="REMOVE")
+                    im.filepath = q; im.reload()
     lo, hi = Vector((9e9,) * 3), Vector((-9e9,) * 3)
     for o in bpy.data.objects:
         if o.type == "MESH" and not o.hide_render:

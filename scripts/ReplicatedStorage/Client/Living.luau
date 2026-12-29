@@ -49,7 +49,19 @@ local Kinds = {
 		}
 	end,
 }
-local BIG = { Heart = 5, Lick = 6, Sparks = 5 } -- how many times as many while it flares
+-- the cold that pours out of a hide with nobody in it, and sinks
+Kinds.Fog = function()
+	return {
+		Texture = SMOKE, Color = ColorSequence.new(rgb(206, 224, 234)), LightInfluence = 1, Lifetime = NumberRange.new(1.4, 2.8), Speed = NumberRange.new(0.5, 1.4), SpreadAngle = Vector2.new(26, 26), Drag = 0.7, EmissionDirection = Enum.NormalId.Front,
+		Acceleration = V3(0, -1.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-16, 16), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 2.4) }), Transparency = fades(0.72, 0.86), Rate = 7,
+	}
+end
+Kinds.Breath = function()
+	local e = Kinds.Fog()
+	e.Rate, e.Lifetime, e.Size = 3, NumberRange.new(0.8, 1.6), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1.1) })
+	return e
+end
+local BIG = { Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8 } -- how many times as many while it flares
 
 local function smooth(a, b, x)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -61,11 +73,25 @@ local function beat(t)
 	return math.exp(-a * a) + 0.62 * math.exp(-b * b)
 end
 
+-- how each of them is alight, from what is known of it and the time: 1 = as it was painted
+local Lives = {
+	Ember = function(b)
+		return 0.62 + 0.38 * beat(b.phase)
+	end,
+	Ghost = function(b, t) -- it wells up and sinks. Now and then it is dark in there, and then it has come closer
+		local gone = t - b.dark
+		if gone > b.rest then
+			b.dark, b.rest, gone = t, 4 + 5 * math.random(), 0
+		end
+		return (0.78 + 0.16 * math.sin(t * 1.1) + 0.08 * math.noise(t * 2.3, 7)) * (gone < 0.16 and 0.04 or 1 + 0.7 * math.exp(-(gone - 0.16) * 3.2))
+	end,
+}
+
 local function known(body)
-	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
+	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, look = body:GetAttribute("Look"), dark = 0, rest = 3, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
 	for _, d in body:GetDescendants() do
-		if d:IsA("SurfaceAppearance") and d.EmissiveStrength > 0 then
-			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core", d.Parent:GetAttribute("Deep") })
+		if d:IsA("SurfaceAppearance") and (d.EmissiveStrength > 0 or d.Parent:GetAttribute("Hunt")) then
+			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core", d.Parent:GetAttribute("Whole"), d.Parent:GetAttribute("Hunt") })
 		elseif d:IsA("Attachment") and d:GetAttribute("Air") and not b.framed then
 			local kind = d:GetAttribute("Air")
 			local e = Instance.new("ParticleEmitter")
@@ -182,12 +208,11 @@ function Living.step(dt)
 			b.coat = whole
 			for _, s in b.skins do
 				if s[4] then
-					local c = 1 + (s[4] - 1) * whole
-					s[1].Color = Color3.new(c, c, c)
+					s[1].Color = s[5]:Lerp(s[4], whole)
 				end
 			end
 		end
-		local glow = (0.62 + 0.38 * knock + 1.5 * b.heat) * whole
+		local glow = ((Lives[b.look] or Lives.Ember)(b, os.clock()) + 1.5 * b.heat) * whole
 		if math.abs(glow - b.shown) > 0.02 or whole == 0 and b.shown > 0 then
 			b.shown = glow
 			for _, s in b.skins do

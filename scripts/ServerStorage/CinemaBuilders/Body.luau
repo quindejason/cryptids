@@ -148,15 +148,17 @@ Specs.LochNess = {
 }
 
 -- A look with a body of its own (Shared/Looks.body): require(this)("Wendigo", model, "Ember"). It stands, moves and is hit exactly like the plain one, so it
--- takes over everything and only says what is different. sheets: which part wears which picture, and the picture of what glows on it (red = how much; the
--- colour comes from the skin itself), how strong, and how dark it is worn when nobody is hunted: its pictures are made as bright as the free one's
--- (art/source/tools/match.py, checked with seen.py), so that nobody is easier or harder to see. air: where something burns, { part, place, kind } (Client/Living)
-local FUR, BONE, SKIN = { "Mane", "HipFur", "LeftShinFur", "RightShinFur" }, { "Head", "Antlers" }, nil
+-- takes over everything and only says what is different. sheets: { the parts that wear a picture (nil: all the others), the picture of what glows on it (red =
+-- how much; the colour comes from the skin itself), how strong, whole, hunt }. whole and hunt are what its picture is multiplied with when nobody is hunted and in
+-- the hunt: together they make it as bright there as the free one, so that nobody is easier or harder to see (art/source/tools/match.py prints them, seen.py
+-- checks). air: where something burns or smokes, { part, place, kind } (Client/Living)
+local FUR = { "Mane", "HipFur", "LeftShinFur", "RightShinFur" }
+local COAT = { "Trunk", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }
 Specs.Ember = setmetatable({
 	on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot", Core = "UpperTorso" },
 	soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, UpperTorso = true }, -- the cage of its ribs is hollow: seen from inside too
 	sheets = { -- art/source/wendigo-ember/paint.py. Ids: after the upload
-		{ FUR, "", 1.4, 0.42 }, { BONE, "", 2, 0.6 }, { SKIN, "", 2, 0.42 }, { { "Core" }, "", 3 },
+		{ FUR, "", 1.4, 0.42 }, { { "Head", "Antlers" }, "", 2, 0.6 }, { nil, "", 2, 0.42 }, { { "Core" }, "", 3 },
 	},
 	air = {
 		{ "Core", V3(0, 1.5, -0.1), "Heart" }, { "Core", V3(0, 1.9, 0.2), "Sparks" },
@@ -164,6 +166,12 @@ Specs.Ember = setmetatable({
 		{ "UpperTorso", V3(0, 2.6, 0.8), "Sparks" },
 	},
 }, { __index = Specs.Wendigo })
+Specs.Ghost = setmetatable({ -- The white one: a hide with nobody in it. art/source/bigfoot-white
+	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, UpperTorso = true, LowerTorso = true, Head = true },
+	sheets = { { COAT, "", 0, 1, { 0.424, 0.303, 0.242 } }, { { "Head" }, "", 2.4, 1, { 0.677, 0.534, 0.434 } }, { nil, "", 2, 1, { 0.668, 0.514, 0.442 } } },
+	air = { { "UpperTorso", V3(0, 1.7, -0.75), "Fog" }, { "Head", V3(0, 3.7, -0.8), "Breath" } },
+	eyes = { V3(0.15, 4.05, -0.52), V3(-0.15, 4.05, -0.52) },
+}, { __index = Specs.Bigfoot })
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -271,13 +279,25 @@ local function build(id, file, at, look)
 		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,
 		DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
 	}, model)
+	local function tone(x)
+		return type(x) == "table" and Color3.new(x[1], x[2], x[3]) or Color3.new(x or 1, x or 1, x or 1)
+	end
+	local named = {}
+	for _, sheet in s.sheets or {} do
+		for _, name in sheet[1] or {} do
+			named[name] = true
+		end
+	end
 	for _, sheet in s.sheets or {} do
 		for _, p in model:GetChildren() do
 			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
-			local here = sheet[1] and table.find(sheet[1], p.Name) or not sheet[1] and p.Name ~= "Core" and not table.find(FUR, p.Name) and not table.find(BONE, p.Name)
-			if skin and here and sheet[2] ~= "" then
-				skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
-				p:SetAttribute("Deep", sheet[4])
+			if skin and (sheet[1] and table.find(sheet[1], p.Name) or not sheet[1] and not named[p.Name]) then
+				if sheet[2] ~= "" then
+					skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
+				end
+				p:SetAttribute("Whole", tone(sheet[4]))
+				p:SetAttribute("Hunt", tone(sheet[5]))
+				skin.Color = tone(sheet[4])
 			end
 		end
 	end
