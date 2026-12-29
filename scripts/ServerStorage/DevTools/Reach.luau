@@ -8,6 +8,8 @@
        return _G.R.out.Bigfoot or _G.R.at
      It puts the map up as a round does (Game/Fit, Game/Flood, Game/Shore, Game/Crags), and then walks it: a body goes from where they start in steps of 2 studs, everywhere it
      can, over steps, down drops, a survivor also over what can be climbed. What it finds:
+       START    every place where somebody can begin, all seats and all dens: room for the body, ways out of there, and together with the others, the tasks and every exit.
+                Brady, 29 Dec 2026: "my friend was like spawned on the opposite side of the flooded river inside a cage of invisible barriers"
        LOST     a start, a task, an exit, a hiding place, something to pick up, that can't be reached
        TRAP     ground one gets to and never away from
        BARRIER  something stops a body that nobody can see: no part of the map is drawn there
@@ -397,6 +399,56 @@ local function targetsOf(map)
 	return out, starts
 end
 
+-- Where everybody begins. r = the walk of this body, so what is "near" hangs together with the first seat, there and back
+local WAYS8 = {}
+for i = 0, 7 do
+	WAYS8[i + 1] = CFrame.Angles(0, i * math.pi / 4, 0).LookVector
+end
+local function begins(map, r, body, ignore)
+	local q = RaycastParams.new()
+	q.FilterType, q.RespectCanCollide, q.IgnoreWater, q.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, true, true, ignore
+	pcall(function()
+		q.CollisionGroup = body.group
+	end)
+	local size, mid = V3(body.wide, body.high - body.low, body.wide), UP * ((body.low + body.high) / 2)
+	local seats, bad = 0, {}
+	for _, d in map.Points:GetDescendants() do
+		local den = string.find(d.Name, "^CryptidSpawn") ~= nil
+		if not d:IsA("BasePart") or not den and not string.find(d.Parent.Name, "^SurvivorSpawns") then
+			continue
+		end
+		seats += 1
+		local name = den and d.Name or d.Parent.Name .. "." .. d.Name
+		if not r.near(d.Position, 4) then
+			table.insert(bad, name .. " cut off from the others")
+		end
+		if den == (body.name == "monster") then
+			local g = workspace:Raycast(d.Position + UP * 3, -UP * 12, q)
+			local free = 0
+			for _, way in WAYS8 do
+				if g and not workspace:Blockcast(CFrame.new(g.Position + mid), size, way * 5, q) then
+					free += 1
+				end
+			end
+			if free < (den and 1 or 4) then
+				table.insert(bad, `{name} {g and `only {free} of 8 ways free` or "without ground"}`)
+			end
+		end
+	end
+	local exits, gone = 0, {}
+	for _, d in map.Props:GetChildren() do
+		if string.find(d.Name, "^Exit%d") then
+			exits += 1
+			for _, e in r.lost do
+				if e[1] == d.Name then
+					table.insert(gone, d.Name)
+				end
+			end
+		end
+	end
+	return `    START {#bad}: {seats} places looked at. {table.concat(bad, ", ")}. Exits {exits}, out of reach: {#gone > 0 and table.concat(gone, ", ") or "none"}`
+end
+
 function R.one(id, part, o) -- part: "Full" or the name of a small one
 	o = o or {}
 	local t = os.clock()
@@ -406,6 +458,11 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 	local map = home[id]:Clone()
 	map.Name = "ActiveMap"
 	local all = Game:Clone()
+	if o.shore then -- an older Game/Shore, to prove a finding on it
+		all.Shore:Destroy()
+		local old = o.shore:Clone()
+		old.Name, old.Parent = "Shore", all
+	end
 	local Fit, Flood, Shore = require(all.Fit), require(all.Flood), require(all.Shore)
 	local fit = Fit.new(map, id, 1, part)
 	local centre = map:GetAttribute("Centre") or map.WorldPivot.Position
@@ -447,7 +504,7 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 		local climb
 		local module = ReplicatedStorage.Shared:FindFirstChild("Climb")
 		if module then
-			local find = require(module:Clone()).find
+			local find = require(ReplicatedStorage.Shared:Clone().Climb).find -- with its neighbours: it asks for Config beside it
 			climb = function(p, way)
 				local v = find({ Position = p + UP * 3, Size = V3(2, 2, 1), AssemblyLinearVelocity = Vector3.zero }, { HipHeight = 2 }, way, ignore)
 				return v and (typeof(v.land) == "Vector3" and v.land or v.front and v.front + way * ((v.thick or 1) + 1.7))
@@ -489,6 +546,7 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 					end
 				end
 				table.insert(text, `  {body.name}: {r.spots * STEP * STEP} square studs`)
+				table.insert(text, begins(map, r, body, ignore))
 				table.insert(text, `    LOST {#lost}: {table.concat(lost, ", ")}`)
 				table.insert(text, `    TRAP {#r.traps}: {table.concat(traps, ", ")}`)
 				table.insert(text, `    BARRIER: {table.concat(shut, ", ")}`)
@@ -531,6 +589,12 @@ function R.all(id, o)
 	local out = {}
 	for _, part in list do
 		table.insert(out, R.one(id, part, o))
+		local home = workspace:FindFirstChild("Maps") or ServerStorage.Maps
+		if home[id]:GetAttribute("Floods") and not (o and o.sunk) then -- and once more when the water has gone
+			local dry = table.clone(o or {})
+			dry.sunk = 1
+			table.insert(out, R.one(id, part, dry))
+		end
 	end
 	R.out[id] = table.concat(out, "\n")
 	R.at = id .. ": done"

@@ -84,7 +84,7 @@ local function settings(map, o)
 	local climb = o.climb
 	local module = ReplicatedStorage.Shared:FindFirstChild("Climb")
 	if not climb and module then
-		local find = require(module:Clone()).find
+		local find = require(ReplicatedStorage.Shared:Clone().Climb).find -- with its neighbours: it asks for Config beside it
 		local hum = { HipHeight = 2 }
 		climb = function(at, look)
 			return find({ Position = at + UP * 3, Size = V3(2, 2, 1), AssemblyLinearVelocity = Vector3.zero }, hum, look, {})
