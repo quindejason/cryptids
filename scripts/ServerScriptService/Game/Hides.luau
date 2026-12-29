@@ -24,7 +24,7 @@ local Names = {
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 	OreCart = "Ore cart", BeeHouse = "Bee house", HayMan = "Haystack", HuntStand = "Hunting stand", Snow = "Snow cave",
 }
-local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.25 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
 local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
