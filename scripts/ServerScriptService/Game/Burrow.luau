@@ -170,9 +170,11 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		return false
 	end
 
-	-- For Game/Bots, ten times a second. True: he is busy with it. He dives when somebody is too far to grab and the snow goes on to them, and comes up beside them
+	-- For Game/Bots. True: he is busy with it. He dives when somebody is too far to grab and the snow goes on to them, and comes up beside them
 	function Burrow.bot(c)
 		local now = os.clock()
+		local gone = math.clamp(now - (c.burrowAsked or now), 0.1, 1) -- on the way to somebody he looks for his path and asks once a second, not ten times: he hardly ever dived (29 Dec 2026)
+		c.burrowAsked = now
 		local best, far
 		for _, s in Actors.survivors() do
 			local d = ((s.root.Position - c.root.Position) * FLAT).Magnitude
@@ -194,7 +196,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		if c.char:GetAttribute("Burrow") == "Down" then
 			return true
 		end
-		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() > 0.12 or not Combat.clearView(c, best) then
+		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() < 0.88 ^ (gone * 10) or not Combat.clearView(c, best) then
 			return false
 		end
 		local way = (best.root.Position - c.root.Position) * FLAT
