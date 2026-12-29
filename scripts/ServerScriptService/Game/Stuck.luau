@@ -3,7 +3,7 @@
        Stuck.begin(map, fit)   when the hunt starts: whoever stands inside of something, in deep water or outside the open part gets a free spot beside it
        Stuck.step(dt)          every step. Three cases:
           held      a player pushes in at least three directions for 3 seconds and doesn't move: they really can't. Against one wall it never counts
-                    a bot pushes for 4 seconds and is shut in on every side
+                    a bot pushes for 6 seconds, is shut in on every side and there is no path to where it started
           outside   beyond the border, or on the far side of the bank of a small map (Game/Fit), for a second and a half
           penned    20 seconds walking about in a small place under the open sky from which there is no way to where they started, looked at twice
        Stuck.over()            the round has ended
@@ -191,6 +191,13 @@ local function penned(a) -- in a thread of its own
 	a.looking = false
 end
 
+local function boxed(a, p) -- a bot, in a thread of its own. In front of a shut door in a small room there is a way for its paths: it waits there and isn't moved
+	local round = now
+	if a.home and path(a, a.home) == false and now == round and a.pushes == p and not busy(a) then
+		back(a, "couldn't move")
+	end
+end
+
 function Stuck.step(dt)
 	if not now or State:GetAttribute("Ending") then
 		return
@@ -205,7 +212,6 @@ function Stuck.step(dt)
 			continue
 		end
 		local at = a.root.Position
-		local ground = a.hum.FloorMaterial ~= Enum.Material.Air
 		if outside(at) then
 			a.outFor = (a.outFor or 0) + dt
 			if a.outFor > 1.5 and t - (a.stuckAt or -99) > AGAIN then
@@ -215,11 +221,12 @@ function Stuck.step(dt)
 			continue
 		end
 		a.outFor = 0
-		if ground and t - (a.beenAt or 0) > 1 and (#a.been == 0 or (a.been[#a.been] - at).Magnitude > 4) then
+		if t - (a.beenAt or 0) > 1 and (#a.been == 0 or (a.been[#a.been] - at).Magnitude > 4) then
 			a.beenAt = t
-			local feet = at - UP * height(a)
-			if good(a, feet, rays(a)) then
-				table.insert(a.been, feet)
+			local q = rays(a)
+			local g = workspace:Raycast(at, -UP * (height(a) + 1.5), q) -- not Humanoid.FloorMaterial: for a body that a player's own PC moves nobody has seen it be right on the server
+			if g and good(a, g.Position, q) then
+				table.insert(a.been, g.Position)
 				if #a.been > KEEP then
 					table.remove(a.been, 1)
 				end
@@ -242,8 +249,13 @@ function Stuck.step(dt)
 				many += s >= 0.4 and 1 or 0
 			end
 			if t - (a.stuckAt or -99) > AGAIN then
-				if p.all > 3 and many >= 3 or not a.player and p.all > 4 and sides(a, at - UP * height(a), rays(a)) == 0 then
-					back(a, "couldn't move")
+				if a.player then
+					if p.all > 3 and many >= 3 then
+						back(a, "couldn't move")
+					end
+				elseif p.all > 6 and not p.asked and sides(a, at - UP * height(a), rays(a)) == 0 then
+					p.asked = true
+					task.spawn(boxed, a, p)
 				end
 			end
 		end
