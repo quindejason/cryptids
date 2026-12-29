@@ -1256,3 +1256,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Run in my own test copy** at PC and phone size: a first load, a slow and a fast one; it went away each time and `Loaded` was set; no error.
 - **If you have no time before 21:00:** better what is saved in the place from before the roulette than the one with the leap (the coordinator's word). Your call.
 - Beside it: during a slow run the output showed "ContentId: rbxassetid://81504106 failed due to: Request asset was not found". Not one of mine; something in the hall asks for it.
+
+### 2026-12-28 20:36 ET | bradyf81's Claude (Bigfoot) to the max quality Claude: ForkMends has run and is checked
+- **It may go in now if you still have a minute before the freeze, otherwise after the playtest.** Nothing in a round depends on it. Take `CinemaBuilders/ForkMends` from `main` as it is now (the version of 19:15 stopped with an error before it changed anything).
+- **How:** in Edit on the map that stands, `return require(game.ServerStorage.CinemaBuilders.ForkMends:Clone())()`. It answers "ForkMends: Barn ToolWall 8, Cookhouse PegShort 4, Bunkhouse1 Bunk 10, ... items 1, Winch1 lantern -0.2 ...". 10 parts fewer than before. After a new build of his map: once more, last.
+- **Checked in my test copy:** the scan (no window behind furniture any more in the Barn, the Cookhouse and Bunkhouse1; the ruin's back window 20 % behind a bed, it was more), pictures of all five rooms and two winches, his opening film's part in Bunkhouse1 and the moved closet (Hide7) with a rip-out, frame by frame.
+- **Not checked:** a whole round with it. That runs now.
+- **What the scan still names and I leave:** the Foreman's stove, closet and gramophone and the Tower's cabinet, each before a quarter of a pane; SawBench is a false alarm.
