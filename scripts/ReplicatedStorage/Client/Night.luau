@@ -49,7 +49,7 @@ end
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
 local Looks = {
-	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = 0, tint = rgb(255, 248, 238), contrast = 0.12, exposure = 0.6 },
+	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = 0, tint = rgb(255, 248, 238), contrast = 0.05, exposure = 0.6 },
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
@@ -262,6 +262,47 @@ local function roofCheck()
 	return roofs
 end
 
+-- Eyes get used to a fire as well. The picture is made as bright as the dark ground needs it, so in front of a campfire or right under a lantern
+-- pale skin, white clothes and paper were nothing but white (Brady, 28 Dec 2026: "some things r js too bright, including my skin"; measured on
+-- Bigfoot's yard: the moon and the flashlight alone are fine, the fire beside it is what burns). So the picture closes a little as long as such a light is near,
+-- down to where faces have their colour. A map that is that dark by itself (Krampus) stays as it is.
+local FIRE, BESIDE, HUNTS = 0.55, -0.1, 0.2 -- how much light closes it all the way, and how bright the picture is then: for people, for a monster
+local fires, firesOf, comes, glare = {}, nil, nil, { want = 0, much = 0 }
+local function fire(d)
+	if d:IsA("PointLight") and d.Range >= 12 then
+		fires[d] = true
+	end
+end
+local function dazzle(map, eye)
+	if firesOf ~= map then
+		firesOf = map
+		table.clear(fires)
+		if comes then
+			comes:Disconnect()
+			comes = nil
+		end
+		if map then
+			comes = map.DescendantAdded:Connect(fire) -- pieces of the map come late
+			for _, d in map:GetDescendants() do
+				fire(d)
+			end
+		end
+	end
+	local at, sum = (eye * CFrame.new(0, 0, -5)).Position, 0 -- what you look at counts, not what is behind you
+	for d in fires do
+		local p = d:IsDescendantOf(workspace) and d.Parent
+		if not p then
+			fires[d] = nil
+		elseif d.Enabled then
+			local far = ((p:IsA("Attachment") and p.WorldPosition or p:IsA("BasePart") and p.Position or at) - at).Magnitude / d.Range
+			if far < 1 then
+				sum += d.Brightness * (1 - far * far) ^ 2 -- twenty small bulbs over a square count as much as one fire
+			end
+		end
+	end
+	return math.min(1, FIRE * sum)
+end
+
 -- The cryptid sees a little better in the dark than people do.
 local nightEye = View.make("PointLight", { Color = rgb(150, 160, 190), Range = 46, Brightness = 0.55, Shadows = false, Enabled = false }, View.make("Part", { Name = "NightEye", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace))
 
@@ -472,9 +513,13 @@ function Night.step(dt)
 	if os.clock() > under.at then
 		under.at = os.clock() + 0.15
 		under.roof = View.map() ~= nil and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) ~= nil
+		glare.want = not look.indoors and not shot and dazzle(View.map(), camera.CFrame) or 0
 	end
+	glare.much = View.ease(glare.much, glare.want, 2.2, dt)
 	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
-	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - (shot and 0 or dim), 4, dt)
+	local open = look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - (shot and 0 or dim)
+	open -= math.max(0, open - (monster and HUNTS or BESIDE)) * glare.much
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, open, 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
 	local hunger = now.hunger
 	now.hunger = View.ease(hunger, monster and View.char() and View.char():GetAttribute("Hunger") == "On" and 1 or 0, 5, dt)
@@ -524,6 +569,7 @@ function Night.step(dt)
 	local holding = nil -- nil: not in first person; true or false: light on or off
 	local firstPerson = View.playing() and not Eyes.shot and not View.away and (role == "Survivor" or View.face() ~= nil)
 	local glowing = false
+	local hall = id == "Lobby" -- there everybody still had the flashlight of the round before in the hand, and it burned whatever stood in front of them white (Brady, 28 Dec 2026)
 	for _, char in View.people() do
 		local side = char:GetAttribute("Mask") and -1 or 1 -- the Skinwalker holds it in the left
 		local head = char:FindFirstChild("Head")
@@ -541,7 +587,7 @@ function Night.step(dt)
 		if char == mine and (mineLook.lookOf ~= lamp or not mineLook.color) then
 			dress(mineLook, lamp, held, pieces)
 		end
-		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene" and not View.skipped() and not (Eyes.shot and char == mine) -- yours would light whatever stands close in a closing film
+		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene" and not hall and not View.skipped() and not (Eyes.shot and char == mine) -- yours would light whatever stands close in a closing film
 		if head.LocalTransparencyModifier == 1 and not (char == mine and firstPerson) then -- down in the basket
 			on = false
 		end

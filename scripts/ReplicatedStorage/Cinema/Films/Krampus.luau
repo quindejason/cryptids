@@ -4,6 +4,7 @@
           floor: a post, a post, a post, and two feet. As an outline only
        2. you put a gift into the boots at a door. The lantern beside them goes on, then the lamp over the door
        3. you light the candles of a shrine. The clock of the church behind you goes to midnight, and at the foot of its white tower somebody stands
+     28 Dec 2026, evening: "Listen for the bells" is back in take 1. Without it nobody could know what stops in "When they stop, count again", and that is his whole rule.
      Config.Cryptids.Krampus.Film = the three "long" together. The first film with four takes (59 seconds): archive/scripts/Krampus-first-film.luau.
      Sounds: BellsStop, NaughtyList (ours, art/source/krampus/sounds.py), and from the library StepSnow, Bell, LogDrop, FlareLit. ]]
 local Cinema = script.Parent.Parent
@@ -67,7 +68,18 @@ return function(f, Film)
 	local HUG = { RightShoulder = { 34, 0, 2 }, LeftShoulder = { 34, 0, -2 }, RightElbow = { 40 }, LeftElbow = { 40 } }
 
 	------------------------------------------------ 1. seven, and then eight
-	local LONG1 = 13.4
+	local LONG1 = 15.8
+	-- The take was made 2.4 seconds shorter. While the bells come closer he turns round more slowly, and everything after that is 2.4 seconds later:
+	-- calm(t) is the moment in the old take, soft at both ends.
+	local function calm(t)
+		if t <= 4.4 then
+			return t
+		elseif t >= 10 then
+			return t - 2.4
+		end
+		local u = (t - 4.4) / 5.6
+		return (2 * u ^ 3 - 3 * u ^ 2 + 1) * 4.4 + (u ^ 3 - 2 * u ^ 2 + u) * 5.6 + (3 * u ^ 2 - 2 * u ^ 3) * 7.6 + (u ^ 3 - u ^ 2) * 5.6
+	end
 	local FLOOR = 26.7
 	local ROW = {} -- the seven, from left to right, just in front of the posts
 	for i = 0, 6 do
@@ -100,9 +112,11 @@ return function(f, Film)
 			end
 		end
 	end
-	local BELLS = 2.6 -- they come closer from here, and at SILENT there is nothing
-	local SILENT = BELLS + 4.4
+	local SILENT = 7 -- in the old take: there is nothing to be heard any more
+	local HUSH = 9.3 -- the same moment on the clock
+	local BELLS = HUSH - 4.4 -- they come closer from here
 	local function count(t)
+		t = calm(t)
 		for _, d in away do
 			f:borrow(d, "Transparency", 1)
 		end
@@ -284,7 +298,7 @@ return function(f, Film)
 			{ 9.1, V3(75.4, 28.8, -116.2), V3(72.4, 27.6, -128), 42 },
 			{ 10.7, V3(75.8, 28, -116.6), V3(77.8, 28, -127.4), 42 },
 			{ 12.4, V3(75, 28.8, -115.9), V3(77.9, 33.9, -127.2), 54, rest = true },
-			{ LONG1, V3(75, 28.8, -115.9), V3(77.9, 33.9, -127.2), 54, rest = true },
+			{ LONG1 - 2.4, V3(75, 28.8, -115.9), V3(77.9, 33.9, -127.2), 54, rest = true },
 		}),
 		rail({
 			{ 0, V3(-39.5, -6.4, 135), V3(-44, -7.7, 139), 45 },
@@ -307,39 +321,43 @@ return function(f, Film)
 
 	return {
 		{ -- 1. seven, and then eight
-			long = LONG1, hand = 0.18, cam = fly[1],
+			long = LONG1, hand = 0.18, cam = function(t)
+				return fly[1](calm(t))
+			end,
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 0.9), ramp(t, LONG1 - 0.55, LONG1 - 0.15))
 			end,
 			says = {
 				{ 0.4, 3.1, "Glockenau, Austria, <red>1987</red>" },
 				{ 3.5, 6.2, "The carver made <red>seven</red>" },
-				{ 7.2, 9, "When they <red>stop</red>" },
-				{ 9.4, 12, "count <red>again</red>" },
+				{ 6.5, 8.6, "Listen for the <red>bells</red>" },
+				{ 9.5, 11.4, "When they <red>stop</red>" },
+				{ 11.8, 14.4, "count <red>again</red>" },
 			},
 			focus = { function(t)
+				t = calm(t)
 				return 9.5 - 3.2 * ramp(t, 5.8, 6.9) + 4.4 * ramp(t, 8, 9.6)
 			end, 8, 0.14, 0.1 },
 			lights = {
 				{ at = "Lantern2", color = "flame", glass = glow, full = 0.5, power = 0.95, range = 14, flicker = "flame", shadow = false },
 				{ at = V3(79, 33, -113.6), look = V3(74, 26.7, -127), angle = 60, color = "cold", power = function(t)
-					return 1.6 * ramp(t, 7.6, 8.8)
+					return 1.6 * ramp(t, 10, 11.2)
 				end, range = 26, shadow = false },
 				{ at = V3(77.6, 29, -130.4), look = V3(78, 38, -138.6), angle = 130, color = ember, power = function(t)
-					return 16 * ramp(t, 9.6, 11.4)
+					return 16 * ramp(t, 12, 13.8)
 				end, range = 26, shadow = false },
 				{ at = V3(78.6, 40, -132.4), look = V3(78.8, 32, -126), angle = 90, color = "cold", power = function(t)
-					return 9 * ramp(t, 9.2, 10.4)
+					return 9 * ramp(t, 11.6, 12.8)
 				end, range = 18, shadow = false },
 			},
 			act = count,
 			bed = function(t)
-				return 0.25 * (1 - ramp(t, SILENT - 0.1, SILENT + 0.1))
+				return 0.25 * (1 - ramp(t, HUSH - 0.1, HUSH + 0.1))
 			end,
 			cues = {
-				{ 0.5, "ToldPlacesKrampus", 1 }, { 3.6, "ToldKrampusSeven", 1 }, { 7.3, "ToldKrampusStop", 1 }, { 9.5, "ToldKrampusCount", 1 },
+				{ 0.5, "ToldPlacesKrampus", 1 }, { 3.6, "ToldKrampusSeven", 1 }, { 6.6, "ToldKrampusBells", 1 }, { 9.7, "ToldKrampusStop", 1 }, { 11.9, "ToldKrampusCount", 1 },
 				{ BELLS, "BellsStop", 0.9, { at = V3(72, 31, -104), range = 120 } },
-				{ 11.7, "NaughtyList", 0.5, { at = "He", range = 60 } },
+				{ 14.1, "NaughtyList", 0.5, { at = "He", range = 60 } },
 			},
 		},
 		{ -- 2. a gift for a pair of boots
@@ -393,7 +411,7 @@ return function(f, Film)
 				return 0.4 * (1 - ramp(t, MIDNIGHT + 1, MIDNIGHT + 1.6))
 			end,
 			cues = {
-				{ 4.2, "ToldKrampusRing", 1 }, { 7.5, "ToldKrampusGo", 1 }, -- still to record: ToldKrampusShrines at 0.9 (plan/FILMS.md)
+				{ 0.9, "ToldKrampusShrines", 1 }, { 4.2, "ToldKrampusRing", 1 }, { 7.5, "ToldKrampusGo", 1 },
 				{ WICKS[1], "FlareLit", 0.35 }, { WICKS[2], "FlareLit", 0.35 }, { WICKS[3], "FlareLit", 0.35 },
 				{ MIDNIGHT, "Bell", 0.9, { at = V3(-60, 70, -118), range = 400, speed = 0.8 } }, { MIDNIGHT + 1.5, "BellsStep", 0.7, { at = "He", range = 90 } },
 			},

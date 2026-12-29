@@ -95,11 +95,11 @@ local function danger()
 		local monster = View.cryptid()
 		return monster and (monster.PrimaryPart.Position - root.Position).Magnitude, monster, me
 	end
-	local best, who
+	local best, who, hidden -- somebody in a hiding place only counts when nobody else is left: the monster's music may not know about them
 	for _, s in View.actors("Survivor") do
-		local d = (s.PrimaryPart.Position - root.Position).Magnitude
-		if s:GetAttribute("Alive") and (not best or d < best) then
-			best, who = d, s
+		local d, hides = (s.PrimaryPart.Position - root.Position).Magnitude, s:GetAttribute("Hiding") ~= nil
+		if s:GetAttribute("Alive") and (not best or hidden and not hides or hidden == hides and d < best) then
+			best, who, hidden = d, s, hides
 		end
 	end
 	return best, who, me
@@ -172,7 +172,7 @@ local function tension(eye)
 	end
 	-- Whoever plays the monster never hears that somebody is close before they have seen them (Brady, 28 Dec 2026): the music rose with the distance.
 	local blind = not survivor or every or Quiet[State:GetAttribute("Cryptid")]
-	local near = blind and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
+	local near = (blind and now - seenAt > 6 or not survivor and other:GetAttribute("Hiding")) and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	crowd = survivor and math.max(math.clamp((near - 0.5) / 0.3, 0, 1), Warn.shown and 1 or 0) or 0 -- 60 studs; never for one that wants to stay unnoticed
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.6 or 0.3) * (1 - 0.9 * Score.chase), { story = true, rate = 1 })
