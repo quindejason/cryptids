@@ -103,7 +103,7 @@ About 20 s of work for one person, and what is done stays done. Then whoever ste
 ## The Wendigo's side
 - **Sight:** he sees about 110 to 130 studs in the storm, survivors 40 to 60 as before, and less snow flies across his screen. Today he has only 7 % thinner air.
 - **He knows where the unlit fires are,** and hears a slip and every finished task.
-- **Nobody within 90 studs for 45 s:** the wind brings a scent, a wide soft arc at the edge of his screen towards the nearest survivor who isn't hiding. No distance, no exact spot. Again every 20 s until somebody is near.
+- **Nobody within 90 studs for 45 s:** only a bot still learns where the nearest one was. The arc a player saw is gone (Brady, 29 Dec 2026: "that isnt necessary since we have the other visual indicators").
 - **Voices** work from the start to the end of task 1. Two spare people stay lost, so a voice can always be real.
 
 ## The map: not smaller, but less of it in small lobbies

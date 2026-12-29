@@ -1,5 +1,6 @@
 -- On-screen information while playing. Small and quiet: the dark is the point.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
@@ -22,27 +23,36 @@ local function list(parent, direction, gap, x, y)
 	return View.make("UIListLayout", { FillDirection = direction, Padding = UDim.new(0, gap), HorizontalAlignment = x, VerticalAlignment = y, SortOrder = Enum.SortOrder.LayoutOrder }, parent)
 end
 
--- Top left: what to do
-local case = View.group(gui, Vector2.zero, UDim2.fromOffset(26, 64), UDim2.fromOffset(500, 130))
+-- Top right: what to do, and who is left. It stood top left until 29 Dec 2026, under Roblox's chat and under Discord's list of voices (Brady: "UI elements r
+-- placed poorly ex. covered by discord overlay and roblox chat"). The rule since then, for every screen: nothing that has to be read stands in the
+-- upper left, that is left of a third of the width and above two thirds of the height. Everything here ends at the line on the right.
+local case = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(500, 0), 0.62)
 -- The darkness behind the words has no edge (polish pass, 27 Dec: a band that ends in a straight line reads as a box; ART_DIRECTION: no boxes).
 local SOFT, FAINT = 20, 0.12
-local card = View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y })
-View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Right", SOFT, FAINT) -- in a frame of its own: the card takes its height from what is in it
-View.frame(card, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
-local inner = View.frame(card, { Position = UDim2.fromOffset(18, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
+local card = View.frame(case, { Size = UDim2.fromScale(1, 1) }) -- as high as what is in it (snug)
+View.shade(card, "Left", SOFT, FAINT)
+View.frame(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
+local inner = View.frame(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 13) }, inner)
-list(inner, Enum.FillDirection.Vertical, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
+list(inner, Enum.FillDirection.Vertical, 7, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Top)
+local row = View.frame(inner, { Size = UDim2.fromOffset(440, 20), LayoutOrder = 0 })
+list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+local people = {}
+for i = 1, Config.MaxPlayers do
+	people[i] = View.icon(row, "Person", 19, { LayoutOrder = i })
+	View.icon(people[i], "Cross", 21, { Name = "Cross", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = View.Red })
+end
 local head = View.frame(inner, { Size = UDim2.fromOffset(440, 16), LayoutOrder = 1 })
-list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 local part = View.tag(head, 15, { Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.25 })
 View.frame(head, { Size = UDim2.fromOffset(6, 1), LayoutOrder = 1 })
 local steps = {}
 for i = 1, 4 do
 	steps[i] = View.frame(head, { Size = UDim2.fromOffset(26, 4), LayoutOrder = i + 1, BackgroundTransparency = 0 })
 end
-local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 30), LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
+local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 30), LayoutOrder = 2, TextXAlignment = Right, TextYAlignment = Top })
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
-list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 -- What is counted is a tally, stroke by stroke as in a notebook: pale while it is open, full once it is done. (They were small outlined
 -- boxes, which read as a form to fill in: polish pass, 27 Dec.) No stroke stands quite straight, and each one always leans the same way.
 local function tally(parent, i, high)
@@ -55,16 +65,16 @@ for i = 1, 15 do
 	ticks[i] = tally(progress, i, 14)
 end
 local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 6), View.Bone)
-local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
+local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false })
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
 -- Two kinds of work in any order (Game/Anywhere): a picture for each, and a box for every one of them. "Person,1,4;Flame,0,4"
 local jobs, jobRows = View.frame(inner, { Size = UDim2.fromOffset(440, 58), LayoutOrder = 3, Visible = false }), {}
 for i = 1, 2 do
 	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
-	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 0 }), boxes = {}, got = 0, at = -9 }
+	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 99 }), boxes = {}, got = 0, at = -9 } -- the pictures stand under each other at the right, and the strokes fill up from there
 	for k = 1, 14 do -- the most any mission asks for (14 people in the snow, the Wendigo with seven survivors)
-		q.boxes[k] = tally(r, k, 16)
+		q.boxes[k] = tally(r, 20 - k, 16)
 	end
 	jobRows[i] = q
 end
@@ -117,26 +127,18 @@ local function showJobs(text)
 		end
 	end
 end
-local missing = View.tag(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2 })
+local missing = View.tag(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Right, TextYAlignment = Top, TextTransparency = 0.2 })
 local goalAt, goalShown = 0, 0
 
--- Top right: time and who is left
-local clock = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(330, 100))
-View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left", SOFT, FAINT)
-local timeLabel = View.tag(clock, 14, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, -16, 0, 15), TextXAlignment = Right, TextTransparency = 0.3 })
-local time = View.say(clock, 40, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, -16, 0, 38), TextXAlignment = Right })
-local row = View.frame(clock, { Position = UDim2.fromOffset(0, 71), Size = UDim2.new(1, -16, 0, 20) })
-list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
-local people = {}
-for i = 1, Config.MaxPlayers do
-	people[i] = View.icon(row, "Person", 19, { LayoutOrder = i })
-	View.icon(people[i], "Cross", 21, { Name = "Cross", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = View.Red })
-end
+-- Top middle: the time. Small, in the row of Roblox's own buttons, so that an open chat stays clear of it
+local clock = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(170, 58), 0.7)
+View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
+local time = View.say(clock, 34, { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
+local timeLabel = View.tag(clock, 13, { Position = UDim2.fromOffset(0, 39), Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextWrapped = false })
 
--- Middle: announcements (low enough to clear a long objective on the left) and hints
+-- Middle: announcements (Hud.step keeps them clear of a long objective on the right) and hints
 -- Both take the height their words need (Brady, 29 Dec 2026: words that ran off the screen): long ones have two or three rows, and a fixed height cut them off
 local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 0), 0.6)
-news.AutomaticSize = Enum.AutomaticSize.Y
 local _, band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local edges = {}
 for i = 0, 1 do
@@ -146,13 +148,12 @@ end
 local function words(parent, size, above)
 	local hold = View.frame(parent, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
 	View.make("UIPadding", { PaddingTop = UDim.new(0, above), PaddingBottom = UDim.new(0, above) }, hold)
-	return View.say(hold, size, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextTransparency = 1 })
+	return View.say(hold, size, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextTransparency = 1 }), hold
 end
-local announce = words(news, 29, 13)
+local announce, newsHold = words(news, 29, 13)
 local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(600, 0), 0.72)
-hints.AutomaticSize = Enum.AutomaticSize.Y
 local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
-local hint = words(hints, 21, 8)
+local hint, hintHold = words(hints, 21, 8)
 
 -- The lobby: the name of the game, and a note about the next case
 local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDim2.fromOffset(512, 160)) -- two lines. On the smallest phone 256 wide: it reads and stays clear of the left edge
@@ -485,7 +486,18 @@ local function setTool(name, shown, text, o)
 	end
 end
 
+-- A group as high as what stands in it. AutomaticSize does that too, but with a darkness behind it that is as big as the group itself, the group
+-- kept the greatest height it ever had (seen 29 Dec 2026).
+local function snug(group, inside)
+	local high = math.round(inside.AbsoluteSize.Y / group.UIScale.Scale)
+	if group.Size.Y.Offset ~= high then
+		group.Size = UDim2.new(group.Size.X, UDim.new(0, high))
+	end
+end
+
 function Hud.step(dt)
+	snug(news, newsHold)
+	snug(hints, hintHold)
 	gui.Enabled = Eyes.shot == nil -- a closing film has the screen to itself
 	stepMark()
 	local phase, role, playing = View.phase(), View.role(), View.playing()
@@ -520,7 +532,9 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
-	case.Visible, clock.Visible = showCase, showCase
+	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or monster) -- a survivor never knows how long is left (Brady, 28 Dec 2026)
+	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
+	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
 		local of = State:GetAttribute("Last") and 1 or State:GetAttribute("Stages") or 3
@@ -561,7 +575,8 @@ function Hud.step(dt)
 				Sounds.play("Type", 0.14)
 			end
 		end
-		showJobs(not (last and monster) and State:GetAttribute("Tasks") or "") -- the last one still has the whole job to do
+		snug(case, inner)
+		showJobs(State:GetAttribute("Tasks") or "") -- for both sides, also with one left: the monster lost sight of it then (Brady, 29 Dec 2026: "stopped telling me the status of the tasks as the monster")
 		local counted, measured = max > 0 and max < 100, max >= 100
 		progress.Visible = counted or measured
 		goalBar.Visible = measured or max > #ticks
@@ -582,9 +597,7 @@ function Hud.step(dt)
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or "TIME LEFT"
-		timeLabel.Visible = phase == "HeadStart" or monster -- a survivor never knows how long is left (Brady, 28 Dec 2026)
-		time.Visible = timeLabel.Visible
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and "THEY ARE LEAVING" or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
 		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")
@@ -670,7 +683,11 @@ function Hud.step(dt)
 		end
 	end
 
-	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
+	local down = 0.335
+	if case.Visible and (gui.AbsoluteSize.X + 516) / 2 > case.AbsolutePosition.X then -- a narrow screen: what is announced goes below what is to be done
+		down = math.max(down, (case.AbsolutePosition.Y - gui.AbsolutePosition.Y + case.AbsoluteSize.Y + 8 + news.AbsoluteSize.Y / 2) / gui.AbsoluteSize.Y)
+	end
+	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or math.min(down, 0.5))
 	news.Visible, hints.Visible = not View.calling, not View.calling -- the wheel of voices is in the same place. What was to be read waits for it
 	if View.calling then
 		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
