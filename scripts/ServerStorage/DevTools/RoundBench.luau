@@ -6,6 +6,9 @@
      A closing film (Client/Closing) without playing the round: during a round, on the SERVER:
        game.ReplicatedStorage.Remotes.Effect:FireAllClients("Closing", "Wendigo", "Cart")     Start a new round afterwards, it moves the map about
      R.now()                          where the round is
+     Survivors who leave (Game/Anywhere):
+       R.leaves("Yeti")                 you and 6 bots against a bot: one leaves, two at once, one at its work, a dead one, then until you are alone. R.log fills up,
+                                        game.ReplicatedStorage.Open.Value (written by the server) says after every change what is still open
      Dragged out of a hiding place (Game/Hides.rip), i = the number of the place (Props.Hide<i>):
        R.rips(1, 33, 200)             you are the monster: a bot into every place, out again, how far it is away after 0.7, 1.4 and 2.1 s
        R.ripwalk({ 1, 3 })            you are the monster: you walk up to it first, for a recording
@@ -77,6 +80,34 @@ function R.server()
 			told.Value ..= m .. "\n"
 		end
 	end)
+	local open = Instance.new("StringValue") -- after every change: the numbers on the screen and the places that are really open
+	open.Name, open.Parent = "Open", ReplicatedStorage
+	task.spawn(function()
+		local before
+		while task.wait(0.25) do
+			local many, people, state = {}, {}, ReplicatedStorage.State
+			for _, m in workspace:GetChildren() do
+				if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") and m.PrimaryPart then
+					table.insert(people, m.PrimaryPart.Position)
+				end
+			end
+			for _, d in workspace:GetDescendants() do
+				if d:IsA("ProximityPrompt") and d:GetAttribute("Job") and d.Parent and d.Parent:IsA("BasePart") then
+					many[d.ObjectText] = (many[d.ObjectText] or 0) + 1
+				end
+			end
+			local text = {}
+			for name, n in many do
+				table.insert(text, name .. " " .. n)
+			end
+			table.sort(text)
+			local line = tostring(state:GetAttribute("Tasks")) .. " | open: " .. table.concat(text, ", ") .. " | alive " .. #people
+			if line ~= before then
+				before = line
+				open.Value = (open.Value .. string.format("%.1f %s\n", os.clock() % 10000, line)):sub(-6000)
+			end
+		end
+	end)
 	local me = tools.RoundBench:Clone()
 	me.Parent = ReplicatedStorage
 	return "ready"
@@ -123,6 +154,42 @@ function R.play(list, limit, bots, role)
 			table.insert(R.log, id .. " " .. math.round(os.clock() - began) .. "s, " .. R.now() .. "\n   " .. table.concat(parts, "\n   ") .. "\n   " .. tostring(State:GetAttribute("ResultText")))
 			task.wait(1)
 		end
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
+function R.leaves(id, wait)
+	table.clear(R.log)
+	task.spawn(function()
+		local function say(what)
+			table.insert(R.log, string.format("%.1f %s: %s", os.clock() % 10000, what, R.now()))
+		end
+		R.H.round(id, "Survivor", 6, true)
+		R.dev:FireServer("Perk", "God", true)
+		task.wait(3)
+		say("start")
+		for _, step in { { "one", 1 }, { "two at once", 2 }, { "at its work", 1, "work" }, { "dead", 1, "dead" }, { "last bot but one", 1 }, { "last bot", 1 } } do
+			if step[3] == "dead" then
+				R.dev:FireServer("Kill")
+				task.wait(8)
+				say("one was caught")
+			elseif step[3] == "work" then
+				local from, busy = os.clock(), false
+				while os.clock() - from < (wait or 60) and not busy do
+					task.wait(0.3)
+					for _, m in workspace:GetChildren() do
+						busy = busy or m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Working") ~= nil
+					end
+				end
+				say(busy and "somebody works" or "nobody works")
+			end
+			R.dev:FireServer("Leave", step[2], step[3])
+			task.wait(2)
+			say(step[1] .. " left")
+			task.wait(6)
+		end
+		say("end")
 		table.insert(R.log, "ALL DONE")
 	end)
 	return "running"
