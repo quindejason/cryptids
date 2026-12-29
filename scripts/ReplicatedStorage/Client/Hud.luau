@@ -387,6 +387,7 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 		holdStart = nil
 	end
 end)
+local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
 	local own = View.leave or View.pull
 	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
@@ -394,12 +395,20 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		pressed, pressedAt = current, os.clock()
 		current:InputHoldBegin()
 	end
 end)
+-- It says "Tap", and a tap is shorter than the moment a key has to be held for (0.2 s at a hiding place): the button stays down for the rest of it, as in Client/Taps
 promptButton.InputEnded:Connect(function(input)
-	if current and input.UserInputType == Enum.UserInputType.Touch then
-		current:InputHoldEnd()
+	local prompt = pressed
+	if prompt and input.UserInputType == Enum.UserInputType.Touch then
+		pressed = nil
+		task.delay(prompt.HoldDuration <= 0.5 and math.max(0, prompt.HoldDuration + 0.1 - (os.clock() - pressedAt)) or 0, function()
+			if pressed ~= prompt then
+				prompt:InputHoldEnd()
+			end
+		end)
 	end
 end)
 
