@@ -589,7 +589,8 @@ function Hud.step(dt)
 	local flares = survivor and char:GetAttribute("Flares") or 0
 	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
 	local calm = free and not (View.touch() and char:GetAttribute("ChainLeft")) -- on a phone only the flare and the big button are left then
-	setTool("Call", calm and require(script.Parent.Calls).on(), "Call", { ready = true })
+	local hush = free and cooldown(char, "CallReadyAt") or 0 -- a few seconds after every call (Game/Calls)
+	setTool("Call", calm and require(script.Parent.Calls).on(), "Call", { ready = hush == 0, wait = hush })
 	local face = monster and View.face() -- the Skinwalker as somebody else
 	if face then
 		local kept = math.ceil(math.max(0, (char:GetAttribute("MaskUntil") or 0) - workspace:GetServerTimeNow()))

@@ -247,7 +247,7 @@ local function start(role)
 		close()
 		return
 	end
-	if not View.playing() or View.menu or role == "Cryptid" and (View.char():GetAttribute("AbilityReadyAt") or 0) > workspace:GetServerTimeNow() then
+	if not View.playing() or View.menu or (View.char():GetAttribute(role == "Cryptid" and "AbilityReadyAt" or "CallReadyAt") or 0) > workspace:GetServerTimeNow() then
 		return
 	end
 	local list = options(role)

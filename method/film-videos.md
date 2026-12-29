@@ -47,7 +47,7 @@ quindejason: "make 10 more videos and include el silbon and skinwalker". 10 to 1
 - **The Skinwalker needs peace off** to fold and to burst out, and rounds end by themselves then: turn it off as late as possible. With `View.away` set the attack key does nothing, send `Action:FireServer("Attack", false)`.
 - **Get your character anew after every round,** old ones linger in functions and nothing works any more.
 - **Sounds:** the monsters' own, played alone in a playtest and recorded, crickets taken out by `clean()`.
-- **The whistle reel says "if it sounds close, he is far away".** True today. When the whistle becomes the same at any distance (TODO, El Silbón), take that reel down.
+- **The whistle reel says "if it sounds close, he is far away".** True, and it stays true (Brady, 28 Dec 2026).
 
 ## Ten kinds of video, 28 Dec 2026
 quindejason on the ten above: "make them all different and of the highest quality". They shared shots, letters and ending. Now each is its own kind: a home movie of 1962, a lineup with a countdown, a camcorder tape, a split screen, photos on a table, one long take with candles, a dark one for headphones, security cameras, a trail camera, a trailer. Overview: `art/reel-ad/styles.jpg`. He hasn't said yet what he thinks.
@@ -55,4 +55,4 @@ quindejason on the ten above: "make them all different and of the highest qualit
 - **To film:** `stage_server.luau` and `stage_client.luau` in the same folder, pasted into a running playtest. `A.cam`, `A.ask("mon" | "bot" | "walk", ...)`, `A.become` (the Skinwalker's disguise), `A.find` (a free place on the map).
 - **Best shots:** the candle path in the graveyard of El Silbón's map (eye 10010, 5, -74), where every candle goes out as he passes it. The Wendigo behind somebody's head in the light of a trail camera.
 - **What makes them different:** its own place, camera, letters, sound and last picture for each. No shot is used in two of them, except in the trailer and the last photo of the trail camera.
-- **Headphones** has the same whistle rule as before: take it down when the whistle becomes the same at any distance.
+- **Headphones** has the same whistle rule, which stays.

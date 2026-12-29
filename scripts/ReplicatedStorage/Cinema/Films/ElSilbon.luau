@@ -4,9 +4,10 @@
      the same post, take 2 goes out with his lantern, take 3 hands its bone to take 4.
      27 Dec 2026, the new village and the new mission: the band sits on the real chairs, dancers hold hands (an arm went
      through whoever stood there), and after the bones come a chime and his whole tune.
-     28 Dec 2026: his whistle sounds the same from everywhere (Brady: it must not change with the distance). So nobody says any more that loud is far and
-     faint is near: she stays afraid, and the man with the lantern hears the same whistle and learns where he is.
-     55.6 seconds. Config.Cryptids.ElSilbon.Film = 55.6
+     28 Dec 2026, 21:11 ET: this film is there to explain his whistle (Brady): loud means far away, faint means right behind you. That part was cut for half
+     a day by mistake and must never go. Take 1 has the loud whistle and she lets go of her breath, take 2 the faint one, "way more quiet" (Brady):
+     about a tenth of the first, with hardly any night around it.
+     57.6 seconds. Config.Cryptids.ElSilbon.Film = 57.6
      Real avatars of any size: State attribute FilmGuests (Cinema/People), before the roll. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
@@ -185,7 +186,7 @@ return function(f, Film)
 	end
 	local function midwife(t)
 		local fear = ramp(t, WHISTLE + 0.2, WHISTLE + 0.9)
-		local out = 0 -- 1: she lets go of her breath. She did when a loud whistle still meant that he was far away
+		local out = ramp(t, 19.4, 21) -- she lets go of her breath: that one was far away
 		local pose = {
 			RightShoulder = { 14, 0, 16 }, RightElbow = { 78 }, LeftShoulder = { 6 + 14 * fear - 16 * out, 0, 8 }, LeftElbow = { 40 + 56 * fear - 80 * out },
 			Neck = { 2 + 6 * fear - 15 * out, 8 * fear * (1 - out) }, Waist = { 2 * fear - 5 * out },
@@ -198,13 +199,13 @@ return function(f, Film)
 	------------------------------------------------ the man who doesn't
 	local PATH = 1.5 -- how high the causeway is
 	local MAN = V3(12.2, PATH, -96)
-	local BEHIND = V3(20.3, 1.25, -89.6)
+	local BEHIND = V3(19.3, 1.25, -91.5)
 	local OUT = 8.35 -- when his lantern dies
 	local function walker(t)
 		local gone = min(t * 2.6, 4.2) - 4.2 -- he comes to a stop at 1.6 s
 		local go = 1 - ramp(t, 1.25, 1.75)
 		local at = MAN + V3(0, 0, -gone)
-		local calm = ramp(t, 2.6, 3.6) -- nobody to be seen, so he must be far. That is what he thinks
+		local calm = ramp(t, 2.6, 3.6) -- faint, so he must be far. That is what he thinks
 		local cold = ramp(t, 6.3, 7) -- and now he knows
 		local pose = mix(add(Stand, breath(t, 3, 1 + cold)), People.step(gone / 2.7, 0.7), go)
 		pose = add(pose, { RightShoulder = { 26 * (1 - go) + 14, 0, 12 }, RightElbow = { 42 }, Neck = { 3 - 5 * calm + 5 * cold, 16 * ramp(t, 1.5, 2) * (1 - calm) - 14 * ramp(t, 7.1, 8.3) }, Waist = { 1 - 3 * calm + 3 * cold, -6 * ramp(t, 7.2, 8.4) }, LeftShoulder = { 0, 0, -3 * cold } })
@@ -224,7 +225,7 @@ return function(f, Film)
 		local u = min((t - 3.2) / 3.4, 1)
 		local left = 19 * (1 - u) ^ 2
 		local go, turn = 1 - ramp(t, 5.7, 6.6), ramp(t, 5.3, 6.7)
-		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.5 * left)
+		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.93 * left)
 		local yaw = rad(116 - 92 * turn)
 		local sway = sin(t * 1.1) * 0.8
 		local still = { RightHip = { 0, 0, 2.5 }, RightAnkle = { 0, 0, -2.5 }, LeftHip = { 3, 0, -2.5 }, LeftKnee = { -5 }, LeftAnkle = { 2, 0, 2.5 } } -- feet together: apart, he looks broad
@@ -318,14 +319,14 @@ return function(f, Film)
 			{ 14.1, V3(22.6, 6.5, -19.6), V3(10, 4.2, 0), 44, rest = true },
 			{ 16.2, V3(19.8, 6.4, -20.8), V3(11, 4.6, -5), 42 },
 			{ 18.4, V3(16, 6.2, -20.6), V3(12.5, 5.4, -11.4), 38 },
-			{ 19.4, V3(14.6, 6.1, -20.2), V3(12.4, 5.5, -11.4), 36, rest = true },
-			{ 20.9, V3(10.4, 6.1, -20.2), V3(9.2, 5.4, -11.4), 36 },
+			{ 21.2, V3(14.2, 6.1, -20.2), V3(12.4, 5.5, -11.4), 35, rest = true },
+			{ 22.8, V3(10.4, 6.1, -20.2), V3(9.2, 5.4, -11.4), 36 },
 		}),
 		rail({
-			{ 0, V3(15, 3.9, -109.8), V3(17, 4.6, -94.6), 40 },
-			{ 1.9, V3(11, 3.8, -110), V3(14.4, 4.6, -94.4), 40 },
-			{ 4.2, V3(9.2, 3.7, -110), V3(14, 4.6, -94.2), 39 },
-			{ 9.4, V3(8.7, 3.5, -109.2), V3(14, 4.6, -94), 38, rest = true },
+			{ 0, V3(15, 3.9, -109.8), V3(17, 3.3, -94.6), 40 },
+			{ 1.9, V3(11, 3.8, -110), V3(14.4, 3.3, -94.4), 40 },
+			{ 4.2, V3(9.2, 3.7, -110), V3(14, 3.3, -94.2), 39 },
+			{ 9.4, V3(8.7, 3.5, -109.2), V3(14, 3.3, -94), 38, rest = true },
 		}),
 		rail({
 			{ 0, STEP + V3(-1.3, 1.6, -5.4), STEP + V3(0.1, 1.1, 0.4), 48 },
@@ -338,8 +339,8 @@ return function(f, Film)
 			{ 5.4, GRAVE + V3(-3.6, 5.3, -12.4), GRAVE + V3(0.1, 3.2, 1.2), 44, rest = true },
 		}),
 		rail({
-			{ 0, CHIME + V3(-6.2, -2.4, -9.6), CHIME + V3(-0.9, -1.3, 0), 44, rest = true },
-			{ 4.6, CHIME + V3(-5, -2.7, -8.6), CHIME + V3(-0.7, -1.1, 0), 42, rest = true },
+			{ 0, CHIME + V3(2.6, -2.4, -9.6), CHIME + V3(-1.1, -1.3, 0), 44, rest = true }, -- in front of the player, not at their back
+			{ 4.6, CHIME + V3(1.6, -2.7, -8.6), CHIME + V3(-1, -1.1, 0), 42, rest = true },
 		}),
 		rail({
 			-- in front of the altar: it reaches to 5.9 studs, and behind its edge the picture was nothing but altar cloth (27 Dec)
@@ -351,16 +352,17 @@ return function(f, Film)
 
 	return {
 		{ -- 1. over the water to the lights; the band; it falls silent; he whistles; she knows what that means
-			long = 20.6, hand = 0.18, cam = function(t)
+			long = 22.6, hand = 0.18, cam = function(t)
 				return fly[1](t)
 			end,
 			dark = function(t)
-				return max(1 - t / 1.4, ramp(t, 19.9, 20.5))
+				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
 			end,
 			says = {
 				{ 1.1, 4.4, "Caño Callado, Venezuela, <red>1974</red>" },
 				{ 8, 11.4, "You played <red>past midnight</red>" },
 				{ 16.7, 18.5, "And <red>he</red> heard you" },
+				{ 18.7, 22.2, "A <red>loud</red> whistle means he is far away" },
 			},
 			focus = { function(t)
 				return 22 - 14.4 * ramp(t, 15.8, 18.4)
@@ -387,7 +389,7 @@ return function(f, Film)
 				band(t)
 				dance(t)
 				midwife(t)
-				if t > 19.4 then
+				if t > 21.2 then
 					f:place("Post", V3(10.9, 5.6, -18.7))
 				end
 			end,
@@ -399,8 +401,8 @@ return function(f, Film)
 			end },
 			cues = {
 				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
-				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
-				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } },
+				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
+				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 1.7, { at = V3(14, 8, -150), range = 400 } },
 			},
 		},
 		{ -- 2. somebody who gets it wrong
@@ -411,13 +413,14 @@ return function(f, Film)
 				return max(1 - ramp(t, 0, 0.6), ramp(t, 8.7, 9.2))
 			end,
 			says = {
-				{ 6.2, 8.6, "Right <red>behind you</red>" },
+				{ 3.5, 5.3, "A <red>faint</red> whistle.." },
+				{ 5.5, 8.6, ".. means he is <red>right behind you</red>" },
 			},
 			look = { saturation = -0.2 },
 			focus = { 10, 5, 0.18, 0.2 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.4, power = function(t)
-					return t > OUT and 0 or (0.6 - 0.3 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
+					return t > OUT and 0 or (0.35 - 0.15 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
 				end, range = 8, flicker = "flame", shadow = false },
 				-- the only other light is behind them both, so that he is no more than an outline
 				{ at = V3(26, 12, -74), look = V3(15, 2, -97), angle = 60, color = "cold", power = 1.2, range = 50, shadow = false },
@@ -430,8 +433,8 @@ return function(f, Film)
 					f:place("Post", V3(14.9, 5, -108.2))
 				end
 			end,
-			bed = 0.35,
-			cues = { { 0.9, "SilbonLoud", 0.5 }, { 6.2, "ToldElSilbonRight", 1 }, -- as loud as in a round (Cinema/Whistle)
+			bed = 0.14, -- the night holds its breath, or nobody hears a whistle this faint
+			cues = { { 0.6, "SilbonSoft", 0.16 }, { 3.6, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, -- the whistle first, alone. Then the words
 				{ OUT, "FireOut", 0.4 }, { 9, "SackLift", 0.5, { take = 1 } } },
 		},
 		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you
@@ -507,7 +510,7 @@ return function(f, Film)
 				for _, l in candles do
 					f:borrow(l, "Brightness", f:was(l, "Brightness") * 0.22)
 				end
-				local ring = { { V3(0.5, 0, 3), 0 }, { V3(-4.2, 0, 1), 1 }, { V3(4.6, 0, 0.7), 2 }, { V3(-2.6, 0, 6.6), 3, true } }
+				local ring = { { V3(0.5, 0, 3), 0 }, { V3(-4.2, 0, 1), 1 }, { V3(4.2, 0, 5.8), 2, true }, { V3(-2.6, 0, 6.6), 3, true } }
 				for i, r in ring do
 					local who = players[i]
 					if who then
@@ -548,9 +551,9 @@ return function(f, Film)
 				local who = players[2]
 				if who then
 					local at = V3(CHIME.X - 2.5, 0.6, CHIME.Z - 0.5)
-					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(Stand, breath(t, 2)), { Neck = { 14 }, LeftShoulder = { 0, 0, -3 } }))
+					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(Stand, breath(t, 2)), { Neck = { 14 }, RightShoulder = { 0, 0, 3 } }))
 					local k = strike(t, BLOWS)
-					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
+					People.reach(f, who, "Left", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
 				end
 				hang(reeds, CHIME + V3(0, 1.5, 0), deg(0, 0, 9 * swing(t, BLOWS)))
 			end,
