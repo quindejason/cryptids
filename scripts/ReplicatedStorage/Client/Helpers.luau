@@ -200,11 +200,14 @@ local function stepOwn(now)
 			local from = ReplicatedStorage:FindFirstChild("WorkKit") and ReplicatedStorage.WorkKit:FindFirstChild(kind == "Bandage" and "HelperBandage" or "HelperCans")
 			held = from and from:Clone() or Instance.new("Model")
 			held.Name = kind
+			if held.PrimaryPart then
+				held:ScaleTo(kind == "Bandage" and 0.55 or 0.68) -- in its real size it covers the view, and he may be coming
+			end
 			held.Parent = workspace
 		end
 		local eye = workspace.CurrentCamera.CFrame
 		local turn = now * (kind == "Bandage" and 3.4 or 2.2)
-		local at = eye * CF(-0.55 + 0.35 * math.cos(turn), -1.05 + 0.22 * math.sin(turn), -2.6)
+		local at = eye * CF(-0.8 + 0.28 * math.cos(turn), -1.3 + 0.18 * math.sin(turn), -2.7)
 		if held.PrimaryPart then
 			held:PivotTo(at * ANG(0.5, 0.4, 0.3 * math.sin(turn)))
 		end

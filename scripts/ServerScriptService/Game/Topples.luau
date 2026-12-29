@@ -204,7 +204,7 @@ return function(kit)
 			long = tree and 17 or part.Size.Y, half = part.Size.X / 2, wide = tree and 3.4 or part.Size.X / 2 + BODY,
 		}
 		o.task = kit:task(part, {
-			action = tree and "Push it over" or "Pull it down", object = word(o), hold = tree and 0.35 or 0.2, range = tree and 9 or 7.5, lift = tree and -5 or -part.Size.Y / 2 + 3, extra = true,
+			action = tree and "Push it over" or "Pull it down", object = word(o), hold = tree and 0.35 or 0, range = tree and 9 or 7.5, lift = tree and -5 or -part.Size.Y / 2 + 3, extra = true,
 			done = function(a)
 				self:fell(o, a)
 			end,

@@ -79,7 +79,7 @@ function Held.step(dt)
 	local now = false -- it can be used right here
 	local text = H and H.Tip
 	if H == Config.Helpers.Cans then
-		now = Helpers.span ~= nil
+		now = Helpers.span ~= nil or char:GetAttribute("Helping") ~= nil
 		text = now and H.Tip or H.Where
 	elseif H then
 		now = char:GetAttribute("Hurt") == true
