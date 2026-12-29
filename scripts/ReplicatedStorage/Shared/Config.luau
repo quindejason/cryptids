@@ -429,10 +429,11 @@ Config.Cryptids.ElSilbon = {
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
-	-- Everybody in the sack makes the swing slower but longer, "so the difficulty to dodge stays kinda the same" (Brady, 26 Dec 2026). While it winds up
-	-- a fresh sprint gains 19.5 - 0.6 * 17 = 9.3 studs a second on him. Measured (at 16.5) with DevTools/SwingBench: they have 0.4 to 0.5 s to start sprinting, with 0, 3 or 5 in the sack.
-	-- Slower: seconds, Longer: studs, for each of them. Most: after so many it stays as it is
-	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
+	-- Everybody in the sack makes the swing wider, at the same speed (Brady, 29 Dec 2026: "dont make his sack slower as he gains bodies, just make his swing wider cuz
+	-- making it slower makes it worse"; from 26 to 29 Dec it got slower and longer). An empty sack sweeps 126 degrees, every body adds 10, and from five on it is 176: half a circle in front of him.
+	-- So stepping aside stops working, sprinting straight away goes on working: while it winds up a fresh sprint gains 19.5 - 0.6 * 17 = 9.3 studs a second on him, whatever is in it.
+	-- Wider: how much of the sweep each of them adds. Most: after so many it stays as it is
+	Sack = { Wider = 0.08, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
 	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 20 s, 15 with seven
