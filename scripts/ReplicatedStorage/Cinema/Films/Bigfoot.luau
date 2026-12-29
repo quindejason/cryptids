@@ -446,7 +446,7 @@ return function(f, Film)
 	-- The redwood he stands behind: a big one, twice as wide as he is, so that he can wait behind it. The nearest one to this place. Until 29 Dec 2026 it was the nearest
 	-- of any size to (-59, 42): that one went when the creek got its wide banks, the next was thinner than he is and stood in the creek, and he hung six studs over
 	-- the ground inside its trunk (Brady: "floating and glitching as he peaked out from behind the tree")
-	local TREE = V3(-74.5, 0, 10.4)
+	local TREE, GROWN = V3(-73, 0, 8.7), 1 -- the middle of its trunk, and its size
 	local soil = RaycastParams.new()
 	soil.FilterType, soil.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 	soil.IgnoreWater = true
@@ -454,23 +454,20 @@ return function(f, Film)
 		local hit = workspace:Raycast(f.c + V3(p.X, 24, p.Z), V3(0, -48, 0), soil)
 		return V3(p.X, hit and hit.Position.Y - f.c.Y or 0, p.Z)
 	end
-	local THICK = 6 -- half of its trunk at his chest
 	do
 		local best
 		for _, d in scenery:GetDescendants() do
-			if d:IsA("BasePart") and d.CanCollide and d.Name:match("^Redwood[12]$") and math.min(d.Size.X, d.Size.Y, d.Size.Z) > 12 then
+			if d:IsA("BasePart") and d.CanCollide and d.Name == "Redwood1" and math.min(d.Size.X, d.Size.Y, d.Size.Z) > 12 then
 				local far = ((d.Position - f.c - TREE) * FLAT).Magnitude
-				if far < 60 and (not best or far < best[1]) then -- a redwood may move when the map is worked on, but he never stands there without one
-					best = { far, d.Position - f.c, d }
+				if not best or far < best[1] then
+					best = { far, d }
 				end
 			end
 		end
-		TREE = earth(best and best[2] or TREE)
-		if best then
-			local only = RaycastParams.new()
-			only.FilterType, only.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { best[3] }
-			local hit = workspace:Raycast(f.c + TREE + V3(-24, 8, 0), V3(24, 0, 0), only)
-			THICK = clamp(hit and ((f.c + TREE - hit.Position) * FLAT).Magnitude or THICK, 4.5, 8)
+		if best then -- the piece's own middle is two studs beside the trunk, because its foot flares out further on one side. He would have waited inside the wood
+			local d = best[2]
+			TREE = (d.CFrame * V3(0, 0.0161 * d.Size.Y, 0.0914 * d.Size.Z) - f.c) * FLAT
+			GROWN = d.Size.X / 20.3
 		end
 	end
 	local CLOSE = spot(road, -5.6, 2.6, -14) -- from here we see him: past the switch box, the open sky beside the trunk
@@ -478,11 +475,13 @@ return function(f, Film)
 	CLOSE += V3(-behind.Z, 0, behind.X) * 2.2 -- to the right: on wide screens the box filled a fifth of the picture
 	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
-	-- Behind the trunk he stands on the ground and nothing of him shows. Then he takes a step to the side, and half of him does
-	local BACK = THICK + 1.2
-	local WAITS, SHOWS = TREE + behind * BACK + left * (THICK - 4.4), TREE + behind * BACK + left * (THICK + 0.3)
-	local LEVEL = math.min(earth(WAITS).Y, earth(SHOWS).Y)
-	local HIM = V3(SHOWS.X, LEVEL + 5.8, SHOWS.Z) + left * 0.6
+	-- Behind the trunk nothing of him shows and nothing of him is in the wood. Then he takes a step to the side, along the bark, until his left hand lies on it and a
+	-- good half of him shows. Both places and the turn are worked out with the tree's own mesh and his own bones: art/source/bigfoot/peek.py (run it again when the
+	-- tree or the pose changes)
+	local WAITS = TREE + (behind * 8.5 + left * 5) * GROWN
+	local SHOWS = TREE + (behind * 5.25 + left * 7.75) * GROWN
+	local TURN = CFrame.Angles(0, math.rad(35), 0) -- his chest to the tree, his face to us
+	local HIM = V3(SHOWS.X, earth(SHOWS).Y + 5.8, SHOWS.Z) + left * 0.6
 	-- The camera passes a hand's breadth from the green box on the line pole here: it slid through the picture as a flat green wall. Away with that one pole
 	local poles = {}
 	for _, d in scenery:GetDescendants() do
@@ -509,8 +508,9 @@ return function(f, Film)
 			lantern(you, toward - p, t)
 		end
 		if t > STOP - 0.6 then -- there before the camera turns to him: he is in his pose, and his fur hangs still
-			local at = WAITS:Lerp(SHOWS, ramp(t, PEEK, PEEK + 1.4))
-			f:place("It", V3(at.X, LEVEL + f.cast.It.high, at.Z), CFrame.lookAlong(V3(), (CLOSE - SHOWS) * FLAT))
+			local at = earth(WAITS:Lerp(SHOWS, ramp(t, PEEK, PEEK + 1.4))) -- the ground under him, all the way: his feet do the rest
+			f:place("It", at + V3(0, f.cast.It.high, 0), CFrame.lookAlong(V3(), (CLOSE - SHOWS) * FLAT) * TURN)
+			f:look("It", CLOSE + V3(0, 2, 0))
 			f:pose("It", "Peek")
 		end
 	end
