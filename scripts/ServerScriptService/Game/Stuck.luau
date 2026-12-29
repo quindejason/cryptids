@@ -2,7 +2,8 @@
      invisibl ebarriers"). The net under the maps: a map shouldn't need it, DevTools/Reach finds such places before anybody plays there.
        Stuck.begin(map, fit)   when the hunt starts: whoever stands inside of something, in deep water or outside the open part gets a free spot beside it
        Stuck.step(dt)          every step. Three cases:
-          held      somebody hasn't got further than 3 studs for 4 seconds, is shut in on every side, and there is no path to where they started.
+          held      somebody hasn't got further than 10 studs for 4 seconds, all the ground they can reach from there is one small closed spot (pocket), and there is no path to
+                    where they started. A survivor who could climb out isn't held.
                     Which way a player pushes the server can't see: Humanoid.MoveDirection stays 0 there (measured 29 Dec 2026)
           outside   beyond the border, or on the far side of the bank of a small map (Game/Fit), for a second and a half
           penned    20 seconds walking about in a small place under the open sky from which there is no way to where they started, looked at twice
@@ -12,11 +13,13 @@ local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Shore = require(script.Parent.Shore)
+local Climb = require(ReplicatedStorage.Shared.Climb)
 local State = ReplicatedStorage.State
 local V3 = Vector3.new
 local FLAT, UP = V3(1, 0, 1), Vector3.yAxis
 local KEEP = 24 -- so many good spots are remembered, one a second
 local AGAIN = 8
+local ROOM = 10 -- in a cage people run from one side to the other, so "not getting anywhere" is this wide
 
 local Stuck = { log = {} } -- log: what it did this round, for tests
 local now -- { map, fit, lo, hi }
@@ -80,12 +83,50 @@ local function good(a, feet, q, ways)
 	return not outside(feet) and Shore.look(feet) ~= "wet" and room(a, feet) and sides(a, feet, q) >= (ways or 3)
 end
 
-local function beside(a, feet, q) -- the nearest free ground round a place
+local CELL, MANY = 2, 110 -- so many spots of 2 x 2 studs and more are no pocket
+local SIDE = { V3(CELL, 0, 0), V3(-CELL, 0, 0), V3(0, 0, CELL), V3(0, 0, -CELL) }
+local function pocket(a, feet, q) -- is all they can reach from there on foot one small closed spot? In the middle of a cage they had room on one side, so looking round once wasn't enough
+	local size = box(a)
+	local mid = UP * (1.9 + size.Y / 2)
+	local climbs = a.char:GetAttribute("Role") == "Survivor"
+	local seen, list, walls = { ["0 0"] = true }, { { feet, 0, 0 } }, {}
+	local i = 1
+	while list[i] do
+		local e = list[i]
+		for _, way in SIDE do
+			local x, z = e[2] + way.X, e[3] + way.Z
+			local key = `{x} {z}`
+			if not seen[key] then
+				local hit = workspace:Blockcast(CFrame.new(e[1] + mid - way * 0.15), size, way * 1.15, q)
+				local g = not hit and workspace:Raycast(e[1] + way + UP * 2.6, -UP * 14, q)
+				if g and g.Position.Y - e[1].Y < 2 then
+					seen[key] = true
+					table.insert(list, { g.Position, x, z })
+					if #list > MANY then
+						return false
+					end
+				elseif climbs then
+					table.insert(walls, { e[1], way.Unit })
+				end
+			end
+		end
+		i += 1
+	end
+	local tall = height(a)
+	for _, w in walls do
+		if Climb.find({ Position = w[1] + UP * tall, Size = a.root.Size, AssemblyLinearVelocity = Vector3.zero }, a.hum, w[2], ignored()) then
+			return false
+		end
+	end
+	return true
+end
+
+local function beside(a, feet, q, open) -- the nearest free ground round a place. open: and not in a cage
 	for r = 2, 40, 2 do
 		for i = 0, 11 do
 			local p = feet + CFrame.Angles(0, i * math.pi / 6 + r, 0).LookVector * r
 			local g = workspace:Raycast(p + UP * 4, -UP * 14, q)
-			if g and g.Normal.Y > 0.7 and good(a, g.Position, q) then
+			if g and g.Normal.Y > 0.7 and good(a, g.Position, q) and not (open and pocket(a, g.Position, q)) then
 				return g.Position
 			end
 		end
@@ -113,7 +154,7 @@ local function back(a, why, clear) -- to where they have just been. clear = a te
 			return put(a, p, why)
 		end
 	end
-	local p = beside(a, a.been and a.been[1] or here, q)
+	local p = beside(a, a.been and a.been[1] or here, q, true)
 	if p then
 		put(a, p, why)
 	end
@@ -152,8 +193,8 @@ function Stuck.begin(map, fit)
 			local q = rays(a)
 			local g = workspace:Raycast(a.root.Position, -UP * 12, q)
 			local feet = g and g.Position or a.root.Position - UP * height(a)
-			if not good(a, feet, q, 1) then -- a den may be narrow
-				local p = beside(a, feet, q)
+			if not good(a, feet, q, 1) or pocket(a, feet, q) then -- a den may be narrow, but nobody starts in a cage
+				local p = beside(a, feet, q, true)
 				if p then
 					put(a, p, "a bad place to start")
 				end
@@ -193,8 +234,11 @@ end
 
 local function boxed(a, p) -- in a thread of its own. In front of a shut door in a small room there is a way for its paths: it waits there and isn't moved
 	local round = now
-	if a.home and path(a, a.home) == false and now == round and a.pushes == p and not busy(a) then
-		back(a, "couldn't move")
+	if a.home and pocket(a, a.root.Position - UP * height(a), rays(a)) and path(a, a.home) == false and now == round and a.pushes == p and not busy(a) then
+		local q = rays(a)
+		back(a, "couldn't move", function(p) -- they were in the cage a moment ago too: not back into it
+			return not pocket(a, p, q)
+		end)
 	end
 end
 
@@ -232,21 +276,16 @@ function Stuck.step(dt)
 				end
 			end
 		end
-		-- pushing and not getting anywhere
-		local way = a.hum.MoveDirection * FLAT
+		-- not getting anywhere. A bot that finds no way stands still, so whether somebody pushes doesn't count
 		local p = a.pushes
-		if not p or ((p.at - at) * FLAT).Magnitude > 3 then
+		if not p or ((p.at - at) * FLAT).Magnitude > ROOM then
 			p = { at = at, all = 0 }
 			a.pushes = p
 		end
-		if a.player or way.Magnitude > 0.4 then
-			p.all += dt
-			if p.all > 4 and t - (a.stuckAt or -99) > AGAIN then
-				p.all = 0
-				if sides(a, at - UP * height(a), rays(a)) == 0 then
-					task.spawn(boxed, a, p)
-				end
-			end
+		p.all += dt
+		if p.all > 4 and t - (a.stuckAt or -99) > AGAIN then
+			p.all = 0
+			task.spawn(boxed, a, p)
 		end
 		-- a small place without a way out
 		local pen = a.pen

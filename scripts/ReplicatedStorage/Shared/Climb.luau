@@ -88,7 +88,10 @@ local function measure(hit, foot, tall, high, deep)
 	return nil
 end
 
-function Climb.find(root, hum, look, ignore)
+function Climb.near(root) -- from so far they can start over it
+	return V.Reach + (root.AssemblyLinearVelocity * FLAT).Magnitude * 0.07
+end
+function Climb.find(root, hum, look, ignore, ahead) -- ahead: look so many seconds further, for a prompt that comes in time
 	local tall = hum.HipHeight + root.Size.Y / 2
 	solid.FilterDescendantsInstances, room.FilterDescendantsInstances = ignore, ignore
 	local floor = workspace:Raycast(root.Position, -UP * (tall + 6), solid)
@@ -96,7 +99,7 @@ function Climb.find(root, hum, look, ignore)
 		return nil
 	end
 	local foot = floor.Position.Y
-	local reach = V.Reach + (root.AssemblyLinearVelocity * FLAT).Magnitude * 0.07
+	local reach = Climb.near(root) + (root.AssemblyLinearVelocity * FLAT).Magnitude * (ahead or 0)
 	local hit
 	for _, h in HEIGHTS do
 		local r = workspace:Raycast(Vector3.new(root.Position.X, foot + h, root.Position.Z), look * reach, solid)
