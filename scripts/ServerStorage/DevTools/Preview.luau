@@ -101,7 +101,7 @@ return function()
 		local c = _G.kit()
 		local View = require(c.View)
 		local never = { Connect = function() end }
-		View.player = { CharacterAdded = never, CharacterRemoving = never, GetAttribute = function() end }
+		View.player = { CharacterAdded = never, CharacterRemoving = never, GetAttribute = function() end, WaitForChild = function() return StarterGui end, FindFirstChild = function() end }
 		View.phase = function() return phase end
 		View.map = function() return workspace.Maps[id] end
 		View.info = function() return View.Config.Cryptids[id] end

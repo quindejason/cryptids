@@ -35,7 +35,7 @@ return function(f, Film)
 	People.prop(f, "Lantern2", "Lantern")
 	People.prop(f, "Maraca1", "Maraca")
 	People.prop(f, "Maraca2", "Maraca")
-	People.charm(f, "ElSilbon")
+	People.flare(f)
 
 	-- the coloured bulbs of the map, which can fail
 	local bulbs = {}
@@ -559,7 +559,7 @@ return function(f, Film)
 				if who then
 					local at = V3(CHIME.X - 2.5, 0.6, CHIME.Z - 0.5)
 					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(add(Stand, breath(t, 2)), { Neck = { 14 }, RightShoulder = { 0, 0, 3 } }), People.Holds))
-					People.charmed(f, who, V3(1, 0, 0))
+					People.armed(f, who, V3(1, 0, 0))
 					local k = strike(t, BLOWS)
 					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
 				end

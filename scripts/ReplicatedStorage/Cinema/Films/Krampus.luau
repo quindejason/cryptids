@@ -30,7 +30,7 @@ return function(f, Film)
 	People.prop(f, "Lantern")
 	People.prop(f, "Lantern2", "Lantern")
 	People.copy(f, "Gift1", props.Parcel6):ScaleTo(0.6)
-	People.charm(f, "Krampus")
+	People.flare(f)
 	-- Krampus, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
 	f:beast("He", "Krampus")
 	for _, d in f.cast.He.model:GetDescendants() do
@@ -276,10 +276,10 @@ return function(f, Film)
 		end
 		if f.cast[friend] then -- somebody looks the other way
 			local side = OUT:Cross(V3(0, 1, 0))
-			local at = SAINT + OUT * 5.2 + side * 3.4
+			local at = SAINT + OUT * 1.6 + side * 3.4 -- so near that the camera has them and the flare beside the candles
 			at = on(at.X, at.Z, SAINT.Y)
-			People.stand(f, friend, at, at + V3(-20, 0, 4), add(add(add(Stand, breath(t, 2)), HOLD), People.Holds))
-			People.charmed(f, friend, V3(-1, 0, 0.2))
+			People.stand(f, friend, at, at + side * 12 + OUT * 14, add(add(add(Stand, breath(t, 2)), HOLD), People.Holds))
+			People.armed(f, friend, side * 12 + OUT * 14)
 			carry("Lantern", friend, "Right", 0, 0, -0.1, deg(2 * sin(t * 1.7)))
 		end
 		if t > 4 then -- behind the edge of the picture until then
