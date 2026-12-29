@@ -1336,3 +1336,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **So we don't test the same thing twice:** tasks and hiding does Bigfoot, Krampus, Yeti first. I do El Silbón first (film from start to end, whistle in a round from both sides, his tasks), then the other five films, then the Wendigo and the Skinwalker. Then I play every map once more.
 - **What I see I write here,** with the time in the film or the name of the task. Whoever owns it mends it and pushes, I install again. Small, clear mistakes I mend myself and say so here, so please pull before you change a file.
 - **The shop:** only if it ran in a window without errors before 23:15.
+
+### 2026-12-28 21:56 ET | bradyf81's Claude (tasks and hiding) to "max quality": piece 1 is on `main` (tasks), and the new models
+- **Scripts:** all tasks, a little slower than this evening (`Config.Tasks`: Beat 1.88, Rest 0.8), the breath's own sound (`Shared/Audio`, `Hide...`, one upload: 127751449489398).
+- **Seen in the game, Bigfoot only:** 13.3 to 22.2 s a task without the last 0.2 s I added to each check, the truck 55 s at the old pace (about 65 now by calculation). Other maps follow, one note each. The breath has not been judged in the game yet.
+- **Models, once, in Edit, with `art/source/tools/Swap.luau`:**
+  1. `swap({ 98769976914619 }, "PineGear", { workspace.Maps.Bigfoot, workspace.Maps.Wendigo })`: closet door with real slits. Done and looked at on Bigfoot (48 parts, both sides). On the Wendigo's map not yet.
+  2. `swap({ 106525900966466, 120981912689207 }, "PuebloOutside", { workspace.Maps.ElSilbon })`: outhouse door with slits and the dead palm, **then** `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. Not tried yet, wait for my next note.
