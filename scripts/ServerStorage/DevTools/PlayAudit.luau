@@ -442,13 +442,35 @@ function CHECKS.part(r, cfg, list)
 	end
 end
 
----------------------------------------------------------------- air: one end stands, the other hangs
+---------------------------------------------------------------- air: one end stands, the other hangs, or all of it
+local SIDES = { -UP, UP, V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0, 0, -1) }
+local function held(tris, params) -- does anything one can see touch it? 90 points on its skin
+	local n = #tris // 3
+	for i = 1, 90 do
+		local k = (i * 7919) % n * 3
+		local x = (i * 0.618) % 1
+		local y = (i * 0.414) % 1 * (1 - x)
+		local p = tris[k + 1] * (1 - x - y) + tris[k + 2] * x + tris[k + 3] * y
+		for _, d in SIDES do
+			if look(p - d * 0.15, d * 0.5, params) then
+				return true
+			end
+		end
+	end
+	return false
+end
 function CHECKS.air(r, cfg, list)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	for _, u in list do
 		local wide = max(u.size.X, u.size.Z)
-		if wide > 1.8 and wide < 34 and u.size.Y > 0.8 and not named(u.name, cfg.soft) and not named(u.name, cfg.skip and cfg.skip.air) then
+		if max(wide, u.size.Y) > 0.5 and wide <= 1.8 and not named(u.name, cfg.skip and cfg.skip.air) then -- a flashlight in the air
+			params.FilterDescendantsInstances = u.parts
+			local tris = world(u.see)
+			if #tris > 0 and not held(tris, params) then
+				say(r, "air", u, u.mid, "hangs in the air, nothing touches it", 5)
+			end
+		elseif wide > 1.8 and wide < 34 and u.size.Y > 0.8 and not named(u.name, cfg.soft) and not named(u.name, cfg.skip and cfg.skip.air) then
 			local eye = CFrame.lookAt(V3(u.mid.X, u.lo.Y - 1, u.mid.Z), V3(u.mid.X, u.lo.Y + 9, u.mid.Z), V3(0, 0, -1))
 			local N = 14
 			local half = Vector2.new(u.size.X / 2, u.size.Z / 2)
@@ -476,7 +498,7 @@ function CHECKS.air(r, cfg, list)
 					end
 				end
 				local all = stands + hangs
-				if all >= 8 and hangs / all > 0.3 and (stands == 0 or hangs / all > 0.35) and most > 0.6 then
+				if all >= 8 and hangs / all > 0.3 and (stands == 0 or hangs / all > 0.35) and most > 0.6 and (stands > 0 or not held(tris, params)) then
 					say(r, "air", u, where, stands == 0 and string.format("stands on nothing, %.1f over the ground", most) or string.format("%d%% of its underside in the air, up to %.1f", hangs / all * 100, most), most)
 				end
 			end

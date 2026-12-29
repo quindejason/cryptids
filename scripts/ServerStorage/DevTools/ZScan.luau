@@ -9,6 +9,7 @@
      It runs DevTools/PlayAudit (loose pieces, air under things, models open from behind, solid against drawn, hiding places, cover, things that do nothing) and
      DevTools/Blocked (furniture before doors, windows, closets). Flicker and things inside each other: MapQA.MapAudit from Brady's vault, as before.
      In a round, on the server:  require(game.ServerStorage.DevTools.ZScan:Clone()).prompts()       what can be used through a wall
+                                 ....live()          what the mission itself has put up: loose or in the air
      In a film, on the client:   PlayAudit.film(bodies)                                             feet, and who stands inside what
      A finding that is right as it is gets a line in FINE, with the reason. Not one without a reason. ]]
 local ServerStorage = game:GetService("ServerStorage")
@@ -171,8 +172,24 @@ function Z.prompts()
 			table.insert(bodies, m)
 		end
 	end
-	local out = P.prompts(workspace, nil, bodies)
+	local sight = ReplicatedStorage.Shared:FindFirstChild("Sight")
+	local clear = sight and require(sight:Clone()).clear
+	local out = P.prompts(workspace, clear and function(prompt, from) -- the game's own rule, asked as the server asks
+		return clear({ Position = from, CFrame = CFrame.lookAt(from, prompt.Parent:IsA("Attachment") and prompt.Parent.WorldPosition or prompt.Parent:GetPivot().Position) }, prompt, true)
+	end, bodies)
 	return P.summary(out)
+end
+
+-- In a round, whatever isn't the map: what a mission or an ending puts up. Two flashlights once hung in the air at the end of the Skinwalker's night
+function Z.live()
+	local roots = {}
+	for _, d in workspace:GetChildren() do
+		if (d:IsA("Model") or d:IsA("Folder")) and d.Name ~= "Maps" and d.Name ~= "ActiveMap" and not d:GetAttribute("Role") and not d:FindFirstChildOfClass("Humanoid") then
+			table.insert(roots, d)
+		end
+	end
+	local P = require(Tools.PlayAudit:Clone())
+	return P.summary(P.run({ roots = roots, skip = FINE, only = { part = true, air = true } }))
 end
 
 return Z
