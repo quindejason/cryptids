@@ -6,7 +6,7 @@ Brady, 26 Dec 2026: "if the arm lashes out to a certain distacen, it should actu
 - `strike` = seconds from the click until contact, `contact` = when that is in the animation. The animation plays `contact / strike` times as fast.
 - Every blow comes with a short leap (`Swings.push`). `Config.Cryptids.X.Reach` says how far the blow gets with the leap.
 - **High or low:** if the nearest person in front crouches, or stands more than a stud lower, the back bends (`SwingLow`, made from `Swing.low` in `Shared/Moves`).
-- `deep = true` (El Silbón): the blow sweeps from above his head down to the ground, so going down on your knees or jumping doesn't help. The answer is to **sprint out of reach while he winds up**. `Config.Cryptids.X.Sack = { Slower, Longer, Most }` makes every body in the sack add wind-up and reach together; `Swings.path(id, low, second, sack)` gives the blow with that sack. (Until 26 Dec 2026 you could duck under him. Brady: "idk if el Silbon attack should be easily duckable".)
+- `deep = true` (El Silbón): the blow sweeps from above his head down to the ground, so going down on your knees or jumping doesn't help. The answer is to **sprint out of reach while he winds up**. `Config.Cryptids.X.Sack = { Wider, Most }` makes every body in the sack widen the sweep at the same speed (Brady, 29 Dec 2026; until then slower and longer); `Swings.path(id, low, second, sack)` gives the blow with that sack, and `Swings.turn` turns his hips, his sack and his own view by the same angle, so what hits is what is seen. (Until 26 Dec 2026 you could duck under him. Brady: "idk if el Silbon attack should be easily duckable".)
 
 ## What a blow can be told (`Shared/Swings`)
 | Field | Means | Who has it |
@@ -34,7 +34,7 @@ Brady, 26 Dec 2026: "if the arm lashes out to a certain distacen, it should actu
 | Yeti | 0.40 s | 16 | he throws himself forward, both paws. The direction is fixed at the click, and he slides on for 0.6 s if nobody is there. A miss costs 2.2 s |
 | Wendigo, first claw | 0.28 s | 8 | short, from its right to its left |
 | Wendigo, second claw | 0.38 s | 11 | comes by itself when the first hit nobody: long, from its left to its right |
-| **El Silbón** | **0.95 s**, 0.1 more for each body in the sack (up to 5) | 11.5, 1.2 more for each | very wide, from his right to his left, down to the ground. **0.4 to 0.5 s to start sprinting,** with 0, 3 or 5 in the sack |
+| **El Silbón** | **0.95 s**, however full the sack is | 11.5 | very wide: 126 degrees, 10 more for each body in the sack, up to 176, from his right to his left, down to the ground. **0.4 to 0.5 s to start sprinting** (measured with the old numbers) |
 
 ## Learned on the way
 - The segment starts at the shoulder. For a tall monster it passes over people right in front of it. El Silbón's shoulder is 0.8 lower in the table than in the animation.

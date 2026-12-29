@@ -165,7 +165,7 @@ end
 
 -- ---------------------------------------------------------------- the screen
 local gui = View.screen("Helpers", 4)
-local work = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.67), UDim2.fromOffset(420, 74), 0.72)
+local work = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.735), UDim2.fromOffset(420, 74), 0.72) -- 0.65 is the cue of Client/Teach
 View.shade(View.frame(work, { Size = UDim2.fromScale(1, 1) }), "Both", 20, 0.35)
 local words = View.say(work, 21, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 26), TextWrapped = false })
 local _, fill = View.bar(work, UDim2.new(0.5, -120, 0, 36), UDim2.fromOffset(240, 5), View.Bone)

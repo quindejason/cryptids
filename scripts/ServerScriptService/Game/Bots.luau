@@ -374,7 +374,7 @@ function Bots.cryptid(actor, kit)
 		if target and d < 60 and kit.topples:smash(actor, target) then
 			continue
 		end
-		if target and not outruns and d < near then
+		if target and not outruns and d < near and (target.hidden or Combat.inReach(actor, target)) then -- a window between them: round to the door first
 			face(actor, spot(target))
 			if target.hidden then -- no blow reaches in there: out with them first
 				task.wait(Config.Hide.Hold)
