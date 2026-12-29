@@ -7,6 +7,8 @@
        B.still()             on the server: the bots leave the work to you
        B.play(90)            does it with one press and then every check, and says how long it took. B.play(90, 2): stops after 2 good ones (E)
                              B.play(90, nil, 0.1): misses one in ten, as a person does
+       B.person("turn", 0.09, 20)   twenty checks of one kind, pressed by somebody who is off by so many seconds (normal spread): how many are missed, how long
+                             between two checks. B.people(): all six kinds with 0.06, 0.09 and 0.12. Nobody may be at a job meanwhile
        B.all(H)              on every map: how long each kind of job on it takes, one line each ]]
 local player = game:GetService("Players").LocalPlayer
 local B = {}
@@ -81,7 +83,8 @@ function B.play(seconds, till, miss)
 	local link = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(kind)
 		slips += kind == "Slip" and 1 or 0
 	end)
-	local last, good, wrong = -1, 0, 0
+	local last, shown, good, wrong = -1, -1, 0, 0
+	local moved, longest, steps = os.clock(), 0, 0 -- from one check that counted to the next
 	p:InputHoldBegin()
 	task.wait(0.1)
 	p:InputHoldEnd()
@@ -89,10 +92,17 @@ function B.play(seconds, till, miss)
 	local pressed = 0
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
 		local far = part:GetAttribute("Work") or 0
-		if far - last > 0.099 or far < last then
-			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
-			last = far
+		if far ~= last then
+			if last >= 0 then
+				longest, steps = math.max(longest, os.clock() - moved), steps + 1
+			end
+			moved = os.clock()
 		end
+		if far - shown > 0.099 or far < shown then
+			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
+			shown = far
+		end
+		last = far
 		if gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
 			if till and good >= till then
 				require(game.ReplicatedStorage.Client.Work).stop()
@@ -115,7 +125,88 @@ function B.play(seconds, till, miss)
 		task.wait()
 	end
 	link:Disconnect()
-	return string.format("%.1f s, %d good, %d slips heard, %s: %s", os.clock() - from, good, slips, p.Parent and "open" or "done", table.concat(out, " "))
+	return string.format("%.1f s, %d good, %d checks counted, longest wait %.1f, %d slips heard, %s: %s", os.clock() - from, good, steps, longest, slips, p.Parent and "open" or "done", table.concat(out, " "))
+end
+
+-- One kind of check on its own, pressed as a person does: aims at the best moment and is off by `spread` seconds. Works out the best moment from what the mark does,
+-- so it doesn't have to know how fast Client/Beat is
+function B.person(kind, spread, n, pace)
+	local Beat, Inputs = require(game.ReplicatedStorage.Client.Beat), game.ReplicatedStorage.Inputs
+	local rng, run = Random.new(), game:GetService("RunService")
+	local function off()
+		return math.sqrt(-2 * math.log(1 - rng:NextNumber())) * math.cos(2 * math.pi * rng:NextNumber()) * spread
+	end
+	local good, bad, presses, last, longest, from = 0, 0, 0, nil, 0, os.clock()
+	local aim, before, speed = nil, nil, nil
+	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, quit = function() end, press = function(ok)
+		local now = os.clock()
+		longest = last and math.max(longest, now - last) or 0
+		last, aim, before = now, nil, nil
+		good, bad = good + (ok and 1 or 0), bad + (ok and 0 or 1)
+	end })
+	local press
+	for _, c in Inputs:GetChildren() do
+		if c.Name == "Hands" and c.Enabled then
+			press = c.Press
+		end
+	end
+	while good + bad < n and os.clock() - from < n * 6 do
+		local dt = run.RenderStepped:Wait()
+		Beat.step(dt)
+		local now = os.clock()
+		local where = kind == "swing" and b.phase or b.at
+		if before and where > before then
+			speed = (where - before) / dt
+		end
+		before = where
+		local best -- seconds until the mark is where it should be
+		if kind == "lane" then
+			for _, at in b.notes or {} do
+				if at - now > 0.05 and at > b.waits then
+					best = at - now
+					break
+				end
+			end
+		elseif kind == "swing" then
+			local odd = b.zone > 0.5 and 1 or 0
+			best = speed and ((odd - where) % 2) / speed
+		elseif kind == "turn" then
+			best = speed and ((b.zone - where) % 1) / speed
+		elseif kind == "strike" or kind == "hold" and b.down then
+			best = speed and where > 0 and where < b.zone and (b.zone - where) / speed or nil
+		end
+		if kind == "hold" and not b.down and now > b.waits + 0.1 then
+			press:Fire(true)
+			presses += 1
+			before, speed = nil, nil
+		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.08 then
+			aim = now + math.max(0, 0.12 + off())
+		elseif kind ~= "needle" and best and best < 0.4 and not aim and now + best > b.waits then
+			aim = now + best + off()
+		end
+		if aim and now >= aim then
+			aim = nil
+			if kind == "hold" then
+				press:Fire(false)
+			else
+				presses += 1
+				press:Fire(true)
+				press:Fire(false)
+			end
+		end
+	end
+	Beat.stop(b)
+	local all = math.max(1, good + bad)
+	return string.format("%s, off by %.0f ms: %d of %d missed (%.0f %%), %.2f s a check, longest %.2f, %d presses", kind, spread * 1000, bad, all, bad / all * 100, (os.clock() - from) / all, longest, presses)
+end
+function B.people(n)
+	local out = {}
+	for _, kind in { "turn", "strike", "swing", "lane", "hold", "needle" } do
+		for _, spread in { 0.06, 0.09, 0.12 } do
+			table.insert(out, B.person(kind, spread, n or 20))
+		end
+	end
+	return table.concat(out, "\n")
 end
 
 -- Every kind of job that is open on this map now, one of each
