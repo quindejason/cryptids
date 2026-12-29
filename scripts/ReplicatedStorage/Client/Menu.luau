@@ -35,6 +35,11 @@ function Menu.word(parent, size, props, pressed)
 	end
 	local text = View.say(b, size, { Size = UDim2.new(1, 0, 1, -4), TextWrapped = false, RichText = true })
 	local line = View.frame(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.7, 0, 0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.5 })
+	local plate = View.plate(b)
+	plate:GetPropertyChangedSignal("Visible"):Connect(function() -- a button needs no line under its words
+		line.Visible = not plate.Visible
+	end)
+	line.Visible = not plate.Visible
 	b.MouseEnter:Connect(function()
 		TweenService:Create(line, TweenInfo.new(0.12), { Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.1 }):Play()
 	end)

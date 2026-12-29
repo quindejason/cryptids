@@ -18,7 +18,17 @@ local Helpers = Config.Helpers
 Lessons.Live = { Pull = Config.Topples.On > 0, Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Topples.On, Config.Helpers.On and .Strings
 
 -- The whole game in one line: the first thing the lobby's card says (Client/Hud), and what a newcomer reads between the basics
-Lessons.Rule = "One of you is the monster. Everyone else does the tasks, then escapes."
+Lessons.Rule = "One of you is the monster. The rest do the tasks and escape in time, or they lose."
+
+-- The time limit, in the same words wherever the game explains how it is won (Brady, 29 Dec 2026: "make sure whenever things r explained it's explained to players that they
+-- lose if they don't complete their tasks and escape within the time limit"). You: under the pictures at the start of a round (Client/Teach), on the lobby's card and at the end of
+-- a case file's goals (Client/Purse). Monster: while it waits to wake (Client/Brief). Last minute: Config.Clock.Tell. When it has run out: Out, over the ending (Game/Round)
+Lessons.Time = {
+	You = "Do the tasks and escape before the time runs out, or you lose.",
+	Monster = "Stop them until the time runs out, and you win.",
+	Out = "The time ran out.", -- one line: the ending under it needs three, and the Evidence follows
+	Icon = { "Clock" },
+}
 
 -- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
 Lessons.Rounds = 2
@@ -113,6 +123,7 @@ function Lessons.notes(fresh)
 			table.insert(out, cell)
 		end
 	end
+	table.insert(out, { Id = "Time", Icon = Lessons.Time.Icon, Note = Lessons.Time.You })
 	return out
 end
 

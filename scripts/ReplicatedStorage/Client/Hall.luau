@@ -40,6 +40,7 @@ local Files = require(ReplicatedStorage.Shared.Files)
 local Hall = { busy = false }
 local V3, CF = Vector3.new, CFrame.new
 local NEAR = 7 -- studs: so close to a seat it is offered
+local NEARSIGN = 10 -- a sign from further away: its button is there before one stands against the board
 local GLIDE = 0.32 -- seconds a man takes from square to square
 local NAMES = { P = "Pawn", N = "Knight", B = "Bishop", R = "Rook", Q = "Queen", K = "King" }
 local ORDER = "QRBNP" -- how the taken men are laid out, the heavy ones first
@@ -61,7 +62,8 @@ local gui = View.screen("Hall", 6)
 local ask = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.785, -36), UDim2.fromOffset(320, 48), 0.8)
 ask.Visible = false
 local askButton = View.make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, ask)
-View.shade(View.frame(askButton, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
+local askShade = View.shade(View.frame(askButton, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
+View.plate(askButton) -- on a phone: a button, not a line of words (Brady, 29 Dec 2026)
 local askRow = View.frame(askButton, { Size = UDim2.fromScale(1, 1) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, askRow)
 local askCap, askKey = View.key(askRow, 26, {})
@@ -78,12 +80,14 @@ local saysSmall = View.tag(says, 15, { Position = UDim2.fromOffset(0, 44), Size 
 -- 28 Dec 2026 on 666 by 374). So there the words go to the lower edge and the way to get up to the right of the rack, made narrow:
 -- the whole line is a button, and it must not lie over the seventh column.
 local ASK_AT, ASK_SIZE, SAYS_AT = ask.Position, ask.Size, says.Position
-local tightNow = false
-local function tight(on)
-	if on ~= tightNow then
-		tightNow = on
-		ask.Position = on and UDim2.new(1, -88, 0.5, 19) or ASK_AT
-		ask.Size = on and UDim2.fromOffset(200, 48) or ASK_SIZE
+local ASK_THUMB = UDim2.fromOffset(250, 58) -- on a phone: at least 46 high there, and no wider than its words need
+local tightNow, touchNow = false, false
+local function tight(on, touch)
+	if on ~= tightNow or touch ~= touchNow then
+		tightNow, touchNow = on, touch
+		ask.Position = on and UDim2.new(1, -88, 0.5, 24) or ASK_AT
+		ask.Size = on and UDim2.fromOffset(190, 58) or touch and ASK_THUMB or ASK_SIZE
+		askShade.Visible = not touch
 		says.Position = on and UDim2.new(0.5, 0, 1, -60) or SAYS_AT
 	end
 end
@@ -837,7 +841,7 @@ function Hall.step(dt, quiet)
 		end
 	end
 	Hall.busy = side ~= nil
-	tight(side ~= nil and at ~= nil and at.kind == "Four" and View.touch())
+	tight(side ~= nil and at ~= nil and at.kind == "Four" and View.touch(), View.touch())
 	if side then
 		local mirror = side == "White" and 1 or -1
 		local eye = EYES[at.kind == "Four" and View.touch() and "FourTouch" or at.kind]
@@ -898,7 +902,7 @@ function Hall.step(dt, quiet)
 	end
 	notice = nil
 	if free and not seat and not offered and remote then -- a notice that has something to ask
-		local me, best = Players.LocalPlayer, NEAR
+		local me, best = Players.LocalPlayer, NEARSIGN
 		for _, s in CollectionService:GetTagged("HallSign") do
 			local kind = s:GetAttribute("Ask")
 			local d = (s.Position - root.Position).Magnitude

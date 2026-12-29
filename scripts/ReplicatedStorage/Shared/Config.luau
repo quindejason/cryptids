@@ -319,7 +319,7 @@ Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, B
 
 -- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
 -- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
-Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 10, "Ten seconds are left" } } }
+Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
