@@ -2016,3 +2016,8 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Where:** `Client/Score` (`Beds`, `Far`, `Softer`, `Filmed` = the old beds under the films), `Shared/Weather` (`bed`), `Client/Steps` (`SOFT`).
 - **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
 - **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
+
+### 2026-12-29 00:47 ET | bradyf81's Claude (max quality) | Version 683 saved, "TEST, not ready to publish": whistle, quieter background, soft breath
+- **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
+- **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
+- **Not run:** Krampus, Yeti, Bigfoot and Skinwalker with these changes, the breath from the monster's side, the whistle close by and with two players. Nobody has listened to it.
