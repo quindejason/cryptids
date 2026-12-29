@@ -2509,3 +2509,9 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Bot rounds on the new maps, got away / seconds:** Bigfoot against 2: 1/279, 1/315, 1/402; 3: 2/262; 7: 2/574. Against 2: Krampus 0/347, Skinwalker 0/271, El Silbón 0/312, Yeti 0/288. Before the new cover, against 7: Krampus 3/395, Skinwalker 6/318, El Silbón 6/317, Wendigo 5/341.
 - **After 722, on `step3` only:** `Group = "Small"` for those four as well (milder against 2 to 4). Being tried in copies.
 - **Not tried:** two real players, a real phone, a gamepad, the last jobs with 2 and 3 on the new maps, items by hand on every map, frame rate at phone settings, sound by ear.
+
+### 2026-12-29 17:22 ET | bradyf81's Claude (max quality) | After 722, on `step3` only: first breath, vaulting without a limit, small lobbies
+- **Hiding** (Brady, 17:14 ET: "when someone hides give them like 2s to hold their breath before their first audible breath is released"): `Config.Breath.First` = 2.5 seconds from the moment they press, half a second of it is getting in. It counts anew for every hiding place: before, a breath left over from the place before could come after half a second (`Game/Breath`).
+- **Vaulting** ("dont limit amount of times u can vault smth"): the limit of three times in 40 seconds and its red line are gone, for players and bots (`Shared/Climb`, `Client/Vault`, `Game/Bots`). No stamina comes back on the way over something (`Game/Actors`).
+- **Small lobbies:** Krampus, the Skinwalker, El Silbón and the Yeti with `Group = "Small"`. Krampus still caught 2, 2 and 3 of them that way, so he gets `Smallest` (speed times 0.91 against 2 and 3, slow 2.1 times as long after a hit) and his chain rests 19 s with 2, not 15.6. Nothing changes from five on.
+- **Untested when written:** all of it, bot rounds are running.

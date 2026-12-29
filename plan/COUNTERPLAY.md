@@ -11,7 +11,7 @@ Read from the scripts and notes on `main` (`86d748f6`). Nobody played for this p
 | Flare: blinds him 4.5 s, saves somebody he is killing | 3 on the map with 2 or 3 survivors, 7 with 7. Up to three survivors also begin with one | One in the hand, used once. After a stun he can't be stunned for 7 s |
 | The thing he can't stand | 3 on the map, 4 with 7 | Same hand as the flare: you have one or the other |
 | Dead trees to push over: 2.5 s if it hits him | Wendigo 16, El Silbón 12, Krampus 14, Bigfoot about 30, Yeti 14, Skinwalker 13 | Once each. Outdoors, by the paths. **None in or beside most houses** |
-| Climbing: windows, fences, logs, rocks | Everywhere | Slow without breath, closed after three times |
+| Climbing: windows, fences, logs, rocks | Everywhere | Slow without breath, and no breath comes back on the way over. As often as they like (Brady, 29 Dec) |
 | Hiding, holding breath | 29 to 64 places | Not once he saw you go in |
 | Flashlight, calls | Always | They help to find things, they do nothing against him |
 
