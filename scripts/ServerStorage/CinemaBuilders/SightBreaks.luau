@@ -89,7 +89,7 @@ local WORK = {
 	Lost = true, Signal = true, CoalPlace = true, CartPlace = true, Slide = true, Pole = true, Plunger = true,
 }
 local ROADS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true }
-local PATH = { Yeti = { Ground = true } } -- what the paths are made of there
+local PATH = { Yeti = { Ground = true }, Krampus = { Ground = true } } -- what the paths are made of there
 local LEAFY = { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flower", "Twig", "Tuft", "Stalk", "Stick", "Stones", "Drift", "Reeds", "Brush", "Slash", "Sorrel", "Laurel", "Alder", "Undergrowth", "Sapling", "Young", "Child", "Prints", "Bough", "Scrub", "Bora" }
 
 local function leafy(name)
