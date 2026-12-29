@@ -7,6 +7,8 @@ Brady, 25 Dec 2026: *"it looks like the rain is a bit too loud"* and, about the 
 | The narrator, and the name in the roll | 0.25 to 0.33 |
 | People calling, close | 0.12 to 0.17 |
 | A sting or a sign (Spotted, LowHit, HorrorHit) | 0.05 to 0.1 |
+| Your own blow lands, for the monster's player (29 Dec) | **0.11 to 0.19.** Bigfoot and the Yeti 0.17 to 0.19, claws 0.15 to 0.17, the sack 0.16 to 0.19, the birch 0.11 to 0.14. Over after 0.35 to 0.65 s |
+| Your own blow catches somebody | 0.21 to 0.25, over after 0.7 s |
 | A roar, a blast or a kill right beside you | 0.3 at most |
 | Weather and other beds, all of a map together | **0.02 to 0.035 (until 28 Dec: 0.04 to 0.1).** It carries on for minutes, so it sits under everything. See "Background" |
 
@@ -38,6 +40,8 @@ Measured with an `AudioAnalyzer`, 25 s of each recording. **Ear** = its spectrum
 **How to get the number.** Level = the recording's own level x the gain in `Shared/Audio` x the volume where it is played.
 1. **One recording:** in a playtest, `AudioPlayer` -> `Wire` -> `AudioAnalyzer`, and smooth `RmsLevel` squared over 0.3 s.
 2. **A whole round:** an analyzer on the limiter in `SoundService.SoundRack`. Write down every moment above 0.17 with the names of what plays. That finds what a list doesn't: the storm wind on the Yeti's and the Wendigo's map was as loud as the rain that Brady noticed.
+
+**Measuring in Edit, without a sound:** `AudioPlayer` -> `Wire` -> `AudioAnalyzer` and nothing else. It plays in Edit and nobody hears it, so it works while somebody else uses the PC. Several players into one analyzer give the level of a mix (how the hit sounds of 29 Dec were set, three recordings of each).
 
 **The limiter** (`Sounds.output`) only stops crackling. It doesn't make a loud sound fine: everything else ducks under it.
 

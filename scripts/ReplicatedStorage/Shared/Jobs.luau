@@ -28,6 +28,7 @@
        glow    a small flame at each of `at`
        none    the scenario moves the thing (a bell, a gate, paint)
      stays = what it put there stays to be seen until the whole job is done (else it is gone with its stage, and the scenario shows its own)
+     why = "Breathe with them": what the checks stand for, where the thing itself doesn't show it. It comes before the rule on the screen
      near = how close whoever works steps up to the middle of it (left out: 2.6, or as far as something solid lets them: Client/Work). 20: they stay where they are.
      Where the pane is: face = that side of the thing (else the side they stand on), pitch = tilted up by so many degrees, out = so far in front, lift = so much
      higher, spot = the piece of the thing it belongs to. front = true: a person can only do it from the side of face, behind it they are told to go round (Game/Kit). ]]
@@ -55,7 +56,7 @@ local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
 	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	WinchHeavy = { longer = 1.3, says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
+	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
 	-- five things can be wrong with a pump
 	PumpBelt = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
@@ -78,6 +79,8 @@ local List = {
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { loud = 130, tap = "DIG", game = "lane", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	-- whoever isn't in the snow walks in circles, out of their mind with cold. Until 29 Dec 2026 one press was enough (Brady: "i js had to click E, everyone should have a skill check")
+	Calm = { near = 3, says = "Voices", loud = 90, tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Hands", slip = "Gasp", stages = { none(17, "Rustle") } },
 	SignalFire = { loud = 130, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 18, per = 2, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0), V3(0.35, 0.4, 0), V3(-0.4, 0.15, 0) } },
 	} },
@@ -148,13 +151,9 @@ local MEAN = 0 -- what a check gives on the average
 for name, often in T.Usual do
 	MEAN += often * T.Gives[name]
 end
-MEAN /= T.Beat + T.Usual.Miss * (T.Miss - T.Rest) -- a second
-for _, job in List do
-	job.all = 0
-	for _, s in job.stages do
-		job.all += s.n
-	end
-	local longer = job.longer or 1
+MEAN /= (T.Every[1] + T.Every[2]) / 2 -- a second
+local function time(job, round)
+	local longer = (job.longer or 1) * (job.final and 1 or round)
 	job.alone = 1 / (T.Alone * T.Takes[job.final and 2 or 1] * longer)
 	job.worth = (job.final and T.Final or 1) / longer
 	job.seconds = 1 / (job.alone + job.worth * MEAN)
@@ -164,6 +163,25 @@ for _, job in List do
 			job.seconds += 1 / #job.final / (job.alone + job.worth * MEAN / T.Pace[i])
 		end
 	end
+end
+local jobs = table.clone(List)
+for _, job in jobs do
+	job.all = 0
+	for _, s in job.stages do
+		job.all += s.n
+	end
+	time(job, 1)
+end
+-- In a big lobby every job but the last one takes a little longer (Game/Anywhere says how much: attribute Longer of State). The bar needs more, the checks stay as they are
+local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+if State then
+	local function fit()
+		for _, job in jobs do
+			time(job, State:GetAttribute("Longer") or 1)
+		end
+	end
+	State:GetAttributeChangedSignal("Longer"):Connect(fit)
+	fit()
 end
 
 -- Which of its parts a job is in when so much of it is done (0 to 1)

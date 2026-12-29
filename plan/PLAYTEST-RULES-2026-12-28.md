@@ -33,7 +33,8 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Brady: every noise that gets the small orange circle also gets a mark saying what the noise was.
 
 ## 4. Finding things
-- Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
+- **Replaced on 29 Dec 2026, 01:53 ET, by Brady:** *"unless teh mission relies on u not knowing where they are like wendigo searchign for survivors, have the tasks marked to players no matter what ... every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI ... let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow"*. How: `Client/Marks`, `method/shared-rules.md`, Signs. Still searched for: only the people in the snow.
+- (old) Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
 - Brady, Wendigo: the lost people are never marked. Only show WHO called and from which DIRECTION.
 - Brady, Wendigo: calling out must be worth more. More people to save, more than there are signal fires.
 - Brady, Wendigo: remove ALL conductor voice lines (asked twice).
@@ -75,7 +76,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 
 ## 11. Second abilities (Claude's picks, shown to Brady 28 Dec 04:06 ET)
 One button, a short buff, one clear downside. On top of the first ability. Numbers are starting values.
-- Krampus, The Naughty List (BUILD; changed by Brady 29 Dec 00:33 ET): marks EVERYONE who missed a skill check in the last 16 s, for 6 s. Then 20 s of waiting, counted from when the marks end (from the use if nobody was marked). His bells ring loudly meanwhile.
+- Krampus, The Naughty List (BUILD; changed by Brady 29 Dec 00:33 ET): marks EVERYONE who missed a skill check in the last 16 s, for 6 s. Then 20 s of waiting, counted from when the marks end (from the use if nobody was marked). His bells ring loudly meanwhile. **Since 03:50 ET 30 s instead of 16** (our choice while Brady sleeps, easily put back): with a check only every 4 to 5 s a person at work stood on the list 28 % of the time instead of 63 %; with 30 s it is 47 %.
 - Bigfoot: Rampage, Tree Knock and Rock Throw are out (Brady). Scent proposed 04:16 ET (WAIT for their answer): sniffs, about 8 s sees the fresh footprints of people who walked by, not their exact place; water breaks the trail.
 - Yeti, Snow Burrow (BUILD, Brady 28 Dec 04:09 ET: "I love snow burrow but it needs real testing to be good"): dives under the snow, only a moving ridge shows, bursts out next to somebody; not under buildings or rock; no attack for about 1 s after. Ice Coat is out.
 - El Silbon, Chilling Whistle (BUILD, Brady 28 Dec 04:15 ET): he whistles, anyone close is slowed for a couple of seconds. Held Breath, Tall as the Trees, Lights Out, Bone Trail and Drop the Sack are out.

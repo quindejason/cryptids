@@ -8,6 +8,7 @@ local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Hop = require(ReplicatedStorage.Shared.Hop)
 local Impact = require(ReplicatedStorage.Shared.Impact)
+local Between = require(ReplicatedStorage.Shared.Between)
 local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Apart = require(script.Parent.Apart)
@@ -38,7 +39,7 @@ local function cast(from, direction)
 	return workspace:Raycast(from, direction, solid())
 end
 
-Combat.cast = cast
+Combat.cast, Combat.solid = cast, solid
 
 local function after() -- how long a hit and a miss cost him, against so many (Config.Group)
 	return Config.group("After", State:GetAttribute("Survivors"))
@@ -64,6 +65,16 @@ local function clearView(a, b)
 	return cast(from, to - from) == nil
 end
 Combat.clearView = clearView
+-- To see somebody is not to get at them. No blow and no catch goes through a wall, through a slit in it, or over the sill of a window: whoever is over it is
+-- on the other side (Shared/Between, Brady 29 Dec 2026). from, to: where the monster stood and saw them, on its own screen. Both have to be true,
+-- there and here: they may have come through the window since.
+function Combat.inReach(c, s, from, to)
+	if c.char:GetAttribute("Swims") then -- its neck comes over a railing
+		return clearView(c, s)
+	end
+	local params = solid()
+	return not Between.wall(c.root.Position, s.root.Position, params) and not (from and Between.wall(from, to, params))
+end
 -- Seeing somebody over a fence is not the same as getting to them: nothing in the way at the height of its knees, at either shoulder. Without it the
 -- bot ran straight against every fence it could look over, now that it can't jump (Config.Hop).
 function Combat.freeWay(a, to)
@@ -385,9 +396,9 @@ local function begin(c, S, low, now)
 	c.slide = nil
 	c.lunge = c.lunge or { t = now, at = c.root.Position } -- a second blow belongs to the first
 	c.swing = { S = S, low = low, from = now, at = 1, shown = {}, look = (c.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit }
-	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
+	-- El Silbón's sack bulges with everybody who is in it (Client/Motion shows it). It gets no slower: the wait is the same (Brady, 29 Dec 2026)
 	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
-	c.attackAt = now + S.to / S.speed + missed(c).Cooldown + c.fuller
+	c.attackAt = now + S.to / S.speed + missed(c).Cooldown
 	setReady(c, "AttackReadyAt", c.attackAt)
 	Effect:FireAllClients("Swing", c.char, low, nil, S.act:sub(1, 6) == "Swing2")
 end
@@ -404,6 +415,7 @@ end
 -- Moves the arm on to this moment of the swing. Whoever it touches first.
 local function reach(c, w, cf, t, seen)
 	local path, size = w.S.path, c.scale -- Swings keeps the paths for a body of scale 1
+	local open = {} -- is there a wall in between? Asked once for each of them
 	while path[w.at] and path[w.at][1] <= t do
 		local k = path[w.at]
 		local a, b = cf * (k[2] * size), cf * (k[3] * size)
@@ -439,8 +451,13 @@ local function reach(c, w, cf, t, seen)
 			if k2 then -- a sack as high as a person: going down doesn't help
 				far = math.min(far, gap(cf * (k2[2] * size), cf * (k2[3] * size), foot, head))
 			end
-			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
-				hit, best = s, far
+			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) then
+				if open[s] == nil then
+					open[s] = Combat.inReach(c, s, cf.Position, at)
+				end
+				if open[s] then
+					hit, best = s, far
+				end
 			end
 		end
 		w.at += 1
@@ -561,7 +578,7 @@ function Combat.attack(c, quiet, low)
 			continue
 		end
 		local distance, dot = facing(c, s)
-		if distance <= reach and dot > 0.25 and clearView(c, s) and (not best or distance < bestDistance) then
+		if distance <= reach and dot > 0.25 and (not best or distance < bestDistance) and Combat.inReach(c, s) then
 			best, bestDistance = s, distance
 		end
 	end

@@ -32,6 +32,7 @@
      head = how far it lifts its head to look ahead. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
+local Swings = require(script.Parent.Parent.Shared.Swings)
 local Wings = require(script.Parent.Wings)
 local Sack = require(script.Parent.Sack)
 
@@ -818,7 +819,10 @@ function Motion:update(dt)
 	local z = quad * (gal and gal.shift * G or 0) - hf.surge * G * sin(4 * pi * self.phase) * two -- every step is a push, and then a brake
 	-- weight drifts from foot to foot while it stands there
 	x += sin(time * 0.43) * 0.012 * G * still
-	local hipTurn = ang(px, py, pz)
+	-- With bodies in his sack he turns further into the blow, from the hips up, and the sack with him (Shared/Swings)
+	local more = act and spec.bag and act.name:sub(1, 5) == "Swing" and Swings.turn(self.id, act.t, char:GetAttribute("Sack")) * weight or 0
+	self.around = CFrame.Angles(0, -more, 0)
+	local hipTurn = self.around * ang(px, py, pz)
 	local deep, own = layer("Under", ZERO) -- down into the snow, feet and all, and how far the legs follow behind him instead of standing (the Yeti)
 	deep, own = deep * G, clamp(own, 0, 1)
 	local trails = max(air, own)
@@ -1169,7 +1173,7 @@ function Motion:sack(layer, turns)
 	w.fist = D.RightHand * (p.RightWrist + carry.turn:Inverse() * (sack.rest[1] - carry.at * size)) -- the same spot in his palm
 	w.grip = D.RightHand.Rotation * carry.turn:Inverse() -- and turned with it
 	w.held, w.lead, w.exact = (layer("Held", ZERO)), (layer("Lead", ZERO)), (layer("Exact", ZERO))
-	w.dir, w.up = V3(layer("SackDir", BEHIND)), V3(layer("SackUp", UP))
+	w.dir, w.up = self.around * V3(layer("SackDir", BEHIND)), self.around * V3(layer("SackUp", UP))
 	w.bends[1], w.bends[2], w.bends[3] = turns.Sack1, turns.Sack2, turns.Sack3
 	local told = self.spec.Counting and smooth(0, 1, self.tally or 0) or 0
 	-- to count, it comes off his shoulder first and opens on the way down. Never while he swings it: counting can start in the
