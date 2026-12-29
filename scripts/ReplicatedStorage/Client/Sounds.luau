@@ -123,7 +123,9 @@ function Sounds.play(name, volume, speed, from)
 	return p
 end
 
-local CARRIES = { [0] = 1, [0.1] = 1, [0.35] = 0.62, [0.7] = 0.36, [1] = 0.22, [1.15] = 0 } -- a voice: heard as far as its words are shown
+-- A voice: heard as far as its words are shown, and there still twice as loud as the wind. Until 29 Dec 2026 it was down to 0.22 at the end, under the wind (0.026 against 0.03 to 0.04):
+-- the arrow stood there and nobody was heard (Brady: "a visual indicator with no actual audio"). How far away it is tells the filter in Sounds.voice.
+local CARRIES = { [0] = 1, [0.1] = 1, [0.35] = 0.88, [0.7] = 0.76, [1] = 0.65, [1.1] = 0 }
 local function emitter(where, range, curve)
 	local holder = where
 	if typeof(where) == "Vector3" then
@@ -199,8 +201,8 @@ function Sounds.voice(name, where, o)
 	local e, holder = emitter(where, range, CARRIES)
 	local at = typeof(where) == "Vector3" and where or where.Position
 	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
-	local p = player(take, (o.volume or 1) * (1 - 0.3 * under), e)
-	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(420, 14000 * 0.16 ^ far * 0.1 ^ under) }, e)
+	local p = player(take, (o.volume or 1) * (1 - 0.15 * under), e)
+	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(1500, 14000 * 0.3 ^ far * 0.3 ^ under) }, e)
 	wire(air, e)
 	if o.wrong then
 		Mimic.wire(p, air, o.broken or Mimic.seen)

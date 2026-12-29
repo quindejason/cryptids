@@ -5,7 +5,7 @@ Brady, 25 Dec 2026: *"it looks like the rain is a bit too loud"* and, about the 
 | What | Level (loudest 0.3 s, rms at the ear) |
 |---|---|
 | The narrator, and the name in the roll | 0.25 to 0.33 |
-| People calling, close | 0.12 to 0.17 |
+| People calling, close | 0.12 to 0.17. **At the end of its range, where the arrow still shows, never under twice the wind:** 0.06 to 0.08 (29 Dec; before, 0.026 and nobody heard it) |
 | A sting or a sign (Spotted, LowHit, HorrorHit) | 0.05 to 0.1 |
 | Your own blow lands, for the monster's player (29 Dec) | **0.11 to 0.19.** Bigfoot and the Yeti 0.17 to 0.19, claws 0.15 to 0.17, the sack 0.16 to 0.19, the birch 0.11 to 0.14. Over after 0.35 to 0.65 s |
 | Your own blow catches somebody | 0.21 to 0.25, over after 0.7 s |
