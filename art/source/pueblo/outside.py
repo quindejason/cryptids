@@ -20,7 +20,7 @@ LOGBARK, CUT, CUT2 = dye("PineBark", (134, 112, 92), .2), dye("Rough", (188, 158
 OLDWOOD, OLDWOOD2 = dye("Rough", (138, 120, 100), .18), dye("Rough", (110, 96, 82), .18)
 HULL, HULL2 = dye("Rough", (92, 78, 64), .16), dye("Paint", (96, 114, 110), .14)
 PALMWOOD = dye("PalmBark", (138, 128, 114), .09)
-DEADPALM, DEADPALM2 = dye("PalmBark", (96, 88, 80), .16), dye("PalmBark", (66, 60, 56), .14)
+DEADPALM, DEADPALM2 = dye("PalmBark", (96, 88, 80), .16), dye("PalmBark", (80, 73, 66), .14)
 FRONDDRY = dye("Green", (112, 92, 66), .22)
 EARTH, EARTH2 = dye("Dirt", (112, 92, 76), .12), dye("Stone", (120, 112, 102), .18)
 PINK, SKY, LEMON, CHALK = (dye("Plaster", c, .10) for c in ((190, 140, 122), (132, 160, 166), (196, 178, 128), (204, 198, 184)))
@@ -594,7 +594,7 @@ def Topple():
     while z < 15.4:                          # scars of old leaves: broken rings, never the same distance
         a0, long = r.uniform(0, 6.283), r.uniform(2.2, 5.2)
         q = [at(z + .12 * math.sin(3 * t)) + V(math.cos(a0 + t), math.sin(a0 + t), 0) * (thick(z) + .015) for t in np.linspace(0, long, 9)]
-        s.tube(q, [.02] + [r.uniform(.05, .1) for _ in q[2:]] + [.02], DEADPALM2, 4)
+        s.tube(q, [.02] + [r.uniform(.022, .045) for _ in q[2:]] + [.02], DEADPALM2, 4)
         z += r.uniform(.45, 1.25)
     for i in range(34):                      # stubs where leaves broke off, thicker toward the top
         z, a = 16.6 - 6.2 * (i / 34) ** 1.6, i * 2.4

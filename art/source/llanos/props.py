@@ -294,15 +294,20 @@ def Latrine():                              # boards and a zinc roof, 4.8 wide. 
 
 
 @prop
-def LatrineDoor():                          # hangs from x = 0 to +x, 2.7 wide, 7.3 high, with gaps to look through
+def LatrineDoor():                          # hangs from x = 0 to +x, 2.7 wide, 7.3 high. Slats with real gaps, 4.3 to 6.0 high, to look through
     s = Shape("LatrineDoor_Solid", 6)
     r = R(3)
     for i in range(4):
-        s.box((.6, .13, 7.3 + r.uniform(-.2, .1)), (.33 + i * .685, 0, 3.7), OLD, Y(r.uniform(-.6, .6)), grain=2)
-    for z in (1.1, 6.3):
-        s.box((2.6, .12, .5), (1.35, .12, z), OLD, grain=0)
-    s.box((5.4, .1, .4), (1.35, .13, 3.7), OLD, Y(-64), grain=0)
-    s.box((.5, .2, .16), (2.5, -.15, 4), BARK)
+        s.box((.6, .13, 4.1), (.33 + i * .685, 0, 2.1), OLD, Y(r.uniform(-.5, .5)), grain=2)
+        s.box((.6, .13, 1.2 + r.uniform(-.1, .1)), (.33 + i * .685, 0, 6.72), OLD, grain=2)
+    for x in (.16, 2.54):
+        s.box((.32, .16, 2.3), (x, .02, 5.15), OLD, grain=2)
+    for k in range(4):
+        s.box((2.2, .05, .34), (1.35, 0, 4.5 + k * .41), OLD, X(38), grain=0)
+    for z in (1.0, 3.95, 6.3):
+        s.box((2.6, .12, .4), (1.35, .12, z), OLD, grain=0)
+    s.box((3.2, .1, .36), (1.35, .13, 2.5), OLD, Y(-46), grain=0)
+    s.box((.5, .2, .16), (2.5, -.15, 3.6), BARK)
     return [s]
 
 

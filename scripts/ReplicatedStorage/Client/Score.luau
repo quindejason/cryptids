@@ -179,7 +179,8 @@ local function tension(eye)
 	Sounds.loop("Chase", Score.chase * (survivor and 0.5 or 0.36), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
 	if survivor then
 		local heart = near > 0 and math.clamp(1 - (d - 12) / 66, 0, 1) or 0
-		Sounds.loop("Heartbeat", heart * 0.6, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
+		Sounds.loop("Heartbeat", me:GetAttribute("Holding") and 0 or heart * 0.6, -- while they hold their breath it is the heart of Client/Breath: two at once beat against each other
+			 { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
 	end
 	-- It breathes and mutters, more often the closer it is.
 	local winded = View.cryptid() and View.cryptid():GetAttribute("Winded") == true
@@ -208,7 +209,9 @@ local function tension(eye)
 			end
 		end
 		local stamina = me:GetAttribute("Stamina") or 1
-		Sounds.loop("Pant", breath(math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), now), { story = true, rate = 1.4, speed = 1.08 })
+		-- Never over the breath of a hiding place (Client/Breath): whoever ran into a closet heard both at once (Brady, 28 Dec 2026)
+		local pants = me:GetAttribute("Breathes") and 0 or math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0)
+		Sounds.loop("Pant", breath(pants, now), { story = true, rate = 1.4, speed = 1.08 })
 	end
 end
 
@@ -244,7 +247,7 @@ end
 local function closeBy(eye)
 	local me = Eyes.watching or View.char()
 	for _, s in View.people() do -- the Skinwalker as somebody hurt too, or its silence would give it away
-		if s ~= me and s ~= View.face() and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
+		if s ~= me and s ~= View.face() and s:GetAttribute("Hurt") and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") then -- hidden, only Client/Breath is heard: this one carried 48 studs and gave them away
 			Sounds.loop(s, 0.55, { name = "Pant", at = s.PrimaryPart, range = 48 })
 		end
 	end
