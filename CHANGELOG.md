@@ -2544,3 +2544,8 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Seen in a Studio copy** (one person, three bots, El Silbón, five rounds): every step of every funnel in order except "First hit" and "Caught everybody" (only outside Studio), the shop with a purchase for Evidence, `LeftAt` "Hunt, as the monster" after a kick. No warning from `Game/Tally`.
 - **Outside Studio:** `tally_test` 207 passed; shop, odds, choice and lessons pass. `countdown_test` fails since `Config.Times.Countdown` is gone (0b231ffa), not because of this.
 - **Not tried:** the code together with the newest `step3` in Studio (the copy was older), two real people, a phone, live.
+### 2026-12-29 18:18 ET | bradyf81's Claude (max quality) | `step3`: tried in the shared place
+- Clock for survivors: seen on the PC and on an iPhone 17 Pro in the simulator, small and faint at 9:52 and 6:38, large and red under a minute with "One minute is left". Brady's own DEV button lay on top of it on phones and stands to the left of it now (`Client/Dev`, not seen yet).
+- 10 minutes with 2 survivors: 9:56 on the clock 4 s into the hunt. Breath: 0.093 a second standing, 0.149 crouching.
+- Lobby timer: `Config.waits` gives the right seconds in 11 cases (joining, full, leaving). Several real people joining one after the other can't be tried on one PC.
+- Bot round with the milder numbers: Skinwalker (`Small`) against 3: 2 got away in 274 s.
