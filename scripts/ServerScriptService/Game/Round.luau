@@ -727,6 +727,7 @@ function Round.start()
 	Odds.start(seated)
 	Purse.start()
 	Calls.start()
+	require(script.Parent.Teach).start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

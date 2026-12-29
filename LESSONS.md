@@ -254,3 +254,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A Highlight ignores fog.** A dark one makes somebody far away stand out in fog or snow instead of hiding them. To hide by distance, fade the body (`LocalTransparencyModifier`).
 - **A colour worked out on paper is a guess.** The hall's warm, strong light turned a worked-out slate gray nearly white. Set it in the place's own light and look, from every seat.
 - **Look at every line a note can show,** not only the first. The longest one had lost its last word (`TextFits` tells).
+
+## From writing the teaching (29 Dec 2026)
+- **A screen can be looked at without Studio.** Run the real client script in plain Luau against a small stand-in for Roblox, write out position, size, text and opacity of everything it made, and draw that in a browser over game pictures at 1280x720, 844x390 and 667x375. It showed three faults no reading had: text too small on a phone, a long tip running off the edge, the same picture twice side by side. It says nothing about fonts, input or timing in a real round.
+- **Take the words of a lesson from the tables the game runs on** (jobs, items, keys) and let a test compare them. Otherwise a mission changes and its lesson goes on teaching the old one.

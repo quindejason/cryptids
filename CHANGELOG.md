@@ -2121,3 +2121,11 @@ On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's
 - **Now** the lights are solid and come and go by their size. They also grow more with the distance (`0.1 + 0.012 x studs`, 0.26 to 4.5): at 60 to 250 studs a trail reads as a string of lights through trees, houses and rock.
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
+
+### 2026-12-29 04:25 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
+On the branch `claude/project-thread-c5ssz5`, **not in the place, not run in Studio, not played.** Why, how and what to try: `plan/TEACHING.md`.
+- **New:** `Shared/Lessons` (all words and pictures), `Client/Teach` (shows them), `Game/Teach` (counts per player what was seen, record field `taught`), `tools/lessons_test.py`. Hooks: one line in `Client/Hud`, two in `Client/Start`, one in `Game/Round`.
+- **What players see:** lines on the lobby's waiting card, a row of basics in the first nights, a card with three pictures for each of the six monsters, a cue in the hunt when the held thing would work, one tip after being caught.
+- **Ready but switched off** until they are in the game: the bandage and the string of cans (`Lessons.Live`).
+- **Tested outside the game:** 274 checks; the real client script run for all six monsters on a PC and two phone sizes without an error, with the cue staying away from a disguised, buried, hidden or unseen monster; every screen drawn from the code and looked at. Fixed on the way: too small on a phone, a long tip off the edge, climbing with the same picture as running.
+- **Open:** a run in Studio, Brady's word on the look, six symbols (`plan/ART-PROMPTS.md`, part 9).
