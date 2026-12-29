@@ -86,7 +86,7 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Miss: seconds until the next light after a missed one. That, and the noise, is all it costs: nothing that is done comes undone. Missed: how many of ten a player misses,
 -- for the seconds a job is worth. Pace: the three parts of a last one, each a little quicker. Between: the breath between two parts
 -- Hands: many at once are faster, but not so many times as fast (1 would be): two 1.5 times, three 1.9, four 2.3
-Config.Tasks = { Beat = 1.75, Rest = 0.75, Miss = 1.1, Missed = 1, Pace = { 1.05, 0.95, 0.82 }, Between = 1.6, Hands = 0.6 }
+Config.Tasks = { Beat = 1.88, Rest = 0.8, Miss = 1.1, Missed = 1, Pace = { 1.05, 0.95, 0.82 }, Between = 1.6, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.

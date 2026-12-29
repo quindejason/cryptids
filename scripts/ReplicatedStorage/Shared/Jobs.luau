@@ -57,7 +57,7 @@ local List = {
 		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }),
 		none(6, "Crank"),
 	} },
-	PumpFuel = { loud = 130, tap = "POUR", game = "swing", pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 8, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
+	PumpFuel = { loud = 130, tap = "POUR", game = "swing", pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 9, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
 	PumpPlugs = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = {
 		nuts(0, { V2(-0.95, 0), V2(-0.57, 0), V2(-0.19, 0), V2(0.19, 0), V2(0.57, 0), V2(0.95, 0) }, "HandPlug"),
 		none(3, "Crank"),
@@ -67,7 +67,7 @@ local List = {
 		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55), V2(0, -0.55) }),
 		none(4, "Crank"),
 	} },
-	PumpClog = { loud = 130, tap = "PULL", game = "swing", pose = "Dig", slip = "Twig", face = FRONT, stages = { none(8, "Rustle") } },
+	PumpClog = { loud = 130, tap = "PULL", game = "swing", pose = "Dig", slip = "Twig", face = FRONT, stages = { none(9, "Rustle") } },
 	TruckStart = { says = "An engine is cranked", loud = 900, final = { "Get it to turn", "It coughs", "Don't let it die" }, tap = "CRANK", game = "turn", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(30) } },
 	RopeBridge = { says = "A winch", loud = 900, final = { "Let the rope out", "It comes down", "Nearly there" }, tap = "CRANK", game = "turn", pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(30) } },
 
@@ -92,7 +92,7 @@ local List = {
 		} },
 	} },
 	Shrine = { loud = 130, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", face = FRONT, stages = { none(9, "FlareLit") } },
-	Rope = { near = 1.3, tap = "PULL", game = "swing", pose = "Pull", stages = { none(8) } },
+	Rope = { near = 1.3, tap = "PULL", game = "swing", pose = "Pull", stages = { none(9) } },
 	BigBell = { near = 1.3, says = "The big bell", loud = 900, final = { "Get it swinging", "It wakes the valley", "Ring him out" }, tap = "PULL", game = "swing", pose = "Pull", many = true, stages = { none(30) } },
 
 	---------------------------------------------------------------- El Silbón
