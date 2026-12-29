@@ -204,7 +204,7 @@ function Purse.dress(actor, id)
 	end
 end
 
--- Evidence that is given once ever, for something Roblox lets a game check (Game/Hall: being in the group). The key is the id of the
+-- Evidence that is given once ever, for something Roblox lets a game check (Game/Odds: joining the group). The key is the id of the
 -- change, so it can't be paid twice, whatever asks twice. True if it was paid now.
 function Purse.gift(player, key, amount)
 	local r = Save.get(player)
@@ -311,7 +311,7 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
-	require(script.Parent.Hall).start(Purse.gift) -- sitting down, chess and the notices in the hall. Here, because Main never comes back from Round.start
+	require(script.Parent.Hall).start() -- sitting down, chess and the notices in the hall. Here, because Main never comes back from Round.start
 	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
 	models.Name = "Lamps"
 	local kit = ServerStorage:FindFirstChild("CinemaKit")

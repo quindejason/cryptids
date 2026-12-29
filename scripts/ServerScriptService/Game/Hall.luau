@@ -28,11 +28,10 @@
      method/builds/hall-games.md). Until then setting them fails, and that is not said in the log more than once.
 
      The notices (CinemaBuilders/HallSigns, the words: Shared/Files.Signs; Brady, 28 Dec: small physical signs, with a reward only where
-     Roblox's rules allow). Whoever is in the group gets Files.GroupGift Evidence once ever (Game/Purse.gift): looked up here when they
-     come, and again when their screen says they were asked to join. The player's attribute InGroup tells their screen to stop asking.
+     Roblox's rules allow). Joining the group gives Evidence and a boost of the odds, once ever: Game/Odds looks it up and gives both.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Joined"    "Plus"    "Knock", glass    "Type", typewriter
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Plus"    "Knock", glass    "Type", typewriter
                    to a screen:   "Knock", where, is it the answer      "Type", where, the UserId of who types
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
@@ -415,44 +414,8 @@ function asks.Type(player, part) -- the typewriter: one line at a time
 	remote:FireAllClients("Type", part.Position, player.UserId)
 end
 
--- The notices. Being in the group is the one thing a game can check, so it is the one thing that pays (Files.GroupGift, once ever).
--- A screen can only say "look again": what counts is what Roblox answers here.
-local gift -- Game/Purse.gift
-local looking = {} -- [player] = true while their group is being looked up
+-- The notices. The group's own is Game/Odds' business: its Evidence and its boost come together, once ever.
 local plusAt = {} -- [player] = when they were last shown Roblox's membership
-local function member(player, tries) -- looks whether they are in the group; a no right after joining may be an old answer, so it looks again
-	if looking[player] or player:GetAttribute("InGroup") then
-		return
-	end
-	looking[player] = true
-	task.spawn(function()
-		for try = 1, tries do
-			local ok, inside = pcall(player.IsInGroupAsync, player, Files.Group)
-			if not player.Parent then
-				break
-			end
-			if ok and inside then
-				player:SetAttribute("InGroup", true) -- their screen stops asking
-				if gift then
-					for _ = 1, 20 do -- their record may still be on its way
-						if gift(player, "Group", Files.GroupGift) or not player.Parent then
-							break
-						end
-						task.wait(3)
-					end
-				end
-				break
-			end
-			if try < tries then
-				task.wait(try == 1 and 15 or 45)
-			end
-		end
-		looking[player] = nil
-	end)
-end
-function asks.Joined(player) -- their screen showed Roblox's own question whether to join
-	member(player, 3)
-end
 function asks.Plus(player) -- Roblox's own page about its membership. Nothing is given here for it
 	if plusAt[player] and os.clock() - plusAt[player] < 20 then
 		return
@@ -473,16 +436,8 @@ function asks.Plus(player) -- Roblox's own page about its membership. Nothing is
 	end)
 end
 
-function Hall.start(give)
-	gift = give
+function Hall.start()
 	State = ReplicatedStorage:WaitForChild("State")
-	local function came(player) -- whoever is in the group already is told so, and gets what the notice promises
-		task.delay(6, member, player, 1)
-	end
-	Players.PlayerAdded:Connect(came)
-	for _, player in Players:GetPlayers() do
-		came(player)
-	end
 	remote.Parent = ReplicatedStorage.Remotes
 	remote.OnServerEvent:Connect(function(player, what, a, b)
 		local now = os.clock()
@@ -493,7 +448,7 @@ function Hall.start(give)
 		asks[what](player, a, b)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player], looking[player], plusAt[player], knocked[player] = nil, nil, nil, nil
+		asked[player], plusAt[player], knocked[player] = nil, nil, nil
 	end)
 	State:GetAttributeChangedSignal("Phase"):Connect(function()
 		if State:GetAttribute("Phase") == "Pick" then

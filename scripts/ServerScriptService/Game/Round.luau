@@ -773,7 +773,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
-	Odds.start(seated)
+	Odds.start(seated, Purse.gift)
 	Pack.start(readyPlayers)
 	Purse.start()
 	Calls.start()
