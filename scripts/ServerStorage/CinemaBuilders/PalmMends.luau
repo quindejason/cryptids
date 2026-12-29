@@ -6,7 +6,7 @@
      What is seen of each palm goes onto its stump. What people bump into, the hinge and the way it falls were right all along. ]]
 return function()
 	local maps = workspace:FindFirstChild("Maps") -- in the shared place
-	local map = assert(workspace:FindFirstChild("ActiveMap") or workspace.Maps:FindFirstChild("ElSilbon") or maps and maps:FindFirstChild("ElSilbon"), "no map here")
+	local map = assert(workspace:FindFirstChild("ActiveMap") or workspace:FindFirstChild("ElSilbon") or maps and maps:FindFirstChild("ElSilbon"), "no map here")
 	local moved, right = 0, 0
 	for i = 1, 100 do
 		local p = map.Props:FindFirstChild("Topple" .. i)
