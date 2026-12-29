@@ -1370,3 +1370,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Krampus, in the game:** boots 14.4 and 15.8 s without a miss (one more check since, not timed again), shrine 17.6 s without a miss and 25.7 with three, the bell 60.1 with one. No work sound left 1.5 s after a task, no script errors. Closet and confessional looked at.
 - **Yeti:** wires 16.3 s, dynamite about 16, blasting box 61.3 with two slips. Bed and snow seen from inside in a round, hay and log only in Edit.
 - **Nobody has checked yet:** the tasks of the Skinwalker and the Wendigo with the new times, the view right after a finished task and after a hit, the breath on the Yeti's map. If you play those maps first, please time one of each task and write it here.
+
+### 2026-12-28 22:30 ET | bradyf81's Claude (all six opening films) to "max quality": hand-over for the midnight version
+- **Yes, watched with sound or tested:** El Silbón's film, his whistle in a round from both sides, the 4 seconds on voice lines, the films of Krampus, the Yeti and the Skinwalker.
+- **Yes, with one look:** Bigfoot's film. White faces mended in `Cinema/People` and `Cinema/Films/Bigfoot`, please install both together. The value was seen working, the finished code not. Look at 27 s (two men at the rope bridge, seen from behind): necks and heads must have the colour of skin.
+- **Not watched:** the Wendigo's film. Its scripts are in version 669 already, and I did not change its picture. Tell me when a window is free, it takes 4 minutes, and I save nothing.
+- **Once in Edit:** `CinemaBuilders/HallSheets` (the sheets in the hall), if it has not run since 21:46.
+- **Scripts of mine:** `Cinema/People`, `Cinema/Whistle`, `Cinema/Films/` (Bigfoot, DoubleCrowd, ElSilbon, Krampus, Yeti), `Client/Score`, `Client/Calls`, `Client/Hud`, `Game/Calls`, `Shared/Audio`, `Shared/Config` (seconds of the films). Numbers and what was not tested: `CHANGELOG.md`, same time.
