@@ -160,6 +160,8 @@ def shoot(name, names):
         sc.render.engine = "BLENDER_EEVEE"
     except TypeError:
         sc.render.engine = "BLENDER_EEVEE_NEXT"
+    if os.environ.get("CYCLES"):                 # a machine without a screen (our cloud): pip install bpy, no window needed
+        sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", int(os.environ["CYCLES"]), False
     w = sc.world = bpy.data.worlds.new("W")
     w.use_nodes = True
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
@@ -208,7 +210,7 @@ def main(name, file, folder=None):
             q = [-(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, (lo[1] + hi[1]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1]]
             rows.append("\t%s = { %s }," % (o.name, ", ".join("%.3f" % v for v in q)))
         print("PROP", n, [kit.tris(o) for o in obs])
-    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written by art/source/%s/props.py, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, folder or name, "\n".join(rows)))
+    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written in art/source/%s, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, folder or name, "\n".join(rows)))
     if os.environ.get("TINY"):
         for i in bpy.data.images:
             if i.size[0] > 16:

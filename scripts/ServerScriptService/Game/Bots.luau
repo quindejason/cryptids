@@ -227,6 +227,7 @@ function Bots.survivor(actor, kit)
 			face(actor, c.root.Position)
 			kit.charms:use(actor)
 		elseif c and not c.killing then
+			kit.topples:pull(actor, c)
 			-- Run at once, straight away from it, and then to whichever spot is furthest from it. Never past it.
 			local here = actor.root.Position
 			local away = flat(here - c.root.Position)
@@ -257,6 +258,9 @@ function Bots.survivor(actor, kit)
 			local arrived = walk(actor, best.Position, 6, function()
 				actor.sprintHeld = true
 				local near, gap = danger()
+				if near then
+					kit.topples:pull(actor, near)
+				end
 				return os.clock() < untilTime and not actor.beingKilled and not (armed(actor) and near and gap < 16)
 			end)
 			if not arrived and os.clock() < untilTime then
@@ -264,6 +268,9 @@ function Bots.survivor(actor, kit)
 			end
 		else
 			actor.sprintHeld = false
+			if kit.helpers:bot(actor) then -- it stands still until that is done
+				continue
+			end
 			if os.clock() > (actor.shoutAt or 0) then
 				local lost = kit.props:FindFirstChild("Lost1") ~= nil
 				Calls.call(actor, Voices.Own[math.random(Voices.Slots)])
@@ -418,6 +425,9 @@ function Bots.cryptid(actor, kit)
 		local near = reach + (target and target.hidden and 2 or -math.clamp(above - 2, 0, 3.5))
 		if target == at and os.clock() - since > 1.5 and flees < 4 then -- it doesn't get any closer to this one: then from as far as its arm reaches
 			near = math.max(near, reach / 0.68 * 0.92)
+		end
+		if target and d < 60 and kit.topples:smash(actor, target) then
+			continue
 		end
 		if target and not outruns and d < near and (target.hidden or Combat.inReach(actor, target)) then -- a window between them: round to the door first
 			face(actor, spot(target))

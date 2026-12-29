@@ -464,6 +464,14 @@ function Round.playOne()
 			end
 			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
 		end
+		local H = Config.Helpers -- the second pocket: one more than there are survivors
+		local bandages = H.Bandages[math.clamp(count, 1, #H.Bandages)]
+		for i = 1, H.On > 0 and count + H.Extra or 0 do
+			local name = i <= bandages and H.Bandage.Name or H.Cans.Name
+			if not kit.boxes:put(name) then
+				kit:scatter(name, 1, map.Points.Flares)
+			end
+		end
 		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
 			for _, s in Actors.survivors() do
 				kit.charms:hold(s, "Flare")
@@ -630,6 +638,11 @@ function Actions.Stun(a)
 			kit.hides:leave(a)
 		end
 		kit.charms:use(a)
+	end
+end
+function Actions.Help(a) -- the second pocket (Game/Helpers)
+	if kit and a.role == "Survivor" then
+		kit.helpers:use(a)
 	end
 end
 function Actions.Heave(a, good)

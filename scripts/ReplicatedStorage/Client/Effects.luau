@@ -21,6 +21,8 @@ local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
 local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
+local Helpers = require(script.Parent.Helpers)
+local Topples = require(script.Parent.Topples)
 local Breath = require(script.Parent.Breath)
 local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
@@ -600,6 +602,9 @@ end
 
 -- What tonight's monster can't stand (Game/Charms)
 On.Charm = Charms.use
+-- The second pocket (Game/Helpers), and what he smashes (Game/Topples)
+On.CansRing, On.CansFall, On.Mended = Helpers.ring, Helpers.fall, Helpers.mended
+On.Smash, On.Smashed = Topples.smash, Topples.shatter
 function On.Charmed(monster, id, seconds, at)
 	Charms.hit(monster, id, seconds, at)
 	local blind = View.Config.Charms[id].Blind

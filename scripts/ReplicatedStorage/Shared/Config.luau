@@ -185,6 +185,7 @@ Config.Second = { On = 0, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
+	Tip = "Blinds it when it is close. Saves a friend it holds", -- the line on the screen while you have one (Client/Held)
 	Breath = 0.5, -- whoever fires one gets so much of their breath back
 	Immunity = 7, -- after a stun ends
 	FlaresPerSurvivor = 0.9, -- how many flares are on the map
@@ -238,6 +239,32 @@ Config.Charms = {
 		Name = "Bag of salt", Short = "Salt", Model = "CharmSalt", Icon = "Salt", Range = 26, Wide = 0.55, Throw = true, Radius = 9, Seconds = 9, Pace = 0.4,
 		Tip = "Throw it in its way, or at a friend you don't trust", Works = "It can't stand the salt. Run!", Hit = "Salt! It burns. Go around it",
 	},
+}
+
+-- What a survivor can bring down behind them (Game/Topples, Client/Topples). Falls: seconds a tree takes, and everything smaller. Stun: seconds, if it hits him; it
+-- shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a fallen tree closed the
+-- way for him for the rest of the night), After: and so long until he can strike. Far: from so many studs it shows itself. PerMap: how many the builder adds.
+Config.Topples = {
+	Falls = { 0.85, 0.6 }, Stun = 2.5, Smash = { 2.5, Bigfoot = 1.3 }, After = 0.35, Far = 20, PerMap = 12,
+	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge" },
+}
+
+-- The second pocket (Game/Helpers, Client/Helpers): R. Extra: so many more than there are survivors lie in the chests. Bandages: how many of them are bandages, by survivors.
+-- On = 0 (F2 > Balance): a night without all of it, to compare.
+-- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
+Config.Helpers = {
+	On = 1, Extra = 1, Bandages = { 1, 1, 1, 2, 2, 3, 3 },
+	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
+		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
+	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly
+		Tip = "Tie it here. When he walks in, all of you see him", Where = "Stand in a door or between two trees, then tie it" },
+}
+-- What stands on the screen for a thing in the hands (Client/Held), by its name
+Config.Carries = {
+	Bone = "Bring it to the grave", ["Blue paint"] = "Paint a door with it, so that it stays out", Dynamite = "Bring it to the tunnel", Present = "Put it in the boots by a door",
+	Firewood = "Put it on the fire", Fuse = "Put it into the box", ["Fuel can"] = "Fill the tank with it", ["Gas can"] = "Fill the tank with it", ["Oil can"] = "Pour it where it is needed",
+	["Windmill part"] = "Build it into the windmill", ["Signal part"] = "Build it into the signal", Battery = "It belongs in the truck", Wheel = "It belongs on the truck", ["Fan belt"] = "It belongs in the truck",
+	Radiator = "It belongs in the truck", ["Spark plugs"] = "They belong in the truck", Headlight = "It belongs on the truck",
 }
 
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.

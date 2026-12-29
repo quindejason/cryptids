@@ -101,4 +101,11 @@ for sheet, names in {
 	end
 end
 
+-- Until the sheet with the new symbols is here (plan/ART-PROMPTS.md): something that says nearly the same
+for name, like in { Bandage = "Person", Cans = "HandBell" } do
+	if not Art.Cells[name] then
+		Art.Cells[name], Art.Sheet[name] = Art.Cells[like], Art.Sheet[like]
+	end
+end
+
 return Art

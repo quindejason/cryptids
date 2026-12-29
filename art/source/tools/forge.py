@@ -476,6 +476,8 @@ def shoot(file, made, out, skin, views, size=700):
         sc.render.engine = "BLENDER_EEVEE"
     except TypeError:
         sc.render.engine = "BLENDER_EEVEE_NEXT"
+    if os.environ.get("CYCLES"):                 # a machine without a screen (our cloud): pip install bpy, no window needed
+        sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", int(os.environ["CYCLES"]), False
     w = sc.world = bpy.data.worlds.new("W")
     w.use_nodes = True
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
