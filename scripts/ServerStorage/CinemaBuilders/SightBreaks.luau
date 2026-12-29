@@ -13,14 +13,18 @@
      Everything is from kits the maps already have. It lies in Scenery.SightBreaks; running it again takes that away first. How it was built and tried: method/builds/sight-breaks.md ]]
 local V3, CF = Vector3.new, CFrame.new
 local FLAT, UP = V3(1, 0, 1), Vector3.yAxis
-local GOAL, SPRINT, ROUND = 4.5, 19.5, 1.17
-local GRID, FAR = 12, 118
+local GOAL, SPRINT, ROUND = 3, 19.5, 1.17
+local GRID, FAR = 12, 100
 local EYE, HEAD, CHEST = 7.5, 5, 3
+local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
+local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
+local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
+local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 29, Bigfoot = 31 }, 30 -- from one large thing to the next at least; from one row to the next
+local MOST = { Double = { 54, 30 } } -- so many large things and rows at most, where 34 and 24 are too few
 
 local PACKS = {
-	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside" }, Krampus = { "TirolTrees", "TirolThings" },
+	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside", "PineWood" }, Krampus = { "TirolTrees", "TirolThings" },
 	Yeti = { "KhangriThings", "TirolTrees" }, Double = { "HollowThings", "PineWood", "PineGear" }, Wendigo = { "SidingTrees", "SidingThings", "TirolTrees", "TirolThings" },
 }
 -- name, long and deep (what it fills), pieces: { piece, x, z, turned, size, how deep in the ground }. soft = one walks through it, but nobody sees through it
@@ -38,13 +42,22 @@ local function field(piece, size, cols, rows, dx, dz)
 	end
 	return list
 end
+local young = { "young spruces", 18, 11, { { "BlackYoung", -6.4, -1.4, 10, 1.3, 0.3 }, { "BlackYoung", -2.6, 2.6, 80, 1.15, 0.3 }, { "BlackYoung", 1.4, -2.2, 200, 1.35, 0.3 }, { "BlackYoung", 5, 2.2, 140, 1.2, 0.3 }, { "BlackYoung", 8, -2, 290, 1.1, 0.3 } } } -- close together, their snow down to the ground
 local TALL = {
-	Bigfoot = { pineA, { "roots of a giant", 19, 33, { { "RootWall", 0, 0, 0, 1, 0.7 } } }, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineA, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "scrub", 24, 15, { { "Scrub", -7, 0, 0, 1.15, 0.6 }, { "Scrub", 0.5, 1, 120, 1.25, 0.6 }, { "Scrub", 7.4, -0.6, 200, 1.1, 0.6 } }, soft = true }, { "reeds", 25, 14, { { "Reeds", -7.6, 0, 0, 1, 0.3 }, { "Reeds", 0, 1.4, 70, 1.08, 0.3 }, { "Reeds", 7.6, -0.4, 150, 1, 0.3 } }, soft = true } },
-	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
+	Bigfoot = { pineA, { "roots of a giant", 19, 33, { { "RootWall", 0, -10, 0, 1, 0.7 } } }, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineA, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
+	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
+	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
-	Double = { { "corn", 27, 13, field("CornRow", 1.08, 3, 3, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	Wendigo = { snowA, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } } },
+	Double = { { "corn", 27, 21, field("CornRow", 1.08, 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "corn", 36, 13, field("CornRow", 1.08, 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
+	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
+}
+local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
+	Bigfoot = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
+	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } } },
+	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
+	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "corn", 18, 12, field("CornRow", 1.08, 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
+	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1, 0.84), 0.1 } } } },
 }
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
@@ -68,9 +81,13 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 	Wendigo = { { { -262, 44 }, { -190, 36 }, { -118, 34 }, { -62, 44 }, { 0, 60 }, { 60, 76 }, { 110, 92 }, { 170, 94 }, { 262, 82 } }, { { -262, -44 }, { -180, -40 }, { -110, -58 }, { -50, -62 }, { 20, -48 }, { 110, -44 }, { 190, -50 }, { 262, -44 } } },
 	Bigfoot = { { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 262, 40 }, { 272, 196 }, { 272, 250 }, { 236, 354 } } },
 }
--- how far from the middle of a thing to use: a large piece, a row
+-- how far from a thing to use to the edge of a large piece, of a row
 local FREE = {
-	Exit = { 40, 30 }, Work = { 24, 13 }, Hide = { 17, 9 }, Box = { 17, 9 }, Start = { 30, 14 }, Item = { 11, 5 }, Mouth = { 14, 8 }, Film = { 17, 8 }, Bank = { 32, 22 }, Track = { 24, 15 }, Rope = { 16, 8 }, Other = { 17, 9 },
+	Exit = { 28, 22 }, Work = { 10, 8 }, Hide = { 8, 6 }, Box = { 8, 6 }, Start = { 11, 8 }, Item = { 2.5, 2 }, Mouth = { 10, 6 }, Film = { 6, 4 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 7, 5 },
+}
+local CLOSER = { -- maps that are full of small things: a little nearer, else nothing finds room. ROOM stays everywhere
+	Wendigo = { Bank = { 19, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
+	Bigfoot = { Bank = { 21, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
 }
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
@@ -78,10 +95,19 @@ local WORK = {
 	Lost = true, Signal = true, CoalPlace = true, CartPlace = true, Slide = true, Pole = true, Plunger = true,
 }
 local ROADS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true }
+local PATH = { Yeti = { Ground = true }, Krampus = { Ground = true } } -- what the paths are made of there
 local LEAFY = { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flower", "Twig", "Tuft", "Stalk", "Stick", "Stones", "Drift", "Reeds", "Brush", "Slash", "Sorrel", "Laurel", "Alder", "Undergrowth", "Sapling", "Young", "Child", "Prints", "Bough", "Scrub", "Bora" }
 
 local function leafy(name)
 	for _, w in LEAFY do
+		if name:find(w) then
+			return true
+		end
+	end
+	return false
+end
+local function dense(name) -- leaves nobody looks through. Reeds, scrub, alder, laurel and brush are thin
+	for _, w in { "^MaizeRow", "^CornRow", "^Thicket", "^Spruce", "^Black[%dY]", "^FarBlack", "^Jack", "^Sapling", "^SnowBank" } do
 		if name:find(w) then
 			return true
 		end
@@ -120,13 +146,15 @@ return function(map, o)
 	land.FilterType, land.FilterDescendantsInstances, land.IgnoreWater = Enum.RaycastFilterType.Include, { Terrain }, false
 	local solid = OverlapParams.new()
 	solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide, solid.MaxParts = Enum.RaycastFilterType.Include, { map.Scenery, map.Props }, true, 1
+	local high = OverlapParams.new()
+	high.FilterType, high.FilterDescendantsInstances, high.RespectCanCollide = Enum.RaycastFilterType.Include, { map.Scenery, map.Props }, true
 	local hard = RaycastParams.new()
 	hard.FilterType, hard.FilterDescendantsInstances, hard.RespectCanCollide, hard.IgnoreWater = Enum.RaycastFilterType.Include, { map.Scenery, map.Props, Terrain }, true, false
 
 	-- what has to stay free
 	local keep, eyes = {}, {}
 	local function hold(at, kind, to)
-		table.insert(keep, { at, FREE[kind], to, kind })
+		table.insert(keep, { at, CLOSER[id] and CLOSER[id][kind] or FREE[kind], to, kind })
 	end
 	for _, d in map.Props:GetDescendants() do
 		local name = d.Name:match("^(%a+)%d*$")
@@ -188,7 +216,7 @@ return function(map, o)
 			for i = 0, b and 4 or 0 do
 				local p = b and a:Lerp(b, i / 4) or a
 				local x, z = math.max(math.abs(p.X) - long / 2, 0), math.max(math.abs(p.Z) - deep / 2, 0)
-				if x * x + z * z < (need - 4) ^ 2 then
+				if x * x + z * z < need ^ 2 then
 					return k[4]
 				end
 			end
@@ -208,7 +236,7 @@ return function(map, o)
 	for _, e in eyes do
 		from, to = from:Min(e.at), to:Max(e.at)
 	end
-	local spots, at_ = {}, {}
+	local spots, at_, field_ = {}, {}, {}
 	for x = from.X - 30, to.X + 30, GRID do
 		for z = from.Z - 30, to.Z + 30, GRID do
 			rest()
@@ -226,12 +254,56 @@ return function(map, o)
 				continue
 			end
 			local s = { at = at, much = (work and 1.5 or 1) * (ROADS[g.Material] and 1.2 or 1), i = #spots + 1 }
+			s.x, s.z = math.round((x - from.X) / GRID), math.round((z - from.Z) / GRID)
+			field_[s.x .. "," .. s.z] = s
 			table.insert(spots, s)
-			local k = x // 48 .. "," .. z // 48
+		end
+	end
+	-- only where one gets to on foot from the start: not the rock around the map
+	local edge = RaycastParams.new()
+	edge.FilterType, edge.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { map:FindFirstChild("Border") }
+	local seen, queue = {}, {}
+	for _, d in map.Points:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent.Name:find("SurvivorSpawns") then
+			for _, s in spots do
+				if not seen[s] and (s.at - d.Position).Magnitude < 17 then
+					seen[s] = true
+					table.insert(queue, s)
+				end
+			end
+		end
+	end
+	while #queue > 0 do
+		local s = table.remove(queue)
+		for i = -2, 2 do
+			for j = -2, 2 do
+				local n = field_[s.x + i .. "," .. s.z + j]
+				if n and not seen[n] then
+					local v = n.at - s.at
+					local wall = map:FindFirstChild("Border") and workspace:Raycast(s.at + UP * 3, v, edge)
+					if math.abs(v.Y) < 0.75 * (v * FLAT).Magnitude and not wall then
+						local mid = workspace:Raycast(s.at + v / 2 + UP * 30, UP * -60, land)
+						if mid and math.abs(mid.Position.Y - s.at.Y - v.Y / 2) < 5 and (math.max(math.abs(i), math.abs(j)) < 2 or mid.Material ~= Enum.Material.Water) then
+							seen[n] = true
+							table.insert(queue, n)
+						end
+					end
+				end
+			end
+		end
+	end
+	local reached = {}
+	for _, s in spots do
+		if seen[s] then
+			table.insert(reached, s)
+			s.i = #reached
+			local k = s.at.X // 48 .. "," .. s.at.Z // 48
 			at_[k] = at_[k] or {}
 			table.insert(at_[k], s)
 		end
 	end
+	local outside = #spots - #reached
+	spots = reached
 	local function around(at, far)
 		local out = {}
 		for i = (at.X - far) // 48, (at.X + far) // 48 do
@@ -247,12 +319,29 @@ return function(map, o)
 		return out
 	end
 
+	-- nobody runs off the map or into the river: only sides with ground to run on count
+	for _, s in spots do
+		s.side = table.create(8, 0)
+		for _, n in around(s.at, 52) do
+			if n[2] > 22 then
+				local v = n[1].at - s.at
+				local turn = math.deg(math.atan2(v.Z, v.X))
+				for k = 1, 8 do
+					if math.abs((turn - (k - 1) * 45 + 180) % 360 - 180) <= 32 then
+						s.side[k] += 1
+					end
+				end
+			end
+		end
+		rest()
+	end
+
 	-- leaves stop no ray, but nobody looks through a thicket: boxes stand in for them while we measure
 	local function measure()
 		local stand = Instance.new("Folder")
 		stand.Name = "SightBreaksLeaves"
 		for _, d in map.Scenery:GetDescendants() do
-			if d:IsA("MeshPart") and not d.CanQuery and d.Transparency < 0.5 then
+			if d:IsA("MeshPart") and not d.CanQuery and d.Transparency < 0.5 and dense(d.Name) then
 				local h = half(d.CFrame, d.Size)
 				if h.Y > 2.4 and math.min(h.X, h.Z) > 1.4 then
 					local g = workspace:Raycast(d.Position + V3(0, 4, 0), V3(0, -h.Y - 12, 0), land)
@@ -292,7 +381,7 @@ return function(map, o)
 		local sees, all, inTime, sum, bad = 0, 0, 0, 0, 0
 		for _, s in spots do
 			rest()
-			s.best = table.create(8, FAR)
+			s.best, s.cover = table.create(8, FAR), {}
 			local list = around(s.at, FAR)
 			table.sort(list, function(a, b)
 				return a[2] < b[2]
@@ -310,7 +399,10 @@ return function(map, o)
 					local off = math.abs((turn - (k - 1) * 45 + 180) % 360 - 180)
 					need = need or off <= 45 and s.best[k] > d
 				end
-				if need and hidden(s.at, q.at) then
+				if (need or d <= NEAR) and hidden(s.at, q.at) then
+					if d <= NEAR then
+						table.insert(s.cover, { q, turn, d })
+					end
 					for k = 1, 8 do
 						local off = math.abs((turn - (k - 1) * 45 + 180) % 360 - 180)
 						if off <= 45 and s.best[k] > d then
@@ -318,9 +410,9 @@ return function(map, o)
 							open -= 1
 						end
 					end
-					if open == 0 then
-						break
-					end
+				end
+				if open == 0 and d > NEAR then
+					break
 				end
 			end
 			local far = 0
@@ -330,22 +422,46 @@ return function(map, o)
 			end
 			sees += far / 16
 			for k = 1, 8 do
+				if s.side[k] < SIDE then
+					continue
+				end
 				local t = s.best[k] * ROUND / SPRINT
 				all += 1
 				sum += t
 				inTime += t <= GOAL and 1 or 0
-				bad += t > 6 and 1 or 0
+				bad += t > 4.5 and 1 or 0
 			end
 		end
 		stand:Destroy()
-		return { inTime = inTime / all * 100, mean = sum / all, bad = bad / all * 100, sees = sees / #spots }
+		-- really away: the first cover in time, and from there the next one in time, before it comes round the corner
+		local away = 0
+		for _, s in spots do
+			for k = 1, 8 do
+				if s.side[k] < SIDE then
+					continue
+				end
+				local fine = false
+				for _, c in s.cover do
+					if math.abs((c[2] - (k - 1) * 45 + 180) % 360 - 180) <= 45 then
+						for j = -1, 1 do
+							fine = fine or c[1].best[(k - 1 + j) % 8 + 1] <= NEAR
+						end
+					end
+					if fine then
+						break
+					end
+				end
+				away += fine and 1 or 0
+			end
+		end
+		return { away = away / all * 100, inTime = inTime / all * 100, mean = sum / all, bad = bad / all * 100, sees = sees / #spots }
 	end
 	local function say(what, m)
-		return ("%s %s: hidden within %.1f s in %.0f of 100 runs, on average after %.1f s, longer than 6 s in %.0f of 100. One sees %.0f studs on average"):format(id, what, GOAL, m.inTime, m.mean, m.bad, m.sees)
+		return ("%s %s: hidden within %.1f s in %.0f of 100 runs, and again behind something else within %.1f s more in %.0f. On average after %.1f s, longer than 4.5 s in %.0f of 100. One sees %.0f studs on average"):format(id, what, GOAL, m.inTime, GOAL, m.away, m.mean, m.bad, m.sees)
 	end
 	local lines = {}
 	local before = measure()
-	table.insert(lines, say("before", before) .. (", %d places"):format(#spots))
+	table.insert(lines, say("before", before) .. (", %d places (%d more nobody gets to)"):format(#spots, outside))
 	if o.measure then
 		return lines[1]
 	end
@@ -407,7 +523,7 @@ return function(map, o)
 		return nil
 	end
 	local function level(cf, long, deep, most) -- the ground under it: lowest, highest
-		local lo, hi = math.huge, -math.huge
+		local lo, hi, onRoad = math.huge, -math.huge, 0
 		for _, x in { -0.5, -0.25, 0, 0.25, 0.5 } do
 			for _, z in { -0.5, 0, 0.5 } do
 				local p = cf * V3(x * long, 0, z * deep)
@@ -415,8 +531,14 @@ return function(map, o)
 				if not g or g.Material == Enum.Material.Water then
 					return no("water")
 				end
-				if ROADS[g.Material] then
-					return no("road")
+				if g.Material == Enum.Material.Ice then
+					return no("on the ice")
+				end
+				if ROADS[g.Material] or PATH[id] and PATH[id][g.Material.Name] then
+					onRoad += 1
+					if onRoad > 1 then
+						return no("road")
+					end
 				end
 				lo, hi = math.min(lo, g.Position.Y), math.max(hi, g.Position.Y)
 			end
@@ -442,6 +564,14 @@ return function(map, o)
 		if #workspace:GetPartBoundsInBox(cf * CF(0, 4.6 + up / 2, 0), V3(long + ROOM * 2, 5.6 + up, deep + side * 2), solid) > 0 then
 			return no("no room")
 		end
+		if which == 2 then -- a row is a step: nobody may get from it onto a crag, a roof or a wreck, where he can't follow
+			for _, d in workspace:GetPartBoundsInBox(cf * CF(0, up + 8, 0), V3(long + 18, 5, deep + 18), high) do
+				local h = half(d.CFrame, d.Size)
+				if math.min(h.X, h.Z) > 2.2 and not d:IsDescendantOf(folder) then
+					return no("a height beside it")
+				end
+			end
+		end
 		if lies(cf, long, deep) then
 			return no("something lies there")
 		end
@@ -457,18 +587,18 @@ return function(map, o)
 		end
 		return true
 	end
-	local goal = GOAL * SPRINT / ROUND
+	local goal = AIM
 	local function gain(at) -- how much running this would help, and which way they come
 		local much, c, s = 0, 0, 0
-		for _, n in around(at, goal - 8) do
+		for _, n in around(at, goal - 4) do
 			local p, d = n[1], n[2]
-			if d < 15 then
+			if d < 12 then
 				continue
 			end
 			local v = at - p.at
 			local turn = math.atan2(v.Z, v.X)
 			for k = 1, 8 do
-				if p.best[k] > goal and math.abs((math.deg(turn) - (k - 1) * 45 + 180) % 360 - 180) <= 42 then
+				if p.side[k] >= SIDE and p.best[k] > goal and math.abs((math.deg(turn) - (k - 1) * 45 + 180) % 360 - 180) <= 42 then
 					much += p.much
 					c += math.cos(2 * turn) * p.much
 					s += math.sin(2 * turn) * p.much
@@ -478,7 +608,7 @@ return function(map, o)
 		return much, math.atan2(s, c) / 2
 	end
 	local function helps(at)
-		for _, n in around(at, goal - 8) do
+		for _, n in around(at, goal - 4) do
 			local p, d = n[1], n[2]
 			local v = at - p.at
 			local turn = math.deg(math.atan2(v.Z, v.X))
@@ -492,6 +622,12 @@ return function(map, o)
 	local function say2(kind, cf)
 		local p = cf.Position - centre
 		table.insert(placed, ("%s %.0f %.0f"):format(kind, p.X, p.Z))
+	end
+	local paint = {} -- the colour the maps gave each piece in the end: a new one looks like the ones that stand there
+	for _, d in map.Scenery:GetDescendants() do
+		if d:IsA("MeshPart") and not d:IsDescendantOf(folder) then
+			paint[d.Name .. d.MaterialVariant] = paint[d.Name .. d.MaterialVariant] or d.Color
+		end
 	end
 	local function lay(kind, cf)
 		for _, p in kind[4] do
@@ -539,16 +675,16 @@ return function(map, o)
 	end
 
 	-- the large things, the barest place first
-	local most, rows = o.tall or 26, o.low or 26
-	local tried = {}
-	for _ = 1, 400 do
+	local most, rows = o.tall or MOST[id] and MOST[id][1] or 34, o.low or MOST[id] and MOST[id][2] or 24
+	local tried, turn_, last = {}, 1, 0
+	for _ = 1, 900 do
 		if #tall >= most then
 			break
 		end
 		rest()
 		local best, much, axis = nil, 0, 0
 		for _, s in spots do
-			if not tried[s.i] and apart(tall, s.at, APART) then
+			if not tried[s.i] and apart(tall, s.at, APART[id] or 38) then
 				if not s.gain or s.old then
 					s.gain, s.axis = gain(s.at)
 					s.old = false
@@ -558,18 +694,35 @@ return function(map, o)
 				end
 			end
 		end
-		if not best or much < (o.least or 14) then
-			break
+		if not best or much < (o.least or 5) then
+			if turn_ == 3 then
+				break
+			end
+			turn_ += 1 -- what we counted on and what is really hidden now are two things: look again, twice
+			local n = #tall
+			measure()
+			for _, s in spots do
+				s.old = true
+			end
+			table.clear(tried)
+			if o.why and n ~= last then
+				table.clear(o.why)
+			end
+			if n == last then
+				break
+			end
+			last = n
+			continue
 		end
 		tried[best.i] = true
-		local done = false
-		for n = 1, #TALL[id] do
-			local kind = TALL[id][(#tall + n - 1) % #TALL[id] + 1]
+		local done, was = false, table.clone(why)
+		for n = 1, #TALL[id] + #SMALL[id] do
+			local kind = n <= #TALL[id] and TALL[id][(#tall + n - 1) % #TALL[id] + 1] or SMALL[id][(#tall + n) % #SMALL[id] + 1]
 			for _, turn in { 0, 25, -25, 50, -50, 90 } do
 				local wide = kind[2] >= kind[3]
 				-- they run along axis (x to z): the long side lies across it
 				local yaw = -axis + math.pi / 2 + math.rad(turn) + (wide and 0 or math.pi / 2)
-				for _, off in { V3(), V3(5, 0, 0), V3(-5, 0, 0), V3(0, 0, 5), V3(0, 0, -5) } do
+				for _, off in { V3(), V3(5, 0, 0), V3(-5, 0, 0), V3(0, 0, 5), V3(0, 0, -5), V3(6, 0, 6), V3(-6, 0, 6), V3(6, 0, -6), V3(-6, 0, -6) } do
 					local cf = fits(best.at + off, yaw, kind[2], kind[3], 1, kind.soft and 4 or 3)
 					if cf then
 						lay(kind, cf)
@@ -602,6 +755,15 @@ return function(map, o)
 				break
 			end
 		end
+		if not done and o.why then -- why nothing came to stand there
+			local p, list = best.at - centre, {}
+			for r, n in why do
+				if n > (was[r] or 0) then
+					table.insert(list, r .. " " .. n - (was[r] or 0))
+				end
+			end
+			table.insert(o.why, ("%.0f %.0f (%.0f): %s"):format(p.X, p.Z, much, table.concat(list, ", ")))
+		end
 	end
 	-- rows of their own, where the next large thing is far away and nothing to climb is near
 	local order = table.clone(spots)
@@ -633,6 +795,11 @@ return function(map, o)
 		end
 	end
 
+	for _, d in folder:GetDescendants() do
+		if d:IsA("MeshPart") then
+			d.Color = paint[d.Name .. d.MaterialVariant] or d.Color
+		end
+	end
 	local after = measure()
 	table.insert(lines, say("after", after))
 	local parts = 0
