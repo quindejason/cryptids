@@ -1036,8 +1036,8 @@ function Chain.value() -- what goes to the server: with the key, and again and a
 end
 
 -- Whom could he catch from here? Nobody who is caught, dead, away or in a hiding place, and only who he sees all of (Shared/Chain, open): it never gives anybody away.
-local clear = RaycastParams.new()
-clear.FilterType, clear.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local sight = RaycastParams.new()
+sight.FilterType, sight.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local function catchable(char)
 	local people = {}
 	for _, s in View.actors("Survivor") do
@@ -1045,11 +1045,11 @@ local function catchable(char)
 			table.insert(people, { s, s.PrimaryPart.Position, s.PrimaryPart.AssemblyLinearVelocity })
 		end
 	end
-	clear.FilterDescendantsInstances = View.actors()
+	sight.FilterDescendantsInstances = View.actors()
 	local head = char:FindFirstChild("Head")
 	local from = head and head.Position or char.PrimaryPart.Position + V3(0, 3, 0)
 	return people, function(p)
-		return Flight.open(from, char.PrimaryPart.Position, p[2], clear)
+		return Flight.open(from, char.PrimaryPart.Position, p[2], sight)
 	end
 end
 local preyAt, preyIs = 0, false

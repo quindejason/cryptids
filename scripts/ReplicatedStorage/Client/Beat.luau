@@ -265,7 +265,7 @@ local function result(b, grade, late) -- grade: nil = missed, late: nobody press
 	gone(b)
 	b.o.press(grade, late)
 end
-local function back(b, grade) -- bounce, the first of the two: it turns round at once, and the other light is on the opposite side
+local function turned(b, grade) -- bounce, the first of the two: it turns round at once, and the other light is on the opposite side
 	local clock = os.clock()
 	b.first, b.way = grade, -b.way
 	local far = ((b.zone + 0.5 - b.at) * b.way) % 1
@@ -279,7 +279,7 @@ local function met(b) -- pressed: once for a ring, twice for a bounce
 	local grade = graded(b)
 	if b.o.kind == "bounce" and grade then
 		if not b.first then
-			back(b, grade)
+			turned(b, grade)
 			return
 		end
 		grade = RANK[b.first] < RANK[grade] and b.first or grade
