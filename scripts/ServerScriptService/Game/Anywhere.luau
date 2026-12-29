@@ -37,10 +37,12 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
--- What the monster reads where one of them is done, by its icon. says = "..." in the list of kinds wins
-local SAYS = {
-	Lost = "Somebody was dug out", SignalFire = "A signal fire burns", Bone = "Bones are buried", Chime = "A chime hangs still", Logs = "Logs are gone", Pump = "A pump runs",
-	Boots = "A boot is full", Shrine = "A shrine burns", Dynamite = "A slide is cleared", Wire = "Wires are joined", Gate = "A house is boarded up", Grave = "A grave is open",
+-- What is heard where one of them is done, and what the monster reads there, by its icon: { word, sound, volume, speed }. says = "..." in the list of kinds wins. Everybody hears it from
+-- Config.Noise.Done studs; he sees the sign only as far as he hears it (Brady, 29 Dec 2026: "any noise indicator u get is smth u can ACTUALLY hear in game")
+local DONE = {
+	Lost = { "Somebody was dug out", "Gasp", 1 }, SignalFire = { "A signal fire burns", "FireWhoosh", 0.8 }, Bone = { "Bones are buried", "Bones", 1 }, Chime = { "A chime hangs still", "Bell", 0.4, 1.1 },
+	Logs = { "Logs are gone", "Collapse", 1 }, Pump = { "A pump runs", "TruckStart", 0.7, 1.25 }, Boots = { "A boot is full", "Bell", 0.3, 1.7 }, Shrine = { "A shrine burns", "Bell", 0.35, 1.35 },
+	Dynamite = { "A slide is cleared", "RockFall", 1 }, Wire = { "Wires are joined", "Breaker", 0.9 }, Gate = { "A house is boarded up", "DoorSafe", 0.8 }, Grave = { "A grave is open", "LogDrop", 1, 0.8 },
 }
 
 -- How many, by survivors at the start, 1 to 7: of the kind that matters most on the map, and of the other one. Brady, 29 Dec 2026: "it should go back to being 1.5x tasks times
@@ -201,15 +203,15 @@ end
 
 function Anywhere:did(i, at)
 	local k = self.kinds[i]
+	local d = DONE[k.icon] or { "Something is done here", "Lever", 1 }
+	if at then
+		self.kit:sound(d[2], at, d[3], Config.Noise.Done, d[4], k.says or d[1], true)
+	end
 	if k.got >= k.need then
 		return
 	end
 	k.got += 1
 	self:tell()
-	local c = Actors.cryptid()
-	if c and c.player and at then
-		Effect:FireClient(c.player, "Ripple", at, k.says or SAYS[k.icon] or "Something is done here")
-	end
 	if k.got == k.need and k.close then
 		k.close()
 	end
@@ -235,10 +237,6 @@ function Anywhere.final(kit, places, done)
 		local told, t = false, nil
 		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
 			step = function(n, all)
-				local c = Actors.cryptid()
-				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1], true)
-				end
 				if not told and n >= all * 0.35 then
 					told = true
 					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way

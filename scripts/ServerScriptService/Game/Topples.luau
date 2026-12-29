@@ -34,9 +34,9 @@ function Topples:land(o)
 	local part = o.part
 	part:PivotTo(o.to)
 	part.CanCollide = false
-	self.kit:sound(o.tree and "LogDrop" or "PlankDrop", o.to.Position + o.to.UpVector * o.long / 2, 1, 150)
+	self.kit:sound(o.tree and "LogDrop" or "PlankDrop", o.to.Position + o.to.UpVector * o.long / 2, 1, 150, nil, "Something falls")
 	if not o.tree then
-		self.kit:sound("LogDrop", o.to.Position + o.to.UpVector * o.long / 2, 0.7, 120, 1.3)
+		self.kit:sound("LogDrop", o.to.Position + o.to.UpVector * o.long / 2, 0.7, 120, 1.3, false)
 	end
 	local c, now = Actors.cryptid(), os.clock()
 	if c and c.alive and not c.killing and not c.under and now >= c.immuneUntil then
@@ -152,7 +152,7 @@ function Topples:fell(o, a)
 	CollectionService:RemoveTag(o.part, "Near")
 	o.part.CanCollide = false
 	o.part:SetAttribute("Fell", workspace:GetServerTimeNow())
-	self.kit:sound(o.tree and "HouseCreak" or "GateSqueal", o.part, 1, 120)
+	self.kit:sound(o.tree and "HouseCreak" or "GateSqueal", o.part, 1, 120, nil, "Something gives way")
 	Tally.tool(a, word(o), "Used")
 	task.delay(T.Falls[o.tree and 1 or 2], self.land, self, o)
 end

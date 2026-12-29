@@ -2,10 +2,12 @@
        a dot in the middle · one line that fits the moment, with its key in a thin outline · a wide title when the hunt begins ·
        a small sign near where the monster heard something: a direction, no address (Config.Noise.Rough). It stays there and fades. It never follows anybody.
      Cues.title(text)                    a title that is gone after a second and a half
-     Cues.heard(position, words, range, o)  a ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
+     Cues.noise(name, where, words, range, o)  the sound and its sign in one: THE way to show a noise. The monster hears it as far as it sees the sign, everybody else just hears it.
+                                         words = nil or false: only the sound. o as below, and o.volume, o.speed, o.work = true: somebody's work, survivors hear it only close by (Sounds.work)
+     Cues.heard(position, words, range, o)  only the sign, for what makes its sound by itself (Client/Steps, Client/Breath) or is seen and not heard. A ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
                                          word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
                                          person never fills the screen. o.near: closer than that no word is needed (9 studs). o.ring: how big, in studs
-     Cues.sound(name, position, range)   the same for a sound of the map: see Known
+     Cues.word(name)                     the word for a sound of the map: see Known
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -14,6 +16,7 @@ local View = require(script.Parent.View)
 local Chain = require(script.Parent.Chain)
 local Faces = require(script.Parent.Faces)
 local Senses = require(script.Parent.Senses)
+local Sounds = require(script.Parent.Sounds)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Middle = Vector2.new(0.5, 0.5)
 
@@ -203,10 +206,20 @@ local heard = {}
 local Noise = View.Config.Noise
 local STAY = Noise.Stay
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
+function Cues.listens() -- signs are shown on this screen now
+	return View.role() == "Cryptid" and View.phase() == "Hunt" and View.playing() and not View.State:GetAttribute("Ending") and View.smoked() <= 0.3
+end
 function Cues.heard(position, text, range, o)
 	o = o or {}
-	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") or View.smoked() > 0.3 then
+	if not Cues.listens() then
 		return
+	end
+	local bench = ReplicatedStorage:FindFirstChild("SignBench") -- only in a test (DevTools/Signs)
+	if bench and not o.seen then
+		local away = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
+		if away <= range and away >= (o.near or 9) then
+			bench:Fire(text, position, away, range)
+		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
 	if far > range or far < (o.near or 9) then
@@ -217,14 +230,14 @@ function Cues.heard(position, text, range, o)
 		local off, turn = math.min(far * Noise.Rough, Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
 		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
-	for i = #heard, 1, -1 do -- somebody works at a machine: the place says one thing, not "A winch" and "A machine" on top of each other. The word for the work wins
+	for i = #heard, 1, -1 do -- a job is done there: that is the one thing the place says now
 		local h = heard[i]
-		if (h.from - from).Magnitude < 8 and h.key ~= o.key then
-			if o.under then
-				return
-			elseif h.under then
+		if not (o.key or h.key) and (h.from - from).Magnitude < 14 then
+			if o.done then
 				h.box:Destroy()
 				table.remove(heard, i)
+			elseif h.done and os.clock() - h.since < 1.5 then
+				return
 			end
 		end
 	end
@@ -249,9 +262,13 @@ function Cues.heard(position, text, range, o)
 		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
 		arcs[i] = View.make("UIStroke", { Color = o.seen and Hot or View.Bone, Thickness = 1.5 }, ring)
+		if o.seen then -- rings mean a noise. Whom he sees has a dot
+			ring.Visible = i == 1
+			ring.BackgroundColor3, ring.BackgroundTransparency = Hot, 0
+		end
 	end
 	table.insert(heard, {
-		key = o.key, under = o.under, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, done = o.done, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
 	})
@@ -287,10 +304,21 @@ local function stepMarked(char)
 		end
 	end
 end
-function Cues.sound(name, position, range)
-	if Known[name] then
-		Cues.heard(position, Known[name], range)
+function Cues.word(name)
+	return Known[name]
+end
+function Cues.noise(name, where, text, range, o)
+	o = o or {}
+	if o.work and View.role() == "Survivor" then
+		return Sounds.work(name, where, o.volume, o.speed, range >= View.Config.Noise.Loud)
+	elseif not (text and Cues.listens()) then
+		return Sounds.at(name, where, o.volume, range, o.speed)
 	end
+	local p = Sounds.told(name, where, o.volume, range, o.speed)
+	if p then -- no sound, no sign
+		Cues.heard(typeof(where) == "Vector3" and where or where.Position, text, range, o)
+	end
+	return p
 end
 
 -- Two signs on top of each other can't be read. The younger one gives way: the same word is said once, another word goes one line up. x, y: where they stand

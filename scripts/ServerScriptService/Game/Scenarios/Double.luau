@@ -207,7 +207,6 @@ return function(kit)
 		end
 		pile(d)
 		show(d, 0)
-		kit:noise(d.part, false, "Hammering")
 		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { kind = "Task" })
 		local t
 		t = kit:task(d.part, {
@@ -219,7 +218,6 @@ return function(kit)
 				todo[d.part]()
 				d.shut = true
 				show(d, 9)
-				kit:sound("DoorSafe", d.part, 0.8, 200)
 				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is boarded up. It can't get in")
 				clawable(d)
 				jobs:did(1, d.part.Position)
@@ -229,7 +227,6 @@ return function(kit)
 		busy[d.part] = t
 		todo[d.part] = function()
 			todo[d.part], busy[d.part] = nil, nil
-			d.part:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
@@ -305,7 +302,6 @@ return function(kit)
 		if ground then -- the tenth one lies on a slope
 			Spots.settle(parts, CFrame.new(ground) * at.CFrame.Rotation, Vector3.new(4, 0, 6.6))
 		end
-		kit:noise(at, false, "Digging")
 		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { kind = "Task" })
 		local t
 		t = kit:task(at, {
@@ -343,7 +339,6 @@ return function(kit)
 		busy[at] = t
 		todo[at] = function()
 			todo[at], busy[at] = nil, nil
-			at:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
@@ -355,14 +350,6 @@ return function(kit)
 		for _, at in chosen.GraveAt do
 			if todo[at] then
 				todo[at]()
-			end
-		end
-	end)
-	kit:everyTick(function() -- he hears where they are at it (Client/Noises)
-		for part, t in busy do
-			local on = next(t.workers) ~= nil
-			if part:GetAttribute("On") ~= on then
-				part:SetAttribute("On", on)
 			end
 		end
 	end)
@@ -475,7 +462,6 @@ return function(kit)
 		folder.Name, folder.Parent = "Way out", map
 		ray(ghost(foot, folder), ghost(foot + Vector3.new(0, 90, 0), folder), 11, NumberSequence.new(0.55, 1), folder) -- to be seen over the trees
 		local crank = props["TruckCrank" .. road.i]
-		kit:noise(crank, false, "Somebody cranks a truck")
 		table.insert(places, { part = crank, title = road.title, label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine",
 			said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " runs. Climb on the back", sound = "TruckStart", way = road,
 			step = function(n) -- all over the map, with every turn
@@ -494,7 +480,6 @@ return function(kit)
 		leave:unlock(place.way)
 		props["Truck" .. i]:SetAttribute("Running", true) -- Client/Getaway
 		busy[place.part] = nil
-		place.part:SetAttribute("On", false)
 		place.part.Lever:Destroy()
 		for _, d in place.part:GetChildren() do
 			if d:IsA("BasePart") then

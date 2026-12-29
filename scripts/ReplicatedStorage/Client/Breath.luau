@@ -135,7 +135,9 @@ local turn = setmetatable({}, { __mode = "k" })
 -- where: nil = my own, straight to the ears
 local function breathe(char, name, volume, where, range, speed)
 	Sounds.fade(now[char], 0.15)
-	if where then
+	if where and Cues.listens() then -- the monster sees it, so it has to be heard from there (range: at least as far as it is away)
+		now[char] = Sounds.told(name, where, volume, range, speed)
+	elseif where then
 		now[char] = Sounds.at(name, where, volume, range, speed)
 	else
 		now[char] = Sounds.play(name, volume, speed)
@@ -167,7 +169,7 @@ function Breath.out(char, kind, heard, range)
 			return
 		end
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
-		where, volume, far = at, gasp and HISGASP or HIS, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
+		where, volume, far = at, gasp and HISGASP or HIS, math.max(range, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.05)
 		puff(at, hungry and 3.4 or 1.6)
 		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
 	elseif not mine then

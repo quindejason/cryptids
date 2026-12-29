@@ -13,6 +13,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Breath = require(script.Parent.Breath)
+local Cues = require(script.Parent.Cues)
 local Climb = require(ReplicatedStorage.Shared.Climb)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local V = View.Config.Survivor.Vault
@@ -59,14 +60,14 @@ local function go(char, root, at, kind, speed)
 end
 
 -- Cloth, a hand on wood, feet on the other side. How far it carries is the price of the fast way.
-function Vault.sound(root, kind, own)
+function Vault.sound(root, kind, own, char) -- char: somebody else climbs. The monster reads it with the thud
 	local far, loud = View.ear(V.Heard[kind]), kind == "Slow" and 0.35 or (kind == "Medium" or kind == "Tired") and 0.75 or 1
 	if own then
 		Sounds.play("Swing", 0.3 * loud, 0.9)
 		task.delay(0.08, Sounds.play, "LogDrop", 0.35 * loud, 1.25)
 	else
-		Sounds.at("Swing", root, 0.5 * loud, far)
-		task.delay(0.08, Sounds.at, "LogDrop", root, loud, far, 1.25)
+		Sounds.at("Swing", root, 0.5 * loud, View.role() == "Survivor" and math.min(far, View.Config.Noise.Level.Around) or far)
+		task.delay(0.08, Cues.noise, "LogDrop", root, char and View.Config.Noise.Climb[1], far, { volume = loud, speed = 1.25, key = char, work = true })
 	end
 end
 

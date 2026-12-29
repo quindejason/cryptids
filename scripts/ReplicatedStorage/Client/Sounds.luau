@@ -13,7 +13,8 @@ local Mimic = require(script.Parent:WaitForChild("Mimic"))
 local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
 -- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
-local Sounds = { hush = 0, muffle = 0 }
+-- wind: 0 = the night as always, 1 = the worst of a gust or the Yeti's whiteout (Client/Score)
+local Sounds = { hush = 0, muffle = 0, wind = 0 }
 
 local rack = Instance.new("Folder")
 rack.Name = "SoundRack"
@@ -125,7 +126,7 @@ end
 
 -- A voice: heard as far as its words are shown, and there still twice as loud as the wind. Until 29 Dec 2026 it was down to 0.22 at the end, under the wind (0.026 against 0.03 to 0.04):
 -- the arrow stood there and nobody was heard (Brady: "a visual indicator with no actual audio"). How far away it is tells the filter in Sounds.voice.
-local CARRIES = { [0] = 1, [0.1] = 1, [0.35] = 0.88, [0.7] = 0.76, [1] = 0.65, [1.1] = 0 }
+local CARRIES = { [0] = 1, [0.08] = 1, [0.35] = 0.76, [0.7] = 0.53, [1] = 0.4, [1.1] = 0 }
 local function emitter(where, range, curve)
 	local holder = where
 	if typeof(where) == "Vector3" then
@@ -142,16 +143,42 @@ local function emitter(where, range, curve)
 end
 
 -- From a part or a position. range: how many studs away it fades to nothing.
-function Sounds.at(name, where, volume, range, speed)
+function Sounds.at(name, where, volume, range, speed, curve)
 	local take = where and pick(name)
 	if not take then
 		return
 	end
-	local e, holder = emitter(where, range)
+	local e, holder = emitter(where, range, curve)
 	local p = player(take, volume or 1, e)
 	wire(p, e)
 	start(p, take, speed, nil, holder == where and e or holder)
 	return p
+end
+
+-- Noises that tell the monster something, and the same noises for everybody else. How loud they are is decided by who listens (Config.Noise.Level, Brady's words are there).
+-- Sounds.at fades to nothing at its range, so at the edge there stood a sign and nothing was heard.
+-- LEVEL: how loud each recording is with its gain, loudest 0.3 s, measured in the game on 29 Dec 2026 (method/sound-levels.md). A new sound with a sign: measure it and write it down here.
+local L = View.Config.Noise.Level
+local EAR = 0.7 -- of that arrives, from right beside you: a place in the world loses 3 dB against the bare recording (measured, 29 Dec 2026)
+local LEVEL = {
+	RunMud = 0.113, RunGrass = 0.128, RunDirt = 0.13, RunSnow = 0.099, RunIce = 0.089, RunWood = 0.133, RunWater = 0.114, RunStone = 0.124, RunMetal = 0.082, RunFloor = 0.12,
+	HideOut = 0.108, HideGo = 0.098, HideGasp = 0.12, HideIn = 0.122, Swing = 0.12, LogDrop = 0.117, FloorCreak = 0.058, GateSqueal = 0.148, Lever = 0.136, HoodSlam = 0.175, Breaker = 0.115,
+	Static = 0.187, DynamiteSet = 0.106, DynamiteBox = 0.122, Plunger = 0.146, FireWhoosh = 0.146, FireOut = 0.157, Pickup = 0.099, RockFall = 0.156, TruckStart = 0.278, Bell = 0.235, Clank = 0.144,
+	Splash = 0.218, Twig = 0.103, Snap = 0.145, Gasp = 0.139, Bones = 0.115, Boom = 0.23, WorkSpark = 0.111, PlankDrop = 0.04, Rustle = 0.092, Crank = 0.102, Ratchet = 0.114, SheetPull = 0.086,
+	Pour = 0.139, Dig = 0.075, Knock = 0.079, FlareLit = 0.172, FuseFit = 0.09, Collapse = 0.217, DoorSafe = 0.129, HouseCreak = 0.16, DinnerBell = 0.175,
+}
+-- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
+function Sounds.told(name, where, volume, range, speed)
+	local level = (LEVEL[name] or 0.1) * EAR
+	local least = L.Edge * (1 + L.Wind * Sounds.wind)
+	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.8)
+	local edge = least / near
+	return Sounds.at(name, where, near / level, range, speed, { [0] = 1, [0.08] = 1, [0.3] = 1 - 0.45 * (1 - edge), [0.6] = 1 - 0.75 * (1 - edge), [1] = edge, [1.1] = 0 })
+end
+-- For survivors: whoever does it hears it well, others only close by.
+function Sounds.work(name, where, volume, speed, last)
+	local level = (LEVEL[name] or 0.1) * EAR
+	return Sounds.at(name, where, math.min((volume or 1) * level, L.Own) / level, last and L.All or L.Around, speed, { [0] = 1, [0.25] = 1, [0.5] = 0.4, [1] = 0 })
 end
 
 -- A hit whose loudest moment lands on time: o.lead seconds from now, or at once.
@@ -201,7 +228,7 @@ function Sounds.voice(name, where, o)
 	local e, holder = emitter(where, range, CARRIES)
 	local at = typeof(where) == "Vector3" and where or where.Position
 	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
-	local p = player(take, (o.volume or 1) * (1 - 0.15 * under), e)
+	local p = player(take, (o.volume or 1) * (1 - 0.15 * under) * (1 + 0.8 * Sounds.wind), e)
 	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(1500, 14000 * 0.3 ^ far * 0.3 ^ under) }, e)
 	wire(air, e)
 	if o.wrong then

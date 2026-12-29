@@ -5,10 +5,12 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Gait = require(script.Parent.Gait)
 local Eyes = require(script.Parent.Eyes)
+local Cues = require(script.Parent.Cues)
 local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
+local Noise = View.Config.Noise
 
-local Steps = {}
+local Steps = { ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's running foot was last heard here (Client/Noises)
 -- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
 local Ground = {}
 for name, list in {
@@ -51,24 +53,40 @@ local function under(from, depth)
 	return hit, hit and Ground[hit.Material] or "Floor"
 end
 
+-- Seven people set off together: a survivor hears only the feet of the nearest few, or it adds up to a stampede.
+local function crowded(char, at)
+	local eye, nearer = workspace.CurrentCamera.CFrame.Position, 0
+	local far = (at - eye).Magnitude
+	for _, c in View.actors() do
+		local r = c.PrimaryPart
+		if c ~= char and r and c ~= View.char() and c ~= View.face() and not c:GetAttribute("CryptidId") and (r.Position - eye).Magnitude < far and r.AssemblyLinearVelocity.Magnitude > 3 then
+			nearer += 1
+		end
+	end
+	return nearer >= Noise.Feet.Most
+end
+
 local function walked(char, root, hum, at, mine)
 	local hit, name = under(at or root.Position, at and 1.6 or hum.HipHeight + root.Size.Y / 2 + 1.6)
 	if not hit and hum.RigType == Enum.HumanoidRigType.R15 then
 		return
 	end
 	local pitch = math.random(95, 105) / 100
-	-- how, own volume, volume for the others, and how far they hear it
-	local how, own, others, far = "Step", 0.32, 0.6, 42
-	if char:GetAttribute("Crouch") then
-		how, own, others, far = "Creep", 0.16, 0.35, View.role() == "Cryptid" and View.Config.Noise.Creep or 14
-	elseif char:GetAttribute("Sprinting") then
-		how, own, others, far = "Run", 0.45, 1, View.role() == "Cryptid" and View.Config.Noise.Run[2] * 1.5 or 90 -- at the edge of what is marked (Client/Noises) it is still to be heard
+	local how = char:GetAttribute("Crouch") and "Creep" or char:GetAttribute("Sprinting") and "Run" or "Step"
+	local own, others, far = table.unpack(Noise.Feet[how])
+	if View.role() == "Cryptid" then -- how he hears them
+		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] or how == "Step" and 42 or Noise.Creep
+	elseif not mine and crowded(char, root.Position) then
+		return
 	end
 	local more = SOFT[name] or 1
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
+	elseif how == "Run" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
+		Steps.ran[char] = os.clock()
+		Sounds.told(how .. name, root, others, View.ear(far), pitch)
 	else
-		Sounds.at(how .. name, root, others * more, how == "Creep" and far or View.ear(far), pitch)
+		Sounds.at(how .. name, root, others * more, View.role() == "Cryptid" and how ~= "Creep" and View.ear(far) or far, pitch)
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
 		Sounds.at("FloorCreak", root, 0.6, View.ear(40))
