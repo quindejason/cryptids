@@ -414,7 +414,7 @@ function Films.Lost(stage)
 		last = dip
 		local s = 0.35 * math.abs(dip) / math.rad(3.4)
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4, -9.5)).Position + shake)
+		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4 + 0.9 * soft((t - 5) / 0.8), -9.5)).Position + shake) -- a little up as he rears: his head left the picture
 	end)
 end
 

@@ -235,7 +235,12 @@ return function(f, Film)
 	local OPEN = FIRE + 1.1 -- the third charge brings it down
 	local tunnel, box = props.Tunnel1, props.Plunger1
 	local P = box.Position - f.c
-	local UP = box.Handle:GetPivot()
+	local bar = {} -- the bar is several pieces of one name (or already one model: Scenarios/Yeti)
+	for _, d in box:GetChildren() do
+		if d.Name == "Handle" then
+			table.insert(bar, { d, d:GetPivot() })
+		end
+	end
 	-- where each of them stands, when they go, and the corners of their way in: round the end of the sandbags, between the stones the blast
 	-- throws down (they lie at z -5 to -15 before the mouth and up against its sides), never through each other and never through the camera
 	local WAYS = {
@@ -256,7 +261,9 @@ return function(f, Film)
 	local function blast(t)
 		local down = ramp(t, PUSH - 0.05, PUSH + 0.13)
 		local dy = -0.95 + 0.1 * ramp(t, 0.8, 1.8) - 0.85 * down -- it stands half up, at their chest, and goes down to the bottom. All the way up it is as high as their chin: the hands hung in the air beside it (Brady, 29 Dec 2026)
-		f:borrow(box.Handle, "Pivot", UP * CF(0, dy, 0))
+		for _, h in bar do
+			f:borrow(h[1], "Pivot", h[2] + V3(0, dy, 0))
+		end
 		for i, s in WAYS do
 			local name = s[1]
 			if name and f.cast[name] then
@@ -276,9 +283,9 @@ return function(f, Film)
 					local face = ((toward - at) * V3(1, 0, 1)).Unit:Lerp(dir, run)
 					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 10 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
 					if i == 1 and t < FIRE + 0.2 then
-						local bar = P + V3(0, 3.6 + dy, 0)
-						People.reach(f, name, "Right", bar + V3(0.75, 0, 0.1), 1)
-						People.reach(f, name, "Left", bar + V3(-0.75, 0, 0.1), 1)
+						local at = P + V3(0, 3.65 + dy, 0)
+						People.reach(f, name, "Right", at + V3(0.75, 0, 0.1), 1)
+						People.reach(f, name, "Left", at + V3(-0.75, 0, 0.1), 1)
 					elseif i == 2 then
 						lantern(name, dir, t)
 					end
@@ -333,7 +340,7 @@ return function(f, Film)
 			{ 0, V3(P.X - 7.8, P.Y + 3.5, P.Z + 0.3), V3(P.X + 0.4, P.Y + 1.7, P.Z + 0.9), 47 },
 			{ PUSH - 0.2, V3(P.X - 7.2, P.Y + 3.3, P.Z + 0.5), V3(P.X + 0.5, P.Y + 1.7, P.Z + 0.9), 44 },
 			{ PUSH + 0.6, V3(P.X - 7.2, P.Y + 3.8, P.Z + 1.4), V3(P.X + 9, P.Y + 3, P.Z - 4), 48 },
-			{ OPEN + 0.7, V3(P.X - 3, P.Y + 5, P.Z + 10.4), V3(192, 24, -18), 50 },
+			{ OPEN + 0.7, V3(P.X - 1, P.Y + 4.4, P.Z + 9.4), V3(192, 23, -18), 50 },
 			{ OPEN + 3.2, V3(164.6, P.Y + 4.6, 11.6), V3(196, 23, -19), 48 },
 			{ LONG4 - 2.6, V3(171.4, P.Y + 4, 3), V3(200, 22.4, -20), 44 },
 			{ LONG4, V3(174, P.Y + 4, -1), V3(202, 22.4, -20), 42, rest = true },
