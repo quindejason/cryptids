@@ -4,6 +4,7 @@ local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
@@ -164,8 +165,25 @@ View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1,
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), Size = UDim2.fromOffset(400, 16), TextXAlignment = Left, TextColor3 = View.InkRed })
 local lobbyLine = View.text(note, 31, { Position = UDim2.fromOffset(30, 40), Size = UDim2.fromOffset(440, 36), TextXAlignment = Left, TextColor3 = View.Ink })
+local GAMES = "Meanwhile: chess or four in a row, alone or together."
 local lobbyHint = View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink })
+Hud.lobbyHint = lobbyHint -- Client/Teach says there how to survive, in turn with these words
 View.frame(note, { Position = UDim2.fromOffset(482, 22), Size = UDim2.new(0, 1, 1, -44), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.6 })
+-- While a round runs and you walk the hall: a large eye in their place, the one way to it (Brady, 29 Dec 2026: "make sure it's clear u can spectate
+-- while in the lobby and waiting"). Its key is B, on a gamepad the cross, up (both bound in Client/Purse)
+local eye = View.make("TextButton", { Name = "Watch", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(484, 8), Size = UDim2.fromOffset(130, 112), Visible = false }, note)
+local eyeSign = View.icon(eye, "Eye", 74, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(65, 42), ImageColor3 = View.InkRed })
+local eyeNear = View.make("UIScale", {}, eyeSign)
+View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, TextColor3 = View.InkRed, Text = "Watch" })
+local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
+for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
+	eye[name]:Connect(function()
+		TweenService:Create(eyeNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
+	end)
+end
+eye.Activated:Connect(function()
+	require(script.Parent.Purse).watch()
+end)
 -- Who is here, as people and not as "2/8", which read as if eight were needed (Brady, 29 Dec 2026). In front, large: those a round can't do without
 -- (MinPlayers), red while they are missing. Behind them, small and pale: places for whoever else comes.
 local places = {}
@@ -176,7 +194,7 @@ for i = 1, Config.MaxPlayers do
 		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(548 + (at - (of + 1) / 2) * (need and 37 or 21), need and 56 or 80),
 	})
 end
-View.small(note, 14, { Position = UDim2.fromOffset(484, 88), Size = UDim2.fromOffset(128, 18), TextColor3 = View.Ink, TextTransparency = 0.25, Text = "HERE TONIGHT" })
+local hereWord = View.small(note, 14, { Position = UDim2.fromOffset(484, 88), Size = UDim2.fromOffset(128, 18), TextColor3 = View.Ink, TextTransparency = 0.25, Text = "HERE TONIGHT" })
 local lobbyStamp = View.image(note, Art.Clip, { Position = UDim2.fromOffset(430, -26), Size = UDim2.fromOffset(30, 75), Rotation = 6 })
 lobbyStamp.ZIndex = 3
 
@@ -338,7 +356,7 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
-	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
+	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken") and not View.char():GetAttribute("BeingKilled")
 	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
 	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
@@ -500,7 +518,19 @@ function Hud.step(dt)
 	titleSince = inLobby and not View.skipped() and (titleSince or os.clock()) or nil
 	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
 	-- the waiting card stood half under an open file and under the chess board's words (seen 28 Dec 2026)
-	lobby.Visible, title.Visible = inLobby and not require(script.Parent.Purse).open, inLobby and titleMark.ImageTransparency < 1
+	local purse = require(script.Parent.Purse)
+	local canWatch = purse.canWatch()
+	lobby.Visible, title.Visible = (inLobby or canWatch) and not purse.open, inLobby and titleMark.ImageTransparency < 1
+	eye.Visible, hereWord.Visible = canWatch, not canWatch
+	if canWatch then
+		eyeCap.Visible = not View.touch()
+		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
+		lobbySmall.Text, lobbyLine.Text = "A ROUND IS RUNNING", "You're in the next one"
+		lobbyHint.Text = GAMES
+		for _, p in places do
+			p.Visible = false
+		end
+	end
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)
@@ -513,10 +543,11 @@ function Hud.step(dt)
 		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Opens in " .. math.ceil(View.left())
 			or missing > 0 and missing .. " more to start" or "Somebody is loading in" -- only who has finished loading counts (Game/Round)
 		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
-			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play."
+			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play.\n" .. GAMES
 			or "One of you will be the monster. Everyone else has to solve the case."
 		for i, p in places do
 			local need = i <= Config.MinPlayers
+			p.Visible = true
 			p.ImageColor3 = need and i > here and View.InkRed or View.Ink
 			p.ImageTransparency = i <= here and 0 or need and 0.35 or 0.78
 		end
@@ -646,7 +677,7 @@ function Hud.step(dt)
 	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
 	local again = two and cooldown(char, "SecondReadyAt") or 0
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
-	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and (two and two.Name ~= "Scent" or View.print ~= nil), wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or (View.trail or 0) > os.clock() or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
 	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end

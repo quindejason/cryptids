@@ -28,6 +28,7 @@ local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
 local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
+local Living = require(script.Parent.Living)
 local Naughty = require(script.Parent.Naughty)
 
 local On = {}
@@ -121,10 +122,9 @@ end
 
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
-	local monster = View.cryptid()
-	if rootOf(monster) then
+	for i, monster in View.actors("Cryptid") do
 		Bodies.play(monster, "Roar")
-		task.delay(0.5, function()
+		task.delay(0.5 + (i - 1) * 1.1, function() -- the second one answers
 			if monster.Parent then -- the round can be over by now
 				Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
 			end
@@ -134,7 +134,7 @@ function On.Released()
 	Cues.title(View.role() == "Cryptid" and "THE HUNT BEGINS" or "IT IS AWAKE")
 end
 
--- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
+-- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed, true = nothing shakes }.
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
 	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
@@ -142,7 +142,7 @@ local Blows = {
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.6, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
-	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
+	Double = { { 0.15, "BodyFall", 0.6, 1.35 }, { 0.835, "BoneSnap", 0.45, 1.3, true }, { 1.135, "BoneSnap", 0.6, 1.15, true }, { 1.34, "BodyFall", 0.6, 1.7 }, { 1.52, "Swing", 0.7, 1.2 }, { 1.745, "BodyFall", 1.1, 0.95 }, { 2.14, "BodyFall", 0.5, 1.2, true } }, -- taken, two ticks of his neck, the hand on their face and off again, dropped on their knees, over
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.14, "ChainHit", 1, 1 }, { 0.27, "BodyFall", 0.5, 1.3 }, { 1.36, "Swing", 0.9, 0.9 }, { 1.78, "LogDrop", 1.2, 0.95 }, { 2.01, "BodyFall", 0.7, 1.2 }, { 2.1, "BodyFall", 1, 0.85 }, { 2.31, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -152,6 +152,9 @@ local function iceUp(monster, victim)
 	local root = rootOf(victim)
 	if not (monster:GetAttribute("Killing") and root) then
 		return
+	end
+	if Living.took(monster, victim) then -- a look with a moment of its own
+		return shakeFrom(root.Position, 70, 1.3)
 	end
 	local head = victim:FindFirstChild("Head") or root
 	local mid = head.Position
@@ -346,7 +349,11 @@ function On.KillStart(monster, victim)
 	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+		on(id == "Double" and 0.2 or 0, function() -- his was cut for the older finisher: a little later it folds, and lets the hair fall, when he does
+			if rootOf(monster) and (id ~= "Double" or monster:GetAttribute("Killing")) then
+				Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
+			end
+		end)
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonLoud", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			on(1.6, Sounds.fade, last, 0.2)
@@ -370,7 +377,7 @@ function On.KillStart(monster, victim)
 			on(math.max(0, blow[1] - 0.04), function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
 					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
-					if mine(victim) then
+					if mine(victim) and not blow[5] then
 						Eyes.shake = math.max(Eyes.shake, 1.1)
 					end
 				end
@@ -406,8 +413,8 @@ function On.Copied(monster, victim)
 	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)
 end
 
-local function boast()
-	local monster = View.cryptid()
+local function boast(at)
+	local monster = View.cryptid(at)
 	if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
 		Bodies.play(monster, "Beat")
 		Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
@@ -418,10 +425,13 @@ local function boast()
 	end
 end
 function On.Killed(victim, name)
+	if rootOf(victim) then
+		require(script.Parent.Catches).show(View.cryptid(rootOf(victim).Position), victim)
+	end
 	if rootOf(victim) and voice("") ~= "Double" then -- that one leaves quietly
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
-		task.delay(0.8, boast)
+		task.delay(0.8, boast, at)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
@@ -435,7 +445,7 @@ function On.Taken(victim, name)
 	if skin then
 		skin:Destroy()
 	end
-	task.delay(0.8, boast)
+	task.delay(0.8, boast, rootOf(victim) and rootOf(victim).Position)
 	if not mine(victim) then
 		Hud.announce(name .. " is missing")
 		task.wait(3.2)
@@ -515,6 +525,7 @@ function On.Swing(monster, low, own, second)
 		local id = monster:GetAttribute("CryptidId")
 		local S = Swings.path(id, low, second, monster:GetAttribute("Sack"))
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
+		Living.flare(monster, 0.4)
 		if not S then -- measured at once: this one only comes after a miss
 			task.delay(0.3, On.Missed, monster)
 		end
@@ -550,7 +561,7 @@ function On.Flare(who, hit)
 		return
 	end
 	local p = ghostPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.5, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 90, 60), CFrame = root.CFrame * CFrame.new(0.8, 0.8, -1.8) })
-	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 7, Shadows = false }, p)
+	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 2.6, Shadows = false }, p) -- 7 until 29 Dec 2026: two flares beside a kill, and monster and victim were white
 	View.make("ParticleEmitter", {
 		Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 130, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 16), SpreadAngle = Vector2.new(70, 70),
 		Size = NumberSequence.new(0.5, 0), Color = ColorSequence.new(Color3.fromRGB(255, 190, 150), Color3.fromRGB(255, 60, 30)), LightEmission = 1, Acceleration = Vector3.new(0, -16, 0),
@@ -573,6 +584,17 @@ function On.Flare(who, hit)
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")
+	end
+end
+
+-- The same flare blinded the other monster too
+function On.Dazzled(monster)
+	if rootOf(monster) then
+		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.3)
+	end
+	if mine(monster) then
+		Story.flash = 1
+		Eyes.shake = 1
 	end
 end
 
@@ -708,9 +730,9 @@ function On.Alight(monster)
 end
 
 -- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
-function On.Chain(monster, target, from, dir)
+function On.Chain(monster, target, from, dir, turn)
 	if rootOf(monster) then
-		Chain.throw(monster, target, from, dir)
+		Chain.throw(monster, target, from, dir, turn)
 	end
 end
 function On.ChainEnd(monster, victim, at, wall)
@@ -820,6 +842,7 @@ function On.Second(monster, id)
 	end
 	if id == "Wendigo" then -- a shriek the whole map hears: from now on nobody should breathe
 		Bodies.play(monster, "Howl", 1.3 / View.Config.Cryptids.Wendigo.Second.Windup)
+		task.delay(0.45, Living.flare, monster, 1)
 		cast[monster] = Sounds.at("WendigoScream", rootOf(monster), mine(monster) and 0.7 or 1.3, 900, 0.86)
 		task.delay(0.55, function()
 			if rootOf(monster) and monster:GetAttribute("Hunger") then

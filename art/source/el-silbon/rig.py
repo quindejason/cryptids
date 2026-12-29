@@ -472,7 +472,7 @@ def cut(o, name, keep):
     return c
 
 
-def game(out, parts, rig):
+def game(out, parts, rig, more=(), file="ElSilbon"):
     """The fifteen standard pieces plus shirt, hat, sack, hair, the sack held open, and the neck of the sack on its own."""
     T, A = parts["Trousers"], {s: parts[s + "Arm"] for s in ("Left", "Right")}
     made = [cut(T, "LowerTorso", lambda p: p[:, 2] >= 5.70)]
@@ -488,6 +488,7 @@ def game(out, parts, rig):
     parts["Chest"].name = parts["Chest"].data.name = "UpperTorso"
     made += [parts["Head"], parts["Chest"], parts["Shirt"], parts["Hat"], parts["Sack"], parts["Hair"], parts["SackOpen"], parts["SackInside"]]
     made.append(cut(parts["Sack"], "SackNeck", NECK))                     # only for his own view: what his fist holds
+    made += list(more)                                                     # what a look has besides (el-silbon-moths)
     for o in made:
         for g in list(o.vertex_groups):                                    # only the bones a piece uses
             i = g.index
@@ -497,10 +498,10 @@ def game(out, parts, rig):
     for o in made + [rig]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    bpy.ops.export_scene.gltf(filepath=out + "/ElSilbon.glb", export_format="GLB", use_selection=True, export_yup=True, export_skins=True, export_all_influences=False,
+    bpy.ops.export_scene.gltf(filepath=out + "/%s.glb" % file, export_format="GLB", use_selection=True, export_yup=True, export_skins=True, export_all_influences=False,
                               export_animations=False, export_tangents=False, export_image_format="AUTO", export_apply=False)
     print("pieces", {o.name: kit.tris(o) for o in made})
-    print("file %.1f MB" % (os.path.getsize(out + "/ElSilbon.glb") / 1e6))
+    print("file %.1f MB" % (os.path.getsize(out + "/%s.glb" % file) / 1e6))
 
 
 if __name__ == "__main__":

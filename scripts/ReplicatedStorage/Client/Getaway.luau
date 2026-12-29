@@ -7,13 +7,18 @@ local Sounds = require(script.Parent.Sounds)
 local CF = CFrame.new
 local AXLE, WHEEL = 7.2, 1.8
 local Getaway = {}
-local known = setmetatable({}, { __mode = "k" }) -- truck -> where it stood, its wheels
+local known = {} -- truck -> where it stood, its wheels. No weak keys: it could be forgotten in the middle of the drive (Client/Work, pumped)
 local ground = RaycastParams.new()
 ground.FilterType, ground.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 
 local function of(truck)
 	local m = known[truck]
 	if not m then
+		for old in known do
+			if not old:IsDescendantOf(game) then
+				known[old] = nil
+			end
+		end
 		m = { home = truck:GetPivot(), wheels = {}, lit = false }
 		for _, d in truck:GetDescendants() do
 			local fit = d:IsA("MeshPart") and d:FindFirstAncestor("Fit")

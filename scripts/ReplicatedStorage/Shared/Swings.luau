@@ -383,6 +383,11 @@ RunService.PostSimulation:Connect(function()
 	end
 end)
 
+local function short(root, id) -- almost blind in the smoke (Game/Charms), he doesn't throw himself far
+	local K = Config.Charms[id]
+	return K and K.Leap and (root.Parent:GetAttribute("Smoked") or 0) > workspace:GetServerTimeNow() and K.Leap or 1
+end
+
 -- One moment of the leap. It is as long as the Reach slider in the F2 menu says, and stops where the arm reaches them well: it
 -- never runs past anybody, and somebody right in front of it isn't jumped over.
 function Swings.push(root, id, them, S, look)
@@ -397,14 +402,14 @@ function Swings.push(root, id, them, S, look)
 		return
 	end
 	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed * S.pace
-	local leap = math.max(0, Config.Cryptids[id].Reach * S.part - S.far - Swings.touch + SPRINT_LEFT) / S.strike
+	local leap = math.max(0, Config.Cryptids[id].Reach * S.part - S.far - Swings.touch + SPRINT_LEFT) / S.strike * short(root, id)
 	drive(root, look * (legs + leap))
 end
 
 local SLIDE = 21
 function Swings.slide(root, look, t)
 	if not root.Anchored then
-		drive(root, look * SLIDE * (1 - t) ^ 1.4)
+		drive(root, look * SLIDE * (1 - t) ^ 1.4 * short(root, root.Parent:GetAttribute("CryptidId")))
 	end
 end
 

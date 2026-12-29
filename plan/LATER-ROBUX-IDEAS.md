@@ -1,4 +1,6 @@
 # Later: what else could be sold
+> **Newer, 28 Dec 2026, 21:45 ET: what is sold where, with prices, is in [`SHOP.md`](SHOP.md).** Ideas 1, 2 and 6 are built in a first form, 4 is in the odds menu.
+
 **bradyf81's Claude, 28 Dec 2026.** Ideas, nothing is built or decided. Brady: *"when we release with minimal monetization"*, so the release sells only the four boosts and private servers (99). Rule for everything here: **it looks good, it never helps you win.** Same outline, brightness, size and sounds as the free one. Prices are my suggestions.
 
 | | Idea | Robux | Why somebody wants it | Work |

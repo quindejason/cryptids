@@ -10,6 +10,9 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
+local Crags = require(script.Parent.Crags)
+local Low = require(script.Parent.Low)
+local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -21,10 +24,13 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
+local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
+local Stuck = require(script.Parent.Stuck)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -75,6 +81,13 @@ local function join(player)
 				spawnInLobby(player)
 			end
 		end)
+	end)
+	-- Whoever came while a round runs and walks the hall: with the map as the middle of what is loaded, their own body far from it stands still like a
+	-- post (seen with Skip, 28 Dec 2026). InHall is their choice (Client/Purse, through Game/Hall)
+	player:GetAttributeChangedSignal("InHall"):Connect(function()
+		if watchPoint and not Actors.byPlayer(player) then
+			player.ReplicationFocus = not player:GetAttribute("InHall") and watchPoint or nil
+		end
 	end)
 	while player.Parent and player.Presence ~= Enum.PlayerPresence.Connected do
 		player:GetPropertyChangedSignal("Presence"):Wait()
@@ -311,7 +324,7 @@ function Round.playOne()
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
 	local pool = Config.pool(test("TestPlaytest"))
-	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
+	local id = test("TestCryptid") or Choice.of(monster) or pool[rng:NextInteger(1, #pool)] -- Choice: whoever has the pass plays the one they picked
 	local map, fit
 	local crowd = #players
 	if bots then
@@ -322,6 +335,8 @@ function Round.playOne()
 		map.Name = "ActiveMap"
 		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
+		Crags.raise(map)
+		Low.sort(map)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)
@@ -331,6 +346,8 @@ function Round.playOne()
 	end
 
 	-- 3. Roll the cryptid
+	local look = Purse.look(monster, id) or test("TestLook") -- what the roll, the films and the body show (Shared/Looks.body)
+	State:SetAttribute("Look", look)
 	State:SetAttribute("Cryptid", id)
 	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
@@ -364,7 +381,9 @@ function Round.playOne()
 	bodies = addSurvivor
 	-- Whoever was picked is given the creature's body in place of their own.
 	local function addCryptid(player, name)
-		local body = ReplicatedStorage.Cryptids[id]:Clone()
+		local wears = Purse.look(player, id) or not player and look or nil
+		local body = Looks.body(id, wears):Clone()
+		body:SetAttribute("Look", wears)
 		body.Name = player and player.Name or "Cryptid"
 		body.PrimaryPart.Anchored = true
 		-- Everybody has everybody's body all the time. A device with little memory drops what is more than 64 studs from its focus: the
@@ -491,6 +510,7 @@ function Round.playOne()
 		if fit then
 			fit:close()
 		end
+		Stuck.begin(map, fit)
 
 		-- 5. The hunt. From here on the world is loaded around you, not around the first start: it stayed there for the whole round
 		for _, a in Actors.list do
@@ -501,17 +521,18 @@ function Round.playOne()
 		winner, text = play(id)
 
 		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")
-		local closing = Config.Cryptids[id].Closing
-		if closing and winner ~= "Nobody" and not Dev.cut then
+		local how = winner == "Survivors" and (kit.closing or "Out") or "Lost"
+		local monster = Actors.cryptid()
+		-- its player left: nobody won or lost against anybody, and no ending fits
+		if Config.Cryptids[id].Closing and winner ~= "Nobody" and monster and not monster.gone and not Dev.cut then
 			for _, a in Actors.list do
 				a.frozen = true
 			end
+			State:SetAttribute("SkipAt", 0) -- that of the opening film
 			State:SetAttribute("Ending", true)
-			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.closing or "Out") or "Lost")
-			local over = os.clock() + closing
-			while os.clock() < over and not Dev.cut do
-				task.wait(0.1)
-			end
+			Stages.go(id, how)
+			Remotes.Effect:FireAllClients("Closing", id, how)
+			Skip.ending(Config.closing(id, how) + Config.ClosingLead)
 		end
 	end
 
@@ -542,10 +563,12 @@ function Round.playOne()
 	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
 	kit, bodies = nil, nil
 	Shore.over()
+	Stuck.over()
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
 		p.ReplicationFocus = nil
+		p:SetAttribute("InHall", nil)
 	end
 	for _, p in Players:GetPlayers() do
 		if ready[p] then
@@ -641,15 +664,17 @@ function Actions.Heave(a, good)
 		Combat.heave(a, good == true)
 	end
 end
-function Actions.Vault(a, kind) -- Client/Vault moves the body. Here everybody else hears and sees it
+function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		a.char:SetAttribute("VaultFor", V[kind])
-		task.delay(V[kind] + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V[kind]
+		a.char:SetAttribute("VaultFor", seconds)
+		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
 	end
 end
+Bots.vaulted = Actions.Vault
 function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 	if kit and a.role == "Survivor" then
 		kit.boxes:asked(a, slot)
@@ -695,9 +720,14 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
-function Actions.Second(a)
+function Actions.Point(a, value) -- where he looks while he whirls the chain (Client/Chain)
+	if a.role == "Cryptid" and a.cast and a.cast.whirl then
+		Combat.point(a, value)
+	end
+end
+function Actions.Second(a, value, more)
 	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
-		Combat.second(a)
+		Combat.second(a, value, more)
 	end
 end
 function Actions.Breath(a, on) -- Game/Breath
@@ -737,9 +767,11 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
-	Odds.start(seated)
+	Choice.start()
+	Odds.start(seated, Purse.gift)
 	Purse.start()
 	Calls.start()
+	require(script.Parent.Teach).start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -756,6 +788,7 @@ function Round.start()
 				Combat.look()
 				Actors.step(step)
 				Shore.step(step)
+				Stuck.step(step)
 			end
 			if kit then
 				Breath.step(step)

@@ -27,7 +27,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -168,6 +168,11 @@ local function moment(char, id)
 			return "Attack", who:GetAttribute("Hurt") and (Take[id] or "Finish it") or "Strike"
 		end
 	end
+	if View.trail and View.trail > os.clock() then -- Bigfoot on somebody's way (Client/Scent)
+		return "Second", "Follow the scent", nil, math.clamp((View.trail - os.clock()) / info.Second.Seconds, 0, 1), false, true
+	elseif View.print and (char:GetAttribute("SecondReadyAt") or 0) <= t then
+		return "Second", "Smell where they went"
+	end
 	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= t
 	if ready and not wasReady then
 		readyAt = os.clock()
@@ -200,7 +205,7 @@ local STAY = Noise.Stay
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.heard(position, text, range, o)
 	o = o or {}
-	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") then
+	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") or View.smoked() > 0.3 then
 		return
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
@@ -312,7 +317,7 @@ end
 local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
-	local gone = not View.playing() or View.char():GetAttribute("Killing")
+	local gone = not View.playing() or View.char():GetAttribute("Killing") or View.smoked() > 0.3
 	local full = View.char() and View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
 	for i = #heard, 1, -1 do
 		local h = heard[i]

@@ -10,6 +10,7 @@
      both get the same thing. Whoever already carries something swaps it. An empty box stays open: nobody has to look into it twice. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
+local Ward = require(script.Parent.Ward)
 local Effect = ReplicatedStorage.Remotes.Effect
 local SLOTS, REACH = 8, 13
 
@@ -26,6 +27,7 @@ function Boxes.new(kit)
 		self.all[i] = { id = i, part = part, slots = {}, n = 0, viewers = {}, name = part:GetAttribute("Kind") or "Crate" }
 	end
 	for _, box in self.all do -- also the empty ones: which one has something is what you find out
+		Ward.shut(kit.map, box.part)
 		box.part:SetAttribute("Far", 22)
 		box.part:AddTag("Near") -- Client/Usable
 		self:ready(box)

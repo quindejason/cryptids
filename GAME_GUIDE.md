@@ -97,7 +97,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Pick | 4.6 s | The archive loses its power and one player is taken |
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
-| Head start | 25 s (10 in Studio) | The cryptid is held back |
+| Head start | 17 s (10 in Studio), tasks can be begun at once | The cryptid is held back |
 | Hunt | 8 to 12 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
@@ -105,6 +105,8 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 - **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 3 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
 - **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. About 0.9 flares per survivor, at least 3.
+- **Pull down** (new, 29 Dec, not live yet): 12 shelves, carts, boards, crates or sledges on each map, marked with a red rag, and the dead trees. One tap. It stuns him 2.5 seconds when it hits (never twice within 7 seconds, flares count too) and lies in his way; survivors climb it, he smashes it in 2.5 seconds, Bigfoot in 1.3.
+- **Second pocket, R** (new, 29 Dec, not live yet): a bandage or a string of cans from the chests, as many as there are survivors plus one. Bandage: heals the first hit once a night, 10 seconds alone, 5 with a friend. Cans: 3 seconds to tie between two things, everybody sees him for 4 seconds when he walks in. Hard to see at a run, plain when he looks.
 - **Rewards** (branch `rewards`): after each round both sides earn Evidence for what they did. It buys looks, never an advantage. Levels show how much somebody plays. `plan/REWARDS.md`.
 - **Bots** fill empty places in Studio only. They use the same task list as players.
 
@@ -113,8 +115,8 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 |---|---|---|---|---|
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
-| Bigfoot | 17 | Ground slam: whoever the shake reaches can't run for 4.5 s, anything solid stops it (30 s). Second (28 Dec): **Scent**, he sniffs and for 8 s sees every footprint of the last 15 s on the whole map, a colour for each survivor (29 Dec; 38 s). None in water, while creeping or climbing, nor the last 24 studs to a hiding place | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
-| Yeti | 17 | Whiteout: blinds the climbers. Second (28 Dec): **Snow Burrow**, he swims under the snow and bursts out of it. Not on ice, rock and floors: the ridge he pushes up gives him away, step onto those | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
+| Bigfoot | 16.2 | Ground slam: whoever the shake reaches can't run for 4.5 s; whatever is at least 1.6 studs high and 2 wide stops it, so a log or a rock is cover and a pole isn't (30 s). Second (28 Dec): **Scent**, he always sees the footprints near him (40 to 55 studs), they lie there for 60 to 90 s and fade. If he looks at one and sniffs, that person's way lights up in their colour for 8 s, from the print to where they are now (29 Dec; 20 s, 32 s against 2). No print in view: nothing is spent. None in water, while creeping or climbing, nor the last 24 studs to a hiding place | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
+| Yeti | 15.6 | Whiteout: driving snow blinds the climbers for 9 s, they make him out to about 22 studs, he sees as far as before (32 s). Second (28 Dec): **Snow Burrow**, he swims under the snow and bursts out of it. Not on ice, rock and floors: the ridge he pushes up gives him away, step onto those | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
 
 ### The roll
 A row of glass bays runs past a thin line, a black shape in each. It creeps one too far, is pulled back, and stays on the one that was chosen. Then the light comes on over it, the picture goes in, its name fills the screen and a narrator calls it. After that its case file is stamped. The moments are listed at the top of `Cinema/Reel`. Brady's side builds it: `method/CINEMATICS.md`, part 1.

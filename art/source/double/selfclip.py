@@ -72,7 +72,8 @@ def look():
 
 shots = [("walk %d %.2f" % (v, f), dict(speed=v, phase=f)) for v in (4, 9) for f in np.arange(0, 1, .125)] + [("run %.2f" % f, dict(speed=17, phase=f, quad=1)) for f in np.arange(0, 1, .083)]
 shots += [("pose " + n, dict(pose=n)) for n in SPEC["Poses"]] + [("stunned", dict(stun=1))]
-shots += [("%s %.2f" % (n, t), dict(act=n, t=t)) for n, d in SPEC["Acts"].items() for t in np.arange(0, d["long"], .09)] + [("kill %.2f" % t, dict(kill=t)) for t in np.arange(0, 2, .09)]
+shots += [("%s %.2f" % (n, t), dict(act=n, t=t)) for n, d in SPEC["Acts"].items() for t in np.arange(0, d["long"], .09)] + [("kill %.2f" % t, dict(kill=t)) for t in np.arange(0, 2.2, .04)]
+shots = [s for s in shots if s[0].startswith(os.environ.get("ONLY", ""))]
 bad = 0
 for name, do in shots:
     put_all(rig, B.pose(**do))

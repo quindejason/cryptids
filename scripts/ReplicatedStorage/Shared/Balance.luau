@@ -32,6 +32,7 @@ Balance.List = {
 	{ id = "Second", at = { "Second", "On" }, name = "Second chance next round (0 = off)", from = 0, to = 1, step = 1, side = "Survivor" },
 	{ id = "SecondSeconds", at = { "Second", "Seconds" }, name = "Time to find somebody", from = 15, to = 180, step = 5, unit = "s", side = "Survivor" },
 	{ id = "LastSeconds", at = { "Last", "Seconds" }, name = "Last one: seconds left at most", from = 60, to = 600, step = 10, unit = "s", side = "Survivor" },
+	{ id = "HideLong", at = { "Hide", "Long" }, name = "Hiding: seen after", from = 8, to = 120, step = 1, unit = "s", side = "Survivor" },
 	{ id = "Lose", at = { "Chase", "Lose" }, name = "Out of sight = lost, after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Survivor" },
 
 	{ id = "Each", own = "Each", name = "Tasks each (next round)", from = 0.25, to = 5, step = 0.25, side = "Monster" },
@@ -48,7 +49,7 @@ Balance.List = {
 	{ id = "Cooldown", own = "Ability", key = "Cooldown", name = "Ability again after", from = 2, to = 60, step = 1, unit = "s", side = "Monster" },
 	{ id = "Cancel", at = { false, "Cancel" }, name = "Ability again after cancelling", from = 0, to = 15, step = 0.5, unit = "s", side = "Monster" },
 	{ id = "Range", own = "Ability", key = "Range", name = "Ability reaches", from = 10, to = 90, step = 2, side = "Monster" },
-	{ id = "Lock", own = "Ability", key = "Lock", name = "Chain locks on within", from = 0, to = 40, step = 1, unit = "°", side = "Monster" },
+	{ id = "Lock", own = "Ability", key = "Lock", name = "Chain helps his aim within", from = 0, to = 20, step = 1, unit = "°", side = "Monster" },
 	{ id = "Reel", own = "Link", key = "Reel", name = "Chain pulls in", from = 0, to = 24, step = 0.5, unit = "/s", side = "Monster" },
 	{ id = "Heave", own = "Link", key = "Heave", name = "A good heave takes", from = 0.02, to = 0.6, step = 0.02, side = "Monster" },
 	{ id = "Snag", own = "Link", key = "Snag", name = "Something in the way takes", from = 0, to = 1, step = 0.05, unit = "/s", side = "Monster" },
@@ -58,7 +59,7 @@ Balance.List = {
 	{ id = "Fall", own = "Ability", key = "Fall", name = "Circle stands still", from = 0.3, to = 1.5, step = 0.02, unit = "s", side = "Monster" },
 	{ id = "Radius", own = "Ability", key = "Radius", name = "Circle, half as wide", from = 2, to = 10, step = 0.2, side = "Monster" },
 	{ id = "Pace", own = "Ability", key = "Pace", name = "Walks while counting", from = 0, to = 1, step = 0.05, side = "Monster" },
-	{ id = "Turn", own = "Ability", key = "Turn", name = "Chain follows them", from = 0, to = 400, step = 10, unit = "°/s", side = "Monster" },
+	{ id = "Turn", own = "Ability", key = "Turn", name = "Chain follows them", from = 0, to = 200, step = 5, unit = "°/s", side = "Monster" },
 }
 local ById = {}
 for _, o in Balance.List do

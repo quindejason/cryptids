@@ -58,7 +58,7 @@ Files.Krampus = {
 	Setting = "A village in the Alps on 5 December, the night before Saint Nicholas. Seven straw costumes stand in the streets.",
 	Lore = "Krampus may take somebody from every house the saint has not been to. Tonight the saint is not coming.",
 	Abilities = {
-		Chain = "He looks at you until he has you, then throws his chain and reels you in. A wall or a tree in the way snaps it.",
+		Chain = "He whirls his chain, throws it where he looks and reels you in. A wall or a tree in the way snaps it.",
 		["The Naughty List"] = "For a few seconds he sees everybody who has just made a mistake at their work. His bells ring loudly meanwhile.",
 	},
 	Passive = "When he stands still his bells are silent, and he looks like one of the costumes.",
@@ -91,7 +91,7 @@ Files.Bigfoot = {
 	Lore = "The loggers found prints sixteen inches long, and trees broken off higher than a man can reach. It was here before the camp, and it wants the valley back.",
 	Abilities = {
 		["Ground slam"] = "It strikes the ground, and nobody near it can run for a while. Anything solid between you stops it.",
-		Scent = "It sniffs, and sees every step you took in the last 15 seconds. Creep, wade or hide, and you leave none.",
+		Scent = "It finds your footprints, a minute old and more. From a single one it can smell your whole way, up to where you are now. Creep, climb or wade, and you leave none.",
 	},
 	Passive = "It hears anyone who runs, and any engine.",
 	Goal = {
@@ -117,16 +117,18 @@ Files.Yeti = {
 	},
 }
 
--- The notices that stand in the hall (Brady, 28 Dec 2026: small physical signs, not UI: join the group, like the game, Roblox Plus,
+-- The signs that stand in the hall (Brady, 28 Dec 2026: physical signs, not UI, big and with few words: join the group, like the game, Roblox Plus,
 -- with a reward only where Roblox's rules allow). Built by CinemaBuilders/HallSigns, asked for by Client/Hall, checked by Game/Hall.
 -- Only the group can be checked by a game, so only the group pays. Nobody can read whether somebody liked a game: that notice only asks.
 Files.Group = 965559933 -- the group the game belongs to
-Files.GroupGift = 50 -- Evidence, once ever, for whoever is in the group (the polish pass's own number: less than the cheapest flashlight)
+Files.GroupGift = 100 -- Evidence, once ever, for whoever is in the group: enough for the first flashlight at once
 Files.Signs = {
-	-- Brady, 28 Dec: members get more tickets in the draw (Config.Odds.Group, Game/Odds). That is what the notice promises first.
-	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group. More chances to be the monster.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
-	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
-	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
+	-- Brady, 28 Dec 2026, 21:09: "when you go to join the group it should tell u how much evidence u get and what ur odds exactly get boosted to".
+	-- So this card is written by the screen of whoever reads it (Client/Hall, live): what stands here is only what a card says without one.
+	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group" },
+	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
+	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus" },
+	Chess = { Title = "PLAY CHESS", Line = "OR FOUR IN A ROW", Small = "ALONE OR TOGETHER" }, -- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall)
 }
 
 function Files.of(id)

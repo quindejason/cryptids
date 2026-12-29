@@ -1921,6 +1921,16 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **Breath** (`Client/Breath`, `Game/Breath`, `Client/Score`): the panting loop of a run went on in the closet on top of the hiding breath, and the breaths in and out came from five different recordings. Now nothing else breathes while somebody hides, all of it is one voice, the gaps are uneven, the first breaths after running are quicker and louder. A hurt survivor in a hiding place was heard 48 studs away through that loop; now only as far as the rule says. Two heartbeats no longer play at once. Our own set of twelve breaths, made from numbers: `art/source/hiding/breath.py`, **not uploaded**; until then one take each of recordings we had.
 - **Dead palms on El Silbón's map** stood 2.4 studs beside their stumps. `CinemaBuilders/ElSilbon` is right for a new map, `CinemaBuilders/PalmMends` mends the standing one. Thinner leaf scars in `art/source/pueblo/outside.py`, not uploaded.
 
+### 2026-12-28 21:50 ET | bradyf81's Claude (shop and menus)
+**The new shop, the odds menu at the left, the group's gift as a sign you walk up to, the second monster, and three big signs. On branch `claude/project-thread-6fky0n`. Tested outside Studio only: nobody has seen any of it in the game.** Brady, 28 Dec, 21:03 to 21:30 ET (his words: `plan/SHOP.md`, `ART_DIRECTION.md`).
+- **Group** (`Game/Odds`, `Game/Save` field `group`, `Client/Hall`, `Shared/Files`): 100 Evidence (was 50) and 1.5x tickets until you have been the monster, once for each account. Before, the 1.5x lasted as long as the membership. The sign shows the Evidence and the real odds before and after, and can be clicked or tapped.
+- **Boosts between servers:** they were saved already; new is a second look at the save 12 seconds after joining, for an old server that writes late.
+- **Odds menu** (`Client/Odds`, `Client/Pack`): at the left, large: the chance, the boosts, the second monster for the next round only. `Client/Purse`: level, Evidence and four large buttons at the right; the shop has nothing about the odds any more.
+- **Shop** (`Shared/Looks`, `Game/Purse`, `Client/Purse`, new `Client/Catches`): new kinds: endings, titles, packs. Six monster looks, three lights (`art/source/archive/lamps.py`), three endings and three packs for Robux, two endings, six titles and a look for the Skinwalker for Evidence. All products still have `Id = 0`, so the live game would not offer them.
+- **Second monster** (branch `extra-monsters` merged with `main` of 21:31 ET): in the scenarios, `Combat`, `Kit`, `Anywhere` and others are lines for two hunters. In `Game/Anywhere` my line for fewer tasks met the new task times; `kit.long` is gone as on `main`. `Config.Pack.Selling = false`.
+- **Signs** (`art/source/archive/signs.py`, `CinemaBuilders/HallSigns`, `ArchiveSignsNotes`, `ArchiveSignsPieces`): `method/builds/hall-games.md`.
+- **Run:** `tools/odds_test.py` 570,206 checks, `pack_test.py` 60, `shop_test.py` (new) 143, none failed. Every script compiles.
+- **Untested:** everything in Studio: how it looks on PC and phone, a gamepad, every ending and look, two monsters on any map, Roblox's window for the group.
 ### 2026-12-28 21:46 ET | bradyf81's Claude (all six opening films)
 **The narrator now reads every caption in all six opening films.** Brady said yes to recording the missing 15 and that nobody else will ("jason doesnt have elevenlabs he cant record them at all").
 - **`Shared/Audio`:** 79711825841553 (Bigfoot's flood, pumps and rope bridge, Krampus's shrines, the Yeti's wires) and 82771664613135 (all ten of `DoubleCrowd`). Uploaded for the group that owns the game, free. Roblox was still reviewing both at 21:46. 740 ElevenLabs credits.
@@ -1929,6 +1939,13 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **`Client/Score`, every monster:** the monster's tense music doesn't rise for somebody in a hiding place any more. It told where they hide.
 - **Checked:** speech recognition on every line (right words, right slot; "saint's shrines" is heard as "same shrines", worth a listen), `tools/film_lines.py` finds nothing, `tools/voices_test.py` 230 passed, all scripts compile. **Untested:** all of it in Studio.
 
+### 2026-12-28 21:58 ET | bradyf81's Claude (shop and menus): the small print is bigger, checked in pictures outside Roblox
+- **Where:** branch `claude/project-thread-6fky0n`, latest `main` merged in. Not on `main`, not run in Studio.
+- **Found by drawing the real screens** (the client scripts run in a pretend Roblox, their screens drawn as a web page at 1920x1080 and 812x375): on a phone the quiet lines came out at 9 to 10 pixels.
+- **Changed:** `Client/Odds` quiet line 15 to 18, shorter words ("Adds up until you're the monster"), more room when it stands alone; `Client/Purse` descriptions 15 to 18, the record 15 to 18, the monster's name on its picture 14 to 18 and moved inside the frame; `Client/Pack` the question's second line 15 to 18; `Shared/Looks` one long description shortened.
+- **Checked:** everything compiles; `shop_test` 143, `pack_test` 60, `odds_test` 570,206, `voices_test` 230 passed, 0 failed.
+- **Untested:** everything in the game: real text widths, the pictures of the items, the three signs in the hall, two monsters in a round.
+- **Correction, 21:52 ET:** this entry was written at 21:49 ET, not 21:58.
 ### 2026-12-28 21:58 ET | bradyf81's Claude (max quality): too bright, first part of the midnight version
 - **Why:** Brady, 21:09 ET: "some things r js too bright, including my skin cuz of how the light reflects ig".
 - **Cause, found by switching one group of lights at a time:** in the lobby the moonlight through the roof (Brightness 3) and the flashlight of the last round, which stayed on. On the maps campfires, lanterns and strings of bulbs, whose light adds up. Not the moon and not the flashlight.
@@ -1952,6 +1969,14 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
 - **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
 
+### 2026-12-28 22:35 ET | bradyf81's Claude (shop and menus): the first three epic items, seen in Blender only
+- **Where:** branch `claude/project-thread-6fky0n`. Not on `main`, not run in Studio, nothing uploaded.
+- **Why:** Brady, 21:52 ET, said yes to the list of the shop and wants everything sold to look epic, with real models and animation from Blender.
+- **Ember heart:** the Wendigo's look is a body of its own now (`art/source/wendigo-ember/`), alive through `Client/Living`, shown in the round, the roll, the films, the end and the shop (`Looks.body`, `State.Look`).
+- **A murder of crows:** new bird with bones and three seconds of flight from Blender (`art/source/crows/`, `Shared/CrowFlight`, `Client/Crows`). It replaces the nine old ravens in that effect; the ravens on the Wendigo's map stay.
+- **Jar of fireflies:** new model (`art/source/fireflies/`), ten living beetles, a jar that swings (`Client/Swarm`).
+- **Checked:** all scripts compile, pictures from Blender compared with the free Wendigo. `pack_test` 60 passed. **Untested:** all of it in the game: glow, speed on a phone, whether the ember look is easier to see from far away.
+- **Correction, 22:32 ET:** this entry was written at 22:28 ET, not 22:35. Since 22:31 the branch holds part 1 only, without the second monster (whole in commit `45f06e13`).
 ### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding): the limited view, the click and the line were run in the game, small phone and confessional
 - **Run on the Yeti's map in a test window** (corrects "not run in the game yet" of 22:10): the view ends at 72 degrees to each side, 45 up, 68 down, also with a fast flick. Whoever starts turned 120 degrees away is brought in gently, at most 6 degrees a frame. Free at once after a cancel. Five real clicks while the mouse moved: two in the light counted, three outside were misses. Space still works, and the `E` that starts or cancels never counts as a check.
 - **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
@@ -2066,6 +2091,14 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Untested:** everything about the sliders. They pass the Luau check, but they are not in the place and nobody has run them: mouse, finger, gamepad, saving, films and loading screen come next, once Brady's PC is free for a test.
 ### 2026-12-29 01:24 ET | bradyf81's Claude (max quality) | The report after a round no longer says "cryptid"
 - `Client/Story`: "THE CRYPTID WAS" is now "THE MONSTER WAS" (Brady's rule: players never see the name Cryptids). It was the only line left that a player could read. Not run yet, goes into the version after 683.
+### 2026-12-29 01:38 ET | bradyf81's Claude (tasks and hiding) | New hiding rules, no prompts through walls, bones stay in the hand (written, not played yet)
+- **Why:** Brady's playtest of 683 with friends, 01:30 and 01:33 ET. Words in `plan/PLAYTEST-RULES-2026-12-28.md`, section 5, rules in `method/shared-rules.md`.
+- **Hiding:** `Config.Hide` (`Stare` gone; `Long` 25, `Warn` 7, `Fades` 0.5, `Far` 60, `Front` 0.5), `Game/Hides` (`watches`, `show`, `a.stayed`), new `Client/Unseen`, `Client/Boxes` (no crack for the monster while `Quiet`), `Client/Gait` (`Gait.unseen`), `Client/Warn` (two signs), `Game/Apart` (nobody bumps into a hidden body), `Shared/Balance` (slider "Hiding: seen after"). Kind `Roots` is skipped in `Hides.new`, the roots stay as scenery.
+- **Heartbeats:** the ones Brady heard "randomly" were the last survivor's, played to everybody every 12 s, and one's own from 78 studs through walls. The first is gone (`Game/Last`, `Client/Effects`, `Config.Noise.Heart`, `Config.Last.Heart`), the second begins at 34 studs (`Client/Score`).
+- **Breathing** is heard from 14 studs instead of 10, a gasp from 26 instead of 22. The Wendigo's Hunger still shows everybody's breath: that is his ability, everybody is told, and it lasts seconds.
+- **Prompts:** new `Shared/Sight`, `Client/Prompts`, asked again in `Game/Kit`. **Closets and chests** are solid for the monster: `Ward.shut`.
+- **Carried things over a window:** the left arm keeps them, the right hand goes on the sill (`Client/Gait`). On your own screen the thing hung on the hand, and the hand moved after its place was worked out. Now it hangs on the root part (`Client/Start`, `lent`).
+- **Not tested:** all of it. Comes after the task bar.
 
 ### 2026-12-29 01:34 ET | bradyf81's Claude (shop and menus): tickets go back to 1 on a new server
 - **Why:** Brady, 29 Dec, 01:30 ET, after playing 683: *"make sure tickets reset to 1 when u leave a server and join a new one, but fi u paid for boosts those stay"*, and that his odds were strangely high (55.6%).
@@ -2087,12 +2120,23 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Both kinds together, 1 to 7 survivors: 5, 7, 9, 11, 12, 13, 14** (replaces the table of 01:46). **A task takes about 23 s for up to five, 26 s with six, 28 s with seven.** The bar only needs more: checks, pace and difficulty are the same. Set at the start of the round and it stays when somebody leaves. The last task is a minute for everybody.
 - **Scripts:** `Game/Anywhere` (`ALL`, `LONGER`), `Shared/Jobs` (reads the attribute `Longer` of `State`). If rounds with six or seven get too short, more tasks first, not longer ones.
 - **Not run in the game yet.**
+### 2026-12-29 01:53 ET | bradyf81's Claude (tasks and hiding) | New digging, filling a grave, and the blasting box
+- **Brady:** *"the diggign animation is a bit weird"*, *"when you press down on the dynamite too its glitched"*.
+- **Digging** (people in the snow, the Skinwalker's graves, a clogged pump): both knees, both hands, the back drops them in, and the earth flies to the side out of their hands. **El Silbón's graves** have a move of their own that fills instead of digging. **The Yeti's blasting box:** they stand right at it and pump, the handle goes with their hands, and the last push goes all the way down before the mountain blows.
+- **Scripts:** `Cinema/Acts/Work` (moves `Dig`, `Fill`, `Pump`, `Slam`), `Client/Work`, `Client/Gait`, `Shared/Jobs`, `Scenarios/Yeti`. How and why: `method/builds/digging.md`.
+- **Seen in Blender only.** Comes after the version with the task bar.
 ### 2026-12-29 01:55 ET | bradyf81's Claude (tasks and hiding) | Tasks are marked: the nearest 3 for survivors, 5 for the monster, the last places in yellow
 - **Brady, 01:53 ET:** *"have the tasks marked to players no matter what. Make it so every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI, same for the mosnter but let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow or smth important."*
 - **New: `Client/Marks`** (a ModuleScript beside `Client/Hud`, which gave it its signs). `Game/Kit` (`o.kind`), `Game/Anywhere`, `Game/Leave`, the six scenarios. Nothing has to be found first any more. Only the people in the snow stay unmarked.
 - **For the balance:** the monster now sees five places where there is work, on Bigfoot's map for the first time.
 - **Not run in the game yet.** Goes with the version with the task bar.
 
+### 2026-12-29 02:42 ET | bradyf81's Claude (shop and menus): every Robux product exists, all off sale
+- **Why:** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."*
+- **On the Creator Dashboard:** 16 new developer products, off sale, with name, description and icon: six looks, three lights, three endings, three packs, the second monster. The four odds boosts got icons, nothing else about them changed. **Nothing was put on or taken off sale.** The old Boost Odds (29) and private servers (99) are still the only things on sale.
+- **In the repo:** `plan/ROBUX-PRODUCTS.md` (ids, prices, on or off sale, the steps for the publish), icons in `art/ui/products/`, `tools/products_check.py` (compares every id and price in the code with Roblox).
+- **In the code, on the branch only:** ids in `Shared/Looks` and `Config.Pack.Product`; `Shared/Art` has `Art.Shop`, and the picture in the odds menu burns hotter with each boost (`Client/Odds`, `Client/View`).
+- **Tested outside Studio:** `products_check.py` all 20 right; `shop_test` 143 passed, `odds_test` 570,210 passed. **Untested:** anything of it in the running game, no purchase was made.
 ### 2026-12-29 01:58 ET | bradyf81's Claude (max quality): Brady's notes from playing 683: screen, speeds, chain, arc, clock
 - **Why:** Brady, 01:30 to 01:38 ET: texts off the screen, things under Discord and the chat, the Skinwalker and the Yeti too fast for their kits, the chain's mark on people he can't see whole or who hide, an orange arc nobody needs, no lost missions because of a clock nobody understands.
 - **Screen:** `Client/Brief` (new) shows both abilities at the start, always inside the screen. `Client/Hud`: mission top right, time top middle, words as high as they need. `Client/Purse`, `Client/Volume`: bottom left. Rule in `ART_DIRECTION.md`.
@@ -2123,6 +2167,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - *"it counts as seeing someone go into a hiding spot from sooo far away"*: 30 studs instead of 70, only in front of its eyes (60 degrees to a side) and with nothing in between, at that moment. Before, having seen them within the last second was enough. `Game/Hides`, `Config.Hide.Far`, `Front`.
 - **Not run in the game yet.**
 
+### 2026-12-29 02:15 ET | bradyf81's Claude (tasks and hiding) | The lost on the Wendigo's map: in the snow, curled up on it, or walking in circles
+- **Brady, 02:10 ET:** *"everyone should have a skill check like dig them out, or they should be curled up in a ball on the ground and you have to help them up or convince them to go"*. Now a third of each: `Buried` (dig), `Curled` ("Help them up", job `HelpUp`), `Wandering` ("Calm them down", job `Calm`). With two survivors one of each lies out there.
+- **New moves from Blender** (`art/source/survivor/clips.py`, exported to `Cinema/Acts`): `Curled` (arms round the knees, a quick small shiver that comes in fits over a slow breath), `Lifted` (head first, then one foot, then the weight over it, 2.3 s), `Comfort` (on one knee, a hand on them) and `Steady` (both hands on their arms) for whoever helps. No upload: the game plays them itself.
+- **The lost move like players now** (tag `LostOne`, `Client/Bodies`), feet stay on the ground, not Roblox's old walk.
+- **Scripts:** `Scenarios/Wendigo`, `Shared/Jobs`, `Client/Bodies`, `Cinema/Acts/Work`, `Cinema/Acts/Lost` (new). Goes with the version with the new hiding.
+- **Seen in Blender only, not in the game yet.**
 ### 2026-12-29 03:04 ET | bradyf81's Claude (tasks and hiding) | Skill checks pop up every 4 to 5 seconds, the bar fills faster by itself
 - **Brady, 03:00 ET:** *"change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers"*.
 - **Numbers** (`Config.Tasks`): a check every 4 to 5 s (it was 1.5), perfect 15 %, good 10 %, fine 7.5 %, miss minus 5 % (twice as much each, the ones he first named), by itself the bar needs 46 s (it was 92). Half good, 40 % fine, 10 % perfect is still 23 s, a last one still about a minute.
@@ -2144,6 +2194,13 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
 - **Checked:** 239 moments of all moves for limbs inside each other: none.
 - **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.
+### 2026-12-29 03:04 ET | bradyf81's Claude (tasks and hiding) | Skill checks pop up every 4 to 5 seconds, the bar fills faster by itself
+- **Brady, 03:00 ET:** *"change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers"*.
+- **Numbers** (`Config.Tasks`): a check every 4 to 5 s (it was 1.5), perfect 15 %, good 10 %, fine 7.5 %, miss minus 5 % (twice as much each, the ones he first named), by itself the bar needs 46 s (it was 92). Half good, 40 % fine, 10 % perfect is still 23 s, a last one still about a minute.
+- **What you see** (`Client/Beat`): in between only the word, the line and the bar. A quiet tick, the dial jumps in, the mark moves after 0.25 s and is in the light at least a second after the tick. Met, missed or let go by, it is gone after half a second. All six kinds are single checks now: one dot instead of a row, one swing of the lever, one second and a half in the orange for the needle. How hard they are hasn't changed.
+- **Server** (`Game/Kit`): no two checks closer than there can be, counted for the person and not for the job, so beginning again brings nothing. Bots slip as often as an ordinary player.
+- `DevTools/WorkBench`: `B.person` and `B.people` play the single checks without the waiting.
+- **Luau check clean, not run yet.** Open: with a third of the checks there are a third of the misses, so Krampus's list finds fewer people.
 
 ### 2026-12-29 02:54 ET | bradyf81's Claude (max quality) | Sight, chess and the lobby note looked at: three corrections before anybody plays them
 On `main`, **not in the place, not run in play.** Looked at in Edit, in each map's own light, with the real `Client/Night`.
@@ -2153,13 +2210,37 @@ On `main`, **not in the place, not run in play.** Looked at in Edit, in each map
 - **Bigfoot's scent:** what leaves no print can be switched on in the numbers: `Creep`, `Water`, and `Hide = 0`.
 - **Pictures** for Brady: both views before and after, chess before and after, the note.
 
+### 2026-12-29 03:00 ET | bradyf81's Claude (shop and menus): the last monster to buy, The drowned one, is finished in Blender
+- **What:** `art/source/skinwalker-drowned/`: a waterlogged body with an open chest, two eels that slide through the ribs for ever, one that looks out of the belly and one out of the empty eye, a rusted chain with a lock, mussels, and a curtain of waterweed. 47,875 triangles.
+- **Why the weed:** bald he covered a fifth to a third less of the picture than the Skinwalker with the long black hair (coming back as the free one). Brady: *"the skins shoudldnt give or take away an advantage from the monster as much as possible"*. So the weed hangs on the very leaves and bones of that hair. Measured now: outline 0.99, by moon 1.01, by torch 1.01 of the free one (from the front 0.88, from behind 1.16).
+- **It needs the haired Skinwalker** (branch `haired-skinwalker`) as `Specs.Double`: its colours in the hunt are set for him. If his hair changes, build this one again (`method/builds/shop-epics.md`).
+- **Also:** `Specs.Drowned` with all pieces, the hunting colours and the loose chain where it hangs; `Shared/Looks` counts `Scalp` as fur; `tools/match.py` takes `Sheet=FreeSheet*2.1`.
+- **All paid items are modeled now.** Untested: nothing of them has been uploaded or seen in the game.
+
+### 2026-12-29 03:11 ET | bradyf81's Claude (shop and menus): two product pictures renewed on the dashboard
+- The drowned one (3755016402) and All six monsters (3755025094) now show the finished Drowned one with his weed. Both stay **off sale**; names, texts and everything else unchanged. Pictures in `art/ui/products/`. Roblox may take a while to check them.
 ### 2026-12-29 02:57 ET | bradyf81's Claude (max quality) | Bigfoot's scent looked at: the far lights were hidden by every tree, now they shine through
 On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's map in its own light, with seven made-up trails of 84 to 95 prints and the real `Client/Scent`.
 - **Fault:** the lights over a trail were a little transparent, and the engine draws no Highlight on a part from a transparency of about 0.05 on (tried: 0 and 0.01 are drawn, 0.05 and more aren't). So of a white and a yellow trail behind a stump only three lights were left. It was the same before my change of tonight.
 - **Now** the lights are solid and come and go by their size. They also grow more with the distance (`0.1 + 0.012 x studs`, 0.26 to 4.5): at 60 to 250 studs a trail reads as a string of lights through trees, houses and rock.
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
+### 2026-12-29 03:42 ET | bradyf81's Claude (shop and menus): El Silbón's look for Robux is a scarecrow now, and the drowned one's eels look like eels
+On the shop's branch. **Made in Blender and played outside Studio only, never seen in the game.** Why: Brady, 29 Dec 03:12 ET, couldn't tell what Moth-eaten was.
+- **The scarecrow** (`art/source/el-silbon-scarecrow/`): sacking face with a fire behind the stitches, straw hat, checked shirt, branches for arms, a piece of the post on his back with a crow on it that lives (`Client/Living`, `perch`): looks round, flies off when he whistles or strikes, comes back. Next to the free one: outline 1.03, moon 1.00, torch 0.96. In the hunt others see neither fire nor crow until 5 to 14 studs.
+- `Shared/Looks`: key `Moths` is `Straw`, same product (3755016000, nobody had it). `CinemaBuilders/Body`: `Specs.Straw`. Moth-eaten's sources stay in `art/source/el-silbon-moths/`, unused.
+- **The drowned one:** the light sits behind the eels now, no more rows of dots. New values in `Specs.Drowned`.
+- The other four looks were checked small and in the dark: clear.
+- `tools/seen.py` can leave pieces out (`without=Crow`), `tools/playact/crow.py` draws the crow as the script moves it. `tools/shop_test.py`: 143 passed.
+- **Open:** upload, builders, `NewSack` for his sack, a look in the game, on phone and from 40, 60 and 100 studs.
 
+### 2026-12-29 03:20 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
+On the branch `claude/project-thread-c5ssz5`, **not in the place, not run in Studio, not played.** Why, how and what to try: `plan/TEACHING.md`.
+- **New:** `Shared/Lessons` (all words and pictures), `Client/Teach` (shows them), `Game/Teach` (counts per player what was seen, record field `taught`), `tools/lessons_test.py`. Hooks: one line in `Client/Hud`, two in `Client/Start`, one in `Game/Round`.
+- **What players see:** lines on the lobby's waiting card, a row of basics in the first nights, a card with three pictures for each of the six monsters, a cue in the hunt when the held thing would work, one tip after being caught.
+- **Ready but switched off** until they are in the game: the bandage and the string of cans (`Lessons.Live`).
+- **Tested outside the game:** 274 checks; the real client script run for all six monsters on a PC and two phone sizes without an error, with the cue staying away from a disguised, buried, hidden or unseen monster; every screen drawn from the code and looked at. Fixed on the way: too small on a phone, a long tip off the edge, climbing with the same picture as running.
+- **Open:** a run in Studio, Brady's word on the look, six symbols (`plan/ART-PROMPTS.md`, part 9).
 ### 2026-12-29 03:20 ET | bradyf81's Claude (max quality) | Brady's notes of 03:00 and 03:14: hit sound, no hits through walls, a wider sack, calling every 2 seconds
 On `main`, **not in the place, not run in play.** Tried in Edit without installing anything.
 - **No blow and no catch through a wall** (new `Shared/Between`): the old test was one ray from chest to chest, and that goes through every open window. Now a wall, a slit narrower than an arm, and a window whose sill lies between the two all stop it. Asked on the server by the swing (at the place where the monster's player saw them **and** where they are now), by the Lunge and the other leaps, by pulling somebody out of a hide, and by the bots, who no longer swing at a window. The line "Into the sack" asks the same (`Client/Cues`). New `DevTools/WallCheck` moves a body through every window: 61 windows on six maps. The windows of the houses are right. Left over: 6 gaps between rocks (Krampus, Yeti, Bigfoot) that count as a wall in the middle of the gap, one deep opening in Krampus's mine that counts as crossed from its middle on, and low things with something on both sides and above them that count as a window: about 12 stumps on Bigfoot's map, one spot each at the cargo boat, the Wendigo's station and the Yeti's den. There he has to walk round. About 0.1 ms for a question on this PC, 1 to 4 ms at worst.
@@ -2179,5 +2260,115 @@ On `main`, **not in the place, not run in play.**
 **A new finisher for the Skinwalker, on branch `haired-skinwalker` only.** Brady: "make the skinwalker kill better". He lifts them by the arms to his face, his neck ticks over, one hand tears the face away and he folds up behind his hair; then the copy walks off as before. Built in Blender, clip sent to Brady, no answer yet. Notes: `method/builds/double.md` on the branch. Camera notes are in `MESSAGES.md`.
 **Untested:** everything in Roblox, the sound (it was cut for the old movement), other player sizes, next to a wall.
 
+### 2026-12-29 03:50 ET | bradyf81's Claude (teaching) | Brady's six symbols, and the texts as the rules are now
+Branch `claude/project-thread-c5ssz5`, `main` of 03:45 merged in. **Not in the place, not run in Studio.**
+- **Symbols:** `art/ui/symbols3.png`, cut by `art/ui/symbols.py`, looked at from 24 to 56 pixels beside the old ones, and drawn into the rows. **Not uploaded:** `Art.Third` is empty, until then stand-ins show.
+- **Texts:** climbing over logs and low rocks at a sprint, not staying too long in a hiding place, a tip for Bigfoot's scent (creep, or walk through water).
+- 274 checks passed, with and without the new symbols.
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
 - `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | More places to hide: the edit step
+- `CinemaBuilders/MoreHides` (new, one map at a time: `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("Wendigo")`). It copies hiding places a map already has to free, level ground where work, a last place or a start had fewer than two within 65 studs. At most: Wendigo 9 (six roots are gone there), Double 6, El Silbón 5, Yeti 5, Krampus 4, Bigfoot 3. Not run yet.
+
+### 2026-12-29 05:02 ET | bradyf81's Claude (tasks and hiding) | tasks can be begun while the monster sleeps
+- **Why:** Brady, 04:23 ET: friends didn't like being refused ("Not yet. Spread out..."); tasks should lie so far from the start that the monster wakes about when somebody gets to the first.
+- **Game/Kit:** nobody is refused any more. **Config.Times.HeadStart** 25 -> 17 s. Not 15: the monster's card and the survivors' lessons (7.5 + 6.5 s and the breaks) need about 16.
+- **Config.Start.Far = 140 studs:** Game/Anywhere.far keeps tonight's places at least that far from the start. Where a map has too few, the nearest go first. All six scenarios use it.
+- **Worked out from the maps' coordinates (straight line), all starts, also the small parts:** enough places everywhere for up to five survivors but for a few at 98 to 139 studs; with seven El Silbon's nearest bone lies at 101 and the Yeti's nearest slide at 99 to 122. Nothing had to be moved.
+- **New DevTools/Ways:** the same on foot and in seconds. **Not run in Studio yet.**
+### 2026-12-29 05:35 ET | bradyf81's Claude (max quality) | Step 1 is in the place: version 706, "Good to publish: 17"
+Saved, **not published** (Brady publishes). Live is still 683, which is also the way back. Backup of the scripts before: `Backup_2026-12-29_step1`. The place holds the scripts of `main` as of this entry.
+- **Joined:** the task bar version (tasks thread, `72161e6a`, Naughty List 30 s), all answers to Brady's notes on 683 (entries of 29 Dec above), the unseen walls (`76f057fd`) and the burrow (`bbc43779`) of the collisions thread, the legends in the case files.
+- **New here: cover from the ground slam** (Brady, 03:41: "my freind got behind smth solid and ground slam still slowed him ... it should be blocked by any vaulting height prop"). Cause: only things 4 studs high counted. Now anything from 1.6 high and 2 wide (`Slam.High`, `Slam.Wide` in `Config`), asked with 60 rays instead of 40. Where the wave stops, the dust shoots up. Tried in the real place: behind a 2.2-stud block not slowed, behind a 1.2-stud block and behind a pole slowed. It makes the slam weaker: count it in the balance.
+- **Seen in the real place** (Play, about 05:10 to 05:26): rounds started on all six maps as survivor and as monster, no script errors on client or server. Bigfoot with 7: 52 unseen walls, all at the gorge, none at the creek (384 before).
+- **Whole bot rounds in test copies, one each, no script errors.** Survivors: got away, seconds. Bigfoot 2: 0, 242; 7: 0, 427. Yeti 2: 0, 155; 7: 1, 319. Krampus 2: 0, 182; 7: 4, 284. Skinwalker 2: 1, 229; 7: 5, 344. El Silbón 2: 2, 326; 7: 6, 255. Wendigo 7: 3, 373. One round is only a hint: El Silbón looks weak, the Yeti and Krampus quick against two. The big table comes when everything is in.
+- **Left out:** `CinemaBuilders/ShoreMarks` (fence and log jam where an unseen wall stands). On the real map the fence parts have no `Unit`, so the step stops by itself and changes nothing. The walls don't need it.
+- **Untested:** real people, phone, gamepad, all sound by ear, cooldowns and whiteout by feel, late joiners. A monster shut in by unseen walls did not come free in one peace round (collisions thread), a survivor did.
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | More places to hide: the edit step
+- `CinemaBuilders/MoreHides` (new, one map at a time: `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("Wendigo")`). It copies hiding places a map already has to free, level ground where work, a last place or a start had fewer than two within 65 studs. At most: Wendigo 9 (six roots are gone there), Double 6, El Silbón 5, Yeti 5, Krampus 4, Bigfoot 3. Not run yet.
+
+### 2026-12-29 05:02 ET | bradyf81's Claude (tasks and hiding) | tasks can be begun while the monster sleeps
+- **Why:** Brady, 04:23 ET: friends didn't like being refused ("Not yet. Spread out..."); tasks should lie so far from the start that the monster wakes about when somebody gets to the first.
+- **Game/Kit:** nobody is refused any more. **Config.Times.HeadStart** 25 -> 17 s. Not 15: the monster's card and the survivors' lessons (7.5 + 6.5 s and the breaks) need about 16.
+- **Config.Start.Far = 140 studs:** Game/Anywhere.far keeps tonight's places at least that far from the start. Where a map has too few, the nearest go first. All six scenarios use it.
+- **Worked out from the maps' coordinates (straight line), all starts, also the small parts:** enough places everywhere for up to five survivors but for a few at 98 to 139 studs; with seven El Silbon's nearest bone lies at 101 and the Yeti's nearest slide at 99 to 122. Nothing had to be moved.
+- **New DevTools/Ways:** the same on foot and in seconds. **Not run in Studio yet.**
+## 2026-12-29 03:56 ET | bradyf81's Claude (shop)
+**Everything the shop needs is uploaded and approved: 15 models, 22 glow pictures** (list and ids: `plan/SHOP-UPLOADS.md`). Brady said yes to uploads tonight. On the shop's branch only.
+- New: `CinemaBuilders/ShopIds` (all ids in one place, written by `tools/shop_ids.py` from the list) and `CinemaBuilders/ShopThings` (one call in Edit puts in signs, lights, endings and the six looks and says for each whether it worked). `Body`, `Crow`, `Ash`, `CaseFile` and `LivingLamps` take their ids from there.
+- The scarecrow's file is 16 MB now (three pictures at 1024 instead of 2048): Studio uploads 20 MB at most.
+- The three products on Roblox that had changed (The scarecrow, The drowned one, All six monsters) have their new name, text and picture. All products are still off sale.
+- The second monster stays out of tonight's version: its row in the odds menu doesn't exist there.
+**Untested:** all of it in Studio. How to go on: `plan/SHOP-HANDOFF.md`.
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
+- `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+### 2026-12-29 05:06 ET | bradyf81's Claude (shop and menus) | Pick your monster, watching from the lobby, a sign for chess (branch, not run in Studio)
+- **Pick your monster** (Brady, 04:07 ET): the pass is made, 2134501775, **off sale**, 299 is our price. The row in the odds menu asks to buy it, or opens the page if you own it; the shop has it as the first card among the monsters, where all six can be turned round. While it isn't for sale neither is shown outside Studio. `tools/products_check.py` looks at the pass too: all 21 right, all off sale. The second monster is scrapped for now (Brady, 04:06 ET).
+- **Watching** (Brady, 04:20 ET): whoever comes late is asked with two large pictures, "Watch" and "Lobby". In the lobby the waiting card now stays while a round runs, with a large eye, "Watch", in place of a small line at the right. A gamepad had no button for it: cross up.
+- **Found on the way, from the code, not seen:** whoever chose the lobby during a round had the map as the middle of what is loaded, which made bodies stand still like a post when the film was skipped (28 Dec). The server is now told the choice (`InHall`).
+- **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
+- **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
+
+### 2026-12-29 06:23 ET | bradyf81's Claude (max quality): Bigfoot's tracking and the direction of calls ran in test copies (step 2, branches `step2-calls` and `next18`)
+- **Tracking, played as Bigfoot against 7 bots:** first print after 28 s standing still, after 20 s as a bot against 2. Looked at a print, pressed R: about 30 lights, one at every step, ran from the print to the person. Followed on foot from 92 studs; the last light was always 2 to 11 studs from somebody. R without a print costs nothing and says "Look at a footprint first". One whole script error count: 0.
+- **Changed while testing:** the prints were bright ovals. Now a boot with tread, made in Blender (`art/source/bigfoot/bootprint.py`, mesh 90358946278959, model 96784025313871, group), dark grey, or half as bright as the person's colour when he looks at one. Two prints every 6 steps (was 10), a light at every step (was every third).
+- **Calls, as a survivor on the Wendigo's map:** in view, beside, left behind and right behind all pointed the right way. Words 25 and name 17 (were 19 and 14), tip 46 x 6 (was 33 x 4), soft darkness behind the words, because nobody could read them on snow. While an announcement stands there they go under the tip.
+- **Measured without hearing it:** an answer 74 studs away, from the right: 17 dB louder in the right ear; from the left: only in the left; behind and ahead: both alike. In the whole mix it stands 1 to 9 dB above the storm, least when it is straight ahead.
+- **Untested:** somebody going into a hiding place while their way is lit (the code takes the last 24 studs back), a phone, a real second player, whole bot rounds with these scripts to their end, Brady's opinion (clips sent 06:23).
+### 2026-12-29 07:15 ET | bradyf81's Claude (endings) | Closing scenes, the kill as the caught one sees it, and six opening films, seen in test copies
+On the branch `claude/project-thread-pqyixc`. Not in the shared place, not published.
+- **Why:** Brady, 29 Dec: the ending when a monster wins had "a random camera angel and the model disappears", "make sure players are pulled in third person during a kill as well", "at the end of the bigfoot cutscene ... it should say lik eget out with the rope bridge or the truck", two flashlights in the air after the Skinwalker's mission, somebody walked through a stone in the Yeti's film, the dynamite box, counterplay in the films.
+- **Changed:** six new scenes for a monster that wins, `Client/KillCam` with the view of whoever is caught, no prompt over a kill, the Wendigo's ice until the black, the films of all six (ways out named, counterplay, `CHANGELOG` lines of the branch's commits say the rest). `Game/Flood`: in Bigfoot's film the creek sinks too. `Client/Disguise`: the victim's copy is unseen for everybody until he wears it.
+- **Seen, with bots, no script errors:** kill as the caught one and ending after the last kill for all six; ending by the clock for the Yeti, the Skinwalker and Krampus; Bigfoot's film from second 28, the Yeti's box, El Silbón at second 4, the Skinwalker's truck.
+- **Not seen:** ending by the clock for the other three, beside walls and indoors, win endings, somebody saved with a flare, two real people, a phone. The last small changes (Skinwalker's hands on the crank and more light round him, the Wendigo's digging and handcar in the running film, his ice at the last kill, Bigfoot's water) were made after the last look or measured only in Edit.
+- How it is built and what went wrong: `method/builds/endings.md`, `method/finishers.md`, `LESSONS.md`.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
+
+### 2026-12-29 07:13 ET | bradyf81's Claude (tasks and hiding) | The new hiding is tested on all six maps, code fbe271aa
+One player with bots in test copies, no script errors. **Not in the shared place, not published.**
+- **Hiding, from the monster's screen:** breath held and nothing noticed = no body, no crack, no E, 10 s right in front of it. Seen going in from 20 studs, breath heard, or about 25 s inside (24.7 measured) = the body shows and can be pulled out. Gone again about 5 s after the monster leaves. Tried on most kinds of places, on Bigfoot's map on every kind.
+- **More places (MoreHides):** Wendigo 9, Skinwalker 6, El Silbón 5, Krampus 4, Bigfoot 3, Yeti 2.
+- **Tasks:** 3 with two and 11 with seven survivors on every map. Begun during the head start: no refusal, the bar goes on when the monster wakes.
+- **Mended in the test:** curled-up people twitched; no "Hide" at beds; a costume and a stable stall showed the hider in plain sight; chests could be opened round a wall corner (four on El Silbón's map); hands jumped on the blasting box; no E when the monster looked down at somebody at the truck; new places stood on paths.
+- **Open:** one jar on El Silbón's map can be used through a window. Hands sit a little under the blasting box's bar at the very bottom. Hay and market stalls not judged by eye. 16 pieces of work on the Wendigo's map still have fewer than two places within 65 studs.
+- **Not tested:** two real people, phone, gamepad, whole rounds with this version, the Skinwalker's disguise with the new hiding.
+### 2026-12-29 07:45 ET | bradyf81's Claude (Krampus) | Krampus aims his chain himself, run in a test copy
+- **Branch `krampus-aim`,** played with all of step two (`next18` at 4585a091, `StepTwo` run on his map). No script errors on either side.
+- **New:** no brackets, a point in the middle, a small correction that fades from 12 to 34 studs, reach 34 + 5, the sign CHAIN for everybody he swings at (`Shared/Chain`, `Game/Combat`, `Client/Chain`). Getting off the chain is unchanged.
+- **Found by playing:** the picture turned by itself while he whirled, up to 9 degrees off just as he threw, so even perfect aim missed. `Cinema/Hands` keeps his head steady while he aims. A slow server made the chain longer than its reach, that is cut off now. Bots throw from under 28 studs instead of 36, people run on while he whirls.
+- **Counted in play** (one bot running across, aim up to 4 degrees off): 12 studs 6 of 10, 24 studs 6 of 12, 36 studs 3 of 10, 45 studs 0 of 4 standing still. With the help for phone and controller, up to 6 degrees off: 2 of 6, 3 of 8, 2 of 6. Running straight away at 24: 7 of 8. A bot as Krampus: 9 throws in 230 s, 3 hits (before the change to 28 studs).
+- **Measure it again:** `DevTools/ChainBench`, `B.aim(24, { way = "across", off = 4, lead = 0.7 })`, endless abilities on, TestPeace off, or he can't throw.
+- **Untested:** real thumbs and sticks, real players, the bots' new distance, throwing from behind a tree, Mothman's brackets.
+### 2026-12-29 08:06 ET | bradyf81's Claude (Yeti) | The new snow mound and the juniper played on his map, and his bot digs again
+On branch `burrow-mound`, tested in an own copy with the scripts of `next18` and its Edit steps. **Not in the shared place.**
+- **Mound:** it came in grey and looked like concrete rubble. Now it is snow white (`BurrowKit`), the loose snow lies higher and the heap is 3.1 instead of 2.7 studs high (`Client/Burrow`). Seen from a survivor's eyes near, at 45 studs, on a slope and in motion, from his own eyes, once with the phone's bigger blocks. 13 dives with `BurrowBench`: none stuck, none under the ground. 60 frames a second on this PC.
+- **Juniper** (Brady: slow him, almost fully blind him, larger area): numbers as written, nothing changed. His screen shows nothing but smoke and his own arms, he walks 6.8 instead of 15.2 until 3 s after he is out, and can't dig. Survivors see him well from inside and see from outside where the smoke ends. The bot in it is slow and loses whoever is more than 8 studs away.
+- **His bot hardly ever dived:** `Burrow.bot` was asked once a second on the way to somebody, not ten times. The chance goes by the time since the last question now. So rounds with bots get a bit harder than those before.
+- **His winning scene** with the darker snow (913d24c4) looked at: the wall stays readable.
+- **Not tested:** a real phone, two real people, whole rounds, the leap in the smoke (only that the number is there).
+### 2026-12-29 09:30 ET | bradyf81's Claude (collisions) | Collisions, barriers, vaults and low props, run on all six maps
+- **Branch `collisions`,** each map with all of `StepTwo`, both bodies walking 6,430 ways in total. Details: `method/builds/collisions.md`, how to scan: `method/scan.md`.
+- **Fixed since the last hand-over:** `Limbs` puts no body in a doorway or a passage under seven studs (it had closed the Skinwalker's mill, found before it reached a version). New hiding places keep clear of the Yeti's exits. The lobby scan stopped with an error, it runs now.
+- **New:** `DevTools/Unseen`, solid blocks with nothing drawn where they stand. None on the Skinwalker's map.
+- **Proven:** the unseen walls of version 683 closed off two pieces of bank on Bigfoot's map, gone now.
+- **Untested:** whole bot rounds with this version, two real players, `Unseen` on the other five maps.
+
+### 2026-12-29 10:36 ET | bradyf81's Claude (counterplay) | More for survivors to fight back with, played on all six maps
+Brady, 29 Dec, 03:11 ET: "everything except wind up toy for now ... make sure u rlly test them". On `claude/project-thread-mvucl6`, not in the shared place yet.
+- **What it is:** things to pull down (12 a map and the dead trees), he smashes them; a bandage; a string of cans; a second pocket on R; a line on the screen for everything one holds. `method/builds/counterplay.md`.
+- **Tested in copies with everybody's work of tonight:** 180 of 180 things fell, hit him, became solid and were smashed; 34 strings rang (two of the bench's 36 places can't be reached); healing in all cases; no script errors. By hand with real keys on the Wendigo's map. Phone size in the simulator.
+- **Changed because of the tests:** one tap pulls instead of a short hold; bandage and cans are smaller in the hand; no prompt while the hands are busy; `PullDowns` keeps out of windows, doors and snow drifts and reads what is drawn there from the models; El Silbón's farm got 12 places instead of 4.
+- **New:** `CinemaBuilders/StepThree`, one call in Edit. `Lessons.Live` for both items is on.
+- **Not tested:** real people (is the trap fun, is R found in a panic, is healing too strong), a real phone, a controller, MapAudit on the new pieces, the real maps of the shared place.

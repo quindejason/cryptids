@@ -1,6 +1,6 @@
 --[[ Calling out. Hold the key and choose one of your six lines, or tap it for the first one. Which six: the lobby (Client/Lines). The Wendigo has the same wheel with other
-     people's voices. And because many people on phones play without sound: every voice is also an arc on the screen that points
-     to where it came from, with the words. A real one trembles a little. A copied one stands perfectly still, and while you can
+     people's voices. And because many people on phones play without sound: every voice also has its words on the screen and a tip that
+     stands where it came from, or at the edge when that is out of view. A real one trembles a little. A copied one stands perfectly still, and while you can
      see who is speaking, it breaks: red, shaking, and the letters come apart (Mimic).
      The server's half is Game/Calls. Who has which voice: Shared/Voices. ]]
 local GuiService = game:GetService("GuiService")
@@ -34,6 +34,7 @@ for _, l in Voices.CrewLines do
 	Said[Voices.sound("Conductor", l[1])] = l[2]
 end
 
+local WIDE = 380 -- of the words
 local heard = {}
 function Calls.hear(sound, position, wrong, range, who)
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
@@ -41,15 +42,28 @@ function Calls.hear(sound, position, wrong, range, who)
 		return
 	end
 	local long = #Said[sound] > 32 -- two lines. In one line the second half of a long call was never seen
-	local tall = long and 70 or 46
-	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(300, tall) })
-	View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
-	local arc = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(86, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
-	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, arc)
-	box.Visible, arc.Visible = false, false -- until stepHeard has put them in their place
-	local name = View.tag(box, 14, { Size = UDim2.new(1, 0, 0, 16), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
-	local words = View.say(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 1, -18), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
-	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
+	local tall = long and 86 or 56
+	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(WIDE, tall) })
+	local dark = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) }) -- as wide as the words (stepHeard). Without it nobody could read them on snow
+	local _, cloud = View.shade(dark, nil, 30, 1)
+	local scaled = View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
+	local mark = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(4, 4), BackgroundTransparency = 1 }) -- its middle is the tip, and it points down
+	local scale = View.make("UIScale", {}, mark)
+	local function line(side)
+		local l = View.frame(mark, { AnchorPoint = Middle, Position = UDim2.new(0.5, side * 17, 0.5, -14), Size = UDim2.fromOffset(46, 6), Rotation = side * -40, BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
+		return l, View.make("UIStroke", { Color = Color3.new(), Thickness = 1, Transparency = 0.5 }, l)
+	end
+	local left, edge1 = line(-1)
+	local right, edge2 = line(1)
+	box.Visible, mark.Visible = false, false -- until stepHeard has put them in their place
+	for _, h in heard do -- one person, one line: the new one takes the place of the old
+		if who and h.who == who and h.wrong == wrong and (h.at - position).Magnitude < 70 then
+			h.since = -99
+		end
+	end
+	local name = View.tag(box, 17, { Size = UDim2.new(1, 0, 0, 20), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
+	local words = View.say(box, 25, { Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 1, -21), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
+	table.insert(heard, { box = box, unit = scaled, dark = dark, cloud = cloud, mark = mark, scale = scale, left = left, right = right, edge1 = edge1, edge2 = edge2, who = who, own = far < 4, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = far < 4 and 0.3 or 0.15 * math.min(1, far / range) })
 	if #heard > 4 then
 		heard[1].since = -99
 	end
@@ -64,25 +78,32 @@ local function come(text) -- apart
 	return table.concat(out)
 end
 
-local function stepHeard()
+-- Where a voice came from (Brady, 29 Dec 2026: "it does a poor job of showing the direction"; until then a thin arc on a circle in the middle, for every direction the same).
+-- In view: the tip stands over the spot itself, with the words on top. Out of view: it stands at the left or right edge, points outwards, and sinks lower the further behind it is.
+-- Near is large, far is small. Your own words stand in the middle without a tip. A copied voice is placed like a real one: it gives itself away only by what Mimic says.
+local FROM, TO = math.rad(82), math.rad(150) -- on the ellipse at the edge, 0 = top: just out of view, and right behind
+local function turn(a, b, t) -- the short way round
+	return a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * t
+end
+local function stepHeard(dt)
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	local now = os.clock()
-	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line under the other
+	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line over the other
+	local middle = gui.AbsolutePosition + gui.AbsoluteSize / 2 + Vector2.new(0, GuiService:GetGuiInset().Y)
+	local wide = math.atan(math.tan(math.rad(camera.FieldOfView / 2)) * size.X / size.Y) -- half of what one sees from left to right
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = now - h.since
 		if age > h.stay or not View.hunting() then
 			h.box:Destroy()
-			h.arc:Destroy()
+			h.mark:Destroy()
 			table.remove(heard, i)
 			continue
 		end
-		local way = camera.CFrame:VectorToObjectSpace(h.at - camera.CFrame.Position)
-		local angle = math.atan2(way.X, -way.Z)
-		if not h.wrong then
-			angle += 0.045 * math.noise(now * 7, h.since % 97)
-		else
+		local shake = math.noise(now * 7, h.since % 97)
+		if h.wrong then
+			shake = 0
 			h.broken = View.role() == "Survivor" and age < 2.6 and Mimic.seen() > 0.5 or false
 			local beat = now // 0.09
 			if h.broken and h.beat ~= beat and not GuiService.ReducedMotionEnabled then
@@ -92,30 +113,63 @@ local function stepHeard()
 				h.beat, h.words.Text = nil, h.said
 			end
 			local color = h.broken and View.Ember or View.Bone
-			h.words.TextColor3, h.name.TextColor3, h.arc.BackgroundColor3 = color, color, color
+			h.words.TextColor3, h.name.TextColor3, h.left.BackgroundColor3, h.right.BackgroundColor3 = color, color, color, color
 			if h.broken and not GuiService.ReducedMotionEnabled then
-				angle += 0.09 * math.noise(now * 21, h.since % 97)
+				shake = 2 * math.noise(now * 21, h.since % 97)
 			end
 		end
-		local r = size.Y * 0.31
-		local spot = Vector2.new(math.sin(angle) * r * 1.35, -math.cos(angle) * r)
-		h.arc.Position, h.arc.Rotation = UDim2.new(0.5, spot.X, 0.5, spot.Y), math.deg(angle)
-		local y = spot.Y - (spot.Y < 0 and -1 or 1) * (11 + h.tall / 2) * unit
-		if View.banner and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
-			y = size.Y * -0.245
+		local far = (h.at - camera.CFrame.Position).Magnitude
+		local own = h.own
+		local on, depth = camera:WorldToViewportPoint(h.at + Vector3.yAxis * 1.6)
+		local spot = Vector2.new(on.X, on.Y) - middle
+		local room = Vector2.new(size.X / 2 - (h.seen and 60 or 90) * unit, size.Y / 2 - (h.seen and 50 or 80) * unit)
+		h.seen = on.Z > 0.5 and math.abs(spot.X) < room.X and spot.Y < room.Y and spot.Y > -room.Y + h.tall * unit
+		h.view = h.view and h.view + math.clamp((h.seen and 1 or 0) - h.view, -dt / 0.15, dt / 0.15) or h.seen and 1 or 0
+		-- at the edge
+		local way = camera.CFrame:VectorToObjectSpace(h.at - camera.CFrame.Position)
+		local angle = math.atan2(way.X, -way.Z)
+		local round = math.sign(angle == 0 and 1 or angle) * (FROM + (TO - FROM) * math.clamp((math.abs(angle) - wide) / (math.pi - wide), 0, 1))
+		h.round = h.round and turn(h.round, round, 1 - math.exp(-dt * 14)) or round
+		local out = Vector2.new(math.sin(h.round), -math.cos(h.round))
+		local edge = Vector2.new(out.X * math.min(size.X * 0.36, size.Y * 0.72), out.Y * size.Y * 0.3)
+		local t = h.view * h.view * (3 - 2 * h.view)
+		local at = own and Vector2.new(0, size.Y * 0.25) or h.seen and edge:Lerp(spot, t) or edge:Lerp(h.last or edge, t)
+		if h.seen then
+			h.last = spot
 		end
-		local x = spot.X * 0.93
-		for _, t in taken do
-			if math.abs(t.X - x) < 280 * unit and math.abs(t.Y - y) < (t.Z + h.tall) / 2 * unit - 2 then
-				y = t.Y + (y < 0 and -1 or 1) * (t.Z + h.tall) / 2 * unit
+		local big = math.clamp(1.3 - 0.5 * far / 110, 0.8, 1.25)
+		at += Vector2.new(shake * 5 * unit, 0)
+		h.scale.Scale = unit * big
+		h.mark.Position = UDim2.new(0.5, at.X, 0.5, at.Y)
+		h.mark.Rotation = math.deg(turn(math.atan2(out.Y, out.X) - math.pi / 2, 0, t)) + shake * 6
+		-- the words: over the tip, or beside it towards the middle
+		local x = at.X - (1 - t) * math.clamp(out.X / 0.35, -1, 1) * (WIDE / 2 + 46) * unit -- also from behind, where the tip stands near the middle
+		local y = at.Y - t * (46 * big + h.tall / 2) * unit - (1 - t) * 6 * unit
+		if own then
+			x, y = at.X, at.Y
+		end
+		x = math.clamp(x, -size.X / 2 + (WIDE / 2 + 5) * unit, size.X / 2 - (WIDE / 2 + 5) * unit)
+		h.words.TextXAlignment = (own or t > 0.5) and Enum.TextXAlignment.Center or out.X > 0 and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+		h.name.TextXAlignment = h.words.TextXAlignment
+		if View.banner and math.abs(x) < 380 * unit and y > size.Y * -0.3 and y < size.Y * -0.06 then -- under the announcement and the tip, never through them. Above it stands the red warning (Client/Warn)
+			y = math.max(at.Y + (h.tall / 2 + 12) * unit, size.Y * -0.08 + h.tall / 2 * unit)
+		end
+		for _, o in taken do
+			if math.abs(o.X - x) < (WIDE - 20) * unit and math.abs(o.Y - y) < (o.Z + h.tall) / 2 * unit - 2 then
+				y = o.Y - (o.Z + h.tall) / 2 * unit
 			end
 		end
 		table.insert(taken, Vector3.new(x, y, h.tall))
 		h.box.Position = UDim2.new(0.5, x, 0.5, y)
-		h.box.Visible, h.arc.Visible = true, true
+		h.box.Visible, h.mark.Visible = true, not own
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - h.stay + 0.8) / 0.8, 0, 1))
-		h.arc.BackgroundTransparency, h.name.TextTransparency, h.words.TextTransparency = clear, 0.25 + 0.75 * clear, clear
+		h.left.BackgroundTransparency, h.right.BackgroundTransparency, h.edge1.Transparency, h.edge2.Transparency = clear, clear, 0.5 + 0.5 * clear, 0.5 + 0.5 * clear
+		h.name.TextTransparency, h.words.TextTransparency = 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear
+		local long = math.max(h.words.TextBounds.X, h.name.TextBounds.X) / h.unit.Scale
+		local side = h.words.TextXAlignment == Enum.TextXAlignment.Center and 0 or h.words.TextXAlignment == Enum.TextXAlignment.Right and 1 or -1
+		h.dark.Size, h.dark.Position = UDim2.new(0, long, 1, -8), UDim2.new(0.5, side * (WIDE - long) / 2, 0.5, 0)
+		h.cloud.ImageTransparency = 0.38 + 0.62 * clear
 	end
 end
 
@@ -323,8 +377,8 @@ function Calls.ability(down)
 	return true
 end
 
-function Calls.step()
-	stepHeard()
+function Calls.step(dt)
+	stepHeard(dt or 1 / 60)
 	Faces.step()
 	if open then
 		if not View.playing() or View.menu then

@@ -52,6 +52,15 @@ local function ends(joint)
 	return a and a.CFrame, b and b.CFrame
 end
 
+local of = setmetatable({}, { __mode = "k" }) -- char -> its g
+-- The move somebody is in right now, and where in it (0 to 1): what flies out of their hands goes with it (Client/Work)
+function Gait.at(char)
+	local g = of[char]
+	if g and g.key ~= "" then
+		return g.key, g.u or 0
+	end
+	return nil, 0
+end
 function Gait.new(char, joints)
 	local at = {}
 	for _, name in { "Root", "Waist", "Neck", "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist", "LeftHip", "LeftKnee", "LeftAnkle", "RightHip", "RightKnee", "RightAnkle" } do
@@ -100,6 +109,7 @@ function Gait.new(char, joints)
 	for i = 1, 16 do
 		g.now[i], g.last[i], g.off[i], g.vel[i], g.a[i], g.b[i] = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	end
+	of[char] = g
 	return g
 end
 
@@ -152,7 +162,7 @@ local function sillOf(g, cf)
 	local best
 	for _, h in { 1.15, 1.8, 2.5 } do
 		local r = workspace:Raycast(V3(cf.X, foot + h, cf.Z) - look * 0.4, look * 7, ground)
-		if r and abs(r.Normal.Y) < 0.4 and (not best or r.Distance < best.Distance - 0.3) then
+		if r and abs(r.Normal.Y) < 0.75 and (not best or r.Distance < best.Distance - 0.3) then -- a rock leans back (Shared/Climb)
 			best = r
 		end
 	end
@@ -160,7 +170,7 @@ local function sillOf(g, cf)
 		return nil
 	end
 	local top, thick = foot, 0
-	for d = 0.1, S.Vault.Thick + 0.2, 0.2 do
+	for d = 0.1, S.Vault.Deep + 0.2, 0.25 do
 		local p = best.Position + look * d
 		local r = workspace:Raycast(V3(p.X, foot + S.Vault.High + 0.8, p.Z), UP * -(S.Vault.High - 0.2), ground)
 		if not r then
@@ -169,6 +179,25 @@ local function sillOf(g, cf)
 		top, thick = max(top, r.Position.Y), d
 	end
 	return top > foot + 0.5 and { front = best.Position * FLAT, into = look, top = top, thick = max(thick, 0.3), from = (cf.Position * FLAT - best.Position * FLAT):Dot(look), u = 0 } or nil
+end
+
+-- How long the climb they are in takes, or nil. Whatever the server says or doesn't: half a second after its time it is over, nobody hangs there in that pose
+local function overOf(g, now)
+	local vault = g.char:GetAttribute("VaultFor")
+	if not vault then
+		return nil
+	end
+	local at = g.char:GetAttribute("VaultAt") or 0
+	if at <= (g.char:GetAttribute("VaultDone") or 0) then
+		return nil
+	end
+	if g.vaultAt ~= at then
+		if not g.vaultSince or now - g.vaultSince > (g.vaultLong or 0) * 0.8 then -- the own body hears of its climb twice: from its own computer and from the server
+			g.vaultSince, g.vaultLong, g.sill = now, vault, sillOf(g, g.root.CFrame)
+		end
+		g.vaultAt = at
+	end
+	return now - g.vaultSince < vault + 0.5 and vault or nil
 end
 
 ---------------------------------------------------------------- what they do
@@ -263,12 +292,8 @@ end
 -- Which clip, and where in it. Clips with feet that stand on the spot are "still".
 local function choose(g, now, dt, speed, air)
 	local char = g.char
-	local vault = char:GetAttribute("VaultFor")
+	local vault = overOf(g, now)
 	if vault then
-		local at = char:GetAttribute("VaultAt") or 0
-		if g.vaultAt ~= at then
-			g.vaultAt, g.vaultSince, g.sill = at, now, sillOf(g, g.root.CFrame)
-		end
 		local name = vault < 0.7 and "VaultFast" or vault < 1.2 and "VaultMedium" or "VaultSlow"
 		local M = Acts.of(name).marks
 		local w, u = g.sill, (now - g.vaultSince) / vault
@@ -333,8 +358,9 @@ local function carried(g, name) -- "front": both arms round it (Game/Kit welds i
 		for _, m in g.char:GetChildren() do
 			local p = m:IsA("Model") and m.PrimaryPart
 			local weld = p and p:FindFirstChildOfClass("Weld")
-			if weld and (weld.Part0 == g.root or weld.Part0 and weld.Part0.Name == "LeftHand") then
-				g.front = weld.Part0 == g.root
+			local hold = weld and (weld:GetAttribute("Own") and g.char:FindFirstChild("LeftHand") or weld.Part0) -- Own: on your own screen it hangs on the root (Client/Start)
+			if hold and (hold == g.root or hold.Name == "LeftHand") then
+				g.front = hold == g.root
 			end
 		end
 	end
@@ -362,7 +388,7 @@ end
 
 -- A chest is as long as somebody who lies in it, but not as wide: elbows and knees came through the wood. Once they lie there you see head and back through the gap, no limbs
 local function tuck(g, on)
-	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character then
+	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character or Gait.unseen and Gait.unseen(g.char) then -- Client/Unseen doesn't draw them at all
 		return
 	end
 	g.tucked = on
@@ -391,7 +417,7 @@ function Gait.step(g, dt, blow)
 	local face = flatOf(cf)
 	local close = (cf.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < Gait.near
 	local size, turns = g.size, g.turns
-	local vaults = char:GetAttribute("VaultFor") ~= nil
+	local vaults = overOf(g, now) ~= nil
 	local hidden = char:GetAttribute("Hiding")
 
 	-- The server puts whoever hides into the place at once. You see them walk in, a third of a second long. Any other jump is a new beginning
@@ -517,6 +543,7 @@ function Gait.step(g, dt, blow)
 			end
 			u = (now - g.clipAt) / clip.long
 		end
+		g.u = u % 1
 		Acts.pose(clip, u, g.a)
 		if mode ~= "still" or hidden or name == "HurtIdle" or char:GetAttribute("Working") then
 			g.other = false
@@ -601,7 +628,7 @@ function Gait.step(g, dt, blow)
 	if hl > 0 then
 		arms[1][1], arms[1][2] = arms[1][1]:Lerp(ANG(rad(10), 0, 0) * ANG(0, 0, rad(-12)) * ANG(0, rad(-66), 0), hl), arms[1][2] + (rad(98) - arms[1][2]) * hl
 	end
-	local cl = weigh(g, "Carry", load and not front and not busy, 9, 8, dt)
+	local cl = weigh(g, "Carry", load and not front and (not busy or vaults), 9, 8, dt) -- over a window the left arm keeps what it carries (Brady, 29 Dec 2026: "when u vault with a bone it glitches out of hand")
 	if cl > 0 then
 		local a = ANG(rad(20), 0, rad(-6)) * ANG(0, rad(-16), 0)
 		a = a:Lerp((H:Inverse() * C):Inverse() * a, 0.5)
@@ -982,7 +1009,9 @@ function Gait.step(g, dt, blow)
 		if vaults and g.sill and mode == "free" then -- the hand really lies on the wood
 			local s, u2 = g.sill, g.sill.u
 			local on = 0
-			if i == 1 then
+			if load and (front or i == 1) then -- that hand is full
+				on = 0
+			elseif i == 1 or load then -- then the other one goes on the wood
 				on = smooth((u2 - 0.16) / 0.2) * (1 - smooth((u2 - 0.6) / 0.16))
 			elseif name == "VaultSlow" then
 				on = smooth((u2 - 0.18) / 0.18) * (1 - smooth((u2 - 0.62) / 0.12))
@@ -996,7 +1025,7 @@ function Gait.step(g, dt, blow)
 				a[3] = a[3]:Lerp((C * T * ANG(E, 0, 0)):Inverse() * ANG(rad(38), 0, 0), on * 0.8) -- flat on it, fingers over the edge
 			end
 		end
-		if front ~= nil and front and not busy and not blow then -- both arms under what they carry
+		if front ~= nil and front and (not busy or vaults) and not blow then -- both arms under what they carry
 			local fl = weigh(g, "Front" .. i, true, 8, 8, dt)
 			local spot = inRoot:PointToObjectSpace(V3(arm.sign * 0.72, -0.85, -1.05) * size)
 			local T, E = reach(arm, C:Inverse() * (spot - (waist + C * arm.shoulder)), rad(20))

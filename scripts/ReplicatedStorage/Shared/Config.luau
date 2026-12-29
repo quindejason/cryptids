@@ -17,7 +17,7 @@ Config.Times = {
 	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
-	HeadStart = 25,
+	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
@@ -26,6 +26,11 @@ if RunService:IsStudio() then
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
 end
+
+-- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
+-- spawns by the time u reach ur first task or pretty close to then". So nobody is refused any more, and tonight's tasks lie at least so many studs from where the survivors start:
+-- 9 to 12 s of running. Where a map hasn't got enough of them, the nearest go first (Anywhere.far)
+Config.Start = { Far = 140 }
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
 -- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
@@ -36,6 +41,9 @@ Config.Length = { { 4.5, 7.5 }, { 5, 8 }, { 5.5, 9 }, { 6, 9.5 }, { 6.5, 10.5 },
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
+
+-- The film at the end of a round (Client/Closing) begins with so many seconds of black, with sounds only: the camera is there already, and the lamps and the ground come in.
+Config.ClosingLead = 1.2
 
 -- After the opening film: the card with the year and the name.
 Config.Title = 3.4
@@ -50,10 +58,12 @@ Config.Survivor = {
 	Crouch = 6.5,
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
-	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
-	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
-	Vault = { Low = 1.1, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
-		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
+	-- them passes above the sill. Medium, Slow, Tired: seconds. Whoever sprints goes over as fast as they run, however high it is and from whatever side (Brady, 29 Dec 2026: "it should
+	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
+	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
+	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
+	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Medium = 0.75, Slow = 1.5, Tired = 2.7,
+		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
@@ -63,21 +73,32 @@ Config.Survivor = {
 
 -- Nobody jumps (Brady, 28 Dec 2026: "no jumping", low things "are vaulted, never walked up and over"). Survivor, Monster: studs a hop goes up, 0 = no jump
 -- at all. Step: where a monster's shins begin, Knee: where a survivor's do. They walk over what is lower, stairs and roots, and go round everything higher.
+-- One line for all of it since 29 Dec 2026: lower than Step = Knee = Vault.Low everybody walks over, from there on survivors climb and monsters go round (Game/Low).
 -- A survivor climbs from Vault.Low on (Client/Vault). Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
-Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
+Config.Hop = { Survivor = 0, Monster = 0, Step = 1.5, Knee = 1.5, Rest = 1.5 }
 
 -- Brady, 28 Dec 2026: "every entrance of basically every building" lets the monster in. A door for people is a little over 7 studs high, a monster about 11: it stoops.
 -- Its simple shape ends here above the ground (Game/Actors), and its body bends as far as the roof over it asks for (Client/Motion, pose Stoop)
 Config.Stoop = 6.8
+-- How wide it is for walls, doors and furniture (Game/Actors). It was 1.8 to 2.2, and the bodies are 4 to 6 wide: heads and arms went into everything
+-- beside them. What sticks out leans away from the wall (Client/Motion, keepsOut). Not wider than this: round a tree 4 to 8 thick a survivor without breath
+-- (Jog 13.5) has the shorter way, and at 3 wide a monster of 15.4 would never catch up with them
+Config.Girth = { Any = 2.2, Krampus = 2.4, Bigfoot = 2.4, Yeti = 2.4 }
 
 -- Water (Brady, 28 Dec 2026: monsters may walk through it, "with the same small slowdown survivors get", nobody swims, no water deeper than a waist).
--- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)
-Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
+-- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: a map has no deeper water where
+-- people go (DevTools/ShoreCheck). Shut: only deeper than this it is closed off (Game/Shore). Between the two they wade on: walls that nobody sees along water one
+-- could wade through were the worst of it (Brady, 29 Dec 2026)
+Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
--- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
--- seconds. Far: it only sees them go in from so many studs, and Front: only in front of it (1 straight ahead, 0.5 = 60 degrees to a side). Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3, Far = 30, Front = 0.5,
+-- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or they stayed too long.
+-- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+-- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
+-- see a hider at all, in no place (Client/Unseen). Long: after so many seconds it can see them. Warn: so many before that they are told. Fades: outside, the time runs
+-- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it.
+-- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 0.5, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
@@ -110,8 +131,8 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 Config.Noise = {
 	Ear = 0.6, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
-	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
-	Gasp = { "A gasp", 22 },
+	Breath = { "Breathing", 14 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
+	Gasp = { "A gasp", 26 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
@@ -154,6 +175,7 @@ Config.Hurt = {
 	Stamina = 1, -- they have at least this much of a sprint left
 	Slow = 2.5, -- seconds the monster is slowed down after it
 	Rest = 3, -- seconds before it can hit again
+	Slip = 3.5, -- so long whoever was hit can walk through the monster, and always until it can hit again (Game/Apart): nobody is held in a dead end until the second blow (Brady, 29 Dec 2026)
 }
 
 -- A second chance (Game/Second). On: 1, or 0 for the old rule, the second hit is the end. Seconds: how long the others have to find them. Hold: seconds to help
@@ -177,6 +199,7 @@ Config.Stun = {
      (1 = dead ahead, -1 = anywhere), Through = also behind walls. After = seconds from the key until it works. Seconds = how long. Pace = what is left of his speed.
      Still = he can't attack or use his ability. NoAbility = only the second. Throw = it lands on the ground and works Radius studs around. Hides = whoever stands in it can't be found.
      Bars = he can't walk through it at all (Game/Hearth).
+     Lingers = in it he is almost blind, sees Sees studs, leaps only Leap times as far and can't dig, and all of it stays for so many seconds after he is out (29 Dec 2026).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
 	PerSurvivor = 0.5, Least = 3, Rest = 10, Flinch = 0.7, Wind = 0.25,
@@ -200,8 +223,8 @@ Config.Charms = {
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {
-		Name = "Burning juniper", Short = "Smoke", Model = "CharmSmoke", Icon = "Juniper", Range = 26, Wide = 0.55, Throw = true, Radius = 13, Seconds = 9, Pace = 0.6, Hides = true,
-		Tip = "Throw it. In the smoke he can't find you", Works = "He has lost you in the smoke", Hit = "Smoke! You can't see their tracks",
+		Name = "Burning juniper", Short = "Smoke", Model = "CharmSmoke", Icon = "Juniper", Range = 26, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Hides = true, Lingers = 3, Sees = 8, Leap = 0.35,
+		Tip = "Throw it at him. In the smoke he is slow and almost blind", Works = "He can hardly see. Run!", Hit = "Smoke in your eyes! Get out of it",
 	},
 	Bigfoot = {
 		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35,
@@ -290,6 +313,30 @@ Config.Odds = {
 	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
 	Pass = 2133730767, -- the pass "2x Odds"
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
+}
+
+-- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
+Config.Choice = {
+	Selling = false, -- true: offered in the odds menu and in the shop. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Pass = 2134501775, -- the pass "Pick your monster", made 29 Dec 2026, off sale
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
+	Paid = {}, -- monsters with a pass of their own, never in the normal roll: { Id = "JerseyDevil", Pass = 0, StudioPrice = 599 }. plan/PAID-MONSTER.md
+}
+
+-- A second monster for one round (Brady, 26 Dec 2026: 299 Robux, a copy of the mission's monster, the buyer picks who plays it). Rules: Game/Pack.
+-- The survivors have less to do then, and nothing on the screen says so (Brady). How much less was measured with bots: plan/ROBUX-ITEMS.md.
+Config.Pack = {
+	Work = 0.65, -- part of the usual number of tasks
+	Spare = 3, -- seconds after a hit in which neither of the two can hit the same person again
+	Wait = 1.3, -- their abilities take so much longer
+	Bots = 1, -- only for tests: 1 = two bots share the people out, -1 = both go for the same one
+	Least = 6, Friends = 4, -- so many people have to be on the server. Friends: on a private server
+	Answer = 20, -- seconds the picked one has to say yes
+	Alone = { "Double", "Mothman", "Chupacabra" }, -- their missions only work with one of them. Never drawn for a round with two
+	No = 2, -- after so many times no the same buyer can't ask them again
+	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Product = 3755025911, -- the developer product "Second monster" (299), off sale
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
@@ -389,7 +436,7 @@ Config.Cryptids = {
 		--   El Silbon 17    counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
 		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
 		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
-		--   Krampus   16.2  the chain from 48 studs, the list
+		--   Krampus   16.2  the chain from 34 studs, the list
 		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
 		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
 		-- 16.4 until then
@@ -400,17 +447,20 @@ Config.Cryptids = {
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
-		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
+		-- be to stop it: whatever one has to climb over does (Brady, 29 Dec 2026: "blocked by any vaulting height prop or object that fully covers the players body"; 2.5 and 4 until then,
+		-- so logs, crates and rocks let it through). Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
 		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
-		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
-		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
-		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
-		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
+		-- He tracks people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he finds them, he can use
+		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together every Every steps, from Near studs on. The key, on a print he looks at:
+		-- that person's whole way from there. Windup: seconds he sniffs. Seconds: how long he sees the way. Trail: how old prints get. Trail and Near by survivors at the start: with one or two
+		-- on a large map he would only search. Hide: the last studs before somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water?
+		-- false = that is how they shake him off. Step: studs between two prints. Lights: along one way at most, the rest as it grows. Nothing: the wait if the way was empty.
+		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 32, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
-			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Every = 6, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",
@@ -418,7 +468,7 @@ Config.Cryptids = {
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
 		Film = 37, -- Cinema/Films/Bigfoot: the print, the drum, the flood, both jobs, both ways out, and him
-		Falls = { { 17.4, 1, 1.9 }, { 27.85, 0, 0.3 }, { 28.7, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
+		Falls = { { 17.4, 1, 1.9 }, { 27.85, 0, 0.3 }, { 28.7, 2, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. 2: lower than in the round, or the driver walked out of the water and still stood in it. Game/Round, Game/Flood.sink
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
@@ -440,8 +490,8 @@ Config.Cryptids = {
 		Ability = { Name = "Whiteout", Cooldown = 32, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
-		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
@@ -483,6 +533,7 @@ Config.Cryptids.ElSilbon = {
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
+	ClosingLost = 7.6,
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
@@ -509,7 +560,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 60.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine
+	Film = 61.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine and the handcar
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -524,8 +575,8 @@ Config.Cryptids.Krampus = {
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
-	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after
-	-- them. Miss: seconds until he can walk again after nobody was hit.
+	-- Range: studs, up to there it helps him to aim, all of it from 12 and less and less after that (Chain.share). Far: how much longer the chain is than that, then it falls. Lock: how many degrees beside their body he may be and it still helps. Speed: studs a second. Turn: degrees a second
+	-- that it bends after them. Pad: the two of them for a phone and a controller (Shared/Chain). Miss: seconds until he can walk again after nobody was hit.
 	-- Then somebody is ON the chain (Combat, "link"; modelled on the Deathslinger of Dead by Daylight, see method/monster-styles.md):
 	-- Hold: seconds they can't move at all. Reel: studs a second he pulls them in. Near: closer than this he can't pull them. Pace, Side: what is left of
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
@@ -536,9 +587,9 @@ Config.Cryptids.Krampus = {
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
 	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
-	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
-		Tip = "Look at somebody until the brackets close, then throw. It reels them in. Walls and trees break it" },
+		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
@@ -566,7 +617,7 @@ Config.Cryptids.Double = {
 	-- becomes them, Free: seconds it stays them afterwards. Near: studs, closer than that the real one can meet the borrowed one
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
-	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
+	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 2.06, Free = 20, Near = 60, Calls = false,
 		Tip = "Look at somebody until you know their face, then become them. Attack to tear out of their skin" },
 	-- Second (Game/Pounce): down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss
 	-- 22 studs: somebody who sprints straight away is hit from up to 11 studs, a tired one from 16. With 17 it was 5, less than his arm
@@ -579,7 +630,7 @@ Config.Cryptids.Double = {
 	Win = "This time, somebody counted.",
 	Closing = 7,
 	Lose = "By morning, the trucks had reached the next town. Twenty-two people got out.",
-	Film = 57.8,
+	Film = 61.4,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
@@ -607,6 +658,12 @@ Config.Cryptids.LochNess = {
 -- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
 	return Config.Cryptids[id].Film + Config.Title
+end
+
+-- How many seconds the film at the end of a round runs after its black: Closing, and ClosingLost where the monster has won
+function Config.closing(id, how)
+	local info = Config.Cryptids[id]
+	return how == "Lost" and info.ClosingLost or info.Closing or 0
 end
 
 -- How much there is to do: so much for everybody in the round, the monster included (Brady, 26 Dec 2026: 1.5 for each, and spread over the whole map so that people explore it).

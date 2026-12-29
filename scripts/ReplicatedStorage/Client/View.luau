@@ -51,6 +51,12 @@ function View.role()
 	return c and c:GetAttribute("Role")
 end
 
+-- 1 = he stands in the smoke of burning juniper and sees next to nothing (Game/Charms), 0 = not, or it is over. Nothing may shine through it: markers, tracks, outlines ask here
+function View.smoked()
+	local c = View.role() == "Cryptid" and View.player.Character
+	return c and math.clamp(((c:GetAttribute("Smoked") or 0) - workspace:GetServerTimeNow()) / 1.2, 0, 1) or 0
+end
+
 function View.alive()
 	local c = View.player.Character
 	return c ~= nil and c:GetAttribute("Alive") == true
@@ -100,8 +106,23 @@ function View.actors(role)
 	return out
 end
 
-function View.cryptid()
-	return View.actors("Cryptid")[1]
+-- The monster. In a bought round there are two (Game/Pack): yourself if you are one of them, else the nearest to you, alive before dead. near = to that place.
+function View.cryptid(near)
+	local all, me = View.actors("Cryptid"), View.player.Character
+	if #all < 2 then
+		return all[1]
+	elseif not near and table.find(all, me) then
+		return me
+	end
+	near = near or me and me.PrimaryPart and me:GetAttribute("Alive") and me.PrimaryPart.Position or workspace.CurrentCamera.CFrame.Position
+	local best, far
+	for _, m in all do
+		local d = (m.PrimaryPart.Position - near).Magnitude + (m:GetAttribute("Alive") and 0 or 1e6)
+		if not best or d < far then
+			best, far = m, d
+		end
+	end
+	return best
 end
 
 -- The Skinwalker as somebody else (Game/Disguise): the copy it wears, or nil.
@@ -349,7 +370,7 @@ task.spawn(function()
 			table.insert(ids, v)
 		end
 	end
-	for _, list in { Art.Photos, Art.Frost } do
+	for _, list in { Art.Photos, Art.Frost, Art.Shop } do
 		for _, v in list do
 			table.insert(ids, v)
 		end

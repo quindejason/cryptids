@@ -1,0 +1,149 @@
+--[[ What the game teaches, in one place: the pictures and the few words. How it is shown: Client/Teach. What a player has already seen: Game/Teach.
+     Brady, 29 Dec 2026: "Somewhere players need to be explained how they fight back and the mechanics of the game", "mechanics liek flares, vaulting, and other
+     core mechanics for survivors", "Monster specific counterplay should be explained more as well in each mission", "make sure all the new things r in there".
+     THE RULES CHANGED? Then change the words here, in the same push. A lesson that is no longer true is worse than none.
+       Icon   the first name that Shared/Art knows is taken, so a new symbol shows up by itself once it is in Art.Symbols (Chest, Climb, Hide, Pull, Bandage, Cans).
+              "@charm" = what tonight's monster can't stand, "@job" = tonight's first kind of task. Both are nil in the lobby
+       Slash  a line through it: don't
+       Head, Line   under the picture. Line has room for about 24 letters in a row of six, for 34 in a card of three
+       Note   the same for the card in the lobby, one sentence
+       Key    { context, action } in ReplicatedStorage.Inputs, or nil. On a phone no key is shown
+       Own    stays out of the row until its own symbol (the first in Icon) is there: two equal pictures side by side say nothing
+       Until  { symbol, Head, Line }: what this one says as long as that symbol is missing
+       New    not in the game yet: it is shown once Lessons.Live[New] is true. Whoever builds the thing sets that line to true in the same push ]]
+local Lessons = {}
+
+Lessons.Live = { Bandage = true, Cans = true } -- both are in the game since 29 Dec 2026 (method/builds/counterplay.md)
+
+-- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
+Lessons.Rounds = 2
+Lessons.Rows = {
+	{ Id = "Basics",
+		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Tasks fill up by themselves. Good checks make it faster, a miss is loud." },
+		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for when it comes." },
+		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
+		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in. Hold your breath, and don't stay too long." },
+		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in its face blinds it, and it lets go of your friend." },
+	},
+	{ Id = "Finds",
+		{ Id = "Chest", Icon = { "Chest", "@charm", "HandBell" }, Head = "Chests", Line = "Flares, and what it hates", Note = "Every monster hates one thing. Look for it in the chests." },
+		{ Id = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "On its head, in its way", Note = "Pull things down behind you. They stop it if they hit." },
+		{ Id = "Bandage", New = "Bandage", Icon = { "Bandage" }, Head = "Bandage", Line = "Heals you. Not in silence", Note = "A bandage heals the first hit. With a friend it is twice as fast." },
+		{ Id = "Cans", New = "Cans", Icon = { "Cans" }, Head = "String of cans", Line = "Tells you when it comes", Note = "Tie cans across a door. If it walks in, everybody knows." },
+	},
+}
+
+-- One card for each monster: what it hates, what it does and the answer to that, and how the night is won. Always three, so that no monster looks harder to understand
+-- than another. Nothing in here may say that you are safe from being seen.
+Lessons.Cards = {
+	ElSilbon = {
+		{ Icon = { "@charm" }, Head = "He hates the whip", Line = "In a chest. Crack it at him" },
+		{ Icon = { "Run" }, Slash = "Run", Head = "When he counts", Line = "Don't move" },
+		{ Jobs = { "Bone", "Chime" }, Last = "Tune", Head = "How you win", Line = "Then play his tune" },
+	},
+	Krampus = {
+		{ Icon = { "@charm" }, Head = "He hates the bell", Line = "In a chest. Ring it when he is near" },
+		{ Icon = { "Krampus" }, Head = "When he throws the chain", Line = "Get behind something" },
+		{ Jobs = { "Boots", "Shrine" }, Last = "ChurchBell", Head = "How you win", Line = "Then ring the big bell" },
+	},
+	Wendigo = {
+		{ Icon = { "@charm" }, Head = "It hates fire", Line = "Torches are in chests. Throw one" },
+		{ Icon = { "Wendigo" }, Head = "When a voice calls", Line = "It may not be a person" },
+		{ Jobs = { "Lost", "SignalFire" }, Last = "Engine", Head = "How you win", Line = "Then the train or the handcar" },
+	},
+	Bigfoot = {
+		{ Icon = { "@charm" }, Head = "The flash blinds him", Line = "In a chest. Three pictures" },
+		{ Icon = { "Bigfoot" }, Head = "When he hits the ground", Line = "Get behind something solid" },
+		{ Jobs = { "Logs", "Pump" }, Last = "Wheel", Head = "How you win", Line = "Then the truck or the bridge" },
+	},
+	Yeti = {
+		{ Icon = { "@charm" }, Head = "Smoke hides you", Line = "Juniper, in a chest. Throw it" },
+		{ Icon = { "Burrow" }, Head = "When the snow moves", Line = "Get onto rock or ice" },
+		{ Jobs = { "Dynamite", "Wire" }, Last = "Plunger", Head = "How you win", Line = "Then push a plunger and run" },
+	},
+	Double = {
+		{ Icon = { "@charm" }, Head = "It hates salt", Line = "In a chest. Throw it in its way" },
+		{ Icon = { "Double" }, Head = "It looks like a friend", Line = "But its lamp is in the left hand" },
+		{ Jobs = { "Gate", "Grave" }, Last = "Wheel", Head = "How you win", Line = "Then the truck" },
+	},
+}
+Lessons.Short = 3 -- after so many nights with the same monster its card stays only half as long
+
+-- What the cue in the hunt says, when the thing in your hand would work right now
+Lessons.Now = {
+	Flare = "Now! Blind it",
+	ElSilbon = "Now! Crack the whip", Krampus = "Now! Ring the bell", Wendigo = "Now! Throw the torch", Bigfoot = "Now! Take his picture",
+	Yeti = "Now! Throw the juniper", Double = "Now! Throw the salt",
+}
+Lessons.Learned = 3 -- so many times it worked: from then on the cue stays away
+
+-- Rows that are due: the one that was seen least, the first of them if they are equal. seen(id) -> how often. nil: this player knows it all
+function Lessons.row(seen)
+	local best, least = nil, Lessons.Rounds
+	for _, row in Lessons.Rows do
+		if seen(row.Id) < least then
+			best, least = row, seen(row.Id)
+		end
+	end
+	return best
+end
+
+-- What of a row there is to show. cells: Art.Cells, for the row on the screen. Without it: everything that is in the game
+function Lessons.live(row, cells)
+	local out = {}
+	for _, cell in row do
+		if type(cell) == "table" and (not cell.New or Lessons.Live[cell.New]) and not (cells and cell.Own and not cells[cell.Icon[1]]) then
+			if cells and cell.Until and not cells[cell.Until[1]] then
+				cell = table.clone(cell)
+				cell.Head, cell.Line = cell.Until[2], cell.Until[3]
+			end
+			table.insert(out, cell)
+		end
+	end
+	return out
+end
+
+-- All the sentences for the lobby's card, in one list
+function Lessons.notes()
+	local out = {}
+	for _, row in Lessons.Rows do
+		for _, cell in Lessons.live(row) do
+			table.insert(out, cell)
+		end
+	end
+	return out
+end
+
+--[[ One tip for whoever was caught, the one that fits best. m: what Client/Teach remembered of their last seconds
+       hid      seconds since they were found in a hiding place      marked   since he saw them move while he counted      chained   since the chain had them
+       slowed   since a slam reached them                            held     what they had in the hand, "Flare" or "Charm", nil: nothing
+       charmed  they had his thing in the hand at some time          breath   what was left of it, 0 to 1
+     nil: never. Returns the words, the icon's name and whether a line goes through it ]]
+function Lessons.tip(id, m, charm)
+	local function just(since, seconds)
+		return since ~= nil and since < seconds
+	end
+	if just(m.hid, 12) then
+		return "Go in while it can't see you, and hold your breath", "Eye", true
+	elseif id == "ElSilbon" and just(m.marked, 14) then
+		return "Stand still while he counts", "Run", true
+	elseif id == "Krampus" and just(m.chained, 12) then
+		return "Get behind something when he aims the chain", "Krampus"
+	elseif id == "Bigfoot" and just(m.slowed, 9) then
+		return "Get behind something solid when he hits the ground", "Bigfoot"
+	elseif m.held == "Charm" and charm then
+		return "You still had the " .. string.lower(charm.Name) .. ". Use it when it is close", charm.Icon
+	elseif m.held == "Flare" then
+		return "You still had a flare. Fire it in its face", "Flare"
+	elseif (m.breath or 1) < 0.15 then
+		return "Save your breath for the chase", "Run"
+	elseif charm and not m.charmed then
+		return "Look in the chests for the " .. string.lower(charm.Name), charm.Icon
+	end
+	if id == "Bigfoot" then -- his scent (Config: Second.Creep, Second.Water)
+		return "Creep or walk through water. It leaves no tracks", "Crouch"
+	end
+	return "Pull something down behind you, or climb through a window", "Logs"
+end
+
+return Lessons

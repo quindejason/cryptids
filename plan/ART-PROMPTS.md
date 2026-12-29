@@ -462,6 +462,22 @@ Looked at 200 pixels wide, in my order (my judgement, not a test):
 
 **Honest to the game:** the player who becomes the monster really turns into it, but the red beanie on the antler and the wrong shadow are jokes of the picture. The faces shown are only the two monsters that are live now, the others are black shapes, as in the real roulette. When more monsters are back, they can take a face.
 
+## 9. Six symbols for the teaching and the new things (29 Dec 2026, **done**: `art/ui/chatgpt/symbols3.png`, cut to `art/ui/symbols3.png`)
+For `plan/TEACHING.md` and `plan/COUNTERPLAY.md`. Attach the sheet of today's symbols. Names in `Art.Symbols`, in the order of the picture: `Chest`, `Climb`, `Hide`, `Pull`, `Bandage`, `Cans`.
+```
+Use the attached picture as reference. These are my game's symbols. Make six new ones in exactly the same style, so they look like part of the same set.
+
+Make ONE landscape 1536x1024 image: 6 symbols in an exact grid, 3 columns and 2 rows, each cell 512x512. Center every symbol in its cell with at least 60 pixels of empty space on all sides.
+
+STYLE: pure white shapes on a pure black background, like a worn ink stamp from an old case file. Bold solid silhouettes, slightly rough edges, the same line thickness and visual weight as the attached symbols. Must still read at 24 pixels. No gray and no thin lines.
+
+SYMBOLS, left to right:
+Row 1: old wooden chest with the lid open; person climbing over a low wooden fence, one hand on top; tall old wardrobe with one door slightly open and a person hiding inside
+Row 2: person pulling over a tall wooden shelf that is tipping; rolled bandage with one loose end; three empty tin cans hanging from a string
+
+DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
+```
+
 ## Old drawings for the legends (optional, 29 Dec 2026)
 For the first leaf of the case files ([`CASE-FILE-LEGENDS.md`](CASE-FILE-LEGENDS.md)): how people pictured each one, as an old print. One picture gives all six. Attach nothing.
 ```

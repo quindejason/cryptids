@@ -85,7 +85,7 @@ function Breath.step(dt)
 		if a.role ~= "Survivor" then
 			continue
 		end
-		a.air = a.air or 1
+		a.air = a.drill == "Hold" and 1 or a.air or 1 -- drill: Game/Dev, for DevTools/HideBench
 		local counts = Breath.counts(a, now)
 		set(a, "Breathes", counts or nil)
 		if a.holding then
@@ -112,7 +112,9 @@ function Breath.step(dt)
 			end
 		end
 		a.wasCounting = counts
-		if not a.player and counts and c then -- a bot holds it while the monster is near: a little late, and one in three times it doesn't think of it
+		if a.drill then
+			Breath.hold(a, a.drill == "Hold")
+		elseif not a.player and counts and c then -- a bot holds it while the monster is near: a little late, and one in three times it doesn't think of it
 			local d = (c.root.Position - a.root.Position).Magnitude
 			local near = d < (now < openUntil and 55 or Config.Noise.Breath[2] + 6)
 			if near and not a.nearSince then

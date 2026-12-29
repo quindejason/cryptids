@@ -107,7 +107,7 @@ function Marks.step(dt, who)
 				end
 			end
 		end
-		m.k = Eyes.shot and 0 or View.ease(m.k, on and clear or 0, FADES, dt)
+		m.k = (Eyes.shot or View.smoked() > 0.3) and 0 or View.ease(m.k, on and clear or 0, FADES, dt)
 		m.gui.Enabled = m.k > 0.02
 		if m.gui.Enabled then
 			local final = kind == "Final"

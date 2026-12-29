@@ -291,6 +291,12 @@ function Reel:choose(id, seed)
 		self:empty(s)
 		s.i = nil
 	end
+	if self.ctx.anew and self.ctx.anew(id) then -- the bodies made before the draw don't wear what tonight's monster wears
+		for _, b in self.pool[id] or {} do
+			self.ctx.drop(b)
+		end
+		self.pool[id] = nil
+	end
 	self:place(-15)
 end
 

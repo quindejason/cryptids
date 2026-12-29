@@ -21,8 +21,8 @@ local BEHIND = 0.75 -- studs from the door to your eyes, where you look through 
 -- back. top: you look over the rim, so many studs above the upper edge, back: so far behind the middle. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
 local Peek = {
-	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.9 },
-	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
+	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 },
+	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Costume = { 1.45 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
 	Chest = { top = -0.18, back = -0.55 }, -- right behind the rim, or you see the lining
 	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }

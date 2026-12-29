@@ -28,8 +28,19 @@
 - **No way to travel faster:** dive, 5 seconds at 22.5 and the burst are about 112 studs in 6.3 seconds. On foot he makes 111.
 - **What makes it fair:** the ridge is big, throws snow, hums and shakes the ground within 34 studs. After the burst he stands for 0.45 s and can't grab for 1 s. A flare on the ridge brings him up stunned. Cooldown 32 s, the storm not before 8 s after it.
 - **For survivors the ridge is 1.6 times as big as for him, with a plume of snow over it** (`BIG` in `Client/Burrow`). At its real size it was hardly to be seen from 40 studs at night, and then the ability is not fair. From 60 studs away it takes 2.7 s to reach somebody.
-- **The model kit** is `YetiBurrow`, asset **76546599714023**, made by `art/source/yeti/burrow.py`. In Edit: into `ReplicatedStorage.YetiBurrow`, the parts renamed without `_Snow0`, children cleared, `Forge.wear(p, "Snow")`, anchored, no collide, query or touch, CFrame at the origin.
+- **The model kit** is `YetiBurrow`, asset **82715617505649** (13 pieces), made by `art/source/yeti/burrow.py`. In Edit: `return require(game.ServerStorage.CinemaBuilders.BurrowKit:Clone())()`. `StepTwo` runs it first.
 - **Test tool:** `DevTools/BurrowBench`.
+
+### The mound (29 Dec 2026, Brady: "burrow looks dumb from the outside, make the mound a bit better"). Run in Studio on 29 Dec on the Yeti's map: from a survivor's eyes near, at 45 studs, on a slope and in motion, through his own eyes, 13 dives all over the map, one real dive by the bot, and once with the phone's bigger blocks. No errors, 60 frames a second on this PC. Not seen on a real phone, not judged by Brady
+- **What was wrong:** a stiff shell with scales slid over the snow, and its trail was a row of equal pieces that popped up. In Tremors a thing is pulled along under real dirt: the ground stays, only the bulge moves.
+- **How it works now:** nothing slides. Two grids fixed to the map: blocks of crust (`CELL` 2.35 studs) and under them heaps of loose snow (`SOFT` 3.5) that close the gaps. `bulge(u, w)` is the height of the snow around him. Each block follows that height, leans with its slope, and falls back by gravity. Behind him it lies higher at the sides than in the middle for `LIES` 6 s, then sinks.
+- **Where no block stands:** where something solid is between it and him, or where the ground is a rock. One ray down and one across, once for each block.
+- **Look at it without Studio:** `art/source/yeti/burrow_film.py`, shots `near`, `far`, `slope`, `burst`. The numbers are the same as in `Client/Burrow`: change them in both.
+- **The warning:** `Swell` 0.3 s before he bursts out the mound swells and he goes only `Creep` 12 fast. `Game/Burrow` sets `BurrowUp` (server time of the burst). A flare still brings him up at once.
+- **Needs the new kit:** `BlockA` to `BlockE`, `DriftA`, `DriftB`, `Pit` have to be in `ReplicatedStorage.YetiBurrow` first. Without them survivors see no mound at all, so never install the script before the kit.
+- **What the first look in Studio changed:** the pieces came in grey (an uploaded part has the default color) and looked like concrete rubble: `BurrowKit` colors them (228, 233, 245). The loose snow lay too deep and only slabs were to be seen: it comes 0.5 higher now, so it is a heap of snow with broken crust on it. `HIGH` 3.1 instead of 2.7, for 45 studs.
+- **The bot dived hardly ever:** on his way to somebody he asks `Burrow.bot` once a second, not ten times, because he looks for his path in between. The chance goes by the time since he last asked now. The other monsters' second abilities (`Pounce`, `Chill`, `Hunger`) throw the same dice for each question and probably have the same fault: not looked at.
+- **A dive that ends early in the woods at (-150, 122)** is right: there is a wooden floor.
 
 ## What makes him him
 - **The animal is a bear on its hind legs:** feet wide apart, the trunk rolls over the foot that carries it, paws hang in front and flop, he stops and smells.

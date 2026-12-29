@@ -1,4 +1,6 @@
 # Rewards: Evidence, levels, looks and the lists on the wall
+> **Newer, 28 Dec 2026, 21:45 ET: what is sold where, with prices, is in [`SHOP.md`](SHOP.md).** New for Evidence: two endings, six titles, a look for the Skinwalker.
+
 **26 Dec 2026, bradyf81's Claude (rewards).** On branch `rewards`, played with bots in a test copy, not in the shared place yet.
 
 ## What Brady asked for (26 Dec)

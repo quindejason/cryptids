@@ -44,6 +44,7 @@ return function(f, Film)
 	People.prop(f, "Dust")
 	People.prop(f, "Splinters", "Dust")
 	People.copy(f, "Barrel", props.Drum1)
+	People.charm(f, "Bigfoot")
 	f:beast("It", "Bigfoot")
 
 	local dust = f.cast.Dust.model:FindFirstChildWhichIsA("ParticleEmitter", true)
@@ -365,7 +366,8 @@ return function(f, Film)
 		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
 		if f.cast[friend] then -- at the bank, with the light, watching the logs
 			local p = on(spot(bank, -5.4, 1, 6.5))
-			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
+			People.charmed(f, friend, LOGS - p)
 			lantern(friend, LOGS - p, t)
 		end
 	end
@@ -441,31 +443,52 @@ return function(f, Film)
 	local LONG7 = 9
 	local FALL, STOP, PEEK = 0.8, 4.4, 5.7 -- the water goes, the crickets stop, he leans out
 	local EYE = spot(road, -3.2, 5.2, -24)
-	-- The redwood he stands behind: the one next to this place. Its foot is what people bump into
-	local TREE = V3(-59.3, 4, 42.1)
+	-- The redwood he stands behind: a big one, twice as wide as he is, so that he can wait behind it. The nearest one to this place. Until 29 Dec 2026 it was the nearest
+	-- of any size to (-59, 42): that one went when the creek got its wide banks, the next was thinner than he is and stood in the creek, and he hung six studs over
+	-- the ground inside its trunk (Brady: "floating and glitching as he peaked out from behind the tree")
+	local TREE, GROWN = V3(-73, 0, 8.7), 1 -- the middle of its trunk, and its size
+	local soil = RaycastParams.new()
+	soil.FilterType, soil.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	soil.IgnoreWater = true
+	local function earth(p) -- the ground itself, never a root or a rock
+		local hit = workspace:Raycast(f.c + V3(p.X, 24, p.Z), V3(0, -48, 0), soil)
+		return V3(p.X, hit and hit.Position.Y - f.c.Y or 0, p.Z)
+	end
 	do
 		local best
 		for _, d in scenery:GetDescendants() do
-			if d:IsA("BasePart") and d.CanCollide and d.Size.Y > 8 and d.Name:match("^Redwood") then
+			if d:IsA("BasePart") and d.CanCollide and d.Name == "Redwood1" and math.min(d.Size.X, d.Size.Y, d.Size.Z) > 12 then
 				local far = ((d.Position - f.c - TREE) * FLAT).Magnitude
-				if far < 45 and (not best or far < best[1]) then -- a redwood may move when the map is worked on, but he never stands there without one
-					best = { far, d.Position - f.c }
+				if not best or far < best[1] then
+					best = { far, d }
 				end
 			end
 		end
-		TREE = best and V3(best[2].X, 4, best[2].Z) or TREE
+		if best then -- the piece's own middle is two studs beside the trunk, because its foot flares out further on one side. He would have waited inside the wood
+			local d = best[2]
+			TREE = (d.CFrame * V3(0, 0.0161 * d.Size.Y, 0.0914 * d.Size.Z) - f.c) * FLAT
+			GROWN = d.Size.X / 20.3
+		end
 	end
 	local CLOSE = spot(road, -5.6, 2.6, -14) -- from here we see him: past the switch box, the open sky beside the trunk
 	local behind = ((TREE - CLOSE) * FLAT).Unit
 	CLOSE += V3(-behind.Z, 0, behind.X) * 2.2 -- to the right: on wide screens the box filled a fifth of the picture
 	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
-	local HIM = TREE + left * 2.4 + V3(0, 2.4, 0)
+	-- Behind the trunk nothing of him shows and nothing of him is in the wood. Then he takes a step to the side, along the bark, until his left hand lies on it and a
+	-- good half of him shows. Both places and the turn are worked out with the tree's own mesh and his own bones: art/source/bigfoot/peek.py (run it again when the
+	-- tree or the pose changes)
+	local WAITS = TREE + (behind * 8.5 + left * 5) * GROWN
+	local SHOWS = TREE + (behind * 5.25 + left * 7.75) * GROWN
+	local TURN = CFrame.Angles(0, math.rad(35), 0) -- his chest to the tree, his face to us
+	local HIM = V3(SHOWS.X, earth(SHOWS).Y + 5.8, SHOWS.Z) + left * 0.6
 	-- The camera passes a hand's breadth from the green box on the line pole here: it slid through the picture as a flat green wall. Away with that one pole
 	local poles = {}
 	for _, d in scenery:GetDescendants() do
 		if d:IsA("BasePart") and d.Name == "LinePole" and ((d.Position - f.c - CLOSE) * FLAT).Magnitude < 16 then
 			table.insert(poles, d)
+		elseif d:IsA("BasePart") and d.Name:match("^Boulder") and ((d.Position - f.c - V3(-96.2, 0, -1.2)) * FLAT).Magnitude < 8 then
+			table.insert(poles, d) -- and one rock behind him: the moon that draws his edge burned it white, brighter than he is
 		end
 	end
 	local function wait(t)
@@ -486,10 +509,10 @@ return function(f, Film)
 			People.stand(f, you, p, toward, pose)
 			lantern(you, toward - p, t)
 		end
-		-- behind the tree, and then half of him isn't. Not there at all before: his shoulders are as wide as the trunk
-		if t > PEEK - 0.05 then
-			local out = ramp(t, PEEK, PEEK + 1.3)
-			f:put("It", TREE + behind * 4 + left * (3.1 * out - 0.3) + V3(0, 1, 0), CLOSE)
+		if t > STOP - 0.6 then -- there before the camera turns to him: he is in his pose, and his fur hangs still
+			local at = earth(WAITS:Lerp(SHOWS, ramp(t, PEEK, PEEK + 1.4))) -- the ground under him, all the way: his feet do the rest
+			f:place("It", at + V3(0, f.cast.It.high, 0), CFrame.lookAlong(V3(), (CLOSE - SHOWS) * FLAT) * TURN)
+			f:look("It", CLOSE + V3(0, 2, 0))
 			f:pose("It", "Peek")
 		end
 	end
@@ -674,7 +697,7 @@ return function(f, Film)
 		{ -- 6. the rope bridge
 			long = LONG6, hand = 0.12, cam = fly[6],
 			dark = dips(LONG6, 0.4, 0.45),
-			says = { { 0.3, 3.1, "Then get out over the <red>rope bridge</red>" } },
+			says = { { 0.3, 3.2, "Then get out over the <red>rope bridge</red>.." } },
 			focus = { 28, 30, 0.1, 0.06 },
 			lights = {
 				flame(0.16, 22, true),
@@ -685,7 +708,7 @@ return function(f, Film)
 			act = lower,
 			bed = 0.5,
 			loops = { ForestNight = 0.16, River = 0.16 },
-			cues = { { 0.35, "ToldBigfootBridge", 1 }, { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
+			cues = { { 0.35, "ToldBigfootOutBridge", 1 }, { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
 				f:jolt(0.5)
 			end } },
 		},
@@ -695,7 +718,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.3, 0.8), ramp(t, LONG7 - 0.2, LONG7 - 0.03))
 			end,
 			says = {
-				{ 0.6, 4.2, "Get it <red>running</red>, get in, and you're <red>out</red>" },
+				{ 0.5, 3, ".. or in the <red>truck</red>" }, -- Brady, 29 Dec 2026: "it should say lik eget out with the rope bridge or the truck rather than what it says rn"
 				{ STOP + 0.2, 8.1, "When the <red>crickets</red> go quiet, he is <red>close</red>" },
 			},
 			focus = { function(t)
@@ -726,7 +749,7 @@ return function(f, Film)
 					return (0.2 + 0.6 * ramp(t, 2.8, 4.2)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
 				end,
 			},
-			cues = { { 0.7, "ToldBigfootDrive", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
+			cues = { { 0.55, "ToldBigfootOutTruck", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
 		},
 	}
 end

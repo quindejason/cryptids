@@ -5,11 +5,13 @@
      goes tight, or it hits something or its end, bounces off, falls and lies there. Then he hauls it in hand over hand, and it is always the hand
      that pulls which has it, until the loops hang on his belt again. It goes through nothing: not through walls, not through the ground, and with
      somebody on it it bends round the corners in between.
-     For him: brackets around whoever it would fly at. They close when he throws.
+     For him: a point in the middle of the picture, and nothing that says who is in reach (Brady, 29 Dec 2026). He tells the server where he looks while he whirls it.
+     Only once somebody is on it he sees how much of the chain is left.
      The moves are Chain, Brace, Reel, Gather and Topple (art/source/krampus/moves.py). The hook is art/source/krampus/hook.py, ReplicatedStorage.Cinema.ChainHook;
      without it the last link is a big one. ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
@@ -405,7 +407,7 @@ function Chain.stop(monster) -- he took it back
 	end
 end
 
-function Chain.throw(monster, target, from, dir)
+function Chain.throw(monster, target, from, dir, turn)
 	local c = flying[monster]
 	if not c or c.phase ~= "whirl" then
 		Chain.whirl(monster, 0)
@@ -415,7 +417,7 @@ function Chain.throw(monster, target, from, dir)
 		end
 	end
 	phase(c, "out")
-	c.target, c.at, c.dir = target, from, dir
+	c.target, c.at, c.dir, c.flight = target, from, dir, { Speed = A.Speed, Turn = turn or A.Turn }
 	c.off = c.tip - from -- the hook goes on from where he swung it, and is on the server's line a moment later
 	c.trace = { handOf(monster, "Left") }
 	Sounds.at("Swing", monster.PrimaryPart, 1, 110)
@@ -713,7 +715,7 @@ local function stepChain(monster, c, dt)
 		local body = c.target and c.target.PrimaryPart
 		local before = c.at
 		if not (body and (body.Position - c.at).Magnitude < 1.4) then
-			c.at, c.dir = Flight.step(c.at, c.dir, body and body.Position, min(dt, 0.05), A)
+			c.at, c.dir = Flight.step(c.at, c.dir, body and Flight.soon(c.at, body.Position, body.AssemblyLinearVelocity, A), min(dt, 0.05), c.flight)
 		end
 		local tip = c.at + c.off * max(0, 1 - c.t / 0.2) ^ 2
 		local hit = blocked(before, c.at)
@@ -987,7 +989,14 @@ local function heaving()
 	end
 end
 
----------------------------------------------------------------- the lock, for the one who throws
+---------------------------------------------------------------- his aim
+-- The point in the middle: faint while the chain is ready, clear while he whirls it. It never changes for somebody he looks at.
+local point = View.screen("ChainPoint", 4, true)
+local dot = View.frame(point, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(5, 5), BackgroundColor3 = View.Bone, BackgroundTransparency = 0, Visible = false })
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+local dotLine = View.make("UIStroke", { Color = View.Black, Thickness = 1.5, Transparency = 0.4 }, dot)
+
+-- The brackets are only Mothman's now, who picks somebody in the air (Client/Dive). Krampus gets the line under them, once somebody is on his chain.
 local gui = View.screen("ChainLock", 4)
 gui.IgnoreGuiInset = true
 local box = View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Visible = false })
@@ -1005,7 +1014,6 @@ local tight, held = 0, nil
 local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
 gauge.Visible = false
 
--- Mothman picks somebody in the air with the same brackets (Client/Dive)
 local L = View.Config.Cryptids.Mothman.Ability
 local function moth(char)
 	return char and char:GetAttribute("CryptidId") == "Mothman"
@@ -1015,8 +1023,91 @@ local function wants()
 	return View.phase() == "Hunt" and not View.State:GetAttribute("Ending") and View.playing() and View.role() == "Cryptid" and char and (char:GetAttribute("CryptidId") == "Krampus" or moth(char) and char:GetAttribute("Flight")) and not char:GetAttribute("Killing") and char or nil
 end
 
-function Chain.value() -- what goes to the server with the throw
-	return wants() and { who = Chain.target, look = workspace.CurrentCamera.CFrame.LookVector } or nil
+function Chain.value() -- what goes to the server: with the key, and again and again until it leaves his hand
+	local char = wants()
+	if not char then
+		return nil
+	elseif moth(char) then
+		return { who = Chain.target, look = workspace.CurrentCamera.CFrame.LookVector }
+	end
+	local cf = workspace.CurrentCamera.CFrame
+	return { eye = cf.Position, look = cf.LookVector, pad = UserInputService.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse }
+end
+
+local function frame(who, name, color, held, dt) -- the brackets or the line under them, around somebody
+	local camera = workspace.CurrentCamera
+	local p, seen = camera:WorldToViewportPoint(who.PrimaryPart.Position + V3(0, 0.3, 0))
+	if not seen then
+		return
+	end
+	tight = View.ease(tight, held and 1 or 0, 9, dt)
+	local size = clamp(6.4 * camera.ViewportSize.Y / (2 * p.Z * math.tan(rad(camera.FieldOfView / 2))), 34, 420) * (1.12 - 0.22 * tight)
+	box.Visible, box.Position, box.Size = true, UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(size * 0.66, size)
+	word.Text, word.TextColor3 = name, color
+end
+
+local told = 0
+local function aims(char, dt) -- Krampus
+	local now = os.clock()
+	local whirls = char:GetAttribute("Casting") and not char:GetAttribute("CastSecond")
+	if whirls and now - told > 0.06 then
+		told = now
+		Action:FireServer("Point", Chain.value())
+	end
+	local on = nil
+	for _, s in View.actors("Survivor") do
+		if s:GetAttribute("ChainLeft") and s.PrimaryPart then
+			on = s
+		end
+	end
+	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and not char:GetAttribute("Stunned") and not char:GetAttribute("Dragging")
+	dot.Visible = not on and (whirls or ready) and true or false
+	if dot.Visible then
+		dot.BackgroundTransparency = View.ease(dot.BackgroundTransparency, whirls and 0 or 0.45, 12, dt)
+		dotLine.Transparency = 0.4 + 0.5 * dot.BackgroundTransparency
+		local wide = whirls and 7 or 5
+		dot.Size = UDim2.fromOffset(wide, wide)
+	end
+	if on then
+		local snag = on:GetAttribute("ChainSnag")
+		frame(on, snag and "SOMETHING IS IN THE WAY" or "REELING IN", snag and View.Red or View.Ember, true, dt)
+		gaugeFill.Size = UDim2.fromScale(on:GetAttribute("ChainLeft"), 1)
+	end
+	gauge.Visible = on ~= nil
+end
+
+local function dives(char, dt) -- Mothman in the air
+	if char:GetAttribute("Flight") == "Up" and (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() then
+		local camera = workspace.CurrentCamera
+		local eye = camera.CFrame.Position
+		local clear = RaycastParams.new()
+		clear.FilterType, clear.FilterDescendantsInstances, clear.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
+		local people = {}
+		for _, s in View.actors("Survivor") do
+			if s.PrimaryPart and not s:GetAttribute("BeingKilled") and not s:GetAttribute("Out") and s:GetAttribute("Alive") ~= false and not s:GetAttribute("Hiding") and not s:GetAttribute("Taken") and not s:GetAttribute("Aboard") then
+				table.insert(people, { s, s.PrimaryPart.Position })
+			end
+		end
+		Chain.target = Flight.pick(eye, camera.CFrame.LookVector, people, L, function(p)
+			return workspace:Raycast(eye, p[2] - eye, clear) == nil and not workspace:Raycast(p[2], V3(0, 45, 0), clear)
+		end, Chain.target)
+		held = nil
+	elseif Chain.target or held then -- picked: the brackets stay on them until it is over
+		held = held or { Chain.target, os.clock() }
+		Chain.target = nil
+		if char:GetAttribute("Flight") ~= "Dive" and os.clock() - held[2] > A.Windup + 0.9 then
+			held = nil
+		end
+	end
+	local who = Chain.target or held and held[1]
+	if who and who.Parent and who.PrimaryPart then
+		local color = held and View.Ember or View.Bone
+		for _, f in corners do
+			f.BackgroundColor3 = color
+		end
+		frame(who, held and "LOCKED ON" or "DIVE", color, held ~= nil, dt)
+	end
+	gauge.Visible = false
 end
 
 function Chain.step(dt)
@@ -1037,62 +1128,19 @@ function Chain.step(dt)
 	Beat.step(dt)
 	local char = wants()
 	local flies = moth(char)
-	local ready = char and (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and (not flies or char:GetAttribute("Flight") == "Up")
-	if char and ready then
-		local camera = workspace.CurrentCamera
-		local eye = camera.CFrame.Position
-		local ray = RaycastParams.new()
-		ray.FilterType, ray.FilterDescendantsInstances, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
-		local people = {}
-		for _, s in View.actors("Survivor") do
-			if not s:GetAttribute("BeingKilled") and not s:GetAttribute("Out") and s:GetAttribute("Alive") ~= false and not s:GetAttribute("Hiding") and not s:GetAttribute("Taken") and not s:GetAttribute("Aboard") then
-				table.insert(people, { s, s.PrimaryPart.Position })
-			end
-		end
-		Chain.target = Flight.pick(eye, camera.CFrame.LookVector, people, flies and L or A, function(p)
-			if not flies then
-				return Flight.open(eye, char.PrimaryPart.Position, p[2], ray)
-			end
-			return workspace:Raycast(eye, p[2] - eye, ray) == nil and not workspace:Raycast(p[2], V3(0, 45, 0), ray)
-		end, Chain.target)
-		held = nil
-	elseif char and (Chain.target or held) then -- thrown: the brackets stay on them until it is over
-		held = held or { Chain.target, os.clock() }
-		Chain.target = nil
-		local on = held[1] and held[1].Parent and (held[1]:GetAttribute("ChainLeft") or flies and char:GetAttribute("Flight") == "Dive")
-		local over = Chain.result and Chain.result[2] > held[2] and not on
-		if not on and os.clock() - held[2] > (over and 0.3 or A.Windup + 0.9) then
-			held = nil
-		end
+	box.Visible, dot.Visible = false, false
+	for _, f in corners do
+		f.Visible = flies == true
+	end
+	if flies then
+		dives(char, dt)
 	else
 		Chain.target, held = nil, nil
+		if char then
+			aims(char, dt)
+		end
 	end
-	local who = Chain.target or held and held[1]
-	local root = who and who.Parent and who.PrimaryPart
-	box.Visible = false
-	if root then
-		local camera = workspace.CurrentCamera
-		local p, seen = camera:WorldToViewportPoint(root.Position + V3(0, 0.3, 0))
-		if seen and held and not flies and not who:GetAttribute("ChainLeft") then -- in the air: the brackets don't show him where they are behind a wall
-			local ray = RaycastParams.new()
-			ray.FilterType, ray.FilterDescendantsInstances, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
-			seen = not who:GetAttribute("Hiding") and workspace:Raycast(camera.CFrame.Position, root.Position - camera.CFrame.Position, ray) == nil
-		end
-		if seen then
-			tight = View.ease(tight, held and 1 or 0, 9, dt)
-			local size = math.clamp(6.4 * camera.ViewportSize.Y / (2 * p.Z * math.tan(math.rad(camera.FieldOfView / 2))), 34, 420) * (1.12 - 0.22 * tight)
-			box.Visible, box.Position, box.Size = true, UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(size * 0.66, size)
-			local color = held and View.Ember or View.Bone
-			for _, f in corners do
-				f.BackgroundColor3 = color
-			end
-			local left = who:GetAttribute("ChainLeft")
-			local snag = left and who:GetAttribute("ChainSnag")
-			word.Text, word.TextColor3 = snag and "SOMETHING IS IN THE WAY" or left and "REELING IN" or held and "LOCKED ON" or flies and "DIVE" or "CHAIN", snag and View.Red or color
-			gauge.Visible = left ~= nil
-			gaugeFill.Size = UDim2.fromScale(left or 0, 1)
-		end
-	else
+	if not box.Visible then
 		tight = 0
 	end
 end

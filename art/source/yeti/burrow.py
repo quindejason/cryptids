@@ -1,9 +1,9 @@
 # burrow.py : the snow the Yeti throws up when he travels under it (kit YetiBurrow, used by Client/Burrow).
 #   b.sh yeti/burrow.py look [names]     pictures            b.sh yeti/burrow.py     YetiBurrow.glb and its Notes
-#   b.sh yeti/burrow.py trail            the ridge as it lies in the game: eight pieces in a curve, the head before them, a person beside it, at dusk
 # x = right, y = back, z = up, front = -y. The pivot (0, 0, 0) is on the ground in the middle, and everything that lies on the ground goes .6 below it, so that nothing floats on a slope.
 # Client/Burrow moves every piece as one part, so every piece is ONE mesh: one surface (Snow), its tones are vertex colours.
-# How it is made: a crust of old snow, pushed up from below. It breaks into plates that stand up along the crack and lean outwards; between them lies the loose snow, darker and bluer.
+# BlockA to E: the crust, broken out in blocks: a hard old top and the soft snow that hangs under it. Drift: the loose snow between and under them. Pit: the hole he leaves. Clod, Plate: what flies.
+# How they move: burrow_film.py
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "tools")]
@@ -16,6 +16,9 @@ EDGE = dye("Snow", (178, 200, 234), .03)                                        
 LOOSE = dye("Snow", (214, 224, 241), .02)                                                      # what comes up from below
 DEEPS = dye("Snow", (112, 136, 184), .02)                                                      # down in the crack
 LUMP = [dye("Snow", c, .03) for c in ((244, 248, 255), (224, 233, 249))]
+EDGE2 = dye("Snow", (206, 219, 242), .02)
+SHADE = dye("Snow", (138, 162, 206), .02)
+LOOSE2 = dye("Snow", (168, 188, 224), .02)                                                     # the soft snow at the side of a block
 forge.CALM = False
 UNDER = -.6
 PROPS = {}
@@ -153,112 +156,108 @@ def middle(s, top=None, flat=True):
 
 
 # ---------------------------------------------------------------- the ridge
-COLS = np.array([-2.5, -2.2, -1.55, -.95, -.42, 0, .42, .95, 1.55, 2.2, 2.5])
-ROWS = np.array([-2.25, -2.0, -1.15, -.35, .45, 1.2, 2.0, 2.25])
-
-
-def ridge(name, seed):
+def block(name, seed, wide, deep, n=13, rider=False):
+    """A block of the pass's own snow: the top is the old hard crust, level with the ground (z = 0). Under it, a little further in, the soft snow, bluer the deeper it was."""
     rng = np.random.default_rng(seed)
     s = shape_(name)
-    G = np.zeros((len(ROWS), len(COLS), 3))
-    for i, y in enumerate(ROWS):
-        end = ease(2.6, 1.4, abs(y))                                    # lower at both ends: there it lies in the next piece
-        bend = .16 * math.sin(y * 1.9 + seed) * ease(2.2, .8, abs(y))
-        for j, x in enumerate(COLS):
-            rim = abs(j - 5) == 5
-            z = 1.12 * (1 - (abs(x) / 2.55) ** 1.6) - .62 * math.exp(-(x / .40) ** 2)
-            z = z * (.62 + .38 * end) + .13 * float(noise(np.array([[x + seed * 7, y, 0]]), 1.1, seed)[0]) * (abs(x) < 2)
-            wide = 1 + .07 * math.sin(y * 2.7 + seed * 2 + (x > 0) * 2)
-            G[i, j] = (x * (wide if abs(x) > 1 else 1) + bend, y + (0 if rim or abs(y) > 1.9 else rng.uniform(-.13, .13)), UNDER if rim or i in (0, len(ROWS) - 1) else max(z, .03))
-    skin(s, G, lambda m: DEEPS if abs(m[0]) < .36 and m[2] > .1 and abs(m[1]) < 1.95 else LOOSE)
-    for g in (-1, 1):                                                   # the crust, torn open along the middle: every plate leans outwards, no two alike
-        y = -1.95 + rng.uniform(0, .3) + (.35 if g > 0 else 0)
-        while y < 1.55:
-            long = rng.choice((.75, 1.15, 1.6)) * rng.uniform(.9, 1.1)
-            lean = rng.uniform(26, 60)
-            plate(s, (g * rng.uniform(.98, 1.22), y + long / 2 - .1, rng.uniform(.88, 1.04) * (1 if abs(y) < 1.4 else .86)), lean, (g, rng.uniform(-.38, .38)), (rng.uniform(.75, 1.05) + .5 * long, long * 1.04), rng, rng.uniform(.17, .27), 5 + int(rng.integers(2)))
-            y += long + rng.choice((.03, .1, .5))
-        for y in (rng.uniform(-1.7, -.5), rng.uniform(.4, 1.7)):         # and further out it has only cracked and lifted a little
-            plate(s, (g * rng.uniform(1.95, 2.12), y, .24), rng.uniform(12, 24), (g, rng.uniform(-.5, .5)), (rng.uniform(.8, 1.05), rng.uniform(.9, 1.3)), rng, .2, 5)
-    for i in range(5):
-        y = -1.8 + 3.6 * (i + rng.uniform(.1, .9)) / 5
-        x = rng.uniform(-.25, .25) if i % 2 == 0 else rng.choice((-1, 1)) * rng.uniform(1.5, 2.1)
-        z = .55 if abs(x) < .4 else 1.02 * (1 - (abs(x) / 2.55) ** 1.6) + .12
-        lump(s, (x, y, z), rng.uniform(.42, .78) * np.array([1, 1.1, .85]), rng)
-    return middle(s, 1.5)
+    corners = 5 + int(rng.integers(3))                                                    # broken straight from corner to corner, not round
+    ca = np.sort((np.arange(corners) + rng.uniform(-.28, .28, corners)) / corners) * 2 * math.pi
+    cr = rng.uniform(.80, 1.12, corners) * wide / 2
+    C = np.stack([np.cos(ca) * cr, np.sin(ca) * cr * rng.uniform(.80, .95)], 1)
+    C = np.concatenate([C, C[:1]])
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+    t = (np.arange(n) + .5 * rng.uniform(-.6, .6, n)) / n * along[-1]
+    rim = np.stack([np.interp(t, along, C[:, k]) for k in (0, 1)], 1)
+    out = rim / np.linalg.norm(rim, axis=1)[:, None]
+    rough = lambda k: rng.uniform(-k, k, n)[:, None]
+    slab = rng.uniform(.30, .42)                                                          # how thick the crust is
+    fold = np.interp(np.arange(n), np.arange(0, n + 3, 3), rng.uniform(-1, 1, len(np.arange(0, n + 3, 3))), period=n)      # the side is broken in faces, not turned on a lathe
+    rings = [(rim * .60, .05 + .06 * rough(1)[:, 0]), (rim - out * .13, .02 + .03 * rough(1)[:, 0]), (rim + out * rough(.05), -.09 + .05 * rough(1)[:, 0]),
+             (rim - out * (.04 + abs(rough(.10))), -slab + .12 * rough(1)[:, 0]),
+             (rim * .95 + out * (.16 * fold[:, None] + rough(.10)), -deep * .38 + .20 * rough(1)[:, 0]), (rim * .92 + out * (.30 * fold[:, None] + rough(.14)), -deep * .70 + .20 * rough(1)[:, 0]),
+             (rim * .74 + out * rough(.16), -deep + .14 * rough(1)[:, 0])]
+    P, polys, strips = [np.array([0, 0, .09])], [], []
+    top = CRUST[int(rng.integers(2))]
+    tones = [top, top, CRUST[2], EDGE2, LOOSE2, LOOSE2, SHADE]
+    for r, z in rings:
+        P += [np.array([a[0], a[1], h]) for a, h in zip(r, z)]
+    for i in range(n):
+        polys.append((0, 1 + i, 1 + (i + 1) % n))
+        strips.append(top)
+    for k in range(len(rings) - 1):
+        a, b = 1 + k * n, 1 + (k + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            for f in ((a + i, b + i, b + j), (a + i, b + j, a + j)):
+                polys.append(f)
+                strips.append(tones[k + 1])
+    last = 1 + (len(rings) - 1) * n
+    for i in range(1, n - 1):
+        polys.append((last, last + i + 1, last + i))
+        strips.append(DEEPS)
+    one(s, faces, s, P, polys, strips, .35)
+    if rider:                                                                             # a smaller slab that slid onto it
+        a = rng.uniform(0, 6)
+        plate(s, (math.cos(a) * wide * .16, math.sin(a) * wide * .16, .16), rng.uniform(10, 18), (math.cos(a), math.sin(a), 0), (wide * .5, wide * .42), rng, .2, 6)
+    for _ in range(2):
+        a = rng.uniform(0, 6)
+        lump(s, (math.cos(a) * wide * .26, math.sin(a) * wide * .24, .12), rng.uniform(.22, .42) * np.array([1.1, 1, .8]), rng)
+    return [s]
 
 
-@prop
-def RidgeA():
-    return ridge("RidgeA", 11)
+for _i, (_n, _w, _d, _r) in enumerate((("BlockA", 3.5, 2.7, False), ("BlockB", 3.0, 2.5, True), ("BlockC", 2.5, 2.2, False), ("BlockD", 3.9, 2.8, False), ("BlockE", 2.1, 1.9, False))):
+    PROPS[_n] = (lambda n, k, w, d, r: lambda: block(n, k, w, d, 14 if w > 2.4 else 11, r))(_n, 51 + _i * 7, _w, _d, _r)
 
 
-@prop
-def RidgeB():
-    return ridge("RidgeB", 24)
-
-
-@prop
-def RidgeC():
-    return ridge("RidgeC", 37)
-
-
-@prop
-def RidgeHead():
-    """Over his shoulders while he moves: the snow bulges, and before it the crust stands up like a bow wave."""
-    rng = np.random.default_rng(5)
-    s = shape_("RidgeHead")
-    Y = [-3.0, -2.55, -1.75, -.85, .1, 1.1, 2.1, 2.75, 3.0]
-    W = [1.5, 2.45, 3.2, 3.5, 3.4, 3.0, 2.65, 2.45, 2.35]
-    H = [0, .62, 1.38, 1.78, 1.74, 1.45, 1.22, 1.05, 0]
-    G = np.zeros((len(Y), len(COLS), 3))
-    for i, y in enumerate(Y):
-        for j, x in enumerate(COLS / 2.5):
-            rim = abs(j - 5) == 5 or i in (0, len(Y) - 1)
-            z = H[i] * (1 - abs(x) ** 2.1) - .55 * math.exp(-(x / .16) ** 2) * ease(.0, 1.6, y) + .12 * float(noise(np.array([[x * 3, y, 3.]]), 1.2, 6)[0])
-            G[i, j] = (x * W[i], y + (0 if rim else rng.uniform(-.12, .12)), UNDER if rim else max(z, .03))
-    skin(s, G, lambda m: DEEPS if abs(m[0]) < .38 and .7 < m[1] < 2.7 and m[2] > .1 else LOOSE)
-    for i, a in enumerate(np.radians([-84, -57, -31, -8, 17, 43, 70, 95])):      # a fan, from one shoulder round the front to the other. 0 = straight ahead
-        out = np.array([math.sin(a), -math.cos(a), 0])
-        r = (2.05, 1.72)[i % 2] + .25 * abs(math.sin(a))
-        plate(s, out * r + np.array([0, -.45, (1.32, 1.56)[i % 2]]), (52, 41)[i % 2] + rng.uniform(-7, 7), out + rng.uniform(-.2, .2, 3), (rng.uniform(1.6, 1.95), rng.uniform(1.35, 1.75)), rng, rng.uniform(.22, .3), 6, up=.52)
-    for a, r in zip(np.radians([-66, -20, 24, 60]), (2.95, 2.45, 2.42, 2.9)):     # at its foot: the crust that is only just lifting
-        out = np.array([math.sin(a), -math.cos(a), 0])
-        plate(s, out * r + np.array([0, -.30, .36]), rng.uniform(16, 27), out, (rng.uniform(.95, 1.2), rng.uniform(1.2, 1.6)), rng, .2, 5)
-    for g in (-1, 1):                                                                  # behind, it runs out into the ridge
-        for y in (1.35, 2.35):
-            plate(s, (g * rng.uniform(1.12, 1.35), y, 1.12 - .1 * (y > 2)), rng.uniform(30, 46), (g, rng.uniform(-.2, .3)), (rng.uniform(1.3, 1.6), rng.uniform(1.0, 1.25)), rng, .21, 5)
-    for x, y, z, k in ((.15, -1.0, 1.72, .85), (-.75, -.35, 1.78, .6), (.7, .25, 1.72, .7), (-1.9, .6, 1.12, .6), (2.1, .5, 1.05, .7), (-.2, 1.5, .95, .6)):
-        lump(s, (x, y, z), k * np.array([1.05, 1, .85]), rng)
-    return middle(s, 2.3)
-
-
-@prop
-def Crater():
-    """What he leaves when he bursts out: a wall of thrown-up snow round a hole, with rays that run out over the snow. Open in the middle."""
-    rng = np.random.default_rng(8)
-    s = shape_("Crater")
-    N = 22
-    G = np.zeros((N, 7, 3))
+def drift(name, seed):
+    """The soft snow that comes up between the blocks and holds them together: a low heap with a skirt that reaches down, so it can be lifted 2 studs without showing a gap."""
+    rng = np.random.default_rng(seed)
+    s = shape_(name)
+    N, R, Z = 14, (.0, .8, 1.5, 2.15, 2.65, 2.7, 2.2), (.62, .56, .36, .08, -.30, -.75, -2.3)
+    G = np.zeros((N, len(R), 3))
+    bump = rng.uniform(0, 6.28, 3)
     for i in range(N):
         a = 2 * math.pi * i / N
-        far = 4.75 + .42 * math.sin(a * 5 + .7) + .33 * math.sin(a * 3 + 2) + rng.uniform(-.12, .12)      # rays
-        high = 1.02 + .16 * math.sin(a * 2 + 1) + rng.uniform(-.12, .12)
-        inner = 2.05 + rng.uniform(-.12, .12)
-        for j, (r, z) in enumerate(((far + .28, UNDER), (far, .05), (far * .72 + .75, .34 * high), (3.35, .84 * high), (2.8, high), (inner + .3, .45 * high), (inner - .05, UNDER))):
-            r += rng.uniform(-.08, .08) if 1 < j < 5 else 0
-            G[i, j] = (r * math.cos(a), r * math.sin(a), z)
-    skin(s, G, lambda m: DEEPS if math.hypot(m[0], m[1]) < 2.38 else EDGE if math.hypot(m[0], m[1]) < 2.78 else LOOSE, close=True)
-    for i in range(9):                                                                                # plates blown outwards: they stand on the wall and lean away from the hole
-        a = 2 * math.pi * (i + rng.uniform(-.25, .25)) / 9
-        out = np.array([math.cos(a), math.sin(a), 0])
-        k = i % 3 == 1
-        plate(s, out * (3.0 if not k else 3.75) + np.array([0, 0, 1.0 if not k else .62]), rng.uniform(38, 62) if not k else rng.uniform(16, 30), out + rng.uniform(-.25, .25, 3), (rng.uniform(1.25, 1.7), rng.uniform(1.2, 1.7)), rng, .24, 6)
-    for i in range(9):
-        a = 2 * math.pi * (i + rng.uniform(.2, .8)) / 9
-        r = rng.uniform(3.2, 4.7)
-        lump(s, (r * math.cos(a), r * math.sin(a), 1.0 - .2 * (r - 2.8) ** 1.6 * .9 + .02), rng.uniform(.45, .85) * np.array([1.1, 1, .85]), rng)
-    return middle(s, 1.4)
+        out = 1 + .13 * math.sin(2 * a + bump[0]) + .09 * math.sin(3 * a + bump[1])
+        for j, r in enumerate(R):
+            q = r * out + (rng.uniform(-.12, .12) if j else 0)
+            z = Z[j] + (rng.uniform(-.12, .16) if 0 < j < 5 else 0) + .10 * math.sin(2 * a + bump[2]) * (r / 2.6 if j < 5 else 0)
+            G[i, j] = (q * math.cos(a), q * math.sin(a), z)
+    skin(s, G, lambda m: DEEPS if m[2] < -1.0 else LOOSE2 if m[2] < -.35 else LOOSE, close=True, soft=.8)
+    for i in range(8):
+        a, r, k = rng.uniform(0, 6.28), rng.uniform(.6, 2.3), rng.choice((.28, .4, .62)) * rng.uniform(.85, 1.15)
+        lump(s, (r * math.cos(a), r * math.sin(a), .58 - .11 * r * r * .9 + .08), k * np.array([1.25, 1, .8]), rng, fine=k > .5, strip=LUMP[i % 2], soft=.7, cut=(.45, .75))
+    return [s]
+
+
+@prop
+def DriftA():
+    return drift("DriftA", 131)
+
+
+@prop
+def DriftB():
+    return drift("DriftB", 144)
+
+
+@prop
+def Pit():
+    """Where he came out: churned snow, dark towards the middle. The blocks round it are the wall (Client/Burrow leans them outwards)."""
+    rng = np.random.default_rng(77)
+    s = shape_("Pit")
+    N, R = 20, (.0, .9, 1.7, 2.5, 3.3, 4.2)
+    Z = (.10, .11, .16, .34, .30, UNDER)
+    G = np.zeros((N, len(R), 3))
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        for j, r in enumerate(R):
+            q = r + (rng.uniform(-.22, .22) if 0 < j < 5 else .35 * math.sin(a * 3 + 1) if j == 5 else 0)
+            G[i, j] = (q * math.cos(a), q * math.sin(a), Z[j] + (rng.uniform(-.05, .12) if 0 < j < 5 else 0))
+    skin(s, G, lambda m: DEEPS if math.hypot(m[0], m[1]) < 1.75 else EDGE if math.hypot(m[0], m[1]) < 2.6 else LOOSE, close=True, soft=.5)
+    for i in range(12):
+        a, r = rng.uniform(0, 6.28), rng.uniform(.4, 2.9)
+        lump(s, (r * math.cos(a), r * math.sin(a), .22), rng.uniform(.3, .75) * np.array([1.1, 1, .8]), rng, strip=EDGE if r < 1.8 else LUMP[1])
+    return [s]
 
 
 # ---------------------------------------------------------------- what flies: the pivot is the middle of the piece
@@ -322,98 +321,13 @@ def notes(path):
         a = kit.coords(o)
         lo, hi = a.min(0), a.max(0)
         total += kit.tris(o)
-        rows.append("\t%s = { Up = %.3f, Size = Vector3.new(%.3f, %.3f, %.3f), Triangles = %d }," % (n, (lo[2] + hi[2]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1], kit.tris(o)))
-    open(path, "w", newline="\n").write("-- YetiBurrow.glb (art/source/yeti/burrow.py). Up = how far the middle of the part lies above its pivot, which is on the ground. Front = -Z.\nreturn {\n%s\n}\n" % "\n".join(rows))
+        rows.append("\t%s = { Mid = Vector3.new(%.3f, %.3f, %.3f), Size = Vector3.new(%.3f, %.3f, %.3f), Triangles = %d }," % (n, (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, -(lo[1] + hi[1]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1], kit.tris(o)))
+    open(path, "w", newline="\n").write("-- YetiBurrow.glb (art/source/yeti/burrow.py). Mid = where the middle of the part lies, seen from its origin, which is on the ground. Front = -Z.\nreturn {\n%s\n}\n" % "\n".join(rows))
     print("TOTAL", total)
-
-
-def trail(out):
-    """Eight pieces and the head, laid as Client/Burrow lays them, on snow at dusk; a person of 5 studs beside it. From 14, 40 and 40 studs away at the height of a person's eyes, and from above."""
-    import bpy, kit
-    from mathutils import Matrix, Vector
-    forge.LOOK = True
-    made = forge.build(PROPS, ["RidgeA", "RidgeB", "RidgeC", "RidgeHead", "ClodA", "ClodB", "ClodC", "PlateA"])
-    sc = bpy.context.scene
-    try:
-        sc.render.engine = "BLENDER_EEVEE"
-    except TypeError:
-        sc.render.engine = "BLENDER_EEVEE_NEXT"
-    src = {n: next(iter(o.values())) for n, o in made.items()}
-    look = forge.look_of("Snow", out)
-    for o in src.values():
-        o.data.materials.clear()
-        o.data.materials.append(look)
-        o.hide_render = True
-    rng = np.random.default_rng(int(os.environ.get("SEED", "4")))
-    def put(name, at, yaw, k=1, z=0.0, tip=None):
-        o = bpy.data.objects.new("t", src[name].data)
-        sc.collection.objects.link(o)
-        o.matrix_world = Matrix.Translation((at[0], at[1], z)) @ Matrix.Rotation(yaw, 4, "Z") @ (tip or Matrix()) @ Matrix.Scale(k, 4)
-    # he comes from the left and turns away: a circle of 17 studs
-    R, step = 17.0, 3.1
-    def on(d):
-        a = d / R
-        return np.array([R * math.sin(a), R - R * math.cos(a)]), a                 # his way = +x turned by a
-    for i in range(8):
-        p, a = on(-(i + .45) * step + 12)
-        put("Ridge" + "ABC"[i % 3], p, a + math.pi / 2 + rng.uniform(-.1, .1) + math.pi * int(rng.integers(2)), rng.uniform(.88, 1.12))
-    p, a = on(12 + .8 + 1.4)
-    put("RidgeHead", p, a + math.pi / 2)
-    for i in range(7):
-        q, b = on(rng.uniform(-10, 17))
-        g = rng.choice((-1, 1)) * rng.uniform(3, 5)
-        put(("ClodA", "ClodB", "ClodC", "PlateA")[i % 4], q + g * np.array([-math.sin(b), math.cos(b)]), rng.uniform(0, 6), rng.uniform(.4, .7), .08)
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=120, y_subdivisions=120, size=300)
-    floor = bpy.context.object
-    for v in floor.data.vertices:
-        v.co.z = .10 * math.sin(v.co.x * .21) * math.cos(v.co.y * .17)
-    floor.data.shade_smooth()
-    me = floor.data                                                        # the snow of the pass (CinemaBuilders/Khangri): the same picture, (204, 212, 226)
-    col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    c = [((v / 255 + .055) / 1.055) ** 2.4 for v in (204, 212, 226)] + [1]
-    col.data.foreach_set("color", np.tile(c, len(me.vertices)).astype(np.float32))
-    uv = me.uv_layers[0]
-    uv.name = "UVMap"
-    for l in me.loops:
-        uv.data[l.index].uv = me.vertices[l.vertex_index].co[:2]
-    me.materials.append(look)
-    body = bpy.data.materials.new("Somebody")
-    body.use_nodes = True
-    next(x for x in body.node_tree.nodes if x.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.10, .06, .05, 1)
-    hx, hy = on(19)[0]
-    for size, z in (((2, 1, 2), 3), ((1.2, 1.2, 1.2), 4.6), ((1.9, 1, 2), 1)):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(hx + 2, hy + 3, z), scale=size)
-        bpy.context.object.data.materials.append(body)
-    w = sc.world = bpy.data.worlds.new("Dusk")
-    w.use_nodes = True
-    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
-    bg.inputs[0].default_value, bg.inputs[1].default_value = (.20, .27, .42, 1), .55
-    sun = bpy.data.objects.new("Moon", bpy.data.lights.new("Moon", "SUN"))
-    sun.data.energy, sun.data.color, sun.data.angle, sun.rotation_euler = 1.1, (.80, .88, 1), .03, (math.radians(58), 0, math.radians(-52))
-    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
-    for o in (sun, cam):
-        sc.collection.objects.link(o)
-    sc.camera = cam
-    cam.data.sensor_fit, cam.data.angle, cam.data.clip_end = "VERTICAL", math.radians(70), 800
-    sc.render.resolution_x, sc.render.resolution_y = 960, 540
-    sc.view_settings.view_transform = "Standard"
-    m = np.array([4.0, 2.0])
-    pics = []
-    for eye, at in (((m[0] + 6, m[1] - 15, 4.8), (m[0] + 3, m[1], .6)), ((m[0] + 6, m[1] - 40, 4.8), (m[0], m[1], 2)), ((m[0] + 40, m[1] + 14, 4.8), (m[0], m[1], 2)), ((m[0], m[1] - 14, 22), (m[0], m[1], 0))):
-        cam.location = Vector(eye)
-        cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
-        sc.render.filepath = os.path.join(out, "tmp_trail%d.png" % os.getpid())
-        bpy.ops.render.render(write_still=True)
-        pics.append(kit.load(sc.render.filepath)[:, :, :3])
-    os.remove(sc.render.filepath)
-    kit.save(os.path.join(out, "YetiBurrow_trail.png"), np.concatenate([np.concatenate(pics[:2], 1), np.concatenate(pics[2:], 1)], 0))
 
 
 if __name__ == "__main__":
     out, *a = sys.argv[sys.argv.index("--") + 1:]
-    if a[:1] == ["trail"]:
-        trail(out)
-    else:
-        forge.main("YetiBurrow", PROPS, a, out, views=VIEWS, note="One mesh each, so the middle is also what Client/Burrow has to add to the pivot.")
-        if not a:
-            notes(os.path.join(out, "YetiBurrowNotes.luau"))
+    forge.main("YetiBurrow", PROPS, a, out, views=VIEWS, note="One mesh each, so the middle is also what Client/Burrow has to add to the pivot.")
+    if not a:
+        notes(os.path.join(out, "YetiBurrowNotes.luau"))

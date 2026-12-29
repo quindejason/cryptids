@@ -19,9 +19,12 @@
      one, but if u paid for boosts those stay"): a new server starts everybody at one. They are only remembered here, never saved, and whoever
      loses the connection and comes back to the same server still has them. All rounds of a server are played on that server.
      A private server uses no boosts and sells none.
-     Members of the game's group have Config.Odds.Group.Times as many tickets, in private servers too: it is free, never used up, and gone
-     when they leave the group. Only the server says who is a member. Client/Odds shows Roblox's own window for joining and then says
-     "Group", which is no more than a hint to look again now.
+     Joining the game's group gives one more boost, free, once ever (Brady, 28 Dec 2026: "the boost only lasts until you become the monster,
+     the same way it does if you buy it with robux"): Config.Odds.Group.Times as many tickets on top of the four, saved like them, gone after
+     a turn like them. With it comes the Evidence (Files.GroupGift, once ever too). Only the server says who is a member. The notice in the
+     hall (Client/Hall) shows Roblox's own window for joining and then says "Group", which is no more than a hint to look again now.
+     With fewer people here than a round needs, the chances are those of a round with just enough of them (with = so many): the others
+     count as newcomers with one ticket each.
      For the lobby (Client/Odds): the RemoteEvent Remotes.Odds, once a player when something changed. ]]
 local GroupService = game:GetService("GroupService")
 local HttpService = game:GetService("HttpService")
@@ -30,6 +33,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Files = require(ReplicatedStorage.Shared.Files)
 local Actors = require(script.Parent.Actors)
 local Chance = require(script.Parent.Chance)
 local Save = require(script.Parent.Save)
@@ -48,6 +52,7 @@ local turn -- the draw of this round: { id, monster, seat, twice, used, loose, c
 local walked = {} -- player -> { at, far }: did they play, or only stand there
 local told, asked = {}, {}
 local member, looking = {}, {} -- in the group; a look at Roblox is on its way
+local gift -- Game/Purse.gift(player, key, amount): true if it was paid now
 local tryPass = {} -- Studio while nothing is for sale: who pressed the button
 
 local remote = Instance.new("RemoteEvent")
@@ -89,15 +94,36 @@ local function look(player)
 		member[player] = is or nil
 	end
 end
+-- What the notice promises, once ever, whatever happens to their membership later
+local function welcome(player)
+	local r = Save.get(player)
+	if not member[player] or not r then
+		return
+	end
+	if not r.gifts.GroupBoost then
+		Save.change(player.UserId, "gift:GroupBoost", function(now)
+			if not now.gifts.GroupBoost then
+				now.gifts.GroupBoost, now.group = true, true
+			end
+		end)
+	end
+	if gift and not r.gifts.Group then
+		gift(player, "Group", Files.GroupGift)
+	end
+end
+local function done(player) -- both are theirs already: nothing left to look for
+	local r = Save.get(player)
+	return r ~= nil and r.gifts.GroupBoost == true and r.gifts.Group == true
+end
 
 local function rowsOf(players)
 	local rows = {}
 	for i, p in players do
 		local r = Save.get(p)
 		local w = waits(p.UserId)
-		local group = member[p] and C.Group.Times or 1
+		local group = r and r.group and C.Group.Times or 1
 		if private then
-			rows[i] = { misses = w.misses, boosts = 0, times = group }
+			rows[i] = { misses = w.misses, boosts = 0, times = 1 }
 		else
 			rows[i] = { misses = w.misses, boosts = r and r.boosts or 0, times = times(stepsOf(r)) * group, second = hasPass(p) and second(w) or nil }
 		end
@@ -127,6 +153,9 @@ local function hadTurn(t, real)
 			-- Bought after the draw: it did nothing for this turn, so it is kept, as one of the old kind (never worth less)
 			r.boosts = math.max(0, r.boosts - t.used) + math.max(0, r.steps - t.steps)
 			r.steps = 0
+			if t.group then -- one that came after the draw waits for the next one
+				r.group = nil
+			end
 		end)
 	end
 end
@@ -136,7 +165,7 @@ function Odds.draw(players)
 	local i = Chance.pick((Chance.all(rows, C)), rng:NextNumber())
 	turn = {
 		id = HttpService:GenerateGUID(false), monster = players[i], seat = Chance.seat(rows, i, C, rng:NextNumber()), twice = rows[i].second ~= nil,
-		used = Chance.used(rows, i, C), steps = stepsOf(Save.get(players[i])), loose = false, counted = false,
+		used = Chance.used(rows, i, C), steps = stepsOf(Save.get(players[i])), group = (Save.get(players[i]) or {}).group == true, loose = false, counted = false,
 	}
 	table.clear(walked)
 	return players[i]
@@ -226,16 +255,15 @@ local function sight(players, rows, chances, sure, i, all)
 		out.escapes = record.escapes
 	end
 	out.why = sure and (chances[i] > 0 and "sure" or "waits") or nil
-	-- The group: their chance without it and with it, in this lobby, with everything else they have
+	out.with = #rows > #players and #rows or nil
+	-- The group's boost: "offer", "on" = it helps them now, "had" = used up, "private" = it waits for a public server. And their chance
+	-- without it and with it, in this lobby, with everything else they have: the sum the draw itself does
 	out.member = member[p] == true
-	if sure then
-		out.group = "sure"
-	else
-		out.from = out.member and Chance.after(rows, i, C, 1 / C.Group.Times) or chances[i]
-		out.to = out.member and chances[i] or Chance.after(rows, i, C, C.Group.Times)
-		if out.to - out.from < 0.001 then
-			out.group = "limit"
-		end
+	out.paid = record ~= nil and record.gifts.Group == true
+	out.group = private and "private" or record and (record.group and "on" or record.gifts.GroupBoost and "had") or "offer"
+	if not private then
+		out.from = record and record.group and Chance.after(rows, i, C, 1 / C.Group.Times) or chances[i]
+		out.to = record and record.group and chances[i] or Chance.after(rows, i, C, C.Group.Times)
 	end
 	if (C.Selling or studio) and not private and record and Shop.lucky(p) then
 		out.shop = true
@@ -260,8 +288,11 @@ local function show()
 	local phase = State:GetAttribute("Phase")
 	local players = (phase == "Waiting" or phase == "Countdown") and seated() or {}
 	local rows = rowsOf(players)
+	for n = #rows + 1, #rows > 0 and Config.MinPlayers or 0 do
+		rows[n] = { misses = 0, boosts = 0, times = 1 }
+	end
 	local chances, sure = {}, false
-	if #players >= Config.MinPlayers then
+	if #rows > 0 then
 		chances, sure = Chance.all(rows, C)
 	end
 	-- Who has the pass, for the sign over their head, and everybody's chance. "pass" is only the pass, never a boost.
@@ -339,12 +370,13 @@ end
 
 -- They say they have just joined. Roblox can need a moment until its list has them, so a few looks. Nothing they say is believed.
 function Asks.Group(player)
-	if member[player] or looking[player] then
+	if done(player) or looking[player] then
 		return
 	end
 	looking[player] = true
 	for try = 1, 5 do
 		look(player)
+		welcome(player)
 		if member[player] or not player.Parent then
 			break
 		end
@@ -360,8 +392,8 @@ function Odds.give(player, id, many)
 	end)
 end
 
-function Odds.start(who)
-	seated = who
+function Odds.start(who, give) -- give: Game/Purse.gift
+	seated, gift = who, give
 	remote.Parent = ReplicatedStorage.Remotes
 	Save.start()
 	Shop.on(C.Boost, boost)
@@ -370,15 +402,20 @@ function Odds.start(who)
 	end
 	Shop.start()
 	Players.PlayerRemoving:Connect(left)
-	Players.PlayerAdded:Connect(look)
-	task.spawn(function() -- who joined or left the group on the website meanwhile
-		while true do
-			for _, p in Players:GetPlayers() do
-				task.spawn(look, p)
-			end
+	local function came(player) -- whoever is in the group already gets the same, and whoever joins on the website meanwhile
+		while player.Parent and not Save.get(player) do
+			task.wait(0.5)
+		end
+		while player.Parent and not done(player) do
+			look(player)
+			welcome(player)
 			task.wait(C.Group.Look)
 		end
-	end)
+	end
+	Players.PlayerAdded:Connect(came)
+	for _, p in Players:GetPlayers() do
+		task.spawn(came, p)
+	end
 	remote.OnServerEvent:Connect(function(player, name, value)
 		local now = os.clock()
 		if type(name) == "string" and Asks[name] and now - (asked[player] or -1) > 0.3 then

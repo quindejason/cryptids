@@ -506,6 +506,8 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	local offset = yaw * V3(cam[4] * there, cam[5] * there, cam[6] * there - mix(spec.Ahead, -0.6, near)) * size
 	local hit = workspace:Raycast(top, offset + offset.Unit * 0.5, self.params)
 	local out = hit and max(0, hit.Distance - 0.5) / offset.Magnitude or 1
+	local round = offset.Magnitude > 0.05 and workspace:Spherecast(top, 0.38, offset, self.params) -- a ray goes past a doorpost that the picture then cuts open
+	out = round and min(out, max(0, round.Distance - 0.05) / offset.Magnitude) or out
 	self.out = ease(self.out or out, min(out, 1), out < (self.out or out) and 28 or 7, dt)
 	local eye = CF(top + offset * self.out) * rotation
 	if s.face and self.kill > 0.01 then -- it looks at the one it holds
@@ -514,7 +516,10 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	local down = math.deg((rotation:ToOrientation()))
 	local tilt = near > 0.01 and 18 * near * clamp(1 + down / 22, 0, 1) or 0 -- degrees. Nothing for somebody who looks down already
 	-- never past his own feet: a blow dips the view, his body follows the view, and beyond straight down it would turn round in the middle of the blow
-	eye *= ang(max(cam[1] * less - tilt, min(0, -78 - down)), cam[2] * less, cam[3] * less)
+	-- While he whirls the chain he aims with the middle of the picture: his head hardly turns by itself then, or the point swings past the one he means (29 Dec 2026)
+	self.calm = ease(self.calm or 0, s.aims and 1 or 0, s.aims and 14 or 5, dt)
+	local turns = less * (1 - 0.92 * self.calm)
+	eye *= ang(max(cam[1] * turns - tilt * (1 - self.calm), min(0, -78 - down)), cam[2] * turns, cam[3] * less)
 
 	-- the arms trail behind a quick turn, and keep out of walls
 	local x, y = (self.was or rotation):ToObjectSpace(rotation):ToOrientation()
@@ -531,6 +536,12 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		local h = now[n]
 		local at = V3(h[1] * narrow + self.lag.X * 0.05, h[2] - (1 - narrow) * 0.4 - self.lag.Y * 0.04 - self.push * 0.18, min(h[3] + self.push * 0.55, -0.55)) * size
 		local d, back = V3(h[4], h[5], h[6]), V3(h[7], h[8], h[9])
+		-- a wall beside him: the hand on that side comes in, or it would be in the wall (Brady, 29 Dec 2026)
+		local tip = eye:VectorToWorldSpace(at + (d.Magnitude > 0.05 and d.Unit * 0.7 or Vector3.zero) * size + V3(k * 0.45 * size, 0, 0))
+		local beside = not s.killing and workspace:Raycast(eye.Position, tip, self.params)
+		self.tuck = self.tuck or { Left = 0, Right = 0 }
+		self.tuck[n] = ease(self.tuck[n], beside and clamp((1 - beside.Distance / tip.Magnitude) * 2.4, 0, 1) or 0, beside and 16 or 7, dt)
+		at += V3(-k * 0.85, -0.3, 0.35) * (self.tuck[n] * size)
 		if s.collar and spec.Grabs ~= false and n ~= spec.Holds and self.kill > 0.01 and (self.killT or 0) > 0.2 then -- the hand that grabs goes where the collar is
 			local goal = eye:PointToObjectSpace(s.collar) - d.Unit * self.hand[n .. "Long"]
 			at = at:Lerp(goal, self.kill * smooth(0.2, 0.35, self.killT) * 0.9 * (spec.Lets and 1 - smooth(spec.Lets - 0.15, spec.Lets, self.killT) or 1))
@@ -817,6 +828,7 @@ function Hands.start(View, Bodies)
 				end
 			end
 		end
+		s.aims = char:GetAttribute("CryptidId") == "Krampus" and char:GetAttribute("Casting") == true and not char:GetAttribute("CastSecond")
 		clean = camera.CFrame
 		local view = camera.ViewportSize
 		local eye, dark = mine:step(dt, root.CFrame, char:GetAttribute("Tall"), clean.Rotation, s, view.X / view.Y)

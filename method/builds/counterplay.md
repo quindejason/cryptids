@@ -1,7 +1,7 @@
 # Things to pull down, the second pocket, the string of cans
 
 Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `plan/COUNTERPLAY.md`). Built by the counterplay Claude on `claude/project-thread-mvucl6`.
-**State 29 Dec, 03:45 ET: all written, 48 rules played without Studio, not yet run in the game.** What is in this page gets a "seen" when somebody saw it.
+**State 29 Dec, 10:35 ET: played in copies of all six maps with everybody else's work of tonight joined in. Not in the shared place yet.** Results: "Tests".
 
 ## What is where
 | Part | Server | Client | Numbers and words |
@@ -20,9 +20,14 @@ Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `pl
 - Both render without a graphics card with `CYCLES=16 python3 X.py -- OUT look`.
 
 ## Into a place, in Edit
-1. Insert 119167627605937, `Forge.sort(model, "PullKit")`, delete the model.
-2. Insert 104197188084739, `require(CinemaBuilders.HelperKit:Clone())(model)`, delete the model.
-3. For each map `require(CinemaBuilders.PullDowns:Clone())(workspace.Maps.<Name>)`. First with `{ dry = true }`: it lists the places. It takes its own pieces away before it puts new ones. **Again after every change to a map's houses.**
+After the scripts and **after `StepTwo`** one call does it all, a minute a map: both kits from the group's assets, then the pull-downs for every map that is there.
+```lua
+_G.S = {} task.spawn(function() require(game.ServerStorage.CinemaBuilders.StepThree:Clone())(_G.S) end)
+return table.concat(_G.S, "\n") -- again until the last line is ALL DONE
+```
+Right is 12 of 12 (El Silbón's farm has few walls, 10 or more is fine there) and "Missing models: none". It takes its own pieces away first. **Again after every change to a map's houses.** `require(CinemaBuilders.PullDowns:Clone())(map, { dry = true })` only says where.
+
+`PullDowns` finds the places by itself. It keeps out of windows, doors, snow drifts and whatever else is drawn there (it reads the models through `DevTools/PlayAudit`, because many can't be hit by a ray), and puts no shelf to a fence.
 
 ## How it keeps to the rules
 - **The trap is found by looking, not by a sign:** cord and cans take the colour of the ground they hang over, no outline for him. If he stands or creeps within 15 studs the wind stirs them, very quietly.
@@ -31,18 +36,23 @@ Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `pl
 - **Nobody locked in:** whatever lies there he can smash, and survivors climb it (2.05 to 2.3 high).
 
 ## Tests
-- `lune run tools/counterplay_test.luau`: the real modules in a small stand-in world.
-- `DevTools/CounterBench`: every piece on a real map, in a test copy. How is at the top of the file.
+- `lune run tools/counterplay_test.luau`: the real modules in a small stand-in world, 48 of 48.
+- `DevTools/CounterBench`: every piece on a real map, in a test copy. How is at the top of the file. Copies: `art/source/tools/counter_copies.sh`, on a branch that has everybody's work.
 
-## Where it stands, 29 Dec 2026, 03:48 ET
-Belongs into the next version (Brady, 03:45 ET: "all this new stuff needs to be in"). Waits for its window in Studio, nothing of it is on `main` or in the shared place yet.
-**Next, in this order**
-1. Test copies are made from branch `step3` (everybody's work joined), not from this one: check it out, then `art/source/tools/counter_copies.sh`. Fixes go on this branch. In every copy first the edit steps of step 2: `PropMends`, `Limbs`, `MoreHides`, on the Wendigo's `TrainGaps`, for the Skinwalker the haired body (`MESSAGES.md`, 29 Dec, 06:00), then ours.
-2. Open one copy, put both models in and run the three steps under "Into a place". Look at every spot, from both sides, then MapAudit.
-3. `CounterBench`: `say`, `pulls`, `pulls dodge`, `cans 8`, `bandage`, `leave`, on all six maps.
-4. Pictures of a hanging string through the monster's eyes: at a run, walking, standing. Hard to notice in a chase, to be found by somebody who takes their time.
-5. All sizes of screen: highlights, the line for what you hold (`Client/Held`), the bar while your hands are busy. The middle at 65 % height belongs to `Client/Teach`.
-6. `R.versus(list, "Helpers", { 0, 1 }, times, 2 / 4 / 7)`: with and without it. He should win 50 to 60 of 100. If he drops, fewer helpers first.
-7. Pull request, `MESSAGES.md` to "Perfect Cryptids", `Lessons.Live.Bandage` and `.Cans` on and a word to the teaching thread, then `GAME_GUIDE.md`, `STATE.md`, `CHANGELOG.md`, the claim.
+**29 Dec, 09:20 to 10:35 ET, four survivors, no script errors on any map:**
+
+| Map | Pulled down, hit him, smashed | Strings that rang | Bandage, 6 cases |
+|---|---|---|---|
+| Bigfoot | 41 of 41 | 6 of 6 | 6 |
+| El Silbón | 23 of 23 | 6 of 6 | 6 |
+| Krampus | 26 of 26 | 6 of 6 | 6 |
+| Yeti | 26 of 26 | 5 of 5 (the sixth place lies outside the map) | 6 |
+| Skinwalker | 36 of 36 | 6 of 6 | 6 (once 0.7 s slow, a hitch) |
+| Wendigo | 28 of 28 | 5 of 5 (the sixth is behind a rope fence) | 6 |
+
+- **The string through his eyes:** from 18 studs a thin thread on the ground, no can to be seen; from 8 studs standing the cans are there. As Brady wanted it.
+- **By hand, with real keys on the Wendigo's map:** tie, heal, pull. Changed after that: one tap pulls (it had to be held 0.2 s), the bandage is half as big in the hand (it covered the view), no other prompt while the hands are busy.
+- **Phone size (iPhone 7):** button, line, highlight and prompt readable. No real phone, no controller yet.
+- **Where a piece stands was looked at** in 18 of 72 places. The rules above were made from what was wrong there.
 
 **Only people can judge:** whether the trap is fun, whether R is found in a panic, whether healing feels too strong.

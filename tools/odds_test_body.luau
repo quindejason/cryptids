@@ -142,7 +142,7 @@ local function server(o)
 	function State:GetAttribute(n)
 		return n == "Phase" and S.phase or nil
 	end
-	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.6, Ladder = LADDER, Group = { Id = 9, Times = 1.5, Look = 60 }, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
+	local Config = { MinPlayers = o.least or 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.6, Ladder = LADDER, Group = { Id = 9, Times = 1.5, Look = 60 }, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
 	local Actors = { list = {} }
 	local services = {
 		GroupService = { GetGroupsAsync = function(_, id)
@@ -183,7 +183,7 @@ local function server(o)
 			end
 			return table.concat(out, ",")
 		end },
-		ReplicatedStorage = { Shared = { Config = "Config" }, State = State, Remotes = {} },
+		ReplicatedStorage = { Shared = { Config = "Config", Files = "Files" }, State = State, Remotes = {} },
 	}
 	local g = { PrivateServerId = o.private and "abc" or "" }
 	function g:GetService(n)
@@ -192,7 +192,7 @@ local function server(o)
 	function g:BindToClose(f)
 		table.insert(S.closers, f)
 	end
-	local loaded = { Config = Config, Actors = Actors }
+	local loaded = { Config = Config, Actors = Actors, Files = { GroupGift = 50 } }
 	local scripts = setmetatable({}, { __index = function(_, n)
 		return n
 	end })
@@ -225,6 +225,18 @@ local function server(o)
 	S.Odds, S.Save, S.Shop, S.C, S.Market, S.Actors = req("Odds"), req("Save"), req("Shop"), Config.Odds, Market, Actors
 	S.Odds.start(function()
 		return table.clone(mine)
+	end, function(p, key, amount) -- as Game/Purse.gift
+		local r = S.Save.get(p)
+		if not r or r.gifts[key] then
+			return false
+		end
+		S.Save.change(p.UserId, "gift:" .. key, function(now)
+			if not now.gifts[key] then
+				now.gifts[key] = true
+				now.purse += amount
+			end
+		end)
+		return true
 	end)
 	function S.join(id)
 		local p = { UserId = id, Parent = true }
@@ -824,51 +836,90 @@ do -- countries, passes, private servers, free boosts
 	pass(2)
 	check("selling switched off: nothing for sale, boosts still work", not N.sees(n).shop and N.sees(n).chance > 0.39, N.sees(n).chance)
 end
-do -- the group's bonus
+do -- joining the group: one boost and the Evidence, once ever
 	fresh()
-	group = { [1] = true }
 	local S = server()
 	local p = {}
 	for i = 1, 8 do
 		p[i] = S.join(i)
 	end
 	pass(2)
-	local a, b = S.sees(p[1]), S.sees(p[2])
-	check("a member has 1.5 tickets", near(a.chance, 1.5 / 8.5) and a.member, a.chance)
-	check("and sees the chance without the group and with it", near(a.from, 1 / 8) and near(a.to, a.chance))
-	check("somebody else sees what it would be", not b.member and near(b.from, 1 / 8.5) and near(b.to, 1.5 / 9), b.to)
+	local b = S.sees(p[2])
+	check("the notice says what it would be", b.group == "offer" and not b.member and near(b.from, 1 / 8) and near(b.to, 1.5 / 8.5), b.to)
 	S.press(p[2], "Group")
 	pass(1)
-	check("whoever only says so gets nothing", not S.sees(p[2]).member)
+	check("whoever only says so gets nothing", S.sees(p[2]).group == "offer" and near(S.sees(p[2]).chance, 1 / 8))
 	pass(40)
 	group[2], groupLate = true, 2
 	S.press(p[2], "Group")
-	pass(10)
-	check("joined in the middle, and Roblox is slow: there without coming back in", S.sees(p[2]).member and near(S.sees(p[2]).chance, b.to), S.sees(p[2]).chance)
+	pass(14)
+	local now = S.sees(p[2])
+	check("joined, and Roblox is slow: there without coming back in", now.group == "on" and now.member and now.paid)
+	check("the chance is exactly the one on the notice", near(now.chance, b.to) and near(now.from, b.from) and near(now.to, b.to), now.chance)
+	check("and the Evidence", saved(2).purse == 50, saved(2).purse)
 	group[3] = true
 	pass(70)
-	check("joined on the website: seen within a minute or so", S.sees(p[3]).member)
-	groupDown = true
-	pass(70)
-	check("Roblox doesn't answer: members stay members", S.sees(p[1]).member and S.sees(p[3]).member)
-	groupDown = false
+	check("joined on the website: seen within a minute or so", S.sees(p[3]).group == "on" and saved(3).purse == 50)
 	group[3] = nil
 	pass(70)
-	check("left the group: gone", not S.sees(p[3]).member)
+	check("left the group again: what was given stays until they are the monster", S.sees(p[3]).group == "on")
 	S.round({ monster = p[1] })
 	pass(1)
-	check("a turn doesn't take it", S.sees(p[1]).member and S.sees(p[1]).to > S.sees(p[1]).from)
-	-- with all four boosts
-	fresh()
-	group = { [1] = true }
-	disk.User_1 = { steps = 4 }
+	check("somebody else's turn doesn't take it", S.sees(p[2]).group == "on")
+	S.leave(p[2])
+	S.crash()
 	S = server()
 	for i = 1, 8 do
 		p[i] = S.join(i)
 	end
 	pass(2)
-	a = S.sees(p[1])
+	check("another server: still on", S.sees(p[2]).group == "on" and S.sees(p[2]).to > S.sees(p[2]).from)
+	S.round({ monster = p[2], noHunt = true })
+	check("picked, but the round never started: still on", S.sees(p[2]).group == "on")
+	S.round({ monster = p[2] })
+	pass(70)
+	check("a turn as the monster takes it, and it never comes back", S.sees(p[2]).group == "had" and saved(2).group == nil and saved(2).purse == 50, S.sees(p[2]).group)
+	S.leave(p[2])
+	p[2] = S.join(2)
+	pass(70)
+	S.press(p[2], "Group")
+	pass(5)
+	check("nor on the next visit", S.sees(p[2]).group == "had" and saved(2).purse == 50)
+	-- joined between the draw and the hunt
+	group[4] = nil
+	S.round({ monster = p[4], beforeHunt = function()
+		group[4] = true
+		S.press(p[4], "Group")
+		pass(3)
+	end })
+	check("joined after the draw: it waits for the next one", S.sees(p[4]).group == "on" and had(S, 4).misses == 0, S.sees(p[4]).group)
+	-- the Evidence of the version before, without the boost
+	fresh()
+	group = { [1] = true }
+	disk.User_1 = { purse = 50, gifts = { Group = true } }
+	S = server()
+	for i = 1, 8 do
+		p[i] = S.join(i)
+	end
+	groupDown = true
+	pass(70)
+	check("Roblox doesn't answer: nothing yet", S.sees(p[1]).group == "offer" and S.sees(p[1]).paid)
+	groupDown = false
+	pass(70)
+	check("a member of before gets the boost, and not the Evidence again", S.sees(p[1]).group == "on" and saved(1).purse == 50)
+	-- with all four boosts
+	fresh()
+	group = {}
+	disk.User_1 = { steps = 4, group = true, gifts = { Group = true, GroupBoost = true } }
+	S = server()
+	for i = 1, 8 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	local a = S.sees(p[1])
 	check("on top of all four boosts, stopped at the limit", near(a.chance, 0.6) and near(a.from, 7.5 / 14.5), a.chance)
+	S.round({ monster = p[1] })
+	check("one turn takes the four and the group's", saved(1).steps == 0 and saved(1).group == nil)
 	fresh()
 	disk.User_1 = { steps = 4 }
 	S = server()
@@ -877,26 +928,117 @@ do -- the group's bonus
 	end
 	pass(2)
 	a = S.sees(p[1])
-	check("already at the limit: says so", a.group == "limit" and near(a.chance, 0.6), a.group)
+	check("already at the limit: the numbers say so", near(a.from, 0.6) and near(a.to, 0.6))
 	fresh()
-	S = server()
-	S.Odds.waited[2] = { misses = 15 }
-	for i = 1, 3 do
-		p[i] = S.join(i)
-	end
-	pass(2)
-	check("a sure turn comes before the group", S.sees(p[1]).group == "sure" and S.sees(p[1]).chance == 0 and S.sees(p[2]).chance == 1)
-	fresh()
+	group = { [1] = true }
 	S = server({ private = true })
 	for i = 1, 3 do
 		p[i] = S.join(i)
 	end
+	pass(5)
+	check("private servers: it is given, and waits for a public one", near(S.sees(p[1]).chance, 1 / 3) and S.sees(p[1]).group == "private" and not S.sees(p[1]).shop and saved(1).group == true)
+	S.round({ monster = p[1] })
+	check("a turn there doesn't take it", saved(1).group == true)
+	group = {}
+end
+do -- fewer people than a round needs: the chances of a round with just enough
+	fresh()
+	local S = server({ least = 3 })
+	local a = S.join(1)
 	pass(2)
-	check("private servers too: it is free", near(S.sees(p[1]).chance, 1.5 / 3.5) and not S.sees(p[1]).shop)
+	local o = S.sees(a)
+	check("alone: one of three", o and o.with == 3 and near(o.chance, 1 / 3) and near(o.more, 1.25 / 3.25), o and o.chance)
+	S.press(a, "Boost", 1)
+	check("a boost can be bought there", #S.prompts == 1)
+	S.receipt(1, "alone", 101)
+	pass(1)
+	check("and is what the button said", near(S.sees(a).chance, o.more))
+	S.join(2)
+	S.join(3)
+	pass(1)
+	check("three: the real ones", S.sees(a).with == nil and near(S.sees(a).chance, o.more))
+end
+do -- Brady, 28 Dec: "if you bought the first 3 odds boost, and you leave and join another server, you should stay on the same odds boost"
+	fresh()
+	local S = server()
+	local a = S.join(1)
+	for i = 2, 8 do
+		S.join(i)
+	end
+	pass(2)
+	for n = 1, 3 do
+		S.press(a, "Boost", n)
+		S.receipt(1, "carry" .. n, LADDER[n].Id)
+		pass(1)
+	end
+	local c = S.sees(a).chance
+	S.leave(a) -- 1. leaves, joins another one
+	pass(3)
+	local T = server()
+	a = T.join(1)
+	for i = 11, 17 do
+		T.join(i)
+	end
+	pass(2)
+	check("another server: still three, the fourth is next, the same chance", T.sees(a).step == 3 and T.sees(a).more ~= nil and near(T.sees(a).chance, c), T.sees(a).step)
+	T.press(a, "Boost", 1)
+	check("the first one isn't sold again", #T.prompts == 0)
+	T.leave(a) -- 2. comes back to the first one, which still ran
+	a = S.join(1)
+	pass(2)
+	check("back on the old server: the same", S.sees(a).step == 3)
+	S.close() -- 3. the server closes
+	pass(1)
+	S.leave(a)
+	pass(30)
+	S.crash()
+	S = server()
+	a = S.join(1)
+	for i = 2, 8 do
+		S.join(i)
+	end
+	pass(2)
+	check("the server closed: the same", S.sees(a).step == 3)
+	-- 4. pays for the fourth and leaves in the same moment: the old server writes it down after the new one has looked
+	S.leave(a)
+	local U = server()
+	a = U.join(1)
+	for i = 21, 27 do
+		U.join(i)
+	end
+	pass(1)
+	check("not there yet", U.sees(a).step == 3)
+	local answer = S.receipt(1, "carry4", 104)
+	pass(1)
+	check("written by the server they left", answer.is == "Granted" and saved(1).steps == 4)
+	pass(15)
+	check("and seen on the new one without leaving again", U.sees(a).step == 4, U.sees(a).step)
+	-- 5. Roblox gives the purchase to neither, but to the next server they join
+	U.round({ monster = a })
+	check("a turn as the monster: back to the first one, 5 Robux", U.sees(a).step == 0 and saved(1).steps == 0 and saved(1).boosts == 0)
+	U.press(a, "Boost", 1)
+	check("and it can be bought", #U.prompts == 1 and U.prompts[1].id == 101)
+	U.leave(a)
+	pass(10)
+	local V = server()
+	V.receipt(1, "carry5", 101)
+	a = V.join(1)
+	for i = 31, 37 do
+		V.join(i)
+	end
+	pass(3)
+	check("paid, left before it was given: the next server gives it", V.sees(a).step == 1)
+	-- the turn that takes them happens elsewhere while the record is already open here
+	V.leave(a)
+	V.close()
+	pass(10)
+	check("a last look: nothing got lost", saved(1).steps == 1)
+end
+do
 	-- what is written in plan/MONSTER-ODDS.md
 	print("One member, everybody has the same tickets, 0 to 4 boosts (without the group > with it, * = the next boost isn't offered):")
 	local Chance = SOURCES.Chance()
-	local C = S.C
+	local C = server().C
 	for n = 3, 8 do
 		local rows = {}
 		for i = 1, n do

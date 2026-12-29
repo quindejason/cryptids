@@ -4,6 +4,7 @@ local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
 local Arms = require(script.Parent.Arms)
 local HandLamp = require(script.Parent.HandLamp)
+local Swarm = require(script.Parent.Swarm)
 local Film = require(script.Parent.Film)
 local Eyes = require(script.Parent.Eyes)
 local Far = require(script.Parent.Far)
@@ -547,7 +548,7 @@ function Night.step(dt)
 	end
 	white = View.ease(white, whiteout and not monster and 1 or 0, 2.2, dt)
 	now.density = View.ease(now.density, whiteout and math.min(1, 0.86 - math.log(monster and Config.Cryptids.Yeti.Ability.Sees or Config.Cryptids.Yeti.Ability.Blinds) / FADES) or thick, 2.2, dt)
-	air.Density = now.density
+	air.Density = now.density + (1 - now.density) * View.smoked() -- burning juniper (Client/Charms has the thick of it)
 	local dim = look.indoors and 0 or DARKER
 	if os.clock() > under.at then
 		under.at = os.clock() + 0.15
@@ -669,7 +670,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if mineLook.lantern then
-				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1)
+				mineLook.lantern.CFrame = Swarm.hang(mineLook.lantern, upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1), dt)
 			end
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
@@ -681,7 +682,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if t.lantern then
-				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0)
+				t.lantern.CFrame = Swarm.hang(t.lantern, upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0), dt)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end

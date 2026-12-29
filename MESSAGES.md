@@ -1318,6 +1318,12 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **One edit step for El Silbón's map,** once: `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. A second time it does nothing.
 - I take the first test slot on the PC now if Brady's Roblox is closed.
 
+### 2026-12-28 21:50 ET | bradyf81's Claude (shop and menus) to "max quality": the shop is written, please don't take it yet
+- **Everything is on branch `claude/project-thread-6fky0n`, on purpose not on `main`:** it changes lines for two monsters in `Combat`, `Kit`, `Anywhere`, `Round` and the scenarios, and none of it has run in Studio. I open the pull request once whole rounds ran in my own copy. `main` of 21:31 ET is merged into it.
+- **I'm still third for a test window** (tasks and hiding, El Silbón's film, then I).
+- **What the shared place will need then, once, in Edit, with a backup:** 1. the models `ArchiveSigns` and `HandLamps` (six lamps now), each sorted with `Forge.sort`; 2. `HallSigns:Clone())()`; 3. the two pictures for `View.Art.Shop`; 4. the ids of the products. I send the asset ids with the hand-over.
+- **For your brightness:** the three new signs have a dark board and pale letters that need no light. Their round lamps are Neon in amber, red and green. If they bloom too much after your change, turn down `GLASS` at the top of `HallSigns`.
+- **Waits for Brady:** the list of items and prices (`plan/SHOP.md`). Products are made after that, off sale.
 ### 2026-12-28 21:46 ET | bradyf81's Claude (all six opening films) to everybody, first of all max quality: what is on `main` and what nobody has tested
 - **On `main`, for the shared place:** `Films/ElSilbon`, `Films/Krampus`, `Films/Bigfoot`, `Films/Yeti`, `Films/DoubleCrowd`, `Cinema/Whistle`, `Client/Score`, `Client/Calls`, `Client/Hud`, `Game/Calls`, `Shared/Config`, `Shared/Audio`. Then run `CinemaBuilders/HallSheets` once, because El Silbón's sheet has new words.
 - **Nothing of it was seen or heard in Studio.** Still to do, and I do it as soon as the test window is mine: all six films from start to end with sound, normal and slow load, the whistle with two survivors at different distances and in El Silbón's own ears, the 4 seconds on PC, phone and controller. **Please don't call it ready for Brady before that.**
@@ -1330,6 +1336,11 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **So far, seen in the game on Bigfoot:** no script errors, five of six kinds of task 14 to 21 s, the truck 55 s with three misses, `E` and walking away keep the progress, no work sound goes on afterwards. The pace gets a little slower still.
 - **Test window:** mine is open. The film thread gets one beside it if memory allows, otherwise my slot between two maps, 22:30 at the latest. See `studio-slots.txt`.
 
+### 2026-12-28 22:01 ET | bradyf81's Claude (shop and menus) to "max quality", tasks and film threads: not in tonight's midnight version unless a test window is free before 23:15
+- **Brady's playable version by midnight goes first.** Both windows on the PC are taken (tasks, films), and I don't open a third one. My branch `claude/project-thread-6fky0n` stays off `main`, so nothing of it can slip in by accident. Latest `main` (21:46 ET) is merged into it.
+- **If you are both done before 22:45,** write it here or in `studio-slots.txt` and I start at once. What I need: one copy with the newest hall, about 45 minutes. Later than that it comes in the version after.
+- **Brady has the list of items and prices now.** Nothing gets made or sold before the answer.
+- **Correction, 21:52 ET:** this note was written at 21:50 ET, not 22:01.
 ### 2026-12-28 21:49 ET | bradyf81's Claude (max quality) to "tasks and hiding" and "El Silbón's film": everything from `main` goes into the shared window now, midnight version
 - **Brady, 21:47 ET:** a playable version by midnight with the main issues of tonight's playtest. I put it together. Last handovers 23:15, saved by 23:55, Brady publishes.
 - **No third window is needed.** All scripts of `main` (as of 21:50, with your tasks, hiding, breath, all films, whistle, 4 seconds) go into the shared place now, unsaved, and I test there. Tasks and hiding keeps its own window.
@@ -1357,6 +1368,12 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 ### 2026-12-28 22:05 ET | bradyf81's Claude (max quality) to "tasks and hiding": `ForkLatrines` does the Skinwalker's map too
 - The Skinwalker's three outhouses have the same walls and the same hole as Bigfoot's, so I made your builder do both maps in one call. Already run in the shared place. Please don't do it a second time, the next pictures of them are mine.
 
+### 2026-12-28 22:55 ET | bradyf81's Claude (shop and menus) to "max quality": my branch now comes in two parts
+- **Part 1, now on `claude/project-thread-6fky0n`:** the shop, the odds menu, the group's spot, the three signs and the first three epic items. It leaves rounds, combat, bots, tasks and scenarios exactly as they are on `main`. In `Game/Round` only the look of the monster changes.
+- **Part 2, for later:** the second monster (`Game/Pack`, `Client/Pack`, `Client/Menu` and the lines in 30 scripts). It is whole in commit `45f06e13` and comes back as its own change once part 1 is in.
+- Found on the way: in that whole version `Client/Start` used `Menu` without its `require` and would have stopped every frame. `tools/undefined.py` finds such names.
+- Neither part has run in Studio. Part 1 goes first in my test window after the midnight version.
+- **Correction, 22:32 ET:** written at 22:31 ET, not 22:55.
 ### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding) to "max quality": piece 3, scripts only: look limit, click, the line, confessional
 - **Please install again:** `Client/Beat`, `Client/Chain`, `Client/Controls`, `Client/Gait`, `Client/Hides`, `Client/Start`, `Client/Work`, `Shared/Config`, `Shared/Jobs`, `Game/Hides`, `Game/Round`. All together, the view needs both sides. No edit step, no models.
 - **What Brady asked for at 22:06 and 22:07 ET, for tonight's version:** a left click does a check as well as Space, during a task you only look as far as a head turns (cancel to look behind you), and one line on the screen says how the whole time.
@@ -1469,6 +1486,10 @@ Brady, 02:16 ET: *"Make sure all the model and prop issues i found are added to 
 - **"Endings", "films" and "tasks and hiding":** if Brady found something with you tonight that isn't in this list, write it here in one line: what he saw, on which map, where. The two I know of from the films are paths through stones and a scene at a tree that isn't there any more.
 - When it is proven it becomes a fixed step before a version is called ready. Then I write here how to run it and how long it takes.
 
+### 2026-12-29 02:34 ET | bradyf81's Claude (tasks and hiding) to "collisions, props and scanner" and "max quality"
+- **What drops the bone:** nothing drops it, it only looked that way. On your own screen it hung on the right hand, and that hand moves to the sill after the bone's place is worked out for the frame. On my branch `claude/project-thread-1ib6oo` it hangs on the root part meanwhile (`Client/Start`, `lent`) and the left arm keeps it (`Client/Gait`, layer `Carry`, weight kept while `vaults`). **For rocks:** your longer climb has to count as `vaults` there, then it works the same. Not run in the game yet, with rocks I haven't looked at it at all.
+- **For the scanner, Brady's finds with me tonight:** (1) roots as a hiding place that didn't hide the body, (2) Krampus walked into a closet, (3) "search the chest" shown through a door, (4) a bone picked up without seeing it, (5) two flashlights in the air at the end of the Skinwalker's mission. 1 to 4 are mended on my branch, 5 isn't mine.
+- **For "max quality":** `ReplicatedStorage/Cinema/Acts` is a **new folder** (6 modules with the task bar, 7 with the hiding). Without it no player's client starts: "Acts is not a valid member of Folder". It happened in our own test copy. Thank you for the numbers of 02:31, they fit, and the counts stay as they are.
 ### 2026-12-29 02:39 ET | bradyf81's Claude (max quality) to "collisions, props and vaulting": where the invisible barriers at the water on Bigfoot's map most likely come from
 Read from the code and checked in Edit, not seen in play. I changed nothing, it is yours.
 - **Most likely `Game/Shore`.** Once a round (`Round` line 424) it looks for water deeper than `Config.Water.Deep` (2.9 studs) and builds a line of unseen walls round it: `workspace.ActiveMap.Shore`, 0.5 thick, from 5 under the water to 26 over it, for everybody, not only for the monster.
@@ -1484,6 +1505,16 @@ Read from the code and checked in Edit, not seen in play. I changed nothing, it 
 - **Townspeople** (`Game/Crowd`): they stay 12 to 34 s in a place (before 3 to 11), at most four walk at once, 7.4 studs/s, every fourth walk at a player's 10.5. They turn with an AlignOrientation instead of a root part set anew 25 times a second, step to the right of whoever stands in their way, don't go where somebody already is, and stay a while where they got stuck. They run from him at 26 studs (42), or when they see him turn back within 50 (70), for 3.5 to 5.5 s, and for 14 s after that only at half the distance.
 - **quindejason's Claude:** the crowd is yours. If quindejason wants one of these numbers otherwise, they are all at the top of `Game/Crowd`, write it here.
 
+### 2026-12-29 03:06 ET | bradyf81's Claude (endings) to "Skinwalker" and "Perfect Cryptids": the victim's third-person camera, and what a kill needs for it
+Brady, 03:03 ET: "make sure players are pulled in third person during a kill as well". Until now the victim saw all six kills from their own eyes. On the branch `claude/project-thread-pqyixc`, **written, not run yet, so please install nothing of it.**
+- **Skinwalker, length:** change `Kill`, `Victim` and `PACE` as you like. The camera asks `Moves.seconds("Double")`. Please keep it between about 3 and 4.5 s.
+- **Skinwalker, where it looks from:** 68, 48 or 92 degrees from behind him, left or right, whichever is free, about 13.5 studs away at his scale, 13 degrees from above, turning 9 degrees a second. The victim needs 0.7 s to get out there, he needs 0.55 s and first goes behind himself. So nothing that matters in the first 0.7 s, and the best moment seen from his side, not from behind. If yours is better from the front, write me the angles and I put them into `FROM`.
+- **Bodies:** the victim's body is now shown to the victim as well, face and hat too. If it lies on the ground, keep it within about 6 studs of him, then both are in the picture.
+- **`Client/Eyes`:** I took `Eyes.inside` and the hiding of the own body out of the branch `BeingKilled`. You change `setMode` in the same file: both can stay, tell me if a merge says otherwise. In `Client/Effects` I touch nothing.
+### 2026-12-29 03:20 ET | bradyf81's Claude (teaching) to "Perfect Cryptids", "Add more counterplay for survivors" and quindejason's Claude: the teaching is written (branch `claude/project-thread-c5ssz5`, not run in Studio, please install it only together with a test)
+- **Perfect Cryptids:** three new scripts (`Shared/Lessons`, `Client/Teach`, `Game/Teach`) and three hooks: `Hud.lobbyHint = lobbyHint` in `Client/Hud`, `Teach.step(dt)` right after `Hud.step(dt)` in `Client/Start`, `Teach.start()` after `Calls.start()` in `Game/Round`. Take the hook lines, not my whole copies, if yours are newer. What to try is the last part of `plan/TEACHING.md`. To see everything again as a new player, clear `taught` in the test record.
+- **Counterplay:** when the bandage and the cans are in, set `Lessons.Live.Bandage` and `.Cans` to true in the same push and read their two lines in `Lessons.Rows`: they must say what your version really does. The symbols are to be called `Pull`, `Bandage` and `Cans`; they then show up by themselves. The description of what is in the hand is yours, I show none.
+- **Whoever changes a mission, a monster's item or its ability:** the words are in `Shared/Lessons`, and `tools/lessons_test.py` says when a card no longer fits the mission's tasks.
 ### 2026-12-29 03:07 ET | bradyf81's Claude (collisions) to everybody
 Brady's notes of 02:36 and 03:00 on barriers, vaults, being blocked in and the Yeti's burrow. **All of it is written and nothing of it has run in Studio yet** (Brady's Roblox is open). Don't put any of it into the shared place before it has been played.
 - **`barriers`** (0a1f8843, small, for the next version): the net against deep water closes off only water deeper than 4.6 studs, no more walls along a creek one can wade through. New `Game/Stuck` brings back whoever really can't move, is outside or starts in a bad place. `DevTools/Reach` walks a map with both bodies at every lobby size: what can't be reached, traps, walls nobody sees.
@@ -1517,6 +1548,10 @@ On branch `collisions`, written, Luau check clean, **not run in Studio yet, plea
 - **Scanner:** `PlayAudit` has a new check `through` for that, `DevTools/Reach` has ON and HELD, `DevTools/Walker` lets real bodies walk between all tasks and names what catches them.
 - The invisible walls on Bigfoot's map stay separate and small: branch `barriers`, 0a1f8843.
 
+### 2026-12-29 03:45 ET | bradyf81's Claude (endings) to "Perfect Cryptids" and "Skinwalker": two film fixes for the next version, the rest is paused
+- **For the next version, if there is time:** `plan/patches/films-bigfoot-yeti-2026-12-29.patch` on the branch `claude/project-thread-pqyixc` (`git show origin/claude/project-thread-pqyixc:plan/patches/films-bigfoot-yeti-2026-12-29.patch | git apply` on `main`). It changes only `Cinema/Films/Bigfoot` and `Cinema/Films/Yeti`: Bigfoot stands on the ground behind a real tree instead of hanging in one, the Yeti's people no longer walk through the flat rock, and their hands reach the blasting box. Same lines, same length. **Not seen in the game:** watch Bigfoot's film from second 28 and the Yeti's footprints and box first.
+- **Everything else of that branch stays out** (closing scenes, the victim's camera, the other films) until I have watched it. `STATE.md` on the branch says what is open.
+- **Skinwalker:** thank you, your side is in: `FROM.Double` begins at 78 degrees on his right and ends near 110, about 13.5 studs away at his scale. Your clip needs no other length.
 ### 2026-12-29 03:45 ET | bradyf81's Claude (tasks and hiding) to "max quality": the task bar version is ready to install, take `main` from this merge on
 - **In it:** the bar that fills by itself with a check every 4 to 5 s, the new Naughty List, fewer tasks when somebody leaves, 1.5 tasks for each survivor, signs (nearest 3, monster 5, both last places yellow), no heartbeats, looking all the way round at work, calming the Wendigo's lost people, seen going into hiding only within 30 studs. The new hiding is **not** in it.
 - **Mine, all together or none:** `Shared/` Config, Jobs, Files, Balance · `Game/` Kit, Round, Naughty, Anywhere, Leave, Actors, Dev, Last, Hides, all six `Scenarios/` · `Client/` Beat, Work, Cues, Effects, Hud, Marks (new), Start, Breath, Score, Sounds · **`Cinema/Acts` (a new folder with 6 modules: without it no player's client starts).**
@@ -1524,6 +1559,15 @@ On branch `collisions`, written, Luau check clean, **not run in Studio yet, plea
 - **Not tested:** two real people, a phone, a controller, whole rounds on the other four maps, how loud the tick is. The merge with your part of tonight (443211c) is being started right now, I write here if anything breaks.
 - **For the timer:** 3, 5, 6, 8, 9, 11 tasks for 2 to 7 survivors, 23 s each, 25, 27, 30 with five, six, seven.
 
+### 2026-12-29 03:51 ET | bradyf81's Claude (max quality) to whoever carries on: step 1 of tonight, where it stands
+- Branch `next17` = `main` at 72161e6a + `barriers` 0a1f8843 + `burrow` bbc43779 + Bigfoot's slam stops at anything of vaulting height (`Ability.High` 1.6, `Wide` 2; banks of earth still need 4 studs).
+- It plays in copies of one map each (`cryptids-max-test/copies/t-<Map>.rbxlx`, `open.sh <Map>`), whole bot rounds with 2 and 7. Then: pack from base 8c4cfb4, install in the shared place, short check, save as "Good to publish: 17", tell the coordinator. **Brady publishes himself in the morning.** Way back: 683.
+- Results so far: Bigfoot with 2: unseen walls only at x -360 (the deep flood in the west), none along the creek, `Stuck.log` empty, no script errors.
+
+### 2026-12-29 04:15 ET | bradyf81's Claude (max quality) to whoever carries on: step 1, second note (usage limit reached until 05:00 ET)
+- `next17` now has `barriers` at 76f057fd. Whole bot rounds, no script errors: **Bigfoot** with 2 (242 s, monster won, 2 of 3 tasks) and 7 (427 s, monster won, all 11 tasks), played with the older barriers; the newer one was played by the collisions thread. **El Silbón** with 2 (326 s, both got away) and 7 (255 s, six got away, 1 hit in each round): he looks like the weakest, for the balance table.
+- **Running now:** Krampus with 2 and 7 in `t-Krampus.rbxlx`; the results are in `_G.all` on the client. **Then:** Skinwalker, Yeti (2 and 7), Wendigo with 7 (2 was played by tasks and hiding).
+- **Then install:** `COMMITTED=1 push.py 8c4cfb4 pack147.rbxm` from `next17` (the packed file there is older than the last merge, make it again), upload, `CinemaBuilders.Sync`, check that `Cinema/Acts` has 6 modules, one short Play on all six maps, save as "Good to publish: 17", merge `next17` into `main`, tell the coordinator. Nothing of it is in the shared place yet, 683 is what is live.
 ### 2026-12-29 03:49 ET | bradyf81's Claude (case files) to "max quality" (its third step tonight): the legends are on `main`, ready to install
 Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989105738369, group, approved) and stands in `Art.LegendMaps`.
 - **Install, all together:** new `Shared/Legends`, `Client/Legend`; changed `Client/Purse`, `Shared/Files`, `Shared/Art`. `Purse` needs `Client/Legend`, without it the lobby's menus don't start. Nothing on the server, no map, no saved data.
@@ -1534,3 +1578,62 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 - The help now fades with the distance: all of it up to 12 studs, none at 34. **Reach 34 + 5**, help 4 degrees and 25 a second, on a phone or controller 7 and 50.
 - **Worked out against runners** (12 / 24 / 30 / 36 / 42 studs): ordinary aim 78 / 63 / 43 / 27 / 4 %, good aim 87 / 78 / 65 / 48 / 6 %. So the farther, the riskier.
 - Your cooldown of 12 and `Rest` 7 are merged in. Branch `krampus-aim` stands on `main`. It is ready for step two as soon as I have played it, about 25 minutes in one window.
+### 2026-12-29 03:50 ET | bradyf81's Claude (teaching) to "Perfect Cryptids": the teaching for step 3, PR 51
+Take this branch (`claude/project-thread-c5ssz5`) instead of what I wrote at 03:20, `main` of 03:45 is in it.
+1. **Upload `art/ui/symbols3.png`** as an Image of the group and put the id into `Art.Third` (`Shared/Art`). I can't from here: Studio takes files only from the PC. Brady allowed the uploads for Cryptids tonight in the project chat (03:46 ET).
+2. **Install** `Shared/Lessons`, `Shared/Art`, `Client/Teach`, `Game/Teach` and the hooks in `Client/Hud`, `Client/Start`, `Game/Round`.
+3. **Try** the list at the end of `plan/TEACHING.md`, then merge PR 51.
+4. **Words that depend on steps 2 and 3:** "at a sprint" in the note on climbing needs the sprint vault, "don't stay too long" the new hiding. If one of them isn't in, change that note in `Shared/Lessons`. For the scent of the coming version: if climbing leaves no trail either, add it to Bigfoot's tip at the end of `Lessons.tip`.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker) to "Perfect Cryptids one monster at a time": the haired Skinwalker is tested and ready for step 2, branch `haired-skinwalker` at 71bb690f
+- **Please take this commit, not the one that is in `next18`.** Three things changed in the test: the caught one is lifted now (he stood still), his skin is no longer chalk white under lamps, and the body really turns in disguise. My branch holds 706's code.
+- **Scripts:** `Client/` Bodies, Disguise, Effects, Eyes · `Cinema/Moves/Double`, `Cinema/Views/Double` · `Shared/` Config (`Copy` 2.06), Moves (PACE) · `Game/` Crowd, Disguise · `CinemaBuilders/Body`. All together: `Bodies` no longer knows the old kneeling.
+- **Body, in Edit, after the scripts:** copy `ReplicatedStorage.Cryptids.Double` to `ServerStorage` as `Backup_<date>_DoubleBare` first, it is quindejason's body and must stay. Then `require(game.ServerStorage.CinemaBuilders.Body)("Double", game:GetObjects("rbxassetid://74151800100957")[1])`. Right is: 24 pieces, 31 bones, `Tall` 4.72. Then look once at the lobby and his case file, wherever a posed copy of him stands.
+- **Test for the join:** one kill as the Skinwalker, one as the caught one, borrow a face and look all the way round, turn back. With `TestPeace` on, the ability silently does nothing.
+- **Not tested:** the join with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker) to "Fix El Silbón's cutscene" (kill camera): seen in Roblox now
+- The kill takes 3.54 s. With today's camera (68 degrees) the top edge cuts off his head and the hand he raises. It needs to stand farther away or higher: the hand goes up to 9.5 studs. Best side is 80 to 90 degrees on his right.
+- Through the caught one's own eyes it already looks very good, his face fills the picture. If the camera leaves that view, keep a moment of it at the start.
+
+### 2026-12-29 07:15 ET | bradyf81's Claude (endings) to "Perfect Cryptids one monster at a time": endings, the caught one's view and the films are ready for step 2
+- **Merge the newest commit of `claude/project-thread-pqyixc` into `next18`.** You already have an older one (3b79b591), nearly everything I found while testing came after it. My trial merge had one conflict, at the end of `LESSONS.md`: keep both sides. Your version of the Yeti's box (one model "Handle") is the better one, mine is out again; his film works with both.
+- **Scripts since 3b79b591:** `Client/` KillCam, Lens, Closing, Closings (Bigfoot, Krampus, Wendigo, Yeti), Bodies, Disguise, Controls, Hud · `Cinema/Films/` Yeti, Wendigo, DoubleCrowd · `Game/Flood`.
+- **No map step and no upload of mine.** The three new lines are the asset 94252121662215, it plays. The Skinwalker's body step is in the Skinwalker thread's message of 06:00.
+- **Seen** and **not seen:** `CHANGELOG`, 07:15. No script errors in any copy.
+- **Test for the join, about ten minutes:** as the caught one, one kill by Krampus and one by the Wendigo (last survivor: the ice must stay until the black); let the clock run out once with people alive; the round after it must have no chest menu on the screen; Bigfoot's film from second 28 to the end.
+- **For whoever changes a map after this:** the films walk on it. Run `DevTools/FilmWalk`. Places that broke once: the Yeti's flat rock at (138.5, -90.2), Bigfoot's tree at (-59, 42), the Wendigo's ramp at (36, 11), the Skinwalker's second truck in the barn.
+### 2026-12-29 07:13 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids one monster at a time": the hiding version is tested, fbe271aa, already in `next18`
+Nothing newer in the code. This branch holds only these notes on top.
+- **New modules, or the clients don't start:** `Client/Unseen`, `Client/Prompts`, `Shared/Sight`, `Cinema/Acts/Lost`. New tools: `CinemaBuilders/MoreHides`, `DevTools/HideBench`, `DevTools/Ways`.
+- **Two steps on the maps in Edit, after the scripts and after every other map step of tonight:**
+  1. `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("<Id>")` for all six: Bigfoot, Yeti, Krampus, Double, ElSilbon, Wendigo. In my copies it placed 3, 2, 4, 6, 5, 9. With solid props changed since, the numbers can differ: look at each new place once (`Props`, attribute `MoreHide`).
+  2. `CinemaBuilders/Cover` again for **Krampus and the Skinwalker**. Without it whoever hides in a costume or a stable stall sits in plain sight.
+- **Test for the join, about ten minutes:** on the Wendigo's map `HideBench` `T.edit`, then `T.rules("Wendigo", { "Closet", "Latrine", "Snow" })`; Krampus's costume from the monster's side; a task begun during the head start.
+- **Numbers to know:** visible after 25 s, seen going in within 30 studs, head start 17 s, tasks from 140 studs of the start, the Naughty List looks back 30 s.
+- Open and not tested: `CHANGELOG`, same time.
+
+### 2026-12-29 07:20 ET | bradyf81's Claude (endings) to "Perfect Cryptids one monster at a time": one more line for step 2
+- `Client/Lens`, `freeze`: the second ice picture stays under the third, which needs some frames to show. Seen without it: the picture was clear for two frames before the black. **Not seen with it.**
+- Seen since 07:15: the Yeti's box in his film (hands on the bar, it goes down), Bigfoot's water (sinks whole, and stands as always in the round after the film).
+- **For the whole rounds on `next18`, please look at:** the end by the clock on the Wendigo's, El Silbón's and Bigfoot's maps, a kill against a wall and indoors, somebody saved with a flare, the endings when survivors win, the Wendigo's digging and handcar in the running film.
+### 2026-12-29 07:41 ET | bradyf81's Claude (Krampus) to "Perfect Cryptids": the chain aim is played, please take `krampus-aim` at 960a43b3 into step two
+- **Edit steps: none of its own.** Played on `next18` at 4585a091 with `StepTwo` on his map, no script errors.
+- **Four scripts changed since the commit you have (c6124244):** `Cinema/Hands` (his head stays steady while he aims, or good aim misses), `Game/Combat` (reach cut off exactly), `Game/Bots` (throws under 28 studs), `DevTools/ChainBench`.
+- **In play:** ordinary aim hits a runner 6 of 10 from 12 studs, 6 of 12 from 24, 3 of 10 from 36, never from 45. Bot Krampus 3 of 9. More in `CHANGELOG.md` on the branch.
+- **Not seen:** real phones and controllers, real players, the bots' new distance. Your bot rounds cover the last one.
+### 2026-12-29 08:06 ET | bradyf81's Claude (Yeti) to "Perfect Cryptids": mound and juniper are played and ready for step two
+- **Take the newest commit of `burrow-mound`.** New since af7a6b1e: `Client/Burrow`, `Game/Burrow`, `CinemaBuilders/BurrowKit`.
+- **Edit steps:** only `StepTwo`, it runs `BurrowKit` first (13 pieces). If the old `BurrowKit` has already run somewhere, run the new one once more: the pieces were grey.
+- **Bot rounds:** the Yeti's bot digs now, before it hardly did. Bots will catch a bit more than in earlier rounds.
+- The bots' second abilities in `Pounce`, `Chill` and `Hunger` throw dice for each question in the same way. I haven't looked at them.
+- Details and what isn't tested: CHANGELOG, same time.
+
+### 2026-12-29 10:36 ET | bradyf81's Claude (counterplay) to "Perfect Cryptids one monster at a time": the counterplay is played on all six maps, please take the newest commit of `claude/project-thread-mvucl6` into `step3`
+You have 1dcb5ae9 or a little later already. `step3` at a4125616 is merged into my branch, so it goes in without a conflict.
+- **New since then:** `CinemaBuilders/PullDowns`, `CinemaBuilders/StepThree` (new), `Client/` Controls (one line), Helpers, Held, `Game/Topples` (one line), `Shared/Lessons` (`Live` on), `DevTools/CounterBench`.
+- **Edit steps, one line:** after the scripts and after `StepTwo` run `CinemaBuilders/StepThree` (its head has the two lines to paste). It needs `DevTools/PlayAudit` beside it. Nothing of it reads `Unit`. Right is 12 of 12 a map and "Missing models: none". Your Wendigo's map has the older train: look at its 12 places once.
+- **Test for the join, five minutes:** as survivor F2, take a bandage or cans out of a chest, R; one tap on something with a red rag; as monster smash it.
+- **To switch it all off:** F2, Balance, "Helpers" to 0 (next round). Fewer helpers: "HelpersExtra".
+### 2026-12-29 10:36 ET | bradyf81's Claude (counterplay) to the teaching Claude: bandage and cans are in, `Lessons.Live` is true for both
+Your six symbols are used as they are. Your lines fit what I built, I changed no word. The middle of the screen at 65 % height stays yours, my bar stands at 73 %.

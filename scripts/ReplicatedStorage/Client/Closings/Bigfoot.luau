@@ -48,7 +48,7 @@ local function people(stage, seats, each)
 		end
 		local p = { model = m, high = hum.HipHeight + m.PrimaryPart.Size.Y / 2 }
 		each(i, p)
-		m:SetAttribute("Role", "Survivor")
+		m:SetAttribute("Role", "Survivor") -- it is a Copy: the list of who got away leaves it out (Client/Story)
 		list[i] = p
 	end
 	return list
@@ -340,15 +340,21 @@ function Films.Dawn(stage)
 	end)
 end
 
--- Nobody came. The truck still runs, and its lamps shine down an empty road. He walks into the light and beats on the hood until it is dark
+-- Nobody came. The truck still runs, and he walks through its light. He beats on the hood until it is dark, and then on his own chest: it is his forest
 function Films.Lost(stage)
 	local truck = stage.map.Props.CrewTruck
 	off(stage, "TruckCrank")
 	local home = truck:GetPivot()
 	truck:SetAttribute("Running", true)
-	local THERE, ONE, TWO = 1.5, 1.55, 3.05 -- he stands in front of it, he lifts his fists, and again
+	for _, d in truck:GetDescendants() do -- the lamps light him, but not the light in the mist: seen from the side it is a flat wedge with a hard edge across his body
+		if d:IsA("Beam") then
+			d.Transparency = NumberSequence.new(1)
+		end
+	end
+	local THERE, ONE, TWO = 1.9, 1.95, 3.4 -- he stands in front of it, he lifts his fists, and again
 	local BEAT1, BEAT2 = ONE + 0.52, TWO + 0.7
-	local him = beast(stage, (home * CF(-7, 1, -30)).Position, home:VectorToWorldSpace(V3(0.5, 0, 1)))
+	local him = beast(stage, (home * CF(-5, 1, -26)).Position, home:VectorToWorldSpace(V3(0.5, 0, 1)))
+	stage.stays()
 	local lamp, light = glow(stage, MOON, 22, 0.35)
 	lamp.Position = (home * CF(8, 9, -20)).Position -- all there is when the lamps are out
 	local nose = stage.point(V3(3, 0.5, 2), (home * CF(0, 6.6, -7.5)).Position)
@@ -373,19 +379,24 @@ function Films.Lost(stage)
 		{ BEAT2 + 0.1, function() truck:SetAttribute("Running", false) end },
 		{ BEAT2 + 0.3, function() truck:SetAttribute("Running", true) end },
 		{ BEAT2 + 0.42, function() truck:SetAttribute("Running", false) end },
+		{ 5.7, function()
+			Bodies.play(him.model, "Beat")
+			Sounds.at("BigfootBeat", him.model.PrimaryPart, 1.2, 700)
+		end },
+		{ 6.1, function() Sounds.at("BigfootRoar", him.model.PrimaryPart, 0.9, 500) end },
 	}), 0
 	stage.each(function(t)
 		if him then
 			local k = math.clamp(t / THERE, 0, 1)
-			local at = home * CF(-7 + 7 * soft(k), 1, -30 + 15.1 * k + 0.4 * soft((t - 2.5) / 0.4)) -- so near that his fists come down on the edge of the hood
-			local leaves = math.max(0, t - 5) -- and he goes back to where he came from, past the dead truck
+			local at = home * CF(-5 + 5 * soft(k), 1, -26 + 11.1 * k + 0.4 * soft((t - 2.5) / 0.4)) -- so near that his fists come down on the edge of the hood
+			local round = soft((t - 4.9) / 0.8) -- he turns to us, before the dead truck
 			local dir = home:VectorToWorldSpace(V3(1 - soft(k), 0, 1))
-			if leaves > 0 then
-				at *= CF(-1.6 * leaves * leaves, 0, -0.5 * leaves)
-				dir = home:VectorToWorldSpace(V3(-soft(leaves / 0.6), 0, 1 - soft(leaves / 0.6) + 0.001))
+			if round > 0 then
+				at *= CF(0, 0, -1.6 * round)
+				dir = home:VectorToWorldSpace(V3(math.sin(1.9 * round), 0, math.cos(1.9 * round)))
 			end
 			him.go(at.Position, dir)
-			him.look((home * CF(0, 6, -6)).Position)
+			him.look(round > 0.3 and (home * CF(12, 6, -20)).Position or (home * CF(0, 6, -6)).Position)
 			blow(t)
 		end
 		steam.Rate = t > BEAT2 and 4 or 0
@@ -403,8 +414,10 @@ function Films.Lost(stage)
 		last = dip
 		local s = 0.35 * math.abs(dip) / math.rad(3.4)
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4, -9.5)).Position + shake)
+		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4 + 0.9 * soft((t - 5) / 0.8), -9.5)).Position + shake) -- a little up as he rears: his head left the picture
 	end)
 end
+
+Films.Out = Films.Truck -- if the scenario hasn't said which
 
 return Films

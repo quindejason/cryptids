@@ -1,7 +1,7 @@
 --[[ Survivors jump through windows, over sills, fences, crates and logs. Monsters don't: their hull is too big for the opening (Brady,
-     26 Dec 2026). Nothing has to be marked on a map. Whatever stands in front of a survivor is measured: a sill between Low and High, free
-     room above it, and somewhere to stand behind it.
-       Straight at it at full speed: fast, and heard far away. At full speed but at an angle: in between. Walking: slow, and almost silent.
+     26 Dec 2026). Nothing has to be marked on a map. Whatever stands in front of a survivor is measured (Shared/Climb). The higher and the deeper it
+     is, the longer they are on it: a big rock takes twice as long as a window.
+       At a sprint, from whatever side: over it without losing any speed, and heard far away. Just starting to run: in between. Walking: slow, and almost silent.
        Running without any breath left: the slowest, and heard. A monster behind you catches you there (Brady, 27 Dec 2026).
        (Config.Survivor.Vault; the three ways are those of Dead by Daylight, see method/monster-styles.md)
      The same opening three times in a short while, and it is closed to them for a moment: nobody runs circles round one window.
@@ -13,104 +13,39 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Breath = require(script.Parent.Breath)
+local Climb = require(ReplicatedStorage.Shared.Climb)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local V = View.Config.Survivor.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Vault = {}
-local solid, room = RaycastParams.new(), OverlapParams.new()
-solid.FilterType, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
-room.FilterType, room.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
-
----------------------------------------------------------------- what is in front of me
--- { front, into, sill, thick, land (where the root ends up), key } or nil
-function Vault.find(root, hum, look)
-	local tall = hum.HipHeight + root.Size.Y / 2
-	local list = View.actors()
-	solid.FilterDescendantsInstances, room.FilterDescendantsInstances = list, list
-	local floor = workspace:Raycast(root.Position, -UP * (tall + 6), solid)
-	if not floor then
-		return nil
-	end
-	local foot = floor.Position.Y
-	local reach = V.Reach + (root.AssemblyLinearVelocity * FLAT).Magnitude * 0.07
-	local hit
-	for _, h in { 1.15, 1.8, 2.5 } do
-		local r = workspace:Raycast(Vector3.new(root.Position.X, foot + h, root.Position.Z), look * reach, solid)
-		if r and math.abs(r.Normal.Y) < 0.4 and (not hit or r.Distance < hit.Distance - 0.3) then
-			hit = r
-		end
-	end
-	if not hit then
-		return nil
-	end
-	local into = -(hit.Normal * FLAT).Unit
-	if into:Dot(look) < 0.55 then
-		return nil
-	end
-	-- how high, and how thick
-	local sill, thick = foot, nil
-	for d = 0.1, V.Thick + 0.2, 0.3 do
-		local p = hit.Position + into * d
-		local top = workspace:Raycast(Vector3.new(p.X, foot + V.High + 0.8, p.Z), -UP * (V.High + 0.8 - 1), solid)
-		if top then
-			sill = math.max(sill, top.Position.Y)
-		elseif sill > foot then
-			thick = d
-			break
-		end
-	end
-	if not thick or sill - foot < V.Low or sill - foot > V.High then
-		return nil
-	end
-	-- a way through, and if need be a little to the side of where they look
-	local right = into:Cross(UP)
-	local size = Vector3.new(V.Room.X, V.Room.Y, 0.6)
-	for _, aside in { 0, 0.45, -0.45, 0.9, -0.9 } do
-		local mid = hit.Position * FLAT + right * aside + UP * (sill + 0.12 + size.Y / 2)
-		local from = mid - into * 0.9
-		if not workspace:Blockcast(CFrame.lookAlong(from, into), size, into * (0.9 + thick + V.Beyond), solid) and #workspace:GetPartBoundsInBox(CFrame.lookAlong(from, into), size, room) == 0 then
-			local behind = mid + into * (thick + V.Beyond)
-			local ground = workspace:Raycast(behind, -UP * (V.Drop + size.Y), solid)
-			if ground and ground.Position.Y < sill - 0.8 and #workspace:GetPartBoundsInBox(CFrame.lookAlong(ground.Position + UP * 2.7, into), Vector3.new(1.6, 4.4, 1), room) == 0 then
-				local y = math.max(ground.Position.Y, foot - 1.2) + tall
-				return {
-					front = hit.Position * FLAT + right * aside, into = into, sill = sill, thick = thick, tall = tall,
-					land = behind * FLAT + UP * y,
-					key = string.format("%d %d %d", hit.Position.X // 5, sill // 3, hit.Position.Z // 5),
-				}
-			end
-		end
-	end
-	return nil
+-- What is in front of me. The rules are in Shared/Climb: a bot climbs by the same ones
+function Vault.find(root, hum, look, ahead)
+	return Climb.find(root, hum, look, View.actors(), ahead)
 end
 
 ---------------------------------------------------------------- the jump
 local going, used = nil, {}
-local function smooth(k)
-	k = math.clamp(k, 0, 1)
-	return k * k * (3 - 2 * k)
-end
-
 local function finish(speed)
 	local g = going
 	going = nil
 	for p, group in g.groups do
-		p.CollisionGroup = group
+		if p.CollisionGroup == "Vault" then
+			p.CollisionGroup = group
+		end
 	end
 	Eyes.dip, Eyes.lean = 0, 0
 	if speed and g.root.Parent then
 		g.root.AssemblyLinearVelocity = g.at.into * speed
 	end
 	g.char:SetAttribute("VaultFor", nil)
+	g.char:SetAttribute("VaultDone", workspace:GetServerTimeNow()) -- only here: with a slow line the server's word about it comes when it is long over (Client/Gait)
 end
 
-local function go(char, root, at, kind)
-	local seconds = V[kind] * (char:GetAttribute("Carrying") and V.Carry or 1)
-	local list = used[at.key] or {}
-	table.insert(list, os.clock())
-	used[at.key] = list
-	going = { char = char, root = root, at = at, kind = kind, seconds = seconds, t0 = os.clock(), from = root.Position, groups = {} }
+local function go(char, root, at, kind, speed)
+	local seconds = Climb.time(at, root.Position, kind, speed, char:GetAttribute("Carrying"))
+	Climb.use(used, at.key)
+	going = { char = char, root = root, at = at, kind = kind, speed = speed, seconds = seconds, t0 = os.clock(), from = root.Position, groups = {} }
 	for _, d in char:GetDescendants() do
 		if d:IsA("BasePart") then
 			going.groups[d] = d.CollisionGroup
@@ -119,7 +54,7 @@ local function go(char, root, at, kind)
 	end
 	char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
 	char:SetAttribute("VaultFor", seconds)
-	Action:FireServer("Vault", kind)
+	Action:FireServer("Vault", kind, seconds)
 	Vault.sound(root, kind, true)
 end
 
@@ -146,28 +81,21 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	local at = g.at
 	local k = math.min(1, (os.clock() - g.t0) / g.seconds)
-	local way = g.kind == "Fast" and k or g.kind == "Medium" and k + 0.06 * math.sin(k * 2 * math.pi) or k + 0.11 * math.sin(k * 2 * math.pi)
-	local a, b = g.from * FLAT, at.land * FLAT
-	local flat = a:Lerp(b, way)
-	local gone = (flat - at.front):Dot(at.into) -- studs behind the front of the sill
-	local start = (a - at.front):Dot(at.into)
-	local over = math.max(at.sill + V.Over, math.max(g.from.Y, at.land.Y) + 0.35) -- over a bench they don't duck
-	local y
-	if gone < -0.2 then
-		y = g.from.Y + (over - g.from.Y) * smooth((gone - start) / math.max(0.05, -0.2 - start)) -- in the middle of a jump that is down
-	elseif gone < at.thick + 0.2 then
-		y = over
-	else
-		local last = (b - at.front):Dot(at.into)
-		y = over + (at.land.Y - over) * ((gone - at.thick - 0.2) / math.max(0.05, last - at.thick - 0.2)) ^ 1.6
+	for p in g.groups do -- the server gave a part another group meanwhile (Game/Apart): that one counts afterwards, on the way over nothing may stop them
+		if p.CollisionGroup ~= "Vault" then
+			g.groups[p], p.CollisionGroup = p.CollisionGroup, "Vault"
+		end
 	end
-	local pos = flat + UP * y
-	g.root.CFrame = CFrame.lookAlong(pos, at.into)
+	g.root.CFrame = Climb.at(at, g.from, g.kind, k)
 	g.root.AssemblyLinearVelocity, g.root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 	local arc = math.sin(math.pi * k)
 	Eyes.dip, Eyes.lean = 0.35 * arc, math.rad(g.kind == "Fast" and 9 or 5) * arc
 	if k >= 1 then
-		finish(g.kind == "Fast" and V.Out or g.kind == "Medium" and 9 or 3)
+		local rest = Climb.rest(at, g.from) -- somebody shut a door or moved something there meanwhile: never left inside of it (Brady, 29 Dec 2026: "one person got stuck in the vault")
+		if rest ~= at.land then
+			g.root.CFrame = CFrame.lookAlong(rest, at.into)
+		end
+		finish(g.kind == "Fast" and g.speed or g.kind == "Medium" and 9 or 3)
 	end
 end)
 
@@ -197,19 +125,6 @@ UserInputService.InputBegan:Connect(function(input, taken) -- no JumpRequest com
 	end
 end)
 
-local function closed(key)
-	local list = used[key]
-	if not list then
-		return false
-	end
-	for i = #list, 1, -1 do
-		if os.clock() - list[i] > V.Forget then
-			table.remove(list, i)
-		end
-	end
-	return #list >= V.Times
-end
-
 -- Whatever can be climbed can't be walked over: a wall only this body feels, along its front (Brady, 28 Dec 2026: "not walk up and over a bench")
 local rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
 local railAt = 0
@@ -227,6 +142,7 @@ local function block(root, hum)
 	rail.CanCollide = at and true or false
 end
 
+local ran, ranAt = 0, 0 -- how fast they were at a sprint, and when
 function Vault.step()
 	local char = View.char()
 	local root = char and char.PrimaryPart
@@ -238,11 +154,19 @@ function Vault.step()
 		Breath.over = going ~= nil
 		return
 	end
+	local v = root.AssemblyLinearVelocity * FLAT
+	if char:GetAttribute("Sprinting") and v.Magnitude > View.Config.Survivor.Sprint * 0.7 then -- the wall in front of it stops them before they have pressed
+		ran, ranAt = v.Magnitude, os.clock()
+	end
 	block(root, hum)
+	-- At a sprint the prompt comes a third of a second earlier, and whoever presses early goes over it when they get there. Before, they stood at the wall for a moment first
+	-- (measured 29 Dec 2026: 24 studs/s, then 3, then 19. Brady: "it should not slow u down at all")
+	local runs = char:GetAttribute("Sprinting") == true
+	local wait = runs and 0.6 or 0.25
 	if os.clock() > lookAt then
-		lookAt = os.clock() + (os.clock() - pressed < 0.3 and 0 or 0.07)
+		lookAt = os.clock() + (os.clock() - pressed < wait and 0 or 0.07)
 		local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
-		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit) or nil
+		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit, runs and 0.32 or 0) or nil
 	end
 	-- The same key holds their breath (Client/Breath): then it climbs only for somebody who walks toward what is there
 	local breathes = char:GetAttribute("Breathes") == true
@@ -255,21 +179,18 @@ function Vault.step()
 	if not seen then
 		return
 	end
-	local shut = closed(seen.key)
+	local shut = Climb.shut(used, seen.key)
 	line.Text = shut and "Not again. Find another way" or "Climb over"
 	line.TextColor3 = shut and View.Red or View.Bone
 	cap.Visible = not shut and not View.touch()
 	thumb.Visible = not shut and View.touch()
 	group.Visible = shut or not View.touch()
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
-	if os.clock() - pressed < 0.25 and not shut then
+	if os.clock() - pressed < wait and not shut and (seen.front - root.Position * FLAT):Dot(seen.into) < Climb.near(root) then
 		pressed = 0
-		local v = root.AssemblyLinearVelocity * FLAT
-		local straight = v.Magnitude > 1 and v.Unit:Dot(seen.into) or 0
-		local S = View.Config.Survivor
-		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
+		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and (os.clock() - ranAt < 0.35 and "Fast" or "Medium") or v.Magnitude > View.Config.Survivor.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false
-		go(char, root, seen, kind)
+		go(char, root, seen, kind, math.clamp(ran, 1, 34))
 		seen = nil
 	end
 end
