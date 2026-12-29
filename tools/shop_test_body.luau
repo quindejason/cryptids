@@ -118,7 +118,7 @@ local function server(o)
 	end, BindToClose = function() end }
 	local loaded = {
 		Config = { Pay = { Money = "Evidence", First = 100, Step = 50, Most = 500, Level = 25 }, Cryptids = { Wendigo = {}, Bigfoot = {}, Krampus = {}, Yeti = {}, ElSilbon = {}, Double = {} } },
-		Actors = { list = {} }, Boards = { start = function() end, set = function() end }, Hall = { start = function() end },
+		Actors = { list = {} }, Tally = { did = function() end, shop = function() end }, Boards = { start = function() end, set = function() end }, Hall = { start = function() end },
 	}
 	local function req(n)
 		if loaded[n] == nil then

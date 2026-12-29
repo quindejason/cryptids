@@ -27,7 +27,9 @@ local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Vote = require(script.Parent.Vote)
 local Looks = require(ReplicatedStorage.Shared.Looks)
+local Lessons = require(ReplicatedStorage.Shared.Lessons)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
@@ -210,6 +212,7 @@ local function play(id)
 			task.wait(0.1)
 		end
 	end
+	local late = not winner and not kit.finished and not Dev.cut -- nobody won: the clock did it. They read that, or they don't know why they lost (Brady, 29 Dec 2026)
 	Combat.live, Combat.chance = false, nil
 	hunt = nil
 	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
@@ -225,7 +228,7 @@ local function play(id)
 	elseif winner == "Survivors" then
 		return winner, monster.gone and "The monster vanished into the dark." or info.Win
 	end
-	return "Cryptid", info.Lose
+	return "Cryptid", (late and not winner and Lessons.Time.Out .. "\n" or "") .. info.Lose
 end
 
 -- Where both sides start. A map can have several places for the survivors (SurvivorSpawns, SurvivorSpawnsB, C ..). Each says in its attribute Starts
@@ -288,16 +291,31 @@ function Round.playOne()
 		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
 	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
-	-- The third player starts the clock, and nobody who joins later starts it again. Fewer than three: it stops, and the next third player
-	-- starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 Dec 2026)
-	phase("Countdown", Config.Times.Countdown)
-	local untilTime = os.clock() + Config.Times.Countdown
-	while os.clock() < untilTime and not Dev.cut do
+	-- The third player starts the clock. The more there are, the shorter it is, and whoever joins adds a little (Config.Wait). Fewer than three: it stops, and the next third
+	-- player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026). Dev.cut = true ends it at once
+	local here = #readyPlayers()
+	local untilTime = os.clock() + Config.waits(0, 0, here)
+	local shown = untilTime -- when it really starts: earlier, once everybody has voted for it (Game/Vote)
+	phase("Countdown", untilTime - os.clock())
+	Vote.open()
+	while os.clock() < shown and not Dev.cut do
 		task.wait(0.25)
-		if #readyPlayers() < need or test("TestHold") and not Dev.cut then
+		local is = #readyPlayers()
+		if is < need or test("TestHold") and not Dev.cut then
+			Vote.close()
 			return
 		end
+		if is > here then
+			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
+		end
+		here = is
+		local ends = Vote.ends(readyPlayers(), untilTime, os.clock())
+		if ends ~= shown then
+			shown = ends
+			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - os.clock())
+		end
 	end
+	Vote.close()
 	Dev.cut = false
 
 	-- 2. Pick the monster
@@ -462,7 +480,7 @@ function Round.playOne()
 		local function near(at)
 			return (at - from).Magnitude <= close + 0.1
 		end
-		local open = math.min(Config.Stun.Open, flares // 2)
+		local open = math.max(Config.Stun.Open, math.round(flares / 3))
 		for i = 1, flares - open do
 			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
 				open += 1 -- a map without anything to open
@@ -492,6 +510,8 @@ function Round.playOne()
 				Pack.give(s, "Flare")
 			end
 		end
+
+		Tally.round(id)
 
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
@@ -751,12 +771,14 @@ function Round.start()
 		maps.Parent = ServerStorage
 	end
 
+	Tally.start()
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do
 		task.spawn(join, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		ready[player] = nil
+		Tally.left(player) -- first: it looks at where they were
 		Actors.left(player)
 	end)
 
@@ -775,6 +797,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
+	Vote.start()
 	Choice.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()

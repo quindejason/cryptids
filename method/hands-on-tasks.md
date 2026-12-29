@@ -8,7 +8,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 ## What the player gets
 1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look all the way round meanwhile** (Brady, 29 Dec 2026, 01:38 ET: "Change back to looking around 360 when doing tasks"; on 28 Dec it was only as far as a head turns). The body stays at the thing, the check and its line stay on the screen. Nothing else in the game may turn the view during a job.
-2. **The bar fills by itself, and skill checks speed it up. A check pops up every 4 to 5 seconds** (Brady, 29 Dec 2026, 03:00 ET), with a quiet tick, and the moment to press comes at least a second later. In between only the word, the line and the bar stand there. One button for all of them, one small dial low on the screen. **One that goes by unpressed is a miss too, and a miss takes nothing away:** it is loud and puts you on Krampus's list (Brady, 29 Dec 2026, 13:13 ET). What is saved stays saved when you stop. Numbers below.
+2. **The bar fills by itself, and skill checks speed it up. Three checks in a task, five in an escape task** (Brady, 29 Dec 2026, 17:32 ET), with a quiet tick, and the moment to press comes at least a second later. In between only the word, the line and the bar stand there. One button for all of them, one small dial low on the screen. **One that goes by unpressed is a miss too, and a miss takes nothing away:** it is loud and puts you on Krampus's list (Brady, 29 Dec 2026, 13:13 ET). What is saved stays saved when you stop. Numbers below.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
@@ -31,30 +31,32 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Skinwalker | boards `strike`, graves `hold` | truck `bounce` |
 
 - **`bounce`:** the grade is the weaker of the two presses, a miss on either is one miss. The light is a quarter wider in time than in the others (`Config.Tasks.Twice`), because two have to be met. The second one only counts 0.2 s after the turn, so a finger that trembles doesn't miss it.
-- **Clear zones, told apart by shape as well as by colour:** white is perfect, solid bright is good, thin broken lines are fine.
+- **Clear zones:** light blue is perfect, green is good, clear yellow is fine, five equally wide bands (`method/hud.md`).
+- **Kinda hard on purpose** (Brady, 29 Dec 2026, 17:17 ET: "I think they should be kinda hard or else no noise is made and krampus ability is kinda bad"). `Config.Tasks.Within` 18, 54, 90 ms, `Touch` 22, 66, 110 ms, each to either side; before it was 12, 76, 152 and 18, 95, 185. Worked out for a player who is 70 ms off on a computer, 85 ms on a phone: one in five missed, in all three kinds. How far off people really are is a guess. Bots slip as often (`BOTS_SLIP` in `Game/Kit`).
 - **A tap anywhere on a phone** (`Client/Beat`, "a finger anywhere", with `Client/Taps`): inside the light it counts the moment it comes down; beside it only a real tap (under 0.32 s, under 16 pixels) is a miss, so walking and looking round cost nothing.
 - **Heaving at Krampus's chain** still is the hook over a bar (no `game`): Brady said on 29 Dec that getting off the chain stays as it is.
 
-- **The bar** (Brady, 29 Dec 2026, 03:00 ET): "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers". This replaces the check every 1.5 s of 00:21 ET and the bar that took four times as long. What stays from 00:37 to 00:40 ET: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s"; "without being too hard or complex or anything or boring". **Since 13:13 ET, after he had played 713:** "if you don't click in time during the quick time event and it goes past the thing or wtv it counts as a miss, but lowk don't make misses kill ur progress js make them make noise and put u on the naughty list for krampus". It replaces "letting one pass costs nothing" and the minus 5 %. Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`). A piece that has come by itself waits up to 2.2 s for a check (`WAITS`).
+- **The bar** (Brady, 29 Dec 2026, 03:00 ET): "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers". This replaces the check every 1.5 s of 00:21 ET and the bar that took four times as long. What stays from 00:37 to 00:40 ET: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s"; "without being too hard or complex or anything or boring". **Since 13:13 ET, after he had played 713:** "if you don't click in time during the quick time event and it goes past the thing or wtv it counts as a miss, but lowk don't make misses kill ur progress js make them make noise and put u on the naughty list for krampus". It replaces "letting one pass costs nothing" and the minus 5 %. Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`). A piece that has come by itself waits up to 2.2 s for a check (`WAITS`). **Changed again at 17:32 ET,** after watching a clip: "I don't see any constant progress. Make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks, space it out so there's 3 skill checks per normal task and 5 for an escape task". It did move, but only 2 % a second, about two pixels on a phone, and over half came in jumps. Now three quarters come by themselves (3.2 % a second, 1.3 % in an escape task), and the number beside the bar counts up.
 
 | Worked out, not measured yet | A task | A final |
 |---|---|---|
-| his mix, no miss | 23 s | 61 s |
-| an ordinary player, one in eleven missed | 24 s | 63 s |
-| only perfect | 18 s | 47 s |
-| one in three missed | 28 s | 74 s |
-| nothing pressed | 46 s and about ten misses | 2 min |
+| his mix, no miss | 23 s | 57 s |
+| an ordinary player, one in five missed | 24 s | 60 s |
+| only perfect | 17 s | 44 s |
+| one in three missed | 25 s | 63 s |
+| nothing pressed | 32 s and three misses | 79 s and five misses |
 
-- **Not to a beat:** somewhere between 4 and 5 s (`Every`), and each mark a little quicker or slower than the last, so nobody taps along. Stopping and starting again brings no check any sooner (`popped` in `Client/Beat`, `checkDue` in `Game/Kit`).
-- **About five checks in a task** instead of fifteen, so an ordinary player misses about one in every second task (it was one or two in each). Krampus's list and the noise get less from it.
+- **Not to a beat:** the checks are spread over what is left of the bar, each up to 30 % sooner or later than even (`plan` in `Client/Work`): 4.5 to 9 s apart in a task, 7 to 14 s in an escape task. Each mark is a little quicker or slower than the last. Stopping and starting again brings no new ones (`spent`), and the server counts no more than 3 or 5 (`hits` in `Game/Kit`).
+- **Several at one task share its checks,** rounded up: two people have two each, three have one each (an escape task: 3 and 2). So there are about as many as for one person, and nobody has them one after the other because the bar is quicker. In a grave everybody has their own three.
+- **Misses:** 0.6 in a task, 1 in an escape task for an ordinary player, that is 1.6 in a minute of work (1.2 in version 722, one in eleven missed but a check every 4.5 s).
 - **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
 
 | Grade | Off by at most | Fills | Meant to be, for an ordinary player |
 |---|---|---|---|
-| PERFECT | 0.012 s | 15 % | 1 in 10, or fewer |
-| GOOD | 0.076 s | 10 % | half |
-| FINE | 0.152 s | 7.5 % | most of the rest |
-| MISS: LOUD | more, or not pressed | nothing, noise, Krampus's list | 1 in 11 |
+| PERFECT | 0.018 s | 15 % | 1 in 6 (`bounce`: far fewer) |
+| GOOD | 0.054 s | 10 % | 1 in 3 |
+| FINE | 0.09 s | 7.5 % | 1 in 4 |
+| MISS: LOUD | more, or not pressed | nothing, noise, Krampus's list | 1 in 5 |
 
   The same seconds in all kinds, so the light gets wider where the mark is quicker. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`.
 - **No miss is counted when they couldn't press or no longer had to:** stopped with `E`, walked away, were hit, the bar was full, a menu or the chat was open, or the picture stood still for more than 0.2 s (`excused`, `passed` in `Client/Beat`). `hold`: 2.4 s to begin. Letting checks go by doesn't count as being there: after 20 s without a press somebody else may take over (`IDLE` in `Game/Kit`).

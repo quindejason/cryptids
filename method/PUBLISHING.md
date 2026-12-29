@@ -37,7 +37,7 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 >
 > If his whistle sounds far away... he's right behind you.
 >
-> Every round, one monster is chosen and one of YOU becomes it. Everyone else has to hide, finish the tasks and escape before they're caught.
+> Every round, one monster is chosen and one of YOU becomes it. Everyone else has to hide, finish the tasks and escape before they're caught or the time runs out.
 >
 > 👁️ WHO'S HUNTING YOU TONIGHT?
 > 🦴 EL SILBÓN - the fainter the whistle, the closer he is
@@ -48,7 +48,7 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 > 🌲 BIGFOOT - the woods are his
 >
 > 🔦 Hide, hold your breath and don't make a sound
-> 🔧 Finish the tasks and get out alive
+> 🔧 Finish the tasks and get out before the time runs out
 > 🩸 Or be the monster and catch them all
 >
 > 👥 3 to 8 players. Bring friends, and don't trust them.

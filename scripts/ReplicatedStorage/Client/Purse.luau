@@ -88,11 +88,12 @@ local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "
 local entries = {}
 local function way(parent, e, y) -- one way in: its picture, its words, its key
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(250, 33) }, parent)
-	local row = View.frame(b, { Position = UDim2.fromOffset(14, 4), Size = UDim2.new(1, -14, 0, 24) })
+	local row = View.frame(b, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.new(1, -14, 0, 24) })
 	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, row)
 	local sign = View.icon(row, e[4], 20, { LayoutOrder = -1, ImageTransparency = 0.2 })
 	local text = View.say(row, 18, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), TextXAlignment = Left, TextWrapped = false, TextTransparency = 0.05, Text = e[2] })
 	local cap, setKey = View.key(row, 20, { LayoutOrder = 1 })
+	View.plate(b)
 	local line = View.frame(b, { Position = UDim2.fromOffset(43, 30), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.3 })
 	local function over(on) -- under the mouse or a gamepad: brighter, and a line runs out under the words
 		text.TextTransparency, sign.ImageTransparency = on and 0 or 0.05, on and 0 or 0.2
@@ -119,6 +120,7 @@ local function big(e, x, y, on) -- a choice on a card: 76 of picture. Under the 
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(0, 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
 	local cap, setKey = View.key(b, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(122, 2) })
+	View.plate(b, { Grow = 4 })
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
 		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
@@ -150,6 +152,7 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
 	local cap, setKey = View.key(b, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
+	View.plate(b, { Grow = -3 }).Size = UDim2.new(1, 0, 1, -6) -- as wide as the column, with a gap to the next one
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
 		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
@@ -610,6 +613,7 @@ local function fileDraw() -- the leaf that is open, written anew
 		for i, line in file and file.Goal or {} do
 			add(i == 1 and "What you have to do", i .. ". " .. line)
 		end
+		add(false, require(ReplicatedStorage.Shared.Lessons).Time.You, true) -- no local more at the top: 200 is all a script may have
 		for i, line in Files.live(reading) or {} do
 			add(i == 1 and "How to live", line)
 		end
@@ -702,6 +706,9 @@ local TABS = { { "Shop", "Shop", 84 }, { "Looks", "Inventory", 158 }, { "Voice",
 local page, tabs, pages = "Shop", {}, { Looks = { rows, drawers }, Voice = { Lines.build(sheet) }, Shop = { rows, drawers }, Cases = { cases }, Settings = { settings } }
 local function turn(to)
 	page = to
+	if to == "Shop" and open then
+		remote:FireServer("Seen") -- the numbers of the shop (Game/Tally)
+	end
 	Lines.pick(nil)
 	for _, list in pages do -- the shop and the looks are the same sheet of photographs, sorted differently: so first all away, then what belongs here
 		for _, f in list do
@@ -1263,6 +1270,9 @@ function detail(c)
 	view.Visible = true
 	place()
 	Sounds.play(first and "Paper" or "Type", 0.5)
+	if page == "Shop" then
+		remote:FireServer("Seen", c.look.Key)
+	end
 	lookAt(c.look.Of and c.look.Of[1] or c.look.Key)
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and first then
 		task.defer(function()
@@ -1541,6 +1551,7 @@ View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadUp }, backAction)
 backAction.Pressed:Connect(function()
 	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
 		Purse.watch()
+		require(script.Parent.Hud).vote() -- the same key for the button in the same place: "Start now", only while it is there
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it
@@ -1706,7 +1717,9 @@ function Purse.step()
 	lateCard.Visible = lateAsk
 	lateWhen.Text = "You're in the next one. " .. Purse.nextIn()
 	toHall.button.Visible = late and chosen
-	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
+	local each, step = View.touch() and 60 or 33, View.touch() and 66 or 33 -- as high as a thumb on a phone: they were 24 pixels there
+	peekWay.button.Size, toHall.button.Size, toHall.button.Position = UDim2.fromOffset(250, each), UDim2.fromOffset(250, each), UDim2.fromOffset(0, 4 + step)
+	peek.Size = UDim2.fromOffset(250, 8 + each + (toHall.button.Visible and step or 0))
 	for _, w in { toHall, cardWatch, cardHall } do
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)

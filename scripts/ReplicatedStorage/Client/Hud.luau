@@ -135,7 +135,8 @@ local goalAt, goalShown = 0, 0
 
 -- Top middle: the time. Small, in the row of Roblox's own buttons, so that an open chat stays clear of it
 local clock = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(170, 58), 0.7)
-View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
+local clockShade = View.frame(clock, { Size = UDim2.fromScale(1, 1) })
+View.shade(clockShade, "Both", SOFT, FAINT)
 local time = View.say(clock, 34, { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
 local timeLabel = View.tag(clock, 13, { Position = UDim2.fromOffset(0, 39), Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextWrapped = false })
 
@@ -177,6 +178,7 @@ local eye = View.make("TextButton", { Name = "Watch", Text = "", AutoButtonColor
 local eyeSign = View.icon(eye, "Eye", 74, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(65, 42), ImageColor3 = View.InkRed })
 local eyeNear = View.make("UIScale", {}, eyeSign)
 View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, TextColor3 = View.InkRed, Text = "Watch" })
+View.plate(eye, { Color = View.InkRed, Fill = View.InkRed, See = 0.88, Grow = -1 }) -- on a phone: red on the paper
 local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
 for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
 	eye[name]:Connect(function()
@@ -186,6 +188,41 @@ end
 eye.Activated:Connect(function()
 	require(script.Parent.Purse).watch()
 end)
+-- While the countdown runs, in the same place and on the same key: "Start now" (Brady, 29 Dec 2026, 18:14 ET: "add a button thats like vote to start now and if everyone in the
+-- lobby voted to start now the game js starts"). A button on every device, full and red until you have pressed it, then only its edge and a check: pressed again it takes the vote
+-- back. Under it how many have voted, of all who are here. The server counts: Game/Vote
+local go = View.make("TextButton", { Name = "StartNow", Text = "", AutoButtonColor = false, BackgroundColor3 = View.InkRed, BackgroundTransparency = 0.05, Position = UDim2.fromOffset(484, 12), Size = UDim2.fromOffset(126, 104), Visible = false }, note)
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, go)
+View.make("UIStroke", { Color = View.InkRed, Thickness = 2 }, go)
+local goNear = View.make("UIScale", {}, go)
+local goWords = View.text(go, 23, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 28), TextWrapped = false, Text = "Start now" })
+local goCount = View.text(go, 34, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false })
+local goSmall = View.small(go, 13, { Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 16), TextWrapped = false })
+local goCap, setGoKey = View.key(go, 22, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0, 59) })
+function Hud.vote()
+	local remote = ReplicatedStorage.Remotes:FindFirstChild("StartVote")
+	if remote and go.Visible then
+		Sounds.play("Type", 0.4)
+		goNear.Scale = 0.94
+		TweenService:Create(goNear, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		remote:FireServer()
+	end
+end
+go.Activated:Connect(Hud.vote)
+local function stepVote(on)
+	local need = on and State:GetAttribute("StartNeed") or 0
+	go.Visible = need > 0
+	if need > 0 then
+		local mine, all = View.player:GetAttribute("VotedStart") == true, (State:GetAttribute("StartYes") or 0) >= need
+		go.BackgroundTransparency = mine and 0.9 or 0.05
+		local ink = mine and View.InkRed or View.Bone
+		goWords.TextColor3, goCount.TextColor3, goSmall.TextColor3 = ink, ink, ink
+		goCount.Text = (State:GetAttribute("StartYes") or 0) .. "/" .. need
+		goSmall.Text = all and "HERE WE GO" or mine and "YOU VOTED" or "VOTED"
+		goCap.Visible = not View.touch()
+		setGoKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
+	end
+end
 -- Who is here, as people and not as "2/8", which read as if eight were needed (Brady, 29 Dec 2026). In front, large: those a round can't do without
 -- (MinPlayers), red while they are missing. Behind them, small and pale: places for whoever else comes.
 local places = {}
@@ -317,6 +354,9 @@ local Thumbs = {
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
 View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
+local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
+View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setPromptKey = View.key(promptRow, 32, {})
@@ -366,13 +406,21 @@ end)
 -- On a phone the prompt is a button as wide as its words, and stands clear of the buttons on the right: with its old width the end of it lay under them on a small screen, and
 -- whoever meant Crouch pressed it.
 local function promptFits()
-	local touch, scale = View.touch(), promptBox.UIScale.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 120, 200, 520) or 520
-	local x = gui.AbsoluteSize.X / 2
-	if touch then
-		x = math.min(x, gui.AbsoluteSize.X - View.edge() - 8 - wide * scale / 2)
+	local touch, room = View.touch(), gui.AbsoluteSize
+	local sizes = promptBox.UIScale
+	if sizes:GetAttribute("Least") ~= (touch and 1 or 0.7) then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
+		sizes:SetAttribute("Least", touch and 1 or 0.7)
+		View.rescale()
 	end
-	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, 0.79, 0)
+	promptPlate.Visible = touch
+	local scale = sizes.Scale
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
+	local x, y = room.X / 2, 0.79
+	if touch then
+		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)
+		y = math.min(0.79, 1 - (0.63 * 84 * scale + 10) / room.Y) -- its foot stays on the screen
+	end
+	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
 end
 local function showPrompt()
 	Cues.busy = false
@@ -577,7 +625,8 @@ function Hud.step(dt)
 	local purse = require(script.Parent.Purse)
 	local canWatch = purse.canWatch()
 	lobby.Visible, title.Visible = (inLobby or canWatch) and not purse.open, inLobby and titleMark.ImageTransparency < 1
-	eye.Visible, hereWord.Visible = canWatch, not canWatch
+	stepVote(phase == "Countdown" and inLobby and not View.skipped())
+	eye.Visible, hereWord.Visible = canWatch, not canWatch and not go.Visible
 	if canWatch then
 		eyeCap.Visible = not View.touch()
 		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
@@ -603,7 +652,7 @@ function Hud.step(dt)
 			or phase == "Waiting" and View.fresh == false and GAMES or Lessons.Rule
 		for i, p in places do
 			local need = i <= Config.MinPlayers
-			p.Visible = true
+			p.Visible = not go.Visible
 			p.ImageColor3 = need and i > here and View.InkRed or View.Ink
 			p.ImageTransparency = i <= here and 0 or need and 0.35 or 0.78
 		end
@@ -611,7 +660,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
-	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or monster) -- a survivor never knows how long is left (Brady, 28 Dec 2026)
+	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt")
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
 	if showCase then
@@ -676,7 +725,11 @@ function Hud.step(dt)
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and "THEY ARE LEAVING" or "TIME LEFT"
+		-- Survivors see it as well (Brady, 29 Dec 2026, 18:06 ET), small and faint until the last minute: they look at the woods, not at a number
+		local faint = not monster and phase == "Hunt" and left > 60
+		time.TextSize, time.TextTransparency = faint and 24 or 34, faint and 0.35 or 0
+		timeLabel.Visible, clockShade.Visible = not faint, not faint
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and (monster and "THEY ARE LEAVING" or "LAST CHANCE") or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
 		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")
