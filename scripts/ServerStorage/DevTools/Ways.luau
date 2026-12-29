@@ -26,6 +26,15 @@ return function(id)
 			local ground = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -14, 0))
 			local way = Path:CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = true })
 			local ok = pcall(way.ComputeAsync, way, from + Vector3.new(0, 1, 0), (ground and ground.Position or at) + Vector3.new(0, 1, 0))
+			for k = 0, 7 do -- the thing itself stands there: then to the ground beside it, where somebody would stand
+				if ok and way.Status == Enum.PathStatus.Success then
+					break
+				end
+				local beside = workspace:Raycast(at + Vector3.new(math.cos(k * math.pi / 4) * 5, 5, math.sin(k * math.pi / 4) * 5), Vector3.new(0, -14, 0))
+				if beside then
+					ok = pcall(way.ComputeAsync, way, from + Vector3.new(0, 1, 0), beside.Position + Vector3.new(0, 1, 0))
+				end
+			end
 			local long = nil
 			if ok and way.Status == Enum.PathStatus.Success then
 				long = 0

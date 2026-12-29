@@ -211,6 +211,10 @@ function T.rules(id, kinds, bots)
 			task.wait(0.4)
 			local far = math.min(20, room(o + Vector3.new(0, 4.5, 0), w, 23) - 3) -- nothing of the house in between
 			to(far)
+			for _ = 1, 8 do -- until its body has turned as well, not only its view
+				H.look(o + Vector3.new(0, 2.5, 0))
+				task.wait(0.1)
+			end
 			hide("Hold")
 			local m = hider(h)
 			table.insert(out, string.format("b) seen going in at %.0f: ", far) .. (m and look(h, m) or "nobody in there"))

@@ -30,7 +30,7 @@ local Names = {
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 	OreCart = "Ore cart", BeeHouse = "Bee house", HayMan = "Haystack", HuntStand = "Hunting stand", Snow = "Snow cave",
 }
-local FORTH = { Hay = -0.4, Snow = 0.6, Confessional = -0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local FORTH = { Hay = -0.4, Snow = 0.6, Confessional = -0.6, Costume = -1.2 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
 local GONE = { Roots = true } -- no hiding place any more, on any map: the body was in plain sight between them (Brady, 29 Dec 2026: "get rid of roots that u can hide in")
 local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
