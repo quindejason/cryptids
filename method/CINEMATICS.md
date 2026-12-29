@@ -91,6 +91,8 @@ See [CREATURES.md](CREATURES.md). Two seconds, one idea, black before contact.
 | 5–6.5 | One detail that says it isn't over: one coat too many, a light going out, a print on the inside |
 | 6.5–8 | Black, then the player who was the creature is named |
 
+- **When the monster wins it stays in the picture from the first frame to the results** (Brady, 29 Dec 2026). The six scenes and what went wrong with them: `method/builds/endings.md`.
+- **An opening film ends with how you get out, both ways named** (Brady, 29 Dec 2026: "it should say lik eget out with the rope bridge or the truck").
 - One ending each for: everyone escaped, some escaped, nobody escaped, and time ran out. Same places and cameras, different details.
 - Use real numbers and names from the round. Never show someone alive who died.
 - A new last detail for each case. Don't repeat the window face from the video.

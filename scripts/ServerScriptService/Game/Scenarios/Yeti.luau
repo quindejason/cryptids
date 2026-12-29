@@ -263,19 +263,7 @@ return function(kit)
 	local leave = Leave.new(kit, nil, ways)
 	local places = {}
 	for i, way in ways do
-		local box, handle, top = props["Plunger" .. i], nil, nil
-		for _, d in box:GetChildren() do -- the bar is several pieces of one name. As one model they go up and down together, here and in Client/Work
-			if d.Name == "Handle" and d:IsA("BasePart") then
-				handle = handle or Instance.new("Model")
-				d.Parent = handle
-				top = top and top.Y > d.Position.Y and top or d.Position
-			end
-		end
-		if handle then
-			handle.Name, handle.WorldPivot, handle.Parent = "Handle", CFrame.new(top), box -- its place is the bar, where the hands are
-		else
-			handle = box:FindFirstChild("Handle")
-		end
+		local handle = props["Plunger" .. i]:FindFirstChild("Handle")
 		local up = handle and handle:GetPivot()
 		if handle then
 			handle:SetAttribute("Rest", up)
