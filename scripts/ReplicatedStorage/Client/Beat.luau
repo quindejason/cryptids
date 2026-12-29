@@ -345,8 +345,8 @@ end
 
 -- The whole rule in one short line. It stays there from the first check to the last, with the button they have in their hand (Brady, 28 Dec 2026: "always shoudl be SIMPLE
 -- skill check and easy to understand, should be able to be explained in one line thats on the screen whenever ur oding task")
-local RULE = { strike = "the ring is on the orange", turn = "the mark is in the orange", swing = "the mark is in the orange", lane = "a dot is in the ring" }
-local WHOLE = { hold = " and hold, let go in the orange", needle = " to keep the needle in the orange" }
+local RULE = { strike = "the ring is on the orange", turn = "the mark is in the orange", swing = "the lever is in the orange", lane = "a dot is in the ring" }
+local WHOLE = { hold = " and hold, then let go in the orange", needle = " to keep the needle in the orange" }
 local function rule(kind)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	return (View.touch() and "Tap" or pad and "Press" or "Click") .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the orange"))
