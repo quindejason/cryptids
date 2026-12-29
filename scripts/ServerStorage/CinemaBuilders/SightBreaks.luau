@@ -18,6 +18,7 @@ local GRID, FAR = 12, 100
 local EYE, HEAD, CHEST = 7.5, 5, 3
 local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
+local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
 local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
 
@@ -48,6 +49,14 @@ local TALL = {
 	Double = { { "corn", 27, 13, field("CornRow", 1.08, 3, 3, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
 	Wendigo = { snowA, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } } },
 }
+local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
+	Bigfoot = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
+	ElSilbon = { { "scrub", 16, 13, { { "Scrub", -3.6, 0, 0, 1.15, 0.6 }, { "Scrub", 3.8, 0.6, 130, 1.22, 0.6 } }, soft = true }, { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } } },
+	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
+	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "corn", 18, 12, field("CornRow", 1.08, 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
+	Wendigo = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1, 0.84), 0.1 } } } },
+}
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
 end
@@ -72,7 +81,7 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 }
 -- how far from a thing to use to the edge of a large piece, of a row
 local FREE = {
-	Exit = { 28, 22 }, Work = { 17, 9 }, Hide = { 10, 6 }, Box = { 10, 6 }, Start = { 18, 9 }, Item = { 5, 3 }, Mouth = { 10, 6 }, Film = { 12, 5 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 12, 6 },
+	Exit = { 28, 22 }, Work = { 12, 8 }, Hide = { 10, 6 }, Box = { 10, 6 }, Start = { 14, 8 }, Item = { 3.5, 2.5 }, Mouth = { 10, 6 }, Film = { 9, 5 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 12, 6 },
 }
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
@@ -547,12 +556,12 @@ return function(map, o)
 		end
 		return true
 	end
-	local goal = NEAR
+	local goal = AIM
 	local function gain(at) -- how much running this would help, and which way they come
 		local much, c, s = 0, 0, 0
-		for _, n in around(at, goal - 6) do
+		for _, n in around(at, goal - 4) do
 			local p, d = n[1], n[2]
-			if d < 13 then
+			if d < 12 then
 				continue
 			end
 			local v = at - p.at
@@ -568,7 +577,7 @@ return function(map, o)
 		return much, math.atan2(s, c) / 2
 	end
 	local function helps(at)
-		for _, n in around(at, goal - 6) do
+		for _, n in around(at, goal - 4) do
 			local p, d = n[1], n[2]
 			local v = at - p.at
 			local turn = math.deg(math.atan2(v.Z, v.X))
@@ -653,13 +662,13 @@ return function(map, o)
 		end
 		tried[best.i] = true
 		local done = false
-		for n = 1, #TALL[id] do
-			local kind = TALL[id][(#tall + n - 1) % #TALL[id] + 1]
+		for n = 1, #TALL[id] + #SMALL[id] do
+			local kind = n <= #TALL[id] and TALL[id][(#tall + n - 1) % #TALL[id] + 1] or SMALL[id][(#tall + n) % #SMALL[id] + 1]
 			for _, turn in { 0, 25, -25, 50, -50, 90 } do
 				local wide = kind[2] >= kind[3]
 				-- they run along axis (x to z): the long side lies across it
 				local yaw = -axis + math.pi / 2 + math.rad(turn) + (wide and 0 or math.pi / 2)
-				for _, off in { V3(), V3(5, 0, 0), V3(-5, 0, 0), V3(0, 0, 5), V3(0, 0, -5) } do
+				for _, off in { V3(), V3(5, 0, 0), V3(-5, 0, 0), V3(0, 0, 5), V3(0, 0, -5), V3(6, 0, 6), V3(-6, 0, 6), V3(6, 0, -6), V3(-6, 0, -6) } do
 					local cf = fits(best.at + off, yaw, kind[2], kind[3], 1, kind.soft and 4 or 3)
 					if cf then
 						lay(kind, cf)
