@@ -9,7 +9,7 @@
        doesn't see a hider at all until it KNOWS of them (attribute Shown, Client/Unseen). It knows because
          - it watched them go in: near enough, in front of its eyes, nothing solid in between. Only being close is not enough
          - it heard them breathe
-       Nobody stays longer than Config.Hide.Long: then they have to come out, and can't hide anywhere until their time has run back (a.spent; Brady, 29 Dec 2026, 17:25 ET). The time
+       Nobody stays longer than Config.Hide.Long: then they have to come out, and can't hide anywhere until their time has run back (a.barred: the clock until which; Brady, 29 Dec 2026, 17:25 ET). The time
        adds up over all places and runs back outside (a.stayed). They are warned (OutAt, Client/Warn), and afterwards told how long it takes (HideAt, Client/Hud).
        Dragging them out: right at the place and turned to it, and only once it knows, it gets a prompt. So neither the prompt nor anything else gives somebody away.
        It does no harm: the monster has to strike afterwards, and can't for a moment, so there is a chance to run. Nobody can go back into the same place right away.
@@ -60,14 +60,14 @@ function Hides.new(kit)
 		Ward.shut(kit.map, part)
 		local range = 5.5 + math.min(part.Size.X, part.Size.Z) / 2
 		local function why(a)
-			return a.spent and "You can't hide again for " .. math.ceil(a.stayed / H.Fades) .. " seconds" or "Not here again so soon"
+			return a.barred and "You can't hide again for " .. math.max(1, math.ceil(a.barred - workspace:GetServerTimeNow())) .. " seconds" or "Not here again so soon"
 		end
 		local function prompt(off)
 			return kit:task(part, {
 				action = "Hide", object = h.name, hold = 0.2, range = range, off = off, extra = true,
 				why = why,
 				can = function(a)
-					return not h.who and not a.spent and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
+					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
 				end,
 				done = function(a)
 					self:enter(h, a)
@@ -514,9 +514,13 @@ function Hides:step(dt)
 	local c, now = Actors.cryptid(), os.clock()
 	for _, a in Actors.survivors() do
 		if not a.hidden and a.stayed then
-			a.stayed = math.max(0, a.stayed - dt * H.Fades)
-			if a.spent and a.stayed == 0 then
-				a.spent = nil
+			if a.barred then -- by the clock, so that it ends when the sign on their screen does, also on a server that stutters
+				a.stayed = math.clamp((a.barred - workspace:GetServerTimeNow()) * H.Fades, 0, H.Long)
+			else
+				a.stayed = math.max(0, a.stayed - dt * H.Fades)
+			end
+			if a.barred and a.stayed == 0 then
+				a.barred = nil
 				a.char:SetAttribute("HideAt", nil)
 			end
 		end
@@ -536,7 +540,7 @@ function Hides:step(dt)
 		local there = a ~= nil and awake and self:reaches(h, c, H.Near)
 		if a then
 			local looks = awake and sees(c, h, SEES) or false
-			a.stayed = (a.stayed or 0) + dt
+			a.stayed = math.max(a.stayed or 0, H.Long - ((a.char:GetAttribute("OutAt") or math.huge) - workspace:GetServerTimeNow()))
 			if now < h.known and (looks or there) then -- it doesn't forget while it keeps an eye on the place
 				self:know(h, 2)
 			end
@@ -547,8 +551,8 @@ function Hides:step(dt)
 				a.char:SetAttribute("FoundUntil", till)
 			end
 			if a.stayed >= H.Long and not a.pulled then -- the time is up: out, by themselves. Whoever is being dragged out is on the way already
-				a.stayed, a.spent = H.Long, true
-				a.char:SetAttribute("HideAt", workspace:GetServerTimeNow() + H.Long / H.Fades)
+				a.stayed, a.barred = H.Long, workspace:GetServerTimeNow() + H.Long / H.Fades
+				a.char:SetAttribute("HideAt", a.barred)
 				self:leave(a)
 				a, there = nil, false
 			end
