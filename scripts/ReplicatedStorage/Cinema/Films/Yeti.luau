@@ -236,7 +236,7 @@ return function(f, Film)
 	local UP = box.Handle:GetPivot()
 	-- where each of them stands, and the corners of their way in: round the shelter, past the pole, into the mouth
 	local WAYS = {
-		{ you, 0, { V3(P.X, 0, P.Z + 3.4), V3(P.X + 7.4, 0, P.Z + 3.6), V3(188, 0, -17), V3(230, 0, -20) } },
+		{ you, 0, { V3(P.X, 0, P.Z + 2.1), V3(P.X + 7.4, 0, P.Z + 3.6), V3(188, 0, -17), V3(230, 0, -20) } },
 		{ friend, 0.5, { V3(169, 0, 0.6), V3(186, 0, -16), V3(230, 0, -18) } },
 		{ third, 0.9, { V3(170.6, 0, 5.4), V3(184, 0, -13.6), V3(230, 0, -22) } },
 		{ last, 1.1, { V3(167.6, 0, 9.4), V3(184, 0, -15), V3(230, 0, -20) } },
@@ -252,7 +252,7 @@ return function(f, Film)
 	end
 	local function blast(t)
 		local down = ramp(t, PUSH - 0.05, PUSH + 0.13)
-		local dy = 0.5 * ramp(t, 0.8, 1.8) - 2.2 * down -- up, and down
+		local dy = 0.15 * ramp(t, 0.8, 1.8) - 1.85 * down -- a hand's breadth up, and down by 1.7. Higher, or from further away, and their arms don't reach the bar: the hands hung in the air beside it (Brady, 29 Dec 2026)
 		f:borrow(box.Handle, "Pivot", UP * CF(0, dy, 0))
 		for i, s in WAYS do
 			local name = s[1]
