@@ -10,6 +10,7 @@
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local V3, CF = Vector3.new, CFrame.new
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic -- the pictures of what glows on the looks for Robux
 
 local Specs = {
 	ElSilbon = {
@@ -157,8 +158,8 @@ local COAT = { "Trunk", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "Righ
 Specs.Ember = setmetatable({
 	on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot", Core = "UpperTorso" },
 	soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, UpperTorso = true }, -- the cage of its ribs is hollow: seen from inside too
-	sheets = { -- art/source/wendigo-ember/paint.py. Ids: after the upload
-		{ FUR, "", 1.4, 0.42 }, { { "Head", "Antlers" }, "", 2, 0.6 }, { nil, "", 2, 0.42 }, { { "Core" }, "", 3 },
+	sheets = { -- art/source/wendigo-ember/paint.py
+		{ FUR, pic("EmberFur"), 1.4, 0.42 }, { { "Head", "Antlers" }, pic("EmberBone"), 2, 0.6 }, { nil, pic("EmberSkin"), 2, 0.42 }, { { "Core" }, pic("EmberCore"), 3 },
 	},
 	air = {
 		{ "Core", V3(0, 1.5, -0.1), "Heart" }, { "Core", V3(0, 1.9, 0.2), "Sparks" },
@@ -168,7 +169,7 @@ Specs.Ember = setmetatable({
 }, { __index = Specs.Wendigo })
 Specs.Ghost = setmetatable({ -- The white one: a hide with nobody in it. art/source/bigfoot-white
 	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, UpperTorso = true, LowerTorso = true, Head = true },
-	sheets = { { COAT, "", 0, 1, { 0.424, 0.303, 0.242 } }, { { "Head" }, "", 2.4, 1, { 0.677, 0.534, 0.434 } }, { nil, "", 2, 1, { 0.668, 0.514, 0.442 } } },
+	sheets = { { COAT, "", 0, 1, { 0.424, 0.303, 0.242 } }, { { "Head" }, pic("WhiteFace"), 2.4, 1, { 0.677, 0.534, 0.434 } }, { nil, pic("WhiteHide"), 2, 1, { 0.668, 0.514, 0.442 } } },
 	air = { { "UpperTorso", V3(0, 1.7, -0.75), "Fog" }, { "Head", V3(0, 3.7, -0.8), "Breath" } },
 	eyes = { V3(0.15, 4.05, -0.52), V3(-0.15, 4.05, -0.52) },
 }, { __index = Specs.Bigfoot })
@@ -178,8 +179,8 @@ Specs.Coal = setmetatable({ -- Coal sack: a stove that got up and walks. art/sou
 	on = held,
 	soft = { Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Straps = true, Head = true, Horns = true, Stove = true },
 	sheets = {
-		{ { "Head", "Horns" }, "", 2.2, 0.41 }, { { "Trunk", "HipFur", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }, "", 1.4, 0.73 },
-		{ { "Straps", "Chains", "Loose", "Bells", "Basket", "Birch" }, "", 2, 0.35 }, { { "Stove", "Grip" }, "", 2.2, 1, { 0.225, 0.344, 0.668 } }, { nil, "", 2, 0.54 },
+		{ { "Head", "Horns" }, pic("CoalFace"), 2.2, 0.41 }, { { "Trunk", "HipFur", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }, pic("CoalFur"), 1.4, 0.73 },
+		{ { "Straps", "Chains", "Loose", "Bells", "Basket", "Birch" }, pic("CoalGear"), 2, 0.35 }, { { "Stove", "Grip" }, pic("CoalGear"), 2.2, 1, { 0.225, 0.344, 0.668 } }, { nil, pic("CoalHide"), 2, 0.54 },
 	},
 	air = {
 		{ "Stove", V3(-0.25, 0.1, -0.85), "Heart" }, { "Stove", V3(0.25, 0.2, -0.8), "Heart" }, { "Stove", V3(0, 0.9, -1.5), "Sparks" }, { "Head", V3(0, 2.62, -3), "Lick" },
@@ -192,7 +193,7 @@ Specs.BlackIce = setmetatable({ -- Black ice: splinters where he had fur, and so
 	on = hung,
 	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Case = true },
 	clear = { Pane = 0.02 }, -- a little see-through as a part, or its picture is cut out hard instead of fading
-	sheets = { { COAT, "", 0, 0.51 }, { { "Head", "Climber" }, "", 2.2, 0.92 }, { { "Pane" }, "", 0, 1 }, { nil, "", 1.6, 0.65 } },
+	sheets = { { COAT, "", 0, 0.51 }, { { "Head", "Climber" }, pic("IceFace"), 2.2, 0.92 }, { { "Pane" }, "", 0, 1 }, { nil, pic("IceHide"), 1.6, 0.65 } },
 	air = { { "Case", V3(0, 0.15, -1.55), "Fog" }, { "Head", V3(0, 2.95, -2.7), "Breath" } },
 }, { __index = Specs.Yeti })
 
@@ -209,8 +210,8 @@ Specs.Straw = setmetatable({ -- The scarecrow, with a fire behind the stitches a
 	-- Client/Living: the crow turns its head and beats its wings round these. The one of its body is where its feet stand on the post
 	hinges = { CrowBody = V3(-1.05, 3.05, 0.575), CrowHead = V3(-1.222, 3.682, 0.319), CrowLeft = V3(-1.199, 3.599, 0.495), CrowRight = V3(-1.068, 3.599, 0.407) },
 	sheets = {
-		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Straw", "Post" }, "", 2.4, 1, { 0.865, 1, 1 } }, -- the fire is behind the eyes and the mouth, nowhere else
-		{ { "CrowBody", "CrowHead", "CrowShut", "CrowLeft", "CrowRight" }, "", 0.8, 1 }, { nil, "", 0, 0.38 },
+		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Straw", "Post" }, pic("StrawStraw"), 2.4, 1, { 0.865, 1, 1 } }, -- the fire is behind the eyes and the mouth, nowhere else
+		{ { "CrowBody", "CrowHead", "CrowShut", "CrowLeft", "CrowRight" }, pic("CrowEyes"), 0.8, 1 }, { nil, "", 0, 0.38 },
 	},
 	air = { { "Head", V3(0, 3.95, -1.25), "Cinders" }, { "UpperTorso", V3(0, 2.2, -0.5), "Chaff" } },
 }, { __index = Specs.ElSilbon })
@@ -223,8 +224,8 @@ Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them
 	soft = { Eels = true, Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
 	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(-0.483, 0.08, -0.02) }, -- Client/Living moves them round these
 	sheets = {
-		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, "", 2.2, 1, { 1, 0.895, 0.87 } }, { { "Eels", "Chain", "Shackle" }, "", 2.4, 0.53 },
-		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, "", 2, 1, { 0.947, 0.842, 0.894 } },
+		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, pic("DrownedFace"), 2.2, 1, { 1, 0.895, 0.87 } }, { { "Eels", "Chain", "Shackle" }, pic("DrownedEel"), 2.4, 0.53 },
+		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, pic("DrownedSkin"), 2, 1, { 0.947, 0.842, 0.894 } },
 	},
 	air = { { "Head", V3(0, 3.3, -1.2), "Drip" }, { "UpperTorso", V3(0, 0.6, -0.5), "Drip" }, { "LeftHand", V3(-2.33, -2.9, -0.1), "Drip" }, { "RightHand", V3(2.33, -2.9, -0.1), "Drip" } },
 }, { __index = Specs.Double })

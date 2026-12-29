@@ -3,8 +3,9 @@
          require(this)(model)     model = the uploaded Ash.glb (art/source/ash/ash.py), loaded into the place. Its pictures: Skin below
      The rest of every bone and the middle of the mesh are written on it. It stands on 0, 0, 0 in the file, where the bone "Body" starts. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- after the upload
-local Fire = "" -- ash_glow.png
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic
+local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- "" = the ones in the file
+local Fire = pic("AshFire") -- ash_glow.png
 
 return function(model)
 	local p = model:FindFirstChild("Ash", true)

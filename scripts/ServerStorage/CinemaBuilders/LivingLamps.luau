@@ -6,21 +6,22 @@
      Their pictures: Skin below. Still pieces get the attribute At (where they stand, the lamp's own zero at 0, 0, 0) and are welded together there. What
      moves has the attribute Moves instead: Client/Swarm (the beetles, the paper tag) and Client/Kept (what is in the other two) move it. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic
 local ServerStorage = game:GetService("ServerStorage")
 local V3 = Vector3.new
--- skin: the pictures (color, normal, rough, glow), ids after the upload. zero: a piece, and where its middle is in the file. still: pieces that don't move
+-- skin: the pictures (color, normal, rough, glow), "" = the one in the file. zero: a piece, and where its middle is in the file. still: pieces that don't move
 -- hinge: where the origin of a piece belongs. moves: name = where the first bone is in the file (skinned), or false
 local Specs = {
 	FireflyJar = {
-		skin = { "", "", "", "" }, zero = { "Glass", V3(0, 0.4925, 0) }, still = { "Glass", "Lid", "Inside", "Bail" }, hinge = { Bail = V3(0, 0.965, 0), Tag = V3(-0.265, 0.95, -0.02) },
+		skin = { "", "", "", pic("JarGlow") }, zero = { "Glass", V3(0, 0.4925, 0) }, still = { "Glass", "Lid", "Inside", "Bail" }, hinge = { Bail = V3(0, 0.965, 0), Tag = V3(-0.265, 0.95, -0.02) },
 		moves = { Tag = false, Fly = { "Body", V3(0, 0, 0.30) } }, pane = Color3.fromRGB(206, 226, 214),
 	},
 	WispLantern = {
-		skin = { "", "", "", "" }, zero = { "Frame", V3(-0.0111, 0.7215, 0.0072) }, still = { "Frame", "Glass" }, hinge = {}, moves = { Wisp = { "Head", V3(0, 0.64, -0.02) } },
+		skin = { "", "", "", pic("LanternGlow") }, zero = { "Frame", V3(-0.0111, 0.7215, 0.0072) }, still = { "Frame", "Glass" }, hinge = {}, moves = { Wisp = { "Head", V3(0, 0.64, -0.02) } },
 		pane = Color3.fromRGB(200, 216, 224), sways = true,
 	},
 	Specimen = {
-		skin = { "", "", "", "" }, zero = { "Frame", V3(-0.0177, 0.8231, 0.0536) }, still = { "Frame", "Glass" }, hinge = {},
+		skin = { "", "", "", pic("SpecimenGlow") }, zero = { "Frame", V3(-0.0177, 0.8231, 0.0536) }, still = { "Frame", "Glass" }, hinge = {},
 		moves = { Beast = { "Body", V3(0, 0.80, 0.015) }, Eye = false, Needle = false }, pane = Color3.fromRGB(150, 204, 192),
 	},
 }

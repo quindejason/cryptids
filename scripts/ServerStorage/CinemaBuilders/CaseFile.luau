@@ -3,8 +3,9 @@
          require(this)(model)     model = the uploaded CaseFile.glb (art/source/casefile/casefile.py), loaded into the place. Its pictures: Skin below
      Every piece keeps the place it has in the closed file, measured from the bone "Front" of the piece Pressed, which is the hinge: at 2.8, 1.27, 0. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- after the upload
-local Hot = "" -- case_glow.png
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic
+local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- "" = the ones in the file
+local Hot = pic("CaseHot") -- case_glow.png
 
 return function(model)
 	local hinge = model:FindFirstChild("Front", true)

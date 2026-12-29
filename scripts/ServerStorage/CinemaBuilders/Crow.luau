@@ -4,8 +4,9 @@
      The rest of every bone and the middle of the mesh are written on it, so the player of the flight doesn't have to know how the file was turned. The body
      of the bird is at 0, 0, 0 in the file; the bone "Body" starts 0.30 behind it. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- after the upload
-local Eyes = "" -- crow_glow.png
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic
+local Skin = { ColorMapContent = "", NormalMapContent = "", RoughnessMapContent = "" } -- "" = the ones in the file
+local Eyes = pic("CrowEyes") -- crow_glow.png
 
 return function(model)
 	local old = ReplicatedStorage:FindFirstChild("Crow")
