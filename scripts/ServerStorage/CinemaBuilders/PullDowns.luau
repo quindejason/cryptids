@@ -1,7 +1,7 @@
 --!nocheck
 --[[ Things to pull down behind you at houses and beside the work, on a map that stands (Brady, 29 Dec 2026, plan/COUNTERPLAY.md). In Edit:
        require(this:Clone())(workspace.Maps.Bigfoot)  or  (map, { count = 12, seed = 7, dry = true })     dry: only says where
-     It looks for places by itself: a straight wall 5 wide and 8 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
+     It looks for places by itself: a straight wall 5 wide and 6 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
      room for HIM to walk past while it stands, and 22 studs to the next one. Best is a passage that it closes when it lies there. Running it again takes its
      own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py,
      asset 119167627605937, in ServerStorage.ForgeKit.PullKit after Forge.sort(model, "PullKit"). ]]
@@ -119,8 +119,8 @@ return function(map, o)
 		local side = n:Cross(Vector3.yAxis)
 		local wall = V3(hit.Position.X, floor, hit.Position.Z)
 		for _, x in { -2.5, -1.3, 0, 1.3, 2.5 } do -- straight, and nothing open in it
-			for _, y in { 1.2, 3, 5, 7.6 } do
-				if y > 7 and math.abs(x) > 2 then
+			for _, y in { 1.2, 3, 5, 5.6 } do
+				if y > 5.5 and math.abs(x) > 2 then
 					continue
 				end
 				local h = cast(wall + side * x + V3(0, y, 0) + n * 1.6, n * -2.1)
@@ -134,7 +134,8 @@ return function(map, o)
 		if wide < 2.4 + LANE then
 			return no("too narrow for him")
 		end
-		return { wall = wall, n = n, side = side, floor = floor, wide = wide }
+		local tall = cast(wall + V3(0, 7.6, 0) + n * 1.6, n * -2.1) ~= nil -- lower is a fence or a yard's wall
+		return { wall = wall, n = n, side = side, floor = floor, wide = wide, tall = tall }
 	end
 	local function fits(c, kind)
 		local high, deep = PIECES[kind][1], PIECES[kind][2]
@@ -153,7 +154,7 @@ return function(map, o)
 			return no("no ground")
 		end
 		local rise = tip.Position.Y - c.floor
-		if math.abs(rise) > 1.1 then
+		if math.abs(rise) > 1.6 then
 			return no("too steep")
 		end
 		for _, x in { -1.2, 1.2 } do
@@ -191,20 +192,37 @@ return function(map, o)
 	end
 
 	local found = {}
-	for _, e in eyes do
-		for turn = 0, 330, 30 do
+	local function look(e, step, outs)
+		for turn = 0, 330, step do
 			local way = CFrame.Angles(0, math.rad(turn), 0).LookVector
-			for _, out in { 0, 7, 14 } do
+			for _, out in outs do
 				local at = e.at + way:Cross(Vector3.yAxis) * out
 				local g = cast(at + V3(0, 6, 0), V3(0, -16, 0))
 				local c = g and try(g.Position + V3(0, 4, 0), way)
 				if c then
 					local gap = c.wide - 10.7 -- what stays open beside it when it lies there
-					c.score = (gap < 3.8 and 40 or 0) + (e.work and 12 or 0) - (c.wall - e.at).Magnitude * 0.3 + b:r(0, 8)
+					c.score = (gap < 3.8 and 40 or 0) + (e.work and 12 or 0) - (c.wall - e.at).Magnitude * 0.3 + b:r(0, 8) - (e.far or 0)
 					table.insert(found, c)
 				end
 			end
 		end
+	end
+	local from, to = V3(1e5, 1e5, 1e5), V3(-1e5, -1e5, -1e5)
+	for _, e in eyes do
+		look(e, 30, { 0, 7, 14 })
+		from, to = from:Min(e.at), to:Max(e.at)
+	end
+	-- few houses stand beside the work (El Silbon's farm): every other wall counts too, but only after those
+	local onlyLand = RaycastParams.new()
+	onlyLand.FilterType, onlyLand.FilterDescendantsInstances, onlyLand.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, false
+	for x = from.X, to.X, 9 do
+		for z = from.Z, to.Z, 9 do
+			local land = workspace:Raycast(V3(x, to.Y + 60, z), V3(0, -300, 0), onlyLand)
+			if land and land.Material ~= Enum.Material.Water then
+				look({ at = land.Position, far = 100 }, 45, { 0 })
+			end
+		end
+		task.wait()
 	end
 	table.sort(found, function(p, q)
 		return p.score > q.score
@@ -227,6 +245,9 @@ return function(map, o)
 				continue
 			end
 			local kind = set[made % #set + 1]
+			if kind == "Shelf" and not c.tall then
+				kind = set[(made + 1) % #set + 1] -- nobody puts a shelf to a fence
+			end
 			local p = fits(c, kind)
 			if not p then
 				continue
