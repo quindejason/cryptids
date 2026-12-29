@@ -207,6 +207,8 @@ function T.rules(id, kinds, bots)
 			table.insert(out, "   then " .. watch(h, 1.5, "PROMPT"))
 
 			dev:FireServer("Drill", "Leave")
+			to(40, true) -- not its own body in the way
+			task.wait(0.4)
 			local far = math.min(20, room(o + Vector3.new(0, 4.5, 0), w, 23) - 3) -- nothing of the house in between
 			to(far)
 			hide("Hold")
@@ -299,7 +301,7 @@ function T.monster(id)
 			local out = {}
 			local me = player.Character
 			for _, key in { "Ability", "Second" } do
-				task.wait(4)
+				task.wait(key == "Second" and 14 or 4) -- the first one locks the second for a while
 				local names = { "Casting", "CastSecond", "Burrow", "AbilityReadyAt", "SecondReadyAt" }
 				local was = {}
 				for _, a in names do
