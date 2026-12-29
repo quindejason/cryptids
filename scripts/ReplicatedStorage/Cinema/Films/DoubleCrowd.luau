@@ -801,7 +801,7 @@ return function(f, Film)
 		return out
 	end
 
-	--[[ THE NARRATOR. Ten lines, recorded by quindejason, not here yet. In Shared/Audio they get the names below (ToldDouble + the name), and Client/Films
+	--[[ THE NARRATOR. Ten lines in our own narrator's voice (Brady, 28 Dec 2026: "jason doesnt have elevenlabs he cant record them at all"). In Shared/Audio they get the names below (ToldDouble + the name), and Client/Films
 	     leaves out what isn't there. The captions already have the times of the spoken words.
 	       take  second  sound                 words
 	       1     0.7     ToldDoublePlaceTwo    Sallow Fork, Kentucky. October, nineteen sixty-two.

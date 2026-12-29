@@ -26,6 +26,9 @@ FILMS = {
     "second": {"BigfootCreek": 1.6, "BigfootWinch": 1.4, "KrampusRing": 1.7, "KrampusGo": 1.2, "ElSilbonHere": 1.0, "ElSilbonWhistle": 1.9, "ElSilbonRest": 2.2, "WendigoBoiler": 1.9, "WendigoWood": 2.2},
     # the Wendigo's two jobs as they are since 27 Dec, recorded that evening: fires-1.mp3 and fires-2.mp3 are the two takes
     "fires": {"WendigoFires": 1.8, "WendigoEngine": 2.7},
+    # 28 Dec, the five that were only text in Bigfoot's, Krampus's and the Yeti's films, and all ten of the Skinwalker's (Brady: "jason doesnt have elevenlabs he cant record them")
+    "missing": {"BigfootFlood": 2.1, "BigfootPumps": 1.5, "BigfootBridge": 2.0, "KrampusShrines": 1.6, "YetiWires": 1.3},
+    "crowd": {"DoublePlaceTwo": 3.5, "DoubleTaking": 2.4, "DoubleRan": 2.4, "DoubleLeft": 1.5, "DoubleArrived": 1.4, "DoubleCounted": 1.0, "DoubleBoard": 2.6, "DoubleGraves": 3.5, "DoubleAnyone": 2.2, "DoubleHandTwo": 2.7},
 }
 # Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
 LATER = {
