@@ -16,6 +16,14 @@ local SETS = {
 	Wendigo = { "Crates", "Sledge", "Boards" }, Yeti = { "Sledge", "Crates", "Shelf" }, Double = { "Cart", "Shelf", "Boards" },
 }
 local SNOWY = { Krampus = true, Wendigo = true, Yeti = true }
+local function SOFT(name) -- these may stick out of it or lie under it
+	for _, w in { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flower", "Twig", "Reed", "Tuft", "Smoke", "Fog", "Glow", "Light", "Icicle", "Puddle" } do
+		if name:find(w) then
+			return true
+		end
+	end
+	return false
+end
 local LANE = 4.8 -- what he needs beside it
 local APART = 22
 
@@ -89,6 +97,56 @@ return function(map, o)
 		if d:IsA("BasePart") and (d.Name:find("Window") or d.Name:find("Shutter") or d.Name:find("Pane") or d.Name:find("Door")) and d.Size.Magnitude < 20 then
 			table.insert(panes, d)
 		end
+	end
+
+	-- what is drawn there for real, triangle by triangle: a snow drift can be a part of the house's own model (DevTools/PlayAudit reads the models)
+	local audit = game:GetService("ServerStorage").DevTools:FindFirstChild("PlayAudit")
+	local P = audit and require(audit:Clone())
+	local shown = {}
+	for _, d in P and map:GetDescendants() or {} do
+		if d:IsA("BasePart") and d.Transparency < 0.9 and d.Size.Magnitude > 0.4 and not SOFT(d.Name) then
+			table.insert(shown, d)
+		end
+	end
+	local function touches(a_, b_, c_, h) -- a triangle and a box around the middle, h = half its size
+		local lo, hi = a_:Min(b_):Min(c_), a_:Max(b_):Max(c_)
+		if lo.X > h.X or lo.Y > h.Y or lo.Z > h.Z or hi.X < -h.X or hi.Y < -h.Y or hi.Z < -h.Z then
+			return false
+		end
+		local e = { b_ - a_, c_ - b_, a_ - c_ }
+		local function apart(axis)
+			if axis.Magnitude < 1e-5 then
+				return false
+			end
+			local p, q, r = a_:Dot(axis), b_:Dot(axis), c_:Dot(axis)
+			local far = h.X * math.abs(axis.X) + h.Y * math.abs(axis.Y) + h.Z * math.abs(axis.Z)
+			return math.min(p, q, r) > far or math.max(p, q, r) < -far
+		end
+		if apart(e[1]:Cross(e[2])) then
+			return false
+		end
+		for _, k in e do
+			if apart(V3(0, -k.Z, k.Y)) or apart(V3(k.Z, 0, -k.X)) or apart(V3(-k.Y, k.X, 0)) then
+				return false
+			end
+		end
+		return true
+	end
+	local function painted(cf, size) -- the name of what is drawn in this box
+		local h = size / 2
+		for _, d in shown do
+			local q = cf:PointToObjectSpace(d.Position)
+			local r = d.Size.Magnitude / 2
+			if d.Parent and math.abs(q.X) < h.X + r and math.abs(q.Y) < h.Y + r and math.abs(q.Z) < h.Z + r then
+				local tris = P.world({ d })
+				for i = 1, #tris, 3 do
+					if touches(cf:PointToObjectSpace(tris[i]), cf:PointToObjectSpace(tris[i + 1]), cf:PointToObjectSpace(tris[i + 2]), h) then
+						return d.Name
+					end
+				end
+			end
+		end
+		return nil
 	end
 
 	-- where to look from: work, chests, hiding places
@@ -215,6 +273,12 @@ return function(map, o)
 			local p = hinge:PointToObjectSpace(q)
 			if math.abs(p.Y) < 9 and math.abs(p.X) < 3.4 and p.Z < deep + 1 and p.Z > -high - 3 then
 				return no("in front of something to use")
+			end
+		end
+		if P then
+			local inside = painted(hinge * CF(0, high / 2 + 0.1, deep / 2), V3(2.1, high - 0.9, deep - 0.3)) or painted(hinge * CF(0, 1.5 + math.max(rise, 0), -high / 2), V3(2.1, 1.6, high - 0.6))
+			if inside then
+				return no("drawn there: " .. inside)
 			end
 		end
 		return { hinge = hinge, high = high, deep = deep, scale = scale, rise = rise }
