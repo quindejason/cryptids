@@ -199,6 +199,20 @@ return function(kit)
 			t.remove()
 		end)
 	end
+	jobs:places(1, function()
+		local list, carried = {}, 0
+		for _, b in bones do
+			if b.t.active then -- otherwise somebody has just picked it up, and it counts as carried
+				table.insert(list, { at = b.at, shut = function()
+					lift(b)
+				end })
+			end
+		end
+		for _, s in Actors.survivors() do
+			carried += s.carrying == "Bone" and 1 or 0
+		end
+		return list, carried
+	end)
 	jobs:close(1, function()
 		kit:announce("His father's bones are at rest")
 		for _, shut in dug do
@@ -215,6 +229,7 @@ return function(kit)
 	end)
 
 	------------------------------------------------------------ 2. a chime for each note of his whistle
+	local ringing = {} -- chime -> its task
 	for _, chime in chimes do
 		kit:noise(chime, false, "Chimes")
 		local clear = kit:marker(chime, "Chime", nil, "Chime", true)
@@ -234,7 +249,15 @@ return function(kit)
 				open[chime]()
 				jobs:did(2, chime.Position)
 			end })
+		ringing[chime] = t
 	end
+	jobs:places(2, function()
+		local list = {}
+		for chime, shut in open do
+			table.insert(list, { at = chime.Position, task = ringing[chime], shut = shut })
+		end
+		return list
+	end)
 	jobs:close(2, function()
 		kit:announce("He has his notes back")
 		for _, shut in table.clone(open) do

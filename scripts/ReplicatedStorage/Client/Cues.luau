@@ -141,7 +141,7 @@ local function moment(char, id)
 	end
 	wasReading = reads > 0
 	if reads > 0 then
-		return "Second", char:GetAttribute("Named") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+		return "Second", char:GetAttribute("Named") or "Nobody", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
 	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them
 		local danger = Faces.danger()
@@ -175,7 +175,7 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
-	if info.Second and (id ~= "Krampus" or char:GetAttribute("Listed")) and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name
 	end
 	return nil
@@ -260,7 +260,7 @@ local function stepMarked(char)
 		if sign then -- the same one, for longer (the count says it again and again), or no longer
 			sign.stay = os.clock() - sign.since + math.max(0, til - t)
 		elseif til > t + 0.4 and s:GetAttribute("Alive") then
-			local text = (char:GetAttribute("Reading") or 0) > t and char:GetAttribute("Named") or "Marked"
+			local text = (char:GetAttribute("Reading") or 0) > t and s:GetAttribute("OnList") or "Marked"
 			Cues.heard(root.Position, text, 1e4, { key = s, part = root, stay = til - t, near = 0, seen = true })
 		end
 	end
