@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Large = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Large"))
 local Prefs = require(script.Parent.Prefs)
 local Mimic = require(script.Parent:WaitForChild("Mimic"))
 local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
@@ -165,7 +166,7 @@ end
 -- From a part or a position. range: how many studs away it fades to nothing.
 -- air: 0 beside you .. 1 at the end of the range. Distance takes the high notes away
 function Sounds.at(name, where, volume, range, speed, curve, air)
-	local take = where and pick(name)
+	local take = where and range > 0 and pick(name) -- 0: too much in between (View.ear)
 	if not take then
 		return
 	end
@@ -196,12 +197,19 @@ local LEVEL = {
 }
 -- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
 function Sounds.told(name, where, volume, range, speed)
+	if range <= 0 then
+		return nil
+	end
 	local level = (LEVEL[name] or 0.1) * EAR
 	local least = L.Edge * (1 + L.Wind * Sounds.wind)
 	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
 	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
 	local air = away(where, far)
 	dip(air, 1.2)
+	local me = View.char() and View.char().PrimaryPart
+	if me and range < View.Config.Noise.Loud then -- through a house it sounds dull as well (Shared/Large)
+		air += 1.2 * (1 - Large.share(me.Position, typeof(where) == "Vector3" and where or where.Position))
+	end
 	return Sounds.at(name, where, near / level, range, speed, falls(least / near, far, range), air)
 end
 -- For survivors: whoever does it hears it well, others only close by.

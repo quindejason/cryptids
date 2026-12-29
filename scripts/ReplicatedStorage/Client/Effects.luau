@@ -87,7 +87,7 @@ function On.Sound(name, position, volume, range, speed, says, done) -- says: fal
 	for _, part in work and {} or CollectionService:GetTagged("Worked") do -- a winch, a bell: what turns or rings while somebody works at it
 		work = work or part:IsA("BasePart") and (part.Position - position).Magnitude < 3
 	end
-	local p = Cues.noise(name, position, words, View.ear(range), { volume = volume, speed = speed, exact = everywhere, work = work, done = done, near = done and 0 or nil, ring = done and 44 or nil })
+	local p = Cues.noise(name, position, words, View.ear(range, position), { volume = volume, speed = speed, exact = everywhere, work = work, done = done, near = done and 0 or nil, ring = done and 44 or nil })
 	if says and not done then
 		for old in works do
 			if not old.Parent then
@@ -105,6 +105,8 @@ end
 function On.Voice(name, position, under, wrong, range, who, flat)
 	if wrong and View.role() == "Cryptid" then -- it always hears what it said itself, however far it threw the voice
 		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
+	else
+		range = View.ear(range, position, true)
 	end
 	Calls.hear(name, position, wrong, range, who)
 	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.2, flat = flat, told = true }) -- 0.2 at the ear beside you, 0.035 at the end of the range (Client/Sounds, falls)
@@ -326,7 +328,7 @@ end
 -- Somebody's hand slipped at their work (Shared/Jobs).
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
-	local far = loud or Slip[2]
+	local far = View.ear(loud or Slip[2], position, true)
 	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 26 })
 end
 

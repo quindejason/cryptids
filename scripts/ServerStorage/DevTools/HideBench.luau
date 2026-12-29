@@ -3,7 +3,7 @@
      Server:    require(game.ServerStorage.DevTools.RoundBench:Clone()).server()
      Client:    local T = require(game.ReplicatedStorage:WaitForChild("HideBench"))
                 T.map("Wendigo")          into one extra place and out again as a survivor, errors
-                T.rules("Wendigo", { "Closet", "Latrine", "Snow" })     you are the monster: holding breath, too long, seen going in and pulled out, heard, gone again
+                T.rules("Wendigo", { "Closet", "Latrine", "Snow" })     you are the monster: holding breath, too long and forced out (no hiding until 25 s have gone back), seen going in and pulled out, heard, gone again
                 T.pose("Closet", 10)      for a picture of somebody who shows
                 T.monster("Wendigo")      a blow, both abilities, do the bots begin to work
                 T.solid("Wendigo")        you are the monster and walk against one place of every kind, from the front, the back and both sides
@@ -203,8 +203,17 @@ function T.rules(id, kinds, bots)
 			local from = os.clock()
 			to(3.5)
 			table.insert(out, "a) holds, not seen, 10 s in front of it: " .. watch(h, 10, "SHOWN"))
+			local long = hider(h)
 			table.insert(out, "d) goes on holding: " .. watch(h, 24, "SHOWN") .. string.format(" | %.1f s after it went in", os.clock() - from))
-			table.insert(out, "   then " .. watch(h, 1.5, "PROMPT"))
+			if long then -- forced out by now, not shown in there, and not in again before the time has gone back
+				local rest = (long:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()
+				table.insert(out, string.format("   hiding %s, no hiding for %.1f s", tostring(long:GetAttribute("Hiding")), rest))
+				dev:FireServer("Hide", h.n)
+				task.wait(0.6)
+				table.insert(out, "   tried again at once: hiding " .. tostring(long:GetAttribute("Hiding")))
+				task.wait(math.max(0, rest) + 0.5)
+				table.insert(out, "   after that: HideAt " .. tostring(long:GetAttribute("HideAt")))
+			end
 
 			dev:FireServer("Drill", "Leave")
 			to(40, true) -- not its own body in the way

@@ -247,6 +247,7 @@ local function gauge(icon, y, color)
 	return box, fill, back
 end
 local breath, breathFill = gauge("Run", 36, View.Bone)
+local noHide = View.tag(body, 16, { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 20), Text = "", TextWrapped = false, Visible = false }) -- they stayed too long in there (Game/Hides)
 
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
@@ -756,6 +757,11 @@ function Hud.step(dt)
 		breath.Visible = stamina < 0.995
 		breathFill.Size = UDim2.fromScale(stamina, 1)
 		breathFill.BackgroundColor3 = stamina < 0.25 and View.Red or View.Bone
+		local rest = (char:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()
+		noHide.Visible = rest > 0
+		if rest > 0 then
+			noHide.Text = "No hiding for " .. math.ceil(rest) .. " s"
+		end
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
