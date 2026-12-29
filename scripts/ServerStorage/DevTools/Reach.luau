@@ -26,6 +26,7 @@ local V3, UP = Vector3.new, Vector3.yAxis
 local floor, abs = math.floor, math.abs
 local STEP = 2
 local LIFT, DROP = 1.5, 14 -- what they step up, and how far they can fall without anybody minding
+local SLOPE = 2.4 -- the same on bare ground: a body walks up fifty degrees of snow (tried on Krampus's map, 29 Dec 2026, two pockets were none)
 
 local R = { out = {}, at = "" }
 
@@ -91,8 +92,8 @@ function R.walk(map, body, targets, from, o)
 		for _, way in ways do
 			local hit = workspace:Blockcast(CFrame.new(p + mid - way.Unit * BACK), size, way + way.Unit * BACK, cast)
 			if not hit then
-				local g = workspace:Raycast(p + way + UP * (LIFT + 0.6), -UP * (DROP + LIFT + 0.6), down)
-				if g and g.Position.Y - p.Y <= LIFT and (g.Normal.Y > 0.35 or g.Position.Y < p.Y) then
+				local g = workspace:Raycast(p + way + UP * (SLOPE + 0.6), -UP * (DROP + SLOPE + 0.6), down)
+				if g and g.Position.Y - p.Y <= (g.Instance == workspace.Terrain and SLOPE or LIFT) and (g.Normal.Y > 0.35 or g.Position.Y < p.Y) then
 					local k = node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))
 					on[k] = on[k] or g.Instance
 					link(i, k)
