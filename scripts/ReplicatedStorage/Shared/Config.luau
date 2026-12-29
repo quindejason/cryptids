@@ -144,12 +144,16 @@ Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
 -- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
+-- Small: for those who are still too much for two, three and four (Config.Cryptids.<id>.Group = "Small"). Bot rounds of 29 Dec 2026: Bigfoot and the Wendigo caught both of
+-- two every time and were fair against seven, the Skinwalker let three of four go.
 Config.Group = {
+	Small = { After = { 1.7, 1.7, 1.4, 1.1, 1, 0.94, 0.88 }, Pace = { 0.94, 0.94, 0.96, 0.985, 1, 1.01, 1.02 } },
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
-function Config.group(what, survivors)
-	local list = Config.Group[what]
+function Config.group(what, survivors, id)
+	local own = Config.Cryptids[id].Group
+	local list = (own and Config.Group[own] or Config.Group)[what]
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
 -- How long his abilities rest, by survivors at the start: times Config.Cryptids.<id>.Few, only where it is written. The powerful ones rest as long as in version 683, what somebody can get out
@@ -439,10 +443,12 @@ Config.Cryptids = {
 		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
 		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
 		--   Krampus   16.2  the chain from 34 studs, the list
+		--   Bigfoot   15.4  since 12:40 ET, see below
 		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
 		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
 		-- 16.4 until then
-		Speed = 16.2,
+		Speed = 15.4, -- 16.2 until 29 Dec 2026, 12:40 ET: nobody of two and of four got away from him in six bot rounds, at 15.4 one of three. The slam and the scent do the rest
+		Group = "Small", -- Config.Group
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
@@ -546,6 +552,7 @@ Config.Cryptids.Wendigo = {
 	Place = "Siding Nine, Canada",
 	Year = 1913,
 	Speed = 16.6, -- 17 until 29 Dec 2026, see Bigfoot's
+	Group = "Small", -- Config.Group
 	Gust = 1.8, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. A fresh sprint (19.5) still beats him. In a gust he hunts, in a lull he calls
 	Scale = 1,
 	Reach = 11, -- its arms are longer than theirs
