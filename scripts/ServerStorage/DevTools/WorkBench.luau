@@ -44,6 +44,10 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
+	local job = require(game.ReplicatedStorage.Shared.Jobs)[name]
+	if type(job) == "table" and job.front then -- can only be done from there
+		way = part.CFrame:VectorToWorldSpace(job.face)
+	end
 	if name == "Bone" or name == "Present" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
