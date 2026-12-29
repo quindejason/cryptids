@@ -140,7 +140,7 @@ local function stepHeard(dt)
 		h.mark.Position = UDim2.new(0.5, at.X, 0.5, at.Y)
 		h.mark.Rotation = math.deg(turn(math.atan2(out.Y, out.X) - math.pi / 2, 0, t)) + shake * 6
 		-- the words: over the tip, or beside it towards the middle
-		local x = at.X - (1 - t) * out.X * 186 * unit
+		local x = at.X - (1 - t) * math.clamp(out.X / 0.35, -1, 1) * 186 * unit -- also from behind, where the tip stands near the middle
 		local y = at.Y - t * (34 * big + h.tall / 2) * unit - (1 - t) * 6 * unit
 		if own then
 			x, y = at.X, at.Y
