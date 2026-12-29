@@ -2603,3 +2603,10 @@ Brady, 29 Dec, 17:25 ET: "instead of js being visible u should get forced out of
 - **Hiding on the same maps:** not shown while holding, out at 25 s, 25 s without hiding, seen going in and breathing close by still show them. As a survivor: every place refuses, the sign and the refusal end within 0.1 s of each other. Pictures at 1920x847 and as an iPhone 14: nothing overlaps.
 - **Breath for the monster, from the volumes that are set** (5 / 12 studs): normal 0.071 / 0.034, let go early 0.087 / 0.046, late 0.114 / 0.072, gasp 0.131 / 0.090, missed check 0.150 / 0.138. One's own, measured: 0.029, 0.030, 0.038, 0.048, missed check 0.105.
 - **Not tested:** Yeti, El Silbón and Skinwalker with this; whether a sound is really silent beyond its range (only that the sign is gone); two real players.
+
+### 2026-12-29 18:41 ET | bradyf81's Claude (tasks and hiding) | More tested since the entry above, and two fixes
+- **Fixed:** "Drag out" at a hollow log did nothing most of the time while the monster looked down at the opening: its point hung too high. 3 studs lower now for `Kind = "Log"` (`Game/Hides`; the lower point pulled 5 of 5 times when it was tried on the screen, the new line itself has not pulled anybody yet). The train counted as 12 things instead of 6, Krampus's church bell as a house, his covered bridge not at all (`Shared/Large`).
+- **Krampus and the Wendigo as well:** out at 25 s, 25 s of waiting, then free; holding the breath not shown, seen and heard shown; muffling, signs and the last task as on Bigfoot's map; in the mine and the tunnel nobody is muffled; no script errors. Sign and refusal end within 0.11 s of each other.
+- **Breath, loudness for the monster at 5 studs:** normal 0.071, let go early 0.087, late 0.114, gasp 0.131, a missed check 0.150. At 12 studs 0.034, 0.046, 0.072, 0.090, 0.138. Worked out from the volumes and the fall-off that were really set. One's own: 0.029, 0.030, 0.038, 0.048.
+- **Phone size (iPhone 14 in the simulator):** all three signs, nothing overlaps.
+- **Still open:** the Yeti's, El Silbón's and the Skinwalker's maps, a whole round with 7 survivors, real players.
