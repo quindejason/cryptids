@@ -49,7 +49,7 @@ end
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
 local Looks = {
-	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = 0, tint = rgb(255, 248, 238), contrast = 0.12, exposure = 0.6 },
+	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = 0, tint = rgb(255, 248, 238), contrast = 0.05, exposure = 0.6 },
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
@@ -264,8 +264,9 @@ end
 
 -- Eyes get used to a fire as well. The picture is made as bright as the dark ground needs it, so in front of a campfire or right under a lantern
 -- pale skin, white clothes and paper were nothing but white (Brady, 28 Dec 2026: "some things r js too bright, including my skin"; measured on
--- Bigfoot's yard: the moon and the flashlight alone are fine, the fire beside it is what burns). So the picture closes a little as long as such a light is near.
-local FIRE, SHUT = 0.72, 0.9 -- how much of it, and the most it ever closes
+-- Bigfoot's yard: the moon and the flashlight alone are fine, the fire beside it is what burns). So the picture closes a little as long as such a light is near,
+-- down to where faces have their colour. A map that is that dark by itself (Krampus) stays as it is.
+local FIRE, BESIDE, HUNTS = 0.55, -0.1, 0.2 -- how much light closes it all the way, and how bright the picture is then: for people, for a monster
 local fires, firesOf, comes, glare = {}, nil, nil, { want = 0, much = 0 }
 local function fire(d)
 	if d:IsA("PointLight") and d.Range >= 12 then
@@ -295,11 +296,11 @@ local function dazzle(map, eye)
 		elseif d.Enabled then
 			local far = ((p:IsA("Attachment") and p.WorldPosition or p:IsA("BasePart") and p.Position or at) - at).Magnitude / d.Range
 			if far < 1 then
-				sum += d.Brightness * (1 - far) ^ 2
+				sum += d.Brightness * (1 - far * far) ^ 2 -- twenty small bulbs over a square count as much as one fire
 			end
 		end
 	end
-	return math.min(SHUT, FIRE * sum)
+	return math.min(1, FIRE * sum)
 end
 
 -- The cryptid sees a little better in the dark than people do.
@@ -516,7 +517,9 @@ function Night.step(dt)
 	end
 	glare.much = View.ease(glare.much, glare.want, 2.2, dt)
 	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
-	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - glare.much - (shot and 0 or dim), 4, dt)
+	local open = look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - (shot and 0 or dim)
+	open -= math.max(0, open - (monster and HUNTS or BESIDE)) * glare.much
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, open, 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
 	local hunger = now.hunger
 	now.hunger = View.ease(hunger, monster and View.char() and View.char():GetAttribute("Hunger") == "On" and 1 or 0, 5, dt)

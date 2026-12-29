@@ -53,7 +53,7 @@ local function bands(char)
 		local limb = char:FindFirstChild(name)
 		if limb and not limb:FindFirstChild("Band") then
 			local band = Instance.new("Part")
-			band.Name, band.Size, band.Color, band.Material = "Band", Vector3.new(limb.Size.X * 1.07, 0.2, limb.Size.Z * 1.07), Color3.fromRGB(206, 198, 176), Enum.Material.Fabric
+			band.Name, band.Size, band.Color, band.Material = "Band", Vector3.new(limb.Size.X * 1.07, 0.2, limb.Size.Z * 1.07), Color3.fromRGB(158, 152, 135), Enum.Material.Fabric
 			band.CanCollide, band.CanQuery, band.CanTouch, band.Massless, band.CastShadow = false, false, false, true, false
 			local weld = Instance.new("Weld")
 			weld.Part0, weld.Part1, weld.C0, weld.Parent = limb, band, CFrame.new(0, string.find(name, "Arm") and -limb.Size.Y * 0.1 or limb.Size.Y * 0.12, 0), band
@@ -90,7 +90,7 @@ end
 -- full white under the lamps that dark wood needs (Brady: "some things r js too bright, including my skin"). Can run again: what came late is done then.
 local function calm(c)
 	local h, s, v = c:ToHSV()
-	return v > 0.5 and Color3.fromHSV(h, s, 0.5 + (v - 0.5) * 0.44) or c
+	return v > 0.5 and Color3.fromHSV(h, s, 0.5 + (v - 0.5) * 0.25) or c -- 0.44 until 28 Dec 2026
 end
 local LIMBS = { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" }
 function Avatars.night(char)
