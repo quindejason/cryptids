@@ -6,6 +6,7 @@ local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Roll = require(script.Parent.Roll)
 local Skip = require(script.Parent.Skip)
+local Brief = require(script.Parent:WaitForChild("Brief"))
 local Sounds = require(script.Parent.Sounds)
 local State, Config, Art = View.State, View.Config, View.Art
 
@@ -23,7 +24,8 @@ local claws = View.image(middle, Art.Claws, { AnchorPoint = Middle, Position = U
 local function line(size, height, color)
 	return View.text(middle, size, { AnchorPoint = Middle, Size = UDim2.new(1, 0, 0, height), TextColor3 = color or View.Bone, TextTransparency = 1, ZIndex = 4 })
 end
-local small, big, under, last = line(22, 30), line(66, 84), line(24, 70), line(19, 30)
+local small, big, under = line(22, 30), line(66, 84), line(24, 70)
+local brief = Brief.new(gui) -- the monster's abilities, while it waits
 local whose = line(15, 44) -- whose story this is, under the title
 local rule = View.frame(middle, { AnchorPoint = Middle, BackgroundColor3 = View.Red, ZIndex = 4 })
 local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.905), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, RichText = true, ZIndex = 3 })
@@ -220,13 +222,13 @@ function Story.step(dt)
 	local phase, left, role = View.phase(), View.left(), View.role()
 	local info = View.info()
 	local goal = 0
-	for _, l in { small, big, under, last, whose, caption } do
+	for _, l in { small, big, under, whose, caption } do
 		l.TextTransparency = 1
 		l.TextXAlignment = Enum.TextXAlignment.Center
 	end
 	edge.Transparency = 1
 	big.TextSize = 66
-	small.Position, big.Position, under.Position, last.Position = UDim2.new(0.5, 0, 0.5, -92), UDim2.new(0.5, 0, 0.5, -20), UDim2.new(0.5, 0, 0.5, 56), UDim2.new(0.5, 0, 0.5, 112)
+	small.Position, big.Position, under.Position = UDim2.new(0.5, 0, 0.5, -92), UDim2.new(0.5, 0, 0.5, -20), UDim2.new(0.5, 0, 0.5, 56)
 	stamp.Visible, scrap.Visible, report.Visible, verdict.Visible, title.Visible = false, false, false, false, false
 	if file then
 		file.Visible = false
@@ -243,6 +245,7 @@ function Story.step(dt)
 		lastPhase = phase
 	end
 
+	brief(phase == "HeadStart" and role == "Cryptid" and info or nil, gui.AbsoluteSize.Y / 2 - 48 * middle.UIScale.Scale)
 	if phase == "Pick" then
 		local t = Config.Times.Pick - left
 		goal = t < Roll.PickedAt and 0.45 or left < 0.35 and 1 or 0.62
@@ -301,12 +304,10 @@ function Story.step(dt)
 	elseif phase == "HeadStart" and role == "Cryptid" then
 		goal = 0.88
 		slash(0.16, 600)
-		small.Position, big.Position = UDim2.new(0.5, 0, 0.5, -112), UDim2.new(0.5, 0, 0.5, -44)
+		small.Position, big.Position = UDim2.new(0.5, 0, 0.5, -204), UDim2.new(0.5, 0, 0.5, -138)
 		say(small, "They know you're here", 1, View.Bone)
 		say(big, "You wake in " .. math.ceil(left), 1, Color3.fromRGB(214, 62, 50))
-		draw(1, 420, 16)
-		say(under, info and info.Sense or "", 1, View.Bone)
-		say(last, info and info.Ability.Name .. ": " .. info.Ability.Tip or "", 0.7, View.Bone)
+		draw(1, 420, -78)
 	elseif View.hunting() and role == "Survivor" then
 		if not View.alive() and not Eyes.watching then
 			goal = 0.96
