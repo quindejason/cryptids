@@ -122,10 +122,8 @@ Config.Noise = {
 Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
--- Rest: times the wait after an ability. After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
--- Until then five of them had a list of their own for the first (Few): what was more than the group is in their own numbers now
+-- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
 Config.Group = {
-	Rest = { 1.5, 1.5, 1.35, 1.15, 1, 0.88, 0.76 },
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
@@ -133,8 +131,12 @@ function Config.group(what, survivors)
 	local list = Config.Group[what]
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
-function Config.rest(_, seconds, survivors)
-	return seconds * Config.group("Rest", survivors)
+-- How long his abilities rest, by survivors at the start: times Config.Cryptids.<id>.Few, only where it is written. The powerful ones rest as long as in version 683, what somebody can get out
+-- of by themselves comes back sooner: the chain (break it), the Count (stand still), the Wendigo's voices (don't go) (Brady, 29 Dec 2026, 03:33 and 03:35 ET: "things that have any
+-- easy way out ... u should lower the cooldown", "keep cooldowns mostly the same ... the more powerful ones can stay"). Nothing rests longer than in 683, for no group
+function Config.rest(id, seconds, survivors)
+	local few = Config.Cryptids[id].Few
+	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
 end
 
 Config.Kill = {
@@ -373,13 +375,14 @@ Config.Cryptids = {
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
+		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
 		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
 		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
 		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
-		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less. Cooldown: 32 until then
+		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 38, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 32, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
 			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
@@ -403,7 +406,11 @@ Config.Cryptids = {
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Ability = { Name = "Whiteout", Cooldown = 32, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
+		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
+		-- Only survivors see less in it since 29 Dec 2026 (Brady: "decrease whiteout visibility for players"). Blinds: the air lets them see so many times as far as before, 0.5 is as
+		-- thick as it gets. Snow: how hard it blows in their faces, 1 = the Wendigo's storm. Measured together: the Yeti to about 22 studs (40), a person to 27 (45).
+		-- Sees: he sees so many times as far as they did before
+		Ability = { Name = "Whiteout", Cooldown = 32, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
@@ -435,8 +442,9 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Wider = 0.08, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 20 s, 15 with seven
-	Ability = { Name = "Count", Cooldown = 20, Pace = 0.35, -- Pace: how much of his speed is left while he counts
+	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 18 s, 10.8 with seven (23 and 13.8 before 29 Dec)
+	Few = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 }, -- Config.rest
+	Ability = { Name = "Count", Cooldown = 18, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. Whoever moves while you count is marked, through every wall. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
@@ -463,7 +471,7 @@ Config.Cryptids.Wendigo = {
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
+	Ability = { Name = "Voices", Cooldown = 10, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
@@ -499,9 +507,10 @@ Config.Cryptids.Krampus = {
 	-- Worked out, 28 Dec 2026: he walked at them with half his speed while he pulled (Pace 0.5, Reel 7), 15 studs a second together, so everybody was in reach of
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
-	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds). So 24 s: 36 with two, 18 with seven
-	Ability = { Name = "Chain", Cooldown = 24, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
-		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
+	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
+	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
+	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Look at somebody until the brackets close, then throw. It reels them in. Walls and trees break it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
