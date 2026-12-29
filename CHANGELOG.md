@@ -2137,3 +2137,6 @@ On `main`, **not in the place, not run in play.**
   - Count 23 / 21.9 / 13.8 > **18 / 17.1 / 10.8**. Voices 13 > **10** for every group.
   - As in 683: Ground slam 48 / 42 / 30, Scent 51.2 / 44.8 / 32, Whiteout and Snow Burrow 51.2 / 38.4 / 32, Chilling Whistle 30 / 28.5 / 18, Hunger 40, Borrowed face 28, Lunge 30. The Naughty List is the tasks thread's (20 plus the reading).
   - `Config.Group.Rest` is gone, so nothing rests longer than in 683 for a small group. They get their break from `After` and `Pace`.
+## 2026-12-29 03:30 ET | bradyf81's Claude (Skinwalker)
+**A new finisher for the Skinwalker, on branch `haired-skinwalker` only.** Brady: "make the skinwalker kill better". He lifts them by the arms to his face, his neck ticks over, one hand tears the face away and he folds up behind his hair; then the copy walks off as before. Built in Blender, clip sent to Brady, no answer yet. Notes: `method/builds/double.md` on the branch. Camera notes are in `MESSAGES.md`.
+**Untested:** everything in Roblox, the sound (it was cut for the old movement), other player sizes, next to a wall.
