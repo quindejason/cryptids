@@ -23,23 +23,32 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 6. Put the new text below, with the date, and add a line to `CHANGELOG.md`.
 7. **Home pictures:** Roblox picks from the active set by itself. Add a picture only for something big, and leave at least 7 days between changes. Name, price and age questionnaire are not part of this step.
 
-## The text that is on the page (29 Dec 2026, 00:23 ET, version 682)
+## The text that is on the page (29 Dec 2026, 00:49 ET, put there by Brady)
+**The title is Brady's:** "[EL SILBÓN] Who's Hunting You Tonight?", with him as the first picture (Brady, 00:48 ET). Leave the title and the order of the pictures alone. If another monster takes off, Brady swaps the name in the brackets. The description goes with it: El Silbón first, then the other five.
 Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it clear YOU PLAY AS THE MONSTER"*, and *"it's very important in our advertising it's clear that U CAN BE THE MONSTER"*. So the first line always says that. Short text under the game's name (its own field): "You can be the monster".
-> 👹 YOU CAN BE THE MONSTER.
+> YOU CAN BE THE MONSTER.
 >
-> The monster roulette spins. It stops on a legend, and one player in your lobby BECOMES it. Maybe your best friend. Maybe YOU.
+> If his whistle sounds far away... he's right behind you.
 >
-> 👁 PLAY AS THE MONSTER: hunt everybody else as Krampus, Bigfoot, the Yeti, the Skinwalker, El Silbón or the Wendigo. Each one hunts in its own way.
-> 🔦 OR SURVIVE THE NIGHT: work together, finish the mission and make it out before it finds you.
-> 🎟 Not picked? Your chance to be the monster goes up every round you play.
-> 🗺 Every monster has its own map, story and ending.
+> Every round, one monster is chosen and one of YOU becomes it. Everyone else has to hide, finish the tasks and escape before they're caught.
 >
-> 🫁 NEW: quicker, clearer jobs with skill checks, hiding doors you peek through, and a whistle that gets louder the farther away he is.
+> 👁️ WHO'S HUNTING YOU TONIGHT?
+> 🦴 EL SILBÓN - the fainter the whistle, the closer he is
+> 🔔 KRAMPUS - he knows who's been naughty
+> ❄️ WENDIGO - that voice isn't your friend
+> 🎭 SKINWALKER - it can look like any of you
+> 🌨️ YETI - it hunts inside the blizzard
+> 🌲 BIGFOOT - the woods are his
 >
-> 3 to 8 players. Grab your friends, use headphones, and don't trust every voice you hear.
+> 🔦 Hide, hold your breath and don't make a sound
+> 🔧 Finish the tasks and get out alive
+> 🩸 Or be the monster and catch them all
 >
-> 🛠 Early playtest: tell us what you think! New monsters are coming.
+> 👥 3 to 8 players. Bring friends, and don't trust them.
+> 🎧 Headphones recommended
+>
+> 👍 Like and favorite for more monsters!
 
 **Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
 
-**Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out. When more monsters are in the draw again, their names go back into the 👁 line.
+**Next change:** there is no NEW line in it any more, and it fits version 683 as it is. Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.

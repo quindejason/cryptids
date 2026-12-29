@@ -112,7 +112,7 @@ local out = make("AudioDeviceOutput", {}, voice)
 make("Wire", { SourceInstance = voice, TargetInstance = out }, voice)
 local sounding = 0
 local function sound(take, volume)
-	local loud = prefs and math.clamp(prefs.Sound / 10, 0, 1) or 1
+	local loud = prefs and prefs.volume("Loud") or 1
 	if not voice.IsReady or loud <= 0 then
 		return
 	end
@@ -400,7 +400,7 @@ task.spawn(function()
 	local client = ReplicatedStorage:WaitForChild("Client", 20)
 	local mine = client and client:WaitForChild("Prefs", 20)
 	local fine, Prefs = pcall(require, mine)
-	if fine and type(Prefs) == "table" and type(Prefs.Sound) == "number" then
+	if fine and type(Prefs) == "table" and type(Prefs.volume) == "function" then
 		prefs = Prefs
 	end
 end)

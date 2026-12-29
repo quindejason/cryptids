@@ -259,7 +259,7 @@ end
 function Asks.Loaded(player)
 	player:SetAttribute("Loaded", true)
 end
--- What they set for themself (Client/Prefs). Only these five, only in these ranges, whatever the client sends.
+-- What they set for themself (Client/Prefs). Only these six, only in these ranges, whatever the client sends.
 function Asks.Prefs(player, t)
 	if type(t) ~= "table" or not Save.get(player) then
 		return
@@ -267,7 +267,7 @@ function Asks.Prefs(player, t)
 	local function whole(x, low, high, normal)
 		return type(x) == "number" and x == x and math.clamp(math.floor(x), low, high) or normal
 	end
-	local clean = { Sound = whole(t.Sound, 0, 10, 10), Mouse = whole(t.Mouse, 1, 10, 5), Shake = whole(t.Shake, 0, 2, 2), Voices = t.Voices ~= false, Low = t.Low == true }
+	local clean = { Loud = whole(t.Loud, 0, 100, 100), Music = whole(t.Music, 0, 100, 100), Mouse = whole(t.Mouse, 1, 10, 5), Shake = whole(t.Shake, 0, 2, 2), Voices = t.Voices ~= false, Low = t.Low == true }
 	Save.change(player.UserId, HttpService:GenerateGUID(false), function(now)
 		now.prefs = clean
 	end)
