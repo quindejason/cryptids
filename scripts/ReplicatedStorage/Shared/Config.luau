@@ -532,6 +532,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
+		Group = "Small", -- Config.Group
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
@@ -563,6 +564,7 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
+	Group = "Small", -- Config.Group
 	Speed = 16.7, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
@@ -627,6 +629,7 @@ Config.Cryptids.Krampus = {
 	Called = "Krampus",
 	Place = "Glockenau, Austria",
 	Year = 1987,
+	Group = "Small", -- Config.Group
 	Speed = 16.2, -- 17 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
@@ -667,6 +670,7 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
+	Group = "Small", -- Config.Group
 	Speed = 15.1, -- 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,
