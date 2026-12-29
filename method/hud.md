@@ -18,6 +18,7 @@ From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md
 - A tap is under 0.32 s and under 16 pixels, on no button. In a skill check any tap is the press (`Client/Beat`).
 - **An ability is canceled with its own button**, which is amber and says "Cancel" while that is possible. Two taps within 0.45 s are one. No text in the middle for it.
 - What would only name a button ("Throw the chain") doesn't stand in the middle on a phone: that button's ring pulses (`View.hint`).
+- **A skill check is small and lies at the bottom edge,** so that you see who comes (Brady, 29 Dec 2026, 16:01 ET: "the skill checks take up too much screen rn reduce their size pls"). The circle is 88 pixels on a phone of 375 to 440 (it was 150), 106 on a tablet, about an eighth of the height on a computer. `SMALL` and `dialScale` in `Client/Beat`; the words shrink less than the circle.
 - **Two round buttons never overlap:** all sizes and places are in one table, `View.Spot`; `tools/thumbs.py` works them out for every phone.
 
 **During a kill** every hint, sign and the dot are hidden.

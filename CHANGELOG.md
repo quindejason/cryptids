@@ -2468,3 +2468,8 @@ On branch `claude/project-thread-54mlgb`, from `step3` (1cc60304). **Not run in 
 - **New tool `DevTools/Watch`:** how often somebody gets away after the first hit, alarms of the last jobs, his top speed.
 - **Played:** Bigfoot against 2 at 15.8, four rounds: 294, 395, 278, 282 s, 1 of 8 got away. Wendigo against 7: 341 s, 5 of 7 got away, top speed 18.5 with wind and Hunger. The alarm of the last job: Krampus, Wendigo, Yeti. Yeti's burrow: 13 dives at doorways, never in a house, he could walk on every time. In the real place: Krampus's film to the hunt, the lobby on a PC and on an iPhone 17 Pro, the shop there by tapping. No script errors anywhere.
 - **Not tested:** the odds menu after the first finished round, a real phone, real players.
+
+### 2026-12-29 16:12 ET | bradyf81's Claude (phones) | Smaller skill checks
+- Brady, 16:01 ET: they are good, but take up too much of the screen. The circle is 59 % of its size on a phone and three quarters on a computer, the panel two thirds, and it lies closer to the bottom edge. Times and zones are as they were.
+- `Client/Beat` and one line in `Client/View` (`Times`: a group smaller than the screen would make it).
+- **Seen in play:** closing ring and hold on an iPhone 7, hold on a 16 Pro Max and a tablet, all three on a 17 Pro, the bouncing mark on a computer. After that the bar was moved 3 units further below the line of text, not seen again. Not on a real phone.
