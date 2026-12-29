@@ -23,7 +23,7 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 | Snow mound, burning juniper | 759b71c7 | yes, own copy, 29 Dec 08:10 |
 | Solid props, vaults, slipping past, train | 5df50039 | yes, own copies of all six maps with every step of `StepTwo`, 29 Dec 09:20: `method/builds/collisions.md`. Its bot rounds on Bigfoot's map are owed, mine are below |
 
-## Whole bot rounds with everything joined (29 Dec, 08:06 to 09:45 ET)
+## Whole bot rounds with everything joined (29 Dec, 08:06 to 10:03 ET)
 Own copies, one map each, after `StepTwo`. "Got away / seconds". No errors on client or server on any map.
 
 | Map | 2 survivors | 7 survivors | Step one: 2 / 7 |
@@ -32,6 +32,13 @@ Own copies, one map each, after `StepTwo`. "Got away / seconds". No errors on cl
 | Yeti | 0 / 244 | 4 / 331 | 0/155, 1/319 |
 | El Silbón | 1 / 344 | 6 / 311 | 2/326, 6/255 |
 | Wendigo | 0 / 168 | 4 / 334 | 0/279, 3/373 |
+| Skinwalker (haired body) | 0 / 274 | 1 / 441 | 1/229, 5/344 |
+| Bigfoot | 0 / 178 | 0 / 318 | 0/242, 0/427 |
 
-One round each, so they show a direction, not a balance. El Silbón is weak against many, the Wendigo quick against two. Seen in pictures on all four: being caught, watching the others, the end by the clock, the closing scene, back to the lobby.
+One round each, so they show a direction, not a balance. Bigfoot is too strong, the Wendigo quick against two, El Silbón weak against many. Seen in pictures on all six: being caught, watching the others, the end by the clock, the closing scene, back to the lobby.
 Found on the way: a flare next to a kill lit monster and victim white (`Effects.On.Flare`, light 7, now 2.6; the new value has not been seen yet). Open, small: El Silbón squats so high in his closing scene that he seems to sit on nothing.
+
+## The real maps had no `Unit` marks (29 Dec, 10:10 ET)
+`Forge` gives every part the number of the thing it belongs to (`Unit`). The parts in the shared place had none, the test copies have them. `PropMends`, `Limbs` and `MoreHides` read them, so in the shared place the first run made 216 bodies instead of 50 on Bigfoot's map and no rock smaller. Nothing of it was saved.
+**Mended:** `art/source/tools/units.py` reads the marks out of the copies, uploaded as 92938690261058. In Edit each real part got the number of the part with the same name at the same place (39,795 of 42,665 rows, off by less than 0.06 studs). The rest (what the copies had already moved, plants and stones of the Wendigo that lie elsewhere) was grouped by name and place; where the maps are alike the number of groups is the same as in the copy. After that a dry run of `PropMends` gave the numbers of the copies on five maps; the Wendigo's has 5 tall rocks instead of 12, because its stones lie elsewhere.
+**So:** before any builder that reads `Unit` runs on a map, count the parts that have it. And the Wendigo's copy isn't the real map: its train is the older open one. A whole round on the real map is owed.
