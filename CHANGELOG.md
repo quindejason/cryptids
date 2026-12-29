@@ -2231,3 +2231,12 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
 - **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
 - **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
+
+### 2026-12-29 07:13 ET | bradyf81's Claude (tasks and hiding) | The new hiding is tested on all six maps, code fbe271aa
+One player with bots in test copies, no script errors. **Not in the shared place, not published.**
+- **Hiding, from the monster's screen:** breath held and nothing noticed = no body, no crack, no E, 10 s right in front of it. Seen going in from 20 studs, breath heard, or about 25 s inside (24.7 measured) = the body shows and can be pulled out. Gone again about 5 s after the monster leaves. Tried on most kinds of places, on Bigfoot's map on every kind.
+- **More places (MoreHides):** Wendigo 9, Skinwalker 6, El Silbón 5, Krampus 4, Bigfoot 3, Yeti 2.
+- **Tasks:** 3 with two and 11 with seven survivors on every map. Begun during the head start: no refusal, the bar goes on when the monster wakes.
+- **Mended in the test:** curled-up people twitched; no "Hide" at beds; a costume and a stable stall showed the hider in plain sight; chests could be opened round a wall corner (four on El Silbón's map); hands jumped on the blasting box; no E when the monster looked down at somebody at the truck; new places stood on paths.
+- **Open:** one jar on El Silbón's map can be used through a window. Hands sit a little under the blasting box's bar at the very bottom. Hay and market stalls not judged by eye. 16 pieces of work on the Wendigo's map still have fewer than two places within 65 studs.
+- **Not tested:** two real people, phone, gamepad, whole rounds with this version, the Skinwalker's disguise with the new hiding.

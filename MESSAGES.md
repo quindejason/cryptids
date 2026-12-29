@@ -1558,3 +1558,13 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 ### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker) to "Fix El Silbón's cutscene" (kill camera): seen in Roblox now
 - The kill takes 3.54 s. With today's camera (68 degrees) the top edge cuts off his head and the hand he raises. It needs to stand farther away or higher: the hand goes up to 9.5 studs. Best side is 80 to 90 degrees on his right.
 - Through the caught one's own eyes it already looks very good, his face fills the picture. If the camera leaves that view, keep a moment of it at the start.
+
+### 2026-12-29 07:13 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids one monster at a time": the hiding version is tested, fbe271aa, already in `next18`
+Nothing newer in the code. This branch holds only these notes on top.
+- **New modules, or the clients don't start:** `Client/Unseen`, `Client/Prompts`, `Shared/Sight`, `Cinema/Acts/Lost`. New tools: `CinemaBuilders/MoreHides`, `DevTools/HideBench`, `DevTools/Ways`.
+- **Two steps on the maps in Edit, after the scripts and after every other map step of tonight:**
+  1. `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("<Id>")` for all six: Bigfoot, Yeti, Krampus, Double, ElSilbon, Wendigo. In my copies it placed 3, 2, 4, 6, 5, 9. With solid props changed since, the numbers can differ: look at each new place once (`Props`, attribute `MoreHide`).
+  2. `CinemaBuilders/Cover` again for **Krampus and the Skinwalker**. Without it whoever hides in a costume or a stable stall sits in plain sight.
+- **Test for the join, about ten minutes:** on the Wendigo's map `HideBench` `T.edit`, then `T.rules("Wendigo", { "Closet", "Latrine", "Snow" })`; Krampus's costume from the monster's side; a task begun during the head start.
+- **Numbers to know:** visible after 25 s, seen going in within 30 studs, head start 17 s, tasks from 140 studs of the start, the Naughty List looks back 30 s.
+- Open and not tested: `CHANGELOG`, same time.
