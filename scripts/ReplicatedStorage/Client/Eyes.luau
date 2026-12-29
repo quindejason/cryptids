@@ -292,9 +292,9 @@ function Eyes.step(dt)
 			local sprint = char:GetAttribute("Sprinting")
 			local them = View.cryptid()
 			local close = (View.face() or not them or them:GetAttribute("Masked")) and 0 or Eyes.close(char, them) -- a wider picture would give the Skinwalker away
-			camera.FieldOfView = View.ease(camera.FieldOfView, math.max(sprint and 78 or 70, 70 + 28 * close), 7, dt)
+			camera.FieldOfView = View.ease(camera.FieldOfView, math.max(sprint and not GuiService.ReducedMotionEnabled and 78 or 70, 70 + 28 * close), 7, dt)
 			local t = os.clock() * (sprint and 13 or 8.5)
-			local amount = math.clamp(speed / 17, 0, 1) * 0.13
+			local amount = math.clamp(speed / 17, 0, 1) * 0.13 * (GuiService.ReducedMotionEnabled and 0 or Prefs.shake())
 			local shift
 			tipped, shift = thrown()
 			if hum then -- a new body comes in pieces
@@ -361,11 +361,12 @@ function Eyes.step(dt)
 
 	-- all of it goes into "tipped", so that CryptidsUntip takes it off again. Laid on by itself the lean added up, frame by frame: whoever climbed over something looked at the ground
 	if (Eyes.lean or 0) > 0 and mode == "Survivor" then -- on the way through a window (Client/Vault)
-		tipped *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
+		local lean = Eyes.lean * (GuiService.ReducedMotionEnabled and 0 or 1)
+		tipped *= CFrame.Angles(-lean * 0.6, 0, -lean)
 	end
 	Eyes.shake = math.max(0, Eyes.shake - dt * 1.4)
 	if Eyes.shake > 0 then
-		local s, t = Eyes.shake * 0.05 * Prefs.shake(), os.clock() * 31 -- full, less or none: the settings page (Client/Prefs)
+		local s, t = Eyes.shake * 0.05 * (GuiService.ReducedMotionEnabled and 0 or Prefs.shake()), os.clock() * 31 -- full, less or none: the settings page (Client/Prefs)
 		tipped *= CFrame.Angles(math.noise(t, 1) * s, math.noise(t, 7) * s, math.noise(t, 13) * s)
 	end
 	if tipped ~= CFrame.identity then

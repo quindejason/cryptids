@@ -192,7 +192,7 @@ local function server(o)
 	function g:BindToClose(f)
 		table.insert(S.closers, f)
 	end
-	local loaded = { Config = Config, Actors = Actors, Files = { GroupGift = 50 } }
+	local loaded = { Config = Config, Actors = Actors, Tally = { shop = function() end }, Files = { GroupGift = 50 } }
 	local scripts = setmetatable({}, { __index = function(_, n)
 		return n
 	end })

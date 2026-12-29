@@ -2502,6 +2502,25 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Of 100 ways to run, cover within 3 seconds, before and after:** Skinwalker 26 to 62, El Silbon 45 to 69, Wendigo 50 to 63, Bigfoot 50 to 72, Krampus 66 to 78, Yeti 67 to 81. A calculation on the map, not real chases. Main squares, roads and the ground round the tasks stay open on purpose.
 - **Tested and not tested, how it works, all numbers:** `method/builds/sight-breaks.md`.
 
+### 2026-12-29 17:35 ET | bradyf81's Claude (phones) | Skill checks: harder, even bands, no black gap (waits for Brady's OK, not in `step3`)
+- Brady, 17:17 ET: the bars are badly proportioned, a black gap in the closing ring, the area too big, and "I think they should be kinda hard or else no noise is made and krampus ability is kinda bad". This takes back the easier sizes of today.
+- **What:** `Client/Beat` (five equal bands, no dark edge on the zones, the ring closes in 1.05 s, the tube fills in 1.3 s), `Config.Tasks` (`Within`, `Touch`, `Usual`), `BOTS_SLIP` in `Game/Kit` 0.02 to 0.047 a second. An ordinary player misses one in five instead of one in eleven, a task takes 25 s instead of 24, a final 66 instead of 63.
+- **Seen in play:** all three on an iPhone 17 Pro and on a computer. A simulated hand, 85 and 70 ms off, missed 11 of 51.
+- **Not tested:** a real phone, real people, whole bot rounds with the new number. More misses make every monster a little stronger, Krampus the most.
+
+### 2026-12-29 17:44 ET | bradyf81's Claude (phones) | Three checks a task, five in an escape task, a bar that always moves (waits for Brady's OK, not in `step3`)
+- Brady, 17:31 and 17:32 ET: the white lines thinner, the perfect zone of the bouncing mark smaller, and "make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks, space it out so there's 3 skill checks per normal task and 5 for an escape task".
+- **The bar:** it did move, but 2 % a second, and more than half came in jumps. Now it fills 3.2 % a second by itself (escape task 1.3 %), three quarters of it without a check, and counts up in numbers. `Config.Tasks.Takes` (24 and 60 s for an ordinary player), `Checks`, `Gap`, `Final`; `Every` is gone, `Alone` is worked out.
+- **The checks** are spread over the bar, not over the clock (`plan` in `Client/Work`). Several at one task share them; everybody has their own three in a grave. The server counts no more than that (`hits` in `Game/Kit`), bots miss as often as an ordinary player (`job.slips`).
+- **Looks:** white lines half as thick; the blue of the bouncing mark is one piece as wide as it counts (it was drawn twice as wide); the tube fills faintly instead of with a white column; no ticks on the bar.
+- **Worked out, not played by people:** 0.6 misses in a task and 1 in an escape task, 1.6 in a minute of work (1.2 in version 722).
+- **Seen in play on an iPhone 17 Pro:** a candle task with 3 checks in 23 s, boots with 3 in 19 s, the church bell with 5 in 55 s.
+- **Not seen yet:** the narrower blue and the faint filling. **Not tested:** a computer, several at one task, whole bot rounds, a real phone.
+
+### 2026-12-29 17:53 ET | bradyf81's Claude (phones) | Closing ring: slower, smaller, yellow largest (approved by Brady, 17:46 ET; not in `step3` yet)
+- It takes 1.2 seconds instead of 1.05 until the rings meet, the zone is an eighth narrower. Of its width 14 % are blue, 38 % green, 48 % yellow (`Config.Tasks.Ring`). In seconds the zone is the same, so about one in five is still missed.
+- **Seen in play on an iPhone 17 Pro:** the ring (with 13 % and 35 %), the narrower blue of the bouncing mark, the faint filling of the tube. **Not seen yet:** the blue at least 1.8 pixels wide, and the line of the tube at 2 pixels (at 1.5 it vanished for single frames).
+- Brady hasn't said yet whether the other two get the same proportions.
 ### 2026-12-29 17:05 ET | bradyf81's Claude (max quality) | Step 3 is whole and saved: version 722, not published
 - **In the shared place since 15:55:** the lobby's menus in one column at each edge, smaller and solid skill check rings, the six films with a flare, the less open maps on all six (`CinemaBuilders/SightBreaks`, then `SmallMaps` for the Wendigo and Bigfoot), second part of the phones. Test switches off, clean state checked.
 - **Fixed on the way:** in the Skinwalker's film the one with the crank stood knee-high in the air (`Films/DoubleCrowd` asks only the terrain now). Invisible slopes hung before his trucks after the rocks there were cleared (`Game/Low` ties a slope to what it leads down to). His lunge could kill one second after his first hit: a leap waits as long as the next blow now (`Strikes` in `Config`, `hurt` in `Game/Combat`).
@@ -2520,6 +2539,12 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
 - Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
 
+### 2026-12-29 18:04 ET | bradyf81's Claude (phones) | A calm view for every monster, larger buttons on phones (for tonight's update, not seen in Studio yet)
+- **Why:** players sent a voice message: as the Yeti "I was motion sick because every time I walked the screen was making me feel sick", and on a phone what is in the middle when you want to hide "was really small".
+- **Found:** the Yeti's view leaned 2.4 degrees to each side, moved half a stud sideways and dipped with every step, about once a second. The numbers in `Moves` (`sway`) move only the body that others see.
+- **View:** `STEADY` in `Cinema/Hands` is the most a walk may move the player's own view, for all monsters: 0.4 degrees, 0.05 studs sideways. Hands, steps and the body keep their weight. "Screen shake" in the settings now covers the walk too, for survivors as well. Reduced Motion on the device: no walk, no shake, no wider picture while running.
+- **Phones:** the prompt (hide, search, get out, tasks) is a real button with a border and at least 84 pixels high instead of 59, its letters 23 instead of 16. All round buttons are 18 % larger on phones: attack, breath and climb 80 pixels or close to it, none under 54. `tools/thumbs.py`: nothing touches on five screens.
+- Merged with `step3` (version 722 and what came after).
 ### 2026-12-29 18:09 ET | bradyf81's Claude (max quality) | `step3`: clock for survivors, longer small rounds, longer wait with three, breath while crouching
 - Brady said yes to all four at 18:06 ET.
 - **Clock:** survivors and spectators see the time at the top in the middle, where the monster has it: small and faint, full size and red in the last minute (`Client/Hud`). This replaces "survivors never see the clock" of 28 Dec.
@@ -2528,3 +2553,37 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Breath:** 1.5 times as fast while crouching (`Config.Survivor.Low`), not in a hiding place.
 - **Measured in the shared place:** the first breath in a hiding place is heard 2.57 to 2.68 s after going in, five places, also when the place before was left after 1.2 and 1.9 s. Eight bot rounds with vaulting without a limit: no stamina came back on the way over, nobody went over the same thing more than twice.
 - **Bot rounds with the milder numbers, got away / seconds:** Krampus (`Smallest`) 2: 0/193, 1/410; 3: 1/403. El Silbón (`Small`) 2: 0/341; 3: 2/316.
+
+### 2026-12-29 18:15 ET | bradyf81's Claude (max quality) | `step3`: the lobby timer as Brady decided at 18:14 ET
+- Replaces the point "Wait" of my entry before this one. `Config.Wait.People`: 75 s with 3 people, 65 with 4, 55 with 5, 45 with 6, 35 with 7, 10 when full. The same between two rounds.
+- Each one who joins adds 15 s, but never more than the time for the new number of people (`Config.waits`, `Game/Round`).
+- `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
+- The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
+- Not tried in Studio yet.
+
+### 2026-12-29 18:25 ET | bradyf81's Claude (numbers) | `step3`: funnels for Roblox's dashboard, where players leave
+- Brady, 17:42 ET: "can u set up funnels to see when ppl leave and stuff". How to read and change them: `plan/NUMBERS.md`.
+- **Seven funnels** in `Game/Tally`: Onboarding, Round, After being caught, First task, Getting away, Monster's round, Shop. **Two single events:** `LeftAt` (where somebody was when they left, and how long they had been there) and `ShopItem` (looked at, pressed buy, bought).
+- **One to three lines each** in `Game/Round`, `Purse`, `Odds`, `Choice`, `Leave`, `Anywhere` and `Client/Purse`. Roblox's own analytics only, nothing about a person. Every call is caught, an error only writes a warning. Rounds with bots don't count.
+- **Found while testing and changed:** "First task" was a step inside two other funnels. Somebody who never did one but stayed would have counted as having done it. It has its own funnel now. "Got away" counts only when the last work was open, not when the monster left the game.
+- **Seen in a Studio copy** (one person, three bots, El Silbón, five rounds): every step of every funnel in order except "First hit" and "Caught everybody" (only outside Studio), the shop with a purchase for Evidence, `LeftAt` "Hunt, as the monster" after a kick. No warning from `Game/Tally`.
+- **Outside Studio:** `tally_test` 207 passed; shop, odds, choice and lessons pass. `countdown_test` fails since `Config.Times.Countdown` is gone (0b231ffa), not because of this.
+- **Not tried:** the code together with the newest `step3` in Studio (the copy was older), two real people, a phone, live.
+### 2026-12-29 18:18 ET | bradyf81's Claude (max quality) | `step3`: tried in the shared place
+- Clock for survivors: seen on the PC and on an iPhone 17 Pro in the simulator, small and faint at 9:52 and 6:38, large and red under a minute with "One minute is left". Brady's own DEV button lay on top of it on phones and stands to the left of it now (`Client/Dev`, not seen yet).
+- 10 minutes with 2 survivors: 9:56 on the clock 4 s into the hunt. Breath: 0.093 a second standing, 0.149 crouching.
+- Lobby timer: `Config.waits` gives the right seconds in 11 cases (joining, full, leaving). Several real people joining one after the other can't be tried on one PC.
+- Bot round with the milder numbers: Skinwalker (`Small`) against 3: 2 got away in 274 s.
+### 2026-12-29 18:18 ET | bradyf81's Claude (lobby): buttons on phones, "Start now", the time limit explained, signs further apart
+Brady, 18:05 to 18:14 ET. On the branch `claude/project-thread-54mlgb`. **Nothing of it was run in Studio.**
+- **Buttons look like buttons on a phone** (`View.plate`: dark plate, ivory edge, a lip, lights up under the thumb; only on touch). On it: the walk-up line ("See Roblox Plus", "Play chess" ...: 250 x 58 units, at least 46 pixels high), Shop, Inventory, Case files, Settings, the boosts, "Pick your monster", Watch and Lobby for whoever comes late, "Case file" and "Back to the lobby" while watching (43 pixels high, they were 24), "Unlock all of them". The eye on the waiting card has a red one. With a mouse nothing changed. The button of a sign is there from 10 studs, it was 7.
+- **"Start now"** on the waiting card, in the place and on the key of the eye (B, up on a gamepad), with the count "2/3". New `Game/Vote`: everybody who is in the lobby and has loaded has to vote, then it starts 3 s later (`Config.Wait.Voted`). A second press takes it back and the timer goes on where it was. Joined = not voted, left = not counted, cleared at every start and stop. One vote a player, whatever a client sends. `tools/vote_test.py` plays the very lines of `Round.playOne`: 66 checks.
+- **The time limit in the same words everywhere** (`Lessons.Time`): the lobby's card (its rule and one more turn), a line under the pictures at the start of every round, the end of the goals in each case file, the monster's own wake screen ("Stop them until the time runs out, and you win."), the last minute ("Then the monster wins"), and "The time ran out." over the ending when the clock decided it. Two lines of the page's description in `method/PUBLISHING.md`.
+- **Teaching, looked through for what is gone:** no monster items, pull-downs, cans, trees, heartbeat or climbing limit in the cards, tips, case files, wake screens, signs or the films' captions (what is left of them is behind switches that are off). Corrected: only a flare ends the Wendigo's hunger, not light. New: "Behind a house, it hears you less" in the second row, by itself once `Config.Noise.Past` is there; "You can't stay long" for hiding places.
+- **The signs** stand 11.5 studs apart, they were 6.3 (`SPOTS` in `HallSigns`): two nearer the carpet, two further back. Calculated for a phone, a PC and a tablet from the places where people come in, not seen.
+- Checked outside Studio: every script compiles, lessons 271 (273 with the hiding branch), vote 66, choice 13, shop 723; the screens drawn from the real code at six sizes and looked at.
+
+### 2026-12-29 18:28 ET | bradyf81's Claude (max quality) | `step3`: more flares
+- Brady, 18:24 ET: "Make flares a bit more prevalent tho like 7 flares for 2 survivors, and then add 2 more flares per survivor after that". `Config.Stun.Flares`: 7, 9, 11, 13, 15, 17 for 2 to 7. Before: 6, 6, 7, 8, 9, 11. With two or three each of them still begins with one on top.
+- A third lies about in the open (3 to 6), the rest in chests and closets. Every map has the places: chests Wendigo 10, El Silbón 14, Yeti 18, Krampus 20, Skinwalker 23, Bigfoot 32; spots in the open 24 to 65.
+- The lobby branch 54mlgb and the funnels are on `step3`. Yeti (`Smallest`) against 2: nobody got away in 277 s, first caught after 128 s, 178 and 92 s before.

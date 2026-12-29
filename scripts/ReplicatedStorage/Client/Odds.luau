@@ -99,6 +99,7 @@ function Odds.row(order, picture, icon, pressed)
 	local title = View.say(b, 24, { Position = UDim2.fromOffset(110, 8), Size = UDim2.new(1, -110, 0, 28), TextXAlignment = Left, TextWrapped = false, RichText = true })
 	local what = View.say(b, 21, { Position = UDim2.fromOffset(110, 37), Size = UDim2.new(1, -110, 0, 26), TextXAlignment = Left, TextWrapped = false })
 	local line = View.tag(b, 18, { Position = UDim2.fromOffset(110, 64), Size = UDim2.new(1, -110, 0, 40), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top })
+	local _, dim = View.plate(b)
 	local low, strongs = false, true
 	local function lay(to) -- to: a phone
 		if to ~= nil then
@@ -119,6 +120,7 @@ function Odds.row(order, picture, icon, pressed)
 	local over = false
 	local function light()
 		local on = b.Active
+		dim(not on)
 		title.TextTransparency = on and 0 or 0.3
 		what.TextTransparency = on and 0 or 0.35
 		line.TextTransparency = on and 0.15 or 0.35

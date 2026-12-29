@@ -38,6 +38,7 @@ local Actors = require(script.Parent.Actors)
 local Chance = require(script.Parent.Chance)
 local Save = require(script.Parent.Save)
 local Shop = require(script.Parent.Shop)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local C = Config.Odds
 
@@ -350,6 +351,7 @@ function Asks.Boost(player, n) -- n: the one on their button. Not that one any m
 	local o = offer(player)
 	if o.more and n == o.step + 1 then
 		local id = C.Ladder[n].Id
+		Tally.shop(player, "Press", "Boost " .. n, "Robux")
 		if studio then -- at once: Roblox opens no window for what is off sale
 			Save.receipt(player.UserId, HttpService:GenerateGUID(false), climb(n))
 		elseif C.Selling and id > 0 then
@@ -361,6 +363,7 @@ function Asks.Pass(player)
 	local o = offer(player)
 	if o.shop and not o.pass then -- also when it changes nothing for the next draw: it is for good
 		if C.Selling and C.Pass > 0 then
+			Tally.shop(player, "Press", "Odds pass", "Robux")
 			MarketplaceService:PromptGamePassPurchase(player, C.Pass)
 		elseif studio then
 			tryPass[player] = true
