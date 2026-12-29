@@ -514,7 +514,10 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	local down = math.deg((rotation:ToOrientation()))
 	local tilt = near > 0.01 and 18 * near * clamp(1 + down / 22, 0, 1) or 0 -- degrees. Nothing for somebody who looks down already
 	-- never past his own feet: a blow dips the view, his body follows the view, and beyond straight down it would turn round in the middle of the blow
-	eye *= ang(max(cam[1] * less - tilt, min(0, -78 - down)), cam[2] * less, cam[3] * less)
+	-- While he whirls the chain he aims with the middle of the picture: his head hardly turns by itself then, or the point swings past the one he means (29 Dec 2026)
+	self.calm = ease(self.calm or 0, s.aims and 1 or 0, s.aims and 14 or 5, dt)
+	local turns = less * (1 - 0.92 * self.calm)
+	eye *= ang(max(cam[1] * turns - tilt * (1 - self.calm), min(0, -78 - down)), cam[2] * turns, cam[3] * less)
 
 	-- the arms trail behind a quick turn, and keep out of walls
 	local x, y = (self.was or rotation):ToObjectSpace(rotation):ToOrientation()
@@ -817,6 +820,7 @@ function Hands.start(View, Bodies)
 				end
 			end
 		end
+		s.aims = char:GetAttribute("CryptidId") == "Krampus" and char:GetAttribute("Casting") == true and not char:GetAttribute("CastSecond")
 		clean = camera.CFrame
 		local view = camera.ViewportSize
 		local eye, dark = mine:step(dt, root.CFrame, char:GetAttribute("Tall"), clean.Rotation, s, view.X / view.Y)

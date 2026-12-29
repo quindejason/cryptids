@@ -262,11 +262,16 @@ function Bench.aim(far, o)
 				ended = victim and "caught" or "missed"
 			end
 		end)
+		local eyes
+		run:BindToRenderStep("ChainEyes", Enum.RenderPriority.Camera.Value + 20, function()
+			eyes = camera.CFrame.Position
+		end)
 		run:BindToRenderStep("ChainLook", Enum.RenderPriority.Camera.Value - 1, function()
 			local at = them.PrimaryPart and them.PrimaryPart.Position
 			if at then
 				at += moving * (at - me.PrimaryPart.Position).Magnitude / A.Speed * (o.lead or 0)
-				camera.CFrame = CFrame.lookAt(camera.CFrame.Position, at) * CFrame.Angles(math.rad(pitch), math.rad(yaw), 0)
+				-- like the mouse: from his eyes, not from the camera behind him that Roblox moves, and at what the picture showed a moment ago
+				camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, at - (eyes or camera.CFrame.Position)) * CFrame.Angles(math.rad(pitch), math.rad(yaw), 0)
 			end
 		end)
 		task.wait(0.8)
@@ -281,6 +286,7 @@ function Bench.aim(far, o)
 			task.wait()
 		until ended or os.clock() - from > 3
 		run:UnbindFromRenderStep("ChainLook")
+		run:UnbindFromRenderStep("ChainEyes")
 		c:Disconnect()
 		caught += ended == "caught" and 1 or 0
 		table.insert(out, (ended or "nothing") .. (hit and "+" or ""))
