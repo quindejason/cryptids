@@ -254,6 +254,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A Highlight ignores fog.** A dark one makes somebody far away stand out in fog or snow instead of hiding them. To hide by distance, fade the body (`LocalTransparencyModifier`).
 - **A colour worked out on paper is a guess.** The hall's warm, strong light turned a worked-out slate gray nearly white. Set it in the place's own light and look, from every seat.
 - **Look at every line a note can show,** not only the first. The longest one had lost its last word (`TextFits` tells).
+- **A clear ray is not a clear way.** A ray from chest to chest goes through every open window and every gap between two planks. To know whether somebody can be reached, look at what lies under that line as well: something high with a frame round it is a window (`Shared/Between`).
+- **A window's sill is lower than the wall around it, so test the frame 0.2, 0.7 and 1.3 studs in.** Boards of a sill stick out, walls here are 0.4 to 2 studs thick. And the floor to compare with is the lowest just in front of the monster, not whatever chair stands beside it.
+- **To try changed modules in Edit without installing them:** pack them as a model, copy `Shared`, `Client` and `Cinema` into a folder, put the new `Source` into the copies, let the copies require each other (`script.Parent.X`), destroy the folder. Nothing of the place changes.
+- **One curve for both.** What an animation adds on top (here: how far a full sack turns him) belongs in the module that decides the hit, and the animation asks for it. Then they can't drift apart.
 
 ## From writing the teaching (29 Dec 2026)
 - **A screen can be looked at without Studio.** Run the real client script in plain Luau against a small stand-in for Roblox, write out position, size, text and opacity of everything it made, and draw that in a browser over game pictures at 1280x720, 844x390 and 667x375. It showed three faults no reading had: text too small on a phone, a long tip running off the edge, the same picture twice side by side. It says nothing about fonts, input or timing in a real round.
