@@ -27,6 +27,7 @@ local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Vote = require(script.Parent.Vote)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Lessons = require(ReplicatedStorage.Shared.Lessons)
 local Weather = require(ReplicatedStorage.Shared.Weather)
@@ -294,19 +295,27 @@ function Round.playOne()
 	-- player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026). Dev.cut = true ends it at once
 	local here = #readyPlayers()
 	local untilTime = os.clock() + Config.waits(0, 0, here)
+	local shown = untilTime -- when it really starts: earlier, once everybody has voted for it (Game/Vote)
 	phase("Countdown", untilTime - os.clock())
-	while os.clock() < untilTime and not Dev.cut do
+	Vote.open()
+	while os.clock() < shown and not Dev.cut do
 		task.wait(0.25)
 		local is = #readyPlayers()
 		if is < need or test("TestHold") and not Dev.cut then
+			Vote.close()
 			return
 		end
 		if is > here then
 			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
-			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + untilTime - os.clock())
 		end
 		here = is
+		local ends = Vote.ends(readyPlayers(), untilTime, os.clock())
+		if ends ~= shown then
+			shown = ends
+			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - os.clock())
+		end
 	end
+	Vote.close()
 	Dev.cut = false
 
 	-- 2. Pick the monster
@@ -784,6 +793,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
+	Vote.start()
 	Choice.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()

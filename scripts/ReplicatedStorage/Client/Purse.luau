@@ -32,7 +32,6 @@ local Hall = require(script.Parent.Hall)
 local Inspect = require(script.Parent.Inspect)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Files = require(ReplicatedStorage.Shared:WaitForChild("Files"))
-local Lessons = require(ReplicatedStorage.Shared:WaitForChild("Lessons"))
 local Legend = require(script.Parent.Legend)
 local P = View.Config.Pay
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Purse")
@@ -555,7 +554,7 @@ local function fileDraw() -- the leaf that is open, written anew
 		for i, line in file and file.Goal or {} do
 			add(i == 1 and "What you have to do", i .. ". " .. line)
 		end
-		add(false, Lessons.Time.You, true)
+		add(false, require(ReplicatedStorage.Shared.Lessons).Time.You, true) -- no local more at the top: 200 is all a script may have
 		for i, line in Files.live(reading) or {} do
 			add(i == 1 and "How to live", line)
 		end
@@ -1433,6 +1432,7 @@ View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadUp }, backAction)
 backAction.Pressed:Connect(function()
 	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
 		Purse.watch()
+		require(script.Parent.Hud).vote() -- the same key for the button in the same place: "Start now", only while it is there
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it

@@ -23,7 +23,7 @@ Config.Times = {
 -- How long the lobby waits, by people in it (Brady, 29 Dec 2026, 18:14 ET: "a long 75s timer, and it gets shorter the more ppl in the lobby but each time someone joins the timer gets
 -- 15 added"). Join: so much for each one who joins, but never more than People gives for that many: a fuller lobby never waits longer. The same before the first round and between two.
 -- Full: 10. Below MinPlayers it stops, and starts anew with all of its seconds
-Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 } }
+Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 }, Voted = 3 } -- Voted: so long after the last vote for "Start now" (Game/Vote)
 if RunService:IsStudio() then
 	Config.Wait.People = { 6, 6, 6, 6, 6, 6, 6, 6 }
 	Config.Times.HeadStart = 10
