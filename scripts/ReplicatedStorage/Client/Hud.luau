@@ -73,6 +73,9 @@ local function showJobs(text)
 	jobs.Visible = text ~= ""
 	if text ~= jobText then
 		jobText = text
+		for _, q in text == "" and jobRows or {} do -- the next round begins with its own number
+			q.need, q.gone = nil, nil
+		end
 		for i, one in text:split(";") do
 			local icon, got, need = one:match("(%a+),(%d+),(%d+)")
 			local q = jobRows[i]
@@ -81,6 +84,9 @@ local function showJobs(text)
 				View.setIcon(q.icon, icon)
 				if got > q.got then
 					q.at = os.clock()
+				end
+				if q.need and need > 0 and need < q.need then -- somebody left, and there is less to do: these go out one last time (Game/Anywhere)
+					q.gone, q.from, q.till = os.clock(), need, q.need
 				end
 				q.got, q.need = got, need
 				for k, b in q.boxes do
@@ -93,6 +99,16 @@ local function showJobs(text)
 		local new = math.clamp(1 - (os.clock() - q.at) / 1.6, 0, 1)
 		local over = q.need and q.got >= q.need and new == 0
 		q.icon.ImageColor3, q.icon.ImageTransparency = View.Bone:Lerp(View.Ember, new), over and 0.55 or 0
+		local fade = q.gone and (os.clock() - q.gone) / 1.6 or 1
+		for k = fade < 1 and q.from + 1 or 1, fade < 1 and q.till or 0 do
+			q.boxes[k].Visible, q.boxes[k].BackgroundTransparency = true, fade
+		end
+		if q.gone and fade >= 1 then
+			q.gone = nil
+			for k, b in q.boxes do
+				b.Visible = k <= q.need
+			end
+		end
 		for k, b in q.boxes do
 			b.BackgroundColor3 = k == q.got and View.Bone:Lerp(View.Ember, new) or View.Bone
 			if k <= q.got then
@@ -118,17 +134,25 @@ for i = 1, Config.MaxPlayers do
 end
 
 -- Middle: announcements (low enough to clear a long objective on the left) and hints
-local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 62))
+-- Both take the height their words need (Brady, 29 Dec 2026: words that ran off the screen): long ones have two or three rows, and a fixed height cut them off
+local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 0), 0.6)
+news.AutomaticSize = Enum.AutomaticSize.Y
 local _, band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local edges = {}
 for i = 0, 1 do
 	edges[i + 1] = View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, i), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.4 })
 	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, edges[i + 1])
 end
-local announce = View.say(news, 29, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
-local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(560, 40))
+local function words(parent, size, above)
+	local hold = View.frame(parent, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+	View.make("UIPadding", { PaddingTop = UDim.new(0, above), PaddingBottom = UDim.new(0, above) }, hold)
+	return View.say(hold, size, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextTransparency = 1 })
+end
+local announce = words(news, 29, 13)
+local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(600, 0), 0.72)
+hints.AutomaticSize = Enum.AutomaticSize.Y
 local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
-local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
+local hint = words(hints, 21, 8)
 
 -- The lobby: the name of the game, and a note about the next case
 local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDim2.fromOffset(512, 160)) -- two lines. On the smallest phone 256 wide: it reads and stays clear of the left edge
@@ -385,8 +409,7 @@ function Hud.hint(text)
 		return
 	end
 	hint.Text = text
-	hints.Size = UDim2.fromOffset(600, #text > 42 and 68 or 40) -- two lines for the long ones (they were cut off), and time to read them
-	hintUntil = os.clock() + math.max(2.4, 0.9 + #text * 0.055)
+	hintUntil = os.clock() + math.max(2.4, 0.9 + #text * 0.055) -- time to read the long ones
 end
 -- Only for the monster, and only when the server says that it has hit: four strokes around the middle, and gone. A miss shows nothing.
 local mark = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(120, 120))
@@ -612,9 +635,8 @@ function Hud.step(dt)
 	local casts, two = hunting and char:GetAttribute("Casting") == true, hunting and info and info.Second -- the same key takes it back (Game/Combat)
 	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
 	local again = two and cooldown(char, "SecondReadyAt") or 0
-	local empty = two and State:GetAttribute("Cryptid") == "Krampus" and not char:GetAttribute("Listed") -- nobody has messed up yet (Game/Naughty)
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
-	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or empty and "List is empty" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and not empty, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
 	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end

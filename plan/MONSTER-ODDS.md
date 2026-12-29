@@ -27,6 +27,8 @@
 > | 6 | 16.7% | 20% | 27.3% | 42.9% | 60% |
 > | 8 | 12.5% | 15.2% | 21.1% | 34.9% | 51.7% |
 >
+> **Tickets stay on the server (Brady, 29 Dec 2026, 01:30 ET: *"make sure tickets reset to 1 when u leave a server and join a new one, but fi u paid for boosts those stay like i specified earlier"*).** A new server starts everybody at 1 ticket. Until version 683 the missed rounds were saved and came along. Now `Game/Odds` keeps them in memory only (`waited`); whoever loses the connection and comes back to the same server still has them. Bought boosts and the group's bonus are saved and come along as before. The sure turn after 15 missed rounds counts on one server too.
+>
 > **Our decisions, Brady hasn't signed them off one by one:**
 > - **The limit goes from 40% to 60%.** With 40% the 99 Robux step would do next to nothing in most lobbies.
 > - **Boosts belong to the player, not to the lobby.** They go along to every server until their owner has been the monster. In a bigger lobby the same boosts are a smaller chance, in a smaller one a bigger chance, 60% at most. The number on the screen is always the one for this lobby.
@@ -84,7 +86,7 @@ Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase so
 ## The rules
 | What | How it works |
 |---|---|
-| Tickets | Everybody has 1, and 1 more for every full round without a turn. After a turn: back to 1. They are saved and go along to every server |
+| Tickets | Everybody has 1, and 1 more for every full round without a turn. After a turn: back to 1. They stay on the server they were earned on; a new server starts at 1 (29 Dec 2026) |
 | A round counts | You were a survivor, stayed until the results, and walked at least 40 studs. Dying early is fine, leaving or standing AFK isn't |
 | Guarantee | After 15 rounds without a turn you are next. Two at once: whoever waited longer goes first. Exactly as long: an even draw, and the other one goes the round after |
 | Monster Boost | Adds all your tickets once more, and stacks: x2, x3, x4 and so on |

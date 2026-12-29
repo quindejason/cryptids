@@ -167,6 +167,7 @@ return function(kit)
 			place.task.remove()
 		end
 	end
+	local lit = 0 -- slides whose fuse burns: as good as done, only not counted yet
 	local function blast(place)
 		local part = place.part
 		local at = part:GetAttribute("At").Position
@@ -189,6 +190,7 @@ return function(kit)
 		show(part.Set, false)
 		show(part.Gone, true)
 		whole(place)
+		lit -= 1
 		jobs:did(1, at)
 	end
 	for place in table.clone(open) do
@@ -204,6 +206,7 @@ return function(kit)
 			done = function()
 				stop(place)
 				if slide then
+					lit += 1
 					task.spawn(blast, place)
 				else
 					whole(place)
@@ -212,6 +215,19 @@ return function(kit)
 				end
 			end,
 		})
+	end
+	for i = 1, 2 do
+		jobs:places(i, function()
+			local list = {}
+			for place in open do
+				if place.kind == i then
+					table.insert(list, { at = place.part.Position, task = place.task, shut = function()
+						stop(place)
+					end })
+				end
+			end
+			return list, 0, nil, i == 1 and lit or 0
+		end)
 	end
 	for i, text in { "Enough slides are cleared", "Enough wires are joined" } do
 		jobs:close(i, function()

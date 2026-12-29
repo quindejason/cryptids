@@ -7,24 +7,53 @@ One system for every job a survivor does with their hands. Rebuilt on 27 Dec 202
 So: no camera of its own, no tool and no hand in the picture, no dragging or circling. The first version (camera leans in, five kinds of small games) is gone. Don't bring it back.
 
 ## What the player gets
-1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **The view stays theirs:** they look around freely and hear the monster. Nothing in the game may turn the view during a job.
-2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. Between checks there is at most half a second of nothing. A check passed moves the task on by one. A miss is loud and costs about a second, never progress. No holding any more.
+1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look around as far as a head turns on a still body** (72 degrees to each side, 45 up, 68 down; `Work.look`), not behind them: for that they cancel (Brady, 28 Dec 2026). Nothing else in the game may turn the view during a job.
+2. **The bar fills by itself, very slowly, and skill checks speed it up.** One button for all of them, one small dial low on the screen, the bar beside it. **Nobody waits for the mark, and nobody has to press:** about one check in a second and a half, one that goes by unpressed is no miss. A miss is loud and takes a little back. What is saved stays saved when you stop. Numbers below.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
 
-**The three mini-games** (`Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Work`):
-| `game` | What you see | For |
+**The six kinds of skill check** (Brady approved the list on 28 Dec 2026: "sounds freakin good"). `Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Beat`. One button for all: a click, Space, A, a tap.
+
+| `game` | What you see | The one line on the screen | Jobs |
+|---|---|---|---|
+| `turn` | a mark goes round a screw | Faster: click when the mark is in the orange | Yeti's wires; Bigfoot's belt, plugs, hose |
+| `strike` | a ring shrinks onto another | Faster: click when the ring is on the orange | signal fire, shrine, dynamite, boards |
+| `lane` | dots come along a line in a rhythm | Faster: click when a dot is in the ring | digging (Wendigo, bones, graves), coal, El Silbón's tune |
+| `needle` | a gauge whose needle sinks, every press lifts it, red on top | Faster: click to keep the needle in the orange | winches, truck, blasting box |
+| `swing` | a lever swings to and fro | Faster: click when the lever is in the orange | big bell, handcar, chimes |
+| `hold` | a tube fills while you hold | Faster: click and hold, let go in the orange | fuel, clog, boots, rope bridge |
+
+- **The bar** (Brady, 29 Dec 2026, 00:37 to 00:40 ET): "A task bar shold fill very slow, like 4x the intended time ... skill checks should always be there, so you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s ... a couple of misses like 1-2 misses per task ideally"; "without being too hard or complex or anything or boring". Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`): standing there is slow, not silent. A check that is met always moves something: a piece that has come by itself waits up to 2.2 s for it (`WAITS`).
+
+| Worked out, not measured yet | A task | A final |
 |---|---|---|
-| `strike` | a ring shrinks onto another, a match | fires, candles, nests |
-| `turn` | a mark goes round a screw, press in the light | plugs, belts, hoses, wires, a crank |
-| `swing` | a lever swings, press at each end | handcar, bells, chimes, gate, blasting box |
+| his mix, no miss | 23.5 s | 60 s |
+| the usual one, 1 to 2 misses | 27 s | 68 s |
+| only perfect | 16 s | 42 s |
+| one in three missed | 43 s | 110 s |
+| nothing pressed | 92 s | 4 min |
+
+- **Fast** (Brady, 00:21 ET, seeing the digging at one check in 1.9 s): "try to make the skill checks faster, just make more things u need to do, os players arent waiting for it to be on the thing". So a check every 1.5 s (`Beat`), 15 to 17 in a task, and each light comes a little quicker or slower than the one before (`b.long`, `RHYTHM`, `DRAG`), or fifteen of them are one and the same.
+- **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
+
+| Grade | Off by at most | Fills | Meant to be, for an ordinary player |
+|---|---|---|---|
+| PERFECT | 0.012 s | 7.5 % | 1 in 10, or fewer |
+| GOOD | 0.076 s | 5 % | half |
+| FINE | 0.152 s | 3.75 % | most of the rest |
+| MISS: LOUD | more | minus 2.5 %, noise, Krampus's list | 1 or 2 in a task |
+
+  The same seconds in all kinds, so the light gets wider where the mark is quicker. The needle: how near the middle it stood on the average of one check (`KEPT`), and it slips in the red. Under the orange nothing happens: it lies there until somebody presses. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`. One miss is seen on the bar only. When more than a piece is gone, that piece goes back the way it came (`Client/Work`, `top`).
+- **Small and large pieces:** `per` in a stage of `Shared/Jobs` = so many of its `n` for one thing (a nut is in after three or four). Never where a piece flies (`heap`, `fit`): it would hang in the air.
+- **Pick the one that is most like what the hands do there.** The two kinds of task on a map never use the same one, so every map has at least two.
+- **One line must say all of it** (Brady: "always shoudl be SIMPLE skill check and easy to understand, should be able to be explained in one line thats on the screen"). A kind that needs a second line is out. No fast clicking: it tires a thumb on a phone.
 
 **Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
 
-**Times** (Brady, 28 Dec 2026): 15 to 25 s for a job, about 1 minute for a final, one person who hits most checks. All of it is `Config.Tasks` times the number of checks in `Shared/Jobs` (`n`): one check takes about 1.85 s in the game (`Beat` 1.88), so 9 checks are 16 to 17 s without a miss and a final with 30 about 60. Every miss adds 2 to 3 s. `WorkBench.all(H)` times every job of a map.
+**Times** (Brady, 28 and 29 Dec 2026): 23 s for a job, about 1 minute for a final. All of it is `Config.Tasks`; `n` in `Shared/Jobs` only says into how many pieces the work is cut that you see. `WorkBench.all(H)` times every job of a map.
 
-**Measured in the game, 28 Dec 2026, 21:50 to 22:46 ET, played by the test hand:**
+**Measured on 28 Dec 2026, 21:50 to 22:46 ET, with the old, slower checks, played by the test hand:**
 
 | Map | Job | Seconds |
 |---|---|---|
@@ -45,6 +74,28 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Wendigo | signal fire | not timed |
 | Skinwalker | boards, grave | about 16, 20.6 with 1 miss |
 | Skinwalker | truck (final) | 60.3 with 2 misses |
+
+**The six kinds, first test, still slow, 28 Dec 2026, 23:31 to 23:46 ET** (test copies, by the test hand unless it says real clicks; no script errors on Krampus, Yeti, Wendigo and Bigfoot):
+
+| Kind | Job | Seconds |
+|---|---|---|
+| `hold` | Krampus's boots | 17.7 without a miss |
+| `strike` | Krampus's shrine, Wendigo's signal fire | 16.7 and 16.7 without a miss |
+| `strike` | Yeti's dynamite | 24.5 with 3 misses |
+| `turn` | Yeti's wires | 16.2 without a miss |
+| `needle` | Bigfoot's winch | 17.4 without a miss, about one press a second |
+| `needle` | Yeti's blasting box (final) | 61.2 with 1 miss, the first 13 s with real clicks |
+| `lane` | Wendigo's digging | 18.2 without a miss |
+| `lane` | Wendigo's coal (final) | 61.0 with 1 miss |
+| `swing` | Krampus's bell | only the first 9 s played |
+
+- **`needle` must hold by itself at one calm press a second.** First values (sinks 0.42 a second, a press lifts 0.24) needed 1.8 presses a second. A smaller number alone doesn't help: with 0.24 and 0.22 a press a second made no progress at all. Now it sinks by 0.42 of its height a second (`SINK`), a press lifts 0.2 (`KICK`), and the load goes a little up and down (`DRAG`): about 1.2 presses a second keep it in the orange, hurrying ends in the red (worked out on 29 Dec, not run yet).
+- **`hold`: a press that comes a little too early counts as soon as the tube is ready.** Before, it was lost and they held for nothing. Tested with a real mouse button: let go too early, held too long, `E` while holding. Nothing hangs, no progress is lost.
+- **A small phone (iPhone 7 in the simulator), 29 Dec 2026:** all six kinds seen, one line each. The end of the longest one (`hold`) lay under the round Call button, so on phones the check sits a little further left (0.455 instead of 0.5 of the width).
+- **Real clicks:** they reach all six. A wrong one is a miss in `turn`, `strike`, `swing` and `lane`. Clicking blindly about every 0.7 s got 0 of 5, 0 of 5, 0 of 5 and 1 of 7, so hammering the button is no way through.
+- **The storm wind on the Wendigo's map is loud under the digging.** The wind loop goes between 0.2 and 0.64 by itself. It is not a work sound that stays on.
+- **Not tested yet:** a hit with a real click in `turn`, `strike` and `swing` (only misses, nobody could time one), the truck with `needle`, the rope bridge with `hold` and the bell with `swing` to the end (only the first 9 s), El Silbón's and the Skinwalker's jobs with their new kinds, a controller, a real phone.
+- **Seen on the way:** Yeti's wires can be done from behind the board, where you see none of them.
 
 **Sounds end with the work.** `Kit:hands` sends `Effect "Quiet"` when the last person lets go, and every work sound near that place fades. A recording that is a loop is marked `loop = true` in `Shared/Audio`; without that and without a length it plays for up to 40 seconds after the task, which is what Brady heard.
 
@@ -107,4 +158,4 @@ These are the times of `WorkBench`, which never misses. A person needs a little 
 Brady, 27 Dec 2026: the snow mound "is not flush with the surface it's always flat and then that makes it hover sometimes". `Spots.lie` leans a thing with the ground and sinks it until no edge is free, `Spots.settle` does the same at the start of a round for what a map was built with. Used for the mounds, the signal fires and the Skinwalker's nests. **After every new thing on uneven ground:** `WorkBench.gaps(0.25)` on the server lists what stands free. Look at each line, it also finds things that hang on purpose. All six maps are clean.
 
 ## Not tried
-A real finger on a real phone, a controller, and two real people at one mini-game. Misses were tried with `strike` only, the other two use the same code.
+A real finger on a real phone, a controller, and two real people at one mini-game. 
