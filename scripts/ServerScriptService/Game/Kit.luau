@@ -29,6 +29,7 @@ function Kit.new(map, survivors)
 		n = survivors,
 		tasks = {},
 		ticks = {},
+		slips = {},
 		rng = Random.new(),
 	}, Kit)
 	local Breath = require(script.Parent.Breath)
@@ -222,6 +223,11 @@ local BOTS_SLIP = 0.05 -- how often a bot messes one up, for each second of it
 local IDLE = 7 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
+-- fn(who, where, how many studs away it is heard) for every slip of this round. Any number may listen: Krampus's list (Game/Naughty), a bot's ears (Game/Bots)
+function Kit:whenSlip(fn)
+	table.insert(self.slips, fn)
+end
+
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
@@ -244,8 +250,8 @@ function Kit:hands(t, job)
 		end
 		w.slip, w.last = now, now
 		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
-		if self.onSlip then -- somebody keeps a list (Game/Naughty)
-			self.onSlip(a)
+		for _, heard in self.slips do
+			heard(a, part.Position, job.loud or Config.Noise.Slip[2])
 		end
 	end
 	local function show(a, on, how)

@@ -291,7 +291,31 @@ local function free(actor, goal)
 	end
 end
 
+-- It hears a slip from as far as a player's monster does, and goes there if it is after nobody. Not always: a person lets a sign go by too
+local HEEDS = 2 / 3
+local SAME = 30 -- studs: a slip this near the last one is the same work, and what it made of the first still counts
+local KEEPS = 15 -- seconds: as long as it stays with that, and as long as it remembers the place
+local function ears(actor, kit)
+	local last, heeds, said = nil, false, 0
+	kit:whenSlip(function(_, where, far)
+		if not actor.alive or not actor.root.Parent or (where - actor.root.Position).Magnitude > far then
+			return
+		end
+		local now = os.clock()
+		if not last or now - said > KEEPS or (where - last).Magnitude > SAME then
+			last, heeds, said = where, math.random() < HEEDS, now
+		end
+		if heeds then
+			actor.heard, actor.heardAt = where, now
+		end
+	end)
+	return function() -- the place, while it remembers it
+		return actor.heard and os.clock() - actor.heardAt < KEEPS and actor.heard or nil
+	end
+end
+
 function Bots.cryptid(actor, kit)
+	local heard = ears(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
@@ -400,10 +424,10 @@ function Bots.cryptid(actor, kit)
 				end)
 			end
 		else
-			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
+			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a slip it heard and a scent (Game/Anywhere)
 			local haunts = kit.haunts and kit.haunts() or {}
-			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
-			kit.smelled = nil
+			local goal = heard() or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			kit.smelled, actor.heard = nil, nil
 			if counts then
 				Combat.ability(actor)
 			end
@@ -413,7 +437,7 @@ function Bots.cryptid(actor, kit)
 						return false
 					end
 				end
-				return true
+				return not heard() -- something new to hear: it turns round
 			end)
 		end
 	end

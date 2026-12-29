@@ -2,7 +2,7 @@
      There is always one name on it: whoever slipped last. They are told at once, so they can go somewhere else before he looks. While he reads, he sees that one
      through walls, and everybody hears where he is. Nobody has slipped yet = nothing to read, and the button says so.
      It hangs in the slot for second abilities (Combat.Second, key R): that one does the waits, and the 8 s between it and the chain.
-       Naughty.new(kit)      at the start of a round: listens to every slip (kit.onSlip, Game/Kit)
+       Naughty.new(kit)      at the start of a round: listens to every slip (kit:whenSlip, Game/Kit)
      Seen by the others: attributes Listed (the name), Named (the one he is reading) and Reading (until when) of his body, effect "Naughty" (Client/Naughty). Numbers: Config.Cryptids.Krampus.Second.
      To take it out again: this file, Client/Naughty, On.Naughty in Client/Effects, Second in Config, and one line in Scenarios/Krampus. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,12 +36,12 @@ function Naughty.new(of)
 	write(nil)
 	reads, lonely = 0, false
 	local alone
-	kit.onSlip = function(a)
+	kit:whenSlip(function(a)
 		if a ~= listed and there(a) then
 			write(a)
 			kit:hint(a, "He heard that. You are on his list")
 		end
-	end
+	end)
 	kit:everyTick(function()
 		if listed and not there(listed) then
 			write(nil)
