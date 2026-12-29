@@ -20,7 +20,8 @@ local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = { ElSilbon = 29 }, 30 -- from one large thing to the next at least; from one row to the next
+local APART, ROWS = { ElSilbon = 29, Double = 29 }, 30 -- from one large thing to the next at least; from one row to the next
+local MOST = { Double = { 54, 30 } } -- so many large things and rows at most, where 34 and 24 are too few
 
 local PACKS = {
 	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside", "PineWood" }, Krampus = { "TirolTrees", "TirolThings" },
@@ -46,7 +47,7 @@ local TALL = {
 	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
 	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
-	Double = { { "corn", 27, 13, field("CornRow", 1.08, 3, 3, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
+	Double = { { "corn", 27, 21, field("CornRow", 1.08, 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "corn", 36, 13, field("CornRow", 1.08, 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
 	Wendigo = { snowA, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
 }
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
@@ -659,7 +660,7 @@ return function(map, o)
 	end
 
 	-- the large things, the barest place first
-	local most, rows = o.tall or 34, o.low or 24
+	local most, rows = o.tall or MOST[id] and MOST[id][1] or 34, o.low or MOST[id] and MOST[id][2] or 24
 	local tried, turn_, last = {}, 1, 0
 	for _ = 1, 900 do
 		if #tall >= most then
