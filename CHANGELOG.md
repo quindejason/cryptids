@@ -2021,3 +2021,6 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
 - **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
 - **Not run:** Krampus, Yeti, Bigfoot and Skinwalker with these changes, the breath from the monster's side, the whistle close by and with two players. Nobody has listened to it.
+
+### 2026-12-29 00:48 ET | bradyf81's Claude (max quality) | Page text for the next version prepared, El Silbón first
+- Brady changes the title on the game's page themself, words in `method/PUBLISHING.md`. The new description names El Silbón first and explains his whistle. It goes on the page after the next publish, nothing on the page was changed now.

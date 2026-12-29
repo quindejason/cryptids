@@ -42,4 +42,21 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 
 **Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
 
+## Ready for the next version (goes on the page only once that version is live)
+**The title is Brady's:** they set it to "[EL SILBON] WHOS HUNTING YOU TONIGHT?" themself (29 Dec 2026, 00:48 ET: "Okay ill make the title [EL SILBON] WHOS HUNTING YOU TONIGHT? and our first thumbnail is el silbon"). Leave the title and the order of the pictures alone. The description fits it: El Silbón first, then the other five, and the NEW line is about him.
+> 👹 YOU CAN BE THE MONSTER.
+>
+> The monster roulette spins. It stops on a legend, and one player in your lobby BECOMES it. Maybe your best friend. Maybe YOU.
+>
+> 👁 PLAY AS THE MONSTER: hunt everybody else as El Silbón, Krampus, Bigfoot, the Yeti, the Skinwalker or the Wendigo. Each one hunts in its own way.
+> 🔦 OR SURVIVE THE NIGHT: work together, finish the mission and make it out before it finds you.
+> 🎟 Not picked? Your chance to be the monster goes up every round you play.
+> 🗺 Every monster has its own map, story and ending.
+>
+> 🎵 NEW: El Silbón's whistle fades as he comes closer. Loud means he is far away. If you can barely hear it, he is right behind you.
+>
+> 3 to 8 players. Grab your friends, use headphones, and don't trust every voice you hear.
+>
+> 🛠 Early playtest: tell us what you think! New monsters are coming.
+
 **Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out. When more monsters are in the draw again, their names go back into the 👁 line.
