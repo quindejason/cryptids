@@ -20,9 +20,9 @@ local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody 
 	Bigfoot = { most = 3, kinds = { "Thicket" }, work = { Jam = true, Winch = true, Pump = true, BridgeWinch = true, TruckCrank = true } },
 	Double = { most = 6, kinds = { "Thicket", "Latrine" }, work = { GraveAt = true, Door = true, TruckCrank = true } },
 	ElSilbon = { most = 5, kinds = { "Thicket" }, work = { Doorstep = true, Chime = true, Tune = true, Grave = true } },
-	Krampus = { most = 4, kinds = { "Snow", "Log" }, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
+	Krampus = { most = 4, kinds = { "Snow", "Log" }, trodden = 33, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
 	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, trodden = 33, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
-	Yeti = { most = 5, kinds = { "Snow", "Log" }, work = { Slide = true, Pole = true, Plunger = true } },
+	Yeti = { most = 5, kinds = { "Snow", "Log" }, trodden = 33, work = { Slide = true, Pole = true, Plunger = true } },
 }
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
 
