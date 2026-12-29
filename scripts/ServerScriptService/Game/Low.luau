@@ -13,6 +13,8 @@ local LINE = Config.Hop.Step
 local NEAR = 0.35 -- so far above the line a roller still slips over
 local FLUSH, STEEP = 0.3, 2.2 -- lower nobody feels; a slope is so many times longer than high
 local SMALL = 2.6 -- narrower than this is nothing one stands on
+local STEP = 4 -- unless it is this long: a tread of some stairs, a kerb. That keeps its body and gets slopes
+local LOG = 5 -- a round thing this long: nobody walks through it up to the shins. It gets a flat hump instead of its own body
 local KEEP = { Ward = true, Crag = true, Shore = true, Rail = true, Coupling = true, Roof = true, Window = true }
 
 local Low = {}
@@ -105,10 +107,27 @@ function Low.sort(map, dry)
 		local under = workspace:Raycast(V3(p.X, e.top - 0.02, p.Z), -UP * (LINE + 1.5), all)
 		if high >= LINE then
 			table.insert(work, { "raised", e })
-		elseif (small or d:IsA("MeshPart") and math.max(h.X, h.Z) * 2 < 14) and under and e.top - under.Position.Y < LINE + 0.6 then
+			continue
+		end
+		local long = math.max(h.X, h.Z) * 2
+		local flat = math.abs(d.CFrame.UpVector.Y) > 0.97 and d:IsA("Part") and d.Shape == Enum.PartType.Block
+		if flat and (not small or long >= STEP) then
+			table.insert(work, { "slopes", e, d.CFrame, d.Size.X, d.Size.Z })
+		elseif (small or long < 14) and under and e.top - under.Position.Y < LINE + 0.6 then
 			table.insert(work, { "off", e })
-		elseif math.abs(d.CFrame.UpVector.Y) > 0.97 and not d:IsA("MeshPart") then
-			table.insert(work, { "slopes", e, high })
+			if long >= LOG and high > 0.8 then
+				-- its longest side that lies level
+				local cf, s, best, way = d.CFrame, d.Size, 0, nil
+				for _, a in { { cf.RightVector, s.X }, { cf.UpVector, s.Y }, { cf.LookVector, s.Z } } do
+					local level = (a[1] * FLAT).Magnitude * a[2]
+					if level > best then
+						best, way = level, (a[1] * FLAT).Unit
+					end
+				end
+				local across = way:Cross(UP)
+				local wide = math.max(0.4, (h.X * math.abs(across.X) + h.Z * math.abs(across.Z)) * 0.6)
+				table.insert(work, { "slopes", e, CFrame.lookAlong(p, way), wide, best * 0.8, true })
+			end
 		end
 	end
 	for _, w in work do
@@ -132,11 +151,19 @@ function Low.sort(map, dry)
 			end
 			unseen(p, folder)
 		elseif what == "slopes" then
-			local cf = d.CFrame
+			local cf, sx, sz = w[3], w[4], w[5]
 			local y = e.top
+			if w[6] then
+				y -= 0.15
+				if not dry then
+					local p = Instance.new("Part")
+					p.Name, p.Size, p.CFrame = "Slope", V3(sx, 0.4, sz), cf.Rotation + V3(cf.X, y - 0.2, cf.Z)
+					unseen(p, folder)
+				end
+			end
 			local made = false
 			all.FilterDescendantsInstances = { d, folder }
-			for _, side in { { cf.RightVector, d.Size.X, d.Size.Z }, { -cf.RightVector, d.Size.X, d.Size.Z }, { cf.LookVector, d.Size.Z, d.Size.X }, { -cf.LookVector, d.Size.Z, d.Size.X } } do
+			for _, side in { { cf.RightVector, sx, sz }, { -cf.RightVector, sx, sz }, { cf.LookVector, sz, sx }, { -cf.LookVector, sz, sx } } do
 				local way = (side[1] * FLAT).Unit
 				local edge = V3(cf.X, y, cf.Z) + way * side[2] / 2
 				-- in pieces: beside a house one part of the edge is a wall, the next is a doorstep
