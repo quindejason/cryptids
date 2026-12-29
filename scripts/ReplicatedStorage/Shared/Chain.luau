@@ -10,12 +10,18 @@ function Chain.soon(from, at, speed, A)
 	return at + speed * Vector3.new(1, 0, 1) * math.min((at - from).Magnitude / A.Speed, 0.6)
 end
 
+-- How much it helps from how far: all of it up to 12 studs, nothing at the end of its reach. From far away he has to be right himself.
+function Chain.share(far, A)
+	return math.clamp((A.Range - far) / (A.Range - 12), 0, 1)
+end
+
 -- Is he nearly right about somebody? Then the chain helps, else nil. people = { { what, position, speed } }. Right is everything between where they are and where
 -- they will be. help: degrees he may be off beside their body. The second result: how far along his look they are.
 function Chain.near(eye, look, hand, people, A, help, sees)
 	local best, least, along
 	for _, p in people do
-		if (p[2] - hand).Magnitude <= A.Range then
+		local reach = (p[2] - hand).Magnitude
+		if reach <= A.Range then
 			local soon, off, far = Chain.soon(hand, p[2], p[3], A), math.huge, 0
 			for k = 0, 4 do
 				local way = p[2]:Lerp(soon, k / 4) - eye
@@ -24,7 +30,7 @@ function Chain.near(eye, look, hand, people, A, help, sees)
 					off, far = o, way:Dot(look)
 				end
 			end
-			if off <= help and (not least or off < least) and sees(p) then
+			if off <= help * Chain.share(reach, A) and (not least or off < least) and sees(p) then
 				best, least, along = p[1], off, far
 			end
 		end

@@ -1231,8 +1231,9 @@ function Abilities.Krampus(c, value)
 		end
 		local way = eye + look * along - at
 		local dir = way:Dot(look) > 4 and way.Unit or look
-		local flight = { Speed = A.Speed, Turn = help.Turn }
-		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir, help.Turn)
+		local bend = target and help.Turn * Chain.share((target.root.Position - at).Magnitude, A) or 0
+		local flight = { Speed = A.Speed, Turn = bend }
+		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir, bend)
 		local gone, hit, wall, last = 0, nil, false, os.clock()
 		while gone < A.Range + A.Far and not hit and not wall and not off() do
 			task.wait()

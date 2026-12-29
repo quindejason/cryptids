@@ -361,7 +361,7 @@ Config.Cryptids = {
 		--   El Silbon 17    counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
 		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
 		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
-		--   Krampus   16.2  the chain from 36 studs, the list
+		--   Krampus   16.2  the chain from 34 studs, the list
 		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
 		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
 		-- 16.4 until then
@@ -490,7 +490,7 @@ Config.Cryptids.Krampus = {
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
-	-- Range: studs, as far as it helps him to aim. Far: how much longer the chain is than that, then it falls. Lock: how many degrees beside their body he may be and it still helps. Speed: studs a second. Turn: degrees a second
+	-- Range: studs, up to there it helps him to aim, all of it from 12 and less and less after that (Chain.share). Far: how much longer the chain is than that, then it falls. Lock: how many degrees beside their body he may be and it still helps. Speed: studs a second. Turn: degrees a second
 	-- that it bends after them. Pad: the two of them for a phone and a controller (Shared/Chain). Miss: seconds until he can walk again after nobody was hit.
 	-- Then somebody is ON the chain (Combat, "link"; modelled on the Deathslinger of Dead by Daylight, see method/monster-styles.md):
 	-- Hold: seconds they can't move at all. Reel: studs a second he pulls them in. Near: closer than this he can't pull them. Pace, Side: what is left of
@@ -501,7 +501,7 @@ Config.Cryptids.Krampus = {
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
 	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds). So 24 s: 36 with two, 18 with seven
-	Ability = { Name = "Chain", Cooldown = 24, Windup = 0.95, Range = 36, Far = 6, Lock = 4, Speed = 105, Turn = 20, Pad = { Lock = 7, Turn = 45 }, Miss = 0.8,
+	Ability = { Name = "Chain", Cooldown = 24, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
