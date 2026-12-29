@@ -64,8 +64,8 @@ return function(kit)
 	Pounce.start(kit)
 
 	---------------------------------------------------------------- which doors and graves it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } }, { each = 1.2, most = 9 }) -- 4, 5, 6, 7, 8, 9 of each for 2 to 7 survivors, and one spare: with 7 each a full lobby was out after four minutes and three quarters
-	local many = jobs.need + jobs.spares
+	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave", main = true } }) -- more graves than houses: every one takes a face from it
+	local many = { Door = jobs.kinds[1].need + jobs.spares, GraveAt = jobs.kinds[2].need + jobs.spares }
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do
 		start += a.root.Position / #people
@@ -96,10 +96,10 @@ return function(kit)
 		lists[kind] = list
 	end
 	for give = 0, 5 do -- the rule about the distance gives way before the number does
-		for _ = 1, many do
+		for _ = 1, math.max(many.Door, many.GraveAt) do
 			for kind, list in lists do
 				for i, p in list do
-					local ok = #chosen[kind] < many
+					local ok = #chosen[kind] < many[kind]
 					for other, there in chosen do
 						for _, q in there do
 							ok = ok and away(p.Position, q.Position) > (other == kind and SAME or OTHER) * (1 - give / 5)
@@ -207,7 +207,7 @@ return function(kit)
 		pile(d)
 		show(d, 0)
 		kit:noise(d.part, false, "Hammering")
-		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { seen = true })
+		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { kind = "Task" })
 		local t
 		t = kit:task(d.part, {
 			action = "Board it up", object = d.name, job = "Boards", range = 10,
@@ -305,7 +305,7 @@ return function(kit)
 			Spots.settle(parts, CFrame.new(ground) * at.CFrame.Rotation, Vector3.new(4, 0, 6.6))
 		end
 		kit:noise(at, false, "Digging")
-		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { seen = true })
+		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { kind = "Task" })
 		local t
 		t = kit:task(at, {
 			action = "Dig", object = "Somebody lies here", job = "Unearth", range = 11,
