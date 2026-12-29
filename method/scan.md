@@ -11,7 +11,7 @@ Brady, 29 Dec 2026: *"Make sure all the model and prop issues i found are added 
 | 2 | Edit | loose pieces, air under things, models open from behind, solid against drawn, doors and closets blocked | `DevTools/ZScan`: `.map(workspace.Maps.X)`, `.lobby()` |
 | 3 | Edit | things that go through each other and flicker | `MapQA.MapAudit` (Brady's vault) |
 | 4 | Edit | can everybody get everywhere and back again | `DevTools/Reach`: `.all("X")` |
-| 4b | Edit | solid blocks with nothing drawn where they stand | `DevTools/Unseen`: `.run(workspace.Maps.X)` |
+| 4b | Edit | solid blocks with nothing drawn where they stand | `DevTools/Unseen`: `.run(workspace.Maps.X)`. Without a Studio, on a saved copy: `art/source/tools/unseen.py` |
 | 5 | Play, both bodies | does a real body get caught on something low | `DevTools/Walker`: `.run("Survivor")`, `.run("Cryptid")` |
 | 6 | Play, server | what can be used through a wall, what the mission put up in the air | `ZScan.prompts()`, `ZScan.live()` |
 | 7 | Play | can the monster get everywhere without a jump | `DevTools/WayCheck` |

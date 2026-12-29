@@ -2387,3 +2387,13 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - New in `tools/shop_test_body.luau`: each of the 15 products bought by its own id gives exactly its things (723 passed). odds_test 570210, choice_test 13.
 - `plan/ROBUX-PRODUCTS.md`: the steps for the day it goes on sale, with the pass's switch before the publish.
 - **Not tested:** Roblox's own purchase window. It doesn't open for what is off sale.
+### 2026-12-29 12:58 ET | bradyf81's Claude (collisions) | Unseen blocks: all six maps are clean, and the check runs without Studio
+- **New:** `art/source/tools/unseen.py`, the same check as `DevTools/Unseen` on a saved copy. Nothing in the place changed.
+- **Result:** no unseen solid block a survivor or a monster can bump into on any of the six maps. A block planted on purpose was found on all six.
+- **Not checked:** walls that scripts put up during a round (`Game/Shore`, `Ward`), those were walked against in the copies this morning.
+
+### 2026-12-29 13:20 ET | bradyf81's Claude (max quality) | 713 is live
+- **Version 713 ("Good to publish: 18", steps 1 and 2) is live since 13:11 ET.** Brady asked for it at 13:07 ET. The window held exactly 713, nothing of step 3. Checked afterwards in Roblox's version list. Way back: 683.
+- Nothing was put on sale, who can join is unchanged, title and description are Brady's and still true. No server was restarted.
+- **Brady, 13:09 ET:** "Yes as soon as anything is ready u can publish it". So step 3 gets published too once it is tested as a whole. It then sells: `Config.Choice.Selling` is true on `step3` (54610f20), the dashboard part is the shop Claude's (`plan/ROBUX-PRODUCTS.md` on `step3`).
+- How it was done, for the next time: File > Publish only takes real clicks, so it needs Brady's two OKs on the PC or phone (Roblox Studio, then the whole screen). A playtest in another Studio window grabs the mouse: stop it first.

@@ -51,4 +51,4 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 
 **Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
 
-**Next change:** there is no NEW line in it any more, and it fits version 683 as it is. Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.
+**Next change:** there is no NEW line in it any more, and it fits version 713 as it is (looked at on 29 Dec, 13:11 ET, right after the publish). Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.
