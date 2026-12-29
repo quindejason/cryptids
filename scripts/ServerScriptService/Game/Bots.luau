@@ -442,7 +442,7 @@ function Bots.cryptid(actor, kit)
 				if d > 45 and os.clock() - (actor.chasedAt or 0) > 5 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
-			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
+			elseif d > 12 and d < (flies and 80 or actor.char:GetAttribute("CryptidId") == "Krampus" and 28 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
