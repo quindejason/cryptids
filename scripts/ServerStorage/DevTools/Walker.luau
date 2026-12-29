@@ -42,7 +42,6 @@ function W.run(role, o)
 	o = o or {}
 	W.out = nil
 	local map = workspace.ActiveMap
-	local Actors = require(game.ServerScriptService.Game.Actors)
 	local model
 	for _, d in workspace:GetChildren() do
 		if d:IsA("Model") and d:GetAttribute("Role") == role and d:GetAttribute("Alive") then
@@ -54,7 +53,6 @@ function W.run(role, o)
 	for _, d in model:GetDescendants() do
 		d.Archivable = true
 	end
-	local _ = Actors
 	local list = places(map)
 	local todo = {}
 	for i, a in list do -- to the three nearest and to one far away
