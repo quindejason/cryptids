@@ -116,10 +116,11 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Within: how near the middle, in seconds. Touch: the same with a finger on glass, which comes less exactly (Brady, 29 Dec 2026, on his phone: "the area was rly small and I couldn't differentiate
 -- perfect from good and good from fine"). Only a quarter more: he asked for zones that are "more clear", rather than easier
 -- (29 Dec, 14:17 ET), and that is done by how they are drawn (Client/Beat). Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, and a check of it is worth as much as any other.
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
 -- Worked out: 23 s with his mix, 24 s for an ordinary player, 18 s for one who never leaves the middle, 46 s and ten misses for one who presses nothing. A last one: 61, 63, 47, 122 s.
 Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.39, Every = { 4, 5 },
-	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Touch = { Perfect = 0.018, Good = 0.095, Fine = 0.185 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
+	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Touch = { Perfect = 0.018, Good = 0.095, Fine = 0.185 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.

@@ -10,8 +10,8 @@
      How long it takes and what a check is worth: Config.Tasks, one setting for all. The n of its stages is only into how many pieces the work is cut that you see.
      longer = 1.3: this one takes so many times as long.
      A last one (final = three short titles) has three equal parts, each a little quicker than the one before, and says which part it is.
-     A job = tap = the word on the button, game = what the check looks like: "strike" (a match, a hammer: a ring closes), "turn" (a screw, a crank: it goes round),
-     "swing" (a bell rope, a lever: to and fro), "lane" (a spade, notes: a rhythm), "hold" (pouring, filling, letting out rope: hold and let go). The one that is most like what the hands do there, and never the same for both kinds of task on a map (Brady, 28 Dec 2026). flame = the picture in the middle of a "strike" is a flame
+     A job = tap = the word on the button, game = which of the three checks (Client/Beat): "strike" (the closing ring), "hold" (hold and let go), "bounce" (the bouncing mark, two presses).
+     Every map has all three: one for each of its two kinds of task, the third for the last one (Brady, 29 Dec 2026). All jobs of one kind of task have the same one. flame = the picture in the middle of a "strike" is a flame
      pose = how the body works (drawn in Blender, Client/Gait: Dig, Fill, Turn, Pump, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
      heard (left out: Config.Noise.Slip), says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
      many = several at once, faster (Config.Tasks.Hands). own = everybody does their own there; what somebody leaves behind the next one goes on with.
@@ -51,38 +51,38 @@ end
 local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
-	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "swing", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "swing", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
+	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "strike", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
+	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "strike", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
 	-- five things can be wrong with a pump
-	PumpBelt = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
+	PumpBelt = { loud = 130, tap = "TURN", game = "hold", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
 		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }, nil, 4),
 		none(8, "Crank"),
 	} },
 	PumpFuel = { loud = 130, tap = "POUR", game = "hold", pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 16, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
-	PumpPlugs = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = {
+	PumpPlugs = { loud = 130, tap = "TURN", game = "hold", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = {
 		nuts(0, { V2(-0.95, 0), V2(-0.57, 0), V2(-0.19, 0), V2(0.19, 0), V2(0.57, 0), V2(0.95, 0) }, "HandPlug", 2),
 		none(5, "Crank"),
 	} },
-	PumpHose = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
+	PumpHose = { loud = 130, tap = "TURN", game = "hold", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
 		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55), V2(0, -0.55) }, nil, 3),
 		none(4, "Crank"),
 	} },
 	PumpClog = { loud = 130, tap = "PULL", game = "hold", pose = "Dig", slip = "Twig", face = FRONT, stages = { none(16, "Rustle") } },
-	TruckStart = { says = "An engine is cranked", loud = 900, final = { "Get it to turn", "It coughs", "Don't let it die" }, tap = "CRANK", game = "turn", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(50) } },
-	RopeBridge = { says = "A winch", loud = 900, final = { "Let the rope out", "It comes down", "Nearly there" }, tap = "CRANK", game = "hold", pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(50) } },
+	TruckStart = { says = "An engine is cranked", loud = 900, final = { "Get it to turn", "It coughs", "Don't let it die" }, tap = "CRANK", game = "bounce", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(50) } },
+	RopeBridge = { says = "A winch", loud = 900, final = { "Let the rope out", "It comes down", "Nearly there" }, tap = "CRANK", game = "bounce", pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(50) } },
 
 	---------------------------------------------------------------- the Wendigo
-	Buried = { loud = 130, tap = "DIG", game = "lane", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	Buried = { loud = 130, tap = "DIG", game = "hold", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
 	-- whoever isn't in the snow walks in circles, out of their mind with cold, or sits curled up on the ground. Until 29 Dec 2026 one press was enough (Brady: "i js had to click E, everyone should have a skill check")
 	Calm = { near = 2.5, says = "Voices", loud = 90, tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Steady", slip = "Gasp", stages = { none(17, "Rustle") } },
 	HelpUp = { near = 2.5, says = "Voices", loud = 90, tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Comfort", slip = "Gasp", stages = { none(17, "Rustle") } },
 	SignalFire = { loud = 130, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 18, per = 2, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0), V3(0.35, 0.4, 0), V3(-0.4, 0.15, 0) } },
 	} },
-	Coal = { says = "Somebody shovels coal", loud = 900, final = { "Feed the fire", "The steam rises", "Nearly full steam" }, tap = "SHOVEL", game = "lane", pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 50, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
-	HandCar = { near = 20, says = "The handcar", loud = 900, final = { "Break the ice", "The wheels turn", "Pick up speed" }, tap = "PUMP", game = "swing", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 50, lever = "Lever", tilt = 24, sound = "Crank" } } },
+	Coal = { says = "Somebody shovels coal", loud = 900, final = { "Feed the fire", "The steam rises", "Nearly full steam" }, tap = "SHOVEL", game = "bounce", pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 50, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
+	HandCar = { near = 20, says = "The handcar", loud = 900, final = { "Break the ice", "The wheels turn", "Pick up speed" }, tap = "PUMP", game = "bounce", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 50, lever = "Lever", tilt = 24, sound = "Crank" } } },
 
 	---------------------------------------------------------------- Krampus
 	-- The bell is heard in the whole valley with every pull anyway (Scenarios/Krampus)
@@ -98,13 +98,13 @@ local List = {
 		none(5, "Rustle"), -- and all of it is pushed down into them
 	} },
 	Shrine = { loud = 130, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", face = FRONT, stages = { none(18, "FlareLit") } },
-	Rope = { near = 1.3, tap = "PULL", game = "swing", pose = "Pull", stages = { none(16) } },
-	BigBell = { near = 1.3, says = "The big bell", loud = 900, final = { "Get it swinging", "It wakes the valley", "Ring him out" }, tap = "PULL", game = "swing", pose = "Pull", many = true, stages = { none(50) } },
+	Rope = { near = 1.3, tap = "PULL", game = "bounce", pose = "Pull", stages = { none(16) } },
+	BigBell = { near = 1.3, says = "The big bell", loud = 900, final = { "Get it swinging", "It wakes the valley", "Ring him out" }, tap = "PULL", game = "bounce", pose = "Pull", many = true, stages = { none(50) } },
 
 	---------------------------------------------------------------- El Silbón
-	Bone = { loud = 130, tap = "DIG", game = "lane", pose = "Fill", own = true, pitch = 58, stages = { { kind = "heap", n = 16, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { says = "Chimes", loud = 130, tap = "STRIKE", game = "swing", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 17, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
-	Tune = { says = "Bells", loud = 900, final = { "His first notes", "He knows this tune", "To the last note" }, tap = "RING", game = "lane", pose = "Strike", stages = { { kind = "swing", n = 50, hangs = "Bell", top = 1, size = 0.5, row = 0.9, bells = 7 } } },
+	Bone = { loud = 130, tap = "DIG", game = "hold", pose = "Fill", own = true, pitch = 58, stages = { { kind = "heap", n = 16, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
+	Chime = { says = "Chimes", loud = 130, tap = "STRIKE", game = "bounce", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 17, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Tune = { says = "Bells", loud = 900, final = { "His first notes", "He knows this tune", "To the last note" }, tap = "RING", game = "strike", pose = "Strike", stages = { { kind = "swing", n = 50, hangs = "Bell", top = 1, size = 0.5, row = 0.9, bells = 7 } } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { loud = 130, tap = "SET", game = "strike", flame = true, slip = "DynamiteBox", pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
@@ -116,7 +116,7 @@ local List = {
 		none(8, "Rustle"), -- the fuses are tied
 		{ kind = "glow", n = 6, per = 2, sound = "FlareLit", at = { V3(-0.75, 0.3, 0.1), V3(0.7, 0.45, 0.1), V3(0, -0.3, 0.1) } },
 	} },
-	Wires = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, front = true, out = 0.7, stages = {
+	Wires = { loud = 130, tap = "TURN", game = "bounce", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, front = true, out = 0.7, stages = {
 		{ kind = "fit", n = 2, sound = "FuseFit", stays = true, pieces = {
 			{ model = "HandClampA", tint = RED, from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
 			{ model = "HandClampB", tint = GREY, from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },
@@ -124,7 +124,7 @@ local List = {
 		nuts(0.42, { V2(-0.86, 0.5), V2(0.86, 0.5) }, nil, 4),
 		none(6, "FuseFit"),
 	} },
-	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "swing", pose = "Pump", near = 1.88, pitch = 14, lift = 3, face = FRONT, stages = {
+	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "hold", pose = "Pump", near = 1.88, pitch = 14, lift = 3, face = FRONT, stages = {
 		none(45, "Crank"), -- the handle goes with the hands (Client/Work, Pumped), and at the end all the way down (Scenarios/Yeti)
 		none(5, "Lever"),
 	} },
@@ -132,13 +132,13 @@ local List = {
 	---------------------------------------------------------------- the Skinwalker
 	-- a plank goes up, five blows, and so three times (CinemaBuilders/SallowTasks has the same heights: HIGH, TILT)
 	Boards = { loud = 150, tap = "NAIL", game = "strike", pose = "Hands", slip = "PlankDrop", face = FRONT, pitch = 0, stages = { board(3.28, 1.6), none(5, "Knock"), board(2.5, -2.4), none(5, "Knock"), board(1.74, 2.2), none(5, "Knock") } },
-	Unearth = { loud = 130, tap = "DIG", game = "lane", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Earth, sinks = "Mound", deep = 1.5, sound = "Dig" } } },
+	Unearth = { loud = 130, tap = "DIG", game = "hold", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Earth, sinks = "Mound", deep = 1.5, sound = "Dig" } } },
 	-- the trucks at the gates: TruckStart, under Bigfoot
 
 	---------------------------------------------------------------- not in the draw at the moment
-	Goat = { tap = "PULL", game = "swing", pose = "Hands", stages = { none(8, "Pickup") } },
-	Sluice = { tap = "CRANK", game = "turn", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	Power = { tap = "TURN", game = "turn", pose = "Hands", face = FRONT, stages = { none(15, "FuseFit"), none(1, "Breaker") } },
+	Goat = { tap = "PULL", game = "hold", pose = "Hands", stages = { none(8, "Pickup") } },
+	Sluice = { tap = "CRANK", game = "bounce", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
+	Power = { tap = "TURN", game = "hold", pose = "Hands", face = FRONT, stages = { none(15, "FuseFit"), none(1, "Breaker") } },
 }
 
 -- all = how many pieces, alone = how much of the bar fills by itself in a second, worth = what a check gives, as a part of Config.Tasks.Gives,
