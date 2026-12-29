@@ -669,7 +669,7 @@ function Dev.step(dt)
 	bright()
 	names()
 	clean()
-	Dev.phone.Visible = View.touch() and not open
+	Dev.phone.Visible = View.touch() and not open and not View.file -- it lay on the names of the file's pages (Brady's phone, 29 Dec 2026)
 	if open then
 		local info = View.info()
 		local left = math.ceil(View.left())
