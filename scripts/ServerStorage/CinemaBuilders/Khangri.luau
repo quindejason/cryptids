@@ -108,7 +108,7 @@ for i, g in GATES do
 	table.insert(PADS, { POSTS[i][1], POSTS[i][2], 8, 6, base(POSTS[i][2]) + 0.1 })
 end
 
-for _, p in { { -140, 171, 8, 7, 0.4 }, { -31, -88, 8, 7, 2 }, { 133, -13, 8, 7, 0.4 }, { 78, -86, 4, 4, 4 }, { -114, 12, 4, 4, 4 }, { 120.5, 111.5, 5, 5, 0.6 }, { 139, -163, 5, 5, 0.6 } } do -- level ground for the work on the branches and two outhouses: last = above the valley there
+for _, p in { { -140, 171, 8, 7, 0.4 }, { -31, -88, 8, 7, 2 }, { 133, -13, 8, 7, 0.4 }, { 78, -86, 4, 4, 4 }, { -114, 12, 4, 4, 4 }, { 139, -163, 5, 5, 0.6 } } do -- level ground for the work on the branches and an outhouse: last = above the valley there
 	table.insert(PADS, { p[1], p[2], p[3], p[4], base(p[2]) + p[5] })
 end
 
@@ -798,7 +798,7 @@ return function(centre, id)
 		stand("TirolThings/WoodStack", 98, 104, 90, -0.1, 5)
 		stand("TirolThings/Well", 92, 126, 0, -0.1, 5)
 		stand("TirolThings/WoodStack", -34, 104, 90, -0.1, 5)
-		stand("Privy", 120.5, 111.5, 200, -0.1, 6) -- not in the path between the houses
+		stand("Privy", 126, 88, -95, -0.1, 6) -- not in the path between the houses
 		stand("Privy", -106, 94, 170, -0.1, 6)
 		stand("Privy", 139, -163, 90, -0.1, 6)
 	end)
