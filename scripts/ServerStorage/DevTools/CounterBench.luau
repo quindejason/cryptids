@@ -11,6 +11,7 @@
          workspace:SetAttribute("Bench", "leave")      somebody leaves with a string half tied, and with something falling
          workspace:SetAttribute("Bench", "hang 5")     ties strings and leaves them, "give Cans", "give Bandage", "hurt": the player, for pictures
          workspace:SetAttribute("Bench", "free")       everybody goes on
+         workspace:SetAttribute("Bench", "stock")      what there is to find in this round, against the numbers in Config. "carry": every way to fill two places
      game.ReplicatedStorage.CounterLog.Value has the lines, the last one is "DONE <what>". A line that begins with WRONG is one. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local B = {}
@@ -565,6 +566,84 @@ function B.server()
 			n[o.tree and 1 or 2] += 1
 		end
 		say(true, ("%d dead trees, %d things to pull down, %d survivors"):format(n[1], n[2], #Actors.survivors()))
+	end
+
+	function Do.stock() -- all there is to find in this round, and who already has something
+		local inside, about, has, near, held, helped = {}, {}, {}, math.huge, 0, 0 -- bots take things while it still sleeps
+		local first = Actors.survivors()[1]
+		for _, e in kit.boxes:list() do
+			inside[e.name] = (inside[e.name] or 0) + 1
+			if e.name == "Flare" and first then
+				near = math.min(near, (e.box.part.Position - first.root.Position).Magnitude)
+			end
+		end
+		for _, d in kit.map:GetDescendants() do
+			if d:IsA("ProximityPrompt") and d.ActionText == "Pick up" then
+				about[d.ObjectText] = (about[d.ObjectText] or 0) + 1
+			end
+		end
+		for _, s in Actors.survivors() do
+			held, helped = held + (s.flares or 0), helped + (s.helps or 0)
+			table.insert(has, ("%d+%d%s"):format(s.flares or 0, s.helps or 0, s.charm and "+" .. s.charm or ""))
+		end
+		local function text(t)
+			local out = {}
+			for name, n in t do
+				table.insert(out, n .. " " .. name)
+			end
+			table.sort(out)
+			return table.concat(out, ", ")
+		end
+		local n = #Actors.survivors()
+		local flares, bandages = (inside.Flare or 0) + (about.Flare or 0), (inside.Bandage or 0) + (about.Bandage or 0)
+		say(flares + held == Config.Stun.Flares[n] + (n <= Config.Stun.Gift and n or 0) and bandages + helped == H.Many[n] and not inside[H.Cans.Name], ("%d survivors. %d chests: %s. Lying about: %s. In the hands (flares+bandages): %s. Nearest flare in a chest %d studs from the start"):format(n, #kit.boxes.all, text(inside), text(about), table.concat(has, " "), near))
+	end
+	function Do.carry() -- every way to fill two places, from a chest and from the ground, with the real rules. The player must stand still, nothing in the hands
+		local Pack = require(ReplicatedStorage.Shared.Pack)
+		local a = player()
+		local box = kit.boxes.all[1]
+		local function put(f, b)
+			Pack.set(a, "Flare", f)
+			Pack.set(a, H.Bandage.Name, b)
+		end
+		a.root.CFrame = CFrame.new(box.part.Position + Vector3.new(0, 4, 0))
+		for _, row in { { 0, 0, "Flare", 1, 0 }, { 1, 0, "Flare", 2, 0 }, { 2, 0, "Flare", 2, 0, true }, { 2, 0, "Bandage", 1, 1, false, "Flare" }, { 1, 1, "Bandage", 0, 2, false, "Flare" }, { 0, 2, "Bandage", 0, 2, true }, { 0, 2, "Flare", 1, 1, false, "Bandage" }, { 1, 1, "Flare", 2, 0, false, "Bandage" }, { 0, 1, "Bandage", 0, 2 } } do
+			put(row[1], row[2])
+			local old = box.slots[1]
+			box.slots[1] = row[3]
+			if not old then
+				box.n += 1
+			end
+			local took = kit.boxes:take(box, a, 1)
+			local left = box.slots[1]
+			say(took == not row[6] and a.flares == row[4] and a.helps == row[5] and (row[6] or left == row[7]), ("chest: %d+%d takes %s -> %d+%d, stays there: %s"):format(row[1], row[2], row[3], a.flares, a.helps, tostring(left)))
+			if left and not old then
+				box.n -= 1
+			end
+			box.slots[1] = old
+			-- the same from the ground
+			put(row[1], row[2])
+			local at = CFrame.new(a.root.Position - Vector3.new(0, 2, 4))
+			local before = {}
+			for _, m in kit.map:GetDescendants() do
+				if m:IsA("ProximityPrompt") and m.ActionText == "Pick up" then
+					before[m] = true
+				end
+			end
+			local t = kit:item(row[3], at)
+			local can = t.o.can(a)
+			if can then
+				t.o.done(a)
+			end
+			local lies
+			for _, m in kit.map:GetDescendants() do
+				if m:IsA("ProximityPrompt") and m.ActionText == "Pick up" and not before[m] then
+					lies = m.ObjectText
+				end
+			end
+			say(can == not row[6] and a.flares == row[4] and a.helps == row[5] and (row[6] or lies == row[7]), ("ground: %d+%d takes %s -> %d+%d, lies there: %s"):format(row[1], row[2], row[3], a.flares, a.helps, tostring(lies)))
+		end
+		put(0, 0)
 	end
 
 	workspace:GetAttributeChangedSignal("Bench"):Connect(function()
