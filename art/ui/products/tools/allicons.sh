@@ -5,7 +5,7 @@ one Ghost "{\"blend\":\"/tmp/bw/rigged.blend\",\"samples\":$S,\"at\":[0,-0.5,7.6
 one Coal "{\"blend\":\"/tmp/kc/rigged.blend\",\"samples\":$S,\"at\":[0,-1.4,7.9],\"h\":5.6,\"yaw\":-16,\"up\":-2}" 1,.36,.08 &
 one BlackIce "{\"blend\":\"/tmp/yi/rigged.blend\",\"samples\":$S,\"at\":[0,-1,6.85],\"h\":5.9,\"yaw\":-14,\"up\":2,\"key\":2.2}" .3,.6,1 & wait
 one Moths "{\"blend\":\"/tmp/sm/rigged.blend\",\"samples\":$S,\"at\":[0,-0.9,9.7],\"h\":2.9,\"yaw\":-10,\"up\":-8,\"key\":2.0}" .55,.9,.35 &
-one Drowned "{\"blend\":\"/tmp/dr/rigged.blend\",\"samples\":$S,\"at\":[0,-0.4,7.35],\"h\":4.6,\"yaw\":-14,\"up\":0}" .1,.7,.95 &
+one Drowned "{\"blend\":\"/tmp/dr/rigged.blend\",\"samples\":$S,\"at\":[0,-0.5,7.72],\"h\":4.3,\"yaw\":10,\"up\":-11,\"key\":2.5}" .1,.7,.95 &
 one Fireflies "{\"blend\":\"/tmp/ij/posed.blend\",\"samples\":$S,\"at\":[0,0,0.50],\"h\":1.45,\"fill\":[0.012,0.014,0.02],\"light\":0.7,\"yaw\":10,\"up\":14,\"roll\":-7}" .5,.85,.15 .20 1.5 &
 one Grave "{\"blend\":\"/tmp/ig/posed.blend\",\"samples\":$S,\"at\":[0.02,0,0.72],\"h\":1.95,\"yaw\":12,\"up\":6,\"roll\":-6}" .15,.55,1 & wait
 one Specimen "{\"blend\":\"/tmp/isp/posed.blend\",\"samples\":$S,\"at\":[0,0,0.78],\"h\":2.05,\"yaw\":10,\"up\":4,\"roll\":-6}" .1,.85,.55 &
