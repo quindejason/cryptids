@@ -11,6 +11,7 @@ local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
+local Low = require(script.Parent.Low)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -325,6 +326,7 @@ function Round.playOne()
 		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
 		Crags.raise(map)
+		Low.sort(map)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)

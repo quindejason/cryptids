@@ -13,7 +13,7 @@
 local V = require(script.Parent.Config).Survivor.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local STEEP = 0.75 -- a rock may lean back this far, more is a slope one walks up
-local HEIGHTS = { 1.15, 1.8, 2.5 }
+local HEIGHTS = { 1.35, 1.8, 2.5 }
 local ASIDE = { 0, 0.45, -0.45, 0.9, -0.9 }
 
 local Climb = {}

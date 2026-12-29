@@ -54,7 +54,7 @@ Config.Survivor = {
 	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
 	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
 	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
-	Vault = { Low = 1.1, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Medium = 0.75, Slow = 1.5, Tired = 2.7,
+	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Medium = 0.75, Slow = 1.5, Tired = 2.7,
 		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
@@ -65,8 +65,9 @@ Config.Survivor = {
 
 -- Nobody jumps (Brady, 28 Dec 2026: "no jumping", low things "are vaulted, never walked up and over"). Survivor, Monster: studs a hop goes up, 0 = no jump
 -- at all. Step: where a monster's shins begin, Knee: where a survivor's do. They walk over what is lower, stairs and roots, and go round everything higher.
+-- One line for all of it since 29 Dec 2026: lower than Step = Knee = Vault.Low everybody walks over, from there on survivors climb and monsters go round (Game/Low).
 -- A survivor climbs from Vault.Low on (Client/Vault). Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
-Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
+Config.Hop = { Survivor = 0, Monster = 0, Step = 1.5, Knee = 1.5, Rest = 1.5 }
 
 -- Brady, 28 Dec 2026: "every entrance of basically every building" lets the monster in. A door for people is a little over 7 studs high, a monster about 11: it stoops.
 -- Its simple shape ends here above the ground (Game/Actors), and its body bends as far as the roof over it asks for (Client/Motion, pose Stoop)

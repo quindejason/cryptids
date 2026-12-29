@@ -11,7 +11,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local Crags = {}
 local ROUND = { "^Boulder", "^RockSnow", "^SawLog", "^LogSnow", "^BirchLog", "^NurseLog", "^Stump" }
 local SHUT = { Closet = true, Latrine = true, Confessional = true, Hut = true }
-local LOW, TALL = 1.7, 14 -- lower is a step (Config.Hop.Step), taller is no prop
+local LOW, TALL = 1.5, 14 -- lower is a step (Config.Hop.Step), taller is no prop
 local OVER = 1.2
 local OFF = { PlaneTail = true, PlaneNose = true } -- names of kit pieces: every solid part of the same unit
 local UPWARD, FLOOR = 12, 2.5 -- FLOOR: a solid that ends lower than this over the ground is a floor or a step

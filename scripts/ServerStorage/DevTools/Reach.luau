@@ -23,7 +23,7 @@ local Game = game:GetService("ServerScriptService").Game
 local V3, UP = Vector3.new, Vector3.yAxis
 local floor, abs = math.floor, math.abs
 local STEP = 2
-local LIFT, DROP = 1.7, 14 -- what they step up, and how far they can fall without anybody minding
+local LIFT, DROP = 1.5, 14 -- what they step up, and how far they can fall without anybody minding
 
 local R = { out = {}, at = "" }
 
@@ -419,6 +419,9 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 		local crags = all:FindFirstChild("Crags")
 		if crags and not o.bare then
 			require(crags).raise(map)
+			if all:FindFirstChild("Low") then
+				require(all.Low).sort(map)
+			end
 		end
 		for one in string.gmatch(map:GetAttribute("Floods") or "", "[^;]+") do
 			local n = {}
