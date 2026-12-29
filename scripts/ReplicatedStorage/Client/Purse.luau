@@ -1416,6 +1416,7 @@ View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadUp }, backAction)
 backAction.Pressed:Connect(function()
 	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
 		Purse.watch()
+		require(script.Parent.Hud).vote() -- the same key for the button in the same place: "Start now", only while it is there
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it

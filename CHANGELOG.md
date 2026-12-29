@@ -2528,3 +2528,10 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Breath:** 1.5 times as fast while crouching (`Config.Survivor.Low`), not in a hiding place.
 - **Measured in the shared place:** the first breath in a hiding place is heard 2.57 to 2.68 s after going in, five places, also when the place before was left after 1.2 and 1.9 s. Eight bot rounds with vaulting without a limit: no stamina came back on the way over, nobody went over the same thing more than twice.
 - **Bot rounds with the milder numbers, got away / seconds:** Krampus (`Smallest`) 2: 0/193, 1/410; 3: 1/403. El Silbón (`Small`) 2: 0/341; 3: 2/316.
+
+### 2026-12-29 18:15 ET | bradyf81's Claude (max quality) | `step3`: the lobby timer as Brady decided at 18:14 ET
+- Replaces the point "Wait" of my entry before this one. `Config.Wait.People`: 75 s with 3 people, 65 with 4, 55 with 5, 45 with 6, 35 with 7, 10 when full. The same between two rounds.
+- Each one who joins adds 15 s, but never more than the time for the new number of people (`Config.waits`, `Game/Round`).
+- `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
+- The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
+- Not tried in Studio yet.
