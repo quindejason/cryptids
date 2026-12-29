@@ -48,7 +48,10 @@ return function(said, only)
 			end)
 			step(id, function()
 				local on = require(game:GetService("ReplicatedStorage").Shared.Config:Clone()).Topples.On
-				return require(builders.PullDowns:Clone())(map, { count = on < 1 and 0 or nil }) -- switched off: nothing new stands there, only the rags come onto the dead trees
+				if on == 0 then
+					return id .. ": pull-downs are switched off (Config.Topples.On)"
+				end
+				return require(builders.PullDowns:Clone())(map, { count = on < 1 and 0 or nil }) -- 0.5: only the rags come onto the dead trees
 			end)
 		end
 	end
