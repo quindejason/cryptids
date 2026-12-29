@@ -102,7 +102,7 @@ local function walked(s, now)
 	way.last += 1
 	-- does he see this one? Two together (left and right), then a long gap by chance, and never within sight of another pair, whoever left it
 	way.gone = (way.gone or math.random(0, S.Gap[2])) + moved.Magnitude
-	local shown = way.two
+	local shown = way.two and flat(way.two, hit.Position) < 8 or nil -- the second of a pair, unless they climbed or waded in between
 	way.two = nil
 	if not shown and way.gone >= (way.gap or S.Gap[2]) then
 		local clear = by(S.Near) + S.Clear
@@ -116,7 +116,7 @@ local function walked(s, now)
 		end
 		if shown then
 			table.insert(marks, { at = hit.Position, born = now })
-			way.two, way.gone, way.gap = true, 0, by(S.Near) + math.random(S.Gap[1], S.Gap[2])
+			way.two, way.gone, way.gap = hit.Position, 0, by(S.Near) + math.random(S.Gap[1], S.Gap[2])
 		end
 	end
 	way[way.last] = { shown = shown, at = hit.Position, up = hit.Normal, ahead = ahead, side = way.side, born = now, color = way.color, id = way.last }

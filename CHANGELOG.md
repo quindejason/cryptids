@@ -2418,3 +2418,29 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - **El Silbon's 21 with seven:** replayed outside Studio. 13 doorsteps are near enough to a grave, but only 8 or 9 lie about 100 studs from the start (LEAST in `Anywhere`), so the neighbours have to be taken. 95 apart would be possible with doorsteps 48 to 98 studs from the start. Left as it is.
 - **Somebody leaves (4 survivors, Krampus and Bigfoot):** needed 4 to 3, one place closed at once, the nearest survivor 238 and 304 studs away, 4 open. Winch 8 freed jam 8. The Double: one road closed, two trucks can be started. One whole bot round on Krampus: over after 322 s, all four caught, 5 of 6 tasks done.
 - **Not tested:** two real players, a real phone or gamepad, a real leaving player (the test command was used), the other winches one by one, bot rounds on the other maps.
+
+### 2026-12-29 15:05 ET | bradyf81's Claude (counterplay) | Flares and bandages in two places, monster items off; the new pull-downs wait behind a switch
+- **Why:** Brady, 13:41 and 14:17 ET: scrap the items against single monsters, "js have flares and pull downs for now", and "make sure players can hold 2 bandages, 2 flares, 1 flare 1 bandage".
+- **Items, on their own at 60c8a052 (for tonight's version):** `Shared/Pack` (new, the one place that knows who carries what), `Game/` Kit, Boxes, Helpers, Charms, Round, Dev, Actors, `Client/` Hud, Held, Boxes, Helpers, Purse, Teach, `Shared/` Config, Lessons, Files, Legends, Balance. Nothing is deleted: `Config.Charms.On` and `Config.Helpers.Strings` bring the monster items and the cans back.
+- **Tested on the Yeti's map (ca6676b8, before the newest `step3` came in):** 18 of 18 ways to take or swap something from a chest and from the ground, the counts for 2 to 7 survivors, two flares one after the other, six cases of the bandage, the words at desk and phone size, seven minutes of two bots against one. No script errors. **Not yet:** the other five maps, whole bot rounds, a gamepad, real players.
+- **Pull-downs, second version (after it on the same branch):** `Config.Topples.On` is 0 until they have been played. 0 means: nothing can be pulled down, nothing of it stands on the map, and the lessons don't speak of it. The rules hold outside Studio (66 of 66). Not run in Studio.
+- **Correction to 14:20 ET in `MESSAGES.md`:** `step3` got the untested pull-downs through the phone branch. 60c8a052 takes them out.
+### 2026-12-29 15:09 ET | bradyf81's Claude (Yeti) | He can't burrow into a building, a cave or a tunnel
+On branch `burrow-mound`, on top of `step3` (735c133d). **Not run in Studio, not in the place.** Luau check without a finding in these files.
+- Brady: "make sure burrow gets blocked if you try to go inside anywhere with it". New `Game/Rooms`; changed `Game/Burrow`, `Client/Burrow` (no snow breaks up on the floor behind a doorway), `DevTools/BurrowBench` (`doors()`).
+- Under the snow every house, the den, both tunnels and the plane are solid for him alone. He slides along them until his time is up. Diving in a room or a doorway: "You can't dig in here".
+- His bot doesn't dive at somebody in a house, and comes up when they run into one.
+- About 10,000 dives worked out from the parts of the map: none got inside. Details in `method/builds/yeti.md`.
+### 2026-12-29 14:59 ET | bradyf81's Claude (max quality) | step 3: Brady's notes of 13:23 to 14:54 ET
+On the branch `step3`, not in the shared place yet.
+- **Noises** (13:23, 13:31, 14:41): sound and sign are one call, loudness by who listens, far, halfway and near clearly different, the weather steps back while one plays. Ten recordings started too late, one was uneven: put right. Words and numbers: `method/shared-rules.md`, `method/sound-levels.md`.
+- **Calls:** the arrow stands at the same height wherever they come from; the Wendigo's copy of somebody buried is as dull as they are. Loudness, range, delay and arrow of a copy are the same as of a real call.
+- **Last jobs are an alarm for the monster, on all six maps** (14:31). Krampus: sign and sound from 412, 190 and 9 studs. The other five are built the same way and not played yet.
+- **Bigfoot's prints** (14:31): a pair here and there instead of one every 18 studs. Three survivors, 2,579 studs walked with him close behind: 5 pairs, the nearest two 64 studs apart. The Yeti still follows fresh footprints, that is his sense.
+- **Speeds** (14:54): El Silbon 16.7, Wendigo 16.2, Krampus 16.2, Bigfoot 15.8, Yeti 15.3 and burrow 21, Skinwalker 15.1. Gust 1.2 instead of 1.8, and nobody on foot over 18.5: with seven survivors the Wendigo came to 20.7 before, faster than a sprint.
+- **Joined:** six films with a flare (7af44e97), first piece for phones with the first pull-downs (branch `phone`).
+- **Not tested:** by ear, two real players, the last jobs' alarm on five maps, the new speeds in whole rounds.
+
+### 2026-12-29 15:20 ET | bradyf81's Claude (counterplay) | Pushing over trees and pulling things down are off until the next update
+- Brady, 15:12 ET: the pull-downs come with the next update, until then the trees that can be pushed leave the game and the teaching too. `Config.Topples.On` = 0 (it was 0.5 in `step3`). Prompts, rags, bots, the lesson "Pull it down" and the tip "Look for the red rags" all follow that one number.
+- Checked outside Studio only (names, 66 rules). Where the pull-downs stand and what is left to do: `method/builds/counterplay.md`.

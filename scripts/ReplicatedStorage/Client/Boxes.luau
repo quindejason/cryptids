@@ -10,6 +10,7 @@ local View = require(script.Parent.View)
 local Hinge = require(script.Parent.Hinge)
 local Unseen = require(script.Parent.Unseen)
 local Sounds = require(script.Parent.Sounds)
+local Pack = require(ReplicatedStorage:WaitForChild("Shared").Pack)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local SLOTS, SIZE, GAP = 8, 82, 8
 
@@ -116,7 +117,11 @@ function Boxes.show(part, name, list)
 		s.button.BackgroundTransparency = list[i] ~= "" and 0.1 or 0.55
 		any = any or list[i] ~= ""
 	end
-	foot.Text = any and (View.touch() and "Tap to take it" or "Click to take it") or "Empty"
+	local full = false -- both places are full, and something in here could go in the place of what they have
+	for _, name in list do
+		full = full or name ~= "" and View.Config.Packed[name] and View.char() ~= nil and select(2, Pack.leaves(View.char(), name)) ~= nil
+	end
+	foot.Text = any and (full and (View.touch() and "Tap to swap" or "Click to swap") or View.touch() and "Tap to take it" or "Click to take it") or "Empty"
 	foot.Size = UDim2.new(View.touch() and 1 or 0.5, 0, 0, 22)
 	quit()
 	gui.Enabled = true

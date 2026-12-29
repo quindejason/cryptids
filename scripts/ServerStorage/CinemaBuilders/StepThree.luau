@@ -47,7 +47,8 @@ return function(said, only)
 				return require(builders.RockSeats:Clone())(map)
 			end)
 			step(id, function()
-				return require(builders.PullDowns:Clone())(map)
+				local on = require(game:GetService("ReplicatedStorage").Shared.Config:Clone()).Topples.On
+				return require(builders.PullDowns:Clone())(map, { count = on < 1 and 0 or nil }) -- switched off: nothing new stands there, only the rags come onto the dead trees
 			end)
 		end
 	end

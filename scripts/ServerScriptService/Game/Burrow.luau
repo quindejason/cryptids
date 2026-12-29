@@ -4,6 +4,8 @@
        "Under"  he goes Speed fast for Seconds. Bare ground, a path, a rock or an eave is crossed. Only what he really can't dig through ends it: a floor in a house, ice, or no
                 snow for more than a second. Then he is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out
                 of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
+                No house, no cave and no tunnel lets him in down there: he slides along it as along a wall (Game/Rooms), and beside one any ground will do, or the trodden
+                strip along every house would throw him out. He can't dive in there either, so he never comes up inside
                 His body stays what it is for walls, trees and fences, so he can't get stuck and never comes up inside something
                 Before he comes out the mound swells for Swell seconds, and he goes only Creep fast: the warning (29 Dec 2026). BurrowUp says when, in server time. Only a flare brings him up at once
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
@@ -14,9 +16,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
+local Rooms = require(script.Parent.Rooms)
 local Effect = ReplicatedStorage.Remotes.Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local ROOF = 15 -- something solid so near over the ground is a roof
+local TIGHT, ALONG = 1.1, 8 -- nearer to a room than TIGHT he stands in its doorway. As near as ALONG he goes on over any ground but ice
 local EDGE, ICE, BARE = 0.3, 0.6, 1.2 -- seconds on a floor, on ice, and on anything else, before he has to come up
 
 return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
@@ -38,7 +42,14 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	end
 	Burrow.snow = snow
 
+	workspace.ChildAdded:Connect(function(map)
+		if map.Name == "ActiveMap" then
+			Rooms.raise(map)
+		end
+	end)
+
 	local function says(c, state)
+		Rooms.shut(state == "Down" or state == "Under")
 		c.char:SetAttribute("BurrowUp", nil)
 		c.char:SetAttribute("BurrowAt", state and workspace:GetServerTimeNow() or nil)
 		c.char:SetAttribute("Burrow", state)
@@ -46,9 +57,10 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 
 	function Burrow.can(c)
 		local blind = os.clock() < (c.blindUntil or 0) -- burning juniper (Game/Charms): he can't dive out of it
-		if c.burrow or blind or not snow(c) then
+		local inside = Rooms.off(c.root.Position) < TIGHT
+		if c.burrow or blind or inside or not snow(c) then
 			if c.player then
-				Effect:FireClient(c.player, "Hint", blind and "You can't dig with smoke in your eyes" or "The snow is not deep enough here")
+				Effect:FireClient(c.player, "Hint", blind and "You can't dig with smoke in your eyes" or inside and "You can't dig in here" or "The snow is not deep enough here")
 			end
 			return false
 		end
@@ -111,6 +123,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				continue
 			end
 			local on, most, why = snow(c)
+			on = on or most ~= ICE and Rooms.off(c.root.Position) < ALONG
 			off = on and 0 or off + dt
 			local ends = now >= b.till - A.Swell
 			if ends or not on and off > math.max(most - A.Swell, 0.1) or b.stop and now >= b.since + A.Least then
@@ -183,7 +196,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			end
 		end
 		if c.burrow then
-			if not best then
+			if not best or Rooms.off(best.root.Position) < 0 then -- whoever is in a house is out of his reach down there
 				Burrow.stop(c)
 				return true
 			end
@@ -196,7 +209,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		if c.char:GetAttribute("Burrow") == "Down" then
 			return true
 		end
-		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() < 0.88 ^ (gone * 10) or not Combat.clearView(c, best) then
+		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() < 0.88 ^ (gone * 10) or Rooms.off(best.root.Position) < TIGHT or not Combat.clearView(c, best) then
 			return false
 		end
 		local way = (best.root.Position - c.root.Position) * FLAT

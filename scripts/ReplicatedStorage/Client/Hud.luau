@@ -11,6 +11,7 @@ local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
 local Marks = require(script.Parent.Marks)
+local Pack = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Pack)
 local State, Config, Art = View.State, View.Config, View.Art
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
@@ -250,7 +251,7 @@ local T = {
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
-	Help = tool("Survivor", "Help", 5, "Bandage", 58), -- the second pocket (Game/Helpers)
+	Help = tool("Survivor", "Help", 5, "Bandage", 58), -- bandages (Game/Helpers)
 	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
 	Second = tool("Cryptid", "Second", 6, "Eye", 58),
 	Attack = tool("Cryptid", "Attack", 7, "Attack", 58),
@@ -402,6 +403,12 @@ local function showPrompt()
 	end
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
+	if current.ActionText == "Pick up" and View.Config.Packed[current.ObjectText] then -- both places full: what they would leave here for it (Shared/Pack)
+		local _, left = Pack.leaves(View.char(), current.ObjectText)
+		if left then
+			promptText.Text, promptObject.Text = "Swap for a " .. string.lower(current.ObjectText), "Your " .. string.lower(left) .. " stays here"
+		end
+	end
 	promptObject.Visible = current.ObjectText ~= ""
 	local begun = current:GetAttribute("Job") == true and current:GetAttribute("Work") or 0 -- somebody has begun it: it goes on from there (Game/Kit)
 	if begun > 0 then
@@ -717,11 +724,11 @@ function Hud.step(dt)
 	setTool("Sprint", calm and not char:GetAttribute("Hiding"), run, { ready = toggled or survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = toggled or survivor and not View.touch() and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
 	local charm = survivor and char:GetAttribute("Charm") and Config.Charms[State:GetAttribute("Cryptid")] or nil -- what he can't stand (Game/Charms)
-	setTool("Stun", free, charm and charm.Short .. (char:GetAttribute("Shots") and " " .. char:GetAttribute("Shots") or "") or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
+	setTool("Stun", free, charm and charm.Short .. (char:GetAttribute("Shots") and " " .. char:GetAttribute("Shots") or "") or flares > 1 and flares .. " flares" or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
 	local H = Config.Helpers
 	local helper = survivor and char:GetAttribute("Helper")
 	helper = helper and (helper == H.Bandage.Name and H.Bandage or H.Cans)
-	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or helper.Short) or "", { ready = helper == H.Cans or View.mate ~= nil or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
+	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or (char:GetAttribute("Helpers") or 1) > 1 and "2 " .. string.lower(helper.Short) .. "s" or helper.Short) or "", { ready = helper == H.Cans or View.mate ~= nil or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })

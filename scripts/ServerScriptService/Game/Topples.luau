@@ -131,9 +131,6 @@ end
 
 -- He can smash what lies there. A long trunk has two places for it, so that nobody is asked from its other end.
 function Topples:offer(o)
-	if T.On == 0 then
-		return
-	end
 	o.tasks = {}
 	for _, k in o.long > 12 and { -0.25, 0.25 } or { 0 } do
 		local at = Vector3.new(0, k * o.part.Size.Y, 0) + o.part.CFrame:VectorToObjectSpace(Vector3.new(0, 1.4, 0))
@@ -417,8 +414,12 @@ return function(kit)
 		if not part then
 			break
 		end
-		if part:GetAttribute("Pull") and T.On == 0 then -- a night to compare with
-			part:Destroy()
+		if T.On == 0 or T.On < 1 and part:GetAttribute("Pull") then -- switched off: what we put there is gone. At 0 dead trees are only trees and carry no sign, at 0.5 they still fall
+			for _, d in part:GetAttribute("Pull") and { part } or part:GetChildren() do
+				if d == part or d.Name == "PullBand" or d.Name == "PullRag" then
+					d:Destroy()
+				end
+			end
 			continue
 		end
 		local kind = part:GetAttribute("Kind") or "Tree"

@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
@@ -38,7 +39,7 @@ function Kit.new(map, survivors)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
-	kit.helpers = require(script.Parent.Helpers).new(kit) -- the second pocket: a bandage, a string of cans
+	kit.helpers = require(script.Parent.Helpers).new(kit) -- bandages, strings of cans
 	kit.topples = require(script.Parent.Topples)(kit) -- dead trees and other things to bring down behind you
 	return kit
 end
@@ -807,14 +808,14 @@ function Kit:item(name, cf, look)
 	model.PrimaryPart:SetAttribute("Far", 32)
 	CollectionService:AddTag(model.PrimaryPart, "Near") -- Client/Usable
 	local t
-	local pocket = self:pocket(name) -- a flare or what he can't stand, or something for the second pocket: one of each at a time, and what you had stays here instead
+	local pocket = self:pocket(name) -- a flare or a bandage: two of them in any mix, and with both places full the other kind stays here instead (Shared/Pack)
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = pocket and "You already have one" or "Your hands are full",
+		why = pocket and "You carry two of these. That is all anybody can carry" or "Your hands are full",
 		can = function(a)
 			if pocket then
-				local held = pocket:held(a)
-				return held ~= name and (a.player ~= nil or held == nil)
+				local ok, left = Pack.leaves(a.char, name)
+				return ok and (a.player ~= nil or left == nil)
 			end
 			return a.carrying == nil
 		end,
@@ -823,8 +824,7 @@ function Kit:item(name, cf, look)
 			t.remove()
 			model:Destroy()
 			if pocket then
-				local had = pocket:held(a)
-				pocket:hold(a, name)
+				local had = Pack.give(a, name)
 				if had then
 					self:item(had, cf)
 				end
@@ -837,7 +837,7 @@ function Kit:item(name, cf, look)
 	return t
 end
 
--- Where a thing goes: the flare's place (Game/Charms), the second pocket (Game/Helpers), or nil: into the hands
+-- Whose thing it is: Game/Charms (flares too), Game/Helpers, or nil: it goes into the hands
 function Kit:pocket(name)
 	return self.charms:is(name) and self.charms or self.helpers:is(name) and self.helpers or nil
 end

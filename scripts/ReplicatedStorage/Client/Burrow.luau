@@ -58,6 +58,8 @@ end
 
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local across = RaycastParams.new() -- feels what he feels: a doorway he can't dig through is shut (Game/Rooms), so no snow breaks up on the floor behind it
+across.FilterType, across.RespectCanCollide, across.CollisionGroup = Enum.RaycastFilterType.Exclude, true, "Monster"
 
 local function ground(at)
 	ray.FilterDescendantsInstances = View.actors()
@@ -153,7 +155,8 @@ local function cell(soft, i, j, from, floor)
 		return false
 	end
 	local eye = from + UP * 1.4
-	local wall = workspace:Raycast(eye, hit.Position + UP * 1.4 - eye, ray)
+	across.FilterDescendantsInstances = ray.FilterDescendantsInstances
+	local wall = workspace:Raycast(eye, hit.Position + UP * 1.4 - eye, across)
 	if wall and not wall.Instance:IsA("Terrain") then
 		return false
 	end

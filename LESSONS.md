@@ -276,3 +276,8 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **An effect somebody pays for must be seen by the one who paid.** The catch effects ran beside and behind the monster while its camera went back into its eyes. Play it as the buyer, with the buyer's camera, before calling it done (shop, 29 Dec 2026).
 - **`UserOwnsGamePassAsync` says yes for every pass to the game's maker.** Whoever tests as the maker always sees the paid version (shop, 29 Dec 2026).
 - **Studio's test mouse reports its position without the top bar's 58 pixels.** For things that use `ScreenPointToRay(input.Position)`, click 58 higher than the viewport point (shop, 29 Dec 2026).
+
+- **`execute_luau` on the client has its own copies of the game's ModuleScripts** (29 Dec 2026). Changing `Sounds.at` or `Cues.heard` from there changes nothing in the running game. Work through instances, attributes and remotes.
+- **The camera attribute `TestEye` only turns and lifts the view near the monster.** To look or listen from somewhere else, move him first (`Dev` remote `"Go", Vector3`), then set it.
+- **A noise that comes from a part sits in that part, not in a `SoundSpot`** (the church bell): a level meter that only looks for `SoundSpot` reads nothing.
+- **Recordings often begin with silence.** Ten of 53 were heard up to a second late. Measure the first 0.3 s of every take.

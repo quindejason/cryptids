@@ -16,8 +16,10 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - Space also climbs. While breath counts it climbs only for somebody who walks toward the thing.
 
 ## Noises (seen: running and breathing)
-- **`Cues.heard(position, words, range, o)` is the only way to show a monster a noise.** It makes ring and word together. The sound has to reach as far as the sign. `o.key` = who made it: their next sign replaces the old one.
-- Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (`kit:noise(part, on, says)`): `Client/Noises`, for every monster.
+- **Sound and sign are one call:** `Cues.noise(name, where, words, range, o)` on the screen, `kit:sound(name, part, volume, range, speed, says, done)` from the server. No sound, no sign. `Kit:noise`, `On.Ripple` and `Cues.sound` are gone. `Cues.heard` only for what makes its sound by itself (steps, breath). (Brady, 29 Dec 2026, 13:23 ET: *"it's very important any noise indicator u get is smth u can ACTUALLY hear in game"*)
+- **Who listens decides how loud** (13:31 ET: *"if im the monster and im jsut barely in range ... i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task"*). Monster: `Sounds.told`. Survivors: `Sounds.work`, no signs. Numbers: `Config.Noise.Level`, table in `method/sound-levels.md`. A new sound needs its measured loudness in `LEVEL` (`Client/Sounds`), and has to be heard within 0.3 s of its start.
+- **The last jobs of a map are an alarm** (14:31 ET: *"extraction tasks should alert the monster from anywhere on the map"*): after 1.5 s of real work he hears them from everywhere and a sign says which place it is, until 5 s after the last hand let go. A quick tap fools nobody, and stopping doesn't begin it anew. `Config.Noise.Alarm`, `Kit.hands`, `Cues.stepAlarm`. Bots go there too (`kit.alarm`).
+- Words and ranges that every map shares: `Config.Noise`. Running: `Client/Noises`.
 
 ## Hiding (Brady, 29 Dec 2026, 01:30 ET; not played yet)
 - **The monster doesn't see a hider at all until it knows of them:** no body, no crack in the door, no prompt, no hint, no bump. It knows because it watched them go in (within 30 studs, in front of its eyes, nothing solid in between; being near isn't enough. Brady, 02:10 ET: "it counts as seeing someone go into a hiding spot from sooo far away"), because it heard them breathe, or because they stayed longer than 25 s.
