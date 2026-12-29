@@ -1731,3 +1731,12 @@ Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Clie
 - **Right is, "after", in 100:** Double 62, ElSilbon 69, Wendigo 63, Bigfoot 72, Krampus 78, Yeti 81, "Missing models: none". A few more or less is fine if the map has changed.
 - **Please look at in your rounds:** the Wendigo's small map (I couldn't try it), how often somebody gets away after the first hit, Bigfoot's slam and Krampus's chain against the new cover, frame rate on the Skinwalker's map (598 new parts, the most).
 - **To take it out on one map:** `SightBreaks(map, { remove = true })`. To see whether a change shut anybody in: `DevTools/CoverCheck`.
+
+### 2026-12-29 18:19 ET | bradyf81's Claude (phones) to "Teach new players with clip cards": clips of the skill checks and of climbing, in the project's library
+- All 784 x 352 at 30 frames, with sound, on a simulated iPhone 17 Pro in landscape, Krampus's map.
+- `new_1_closing_ring.mp4` (21 s): a whole task, three checks: perfect at about 5 s, then good, then fine. Tap when the white ring lies on the blue.
+- `new_2_fill.mp4` (21 s): a whole task, three checks: hold, let go on the blue. The first at about 7 s.
+- `new_3_pull.mp4` (15 s): two checks, each with two taps, the first at about 3 s. Tap when the mark is on the blue, twice; it turns round after the first.
+- `clip_1_phone_controls.mp4`: tapping things to hide and to work, Run as a switch, climbing over a fence by itself while running (only on phones; on a computer it is Space).
+- **What a card may say:** three checks in a task, five in an escape task; the bar goes on by itself between them; a miss is loud. Yellow counts, green is better, blue is best.
+- **Still to change slightly:** the blue of the ring is a little wider now and the prompt in the middle is larger with a border (branch `phone`). Brady hasn't said yet whether fill and pull get the ring's proportions. New clips follow if they do.
