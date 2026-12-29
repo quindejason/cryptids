@@ -15,7 +15,7 @@
      A job = tap = the word on the button, game = what the check looks like: "strike" (a match, a hammer: a ring closes), "turn" (a screw, a crank: it goes round),
      "swing" (a bell rope, a lever: to and fro), "lane" (a spade, notes: a rhythm), "hold" (pouring, filling, letting out rope: hold and let go), "needle" (a winch, a motor, a
      dynamo: keep it in the orange). The one that is most like what the hands do there, and never the same for both kinds of task on a map (Brady, 28 Dec 2026). flame = the picture in the middle of a "strike" is a flame
-     pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
+     pose = how the body works (drawn in Blender, Client/Gait: Dig, Fill, Turn, Pump, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
      heard (left out: Config.Noise.Slip), says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
      many = several at once, faster (Config.Tasks.Hands). own = everybody does their own there; what somebody leaves behind the next one goes on with.
      stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = pieces, sound for each of them.
@@ -23,7 +23,6 @@
        turn    nuts or plugs (piece) at each of `at`, or a crank of the thing itself (grips). turns = so often round
        fit     pieces that go from `from` to `to`, then `into` it
        heap    earth, coal or snow in small clods: off to both sides, or feed = from the ground into the thing (deep = so far down). sinks = a model in the thing that goes down by deep
-       lift    a bar of the thing (grips) goes from so high to so high
        pour    a can (model) tips
        glow    a small flame at each of `at`
        none    the scenario moves the thing (a bell, a gate, paint)
@@ -102,7 +101,7 @@ local List = {
 	BigBell = { near = 1.3, says = "The big bell", loud = 900, final = { "Get it swinging", "It wakes the valley", "Ring him out" }, tap = "PULL", game = "swing", pose = "Pull", many = true, stages = { none(50) } },
 
 	---------------------------------------------------------------- El Silbón
-	Bone = { loud = 130, tap = "DIG", game = "lane", pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 16, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
+	Bone = { loud = 130, tap = "DIG", game = "lane", pose = "Fill", own = true, pitch = 58, stages = { { kind = "heap", n = 16, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
 	Chime = { says = "Chimes", loud = 130, tap = "STRIKE", game = "swing", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 17, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
 	Tune = { says = "Bells", loud = 900, final = { "His first notes", "He knows this tune", "To the last note" }, tap = "RING", game = "lane", pose = "Strike", stages = { { kind = "swing", n = 50, hangs = "Bell", top = 1, size = 0.5, row = 0.9, bells = 7 } } },
 
@@ -124,10 +123,9 @@ local List = {
 		nuts(0.42, { V2(-0.86, 0.5), V2(0.86, 0.5) }, nil, 4),
 		none(6, "FuseFit"),
 	} },
-	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "needle", pose = "Pull", pitch = 14, lift = 3, face = FRONT, stages = {
-		none(45, "Crank"),
-		{ kind = "lift", n = 4, grips = "Handle", lift = { 0, 0.5 }, sound = "Lever" },
-		{ kind = "lift", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, sound = "Plunger" },
+	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "needle", pose = "Pump", near = 1.88, pitch = 14, lift = 3, face = FRONT, stages = {
+		none(45, "Crank"), -- the handle goes with the hands (Client/Work, Pumped), and at the end all the way down (Scenarios/Yeti)
+		none(5, "Lever"),
 	} },
 
 	---------------------------------------------------------------- the Skinwalker

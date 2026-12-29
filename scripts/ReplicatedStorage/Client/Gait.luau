@@ -52,6 +52,15 @@ local function ends(joint)
 	return a and a.CFrame, b and b.CFrame
 end
 
+local of = setmetatable({}, { __mode = "k" }) -- char -> its g
+-- The move somebody is in right now, and where in it (0 to 1): what flies out of their hands goes with it (Client/Work)
+function Gait.at(char)
+	local g = of[char]
+	if g and g.key ~= "" then
+		return g.key, g.u or 0
+	end
+	return nil, 0
+end
 function Gait.new(char, joints)
 	local at = {}
 	for _, name in { "Root", "Waist", "Neck", "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist", "LeftHip", "LeftKnee", "LeftAnkle", "RightHip", "RightKnee", "RightAnkle" } do
@@ -100,6 +109,7 @@ function Gait.new(char, joints)
 	for i = 1, 16 do
 		g.now[i], g.last[i], g.off[i], g.vel[i], g.a[i], g.b[i] = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	end
+	of[char] = g
 	return g
 end
 
@@ -518,6 +528,7 @@ function Gait.step(g, dt, blow)
 			end
 			u = (now - g.clipAt) / clip.long
 		end
+		g.u = u % 1
 		Acts.pose(clip, u, g.a)
 		if mode ~= "still" or hidden or name == "HurtIdle" or char:GetAttribute("Working") then
 			g.other = false

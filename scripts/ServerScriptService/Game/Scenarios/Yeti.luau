@@ -6,6 +6,7 @@
          and where the line is torn its lamps are dark
        - a slide that goes up is loud and he sees where. Whoever stands too near is thrown down, him too: that makes it a trap
        - two blasting boxes, 328 studs apart, one pair of hands is enough for either, and what is done there stays done ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
@@ -18,6 +19,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local FUSE, WARN = 4, 24 -- seconds from the match to the blast, and who is told to get away from it (studs)
 local SMALL, LARGE = 16, 30 -- so near to a slide, or to a tunnel, you are thrown down
 local THROWN, DAZED = 3.5, 3 -- seconds: him on the ground, a survivor slow on their feet
+local SLAM, LEANS = 0.44, 0.95 -- the last push on the plunger: down after so many seconds, and how long the whole move is (Slam in art/source/survivor/clips.py)
 local HOLDS = 75 -- once the first is away: seconds for everybody else
 
 local FLAT = Vector3.new(1, 0, 1)
@@ -264,27 +266,44 @@ return function(kit)
 	local places = {}
 	for i, way in ways do
 		local handle = props["Plunger" .. i]:FindFirstChild("Handle")
-		local up = handle and handle:GetPivot()
-		if handle then
+		if handle then -- every screen moves it with the hands of whoever pumps (Client/Work)
+			local up = handle:GetPivot()
+			local mid, size = up, nil
+			if handle:IsA("Model") then
+				mid, size = handle:GetBoundingBox()
+			else
+				size = handle.Size
+			end
 			handle:SetAttribute("Rest", up)
+			handle:SetAttribute("Bar", mid.Position.Y + size.Y / 2 - 0.12 - up.Position.Y)
+			CollectionService:AddTag(handle, "Pumped")
 		end
-		way.box = handle and function(y) -- everybody sees it go up and down
-			handle:PivotTo(up * CFrame.new(0, y, 0))
-		end
-		places[i] = { part = props["Plunger" .. i], title = way.title, label = way.label, icon = "Dynamite", job = "BlastingBox", action = "Blast it open", sound = "Plunger", way = way,
-			step = function(n, all)
-				if way.box and n < all then
-					way.box(0.5 * math.clamp((n - all + 5) / 4, 0, 1))
-				end
-			end }
+		way.handle = handle
+		places[i] = { part = props["Plunger" .. i], title = way.title, label = way.label, icon = "Dynamite", job = "BlastingBox", action = "Blast it open", way = way }
 	end
-	Anywhere.final(kit, places, function(place)
+	Anywhere.final(kit, places, function(place, who)
 		local way = place.way
 		local tunnel = props["Tunnel" .. way.i]
-		if way.box then
-			way.box(-1.7)
+		-- the last one: up on the toes, and all the way down (the move Slam: the handle is down after SLAM seconds)
+		local char = who and who.char
+		if char then
+			char:SetAttribute("WorkAt", place.part.Position)
+			char:SetAttribute("WorkNear", 1.88)
+			char:SetAttribute("Working", "Slam")
+			task.delay(LEANS, function()
+				if char:GetAttribute("Working") == "Slam" then
+					for _, name in { "Working", "WorkAt", "WorkNear" } do
+						char:SetAttribute(name, nil)
+					end
+				end
+			end)
 		end
-		task.wait(0.5)
+		task.wait(SLAM)
+		if way.handle then
+			way.handle:SetAttribute("Down", true)
+		end
+		kit:sound("Plunger", place.part, 1.3, 900)
+		task.wait(0.35)
 		Effect:FireAllClients("Blast", tunnel)
 		task.wait(1.1) -- five charges, one after the other. The third one brings it down
 		if not on() then
