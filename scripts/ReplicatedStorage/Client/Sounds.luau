@@ -14,7 +14,7 @@ local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
 -- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
 -- wind: 0 = the night as always, 1 = the worst of a gust or the Yeti's whiteout (Client/Score)
-local Sounds = { hush = 0, muffle = 0, wind = 0 }
+local Sounds = { hush = 0, muffle = 0, wind = 0, dipped = 0 }
 
 local rack = Instance.new("Folder")
 rack.Name = "SoundRack"
@@ -41,6 +41,7 @@ local music = part("AudioFader", { Name = "Music" }, limiter)
 local story = part("AudioFader", { Name = "Story" }, sound) -- screens and scares
 local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, sound)
 local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
+local bed = part("AudioFader", { Name = "Bed" }, world) -- the weather and the night around you, from nowhere in particular. It steps back for a noise that tells you something (dip)
 Sounds.output = limiter
 -- What is music. Only mood: whoever turns it off must not miss anything that helps them. The sting when you are seen, his whistle and
 -- his steps are sounds. Tension and Chase say nothing that the sting doesn't say as well. An organ or a radio out there on a map is
@@ -127,6 +128,25 @@ end
 -- A voice: heard as far as its words are shown, and there still twice as loud as the wind. Until 29 Dec 2026 it was down to 0.22 at the end, under the wind (0.026 against 0.03 to 0.04):
 -- the arrow stood there and nobody was heard (Brady: "a visual indicator with no actual audio"). How far away it is tells the filter in Sounds.voice.
 local CARRIES = { [0] = 1, [0.08] = 1, [0.35] = 0.76, [0.7] = 0.53, [1] = 0.4, [1.1] = 0 }
+-- A noise with a sign, or a call: the wind makes room for it, the more the further away it is. Loudness alone didn't do it: either the far end was lost in the wind or it was nearly as loud as
+-- right beside you (Brady, 29 Dec 2026, 14:41, about the first clip: "I dont notice much of a change in volume make it a bit fainter at the furthest distance and scale everything accordingly")
+local dips, low = 0, 1
+local function dip(far, seconds)
+	dips, Sounds.dipped = math.max(os.clock() < dips and dips or 0, os.clock() + seconds), math.max(os.clock() < dips and Sounds.dipped or 0, far)
+end
+-- Every stretch of the way takes the same share of it: near for the first 6 %, then down to edge at far studs, and that far it stays to the end of the range
+local function falls(edge, far, range)
+	local out = { [0] = 1 }
+	for _, f in { 0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 1 } do
+		out[f * far / range] = edge ^ ((f - 0.06) / 0.94)
+	end
+	out[1], out[1.1] = edge, 0
+	return out
+end
+local function away(where, range)
+	local at = typeof(where) == "Vector3" and where or where.Position
+	return math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
+end
 local function emitter(where, range, curve)
 	local holder = where
 	if typeof(where) == "Vector3" then
@@ -143,14 +163,21 @@ local function emitter(where, range, curve)
 end
 
 -- From a part or a position. range: how many studs away it fades to nothing.
-function Sounds.at(name, where, volume, range, speed, curve)
+-- air: 0 beside you .. 1 at the end of the range. Distance takes the high notes away
+function Sounds.at(name, where, volume, range, speed, curve, air)
 	local take = where and pick(name)
 	if not take then
 		return
 	end
 	local e, holder = emitter(where, range, curve)
 	local p = player(take, volume or 1, e)
-	wire(p, e)
+	if air then
+		local f = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = 16000 * 0.2 ^ air }, e)
+		wire(f, e)
+		wire(p, f)
+	else
+		wire(p, e)
+	end
 	start(p, take, speed, nil, holder == where and e or holder)
 	return p
 end
@@ -171,9 +198,11 @@ local LEVEL = {
 function Sounds.told(name, where, volume, range, speed)
 	local level = (LEVEL[name] or 0.1) * EAR
 	local least = L.Edge * (1 + L.Wind * Sounds.wind)
-	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.8)
-	local edge = least / near
-	return Sounds.at(name, where, near / level, range, speed, { [0] = 1, [0.08] = 1, [0.3] = 1 - 0.45 * (1 - edge), [0.6] = 1 - 0.75 * (1 - edge), [1] = edge, [1.1] = 0 })
+	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
+	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
+	local air = away(where, far)
+	dip(air, 1.2)
+	return Sounds.at(name, where, near / level, range, speed, falls(least / near, far, range), air)
 end
 -- For survivors: whoever does it hears it well, others only close by.
 function Sounds.work(name, where, volume, speed, last)
@@ -225,9 +254,11 @@ function Sounds.voice(name, where, o)
 	end
 	o = o or {}
 	local range, under = o.range or 260, math.clamp(o.under or 0, 0, 1)
-	local e, holder = emitter(where, range, CARRIES)
-	local at = typeof(where) == "Vector3" and where or where.Position
-	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
+	local e, holder = emitter(where, range, o.told and falls(L.Call, range, range) or CARRIES) -- told: in a round. Films keep the curve they were made with
+	local far = away(where, range)
+	if o.told then
+		dip(far, (take[5] or 1) + 0.2)
+	end
 	local p = player(take, (o.volume or 1) * (1 - 0.15 * under) * (1 + 0.8 * Sounds.wind), e)
 	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(1500, 14000 * 0.3 ^ far * 0.3 ^ under) }, e)
 	wire(air, e)
@@ -273,7 +304,7 @@ function Sounds.loop(key, target, o)
 		end
 		l.p = player(take, 0, l.emitter or rack)
 		l.p.Looping = true
-		wire(l.p, l.emitter or (MUSIC[o.name or key] and music or o.story and story or world))
+		wire(l.p, l.emitter or (MUSIC[o.name or key] and music or o.story and story or bed))
 		loops[key] = l
 	end
 	l.target, l.asked = target, true
@@ -291,7 +322,10 @@ function Sounds.step(dt)
 		listener.Parent = workspace.CurrentCamera
 	end
 	world.Volume = 1 - math.clamp(Sounds.hush, 0, 1)
-	sound.Volume, music.Volume = Prefs.volume("Loud"), Prefs.volume("Music")
+	local now = os.clock() < dips
+	low = View.ease(low, now and 1 - L.Dip * (0.3 + 0.7 * Sounds.dipped) or 1, now and 14 or 1.8, dt)
+	bed.Volume = low
+	sound.Volume, music.Volume = Prefs.volume("Loud"), Prefs.volume("Music") * (0.5 + 0.5 * low)
 	local clear = 1 - math.clamp(Sounds.muffle, 0, 1)
 	filter.Frequency = View.ease(filter.Frequency, 420 + 19580 * clear * clear, 9, dt)
 	Sounds.hush, Sounds.muffle = 0, 0

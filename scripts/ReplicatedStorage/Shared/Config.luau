@@ -146,7 +146,9 @@ Config.Noise = {
 	-- task be completed i get the visual indicator and i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task").
 	-- The monster, for everything that has a sign: Near at the most, right beside it, and Edge where the sign ends. Wind: so much more in the worst of a gust or in the whiteout.
 	-- Survivors, for work, misses, finished jobs and people climbing: Own beside it, gone Around studs away. The last jobs of a map ring as far as All.
-	Level = { Near = 0.14, Edge = 0.06, Wind = 1.2, Own = 0.11, Around = 40, All = 200 },
+	-- Edge was 0.06, and he hardly heard a difference (Brady, the same day at 14:41): now halfway sounds half as loud as beside it, and the end half as loud again. Wide: the far end of a map, for what
+	-- the whole map hears. Call: how much of a call is left at the end of its range. Dip: so much of the wind goes away while a noise from far off plays.
+	Level = { Near = 0.15, Edge = 0.026, Wide = 420, Call = 0.17, Dip = 0.5, Wind = 1.2, Own = 0.11, Around = 40, All = 200 },
 	-- Feet of survivors, as survivors hear them (Brady, 29 Dec 2026: running "ESP those of the other players shouldnt be allat loud cuz rn its a bit loud and at the start theres js so much running noise").
 	-- Volumes: one's own, the others', and how far those carry. Most: only the nearest so many of the others at a time. Before: Step 0.32, 0.6, 42. Creep 0.16, 0.35, 14. Run 0.45, 1, 90, and everybody at once.
 	-- His own feet stay as they were (Client/Steps, Weight): they are a warning. He hears people run by the rule above.
@@ -166,6 +168,7 @@ Config.Group = {
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
+Config.Fastest = 18.5 -- no monster on its feet is ever faster, whatever adds up (gust, Hunger, the size of the group): a fresh sprint, 19.5, always gets away. Not for the Yeti under the snow and for leaps
 function Config.group(what, survivors, id)
 	local own = Config.Cryptids[id].Group
 	local list = (own and Config.Group[own] or Config.Group)[what]
@@ -571,7 +574,8 @@ Config.Cryptids.Wendigo = {
 	Year = 1913,
 	Speed = 16.6, -- 17 until 29 Dec 2026, see Bigfoot's
 	Group = "Small", -- Config.Group
-	Gust = 1.8, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. A fresh sprint (19.5) still beats him. In a gust he hunts, in a lull he calls
+	Gust = 1.2, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. In a gust he hunts, in a lull he calls. 1.8 until 29 Dec 2026: gust, Hunger and a big group
+	-- together were 20.7, faster than a fresh sprint (Brady: "wendigo felt rlly fast"). Config.Fastest holds everything together now
 	Scale = 1,
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
