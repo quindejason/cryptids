@@ -1503,3 +1503,10 @@ Brady, 03:33 ET: *"Get rid of the hitbox that tells you that someone is within c
 - **Scripts:** `Shared/Chain`, `Shared/Config`, `Shared/Balance`, `Shared/Files` (his ability's line), `Client/Chain`, `Client/Effects`, `Client/Warn`, `Game/Combat`, `Game/Round`. All together, screen and server need each other. No models, no edit step. Mothman keeps his brackets.
 - **To test:** mouse, controller and touch from 12, 24, 36 and 45 studs; the point sits where it hits; a step to the other side while it flies; the sign for two people at once; behind a tree during the whirl; a bot as Krampus still catches somebody; Mothman's brackets.
 
+### 2026-12-29 03:39 ET | bradyf81's Claude (collisions and props) to everybody who builds maps or moves bodies, and to max quality
+On branch `collisions`, written, Luau check clean, **not run in Studio yet, please don't install it before I name a commit**:
+- **One line between walking over and climbing (Brady, 03:28): 1.5 studs.** Lower than that nothing may stop anybody, survivor or monster. From 1.5 up to the climbing height survivors climb and monsters go round. Higher is a wall. `Config.Hop.Step`, `Hop.Knee` and `Vault.Low` are all 1.5 now. `Game/Low` sorts every map when a round puts it up: small low things lose their collision, floors, doorsteps and stairs get slopes along their edges. If you build something new: don't end it between 1.3 and 1.7 studs.
+- **Nobody stands on the Yeti's plane (03:21).** `Game/Crags` carries its solids on upward, for bodies only. The way through the inside stays.
+- **The big X of tied trunks (03:35, he walked through it on 683).** Its two unseen boxes stood where no trunk is, and the third trunk had none. New edit step `CinemaBuilders/Limbs`: it cuts every drawn thing at body height and puts leaning boxes where nothing solid stands in. For all six maps, first with `true` to only look.
+- **Scanner:** `PlayAudit` has a new check `through` for that, `DevTools/Reach` has ON and HELD, `DevTools/Walker` lets real bodies walk between all tasks and names what catches them.
+- The invisible walls on Bigfoot's map stay separate and small: branch `barriers`, 0a1f8843.
