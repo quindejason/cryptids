@@ -5,8 +5,9 @@
        Without any breath left: the slow one, and heard. A monster behind you catches you there (Brady, 27 Dec 2026).
        (Config.Survivor.Vault; the three ways are those of Dead by Daylight, see method/monster-styles.md)
      The same opening three times in a short while, and it is closed to them for a moment: nobody runs circles round one window.
-     Whoever sprints straight at it goes over BY ITSELF, on every device, with no button (Brady, 29 Dec 2026: "when u are running and u run into a vaultable object u should automatically vault
-     it to keep it seamless for them. When they aren't sprinting it can be a button"). Not when they only brush along it, not over a thing they are about to use (a chest, a hiding place),
+     On a phone, whoever sprints straight at it goes over BY ITSELF, with no button (Brady, 29 Dec 2026, 14:07 ET: "when u are running and u run into a vaultable object u should automatically
+     vault it to keep it seamless for them. When they aren't sprinting it can be a button", 14:34: "automatic vaulting only for mobile players"). Keys and gamepads press for it, always. Not when
+     they only brush along it, not over a thing they are about to use (a chest, a hiding place),
      not without breath: that way takes 2.7 s, so it is theirs to choose. Rules: alone, below.
      The body belongs to this computer, so this computer moves it. The server tells everybody else (Round, Actions.Vault). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,8 +25,11 @@ local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Vault = {}
 -- What is in front of me. The rules are in Shared/Climb: a bot climbs by the same ones
+local rail
 function Vault.find(root, hum, look, ahead)
-	return Climb.find(root, hum, look, View.actors(), ahead)
+	local but = table.clone(View.actors())
+	table.insert(but, rail) -- our own wall in front of it (below): measured as well, it was the thing to climb every other moment, and they trembled in front of it
+	return Climb.find(root, hum, look, but, ahead)
 end
 
 ---------------------------------------------------------------- the jump
@@ -152,7 +156,7 @@ UserInputService.InputBegan:Connect(function(input, taken) -- no JumpRequest com
 end)
 
 -- Whatever can be climbed can't be walked over: a wall only this body feels, along its front (Brady, 28 Dec 2026: "not walk up and over a bench")
-local rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
+rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
 local railAt, front = 0, nil -- front: what stands in their way, where they are going
 local function block(root, hum)
 	if os.clock() < railAt then
@@ -186,7 +190,7 @@ local function straight(at, hum)
 	return way.Magnitude > 0.3 and way.Unit:Dot(at.into) >= HEAD and not uses(at) and not Climb.shut(used, at.key)
 end
 local function alone(char, root, hum, v, dt)
-	if not front or not char:GetAttribute("Sprinting") or char:GetAttribute("Puffed") or not straight(front, hum) then
+	if not View.touch() or not front or not char:GetAttribute("Sprinting") or char:GetAttribute("Puffed") or not straight(front, hum) then
 		pushed = 0
 		return false
 	end
@@ -237,7 +241,7 @@ function Vault.step(dt)
 		return
 	end
 	local shut = seen and Climb.shut(used, seen.key)
-	local itself = seen and runs and straight(seen, hum) -- no word and no button for what happens by itself
+	local itself = touch and seen and runs and straight(seen, hum) -- no word and no button for what happens by itself
 	-- with a prompt on the screen there is no second hint (Client/Hud). The button on a phone has its own place, there it may stay
 	gui.Enabled = pull or seen ~= nil and not itself and (touch and not shut or not View.prompting)
 	button(pull and "Pull" or touch and seen and not shut and not itself and "Climb" or nil, breathes)
