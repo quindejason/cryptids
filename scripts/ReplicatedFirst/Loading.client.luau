@@ -23,10 +23,10 @@ local UserInputService = game:GetService("UserInputService")
 
 local LOGO = "rbxassetid://131707955066121"
 local VIGNETTE, GRAIN, SHADE = "rbxassetid://104579300187518", "rbxassetid://131777081310696", "rbxassetid://101710799233832" -- the game's own (Shared/Art)
-local TUBE = "" -- 1024 x 1024: one tube from the front, three pictures on one sheet (tube.py, tubesheet.py)
+local TUBE = "rbxassetid://124130531019485" -- 1024 x 1024: one tube from the front, three pictures on one sheet (tube.py, tubesheet.py)
 local FRONT, LIGHT, FLOOR = { 0, 0, 448, 720 }, { 512, 0, 448, 720 }, { 0, 736, 448, 52 } -- on that sheet: cap, base, ring lamp and glass; the pale light inside; the floor inside. Left, top, width, height
 local FLOOR_AT = { 596 / 720, 52 / 720 } -- where that strip of floor lies in a tube's picture: top, height
-local ROOM = "" -- 1024 x 432: the red cellar behind the row (room.py)
+local ROOM = "rbxassetid://95314862252152" -- 1024 x 432: the red cellar behind the row (room.py)
 local ROOM_WIDE, FLOOR_LINE = 1024 / 432, 0.788 -- its shape; how far down the ground under the tubes is in it
 local SHAPES = "rbxassetid://134343750872065" -- 1024 x 1024: the standing monsters, four across and two down, each 256 x 512 (sheet.py)
 local SLOT = { Wendigo = 1, ElSilbon = 2, Bigfoot = 3, Krampus = 4, Yeti = 5, Double = 6 } -- where each stands on that sheet
