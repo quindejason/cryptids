@@ -151,8 +151,8 @@ local function stepHeard(dt)
 		x = math.clamp(x, -size.X / 2 + (WIDE / 2 + 5) * unit, size.X / 2 - (WIDE / 2 + 5) * unit)
 		h.words.TextXAlignment = (own or t > 0.5) and Enum.TextXAlignment.Center or out.X > 0 and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
 		h.name.TextXAlignment = h.words.TextXAlignment
-		if View.banner and math.abs(x) < 380 * unit and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
-			y = size.Y * -0.245
+		if View.banner and math.abs(x) < 380 * unit and y > size.Y * -0.3 and y < size.Y * -0.06 then -- under the announcement and the tip, never through them. Above it stands the red warning (Client/Warn)
+			y = math.max(at.Y + (h.tall / 2 + 12) * unit, size.Y * -0.08 + h.tall / 2 * unit)
 		end
 		for _, o in taken do
 			if math.abs(o.X - x) < (WIDE - 20) * unit and math.abs(o.Y - y) < (o.Z + h.tall) / 2 * unit - 2 then
