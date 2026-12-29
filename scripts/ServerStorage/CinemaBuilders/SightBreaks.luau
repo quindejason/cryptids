@@ -23,7 +23,7 @@ local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
 local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
 
 local PACKS = {
-	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside" }, Krampus = { "TirolTrees", "TirolThings" },
+	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside", "PineWood" }, Krampus = { "TirolTrees", "TirolThings" },
 	Yeti = { "KhangriThings", "TirolTrees" }, Double = { "HollowThings", "PineWood", "PineGear" }, Wendigo = { "SidingTrees", "SidingThings", "TirolTrees", "TirolThings" },
 }
 -- name, long and deep (what it fills), pieces: { piece, x, z, turned, size, how deep in the ground }. soft = one walks through it, but nobody sees through it
@@ -43,7 +43,7 @@ local function field(piece, size, cols, rows, dx, dz)
 end
 local TALL = {
 	Bigfoot = { pineA, { "roots of a giant", 19, 33, { { "RootWall", 0, 0, 0, 1, 0.7 } } }, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineA, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "scrub", 24, 15, { { "Scrub", -7, 0, 0, 1.15, 0.6 }, { "Scrub", 0.5, 1, 120, 1.25, 0.6 }, { "Scrub", 7.4, -0.6, 200, 1.1, 0.6 } }, soft = true }, { "reeds", 25, 14, { { "Reeds", -7.6, 0, 0, 1, 0.3 }, { "Reeds", 0, 1.4, 70, 1.08, 0.3 }, { "Reeds", 7.6, -0.4, 150, 1, 0.3 } }, soft = true } },
+	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, 0, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
 	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -14, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
 	Double = { { "corn", 27, 13, field("CornRow", 1.08, 3, 3, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
@@ -51,7 +51,7 @@ local TALL = {
 }
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
 	Bigfoot = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
-	ElSilbon = { { "scrub", 16, 13, { { "Scrub", -3.6, 0, 0, 1.15, 0.6 }, { "Scrub", 3.8, 0.6, 130, 1.22, 0.6 } }, soft = true }, { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
+	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
 	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } } },
 	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
 	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "corn", 18, 12, field("CornRow", 1.08, 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
@@ -94,6 +94,14 @@ local LEAFY = { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flow
 
 local function leafy(name)
 	for _, w in LEAFY do
+		if name:find(w) then
+			return true
+		end
+	end
+	return false
+end
+local function dense(name) -- leaves nobody looks through. Reeds, scrub, alder, laurel and brush are thin
+	for _, w in { "^MaizeRow", "^CornRow", "^Thicket", "^Spruce", "^Black[%dY]", "^FarBlack", "^Jack", "^Sapling", "^SnowBank" } do
 		if name:find(w) then
 			return true
 		end
@@ -325,7 +333,7 @@ return function(map, o)
 		local stand = Instance.new("Folder")
 		stand.Name = "SightBreaksLeaves"
 		for _, d in map.Scenery:GetDescendants() do
-			if d:IsA("MeshPart") and not d.CanQuery and d.Transparency < 0.5 then
+			if d:IsA("MeshPart") and not d.CanQuery and d.Transparency < 0.5 and dense(d.Name) then
 				local h = half(d.CFrame, d.Size)
 				if h.Y > 2.4 and math.min(h.X, h.Z) > 1.4 then
 					local g = workspace:Raycast(d.Position + V3(0, 4, 0), V3(0, -h.Y - 12, 0), land)
