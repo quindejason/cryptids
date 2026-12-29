@@ -57,7 +57,7 @@ This gives every rule a reason: why players wait together, why one is taken at r
 | 4. Cutscene | About 15 seconds, watched together. It shows the place, the year and what went wrong. The cryptid player's version ends through the monster's eyes. After it, the others get about 30 seconds before the cryptid is released. |
 | 5. The scenario | Three stages: **find** what is wrong, **fix** it, then **finish** with a tense last event. Item locations change each round, and the amount of work grows with the number of players. |
 | 6. Getting caught | The kill takes about 2 seconds. A teammate who stuns the cryptid in that time saves the player. Otherwise they are dead for the round and can spectate. |
-| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (10 minutes with 2 survivors to 15 with 7, never shown to survivors, 29 Dec). |
+| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (8 minutes with 2 survivors to 12 with 7, never shown to survivors, 29 Dec). |
 
 **Stuns** come from things found on the map. They are scarce and last a few seconds, so they save a life but don't win the round.
 
@@ -98,7 +98,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
 | Head start | 25 s (10 in Studio) | The cryptid is held back |
-| Hunt | 10 to 15 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
+| Hunt | 8 to 12 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
 - **Survivors** (28 Dec): walk 10.5, sprint 19.5 for 8 seconds, winded 13.5. A fresh sprint beats every monster, a walk beats none. Monsters have one steady speed (about 17) and no sprint. Nobody jumps, low things are vaulted, much slower when winded. Items are carried one at a time.
@@ -113,7 +113,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 |---|---|---|---|---|
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
-| Bigfoot | 17 | Ground slam: whoever the shake reaches can't run for 4.5 s, anything solid stops it (30 s). Second (28 Dec): **Scent**, he sniffs and sees the footprints of the last 25 s for 8 s, they end at water (32 s). Against 1 to 4 survivors both rest 1.4 to 1.6 times as long | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
+| Bigfoot | 17 | Ground slam: whoever the shake reaches can't run for 4.5 s, anything solid stops it (30 s). Second (28 Dec): **Scent**, he sniffs and for 8 s sees every footprint of the last 15 s on the whole map, a colour for each survivor (29 Dec; 38 s). None in water, while creeping or climbing, nor the last 24 studs to a hiding place | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
 | Yeti | 17 | Whiteout: blinds the climbers. Second (28 Dec): **Snow Burrow**, he swims under the snow and bursts out of it. Not on ice, rock and floors: the ridge he pushes up gives him away, step onto those | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
 
 ### The roll
@@ -178,7 +178,8 @@ How each body was made, and its numbers: `method/builds/creatures.md`.
 - **To change a skin or fur:** edit `CreatureBuilders.Recipes`, then `Make.dress(id, { paint = true })` or `{ fur = true }`, then `Make.body(id)`. Look at the result in a running game, not only in the editor.
 
 ### El Silbón since 26 Dec 2026
-- **His swing can't be ducked. You sprint out of it** while he winds up (Brady: "it is slow enough if u sprint away fast enough he misses, and as it gets slower since its range also increases the difficulty to dodge stays kinda the same"). Every body in his sack makes it 0.1 s slower and 1.2 studs longer, up to five. Measured: 0.4 to 0.5 s to start sprinting, with an empty sack or a full one. Out of breath you get hit.
+- **His swing can't be ducked. You sprint out of it** while he winds up. **Every body in his sack makes it wider, never slower** (Brady, 29 Dec 2026: "dont make his sack slower as he gains bodies, just make his swing wider cuz making it slower makes it worse"; this replaces his rule of 26 Dec, slower and longer): 126 degrees with an empty sack, 10 more for each body, 176 with five or more, half a circle in front of him. Wind-up 0.95 s and reach 11.5 studs stay the same. So stepping aside works less and less, sprinting straight away works as before: 0.4 to 0.5 s to start (measured with the old numbers, to be measured again). Out of breath you get hit.
+- **No blow and no catch goes through a wall** (Brady, 29 Dec 2026: "i shouldnt be able to get someone thru a wall if they vaulted thru a window and were at the end of the vault"). All six monsters, swing, leap and pulling somebody out of a hide. Whoever is over the sill of a window is on the other side, whoever is still on it can be reached from both sides. He reaches over crates, logs and fences as before. The line ("Into the sack") asks the same question. `Shared/Between`, tried on every window with `DevTools/WallCheck`.
 - **His sack stays full of bones all round** (Brady: "he still needs to have bones in his sack or it doesn't make sense how he has a full sack and does his ability"). Only his father's bones keep him cursed, and those are the ones on the doorsteps.
 - **The mission:** `plan/our-four/2-el-silbon.md`.
 

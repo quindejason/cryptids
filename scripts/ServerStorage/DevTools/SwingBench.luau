@@ -106,7 +106,7 @@ end
 function Bench.suite(id, sack, part)
 	local Swings, info = require(game.ReplicatedStorage.Shared.Swings), require(game.ReplicatedStorage.Shared.Config).Cryptids[id]
 	local S = Swings.path(id, false, false, sack)
-	local reach = info.Reach + S.more
+	local reach = info.Reach
 	local player, put = game.Players.LocalPlayer, game.ReplicatedStorage.SwingBenchPut
 	local me = player.Character
 	local root, attack = me.PrimaryPart, game.ReplicatedStorage.Inputs.Cryptid.Attack

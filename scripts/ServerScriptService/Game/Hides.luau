@@ -15,6 +15,7 @@ local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Exits = require(script.Parent.Exits)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Between = require(ReplicatedStorage.Shared.Between)
 local Breath = require(script.Parent.Breath)
 local Drag = require(ReplicatedStorage.Shared.Drag)
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -303,7 +304,11 @@ function Hides:reaches(h, c, near)
 	if way.Magnitude > 2 and look.Magnitude > 0.05 and way.Unit:Dot(look.Unit) < 0.4 then
 		return false
 	end
-	return sees(c, h, near) or beside(c, h, near)
+	if not (sees(c, h, near) or beside(c, h, near)) then
+		return false
+	end
+	local at = front(h)
+	return not Between.window(c.root.Position, Vector3.new(at.X, c.root.Position.Y, at.Z), Combat.solid()) -- not in through a window either
 end
 
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.

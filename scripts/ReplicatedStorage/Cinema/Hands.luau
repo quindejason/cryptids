@@ -24,6 +24,7 @@ local Views = script.Parent:WaitForChild("Views")
 local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Curve"))
 local Pace = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 local Sack = require(script.Parent.Parent:WaitForChild("Client"):WaitForChild("Sack"))
+local Swings = require(script.Parent.Parent.Shared:WaitForChild("Swings"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -351,6 +352,17 @@ function Hands:plan(dt, s)
 			end
 			self.doing = w
 			lay(Curve.at(d.keys, act.t), w)
+			if d == spec.Acts.Swing and now.SackDir then -- with bodies in it the sack comes from further round, and goes on further: his arm, the sack and a little of his view
+				local more = Swings.turn(self.id, act.t, s.sack) * w
+				local round, h = CFrame.Angles(0, -more, 0), now.Right
+				for i = 1, 7, 3 do -- where the hand is, where it points, its back
+					local v = round * V3(h[i], h[i + 1], h[i + 2])
+					h[i], h[i + 1], h[i + 2] = v.X, v.Y, v.Z
+				end
+				local v = round * V3(now.SackDir[1], now.SackDir[2], now.SackDir[3])
+				now.SackDir[1], now.SackDir[2], now.SackDir[3] = v.X, v.Y, v.Z
+				cam[2] -= math.deg(more) * 0.2
+			end
 			if act.low then
 				now.Left[2] -= 0.5 * w
 				now.Right[2] -= 0.5 * w
@@ -788,7 +800,7 @@ function Hands.start(View, Bodies)
 		local under = char:GetAttribute("Burrow") -- the Yeti in the snow (Client/Burrow): he digs, he doesn't walk
 		local moved = Bodies.of(char) -- a move that shows how it goes down comes before the stunned hands (Krampus, when his chain snaps)
 		local falls = moved and moved.act and moved.act.data.falls
-		local s = { speed = under == "Under" and 0 or (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, under = under ~= nil, stunned = char:GetAttribute("Stunned") == true and not (falls and moved.act.t < falls), killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, from = char:GetAttribute("CountFrom"), flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
+		local s = { speed = under == "Under" and 0 or (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, under = under ~= nil, stunned = char:GetAttribute("Stunned") == true and not (falls and moved.act.t < falls), killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, from = char:GetAttribute("CountFrom"), flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), sack = char:GetAttribute("Sack"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
 		if s.killing then
 			for _, v in View.actors("Survivor") do
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")

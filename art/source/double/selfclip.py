@@ -12,52 +12,61 @@ a = sys.argv[sys.argv.index("--") + 1:]
 LEAST = float(a[1]) if len(a) > 1 else .10
 bpy.ops.wm.open_mainfile(filepath=a[0] + "/rigged.blend")
 rig, B = bpy.data.objects["Rig"], body()
-O = {n: bpy.data.objects[n] for n in ("Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg")}
-G = {}
-for n, o in O.items():                                             # the points that count: not the ones by a joint both parts share
-    names = [g.name for g in o.vertex_groups]
-    top = [names[max(v.groups, key=lambda q: q.weight).group] for v in o.data.vertices]
-    G[n] = np.array(top)
-PAIRS = [(s + "Arm", t) for s in ("Left", "Right") for t in ("Head", "Torso", "LeftLeg", "RightLeg")] + [("LeftArm", "RightArm"), ("RightArm", "LeftArm"), ("LeftLeg", "RightLeg"), ("RightLeg", "LeftLeg"), ("Head", "LeftLeg"), ("Head", "RightLeg")]
+LIMB = {"Head": "Head", "Jaw": "Head", "UpperTorso": "Torso", "LowerTorso": "Torso"}
+o = bpy.data.objects
+MESH = ["Body", "Head"]                                            # the body is one skin: every point and wall belongs to the limb of its strongest bone
+limb = lambda bone: LIMB.get(bone) or ("Left" if bone.startswith("Left") else "Right") + ("Arm" if any(w in bone for w in ("Arm", "Hand", "Finger", "Thumb", "Claw", "Index", "Middle", "Ring", "Pinky")) else "Leg")
+TOP, TRI, at0 = [], [], 0
+for n in MESH:
+    names = [g.name for g in o[n].vertex_groups]
+    TOP += [names[max(v.groups, key=lambda q: q.weight).group] for v in o[n].data.vertices]
+    o[n].data.calc_loop_triangles()
+    TRI += [[i + at0 for i in t.vertices] for t in o[n].data.loop_triangles]
+    at0 += len(o[n].data.vertices)
+TOP, TRI = np.array(TOP), np.array(TRI)
+OF = np.array([limb(t) for t in TOP])
+NEAR = np.isin(TOP, ["LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg", "UpperTorso", "LowerTorso", "Head", "Jaw"])   # beside a joint both share
+WALL = {n: TRI[(OF[TRI] == n).all(1)] for n in ("Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg")}
+PAIRS = [(s + "Arm", t) for s in ("Left", "Right") for t in ("Head", "Torso", "LeftLeg", "RightLeg")] + [("LeftArm", "RightArm"), ("RightArm", "LeftArm"), ("LeftLeg", "RightLeg"), ("RightLeg", "LeftLeg"), ("LeftLeg", "Torso"), ("RightLeg", "Torso")]
 
 
-def shape():
-    dg, out = bpy.context.evaluated_depsgraph_get(), {}
-    for n, o in O.items():
-        me = o.evaluated_get(dg).data
+def points(names):
+    dg, out = bpy.context.evaluated_depsgraph_get(), []
+    for n in names:
+        me = o[n].evaluated_get(dg).data
         p = np.empty(len(me.vertices) * 3, np.float32)
         me.vertices.foreach_get("co", p)
-        me.calc_loop_triangles()
-        out[n] = p.reshape(-1, 3), [t.vertices[:] for t in me.loop_triangles]
-    return out
+        out.append(p.reshape(-1, 3))
+    return np.concatenate(out).astype(float)
+
+
+def round_it(q, T):
+    """How often the walls T go round the point q: 1 inside, 0 outside. Works for a limb that is open where it was cut off."""
+    a, b, c = (T - q).transpose(1, 0, 2)
+    la, lb, lc = (np.linalg.norm(x, axis=1) for x in (a, b, c))
+    return np.arctan2((a * np.cross(b, c)).sum(1), la * lb * lc + (a * b).sum(1) * lc + (b * c).sum(1) * la + (a * c).sum(1) * lb).sum() / (2 * np.pi)
 
 
 def look():
-    s = shape()
-    T = {n: BVHTree.FromPolygons(p.tolist(), t) for n, (p, t) in s.items()}
-    found = {}
+    P, found = points(MESH), {}
     for x, y in PAIRS:
-        p = s[x][0]
-        k = ~np.isin(G[x], ["LeftUpperArm", "RightUpperArm", "UpperTorso", "LowerTorso"]) if x.endswith("Arm") else (p[:, 2] < 9) & ~np.isin(G[x], ["LeftUpperLeg", "RightUpperLeg", "LowerTorso"])
-        lo, hi = s[y][0].min(0), s[y][0].max(0)
-        k &= ((p > lo) & (p < hi)).all(1)
-        worst, n = 0, 0
-        for q in p[k]:
-            at, nor, _, d = T[y].find_nearest(q.tolist())
-            if at and d > LEAST and (np.array(at) - q) @ np.array(nor) > 0 and d < 1.2:
-                hits, o_, up = 0, q.tolist(), (.031, .017, 1)               # really inside? count the walls on the way out
-                for _ in range(12):
-                    h = T[y].ray_cast(o_, up)
-                    if h[0] is None:
-                        break
-                    hits, o_ = hits + 1, [h[0][i] + up[i] * 1e-3 for i in range(3)]
-                if hits % 2:
-                    worst, n = max(worst, d), n + 1
-        if n > 2:
-            found[x + " in " + y] = (round(worst, 2), n)
-    for n, (p, _) in s.items():
-        if p[:, 2].min() < -LEAST:
-            found[n + " in the floor"] = (round(-float(p[:, 2].min()), 2), int((p[:, 2] < -LEAST).sum()))
+        T = P[WALL[y]]
+        k = P[(OF == x) & ~NEAR]
+        k = k[((k > T.min((0, 1))) & (k < T.max((0, 1)))).all(1)]
+        if len(k):
+            tree, deep = BVHTree.FromPolygons(P.tolist(), WALL[y].tolist()), []
+            for q in k:
+                d = tree.find_nearest(q.tolist())[3]
+                if d and d > LEAST and abs(round_it(q, T)) > .6:
+                    deep.append(d)
+            if len(deep) > 1:
+                found[x + " in " + y] = (round(max(deep), 2), len(deep))
+    low = P[:, 2]
+    if low.min() < -LEAST:
+        found["floor"] = (round(-low.min(), 2), int((low < -LEAST).sum()), str(TOP[low.argmin()]))
+    hair = [n for n in ("Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair") if n in o]
+    if hair and (h := -points(hair)[:, 2].min()) > .35:
+        found["hair under the floor"] = round(float(h), 2)
     return found
 
 
@@ -67,6 +76,7 @@ shots += [("%s %.2f" % (n, t), dict(act=n, t=t)) for n, d in SPEC["Acts"].items(
 bad = 0
 for name, do in shots:
     put_all(rig, B.pose(**do))
+    bpy.context.view_layer.update()
     f = look()
     if f:
         bad += 1
