@@ -279,7 +279,7 @@ function Eyes.step(dt)
 			if face and head then
 				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
-				if tip.t > 0.25 then -- outside by now, and there KillCam has its own lamps
+				if tip.t > 0.6 then -- on the way out by now, and there KillCam has its own lamps
 					lastLight(false)
 				end
 				Eyes.shake = 0 -- the picture stands still after they are dead, and a shake would be left in it
