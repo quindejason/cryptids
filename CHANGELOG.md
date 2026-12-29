@@ -2255,3 +2255,7 @@ On `main`, **not in the place, not run in play.**
 - New in `tools/shop_test_body.luau`: each of the 15 products bought by its own id gives exactly its things (723 passed). odds_test 570210, choice_test 13.
 - `plan/ROBUX-PRODUCTS.md`: the steps for the day it goes on sale, with the pass's switch before the publish.
 - **Not tested:** Roblox's own purchase window. It doesn't open for what is off sale.
+
+### 2026-12-29 15:00 ET | bradyf81's Claude (shop and menus) | Two product pictures with the hairless Skinwalker, ready, not uploaded
+- `art/ui/products/Cast.png` new, with the drowned one's new body at the right front; `Drowned.png` taken over from `phone`. The other 18 pictures and all product texts were looked through: the old body is on none of them, and no text speaks of hair on him.
+- They go up after the version with the shop is live, right before the sale (`plan/ROBUX-PRODUCTS.md`, step 2).
