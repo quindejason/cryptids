@@ -1,5 +1,7 @@
 # Hiding: Brady's new rules (27 Dec 2026)
 
+> **Changed on 29 Dec 2026:** the monster no longer sees a hider until it knows of them, whoever stood there and looked for 3 seconds no longer finds them, roots are out. Rules: `method/shared-rules.md`, Hiding. Below is how the places and the moves were built, that still holds.
+
 **State, 27 Dec, 23:00 ET: the first part is written on the branch `hiding`, not tried in Studio, not on `main`.** Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
 
 ## Brady's words (27 Dec, 22:57 ET)

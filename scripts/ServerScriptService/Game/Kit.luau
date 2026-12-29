@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
 local State = ReplicatedStorage.State
@@ -151,7 +152,6 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (o.role or not (job or o.counts) or State:GetAttribute("Phase") ~= "HeadStart") -- nobody begins before the monster is out there
 			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
@@ -162,8 +162,6 @@ function Kit:task(part, o)
 				Purse.job(t, actor)
 			end
 			o.done(actor)
-		elseif t.active and (job or o.counts) and State:GetAttribute("Phase") == "HeadStart" and actor.role == "Survivor" and not o.role then
-			self:hint(actor, "Not yet. Spread out, it wakes in a moment")
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
@@ -212,6 +210,9 @@ function Kit:task(part, o)
 	end
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
+		if actor and actor.role == "Survivor" and not Sight.clear(actor.root, prompt, true) then -- through a wall. On an honest screen it wasn't there (Client/Prompts)
+			return
+		end
 		if actor then
 			(t.join or t.perform)(actor)
 		end

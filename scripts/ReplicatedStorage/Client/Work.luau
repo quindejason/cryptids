@@ -14,6 +14,7 @@ local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Beat = require(script.Parent.Beat)
 local Arms = require(script.Parent.Arms)
+local Gait = require(script.Parent.Gait)
 local Jobs = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Jobs"))
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local V3, CF = Vector3.new, CFrame.new
@@ -136,9 +137,69 @@ local function floor(at, or_)
 	local hit = workspace:Raycast(at + V3(0, 4, 0), V3(0, -9, 0), rp)
 	return hit and hit.Position or V3(at.X, or_, at.Z)
 end
+-- What somebody has in their hands while they dig: it comes out of the ground with them, flies off to the side they throw it, and is gone where the clods lie.
+-- GRAB, FLING: where in half a round of the move Dig (art/source/survivor/clips.py) the hands close and open. FLIES: seconds in the air
+local GRAB, FLING, FLIES = 0.17, 0.405, 0.38
+local function handful(w, s, char)
+	local f = w.fists[char]
+	if not f then
+		f = { m = thing(w, "HandHeap", 0.44), at = -9 }
+		local p = f.m and f.m:FindFirstChild("Solid")
+		if p then
+			p.Material, p.Color = s.heap[1], s.heap[2]
+		end
+		w.fists[char] = f
+	end
+	local how, u = Gait.at(char)
+	local l, r = char:FindFirstChild("LeftHand"), char:FindFirstChild("RightHand")
+	if not f.m or not l or not r then
+		return
+	end
+	local right, half = u < 0.5, u % 0.5
+	if how == "Dig" and half > GRAB and half < FLING then
+		f.has = true
+		f.m:PivotTo(char:GetPivot().Rotation + (l.Position + r.Position) / 2 + V3(0, 0.05, 0))
+		return
+	elseif f.has then
+		local here = char:GetPivot()
+		f.has, f.at, f.from = false, os.clock(), f.m:GetPivot()
+		f.to = floor(here * V3((right and 1 or -1) * (2.9 + math.random()), 0, -1.2 - 1.2 * math.random()), here.Y - 2.7)
+	end
+	local k = (os.clock() - f.at) / FLIES
+	f.m:PivotTo(k < 1 and CF(f.from.Position:Lerp(f.to, k) + V3(0, 1.1 * math.sin(k * pi), 0)) * f.from.Rotation * CFrame.Angles(4 * k, 0, 3 * k) or GONE)
+end
+-- While somebody fills a grave, what they brought lies in it, and both hands are free (it went through the ground with their left hand, 29 Dec 2026).
+-- Only here, on this screen: the server still has it in their hand, so they keep it when they stop. Client/Start does the same with your own
+local laid = {} -- char -> { weld, hand, C0 }
+local function lay(char, at)
+	local l = laid[char]
+	if not at then
+		if l then
+			laid[char] = nil
+			if l.weld.Parent and l.hand.Parent then
+				l.weld.Part0, l.weld.C0 = l.hand, l.C0
+			end
+		end
+		return
+	end
+	local item, root = char:FindFirstChild(char:GetAttribute("Carrying") or "?"), char:FindFirstChild("HumanoidRootPart")
+	local grip = item and item:IsA("Model") and item.PrimaryPart
+	local weld = grip and grip:FindFirstChildOfClass("Weld")
+	if not weld or not root or weld:GetAttribute("Own") then -- your own view gives it back first
+		return
+	end
+	if not l and weld.Part0 then
+		l = { weld = weld, hand = weld.Part0, C0 = weld.C0 }
+		laid[char] = l
+	end
+	if l and l.weld == weld then
+		weld.Part0 = root
+		weld.C0 = root.CFrame:ToObjectSpace(at)
+	end
+end
 Kinds.heap = {
 	begin = function(w, s)
-		w.heaps = {}
+		w.heaps, w.fists = {}, {}
 		for i = 1, s.n do
 			local m = thing(w, "HandHeap", 0.42 + 0.16 * ((i * 0.61) % 1))
 			local p = m and m:FindFirstChild("Solid")
@@ -171,30 +232,32 @@ Kinds.heap = {
 			local f = i <= done and 1 or i == done + 1 and flow or 0
 			if s.feed then
 				if m then
-					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.aim, smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
+					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.aim, smooth(f)) + V3(0, (s.pile and 1.4 or 0.3) * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
 				end
 			else
-				local from, k = w.on.Position + V3(0, 0.1, 0), math.min(1, f * 1.15)
-				if m then
-					m:PivotTo(f > 0 and CF(from:Lerp(w.lands[i], k) + V3(0, 1.7 * math.sin(k * pi), 0)) * CFrame.Angles(i + 5 * k, i * 2.1, 0) or GONE)
+				if m then -- what they throw comes down there, and the heap grows
+					m:PivotTo(f > 0 and CF(w.lands[i] - V3(0, 0.6 * (1 - smooth(f)), 0)) * CFrame.Angles(0, i * 2.1, 0) or GONE)
+				end
+			end
+		end
+		if s.feed and not s.pile then
+			for _, char in workspace:GetChildren() do
+				local at = char:GetAttribute("Working") == "Fill" and char:GetAttribute("WorkAt")
+				if at and (at - w.on.Position).Magnitude < 1 then
+					lay(char, CF(w.aim + V3(0, 0.45 - 0.5 * (done + flow) / s.n, 0)) * w.pane.Rotation * CFrame.Angles(pi / 2, 0, 0.3))
+				end
+			end
+		else
+			for _, char in workspace:GetChildren() do
+				local at = char:GetAttribute("Working") == "Dig" and char:GetAttribute("WorkAt")
+				if at and (at - w.on.Position).Magnitude < 1 or w.fists[char] then -- the last one still comes down after they have stopped
+					handful(w, s, char)
 				end
 			end
 		end
 		local sinks = piece(w, "sinks", s.sinks) -- the big heap on the map under it goes down as well
 		if sinks then
 			sinks:PivotTo(rests[sinks] - V3(0, s.deep * (done + flow) / s.n, 0))
-		end
-	end,
-}
-
--- A bar of the thing itself that goes up or down.
-Kinds.lift = {
-	begin = function() end,
-	step = function(w, s, done, flow)
-		local grips = piece(w, "grips", s.grips)
-		local rest = grips and grips:GetAttribute("Rest")
-		if rest then
-			grips:PivotTo(rest * CF(0, s.lift[1] + (s.lift[2] - s.lift[1]) * math.min(1, (done + smooth(flow)) / s.n), 0))
 		end
 	end,
 }
@@ -322,7 +385,7 @@ Kinds.swing = {
 ---------------------------------------------------------------- everything somebody has begun
 local seen = {} -- part -> w
 local function clear(w, stays) -- stays: what the last stage put there is still to be seen
-	w.stage, w.grips, w.sinks, w.pieces, w.heaps, w.flames = nil, nil, nil, nil, nil, nil
+	w.stage, w.grips, w.sinks, w.pieces, w.heaps, w.flames, w.fists = nil, nil, nil, nil, nil, nil, nil
 	if not stays then
 		w.box:ClearAllChildren()
 	end
@@ -498,20 +561,23 @@ end
 
 -- Whoever starts to work steps up to the thing: a prompt is good from ten studs away, and the hands pulled at the air beside the bell rope (28 Dec 2026).
 -- NEAR: how close to the middle of it (job.near), BODY: how close to anything solid on the way, STEP: studs a second. Never over an edge
+-- A job with a near of its own under 2.6 is one whose hands lie on the thing itself: there they stand right in front of it
 local NEAR, BODY, STEP = 2.6, 1.6, 9
 local ahead = RaycastParams.new()
 ahead.RespectCanCollide = true
 local function closer(char, root, hum, way, dt)
-	local go = math.min(way.Magnitude - (char:GetAttribute("WorkNear") or NEAR), STEP * dt)
+	local near = char:GetAttribute("WorkNear") or NEAR
+	local body = near < NEAR and 0.75 or BODY
+	local go = math.min(way.Magnitude - near, STEP * dt)
 	if go < 0.01 then
 		return
 	end
 	local dir = way.Unit
 	ahead.FilterDescendantsInstances = { char }
 	for _, up in { 0.6, -1.2 } do
-		local hit = workspace:Raycast(root.Position + V3(0, up, 0), dir * (go + BODY), ahead)
+		local hit = workspace:Raycast(root.Position + V3(0, up, 0), dir * (go + body), ahead)
 		if hit then
-			go = math.min(go, hit.Distance - BODY)
+			go = math.min(go, hit.Distance - body)
 		end
 	end
 	local tall = hum.HipHeight + root.Size.Y / 2
@@ -520,8 +586,54 @@ local function closer(char, root, hum, way, dt)
 	end
 end
 
+-- The handle of a blasting box (tag Pumped, Scenarios/Yeti): it is where the hands of whoever pumps are, so they never let go of it, on nobody's screen and at no height.
+-- The moves are Pump and Slam (art/source/survivor/clips.py). Attribute Bar: so high the bar is over the pivot of the handle. LOW: as far as it goes down, PUMPS: studs a second
+local LOW, PUMPS = -1.55, 7
+local pumpedAt, heldAt, turnedTo = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function pumped(dt)
+	for _, handle in CollectionService:GetTagged("Pumped") do
+		local rest = handle:GetAttribute("Rest")
+		if not rest or not handle:IsDescendantOf(workspace) then
+			continue
+		end
+		local want, held = handle:GetAttribute("Down") and LOW or 0, false
+		local turn = nil
+		for _, char in workspace:GetChildren() do
+			local how = char:GetAttribute("Working")
+			local at = (how == "Pump" or how == "Slam") and char:GetAttribute("WorkAt")
+			if at and ((at - rest.Position) * V3(1, 0, 1)).Magnitude < 2 then
+				local l, r = char:FindFirstChild("LeftHand"), char:FindFirstChild("RightHand")
+				if l and r then
+					local to = rest:PointToObjectSpace(char:GetPivot().Position) -- the bar turns across whoever is at it, whichever side they came from
+					turn = math.atan2(to.X, to.Z)
+					turn = (turn + pi / 2) % pi - pi / 2
+					want, held = clamp((l.Position.Y + r.Position.Y) / 2 - rest.Position.Y - (handle:GetAttribute("Bar") or 0), LOW, 0.2), true
+				end
+			end
+		end
+		local is = pumpedAt[handle] or 0
+		-- the hands come to the bar first: until they are there it comes to meet them, then it stays with them
+		local met = held and (heldAt[handle] or math.abs(want - is) < 0.12)
+		heldAt[handle] = met or nil
+		is = met and want or is + clamp(want - is, -PUMPS * dt, PUMPS * dt)
+		local was = turnedTo[handle] or 0
+		local off = turn and (turn - was + pi / 2) % pi - pi / 2 or 0 -- both ends are the same: never more than a quarter
+		local yaw2 = was + off * (1 - math.exp(-10 * dt))
+		if is ~= pumpedAt[handle] or yaw2 ~= was then
+			pumpedAt[handle], turnedTo[handle] = is, yaw2
+			handle:PivotTo(rest * CF(0, is, 0) * CFrame.Angles(0, yaw2, 0))
+		end
+	end
+end
+
 local walked, turned, yaw = 0, nil, nil
 function Work.step(dt)
+	pumped(dt)
+	for char in laid do
+		if not char.Parent or char:GetAttribute("Working") ~= "Fill" then
+			lay(char)
+		end
+	end
 	for _, part in CollectionService:GetTagged("Worked") do
 		if part:IsDescendantOf(workspace) then
 			draw(part, dt)

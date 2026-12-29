@@ -42,11 +42,18 @@ function Apart.monster(char, id)
 end
 
 function Apart.person(char)
+	local within = false
 	local function set()
 		local box = char:FindFirstChild("CollisionPart")
-		if not box or box.CollisionGroup ~= "Default" and box.CollisionGroup ~= "Person" then
+		if not box or box.CollisionGroup ~= "Default" and box.CollisionGroup ~= "Person" and not within then
 			return
 		end
+		if char:GetAttribute("Hiding") ~= nil then -- the monster doesn't see them in there (Client/Unseen), so it mustn't bump into them either
+			box.CollisionGroup = "Vault" -- touches nothing (Game/Ward)
+			within = true
+			return
+		end
+		within = false
 		local free = char:GetAttribute("Alive") == false
 		for _, name in FREE do
 			free = free or char:GetAttribute(name) ~= nil and char:GetAttribute(name) ~= false

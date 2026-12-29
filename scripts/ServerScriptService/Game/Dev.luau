@@ -418,6 +418,22 @@ function Commands.Hide(player, i)
 		kit.hides:enter(h, b)
 	end
 end
+-- For DevTools/HideBench. "Hold": every bot holds its breath for ever, "Out": none does, "Leave": they get out of their hiding places, nil: as they like. They have been in none so far
+function Commands.Drill(player, how)
+	local kit = hunting(player)
+	for _, a in kit and Actors.survivors() or {} do
+		if not a.player then
+			a.stayed = 0
+			if how == "Leave" then
+				if a.hidden and not a.pulled then
+					kit.hides:leave(a)
+				end
+			else
+				a.drill = (how == "Hold" or how == "Out") and how or nil
+			end
+		end
+	end
+end
 -- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it,
 -- bare = they have nothing to throw at it
 function Commands.Rip(player, far, side, bare)

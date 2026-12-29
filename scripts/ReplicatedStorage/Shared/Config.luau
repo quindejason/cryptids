@@ -17,7 +17,7 @@ Config.Times = {
 	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
-	HeadStart = 25,
+	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
@@ -26,6 +26,11 @@ if RunService:IsStudio() then
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
 end
+
+-- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
+-- spawns by the time u reach ur first task or pretty close to then". So nobody is refused any more, and tonight's tasks lie at least so many studs from where the survivors start:
+-- 9 to 12 s of running. Where a map hasn't got enough of them, the nearest go first (Anywhere.far)
+Config.Start = { Far = 140 }
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
 -- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
@@ -77,9 +82,13 @@ Config.Stoop = 6.8
 Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
--- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
--- seconds. Far: it only sees them go in from so many studs, and Front: only in front of it (1 straight ahead, 0.5 = 60 degrees to a side). Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3, Far = 30, Front = 0.5,
+-- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or they stayed too long.
+-- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+-- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
+-- see a hider at all, in no place (Client/Unseen). Long: after so many seconds it can see them. Warn: so many before that they are told. Fades: outside, the time runs
+-- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it.
+-- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 0.5, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
@@ -112,8 +121,8 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 Config.Noise = {
 	Ear = 0.6, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
-	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
-	Gasp = { "A gasp", 22 },
+	Breath = { "Breathing", 14 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
+	Gasp = { "A gasp", 26 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final

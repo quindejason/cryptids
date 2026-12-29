@@ -199,12 +199,46 @@ def over_to(keys):
     return [(k[0], (-k[1][0],) + tuple(k[1][1:])) + tuple(k[2:]) for k in keys]
 
 
-_scoop = [(0, (.44, .74, -2.0)), (.16, (.38, .50, -1.94)), (.44, (.30, .50, -1.42)), (.62, (.78, .86, -1.12)), (.76, (1.16, 1.12, -1.15)), (.98, (.80, 1.34, -1.72))]
-Dig = dict(WORK, long=1.2, loop=True, **{
-    "lfoot": [(0, (-.62, 0, -.60))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.56, .36, 1.08))], "rsole": [(0, (-64, -6, 0))], "lknee": [(0, 20)], "rknee": [(0, 6)],
-    "hips": loop(1.2, wave((0, -.88, .10), (.05, 0, 0), .85), wave((0, 0, 0), (0, .03, -.05), .1, 2)), "turn": loop(1.2, wave((-24, 0, 0), (0, 6, 3), .35)),
-    "chest": loop(1.2, wave((-34, 0, 0), (0, 15, 0), .35), wave((0, 0, 0), (-4, 0, 0), .15, 2)), "head": loop(1.2, wave((-44, 0, 0), (0, 7, 0), .42), wave((0, 0, 0), (-2, 0, 0), .2, 2)),
-    "rhand": _scoop, "lhand": late(over_to(_scoop), 1.2, .6), "rwrist": [(0, (-20, 0, 0)), (.2, (10, 0, 0)), (.5, (44, 0, 0)), (.8, (-10, 0, 0))], "lwrist": late([(0, (-20, 0, 0)), (.2, (10, 0, 0)), (.5, (44, 0, 0)), (.8, (-10, 0, 0))], 1.2, .6)})
+# digging with bare hands (redone 29 Dec 2026, Brady: "the digging animation is a bit weird"; how and why: method/builds/digging.md). On both knees, both hands together:
+# they reach, the whole back drops them into the ground, the hips pull the load to the knees, and it goes off to one side. The next one goes to the other side.
+# The game shows the earth in the hands from GRAB to FLING (Client/Work, Kinds.heap)
+_half = .92
+def both_sides(right):
+    """One move, and the same thing in a mirror after it. right = its tracks; what belongs to a hand is called "near" (the side it goes to) and "far"."""
+    flip = {"place": lambda v: (-v[0],) + tuple(v[1:]), "way": lambda v: (v[0], -v[1], -v[2])}
+    out = {}
+    def add(track, keys, kind, other):
+        after = [(round(k[0] + _half, 4), flip[kind](k[1])) + tuple(k[2:]) for k in other]
+        out[track] = list(keys) + after
+    for k, kind in (("hips", "place"), ("turn", "way"), ("chest", "way"), ("head", "way")):
+        add(k, right[k], kind, right[k])
+    for k, kind in (("hand", "place"), ("wrist", "way")):
+        add("r" + k, right["near" + k], kind, right["far" + k])
+        add("l" + k, right["far" + k], kind, right["near" + k])
+    return out
+
+
+Dig = dict(WORK, long=2 * _half, loop=True, **{
+    "lfoot": [(0, (-.60, .36, 1.12))], "lsole": [(0, (-66, 8, 0))], "rfoot": [(0, (.60, .36, 1.12))], "rsole": [(0, (-66, -8, 0))], "lknee": [(0, 14)], "rknee": [(0, 14)], "lout": [(0, 24)], "rout": [(0, 24)]}, **both_sides({
+    "hips": [(0, (0, -.86, .12)), (.12, (0, -.84, .08)), (.28, (0, -.94, -.16), SN), (.52, (.02, -.98, .26)), (.70, (.10, -.90, .30))],
+    "turn": [(0, (-22, 0, 0)), (.12, (-20, 0, 0)), (.28, (-34, 0, 0), SN), (.52, (-24, -2, 0)), (.70, (-16, -12, 0))],
+    "chest": [(0, (-26, 6, 0)), (.13, (-22, 2, 0)), (.30, (-42, 0, 0), SN), (.54, (-34, -6, 0)), (.72, (-20, -25, -3))],
+    "head": [(0, (-44, 3, 0)), (.16, (-40, 0, 0)), (.34, (-50, 0, 0)), (.58, (-46, -4, 0)), (.76, (-36, -16, 0))],
+    "nearhand": [(0, (.54, 1.28, -1.74)), (.13, (.46, 1.36, -1.90)), (.28, (.34, .50, -2.02), SN), (.40, (.34, .52, -1.74)), (.52, (.46, .76, -1.26)), (.63, (.90, 1.22, -.94)), (.75, (1.70, 1.62, -.72), SN)],
+    "farhand": [(0, (-.52, 1.28, -1.72)), (.14, (-.44, 1.38, -1.88)), (.30, (-.34, .50, -2.02), SN), (.42, (-.32, .50, -1.72)), (.54, (-.26, .72, -1.32)), (.65, (.02, 1.02, -1.26)), (.77, (.60, 1.34, -1.48), SN)],
+    "nearwrist": [(0, (-10, 0, 0)), (.26, (-34, 0, 0)), (.50, (46, 0, 0)), (.62, (52, 0, 0)), (.76, (0, 0, 20))],
+    "farwrist": [(0, (-10, 0, 0)), (.28, (-34, 0, 0)), (.51, (46, 0, 0)), (.63, (52, 0, 0)), (.78, (6, 0, 0))]}))
+# the other way round: a hole is filled. One arm sweeps the heap beside them in, the other hand presses it down, and then the other side (El Silbon's graves)
+Fill = dict(WORK, long=2 * _half, loop=True, **{
+    "lfoot": [(0, (-.60, .36, 1.12))], "lsole": [(0, (-66, 8, 0))], "rfoot": [(0, (.60, .36, 1.12))], "rsole": [(0, (-66, -8, 0))], "lknee": [(0, 14)], "rknee": [(0, 14)], "lout": [(0, 24)], "rout": [(0, 24)]}, **both_sides({
+    "hips": [(0, (-.02, -.90, .14)), (.20, (.14, -.94, .10)), (.50, (.02, -.92, -.08)), (.70, (-.04, -.90, .04))],
+    "turn": [(0, (-24, 0, 0)), (.22, (-26, -10, -4)), (.52, (-30, 6, 0)), (.72, (-26, 4, 0))],
+    "chest": [(0, (-34, -4, 0)), (.24, (-36, -22, -8)), (.54, (-40, 16, 2)), (.72, (-34, 10, 2))],
+    "head": [(0, (-44, -4, 0)), (.24, (-44, -22, 0)), (.50, (-48, 0, 0)), (.76, (-46, 6, 0))],
+    "nearhand": [(0, (1.20, .98, -1.40)), (.12, (1.72, .92, -1.14)), (.24, (1.88, .52, -1.04), SN), (.50, (.86, .50, -1.80)), (.62, (.34, .52, -1.92)), (.74, (.34, .86, -1.80)), (.84, (.32, .54, -1.84), SN)],
+    "farhand": [(0, (-.34, .62, -1.84)), (.14, (-.46, .84, -1.66)), (.30, (-.50, .52, -1.62), SN), (.56, (-.62, .56, -1.50)), (.72, (-.90, .92, -1.44))],
+    "nearwrist": [(0, (10, 0, 0)), (.24, (0, 0, 30)), (.54, (20, 0, 24)), (.70, (-20, 0, 0)), (.84, (40, 0, 0))],
+    "farwrist": [(0, (40, 0, 0)), (.16, (-10, 0, 0)), (.30, (44, 0, 0)), (.58, (40, 0, 0)), (.76, (0, 0, 0))]}))
 # round with a crank, the shoulders go along
 _round = [(1.1 * i / 12, (0, .50 * math.sin(2 * math.pi * i / 12), .46 * math.cos(2 * math.pi * i / 12))) for i in range(12)]
 Turn = dict(WORK, long=1.1, loop=True, **{
@@ -218,6 +252,19 @@ Pull = dict(WORK, long=1.5, loop=True, **{
     "rhand": [(0, (.20, 4.78, -1.12)), (.14, (.20, 4.92, -1.10)), (.50, (.20, 2.02, -1.02), SN), (.72, (.20, 1.94, -1.00)), (.95, (.34, 2.9, -1.05)), (1.25, (.20, 4.35, -1.18))],
     "lhand": [(0, (-.20, 4.38, -1.15)), (.14, (-.20, 4.52, -1.12)), (.50, (-.20, 1.62, -1.04), SN), (.72, (-.20, 1.54, -1.02)), (1.05, (-.34, 2.9, -1.08)), (1.35, (-.20, 4.05, -1.20))],
     "rwrist": [(0, (10, 0, 0)), (.5, (-20, 0, 0)), (.75, (-20, 0, 0)), (1.1, (0, 0, 0))], "lwrist": [(0, (10, 0, 0)), (.5, (-20, 0, 0)), (.75, (-20, 0, 0)), (1.1, (0, 0, 0))], "lout": [(0, 50)], "rout": [(0, 50)]})
+# the handle of a blasting box (the Yeti's last job; redone 29 Dec 2026, Brady: "when you press down on the dynamite too its glitched"). The body stands 2.05 studs from its middle and its bar
+# moves with the hands (Client/Work, Pumped): up on the toes, and down with the whole weight over it. Slam = the last one: a breath at the top, all the way down, and they lean on it
+_bar = {"lfoot": [(0, (-.58, 0, -.10))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.62, 0, .78))], "rsole": [(0, (0, -20, 0))], "lknee": [(0, 10)], "rknee": [(0, 12)], "lin": "root", "rin": "root", "lout": [(0, 14)], "rout": [(0, 14)]}
+def _hands(bar):
+    return {"rhand": [(k[0], (.84, k[1] - .02, -1.84)) + tuple(k[2:]) for k in bar], "lhand": [(k[0], (-.84, k[1] - .02, -1.84)) + tuple(k[2:]) for k in bar]}
+Pump = dict(_bar, long=1.15, loop=True, **{
+    "hips": [(0, (0, -.12, -.02)), (.14, (0, -.05, -.10)), (.43, (0, -.60, .22), SN), (.60, (0, -.64, .24)), (.98, (0, -.20, .04))], "turn": [(0, (-8, 0, 0)), (.14, (-9, 0, 0)), (.43, (-12, 0, 0), SN), (.60, (-13, 0, 0))],
+    "chest": [(0, (-10, 0, 0)), (.16, (-10, 0, 0)), (.46, (-19, 0, 0), SN), (.62, (-20, 0, 0)), (1.0, (-13, 0, 0))], "head": [(0, (-8, 0, 0)), (.20, (-4, 0, 0)), (.52, (-20, 0, 0)), (.68, (-18, 0, 0))],
+    "rwrist": [(0, (14, 0, 0)), (.43, (30, 0, 0)), (.62, (30, 0, 0))], "lwrist": [(0, (14, 0, 0)), (.43, (30, 0, 0)), (.62, (30, 0, 0))]}, **_hands([(0, 4.42), (.14, 4.52), (.43, 3.58, SN), (.60, 3.54), (.98, 4.34)]))
+Slam = dict(_bar, long=.95, **{
+    "hips": [(0, (0, -.20, .04)), (.22, (0, .02, -.12)), (.30, (0, .03, -.13)), (.44, (0, -.86, .24), SN), (.56, (0, -.80, .22)), (.95, (0, -.78, .20))], "turn": [(0, (-8, 0, 0)), (.26, (-8, 0, 0)), (.44, (-16, 0, 0), SN), (.60, (-14, 0, 0)), (.95, (-14, 0, 0))],
+    "chest": [(0, (-13, 0, 0)), (.27, (-6, 0, 0)), (.46, (-26, 0, 0), SN), (.60, (-22, 0, 0)), (.95, (-22, 0, 0))], "head": [(0, (-10, 0, 0)), (.28, (0, 0, 0)), (.52, (-22, 0, 0)), (.75, (4, 0, 0)), (.95, (8, 0, 0))],
+    "rwrist": [(0, (14, 0, 0)), (.44, (34, 0, 0))], "lwrist": [(0, (14, 0, 0)), (.44, (34, 0, 0))]}, **_hands([(0, 4.34), (.24, 4.66), (.31, 4.68), (.44, 3.47, SN), (.95, 3.47)]))
 # small things: one hand holds, the other one turns, fits and presses. Now and then they look closer
 Hands = dict(WORK, long=3.2, loop=True, **{
     "hips": [(0, (.05, -.15, .02)), (.9, (.03, -.17, -.02)), (1.6, (-.04, -.20, -.06)), (2.4, (.02, -.16, 0))], "turn": [(0, (-3, -3, 0)), (1.6, (-5, 3, 0))], "chest": [(0, (-11, 2, 0)), (.8, (-13, 5, 1)), (1.6, (-20, -4, 0)), (2.1, (-19, -3, 0)), (2.7, (-12, 0, 0))],
@@ -235,7 +282,7 @@ Push = dict(WORK, long=1.7, loop=True, **{
 Paint = dict(WORK, long=2.4, loop=True, **{
     "hips": [(0, (.10, -.06, -.04)), (.95, (.14, -.40, .02)), (1.25, (.10, -.34, 0)), (2.1, (.02, -.06, -.04))], "turn": [(0, (0, 6, 2)), (.95, (-9, -4, -2)), (2.1, (0, 6, 2))],
     "chest": [(0, (4, 8, 4)), (.95, (-20, -4, -5)), (1.2, (-18, 4, -2)), (2.1, (3, 10, 4))], "head": [(0, (16, -2, 0)), (1.0, (-20, -6, 0)), (1.25, (-14, -2, 0)), (2.15, (14, 2, 0))],
-    "rhand": [(0, (.52, 5.02, -1.38)), (.12, (.54, 5.0, -1.46)), (.98, (.66, 2.55, -1.56)), (1.12, (.56, 2.50, -1.42)), (1.24, (.36, 2.62, -1.50)), (2.10, (.24, 4.95, -1.46)), (2.24, (.36, 5.08, -1.36))],
+    "rhand": [(0, (.52, 5.02, -1.38)), (.12, (.54, 5.0, -1.86)), (.98, (.66, 2.55, -1.56)), (1.12, (.56, 2.50, -1.42)), (1.24, (.36, 2.62, -1.50)), (2.10, (.24, 4.95, -1.86)), (2.24, (.36, 5.08, -1.36))],
     "rwrist": [(0, (26, 0, 0)), (.14, (44, 0, 0)), (1.0, (12, 0, 0)), (1.24, (-16, 0, 0)), (2.1, (4, 0, 0))], "rout": [(0, 46)], "lhand": [(0, (-1.02, 2.36, -.62)), (1.0, (-1.05, 2.05, -.66)), (2.1, (-1.02, 2.36, -.62))], "lout": [(0, 30)], "lwrist": [(0, (-20, 0, 0))]})
 # one blow after the other: back, over the shoulder, and through
 Strike = dict(WORK, long=1.3, loop=True, **{
@@ -268,8 +315,49 @@ PickUp = dict(STANCE, long=.72, upper=True, **{
     "chest": [(0, (-16, 0, 0)), (.13, (-36, -14, 0)), (.30, (-32, -10, 0)), (.55, (-10, 0, -2)), (.72, (-3, -3, -3))], "head": [(0, (0, 0, 0))],
     "lhand": [(0, (-.70, 1.5, -1.2)), (.13, (-.42, .62, -1.62)), (.24, (-.40, .70, -1.55)), (.50, (-.66, 2.70, -1.24)), (.62, (-.76, 2.98, -1.10)), (.72, (-.78, 2.90, -1.08))], "lin": "root", "lout": [(0, 24)], "lwrist": [(0, (0, 0, 0)), (.14, (20, 0, 0)), (.5, (12, 0, 0)), (.72, (4, 0, 0))]})
 
+# ------------------------------------------------------------------ the lost on the Wendigo's map (Brady, 29 Dec 2026: "they should be curled up in a ball on the ground and you have
+# to help them up or convince them to go"). Curled: on the ground, arms round their knees, face down, shaking. The shaking is quick and small and comes in fits, the breath under it
+# is slow: only so it reads as cold and not as a machine. Lifted: the head comes first, then a foot is set, then the weight goes over it. Comfort, Steady: whoever helps
+def shiver(long, base, much, n, fits=2):
+    """base, with a quick tremble on it that swells and dies away fits times in the loop."""
+    ks = []
+    for i in range(n * 2):
+        t = long * i / (n * 2)
+        k = (1 if i % 2 else -1) * (.35 + .65 * max(0, math.sin(2 * math.pi * (fits * t / long - .12))) ** 2)
+        slow = math.sin(2 * math.pi * t / long)
+        ks.append((round(t, 4), tuple(b + m * k + q * slow for b, m, q in zip(base, much[0], much[1]))))
+    return ks
+
+
+_sit = {"lfoot": [(0, (-.36, 0, -.92))], "lsole": [(0, (0, 6, 0))], "rfoot": [(0, (.34, 0, -.98))], "rsole": [(0, (0, -4, 0))], "lknee": [(0, 4)], "rknee": [(0, 2)], "lin": "root", "rin": "root", "lout": [(0, 6)], "rout": [(0, 6)]}
+Curled = dict(_sit, long=4.4, loop=True, **{
+    "hips": loop(4.4, wave((0, -1.72, .24), (.015, 0, .02), .1)), "turn": loop(4.4, wave((4, 0, 0), (0, .8, .6), .1)),
+    "chest": shiver(4.4, (-38, 0, 0), ((.5, .5, .5), (2.4, 0, 0)), 24), "head": shiver(4.4, (-62, 4, 3), ((.7, .9, .5), (2.0, 1.5, 0)), 24),
+    "lhand": shiver(4.4, (.16, .82, -1.46), ((.012, .014, 0), (0, .03, 0)), 24), "rhand": shiver(4.4, (-.20, 1.06, -1.42), ((.012, -.014, 0), (0, .03, 0)), 24),
+    "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
+Lifted = dict(STANCE, long=2.3, **{
+    "lfoot": [(0, (-.36, 0, -.92)), (.55, (-.38, 0, -.92)), (.80, (-.44, .16, -.60)), (1.02, (-.50, 0, -.34), SN), (2.3, (-.50, 0, -.34))], "lsole": [(0, (0, 6, 0)), (.8, (-10, 8, 0)), (1.02, (0, 10, 0)), (2.3, (0, 10, 0))],
+    "rfoot": [(0, (.34, 0, -.98)), (1.30, (.36, 0, -.98)), (1.55, (.44, .24, -.42)), (1.82, (.52, 0, .14), SN), (2.3, (.52, 0, .14))], "rsole": [(0, (0, -4, 0)), (1.3, (0, -4, 0)), (1.55, (-14, -8, 0)), (1.82, (0, -14, 0)), (2.3, (0, -14, 0))],
+    "lknee": [(0, 4), (2.3, 4)], "rknee": [(0, 2), (2.3, 6)],
+    "hips": [(0, (0, -1.72, .24)), (.50, (0, -1.70, .22)), (.95, (-.04, -1.30, -.10)), (1.35, (-.12, -.72, -.46)), (1.80, (-.02, -.30, -.14)), (2.05, (.03, -.14, -.02)), (2.3, (.03, -.17, .02))],
+    "turn": [(0, (4, 0, 0)), (.55, (0, 0, 0)), (.98, (-26, 4, 0)), (1.35, (-30, 4, 2)), (1.8, (-14, 0, 1)), (2.3, (-4, 0, 0))],
+    "chest": [(0, (-38, 0, 0)), (.40, (-24, 0, 0)), (.95, (-34, -6, 0)), (1.40, (-28, -4, -2)), (1.86, (-16, 2, 0)), (2.3, (-11, 0, 0))],
+    "head": [(0, (-62, 4, 3)), (.38, (6, 0, 0)), (.70, (10, 0, 0)), (1.10, (-14, 0, 0)), (1.6, (-10, 0, 0)), (2.3, (-6, 0, 0))],
+    "lhand": [(0, (.16, .82, -1.46)), (.45, (-.30, 1.15, -1.50)), (.85, (-.60, 1.10, -1.20)), (1.35, (-.52, 1.62, -1.10)), (1.85, (-.18, 2.90, -.92)), (2.3, (.22, 3.10, -.80))],
+    "rhand": [(0, (-.20, 1.06, -1.42)), (.45, (.36, 1.35, -1.62)), (.75, (.52, 1.60, -1.86)), (1.30, (.56, 2.05, -1.80)), (1.85, (.42, 2.75, -1.15)), (2.3, (-.24, 3.34, -.82))],
+    "lin": "root", "rin": "root", "lout": [(0, 6), (2.3, 26)], "rout": [(0, 6), (2.3, 26)], "lwrist": [(0, (0, 0, 20)), (.8, (10, 0, 0)), (2.3, (0, 0, 16))], "rwrist": [(0, (0, 0, -20)), (.8, (-20, 0, 0)), (2.3, (0, 0, -16))]})
+# down on one knee in front of them, a hand on their shoulder, breathing slowly so that they can follow
+Comfort = dict(WORK, long=4.4, loop=True, **{
+    "lfoot": [(0, (-.58, 0, -.72))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.60, .30, .92))], "rsole": [(0, (-56, -8, 0))], "lknee": [(0, 18)], "rknee": [(0, 10)],
+    "hips": loop(4.4, wave((.04, -.92, -.04), (.02, .03, .03), .1)), "turn": loop(4.4, wave((-8, -4, 0), (.8, 1, .5), .1)), "chest": loop(4.4, wave((-13, 6, 0), (4.2, 0, .5), .12)), "head": loop(4.4, wave((-20, -4, 4), (-3.0, 2, 2), .2)),
+    "rhand": loop(4.4, wave((.66, 2.20, -1.72), (0, .04, 0), .16)), "lhand": loop(4.4, wave((-.52, 1.72, -1.16), (0, .02, 0), .16)), "rwrist": [(0, (40, 0, 0))], "lwrist": [(0, (-10, 0, 14))], "lout": [(0, 34)], "rout": [(0, 30)]})
+# the same with somebody who stands: both hands on their shoulders
+Steady = dict(WORK, long=4.4, loop=True, **{
+    "hips": loop(4.4, wave((0, -.18, -.14), (.03, .02, .02), .1)), "turn": loop(4.4, wave((-6, 0, 0), (.6, 1.2, .5), .1)), "chest": loop(4.4, wave((-8, 0, 0), (3.6, 1, 0), .12)), "head": loop(4.4, wave((-6, 0, 3), (-2.6, 2, 2), .2)),
+    "rhand": loop(4.4, wave((.98, 3.42, -1.62), (0, .035, 0), .16)), "lhand": loop(4.4, wave((-.98, 3.38, -1.62), (0, .035, 0), .16)), "rwrist": [(0, (22, 0, 0))], "lwrist": [(0, (22, 0, 0))], "lout": [(0, 24)], "rout": [(0, 24)]})
+
 ALL = {k: v for k, v in dict(globals()).items() if isinstance(v, dict) and "long" in v and not k.startswith("_")}
 ALL.update(gaits.ALL)
 ALL["Rest"] = {"long": 1, "hips": [(0, (0, -.1, 0))]}
 SETS = {"Ways": list(gaits.ALL), "Still": ["Idle", "LookAround", "LookBehind", "Shift", "Wary", "Winded", "Low", "HurtIdle", "Fall"], "Over": ["VaultFast", "VaultMedium", "VaultSlow"],
-        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Turn", "Pull", "Hands", "Push", "Paint", "Strike", "Shovel"], "Arm": ["Throw", "Show", "PickUp"]}
+        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted"], "Arm": ["Throw", "Show", "PickUp"]}

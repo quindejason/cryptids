@@ -24,6 +24,8 @@
                      step = function(n, all): after every step of the work, if you need it
      The two rows on the screen: attribute Tasks of State, "Person,1,4;Flame,0,4", drawn by Client/Hud.
 
+     Anywhere.far(list, least)   for choosing tonight's places: the parts of list that lie far enough from where the survivors start (Config.Start.Far), in the same order. If
+                          those are fewer than least, the farthest of the others too. Call it before anybody has moved
      Anywhere.scent(kit)  only for a bot as the monster: when it has had nobody near for a while it learns where the nearest one was who doesn't hide, so that a
                           test round doesn't stand still. A player saw a wide orange arc towards them until 29 Dec 2026. Brady: "that isnt necessary since
                           we have the other visual indicators" (every noise has its own sign: Client/Cues.heard) ]]
@@ -90,6 +92,32 @@ function Anywhere.staying(kit)
 		n -= a.quit and 1 or 0
 	end
 	return math.max(1, n)
+end
+
+function Anywhere.far(list, least)
+	local people, start = Actors.survivors(), Vector3.zero
+	for _, s in people do
+		start += s.root.Position / #people
+	end
+	if #people == 0 then
+		return table.clone(list)
+	end
+	local ways = {}
+	for _, p in list do
+		table.insert(ways, ((p.Position - start) * Vector3.new(1, 0, 1)).Magnitude)
+	end
+	local order = table.clone(ways)
+	table.sort(order, function(a, b)
+		return a > b
+	end)
+	local limit = math.min(Config.Start.Far, order[math.min(least, #order)] or 0)
+	local out = {}
+	for i, p in list do
+		if ways[i] >= limit then
+			table.insert(out, p)
+		end
+	end
+	return out
 end
 
 function Anywhere:places(i, fn)

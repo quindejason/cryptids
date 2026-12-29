@@ -31,6 +31,7 @@ local Naughty = require(Client:WaitForChild("Naughty"))
 local Night = require(Client:WaitForChild("Night"))
 local Noises = require(Client:WaitForChild("Noises"))
 local Odds = require(Client:WaitForChild("Odds"))
+local Prompts = require(Client:WaitForChild("Prompts"))
 local Pounce = require(Client:WaitForChild("Pounce"))
 local Purse = require(Client:WaitForChild("Purse"))
 local Hides = require(Client:WaitForChild("Hides"))
@@ -50,20 +51,40 @@ require(Client:WaitForChild("Scent"))
 local Truck = require(Client:WaitForChild("Truck"))
 local Vault = require(Client:WaitForChild("Vault"))
 local Usable = require(Client:WaitForChild("Usable"))
+local Unseen = require(Client:WaitForChild("Unseen"))
 local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden. Low on the left and never more than a quarter of the picture:
 -- a big thing is held further off. It rocks with your steps.
 local Arms = require(Client:WaitForChild("Arms"))
 local held, middle, size, stride = nil, nil, nil, 0
+-- It hangs on your root part meanwhile, on your own screen only. On the hand it moved along with every move of the arm that came after this was worked out: over a window sill,
+-- where the arm swings through, it flew out of the picture (Brady, 29 Dec 2026: "when u vault with a bone it glitches out of hand")
+local lent -- { weld, hand, C0 }
+local function giveBack()
+	if lent then
+		if lent.weld.Parent and lent.hand.Parent then
+			lent.weld.Part0, lent.weld.C0 = lent.hand, lent.at
+			lent.weld:SetAttribute("Own", nil)
+		end
+		lent, held = nil, nil
+	end
+end
 local function hands(dt)
 	local char = View.char()
 	local name = char and char:GetAttribute("Carrying")
 	local item = name and char:FindFirstChild(name)
-	if not (item and item.PrimaryPart and View.playing()) then
+	if not (item and item.PrimaryPart and View.playing()) or char:GetAttribute("BeingKilled") or char:GetAttribute("Working") == "Fill" then -- Fill: it lies in the grave (Client/Work)
+		giveBack()
 		return
 	end
 	local weld = item.PrimaryPart:FindFirstChildOfClass("Weld")
+	if weld and weld.Part0 and weld.Part0.Name ~= "HumanoidRootPart" and char:FindFirstChild("HumanoidRootPart") then
+		giveBack()
+		lent = { weld = weld, hand = weld.Part0, at = weld.C0 }
+		weld:SetAttribute("Own", true)
+		weld.Part0 = char.HumanoidRootPart
+	end
 	if weld and weld.Part0 then
 		if held ~= item then
 			held = item
@@ -138,7 +159,9 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Controls.step()
 	Vault.step()
 	Breath.step(dt)
+	Prompts.step()
 	Usable.step(dt)
+	Unseen.step(dt)
 	Steps.step(dt)
 	Steamer.step(Sounds)
 	Score.step(dt)

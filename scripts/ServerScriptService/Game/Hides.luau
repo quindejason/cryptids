@@ -5,11 +5,15 @@
      you see). Doors and flaps inside it are called Door and know where they are Shut and Open. A map without any works as before.
        New rules (Brady, 27 and 28 Dec 2026, method/builds/hiding-rules.md): the monster finds hiders with its own eyes and ears. The body is really in there and
        shows a little. Whoever doesn't hold their breath is heard breathing from close by, if no wall is in between (Game/Breath).
-       Dragging them out: right at the place and turned to it, and only once it KNOWS of them, it gets a prompt. It knows because it saw them go in, heard them, or
-       stood there and looked for Config.Hide.Stare seconds. So the prompt never gives away somebody it hadn't noticed.
+       Since 29 Dec 2026 (Brady: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long") the monster
+       doesn't see a hider at all until it KNOWS of them (attribute Shown, Client/Unseen). It knows because
+         - it watched them go in: near enough, in front of its eyes, nothing solid in between. Only being close is not enough
+         - it heard them breathe
+         - they stayed longer than Config.Hide.Long. The time adds up over all places and runs back slowly outside (a.stayed). They are warned (ShownAt, Client/Warn).
+       Dragging them out: right at the place and turned to it, and only once it knows, it gets a prompt. So neither the prompt nor anything else gives somebody away.
        It does no harm: the monster has to strike afterwards, and can't for a moment, so there is a chance to run. Nobody can go back into the same place right away.
-       A bot has no eyes and ears: it knows by the same three ways, and goes there when it does.
-     On the hider's body: Hiding = the kind, HideEye. HeardUntil, FoundUntil (server time, Client/Warn). The camera and the way out are Client/Hides. ]]
+       A bot has no eyes and ears: it knows by the same three ways, and goes there when it does. Somebody who stayed too long it only finds where it could see them.
+     On the hider's body: Hiding = the kind, HideEye, Shown, ShownAt. On the place: Quiet = its door shows the monster no crack. HeardUntil, FoundUntil (server time, Client/Warn). The camera and the way out are Client/Hides. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -17,6 +21,7 @@ local Exits = require(script.Parent.Exits)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Between = require(ReplicatedStorage.Shared.Between)
 local Breath = require(script.Parent.Breath)
+local Ward = require(script.Parent.Ward)
 local Drag = require(ReplicatedStorage.Shared.Drag)
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -25,7 +30,8 @@ local Names = {
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 	OreCart = "Ore cart", BeeHouse = "Bee house", HayMan = "Haystack", HuntStand = "Hunting stand", Snow = "Snow cave",
 }
-local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local FORTH = { Hay = -0.4, Snow = 0.6, Confessional = -0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local GONE = { Roots = true } -- no hiding place any more, on any map: the body was in plain sight between them (Brady, 29 Dec 2026: "get rid of roots that u can hide in")
 local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
@@ -44,8 +50,12 @@ function Hides.new(kit)
 			break
 		end
 		local kind = part:GetAttribute("Kind") or "Closet"
+		if GONE[kind] then
+			continue
+		end
 		local h = { part = part, kind = kind, name = Names[kind] or kind, last = {} }
-		self.all[i] = h
+		table.insert(self.all, h)
+		Ward.shut(kit.map, part)
 		local range = 5.5 + math.min(part.Size.X, part.Size.Z) / 2
 		local function prompt(off)
 			return kit:task(part, {
@@ -108,6 +118,27 @@ local function door(h) -- opens it for a moment
 	end)
 end
 
+-- Whether the monster may see who is in there, body and crack of the door
+local function show(h, on)
+	local a = h.who
+	if a and (a.char:GetAttribute("Shown") == true) ~= on then
+		a.char:SetAttribute("Shown", on or nil)
+	end
+	local quiet = a ~= nil and not on
+	if (h.part:GetAttribute("Quiet") == true) ~= quiet then
+		h.part:SetAttribute("Quiet", quiet or nil)
+	end
+end
+
+-- Does it watch them right now? In front of its eyes, not too far off, and nothing solid in between
+local function watches(c, a)
+	if not (Combat.live and c and c.alive) or c.frozen or c.killing or os.clock() < math.max(c.stunnedUntil or 0, a.smokeUntil or 0) then
+		return false
+	end
+	local d, dot = Combat.facing(c, a)
+	return d < H.Far and dot > H.Front and Combat.clearView(c, a)
+end
+
 local function flatLook(cf)
 	local look = cf.LookVector * Vector3.new(1, 0, 1)
 	return look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
@@ -141,17 +172,22 @@ function Hides:enter(h, a)
 			h.grid = Exits.grid(self.kit.props.Parent, way, floor and floor.Position.Y or way.Y, true)
 		end)
 	end
-	h.known, h.stare = 0, 0
-	-- It saw them go in: near enough, in front of its eyes, nothing in between. Brady, 29 Dec 2026: "it counts as seeing someone go into a hiding spot from sooo far away"
-	-- (until then 70 studs, whoever it had seen within the last second)
-	local far, ahead = math.huge, -1
-	if Combat.live and c and c.alive and not c.frozen and now > math.max(c.stunnedUntil or 0, a.smokeUntil or 0) then
-		far, ahead = Combat.facing(c, a)
+	h.known = 0
+	local function look() -- before the body is moved in there
+		if h.who == a and now + H.Saw > h.known and watches(c, a) then
+			self:know(h, H.Saw)
+			show(h, true)
+			self.kit:hint(a, "It saw you go in")
+			return true
+		end
+		return false
 	end
-	if far < H.Far and ahead > H.Front and Combat.clearView(c, a) then
-		self:know(h, H.Saw)
-		self.kit:hint(a, "He saw you go in")
+	if not look() then
+		task.delay(0.18, look)
 	end
+	a.stayed = a.stayed or 0
+	show(h, now < h.known or a.stayed >= H.Long)
+	a.char:SetAttribute("ShownAt", workspace:GetServerTimeNow() + H.Long - a.stayed)
 	door(h)
 	a.lit = a.char:GetAttribute("LightOn") == true
 	a.char:SetAttribute("LightOn", false)
@@ -225,13 +261,14 @@ function Hides:leave(a, at) -- at: where the root ends, when they were dragged o
 	if h.pulled then -- they jump out with a flare while it reaches in: it has to come free as well, or it stands there anchored for the rest of the round
 		h.over(true)
 	end
+	show(h, true)
 	h.who, a.hidden, a.found, a.frozen = nil, nil, nil, false
 	h.known = 0
 	h.last[a] = os.clock() + AGAIN
 	if at and a.lit then -- dragged into the dark with something in front of them: their light is on again. Whoever gets out by themselves decides about it
 		a.char:SetAttribute("LightOn", true)
 	end
-	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil", "Pulled" } do
+	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil", "Pulled", "Shown", "ShownAt" } do
 		a.char:SetAttribute(name, nil)
 	end
 	door(h)
@@ -463,28 +500,33 @@ end
 
 function Hides:step(dt)
 	local c, now = Actors.cryptid(), os.clock()
+	for _, a in Actors.survivors() do
+		if not a.hidden and a.stayed then
+			a.stayed = math.max(0, a.stayed - dt * H.Fades)
+		end
+	end
 	local awake = Combat.live and c and c.alive and not c.frozen and not c.killing and not c.mask and now >= c.stunnedUntil
 	for _, h in self.all do
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
+			show(h, true)
 			h.who, a.hidden, a.found = nil, nil, nil
 			h.part:SetAttribute("Crack", nil)
-			a.char:SetAttribute("Hiding", nil)
+			for _, name in { "Hiding", "Shown", "ShownAt" } do
+				a.char:SetAttribute(name, nil)
+			end
 			a = nil
 		end
 		local there = a ~= nil and awake and self:reaches(h, c, H.Near)
 		if a then
 			local looks = awake and sees(c, h, SEES) or false
-			local toward = (h.part.Position - (c and c.root.Position or Vector3.zero)) * Vector3.new(1, 0, 1)
-			local still = there and c.root.AssemblyLinearVelocity.Magnitude < 5 and toward.Unit:Dot(flatLook(c.root.CFrame)) > 0.8
-			h.stare = still and (h.stare or 0) + dt or math.max(0, (h.stare or 0) - dt)
-			if h.stare >= H.Stare then
-				self:know(h, 2)
-			end
-			if now < h.known and looks then -- it doesn't forget while it keeps an eye on the place
+			a.stayed = (a.stayed or 0) + dt
+			local late = a.stayed >= H.Long
+			if (now < h.known or late) and (looks or there) then -- it doesn't forget while it keeps an eye on the place
 				self:know(h, 2)
 			end
 			a.found = now < h.known or nil
+			show(h, late or a.found == true or a.pulled == true)
 			local till = a.found and there and workspace:GetServerTimeNow() + 1 or nil
 			if till and (a.char:GetAttribute("FoundUntil") or 0) < till - 0.6 then -- it is right there, and knows: Client/Warn
 				a.char:SetAttribute("FoundUntil", till)

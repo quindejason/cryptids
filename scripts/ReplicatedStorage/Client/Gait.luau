@@ -52,6 +52,15 @@ local function ends(joint)
 	return a and a.CFrame, b and b.CFrame
 end
 
+local of = setmetatable({}, { __mode = "k" }) -- char -> its g
+-- The move somebody is in right now, and where in it (0 to 1): what flies out of their hands goes with it (Client/Work)
+function Gait.at(char)
+	local g = of[char]
+	if g and g.key ~= "" then
+		return g.key, g.u or 0
+	end
+	return nil, 0
+end
 function Gait.new(char, joints)
 	local at = {}
 	for _, name in { "Root", "Waist", "Neck", "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist", "LeftHip", "LeftKnee", "LeftAnkle", "RightHip", "RightKnee", "RightAnkle" } do
@@ -100,6 +109,7 @@ function Gait.new(char, joints)
 	for i = 1, 16 do
 		g.now[i], g.last[i], g.off[i], g.vel[i], g.a[i], g.b[i] = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	end
+	of[char] = g
 	return g
 end
 
@@ -333,8 +343,9 @@ local function carried(g, name) -- "front": both arms round it (Game/Kit welds i
 		for _, m in g.char:GetChildren() do
 			local p = m:IsA("Model") and m.PrimaryPart
 			local weld = p and p:FindFirstChildOfClass("Weld")
-			if weld and (weld.Part0 == g.root or weld.Part0 and weld.Part0.Name == "LeftHand") then
-				g.front = weld.Part0 == g.root
+			local hold = weld and (weld:GetAttribute("Own") and g.char:FindFirstChild("LeftHand") or weld.Part0) -- Own: on your own screen it hangs on the root (Client/Start)
+			if hold and (hold == g.root or hold.Name == "LeftHand") then
+				g.front = hold == g.root
 			end
 		end
 	end
@@ -362,7 +373,7 @@ end
 
 -- A chest is as long as somebody who lies in it, but not as wide: elbows and knees came through the wood. Once they lie there you see head and back through the gap, no limbs
 local function tuck(g, on)
-	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character then
+	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character or Gait.unseen and Gait.unseen(g.char) then -- Client/Unseen doesn't draw them at all
 		return
 	end
 	g.tucked = on
@@ -517,6 +528,7 @@ function Gait.step(g, dt, blow)
 			end
 			u = (now - g.clipAt) / clip.long
 		end
+		g.u = u % 1
 		Acts.pose(clip, u, g.a)
 		if mode ~= "still" or hidden or name == "HurtIdle" or char:GetAttribute("Working") then
 			g.other = false
@@ -601,7 +613,7 @@ function Gait.step(g, dt, blow)
 	if hl > 0 then
 		arms[1][1], arms[1][2] = arms[1][1]:Lerp(ANG(rad(10), 0, 0) * ANG(0, 0, rad(-12)) * ANG(0, rad(-66), 0), hl), arms[1][2] + (rad(98) - arms[1][2]) * hl
 	end
-	local cl = weigh(g, "Carry", load and not front and not busy, 9, 8, dt)
+	local cl = weigh(g, "Carry", load and not front and (not busy or vaults), 9, 8, dt) -- over a window the left arm keeps what it carries (Brady, 29 Dec 2026: "when u vault with a bone it glitches out of hand")
 	if cl > 0 then
 		local a = ANG(rad(20), 0, rad(-6)) * ANG(0, rad(-16), 0)
 		a = a:Lerp((H:Inverse() * C):Inverse() * a, 0.5)
@@ -982,7 +994,9 @@ function Gait.step(g, dt, blow)
 		if vaults and g.sill and mode == "free" then -- the hand really lies on the wood
 			local s, u2 = g.sill, g.sill.u
 			local on = 0
-			if i == 1 then
+			if load and (front or i == 1) then -- that hand is full
+				on = 0
+			elseif i == 1 or load then -- then the other one goes on the wood
 				on = smooth((u2 - 0.16) / 0.2) * (1 - smooth((u2 - 0.6) / 0.16))
 			elseif name == "VaultSlow" then
 				on = smooth((u2 - 0.18) / 0.18) * (1 - smooth((u2 - 0.62) / 0.12))
@@ -996,7 +1010,7 @@ function Gait.step(g, dt, blow)
 				a[3] = a[3]:Lerp((C * T * ANG(E, 0, 0)):Inverse() * ANG(rad(38), 0, 0), on * 0.8) -- flat on it, fingers over the edge
 			end
 		end
-		if front ~= nil and front and not busy and not blow then -- both arms under what they carry
+		if front ~= nil and front and (not busy or vaults) and not blow then -- both arms under what they carry
 			local fl = weigh(g, "Front" .. i, true, 8, 8, dt)
 			local spot = inRoot:PointToObjectSpace(V3(arm.sign * 0.72, -0.85, -1.05) * size)
 			local T, E = reach(arm, C:Inverse() * (spot - (waist + C * arm.shoulder)), rad(20))
