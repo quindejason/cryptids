@@ -2372,3 +2372,6 @@ Brady, 29 Dec, 03:11 ET: "everything except wind up toy for now ... make sure u 
 - **Changed because of the tests:** one tap pulls instead of a short hold; bandage and cans are smaller in the hand; no prompt while the hands are busy; `PullDowns` keeps out of windows, doors and snow drifts and reads what is drawn there from the models; El Silbón's farm got 12 places instead of 4.
 - **New:** `CinemaBuilders/StepThree`, one call in Edit. `Lessons.Live` for both items is on.
 - **Not tested:** real people (is the trap fun, is R found in a panic, is healing too strong), a real phone, a controller, MapAudit on the new pieces, the real maps of the shared place.
+
+### 2026-12-29 11:04 ET | bradyf81's Claude (counterplay) | Whole bot rounds with and without the new things, claim released
+Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with them. No script errors. Nothing changed because of it. Next is "Perfect Cryptids": `StepThree` in the shared place, a look at each spot on the real maps, rounds with 2 and 7.

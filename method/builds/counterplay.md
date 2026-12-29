@@ -56,3 +56,5 @@ Right is 12 of 12 (El Silbón's farm has few walls, 10 or more is fine there) an
 - **Where a piece stands was looked at** in 18 of 72 places. The rules above were made from what was wrong there.
 
 **Only people can judge:** whether the trap is fun, whether R is found in a panic, whether healing feels too strong.
+
+**Whole rounds (29 Dec, Wendigo's map, 4 survivors, bots only):** without the new things 0 and 3 of 4 got away (335 and 360 s), with them 2 and 1 of 4 (308 and 323 s). Three of eight each time, so nothing points to the monster getting too weak. Four rounds are too few to prove it, and bots don't use everything a person would.
