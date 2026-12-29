@@ -59,3 +59,6 @@ VIEW = {
 
 import pulls_view                      # Pull, PullLow and Howl: where a hand holds something it is the hand of the body
 VIEW["Acts"].update(pulls_view.acts(VIEW))
+
+import smash_view, moves                  # what somebody pulled down in his way: ../tools/smash_view.py
+VIEW["Acts"]["Smash"] = smash_view.act(VIEW, moves.SPEC["Acts"]["Smash"], 3.8, "claw", wide=.60, brim=True)

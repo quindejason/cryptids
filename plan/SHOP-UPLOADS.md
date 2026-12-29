@@ -18,6 +18,7 @@ All uploaded and approved by Roblox on 29 Dec 2026, 03:54 ET, the 22 color pictu
 | KrampusCoal | `KrampusCoal.glb` | 131103303987871 |
 | YetiIce | `YetiIce.glb` | 81148428867521 |
 | DoubleDrowned | `DoubleDrowned2.glb` | 101635400225905 |
+| DrownedKelp | `DrownedKelp.glb` | 124988237826156 |
 | ElSilbonStraw | `ElSilbonStraw.glb` | 102672139549996 |
 | StrawSack | `StrawSack.glb` | 113328807591807 |
 | EmberFur | `ember_Fur_glow.png` | 105339698414426 |

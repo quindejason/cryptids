@@ -199,3 +199,6 @@ SPEC = {
 
 import pulls                                                                                                          # Pull, PullLow and Chill: tracks and hands as places, too long for here
 SPEC["Acts"].update(pulls.acts())
+
+import smash                                                                                                          # what somebody pulled down in his way: ../tools/smash.py. The sack is his hammer
+SPEC["Acts"]["Smash"] = smash.slung(pulls.BODY, pulls.REST, 5, home, bow=1.12, low=.1, sack=((-1.0, -5.0), (-1.15, -5.0), (-2.0, -4.7)))

@@ -3,7 +3,7 @@
          require(ServerStorage.CinemaBuilders.ShopThings:Clone())()                    everything
          require(ServerStorage.CinemaBuilders.ShopThings:Clone())({ "Straw", "Jar" })  only these
      Gives back one line for each: "ok" or what went wrong. Run it again whenever a file changed: every step replaces only its own thing.
-     The drowned one needs the haired Skinwalker (the pieces Scalp and Mane of ReplicatedStorage.Cryptids.Double), or he is brighter than the free one. ]]
+     The drowned one belongs to quindejason's hairless Skinwalker (Specs.Double), who is the free one again since step 3. ]]
 local ServerStorage = game:GetService("ServerStorage")
 local Builders = ServerStorage.CinemaBuilders
 local Ids = require(Builders.ShopIds)
@@ -58,9 +58,9 @@ end
 local function run(builder, ...)
 	return require(Builders[builder]:Clone())(...)
 end
-local function body(id, file, look)
+local function body(id, file, look, more)
 	return function()
-		local b = require(Builders.Body)(id, load(file), look)
+		local b = require(Builders.Body)(id, load(file), look, more and load(more))
 		return ("%d pieces"):format(#b:GetChildren())
 	end
 end
@@ -99,7 +99,7 @@ local Steps = {
 	{ "Ghost", body("Bigfoot", "BigfootWhite", "Ghost") },
 	{ "Coal", body("Krampus", "KrampusCoal", "Coal") },
 	{ "BlackIce", body("Yeti", "YetiIce", "BlackIce") },
-	{ "Drowned", body("Double", "DoubleDrowned", "Drowned") },
+	{ "Drowned", body("Double", "DoubleDrowned", "Drowned", "DrownedKelp") },
 	{ "Straw", function()
 		body("ElSilbon", "ElSilbonStraw", "Straw")()
 		local _, said = require(Builders.NewSack)(load("StrawSack"), game:GetService("ReplicatedStorage").LookBodies.Straw)

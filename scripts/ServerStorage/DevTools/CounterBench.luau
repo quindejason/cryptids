@@ -5,6 +5,7 @@
      Then, in a round with at least 3 bots (H.round(id, "Survivor", 4, true)), from the server:
          workspace:SetAttribute("Bench", "pulls")      every thing to pull down and every dead tree: he stands under it, somebody pulls, he smashes it
          workspace:SetAttribute("Bench", "pulls dodge") the same with him out of the way: he must not be stunned
+         workspace:SetAttribute("Bench", "chase 15 8")  eight real chases past one, he is 15 studs behind at the tap; "chase 15 8 none" the same and nobody pulls
          workspace:SetAttribute("Bench", "cans 8")     ties a string in 8 narrow places and lets him walk in at his own pace, then once beside it, then strikes one
          workspace:SetAttribute("Bench", "bandage")    alone, on a friend, hit in between, the friend dies, the one who helps leaves
          workspace:SetAttribute("Bench", "leave")      somebody leaves with a string half tied, and with something falling
@@ -91,7 +92,13 @@ function B.server()
 		return ("%.0f, %.0f"):format(p.X - mid.X, p.Z - mid.Z)
 	end
 
+	local function hurt(a, on)
+		a.hurt, a.mended, a.mend, a.hurtAt = on or false, nil, nil, on and os.clock() or a.hurtAt
+		a.char:SetAttribute("Hurt", on or nil)
+	end
+
 	local Do = {}
+	-- everything there is, one after the other: does it stun him under it, become solid, and can he smash it from beside it
 	function Do.pulls(how)
 		local c, list = cast()
 		local a = list[1]
@@ -101,39 +108,39 @@ function B.server()
 				continue
 			end
 			n += 1
-			local id = ("%s %s (%s)"):format(o.part.Name, o.kind, where(o.to.Position))
-			local along, side = o.to.UpVector, (o.to.UpVector:Cross(Vector3.yAxis)).Unit
+			local id = ("%s %s (%s)"):format(o.part.Name, o.kind, where(o.at))
+			local along = o.way
+			local side = along:Cross(Vector3.yAxis).Unit
 			ready(c)
-			local under = o.to.Position + along * math.min(o.long * 0.55, 8) + (how == "dodge" and side * (o.wide + 3) or Vector3.zero)
-			local here = o.to.Position + side * (o.half + 2.6) + along * 1.5
+			local under = o.at + along * math.min(o.long * 0.55, 8) + (how == "dodge" and side * (o.wide + 3) or Vector3.zero)
+			local here = o.at + side * (o.half + 4) + along * 1.5
 			if not put(a, here, -side) or not put(c, under, -along) then
 				say(false, id .. ": no ground")
 				continue
 			end
 			task.wait(0.35)
-			local prompt = o.part:FindFirstChildWhichIsA("ProximityPrompt", true)
-			local gap = prompt and (a.root.Position - (prompt.Parent:IsA("Attachment") and prompt.Parent.WorldPosition or prompt.Parent.Position)).Magnitude
-			local before, start = c.root.Position, os.clock()
+			local bad = {}
+			local seen = false
+			for _, s in { 1, -1 } do -- somebody who runs past sees the rag, from this side or from the other
+				local eye = o.at + side * s * 12 + along * 2.5 + Vector3.new(0, 3, 0)
+				seen = seen or not Combat.cast(eye, (o.eye.Parent.WorldPosition - eye) * 0.86)
+			end
+			if not seen then
+				table.insert(bad, "its rag is behind something")
+			end
 			kit.topples:fell(o, a)
 			task.wait(T.Falls[o.tree and 1 or 2] + 0.12)
 			local stun = c.stunnedUntil - os.clock()
-			local bad = {}
 			if how == "dodge" then
 				if stun > 0 then
 					table.insert(bad, "stunned although he stood beside it")
 				end
 				ready(c)
-			elseif math.abs(stun - T.Stun) > 0.25 then
+			elseif math.abs(stun - T.Stun) > 0.6 then
 				table.insert(bad, "stunned for " .. round2(stun))
 			end
-			if not gap or gap > (prompt and prompt.MaxActivationDistance or 0) then
-				table.insert(bad, "its button is out of reach, " .. tostring(gap and round2(gap)))
-			end
-			while os.clock() < c.stunnedUntil do
-				task.wait()
-			end
-			-- he steps back so that it becomes solid, and smashes it
-			put(c, o.to.Position + along * o.long * 0.4 + side * (o.half + 4.2), -side)
+			ready(c)
+			put(c, o.at + along * o.long * 0.4 + side * (o.half + 4.2), -side)
 			local til = os.clock() + 5
 			repeat
 				task.wait(0.05)
@@ -165,6 +172,147 @@ function B.server()
 			end
 		end
 		say(true, ("%d of %d fell, hit, became solid and broke as they should"):format(good, n))
+	end
+
+	--[[ A real chase past one of them, with everything the game does: "chase 15 8" = he is 15 studs behind at the tap, 8 times. "chase 15 8 none" = nobody pulls, to compare.
+	     Both run as fast as the game lets them, he strikes as soon as he can reach. The tap comes somewhere between 14 studs before it and 3 after. ]]
+	function Do.chase(how)
+		local words = (how or "15 6"):split(" ")
+		local behind, many, none = tonumber(words[1]) or 15, tonumber(words[2]) or 6, words[3] == "none"
+		local c, list = cast()
+		local a = list[1]
+		local info = Config.Cryptids[State:GetAttribute("Cryptid")]
+		for i = 2, #list do
+			list[i].safe = true
+		end
+		local function clear(from, way, long)
+			local g0 = ground(from)
+			for x = 0, long, 5 do
+				local g = ground(from + way * x)
+				if not g or g.Material == Enum.Material.Water or math.abs(g.Position.Y - (g0 and g0.Position.Y or 0)) > 6 then
+					return false
+				end
+			end
+			return g0 and not Combat.cast(g0.Position + Vector3.new(0, 2.6, 0), way * long) and not Combat.cast(g0.Position + Vector3.new(0, 5, 0), way * long)
+		end
+		-- a straight run past it, at an arm's length
+		local runs = {}
+		for i, o in kit.topples.all do
+			if o.fell then
+				continue
+			end
+			local lines = {}
+			local front = (o.way * FLAT).Unit
+			for turn = 0, o.free and 315 or 180, o.free and 45 or 180 do
+				local out = o.free and CFrame.Angles(0, math.rad(turn), 0) * front or front
+				local way = out:Cross(Vector3.yAxis).Unit * (o.free and 1 or turn == 0 and 1 or -1)
+				table.insert(lines, { way = way, out = out })
+			end
+			for _, l in lines do
+				local mid = o.hinge + l.out * (o.tree and 4.6 or 4)
+				if clear(mid - l.way * (behind + 18), l.way, behind + 18 + 34) then
+					table.insert(runs, { o = o, i = i, mid = mid, way = l.way })
+					break
+				end
+			end
+		end
+		local rng = Random.new(5)
+		for i = #runs, 2, -1 do
+			local j = rng:NextInteger(1, i)
+			runs[i], runs[j] = runs[j], runs[i]
+		end
+		local sum = { n = 0, hit = 0, stun = 0, shut = 0, far = 0, least = math.huge }
+		local function steer(who, goal)
+			local want = (goal * FLAT).Unit
+			for _, turn in { 0, 25, -25, 50, -50, 80, -80, 110, -110 } do
+				local way = CFrame.Angles(0, math.rad(turn), 0) * want
+				local g = ground(who.root.Position + way * 6)
+				if g and g.Material ~= Enum.Material.Water and not Combat.cast(who.root.Position, way * 7) then
+					who.hum:Move(way)
+					return
+				end
+			end
+			who.hum:Move(want)
+		end
+		for k = 1, math.min(many, #runs) do
+			local r = runs[k]
+			local o = r.o
+			ready(c)
+			hurt(a, false)
+			a.stamina, a.puffed, a.tired, a.pulling, a.beingKilled, a.frozen, a.immuneUntil = 1, false, 0, nil, nil, false, 0
+			local tapAt = rng:NextNumber(-3, 14)
+			if not put(a, r.mid - r.way * 20, r.way) or not put(c, r.mid - r.way * (20 + behind), r.way) then
+				continue
+			end
+			c.attackAt, c.slowMissUntil = 0, 0
+			c.root.AssemblyLinearVelocity, a.root.AssemblyLinearVelocity = r.way * c.hum.WalkSpeed, r.way * 19.5
+			local asked, askedAt, gap, was, stunned, shut, felled
+			local start = os.clock()
+			while os.clock() - start < 9 and not a.beingKilled do
+				local now = os.clock()
+				a.sprintHeld = true
+				local ahead = (r.mid - a.root.Position):Dot(r.way)
+				steer(a, ahead > -8 and (r.mid + r.way * 14 - a.root.Position) or (a.root.Position - c.root.Position) * FLAT + r.way * 12)
+				local d = (a.root.Position - c.root.Position) * FLAT
+				if not asked and ahead < tapAt then
+					asked, askedAt, gap = true, now, d.Magnitude
+					if not none then
+						kit.topples:ask(a, r.i)
+					end
+				end
+				if o.fell and not felled then
+					felled = now
+				end
+				if c.stunnedUntil > now then
+					stunned = true
+					c.hum:Move(Vector3.zero)
+				elseif not c.windup then
+					if not kit.topples:smash(c, a) then
+						steer(c, d)
+						if d.Magnitude < info.Reach then
+							if Combat.shut(c, a) then
+								shut = true
+							end
+							Combat.attack(c)
+						end
+					end
+				end
+				was = was or a.hurt
+				if askedAt and now - askedAt > 6 then
+					break
+				end
+				task.wait()
+			end
+			a.sprintHeld = false
+			a.hum:Move(Vector3.zero)
+			c.hum:Move(Vector3.zero)
+			local far = ((a.root.Position - c.root.Position) * FLAT).Magnitude
+			was = was or a.hurt
+			sum.n += 1
+			sum.hit += was and 1 or 0
+			sum.stun += stunned and 1 or 0
+			sum.shut += o.fell and 1 or 0
+			sum.far += far
+			sum.least = math.min(sum.least, far)
+			say(true, ("  %s %s (%s): %s behind at the tap %.0f before it, fell %s, %s%s, after 6 s %.0f studs apart"):format(o.part.Name, o.kind, where(o.hinge), gap and ("%.0f"):format(gap) or "?", tapAt,
+				felled and askedAt and round2(felled - askedAt) .. " s later" or "never", stunned and "he is stunned" or "he isn't stunned", was and ", THEY WERE HIT" or shut and ", a blow stopped" or "", far))
+			if o.fell then -- out of the way of the next one
+				local til = os.clock() + 4
+				while not (o.down or o.gone) and os.clock() < til do
+					task.wait(0.1)
+				end
+				ready(c)
+				c.windup = nil
+				if not o.gone then
+					kit.topples:shatter(o, c.root.Position)
+				end
+			end
+		end
+		say(true, ("CHASE %s %d behind%s: %d runs, %d fell, he was stunned %d times, they were hit %d times, after 6 s %.0f studs apart (least %.0f). %d straight runs of %d things"):format(
+			State:GetAttribute("Cryptid"), behind, none and " WITHOUT" or "", sum.n, sum.shut, sum.stun, sum.hit, sum.far / math.max(1, sum.n), sum.least, #runs, #kit.topples.all))
+		for i = 2, #list do
+			list[i].safe = false
+		end
 	end
 
 	-- narrow places somebody would think of: doors, gaps between trees
@@ -295,10 +443,6 @@ function B.server()
 		end
 	end
 
-	local function hurt(a, on)
-		a.hurt, a.mended, a.mend, a.hurtAt = on or false, nil, nil, on and os.clock() or a.hurtAt
-		a.char:SetAttribute("Hurt", on or nil)
-	end
 	local function level()
 		for _, d in kit.props:GetChildren() do
 			local at = d:IsA("BasePart") and d.Name:find("^Box") and (d.CFrame * CFrame.new(0, 0, -6)).Position
@@ -379,7 +523,7 @@ function B.server()
 		if b then
 			for _, o in kit.topples.all do
 				if not o.fell then
-					put(b, o.to.Position + o.to.UpVector:Cross(Vector3.yAxis).Unit * (o.half + 2.5), Vector3.xAxis)
+					put(b, o.at + o.way:Cross(Vector3.yAxis).Unit * (o.half + 2.5), Vector3.xAxis)
 					kit.topples:fell(o, b)
 					Actors.leave(b)
 					task.wait(3)

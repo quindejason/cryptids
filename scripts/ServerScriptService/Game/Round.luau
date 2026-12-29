@@ -442,45 +442,46 @@ function Round.playOne()
 		if not Config.Cryptids[id].Swim then
 			task.spawn(Shore.begin, map, den.Position, id)
 		end
-		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
-		local half = flares // 2
-		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
-			if kit.boxes:put("Flare") and i <= half then
-				flares -= 1
+		local n = math.clamp(count, 1, 7)
+		local flares = Config.Stun.Flares[n]
+		-- most of them in chests and closets: a chest has to be worth a look. One always near where they begin (Brady, 28 Dec 2026)
+		local start = Actors.survivors()[1]
+		local from, far = start and start.root.Position or den.Position, {}
+		for _, box in kit.boxes.all do
+			table.insert(far, (box.part.Position - from).Magnitude)
+		end
+		table.sort(far)
+		local close = far[math.min(3, #far)]
+		for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
+			local d = (box.part.Position - from).Magnitude
+			if box.part:GetAttribute("StartChest") and d < 40 then
+				close = d
 			end
 		end
-		kit:scatter("Flare", flares, map.Points.Flares)
-		local charm = Config.Charms[id] -- the one thing he can't stand. The first of them in a chest, if there are any
+		local function near(at)
+			return (at - from).Magnitude <= close + 0.1
+		end
+		local open = math.min(Config.Stun.Open, flares // 2)
+		for i = 1, flares - open do
+			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
+				open += 1 -- a map without anything to open
+			end
+		end
+		kit:scatter("Flare", open, map.Points.Flares)
+		local charm = Config.charm(id) -- the one thing he can't stand, if that is on
 		if charm then
 			local many = math.max(Config.Charms.Least, math.ceil(count * Config.Charms.PerSurvivor))
-			-- always in something that is opened, and one of them always near where they begin (Brady, 28 Dec 2026)
-			local start = Actors.survivors()[1]
-			local from, far = start and start.root.Position or den.Position, {}
-			for _, box in kit.boxes.all do
-				table.insert(far, (box.part.Position - from).Magnitude)
-			end
-			table.sort(far)
-			local close = far[math.min(3, #far)]
-			for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
-				local d = (box.part.Position - from).Magnitude
-				if box.part:GetAttribute("StartChest") and d < 40 then
-					close = d
-				end
-			end
-			if close and kit.boxes:put(charm.Name, function(at)
-				return (at - from).Magnitude <= close + 0.1
-			end) then
+			if close and kit.boxes:put(charm.Name, near) then
 				many -= 1
 			end
 			while many > 0 and kit.boxes:put(charm.Name) do
 				many -= 1
 			end
-			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
+			kit:scatter(charm.Name, many, map.Points.Flares)
 		end
-		local H = Config.Helpers -- the second pocket: one more than there are survivors
-		local bandages = H.Bandages[math.clamp(count, 1, #H.Bandages)]
-		for i = 1, H.On > 0 and count + H.Extra or 0 do
-			local name = i <= bandages and H.Bandage.Name or H.Cans.Name
+		local H = Config.Helpers -- the second pocket
+		for i = 1, (H.On > 0 and H.Many[n] or 0) + (H.On > 0 and H.Strings > 0 and count + H.Extra or 0) do
+			local name = i <= H.Many[n] and H.Bandage.Name or H.Cans.Name
 			if not kit.boxes:put(name) then
 				kit:scatter(name, 1, map.Points.Flares)
 			end
@@ -654,6 +655,11 @@ function Actions.Stun(a)
 		kit.charms:use(a)
 	end
 end
+function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples)
+	if kit then
+		kit.topples:ask(a, i)
+	end
+end
 function Actions.Help(a) -- the second pocket (Game/Helpers)
 	if kit and a.role == "Survivor" then
 		kit.helpers:use(a)
@@ -667,8 +673,9 @@ end
 function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V[kind]
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
 		a.char:SetAttribute("VaultFor", seconds)
 		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)

@@ -211,3 +211,6 @@ VIEW["Kill"] = [
     (3.00, two((-1.24, -1.16, -2.05, .2, -.74, -.64, -.55, .46, -.7, .28, .25), (1.28, -1.24, -2.02, -.2, -.7, -.68, .55, .42, -.7, .28, .25), (-55, 0, 3, 0, -1, -.1))),
 ]
 VIEW["Shots"] = ["Swing:.26", "Swing:.42", "Whiteout:.78", "Whiteout:1.2"]
+
+import smash_view, moves                  # what somebody pulled down in his way: ../tools/smash_view.py
+VIEW["Acts"]["Smash"] = smash_view.act(VIEW, moves.SPEC["Acts"]["Smash"], 3.4, "paw", wide=.75)

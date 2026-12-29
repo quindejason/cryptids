@@ -1,7 +1,7 @@
 --[[ How players learn to fight back (Brady, 29 Dec 2026). The words and pictures: Shared/Lessons. How often somebody has seen them: Game/Teach.
        in the lobby        the waiting card says one thing after the other, with its picture, SAY seconds each
        before the hunt     while the monster still sleeps: a row that is the same for every monster, in somebody's first rounds, and then tonight's monster in three pictures
-       in the hunt         "Q  Now! Crack the whip", only while it would really work, and only until it has worked a few times
+       in the hunt         "Q  Now! Blind it", only while it would really work, and only until it has worked a few times
        after you were caught   one line that fits how it happened, over the name of whoever you watch
      It never takes the controls away and is never in front of something you do: with a prompt, a chest, an announcement or the wheel of voices on the screen it steps
      back and goes on afterwards. Nothing stands in the upper left, where Roblox's chat and Discord are.
@@ -37,7 +37,7 @@ local function keyOf(key)
 	return bound and bound.KeyCode
 end
 local function charm()
-	return Config.Charms[State:GetAttribute("Cryptid") or ""]
+	return Config.charm(State:GetAttribute("Cryptid"))
 end
 -- The first of the names that there is a picture for
 local function picture(names)
@@ -125,7 +125,7 @@ end
 
 local plan, at, ran, waited = nil, 0, 0, 0 -- plan: what this head start still shows, { cells, seconds, id }. ran: how long the one that is up has been seen
 local function busy()
-	return View.prompting or View.searching or View.tapping or View.calling or View.banner or View.menu or View.leave
+	return View.prompting or View.searching or View.tapping or View.calling or View.banner or View.menu or View.leave or View.pull
 end
 local function stepStage(dt)
 	local survivor = View.playing() and View.role() == "Survivor" and View.phase() == "HeadStart"
@@ -238,7 +238,7 @@ local function stepCue(dt)
 		ready = sight > 0.25
 		if ready then
 			local K = char:GetAttribute("Charm") and charm()
-			cueWords.Text = K and Lessons.Now[State:GetAttribute("Cryptid")] or Lessons.Now.Flare
+			cueWords.Text = K and "Now! " .. K.Short or Lessons.Now.Flare
 			View.setIcon(cueIcon, K and K.Icon or "Flare")
 			local code = keyOf({ "Survivor", "Stun" })
 			cueCap.Visible = code ~= nil and not View.touch()
@@ -282,7 +282,7 @@ local function note(char)
 		return
 	end
 	local has = char:GetAttribute("Charm") and "Charm" or (char:GetAttribute("Flares") or 0) > 0 and "Flare" or nil
-	life.held, life.charmed, life.breath = has, life.charmed or has == "Charm", char:GetAttribute("Stamina") or 1
+	life.held, life.armed, life.charmed, life.breath = has, life.armed or has ~= nil, life.charmed or has == "Charm", char:GetAttribute("Stamina") or 1
 	if (char:GetAttribute("FoundUntil") or 0) > t then
 		life.hid = now
 	end
@@ -307,7 +307,7 @@ local function stepTip(dt)
 		end
 		local id = State:GetAttribute("Cryptid")
 		local text, icon, slash = Lessons.tip(id, {
-			hid = since(life.hid), marked = since(life.marked), chained = since(life.chained), slowed = since(life.slowed), held = life.held, charmed = life.charmed, breath = life.breath,
+			hid = since(life.hid), marked = since(life.marked), chained = since(life.chained), slowed = since(life.slowed), held = life.held, armed = life.armed, charmed = life.charmed, breath = life.breath,
 		}, charm())
 		tipPic:ClearAllChildren()
 		local size = slash and 36 or 46

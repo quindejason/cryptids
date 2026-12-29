@@ -137,7 +137,7 @@ function B.play(seconds, till, miss, spread) -- spread: off by so many seconds, 
 				local kind = gui:GetAttribute("Kind")
 				if spread and kind ~= "hold" then
 					local human = math.sqrt(-2 * math.log(1 - math.random())) * math.cos(2 * math.pi * math.random()) * spread
-					task.wait(math.max(0, human + (kind == "needle" and 0.25 or require(game.ReplicatedStorage.Shared.Config).Tasks.Within.Good)))
+					task.wait(math.max(0, human + require(game.ReplicatedStorage.Shared.Config).Tasks.Within.Good))
 				end
 			end
 			pressed = os.clock() + 0.3
@@ -169,7 +169,7 @@ end
 
 -- One kind of check on its own, pressed as a person does: aims at the best moment and is off by `spread` seconds. Works out the best moment from what the mark does,
 -- so it doesn't have to know how fast Client/Beat is
-function B.person(kind, spread, n, pace, steady) -- steady: only for the needle, a press every so many seconds without looking
+function B.person(kind, spread, n, pace)
 	local Beat, Inputs = require(game.ReplicatedStorage.Client.Beat), game.ReplicatedStorage.Inputs
 	local rng, run = Random.new(), game:GetService("RunService")
 	local function off()
@@ -208,12 +208,6 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 				aim = nil
 			end
 			continue
-		elseif steady then
-			aim = aim or now + steady + off()
-		elseif kind == "needle" then
-			if not aim and now > b.begins and b.at + b.up < b.zone - 0.06 then
-				aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
-			end
 		elseif not aim and pressedFor ~= b.begins and (kind == "hold" or now > b.begins) then
 			aim, pressedFor = now - Beat.off(b) + off(), b.begins
 		end
@@ -230,8 +224,7 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	end
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
-	return (steady and string.format("every %.1f s: ", steady) or "")
-		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. a whole task with these in %.1f s, longest wait %.2f, %d presses",
+	return string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. a whole task with these in %.1f s, longest wait %.2f, %d presses",
 			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, 1 / (worth / all / ((T.Every[1] + T.Every[2]) / 2) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
 end
 -- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
@@ -315,13 +308,10 @@ function B.map(R, id, jobs, finals, leaves)
 end
 function B.people(n)
 	local out = {}
-	for _, kind in { "turn", "strike", "swing", "lane", "hold", "needle" } do
+	for _, kind in { "turn", "strike", "swing", "lane", "hold" } do
 		for _, spread in { 0.06, 0.09, 0.12 } do
 			table.insert(out, B.person(kind, spread, n or 20))
 		end
-	end
-	for _, steady in { 0.8, 1, 1.2, 1.5 } do
-		table.insert(out, B.person("needle", 0.06, n or 20, nil, steady))
 	end
 	return table.concat(out, "\n")
 end

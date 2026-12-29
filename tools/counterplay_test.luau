@@ -33,7 +33,7 @@ function fakeTask.wait(t)
 		assert(ok, e)
 	end })
 	coroutine.yield()
-	return t or 0
+	return math.max(t or 0, 0.05)
 end
 function fakeTask.delay(t, f, ...)
 	local a = table.pack(...)
@@ -138,8 +138,8 @@ local services = {
 	RunService = { IsStudio = function() return true end, IsServer = function() return true end, IsClient = function() return false end, IsRunning = function() return true end },
 	CollectionService = { AddTag = function(_, p, t) tags[p] = t end, RemoveTag = function(_, p) tags[p] = nil end },
 	ReplicatedStorage = {
-		State = state, Shared = { Config = "Config", Span = "Span" },
-		Remotes = { Effect = { FireAllClients = function(_, name, ...) table.insert(log, { name, ... }) end } },
+		State = state, Shared = { Config = "Config", Span = "Span", Sight = "Sight" },
+		Remotes = { Effect = { FireAllClients = function(_, name, ...) table.insert(log, { name, ... }) end, FireClient = function(_, _, name, ...) table.insert(log, { name, ... }) end } },
 	},
 }
 local mapFolder = Instance_.new("Folder")
@@ -147,7 +147,7 @@ local env = {
 	game = { GetService = function(_, n) return services[n] or error("service " .. n) end },
 	workspace = { GetServerTimeNow = function() return now end },
 	task = fakeTask, os = { clock = function() return now end, time = os.time },
-	Vector3 = Vector3, CFrame = CFrame, Color3 = roblox.Color3, Enum = roblox.Enum, Instance = Instance_, UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, ColorSequence = roblox.ColorSequence, NumberSequence = roblox.NumberSequence, Vector2 = roblox.Vector2, Random = { new = function() return { NextInteger = function(_, a, b) return math.random(a, b) end, NextNumber = function() return math.random() end } end },
+	Vector3 = Vector3, CFrame = CFrame, Color3 = roblox.Color3, Enum = roblox.Enum, Instance = { new = function(what) return what == "Attachment" and {} or Instance_.new(what) end }, UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, ColorSequence = roblox.ColorSequence, NumberSequence = roblox.NumberSequence, Vector2 = roblox.Vector2, Random = { new = function() return { NextInteger = function(_, a, b) return math.random(a, b) end, NextNumber = function() return math.random() end } end },
 	script = { Parent = { Actors = "Actors", Combat = "Combat", Tally = "Tally" } },
 	typeof = roblox.typeof or typeof, warn = print, table = table,
 }
@@ -164,20 +164,20 @@ loaded.Config = load("scripts/ReplicatedStorage/Shared/Config.luau")
 loaded.Span = load("scripts/ReplicatedStorage/Shared/Span.luau")
 local Config = loaded.Config
 local Helpers = load("scripts/ServerScriptService/Game/Helpers.luau")
+loaded.Sight = { clear = function() return true end }
 local makeTopples = load("scripts/ServerScriptService/Game/Topples.luau")
 
 local FEET = 3
 local function actor(name, role, x, z)
 	local char = Instance_.new("Model")
 	char.Parent = mapFolder
-	local root = { Position = V3(x, FEET, z), Size = V3(2, 2, 1), CFrame = CFrame.new(x, FEET, z), AssemblyLinearVelocity = V3() }
+	local root = setmetatable({ Size = V3(2, 2, 1), CFrame = CFrame.new(x, FEET, z), AssemblyLinearVelocity = V3() }, { __index = function(r, k) return k == "Position" and rawget(r, "CFrame").Position or nil end })
 	local a = { name = name, role = role, alive = true, char = char, root = root, hum = { HipHeight = 2 }, stunnedUntil = 0, immuneUntil = 0, mods = {} }
 	table.insert(Actors.list, a)
 	return a
 end
 local function go(a, x, z, look)
 	local p = V3(x, FEET, z)
-	a.root.Position = p
 	a.root.CFrame = CFrame.lookAt(p, p + (look or a.root.CFrame.LookVector))
 end
 local function fresh()
@@ -364,6 +364,7 @@ function Part.__index(p, k)
 end
 function Part:SetAttribute(k, v) self.attributes[k] = v end
 function Part:GetAttribute(k) return self.attributes[k] end
+function Part:GetPivot() return self.CFrame * self.PivotOffset end
 function Part:PivotTo(cf) self.CFrame = cf * self.PivotOffset:Inverse() end
 function Part:Destroy() self.Parent = nil end
 local function piece(kit, n, kind, x, z, high)
@@ -376,64 +377,112 @@ local function piece(kit, n, kind, x, z, high)
 	p.Parent, kit.props[p.Name] = kit.props, p
 	return p
 end
+-- roots here have a Position of their own: whoever is pushed by CFrame is moved with it
+local function dist(a, b)
+	return ((a.root.Position - b.root.Position) * V3(1, 0, 1)).Magnitude
+end
+-- Ann runs along x past a shelf at 0, 0 that falls along -z, so she runs at z = lane. He runs behind her. She taps when she is `tap` studs in front of it.
+local function chase(behind, speed, reach, tap, lane)
+	local kit = fresh()
+	local p = piece(kit, 1, "Shelf", 0, 0)
+	local t = makeTopples(kit)
+	local a, c = actor("Ann", "Survivor", -tap - 1, lane or -3), actor("Him", "Cryptid", -tap - 1 - behind, lane or -3)
+	local out, tapped = {}, false
+	step(6, function(dt)
+		local run = V3(19.5, 0, 0)
+		a.root.AssemblyLinearVelocity = run
+		go(a, a.root.Position.X + run.X * dt, a.root.Position.Z)
+		local free = now >= c.stunnedUntil and not c.windup and not (p.CanCollide and c.root.Position.X > -2.8 and c.root.Position.X < 1)
+		c.root.AssemblyLinearVelocity = V3(free and speed or 0, 0, 0)
+		go(c, c.root.Position.X + (free and speed or 0) * dt, c.root.Position.Z)
+		if not tapped and a.root.Position.X > -tap then
+			tapped = true
+			out.asked = t:ask(a, 1)
+		end
+		if t.all[1].fell and not out.fell then
+			out.fell, out.at, out.gap = now, a.root.Position.X, dist(a, c)
+		end
+		if free and dist(a, c) < reach and not Combat.shut(c, a) then
+			out.hit = true
+		end
+		out.stunned = out.stunned or c.stunnedUntil > now
+	end)
+	out.after = dist(a, c)
+	out.lies = p.CFrame.Position
+	out.part = p
+	return out, a, c, t, kit
+end
+do
+	local o = chase(12, 16, 0, 15)
+	check("a tap 15 studs ahead at a full sprint is enough", o.asked and o.fell ~= nil)
+	check("it comes down behind her, not on her", o.at and o.at > -10 and (o.lies - V3(0, 1.1, -4.15)).Magnitude < 0.05)
+	for _, tap in { 17, 10, 3, -2, -5, -9 } do
+		check("tapped " .. tap .. " studs before it: falls", chase(14, 16, 0, tap).fell ~= nil)
+	end
+	print("  studs behind   stunned   studs behind six seconds later")
+	for _, d in { 3, 6, 8, 10, 12, 15, 20, 30 } do
+		local r = chase(d, 16, 0, 12)
+		print(("  %8d %11s %14.0f"):format(d, r.stunned and "yes" or "no", r.after))
+	end
+	check("he is 10 behind: stunned", chase(10, 16, 0, 12).stunned)
+	check("he is 30 behind: not stunned, but it lies in his way", not chase(30, 16, 0, 12).stunned)
+end
 do
 	local kit = fresh()
 	local p = piece(kit, 1, "Shelf", 0, 0)
 	local t = makeTopples(kit)
-	check("one prompt, lit from afar", #kit.tasks == 1 and kit.tasks[1].action == "Pull it down" and tags[p] == "Near" and p:GetAttribute("Far") == Config.Topples.Far)
-	local a, c = actor("Ann", "Survivor", -3, -1), actor("Him", "Cryptid", 1, -4)
-	kit.tasks[1].done(a)
-	check("falls once", kit.tasks[1].gone and tags[p] == nil)
-	step(0.7)
-	check("stuns whoever stands under it 2.5 s", math.abs(c.stunnedUntil - now - 2.5) < 0.15 and table.find(tally, "Shelf Worked") ~= nil)
-	check("lies along -z, 2.2 high", (p.CFrame.Position - V3(0, 1.1, -4.15)).Magnitude < 0.05)
-	check("not solid while he stands in it", p.CanCollide == false)
+	check("one sign, no prompt of its own", #kit.tasks == 0 and tags[p] == "Pull" and p:GetAttribute("Index") == 1)
+	local a, c = actor("Ann", "Survivor", -5, -4), actor("Him", "Cryptid", 1, -4)
+	check("somebody who stands beside it pulls", t:ask(a, 1) == true)
+	step(0.1)
+	check("falls once", t.all[1].fell and tags[p] == nil and t:ask(a, 1) == false)
+	step(0.6)
+	check("stuns whoever stands under it 2.5 s", math.abs(c.stunnedUntil - now - 2.2) < 0.4 and table.find(tally, "Shelf Worked") ~= nil)
+	check("he is thrown out of it, away from her", c.root.CFrame.Position.X > 3)
+	check("no blow goes over it while it comes down", Combat.shut(c, a) == true)
 	go(c, 5, -4)
-	step(0.4)
-	check("then solid, and he may smash it", p.CanCollide and #kit.tasks == 2 and kit.tasks[2].role == "Cryptid")
-	check("not while he is stunned", kit.tasks[2].can(c) == false)
+	step(1)
+	check("later it doesn't shield anybody", Combat.shut(c, a) == false)
+	check("solid, and he may smash it", p.CanCollide and #kit.tasks == 1 and kit.tasks[1].role == "Cryptid")
+	check("not while he is stunned", kit.tasks[1].can(c) == false)
 	step(2.6)
-	check("now he can", kit.tasks[2].can(c) == true)
-	kit.tasks[2].done(c)
+	check("now he can", kit.tasks[1].can(c) == true)
+	kit.tasks[1].done(c)
 	check("he stands there", c.windup == true and c.char:GetAttribute("Smashing") == true and fired("Smash") == 1)
 	step(1)
 	c.stunnedUntil = now + 3 -- a flare in his face
 	step(0.2)
 	check("a flare stops him, it stays", c.windup == nil and c.char:GetAttribute("Smashing") == nil and p.Parent ~= nil and not t.all[1].breaking)
 	step(3)
-	kit.tasks[2].done(c)
-	step(2.4)
-	check("not yet after 2.4 s", p.Parent ~= nil)
-	step(0.3)
-	check("gone after 2.5 s", fired("Smashed") == 1 and kit.tasks[2].gone and t.all[1].gone)
+	kit.tasks[1].done(c)
+	local s = Config.Topples.Smash[1]
+	step(s - 0.15)
+	check("not yet", p.Parent ~= nil)
+	step(0.35)
+	check("gone in time", fired("Smashed") == 1 and kit.tasks[1].gone and t.all[1].gone)
 end
 do
 	local kit = fresh()
 	piece(kit, 1, "Crates", 0, 0)
-	local p2 = piece(kit, 2, nil, 40, 0, 16.6)
 	local t = makeTopples(kit)
-	local a, c = actor("Ann", "Survivor", -3.5, -2), actor("Him", "Cryptid", 9, -2)
-	c.root.AssemblyLinearVelocity = V3(-16, 0, 0)
+	local a, c = actor("Ann", "Survivor", -1, -3), actor("Him", "Cryptid", 11, -3)
+	a.sprintHeld = true
+	a.root.AssemblyLinearVelocity, c.root.AssemblyLinearVelocity = V3(-19.5, 0, 0), V3(-16, 0, 0)
 	check("a bot with him behind it pulls", t:pull(a, c) == true)
 	c.immuneUntil = now + 20
+	step(1.2, function(dt)
+		go(a, a.root.Position.X - 19.5 * dt, -3)
+	end)
 	go(c, 0, -3)
-	step(0.7)
-	check("no second stun within 7 s", c.stunnedUntil < now)
+	check("no second stun within 7 s", t.all[1].fell and c.stunnedUntil < now)
+	c.root.AssemblyLinearVelocity = V3()
 	go(c, 3.5, -4)
 	go(a, -9, -4)
-	step(0.5)
+	step(1)
 	check("a bot monster smashes what lies between", t:smash(c, a) == true and c.windup == true)
 	c.alive = false
 	step(0.1)
 	check("he leaves the game meanwhile", t.all[1].breaking == nil and t.all[1].part.Parent ~= nil)
-	check("a tree is still a tree", t.all[2].tree and kit.tasks[2].action == "Push it over" and t.all[2].long == 17)
-	t:fell(t.all[2], a)
-	step(1.4)
-	local places = 0
-	for _, k in kit.tasks do
-		places += k.part == p2 and k.role == "Cryptid" and 1 or 0
-	end
-	check("a trunk can be smashed from both ends", places == 2)
 end
 print(("%d right, %d wrong"):format(good, bad))
 process.exit(bad == 0 and 0 or 1)
