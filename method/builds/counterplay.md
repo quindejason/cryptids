@@ -33,3 +33,16 @@ Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `pl
 ## Tests
 - `lune run tools/counterplay_test.luau`: the real modules in a small stand-in world.
 - `DevTools/CounterBench`: every piece on a real map, in a test copy. How is at the top of the file.
+
+## Where it stands: paused 29 Dec 2026, 03:45 ET
+A playable version with all six monsters goes first. This waits for its turn in Studio, nothing of it is on `main` or in the shared place.
+**Next, in this order**
+1. Merge `main` into the branch, run the Luau check and `tools/counterplay_test.luau`. The copies on the PC (`cryptids-counterplay-test`, one file for each map, scripts of 29 Dec, 03:36) are older then: make new ones with `art/source/tools/counter_copies.sh`.
+2. Open one copy, put both models in and run the three steps under "Into a place". Look at every spot, from both sides, then MapAudit.
+3. `CounterBench`: `say`, `pulls`, `pulls dodge`, `cans 8`, `bandage`, `leave`, on all six maps.
+4. Pictures of a hanging string through the monster's eyes: at a run, walking, standing. Hard to notice in a chase, to be found by somebody who takes their time.
+5. All sizes of screen: highlights, the line for what you hold (`Client/Held`), the bar while your hands are busy. The middle at 65 % height belongs to `Client/Teach`.
+6. `R.versus(list, "Helpers", { 0, 1 }, times, 2 / 4 / 7)`: with and without it. He should win 50 to 60 of 100. If he drops, fewer helpers first.
+7. Pull request, `MESSAGES.md` to "Perfect Cryptids", `Lessons.Live.Bandage` and `.Cans` on and a word to the teaching thread, then `GAME_GUIDE.md`, `STATE.md`, `CHANGELOG.md`, the claim.
+
+**Only people can judge:** whether the trap is fun, whether R is found in a panic, whether healing feels too strong.
