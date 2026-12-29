@@ -135,11 +135,11 @@ local function play(info, box)
 			end
 		else -- side by side: squares, each with its word under it
 			local gap = 10
-			local side = math.min((box[3] - gap * (many - 1)) / many, box[4] - 28)
+			local side = math.min((box[3] - gap * (many - 1)) / many, box[4] - 46)
 			local from = (box[3] - side * many - gap * (many - 1)) / 2
-			local y = (box[4] - side - 28) / 2
+			local y = (box[4] - side - 46) / 2
 			glass = window(film, from + (i - 1) * (side + gap), y, side, side)
-			View.tag(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 4), Size = UDim2.fromOffset(side + 8, 22), TextWrapped = false, Text = films[1][2] })
+			View.tag(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 4), Size = UDim2.fromOffset(side + 8, 40), TextYAlignment = Enum.TextYAlignment.Top, Text = films[1][2] }) -- what to do, in two short lines at most
 		end
 		for _, one in films do
 			local clip = Art.Clips[one[1]]
@@ -293,6 +293,7 @@ local context = View.make("InputContext", { Name = "CardKeys", Enabled = false, 
 local function close(byHand)
 	if Cards.open then
 		Cards.open, View.cardsUp, gui.Enabled, context.Enabled = false, false, false, false
+		GuiService.TouchControlsEnabled = true
 		film:ClearAllChildren() -- the sheets leave the memory with their labels
 		screens = {}
 		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gui) then
@@ -309,6 +310,7 @@ local function open(first)
 		return
 	end
 	Cards.open, View.cardsUp, gui.Enabled, context.Enabled = true, true, true, true
+	GuiService.TouchControlsEnabled = false -- the stick and the jump button would lie over Back and Next on a small phone
 	local size = gui.AbsoluteSize
 	lay(size.Y < 520 and size.X > size.Y * 1.5)
 	turn(first or 1, true)
@@ -380,6 +382,9 @@ function Cards.step(dt, busy)
 	end
 	if not Cards.open then
 		return
+	end
+	if gui.Enabled == busy then
+		GuiService.TouchControlsEnabled = busy -- the file and the pages are walked to: the stick comes back for them
 	end
 	gui.Enabled = not busy -- behind the file or a page they wait, where they were
 	if busy then

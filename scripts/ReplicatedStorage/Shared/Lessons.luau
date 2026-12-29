@@ -180,7 +180,7 @@ Lessons.Clips = {
 	{ Id = "Win", Head = "How you win", Line = "One of you is the monster. The rest do the tasks, then escape before the time runs out.",
 		Screens = { { { "Task", "Do the tasks" }, { "Escape", "Then escape" } } } },
 	{ Id = "Checks", Head = "Skill checks", Line = "A task fills by itself. Hit the checks and it fills faster. A miss is loud.",
-		Screens = { { { "Ring", "Closing ring" } }, { { "Fill", "Hold, let go" } }, { { "Mark", "Bouncing mark" } } } },
+		Screens = { { { "Ring", "Tap when the ring hits blue" } }, { { "Fill", "Hold, let go on blue" } }, { { "Mark", "Tap on blue, twice" } } } },
 	{ Id = "Vault", Head = "Sprint and vault", Line = "At a sprint you vault fast. Out of breath you climb slowly.",
 		Screens = { { { "VaultFast", "At a sprint" }, { "VaultSlow", "Out of breath" } } },
 		Keys = { { "Sprint", "Survivor", "Sprint", "Run" }, { "Vault", "Survivor", "Breath", false } } },
