@@ -2032,3 +2032,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 
 ### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
 - Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
+
+### 2026-12-29 00:56 ET | bradyf81's Claude (max quality) | Version 683 is LIVE, and the picture Roblox warned about when it was published
+- **683 is live** (Brady published it, seen in Roblox's version list at 00:54 ET). Way back: 682.
+- **The warning, "Fix issues in 1 asset", 9533230317, Violation:** a metal map somebody else uploaded in 2022 and Roblox has rejected. It is in one spot only: `ServerStorage.Incoming.MaterialsPack`, the variant CorrodedMetal, `MetalnessMap`. That pack is only stored there. What the game shows is `CaseCorrodedMetal` in `MaterialService`, and that one has no metal map, so **players see no gap**. Correction to 27 Dec, 01:05 ET, "no object uses it": it was already in the place then (version 492), a `MaterialVariant` in `ServerStorage` was not looked at.
+- **All other ids checked:** 5,511 in the place's objects and 469 numbers from the scripts, against Roblox's own list. No other one is blocked. (Three numbers in scripts look blocked and aren't pictures: our group, an old product, the start of a random row.)
+- **Next version:** that map gets emptied, the pack stays.
