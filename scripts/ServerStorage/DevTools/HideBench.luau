@@ -3,7 +3,9 @@
      Server:    require(game.ServerStorage.DevTools.RoundBench:Clone()).server()
      Client:    local T = require(game.ReplicatedStorage:WaitForChild("HideBench"))
                 T.map("Wendigo")          into one extra place and out again as a survivor, errors
-                T.monster("Wendigo")      you are the monster: unseen, heard, too long, seen going in, pulled out, a blow and both abilities
+                T.rules("Wendigo", { "Closet", "Latrine", "Snow" })     you are the monster: holding breath, too long, seen going in and pulled out, heard, gone again
+                T.pose("Closet", 10)      for a picture of somebody who shows
+                T.monster("Wendigo")      a blow, both abilities, do the bots begin to work
                 T.solid("Wendigo")        you are the monster and walk against one place of every kind, from the front, the back and both sides
                 T.lost()                  the curled-up person of the Wendigo, from lying to walking away
                 T.walls(id)               which prompts can be used through a wall: standing points round every one
@@ -164,64 +166,52 @@ function T.map(id, extra)
 	return B.run(list)
 end
 
-function T.monster(id)
+-- The rules as Brady said them again on 29 Dec 2026, 04:05 ET, seen from the monster's screen, for one place of each of these kinds
+function T.rules(id, kinds, bots)
 	local R, H, B, dev = bench()
-	local used = {}
-	local function fresh(kinds)
-		local best, most
-		for _, h in places() do
-			local _, _, far = open(h)
-			if not used[h.n] and (not kinds or table.find(kinds, h.kind)) and (not most or far > most) then
-				best, most = h, far
-			end
-		end
-		used[best.n] = true
-		return best, open(best)
-	end
-	local function go(h, far, back, near)
-		local o, w = open(h)
-		local at = o + w * far + Vector3.new(0, 4, 0)
-		H.go(at, back and at + w * 20 or o + Vector3.new(0, 2, 0))
-		return o, w
-	end
-	return B.run({
+	local list = {
 		function()
-			local s = H.round(id, "Cryptid", 4, false)
+			local s = H.round(id, "Cryptid", bots or 3, false)
 			dev:FireServer("Clock", 1500)
 			task.wait(3)
 			return s
 		end,
-		function() -- behind its back, then it turns round, 26 studs off: nothing may show until 25 s are over
-			local h = fresh()
-			local o = go(h, 26, true)
-			dev:FireServer("Hide", h.n)
-			task.wait(0.5)
-			H.look(o + Vector3.new(0, 2, 0))
-			return "UNSEEN, 26 off, " .. h.part.Name .. " " .. h.kind .. ": " .. watch(h, 34, "SHOWN")
-		end,
-		function() -- right in front of it, not seen going in: breath gives them away, and it fades again when it goes
-			local h = fresh()
-			local o, w = go(h, 30, true)
-			dev:FireServer("Hide", h.n)
-			task.wait(0.6)
-			dev:FireServer("Go", o + w * 7 + Vector3.new(0, 4, 0))
-			task.wait(0.2)
-			H.look(o + Vector3.new(0, 2, 0))
-			local near = watch(h, 9, "SHOWN")
-			dev:FireServer("Go", o + w * 34 + Vector3.new(0, 4, 0))
-			return "HEARD, 7 off, " .. h.part.Name .. " " .. h.kind .. ": " .. near .. "\n   gone 34 off: " .. watch(h, 10)
-		end,
-		function() -- it watches them go in, walks up, pulls them out
-			local h = fresh()
-			local o, w = go(h, 20)
-			dev:FireServer("Hide", h.n)
-			task.wait(0.35)
+	}
+	for _, kind in kinds do
+		table.insert(list, function()
+			local h = pick({ kind })
+			if not h then
+				return "NO " .. kind .. " here"
+			end
+			local o, w = open(h)
+			local function to(far, back)
+				dev:FireServer("Go", o + w * far + Vector3.new(0, 4, 0))
+				task.wait(0.35)
+				H.look(back and o + w * (far + 30) or o - w * 4 + Vector3.new(0, 1.5, 0))
+			end
+			local function hide(drill)
+				dev:FireServer("Drill", "Leave")
+				task.wait(0.4)
+				dev:FireServer("Drill", drill)
+				dev:FireServer("Hide", h.n)
+				task.wait(0.4)
+			end
+			local out = { "== " .. h.part.Name .. " " .. h.kind }
+			to(32, true)
+			hide("Hold")
+			local from = os.clock()
+			to(3.5)
+			table.insert(out, "a) holds, not seen, 10 s in front of it: " .. watch(h, 10, "SHOWN"))
+			table.insert(out, "d) goes on holding: " .. watch(h, 24, "SHOWN") .. string.format(" | %.1f s after it went in", os.clock() - from))
+			table.insert(out, "   then " .. watch(h, 1.5, "PROMPT"))
+
+			dev:FireServer("Drill", "Leave")
+			to(20)
+			hide("Hold")
 			local m = hider(h)
-			local at = m and look(h, m) or "nobody"
-			dev:FireServer("Go", o + w * 2.5 + Vector3.new(0, 4, 0))
-			task.wait(0.2)
-			H.look(o - w * 4 + Vector3.new(0, 1, 0))
-			local first = watch(h, 3, "PROMPT")
+			table.insert(out, "b) seen going in at 20: " .. (m and look(h, m) or "nobody in there"))
+			to(3.5)
+			table.insert(out, "   in front of it: " .. watch(h, 2.5, "PROMPT"))
 			for _, d in h.part:GetDescendants() do
 				if d:IsA("ProximityPrompt") and d.ActionText == "Drag out" then
 					d:InputHoldBegin()
@@ -230,8 +220,57 @@ function T.monster(id)
 				end
 			end
 			task.wait(2.6)
-			return "SEEN going in at 20, " .. h.part.Name .. " " .. h.kind .. ": " .. at .. "\n   at the place: " .. first .. "\n   pulled: hiding " .. tostring(m and m:GetAttribute("Hiding")) .. ", free " .. tostring(m and not m.PrimaryPart.Anchored)
-				.. ", " .. tostring(m and math.round((m.PrimaryPart.Position - player.Character.PrimaryPart.Position).Magnitude * 10) / 10) .. " studs from me"
+			table.insert(out, m and string.format("   pulled: hiding %s, free %s, %.1f studs from me", tostring(m:GetAttribute("Hiding")), tostring(not m.PrimaryPart.Anchored), (m.PrimaryPart.Position - player.Character.PrimaryPart.Position).Magnitude) or "")
+
+			to(34, true)
+			hide("Out")
+			to(6)
+			table.insert(out, "c) breathes, 6 in front: " .. watch(h, 7, "SHOWN"))
+			to(3.5)
+			table.insert(out, "   right there: " .. watch(h, 2, "PROMPT"))
+			dev:FireServer("Drill", "Hold")
+			to(40, true)
+			local m2 = hider(h)
+			table.insert(out, "e) it goes away, they hold: " .. watch(h, 11) .. " | known " .. tostring(m2 and m2:GetAttribute("Shown")))
+			to(3.5)
+			table.insert(out, "   back in front of it: " .. watch(h, 5))
+			dev:FireServer("Drill", "Leave")
+			return table.concat(out, "\n")
+		end)
+	end
+	table.insert(list, function()
+		return R.now() .. R.errors()
+	end)
+	return B.run(list)
+end
+-- For one picture: somebody it knows of sits in there, and it stands so far in front of the place
+function T.pose(kind, far)
+	local _, H, _, dev = bench()
+	local h = pick({ kind })
+	if not h then
+		return "no " .. kind
+	end
+	local o, w = open(h)
+	dev:FireServer("Drill", "Leave")
+	dev:FireServer("Go", o + w * (far or 10) + Vector3.new(0, 4, 0))
+	task.wait(0.4)
+	H.look(h.part:GetAttribute("In").Position + Vector3.new(0, 1.5, 0))
+	dev:FireServer("Drill", "Out")
+	dev:FireServer("Hide", h.n)
+	task.wait(1.4)
+	H.look(h.part:GetAttribute("In").Position + Vector3.new(0, 1.5, 0))
+	local m = hider(h)
+	return h.part.Name .. " " .. kind .. ": " .. (m and look(h, m) or "nobody in there")
+end
+-- A blow that hits, both abilities, and whether the bots begin to work
+function T.monster(id)
+	local R, H, B, dev = bench()
+	return B.run({
+		function()
+			local s = H.round(id, "Cryptid", 4, false)
+			dev:FireServer("Clock", 1500)
+			task.wait(3)
+			return s
 		end,
 		function() -- a blow that hits, with its own key
 			local before = {}
