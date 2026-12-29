@@ -33,18 +33,15 @@ Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbó
 
 **Recorded since, 27 Dec:** WendigoFires, WendigoEngine (126127954098969).
 
-**Narrator, still to record,** after Brady has seen El Silbón's film:
-| Sound | Words |
+**Recorded 28 Dec, the last fifteen** (Brady said yes to the credits: "jason doesnt have elevenlabs he cant record them at all", so our own narrator is final everywhere, nobody else records anything):
+| Film | Lines |
 |---|---|
-| `ToldBigfootDammed` | Now the creek is dammed, and the road is under water |
-| `ToldBigfootPumps` | And get the pumps running |
-| `ToldWendigoFires` | Light the signal fires |
-| `ToldWendigoEngine` | Then get the engine running, and get out |
-| `ToldKrampusShrines` | Light the saint's shrines |
-| `ToldYetiSlides` | Blast the slides off the line |
-| `ToldYetiWires` | Join the torn wires |
+| Bigfoot | `ToldBigfootFlood`, `ToldBigfootPumps`, `ToldBigfootBridge` |
+| Krampus | `ToldKrampusShrines` |
+| Yeti | `ToldYetiWires` |
+| Skinwalker | all ten of `DoubleCrowd` (list: `method/builds/skinwalker-film.md`) |
 
-Until then a missing line only leaves a warning in the output. **The Wendigo's film is in the shared place since 27 Dec without its two lines:** the words stand on the screen, nobody reads them out. It waits for Brady's yes to the recording (about 64 credits).
+How: `art/source/roll/films.py`, sets `missing` and `crowd` (740 credits for two takes of each). `python3 tools/film_lines.py` checks every caption against the narrator: nothing missing, nothing cut off, nothing over another line.
 
 ## What every film has to do (Brady's rules, collected from ART_DIRECTION.md)
 1. About a minute or less. Four or five long takes, one idea in each, about three seconds for a line and a pause after it.

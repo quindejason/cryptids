@@ -407,7 +407,7 @@ return function(f, Film)
 			act = wires,
 			bed = 0.6,
 			loops = { Wind = 0.24 },
-			cues = { { 2, "Ratchet", 0.3 }, { JOINED, "Breaker", 0.45 } },
+			cues = { { 0.9, "ToldYetiWires", 1 }, { 2, "Ratchet", 0.3 }, { JOINED, "Breaker", 0.45 } },
 		},
 		{ -- 4. your prints, and who walks along them
 			long = LONG3, hand = 0.12, cam = cam[4],

@@ -615,14 +615,14 @@ return function(f, Film)
 		{ -- 3. the road under water
 			long = LONG3, hand = 0.14, cam = fly[3],
 			dark = dips(LONG3),
-			says = { { 0.35, 3.2, "The <red>flood</red> is too deep for the truck" } }, -- to be recorded
+			says = { { 0.35, 3.2, "The <red>flood</red> is too deep for the truck" } },
 			focus = { 34, 30, 0.1, 0.06 },
 			lights = ROAD_LIGHT,
 			mist = { spot(road, 0, 1, WIDE / 2), V3(44, 5, 34), 14 },
 			act = flooded,
 			bed = 0.5,
 			loops = { ForestNight = 0.16, River = 0.22, TruckRun = 0.2 },
-			cues = { { 0.3, "Splash", 0.2 } },
+			cues = { { 0.4, "ToldBigfootFlood", 1 }, { 0.3, "Splash", 0.2 } },
 		},
 		{ -- 4. a winch and a log jam
 			long = LONG4, hand = 0.16, cam = fly[4],
@@ -652,7 +652,7 @@ return function(f, Film)
 		{ -- 5. a pump
 			long = LONG5, hand = 0.14, cam = fly[5],
 			dark = dips(LONG5),
-			says = { { 0.4, 3, "And get the <red>pumps</red> running" } }, -- to be recorded
+			says = { { 0.4, 3, "And get the <red>pumps</red> running" } },
 			focus = { function(t)
 				return 6.5 + 7 * ramp(t, CATCH, CATCH + 0.9)
 			end, 12, 0.1, 0.12 },
@@ -668,12 +668,12 @@ return function(f, Film)
 			end, River = function(t)
 				return 0.4 * ramp(t, CATCH + 0.2, CATCH + 0.9)
 			end },
-			cues = { { ONTO - 0.15, "Clank", 0.5 }, { CATCH - 1.2, "TruckStart", 0.55, { speed = 1.3 } }, { CATCH + 0.3, "Splash", 0.3 } },
+			cues = { { 0.45, "ToldBigfootPumps", 1 }, { ONTO - 0.15, "Clank", 0.5 }, { CATCH - 1.2, "TruckStart", 0.55, { speed = 1.3 } }, { CATCH + 0.3, "Splash", 0.3 } },
 		},
 		{ -- 6. the rope bridge
 			long = LONG6, hand = 0.12, cam = fly[6],
 			dark = dips(LONG6, 0.4, 0.45),
-			says = { { 0.3, 3.1, "Then get out over the <red>rope bridge</red>" } }, -- to be recorded
+			says = { { 0.3, 3.1, "Then get out over the <red>rope bridge</red>" } },
 			focus = { 28, 30, 0.1, 0.06 },
 			lights = {
 				flame(0.4, 22, true),
@@ -684,7 +684,7 @@ return function(f, Film)
 			act = lower,
 			bed = 0.5,
 			loops = { ForestNight = 0.16, River = 0.16 },
-			cues = { { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
+			cues = { { 0.35, "ToldBigfootBridge", 1 }, { 0.1, "Crank", 0.5 }, { 1.3, "Crank", 0.5 }, { 0.4, "HouseCreak", 0.5 }, { DOWN, "PlankDrop", 1 }, { DOWN, function()
 				f:jolt(0.5)
 			end } },
 		},

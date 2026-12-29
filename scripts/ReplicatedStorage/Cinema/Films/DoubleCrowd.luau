@@ -801,7 +801,7 @@ return function(f, Film)
 		return out
 	end
 
-	--[[ THE NARRATOR. Ten lines, recorded by quindejason, not here yet. In Shared/Audio they get the names below (ToldDouble + the name), and Client/Films
+	--[[ THE NARRATOR. Ten lines in our own narrator's voice (Brady, 28 Dec 2026: "jason doesnt have elevenlabs he cant record them at all"). In Shared/Audio they get the names below (ToldDouble + the name), and Client/Films
 	     leaves out what isn't there. The captions already have the times of the spoken words.
 	       take  second  sound                 words
 	       1     0.7     ToldDoublePlaceTwo    Sallow Fork, Kentucky. October, nineteen sixty-two.
@@ -813,15 +813,15 @@ return function(f, Film)
 	       4     0.7     ToldDoubleBoard       Board up the doors. It can't get through.
 	       5     0.8     ToldDoubleGraves      Find the ones it buried. It can't wear their faces again.
 	       6     0.9     ToldDoubleAnyone      It can look like anyone you came with.
-	       6     5.4     ToldDoubleHand        But it holds its light... in the wrong hand.
-	     CAREFUL: ToldDoubleHand is already there, from the first film, and says "left hand". Until the new one takes its place, the old one is heard here. ]]
+	       6     5.4     ToldDoubleHandTwo     But it holds its light... in the wrong hand.
+	     ToldDoubleHand without "Two" is the first film's line, "in the left hand": not used here. ]]
 	return {
 		{ -- 1. headlights
 			long = LONG1, hand = 0.14, cam = fly[1], look = { density = 0.4 },
 			dark = function(t)
 				return max(1 - ramp(t, 2.4, 3.6), ramp(t, LONG1 - 0.8, LONG1 - 0.1))
 			end,
-			says = { { 0.5, 5, "Sallow Fork, Kentucky, October <red>1962</red>" } },
+			says = { { 0.5, 5.4, "Sallow Fork, Kentucky, October <red>1962</red>" } },
 			lights = {
 				lamps_of("Truck1", 2.2, 60), lamps_of("Truck2", 2.2, 60),
 				{ at = V3(34, 40, 330), look = V3(0, 4, 300), angle = 70, color = "moon", power = 0.9, range = 90, shadow = true },
@@ -891,8 +891,8 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG4 - 0.7, LONG4 - 0.1))
 			end,
 			says = {
-				{ 0.6, 2.9, "<red>Board up</red> the doors" },
-				{ 3.2, 5.8, "It can't get <red>through</red>" },
+				{ 0.6, 1.98, "<red>Board up</red> the doors" },
+				{ 2.05, 5, "It can't get <red>through</red>" },
 			},
 			lights = {
 				{ at = at(-9, 13, 14), look = at(0, 0, 4), angle = 60, color = "moon", power = 0.7, range = 44, shadow = true },
@@ -919,8 +919,8 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG5 - 0.7, LONG5 - 0.1))
 			end,
 			says = {
-				{ 0.7, 3.5, "Find the ones it <red>buried</red>" },
-				{ 3.8, 7.6, "It can't wear their <red>faces</red> again" },
+				{ 0.7, 2.6, "Find the ones it <red>buried</red>" },
+				{ 2.67, 6.6, "It can't wear their <red>faces</red> again" },
 			},
 			lights = {
 				flame("Lamp2", 0.2, 16),
