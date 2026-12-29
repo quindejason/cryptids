@@ -142,7 +142,13 @@ function Hides:enter(h, a)
 		end)
 	end
 	h.known, h.stare = 0, 0
-	if Combat.live and c and c.alive and now - (a.seenAt or 0) < 1 and (c.root.Position - a.root.Position).Magnitude < 70 then
+	-- It saw them go in: near enough, in front of its eyes, nothing in between. Brady, 29 Dec 2026: "it counts as seeing someone go into a hiding spot from sooo far away"
+	-- (until then 70 studs, whoever it had seen within the last second)
+	local far, ahead = math.huge, -1
+	if Combat.live and c and c.alive and not c.frozen and now > math.max(c.stunnedUntil or 0, a.smokeUntil or 0) then
+		far, ahead = Combat.facing(c, a)
+	end
+	if far < H.Far and ahead > H.Front and Combat.clearView(c, a) then
 		self:know(h, H.Saw)
 		self.kit:hint(a, "He saw you go in")
 	end

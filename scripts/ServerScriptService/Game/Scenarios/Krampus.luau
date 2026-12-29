@@ -57,7 +57,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	Naughty.new(kit)
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }, { each = 1.3, most = 10 }) -- 4, 5, 7, 8, 9, 10 of each for 2 to 7 survivors (Brady, 28 Dec 2026: more tasks, not only longer ones). 13 places of each on the map
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }) -- more boots than shrines: they are what keeps him from the houses. 13 places of each on the map
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()
@@ -74,9 +74,8 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local many = jobs.need + jobs.spares
-	local pairs_, full = choose(kit, every("Boots"), many, middle, {})
-	local dark, lit = choose(kit, every("Shrine"), many, middle, pairs_)
+	local pairs_, full = choose(kit, every("Boots"), jobs.kinds[1].need + jobs.spares, middle, {})
+	local dark, lit = choose(kit, every("Shrine"), jobs.kinds[2].need + jobs.spares, middle, pairs_)
 
 	---------------------------------------------------------------- 1. the boots
 	local open, lying, gone = {}, {}, {} -- boots that wait, presents on the ground, and since when there is one too few at a pair
@@ -99,7 +98,7 @@ return function(kit)
 		fill(boots, true)
 	end
 	local function present(t) -- somebody with empty hands is shown this, somebody who carries one the boots
-		lying[t] = kit:marker(t.part, "Present", "", "Present", nil, { seen = 60 }) -- once they have seen it themselves
+		lying[t] = kit:marker(t.part, "Present", "", "Present", nil, { kind = "Task" })
 	end
 	local function put(boots) -- near the boots it belongs to, but any present fits any boots
 		local spots = {}
@@ -119,7 +118,7 @@ return function(kit)
 	local filling = {} -- boots or shrine -> its task
 	for _, boots in pairs_ do
 		put(boots)
-		local clear = kit:marker(boots, "Empty boots", "Present", "Boots", true, { seen = 75 }) -- he sees them from the start: where there is work, somebody comes
+		local clear = kit:marker(boots, "Empty boots", "Present", "Boots", true, { kind = "Task" }) -- he sees them from the start: where there is work, somebody comes
 		local t
 		t = kit:task(boots, {
 			action = "Fill the boots", object = "Empty boots", job = "Present", range = 9, needs = "Present", why = "Find a present first",
@@ -241,7 +240,7 @@ return function(kit)
 		end
 	end
 	for _, shrine in dark do
-		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true, { seen = 75 })
+		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true, { kind = "Task" })
 		local t
 		t = kit:task(shrine, { action = "Light the candles", object = "Saint Nicholas", job = "Shrine", range = 9,
 			step = function(n, all) -- three candles, and a match can go out before one burns
