@@ -57,7 +57,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	Naughty.new(kit)
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }, { each = 1.3, most = 10, long = true }) -- 4, 5, 7, 8, 9, 10 of each for 2 to 7 survivors (Brady, 28 Dec 2026: more tasks, not only longer ones). 13 places of each on the map
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }, { each = 1.3, most = 10 }) -- 4, 5, 7, 8, 9, 10 of each for 2 to 7 survivors (Brady, 28 Dec 2026: more tasks, not only longer ones). 13 places of each on the map
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()

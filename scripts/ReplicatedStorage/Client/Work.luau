@@ -1,13 +1,12 @@
 --[[ Work on something in the world: what you and everybody near you see of it. What there is to do: Shared/Jobs. Who is at it and how far it is: Game/Kit.
      Your view stays your own (Brady, 27 Dec 2026: "way simpler and less like immersive, so the player can still be aware of their surroundings").
      No camera, no hands and no tools in front of your eyes: only the thing itself changes, and your body turns to it.
-       hold   the prompt begins it. It goes on for as long as E (or your finger) is down, wherever you look, let go and it waits. Client/Hud draws the bar
-       tap    Client/Beat: press when the mark is in the light. Work.show(part, name) begins it, Work.show(nil) ends it
+     One press on the prompt begins it, for every job. Then Client/Beat: press when the mark is in the light, and each one that is met does a piece of the work. E, B, the round
+     X on a phone, or walking away ends it, and what is done stays done (Brady, 28 Dec 2026). Work.show(part, name) begins it, Work.show(nil) ends it, both from the server.
      The server writes on the thing: Work = 0 to 1, Job = its name, WorkFrom = the side they stand on, and the tag Worked. All that moves here follows
      from that, so nothing can get stuck on one screen. On whoever works: Working = the pose (Client/Bodies), WorkAt = what they face.
-     View.tapping = what you are tapping at: no prompts meanwhile. View.holding = the prompt you hold: that one stays, also when it is behind you. ]]
+     View.tapping = what you are at: no prompts meanwhile. ]]
 local CollectionService = game:GetService("CollectionService")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -21,7 +20,7 @@ local V3, CF = Vector3.new, CFrame.new
 local clamp, pi = math.clamp, math.pi
 local OUT = 0.9 -- how far in front of the thing its pane is
 local NEAR = 90 -- nobody sees the small things from further away
-local TAP = 0.42 -- seconds the thing takes to follow a good tap
+local TAP = 0.55 -- seconds the thing takes to follow a good tap
 
 local GONE = CF(0, -3000, 0)
 
@@ -261,7 +260,7 @@ Kinds.rock = {
 
 -- What hangs there and is struck (a chime, a row of bells): it swings out and hangs still again, always exactly as the map has it.
 -- s = { hangs = the name of its parts, in the thing; top = how far over the thing's middle they hang; size = radians; loose = how much they differ;
---       row = studs from one bell to the next: each good tap strikes the next one, the largest first. Without it all of them swing at once }
+--       row = studs from one bell to the next, bells = how many: each good tap strikes the next one, the largest first, and round again. Without it all of them swing at once }
 local swinging = {} -- part -> { from, top, size, left }
 local function angle(g, t)
 	return g.size * math.exp(-1.7 * t) * math.sin(7 * t) + g.left * math.exp(-6 * t)
@@ -312,7 +311,7 @@ Kinds.swing = {
 	step = function(w, s)
 		local n = math.floor(w.goal * w.all + 0.5)
 		if n > w.struck then
-			strike(w, s, n)
+			strike(w, s, s.bells and (n - 1) % s.bells + 1 or n)
 		end
 		w.struck = n
 	end,
@@ -320,9 +319,11 @@ Kinds.swing = {
 
 ---------------------------------------------------------------- everything somebody has begun
 local seen = {} -- part -> w
-local function clear(w)
+local function clear(w, stays) -- stays: what the last stage put there is still to be seen
 	w.stage, w.grips, w.sinks, w.pieces, w.heaps, w.flames = nil, nil, nil, nil, nil, nil
-	w.box:ClearAllChildren()
+	if not stays then
+		w.box:ClearAllChildren()
+	end
 end
 local function drop(part)
 	local w = seen[part]
@@ -377,7 +378,7 @@ local function draw(part, dt)
 		n -= s.n
 	end
 	if w.stage ~= stage then
-		clear(w)
+		clear(w, w.stage and w.stage.stays)
 		w.stage = stage
 		Kinds[stage.kind].begin(w, stage)
 	end
@@ -385,10 +386,8 @@ local function draw(part, dt)
 	Kinds[stage.kind].step(w, stage, done, done < stage.n and n - done or 0)
 end
 
----------------------------------------------------------------- tapping
--- Client/Beat's three games: how much is lit, and seconds for the mark to go its way once. All of them leave about a third of a second
-local ROOM = { strike = 0.27, turn = 0.22, swing = 0.24 }
-local ONCE = { strike = 1.25, turn = 1.8, swing = 0.95 }
+---------------------------------------------------------------- your own
+local T = View.Config.Tasks
 local now
 local function over()
 	if now then
@@ -398,8 +397,12 @@ local function over()
 end
 local function stop()
 	if now then
+		local far = math.floor(now.far * 100)
 		over()
 		Action:FireServer("Work", "stop")
+		if far > 0 then
+			Beat.flash(far .. "% SAVED") -- they, or whoever comes next, go on from there
+		end
 	end
 end
 Work.stop = stop
@@ -409,7 +412,7 @@ UserInputService.InputBegan:Connect(function(input)
 	end
 end)
 
-function Work.show(part, name, done)
+function Work.show(part, name)
 	if not part then
 		over()
 		if name == "done" then
@@ -419,25 +422,18 @@ function Work.show(part, name, done)
 		return
 	end
 	local job = Jobs[name]
-	if not job then
-		return
-	end
-	local all = 0
-	for _, s in job.stages do
-		all += s.n
-	end
-	if now and now.part == part then -- somebody else did a step (many)
-		now.step = math.max(now.step, done)
+	if not job or now and now.part == part then
 		return
 	end
 	over()
-	local w = { part = part, step = done, all = all, from = os.clock(), missed = -9 }
+	local char = View.char()
+	local far = char and char:GetAttribute("WorkDone") or 0
+	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, line = job.say, kind = job.game, y = 0.76, room = ROOM[job.game] or 0.3, once = ONCE[job.game] or 1.15, quit = stop, press = function(good)
+	w.beat = Beat.start({ word = job.tap, line = "Press in the light", kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(good)
 		if now ~= w then
 			return
 		elseif good then
-			w.step += 1 / (ReplicatedStorage.State:GetAttribute("Long") or 1) -- a big lobby: more taps for the same thing (Game/Anywhere)
 			Action:FireServer("Work", "step")
 		else
 			w.missed = os.clock()
@@ -446,85 +442,22 @@ function Work.show(part, name, done)
 	end })
 end
 
----------------------------------------------------------------- holding
--- The prompt lets go by itself as soon as it is off the screen, so it only begins a job. What counts after that is the key, the button or the finger.
-local hold -- { prompt, down() = still held, from, seen = the server has said yes }
--- The skill check on the way (Game/Kit): the mark goes round once, and it is met in the light or it is missed
-local GOES, asked = 1.7, nil -- seconds for the way round: 0.7 to 1.1 to see it coming
-local function answer(good)
-	local c = asked
-	asked = nil
-	Action:FireServer("Work", good and "good" or "slip")
-	c.beat.waits = math.huge
-	c.beat.loud = not good
-	task.delay(good and 0.3 or 0.8, Beat.stop, c.beat)
-end
-function Work.check(part)
-	if not hold or asked then
-		return -- they have let go: the server knows
-	end
-	Sounds.play("Ratchet", 0.45, 1.5)
-	local c = { part = part, from = os.clock() }
-	asked = c
-	c.beat = Beat.start({ word = "NOW", line = "Press in the light", kind = "turn", room = 0.2, once = GOES, held = true, press = function(good)
-		if asked == c then
-			answer(good)
-		end
-	end })
-end
-local function letGo()
-	if asked then
-		Beat.stop(asked.beat)
-		asked = nil
-	end
-	if hold then
-		hold, View.holding = nil, nil
-		Action:FireServer("Work", "stop")
-	end
-end
-ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
-	if not prompt:GetAttribute("Job") then
+-- How far it is, and which part of a last one: its title, a deep hit and a breath before the next one, which comes a little quicker
+local LEARN = 4 -- seconds the rule stands there before the title of the part does
+local function far(w, char)
+	w.far = char:GetAttribute("WorkDone") or w.far
+	w.beat.left = w.far
+	w.beat.loud = os.clock() - w.missed < 1
+	if not w.job.final then
 		return
 	end
-	local touch, down = View.finger, nil -- the one on Client/Hud's button
-	if UserInputService:IsKeyDown(prompt.KeyboardKeyCode) then
-		down = function()
-			return UserInputService:IsKeyDown(prompt.KeyboardKeyCode)
-		end
-	elseif UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, prompt.GamepadKeyCode) then
-		down = function()
-			return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, prompt.GamepadKeyCode)
-		end
-	elseif touch and touch.UserInputState ~= Enum.UserInputState.End then
-		down = function()
-			return touch.UserInputState ~= Enum.UserInputState.End and touch.UserInputState ~= Enum.UserInputState.Cancel
-		end
-	else -- no hand at all: DevTools/WorkBench
-		local on = true
-		prompt.PromptButtonHoldEnded:Once(function()
-			on = false
-		end)
-		down = function()
-			return on
-		end
+	local at = Jobs.part(w.job, w.far)
+	if at > w.at and w.far < 1 then
+		w.at, w.beat.pace = at, T.Pace[at]
+		Beat.wait(w.beat, T.Between)
+		Sounds.play("LowHit", 0.3, 0.9 + 0.1 * at)
 	end
-	hold = { prompt = prompt, down = down, from = os.clock() }
-	View.holding = prompt
-end)
-UserInputService.WindowFocusReleased:Connect(letGo)
-local function stepHold(char)
-	local h = hold
-	if not h then
-		return
-	end
-	local on = char and char:GetAttribute("WorkDone") ~= nil
-	h.seen = h.seen or on
-	if asked and os.clock() - asked.from > GOES then
-		answer(false)
-	end
-	if not h.down() or not h.prompt:IsDescendantOf(workspace) or not on and (h.seen or os.clock() - h.from > 1) then
-		letGo()
-	end
+	w.beat.line = (os.clock() - w.from > LEARN or at > 1) and w.job.final[at] or nil
 end
 
 -- Whoever starts to work steps up to the thing: a prompt is good from ten studs away, and the hands pulled at the air beside the bell rope (28 Dec 2026).
@@ -561,7 +494,6 @@ function Work.step(dt)
 		end
 	end
 	local char = View.char()
-	stepHold(char)
 	local hum, root = char and char:FindFirstChildOfClass("Humanoid"), char and char.PrimaryPart
 	-- your body turns to what you are doing, your eyes stay free
 	local at = root and char:GetAttribute("WorkAt")
@@ -593,8 +525,7 @@ function Work.step(dt)
 	if walked > 0.2 then
 		return stop()
 	end
-	w.beat.left = w.step / w.all
-	w.beat.loud = os.clock() - w.missed < 1
+	far(w, char)
 end
 
 RunService:BindToRenderStep("CryptidsWork", Enum.RenderPriority.Camera.Value + 9, Arms.step) -- the arm that carries something. Nothing moves the camera after this

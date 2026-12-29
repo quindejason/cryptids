@@ -27,7 +27,7 @@ end
 
 return function(kit)
 	local props = kit.props
-	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }, { each = 1.3, most = 8, long = true }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors; the map has 9 of each
+	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }, { each = 1.3, most = 8 }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors; the map has 9 of each
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end

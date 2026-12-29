@@ -28,7 +28,7 @@ local FAULTS = {
 	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
 local PLACES = 9 -- of each kind on the map (JAMS and PUMPS in CinemaBuilders/Bigfoot)
-local BIG = 5 -- from so many survivors on every pump has two faults and the winches are heavy: more work at each place, because more places don't make their round longer (28 Dec 2026)
+local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
 local function away(a, b)
@@ -239,10 +239,10 @@ return function(kit)
 			pump:Destroy()
 			continue
 		end
-		-- From BIG survivors on two different things are wrong, and both can be seen from the start: nobody is told of the second only when the first is done
+		-- One thing is wrong with each of them, also in a big lobby: a task is 15 to 25 seconds (Brady, 28 Dec 2026), and two would be twice that
 		local broken = {}
-		for k = 1, big and 2 or 1 do
-			table.insert(broken, faults[((big and 2 or 1) * (which - 1) + k - 1) % #faults + 1])
+		for _ = 1, 1 do
+			table.insert(broken, faults[(which - 1) % #faults + 1])
 		end
 		table.sort(broken, function(a, b)
 			return table.find(FAULTS, a) < table.find(FAULTS, b)
@@ -294,10 +294,8 @@ return function(kit)
 					if piece and not fitted then
 						fit()
 					elseif job == "PumpClog" then
-						for c = 2 * n - 1, 2 * n do
-							if clog[c] then
-								clog[c].Transparency = 1
-							end
+						if clog[n] then
+							clog[n].Transparency = 1
 						end
 					end
 				end,
@@ -318,7 +316,7 @@ return function(kit)
 					kit:hint(who, other[4])
 				end })
 		end
-		work(big and pump or pump[broken[1][2]], 2, "Water pump", "Pump", steps, function()
+		work(pump[broken[1][2]], 2, "Water pump", "Pump", steps, function()
 			kit:sound("TruckStart", pump, 0.7, 150, 1.25)
 			pump:SetAttribute("Volume", 0.4)
 			for _, d in pump:GetDescendants() do

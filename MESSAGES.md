@@ -1311,3 +1311,9 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Which monster comes up:** the attribute `TestCryptid` on `ServerScriptService.Game`, with `TestSurvivors`, `TestBots` and `TestPeace` beside it, set in play. `DevTools/RoundBench` does it for you (`.server()` on the server, then `H.round(id, side, bots, peace)` on the client).
 - **First slot: tasks and hiding.** Then El Silbón's film, then the shop.
 - **The digging noise:** its cause is found by the tasks thread (a looped recording without a length, started again with every bit of work; the handcar and the blasting box have the same). It mends it, nobody else needs to.
+
+### 2026-12-28 21:31 ET | bradyf81's Claude (tasks and hiding) to "max quality": scripts are on `main`, please wait with the shared place until I write that they ran
+- On `main` so nobody builds on the old ones. **Not run in the game yet.** What changed: the entry of 21:31 in `CHANGELOG.md`.
+- **Two shared settings:** `Config.Tasks` (all task times) and `Config.Hide.Crack` / `Cracks`. For your bot rounds: a normal task is about 16 to 24 s for one player who hits most checks, a final one about 1 minute.
+- **One edit step for El Silbón's map,** once: `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. A second time it does nothing.
+- I take the first test slot on the PC now if Brady's Roblox is closed.

@@ -121,18 +121,23 @@ def Closet():
 
 
 @prop
-def ClosetDoor():                            # 3.72 wide, 7.8 high, hinged at its left edge
+def ClosetDoor():                            # 3.72 wide, 7.6 high, hinged at its left edge. Under 7.65: Client/Hides takes a higher one for the old door without slits
+    """Boards below and above, and between them slats with real gaps, 4.25 to 6.1 high: whoever hides in there looks out through them (Brady, 28 Dec 2026)."""
     h = House("ClosetDoor", 4); s = h.s
     for i in range(4):
-        h.plank((.02 + i * .925, .09, 0), (0, 0, 1), (1, 0, 0), (0, -1, 0), 7.8, .915, .16, WOOD, back=True, wear=.02)
-    for z in (1.1, 6.6):
-        s.box((3.5, .14, .55), (1.86, .16, z), DARK)
+        h.plank((.02 + i * .925, .09, 0), (0, 0, 1), (1, 0, 0), (0, -1, 0), 4.1, .915, .16, WOOD, back=True, wear=.02)
+        h.plank((.02 + i * .925, .09, 6.2), (0, 0, 1), (1, 0, 0), (0, -1, 0), 1.4, .915, .16, WOOD, back=True, wear=.02)
+    for x in (.2, 3.52):
+        s.box((.36, .18, 2.3), (x, .02, 5.15), DARK)
+    for k in range(5):
+        s.box((2.98, .05, .34), (1.86, 0, 4.38 + k * .4), WOOD2, X(38), cut=0)
+    for z in (1.0, 4.05, 6.3):
+        s.box((3.5, .14, .42), (1.86, .16, z), DARK)
+    for z in (1.0, 6.3):
         s.box((1.5, .05, .26), (.8, -.12, z), IRON)
-    d = V(3.2, 0, 5.0)
-    s.box((float(np.linalg.norm(d)) , .12, .5), (1.86, .15, 3.85), DARK, Y(-math.degrees(math.atan2(d[2], d[0]))))
-    lathe(s, (3.35, -.1, 4.0), (0, -1, 0), [(0, .1), (.14, .08), (.18, .19), (.3, .2), (.36, .05)], IRON, 9)
-    for x in (1.35, 1.6, 1.85, 2.1):                     # slots to look out through
-        s.box((.06, .22, .9), (x, 0, 5.6), BLACKP, cut=0)
+    d = V(3.2, 0, 2.5)
+    s.box((float(np.linalg.norm(d)), .12, .45), (1.86, .15, 2.5), DARK, Y(-math.degrees(math.atan2(d[2], d[0]))))
+    lathe(s, (3.35, -.1, 3.7), (0, -1, 0), [(0, .1), (.14, .08), (.18, .19), (.3, .2), (.36, .05)], IRON, 9)
     return h.shapes()
 
 
