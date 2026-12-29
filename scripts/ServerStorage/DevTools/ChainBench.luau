@@ -184,8 +184,14 @@ function Bench.throw(far, walled, seconds)
 		end
 	end)
 	local fired, last = false, 0
+	-- before the camera's own step, like Hand.look: Client/MonsterView puts its picture back at the start of every frame, and he threw past everybody
+	local run = game:GetService("RunService")
+	run:BindToRenderStep("ChainLook", Enum.RenderPriority.Camera.Value - 1, function()
+		if them.PrimaryPart then
+			camera.CFrame = CFrame.lookAt(camera.CFrame.Position, them.PrimaryPart.Position)
+		end
+	end)
 	while not ended and os.clock() - from < (seconds or 14) do
-		camera.CFrame = CFrame.lookAt(camera.CFrame.Position, them.PrimaryPart.Position)
 		local t = os.clock() - from
 		if not fired and t > 1.2 then
 			fired = true
@@ -201,6 +207,7 @@ function Bench.throw(far, walled, seconds)
 		task.wait()
 	end
 	c:Disconnect()
+	run:UnbindFromRenderStep("ChainLook")
 	return string.format("%d studs%s, %s after %.1f s: %s", far, walled and " and a wall" or "", tostring(ended), os.clock() - from - 1.2, table.concat(out, " "))
 end
 
