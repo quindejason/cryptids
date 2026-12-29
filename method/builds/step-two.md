@@ -4,7 +4,7 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 
 ## Order
 1. **Scripts,** all in one pack: `art/source/tools/push.py a754a956 <file>.rbxm`, upload, then `CinemaBuilders/Sync` with a backup name.
-2. **The Skinwalker's body,** after the scripts: copy `ReplicatedStorage.Cryptids.Double` to `ServerStorage` as `Backup_2026-12-29_DoubleBare` (quindejason's body, must stay), then `require(game.ServerStorage.CinemaBuilders.Body)("Double", game:GetObjects("rbxassetid://74151800100957")[1])`. Right is 24 pieces, 31 bones, `Tall` 4.72. Look once at the lobby and the case file, where a posed copy stands.
+2. **The Skinwalker's body,** after the scripts: copy `ReplicatedStorage.Cryptids.Double` to `ServerStorage` as `Backup_2026-12-29_DoubleBare` (quindejason's body, must stay), then `require(game.ServerStorage.CinemaBuilders.Body)("Double", game:GetObjects("rbxassetid://74151800100957")[1])`. Right is 24 pieces, 31 bones, `Tall` 4.72. Don't run a `:Clone()` of `Body` without a parent: it looks for `Stretch` beside itself and stops halfway with "attempt to index nil". If `Body` was already required in that Studio session, put the clone into `CinemaBuilders` first. Look once at the lobby and the case file, where a posed copy stands.
 3. **Snow and maps, before anybody plays:** `CinemaBuilders/StepTwo` runs `BurrowKit` first (the Yeti's snow, model 82715617505649, 13 pieces; without it survivors see no mound at all), then `PropMends`, `Limbs`, `TrainGaps`, `MoreHides` and `Cover` in this order and says what each did. Its head has the two lines to paste.
    `MoreHides` placed 3 at Bigfoot, 2 Yeti, 4 Krampus, 6 Skinwalker, 5 El Silbón, 9 Wendigo in the hiding thread's copies, before the solid props. Look at each new place once (`Props`, attribute `MoreHide`). Without `Cover` whoever hides in a costume or a stable stall sits in plain sight.
 4. **Look before saving:** `DevTools/Blocked` on each map (new hiding places in front of a door?), then one start as survivor and one as monster on each map, no errors.
@@ -18,7 +18,20 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 | Bigfoot's tracking, direction of calls | `step2-calls` | yes, real rounds, 29 Dec 06:20 |
 | Haired Skinwalker, new kill, calm crowd | 71bb690f | yes, own copy, 29 Dec 06:00 |
 | Hiding, lost people, tasks while he sleeps | fbe271aa | yes, all six maps, own copies, 29 Dec 07:50. `Cover` has to run again on the maps, StepTwo does it |
-| Films, endings, kills in third person | 913d24c4 | yes, but for two late fixes, to be seen in a whole round: the Wendigo's ice (`Client/Lens`) and the snow at the end of the Yeti (`Client/Closings/Yeti`), own copies, 29 Dec 07:15: six kills, six closing scenes, three scenes for time running out. Test list for the join: MESSAGES.md, 07:15 |
+| Films, endings, kills in third person | 913d24c4 | yes, but for two late fixes, both seen in the whole rounds at 09:15 and right: the Wendigo's ice (`Client/Lens`) stays until the black, the snow at the end of the Yeti (`Client/Closings/Yeti`) leaves the wall readable. Own copies, 29 Dec 07:15: six kills, six closing scenes, three scenes for time running out. Test list for the join: MESSAGES.md, 07:15 |
 | Chain aimed by hand | 960a43b3 | yes, on `next18`, own copy, 29 Dec 07:40 |
-| Snow mound, burning juniper | 2b265142 | not yet |
-| Solid props, vaults, slipping past, train | 6261ac89 | not yet. If the weekly usage nears 80 % first, step two is saved without it |
+| Snow mound, burning juniper | 759b71c7 | yes, own copy, 29 Dec 08:10 |
+| Solid props, vaults, slipping past, train | 5df50039 | yes, own copies of all six maps with every step of `StepTwo`, 29 Dec 09:20: `method/builds/collisions.md`. Its bot rounds on Bigfoot's map are owed, mine are below |
+
+## Whole bot rounds with everything joined (29 Dec, 08:06 to 09:45 ET)
+Own copies, one map each, after `StepTwo`. "Got away / seconds". No errors on client or server on any map.
+
+| Map | 2 survivors | 7 survivors | Step one: 2 / 7 |
+|---|---|---|---|
+| Krampus | 0 / 298 | 5 / 304 | 0/182, 4/284 |
+| Yeti | 0 / 244 | 4 / 331 | 0/155, 1/319 |
+| El Silbón | 1 / 344 | 6 / 311 | 2/326, 6/255 |
+| Wendigo | 0 / 168 | 4 / 334 | 0/279, 3/373 |
+
+One round each, so they show a direction, not a balance. El Silbón is weak against many, the Wendigo quick against two. Seen in pictures on all four: being caught, watching the others, the end by the clock, the closing scene, back to the lobby.
+Found on the way: a flare next to a kill lit monster and victim white (`Effects.On.Flare`, light 7, now 2.6; the new value has not been seen yet). Open, small: El Silbón squats so high in his closing scene that he seems to sit on nothing.

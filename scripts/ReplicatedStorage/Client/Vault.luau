@@ -20,8 +20,8 @@ local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Vault = {}
 -- What is in front of me. The rules are in Shared/Climb: a bot climbs by the same ones
-function Vault.find(root, hum, look)
-	return Climb.find(root, hum, look, View.actors())
+function Vault.find(root, hum, look, ahead)
+	return Climb.find(root, hum, look, View.actors(), ahead)
 end
 
 ---------------------------------------------------------------- the jump
@@ -159,10 +159,14 @@ function Vault.step()
 		ran, ranAt = v.Magnitude, os.clock()
 	end
 	block(root, hum)
+	-- At a sprint the prompt comes a third of a second earlier, and whoever presses early goes over it when they get there. Before, they stood at the wall for a moment first
+	-- (measured 29 Dec 2026: 24 studs/s, then 3, then 19. Brady: "it should not slow u down at all")
+	local runs = char:GetAttribute("Sprinting") == true
+	local wait = runs and 0.6 or 0.25
 	if os.clock() > lookAt then
-		lookAt = os.clock() + (os.clock() - pressed < 0.3 and 0 or 0.07)
+		lookAt = os.clock() + (os.clock() - pressed < wait and 0 or 0.07)
 		local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
-		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit) or nil
+		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit, runs and 0.32 or 0) or nil
 	end
 	-- The same key holds their breath (Client/Breath): then it climbs only for somebody who walks toward what is there
 	local breathes = char:GetAttribute("Breathes") == true
@@ -182,7 +186,7 @@ function Vault.step()
 	thumb.Visible = not shut and View.touch()
 	group.Visible = shut or not View.touch()
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
-	if os.clock() - pressed < 0.25 and not shut then
+	if os.clock() - pressed < wait and not shut and (seen.front - root.Position * FLAT):Dot(seen.into) < Climb.near(root) then
 		pressed = 0
 		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and (os.clock() - ranAt < 0.35 and "Fast" or "Medium") or v.Magnitude > View.Config.Survivor.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false

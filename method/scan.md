@@ -1,0 +1,65 @@
+# The scan before every version
+
+Brady, 29 Dec 2026: *"Make sure all the model and prop issues i found are added to the zclipping scanner so it gets better and gets those next time and i stop finding things like that."* So every fault found while playing becomes a check here, and the check has to find that fault in the version from before the fix. A fix without its check isn't finished.
+
+**When:** a map is scanned after every change to it, and all six and the lobby before every version. Only in a test copy, never in the shared place.
+
+## The order (about 15 minutes for a map)
+| # | Where | What | How |
+|---|---|---|---|
+| 1 | Edit | all map steps of the version | `CinemaBuilders/StepTwo` (or the step list of that version). A FAILED stops everything |
+| 2 | Edit | loose pieces, air under things, models open from behind, solid against drawn, doors and closets blocked | `DevTools/ZScan`: `.map(workspace.Maps.X)`, `.lobby()` |
+| 3 | Edit | things that go through each other and flicker | `MapQA.MapAudit` (Brady's vault) |
+| 4 | Edit | can everybody get everywhere and back again | `DevTools/Reach`: `.all("X")` |
+| 4b | Edit | solid blocks with nothing drawn where they stand | `DevTools/Unseen`: `.run(workspace.Maps.X)` |
+| 5 | Play, both bodies | does a real body get caught on something low | `DevTools/Walker`: `.run("Survivor")`, `.run("Cryptid")` |
+| 6 | Play, server | what can be used through a wall, what the mission put up in the air | `ZScan.prompts()`, `ZScan.live()` |
+| 7 | Play | can the monster get everywhere without a jump | `DevTools/WayCheck` |
+| 8 | Play | one bot round in each role, the output without a red line | `DevTools/RoundBench` |
+
+How each one is called stands at the top of its script.
+
+## What Brady found, and the check that finds it now
+| His words, 28 and 29 Dec 2026 | Check |
+|---|---|
+| "invisible barriers everywhere around the water", "bigfoot got trapped" | Reach TRAP, `DevTools/Unseen` |
+| "my friend spawned inside of invisible barriers" | Reach START |
+| the big X: "i can still clip thru this" | ZScan `through` (poles, legs, crossed trunks, frames without a body) |
+| the gap in the train: "it looks u cant run through this but u can" | ZScan `through`, `CinemaBuilders/TrainGaps` |
+| "super low props like edges of stairs" | Walker CAUGHT, ZScan `low` |
+| "you shouldnt be able to climb up on this plane" | Reach ON |
+| "cant vault fallen tree" | `DevTools/VaultMap` |
+| "i had no way out before he got his second attack back" | Reach HELD |
+
+## Counted on 29 Dec 2026, with all map steps of step two
+| Map | Trunks, poles, legs that got a body | Too tall to climb: made smaller / stay | Ways walked: survivor + monster | Shut in |
+|---|---|---|---|---|
+| Bigfoot | the big X and others | see the log / 40 | 651 + 633 | two pockets on the old version, none now |
+| Wendigo | 33 | 8 / 4 | 798 + 782 | none |
+| Yeti | 21 | 8 / 3 | 867 + 448 | none |
+| Krampus | 37 | 15 / 6 | 438 + 448 | none |
+| El Silbón | 125 | none too tall | 324 + 316 | none |
+| Skinwalker | 10 | 28 / 13 | 377 + 348 | none |
+
+**Too tall on purpose:** those rocks hide somebody who stands, or are part of a cliff. **Still not climbed:** FlatRock and LogHeap (too deep to get over in one move), SnowFence (too high).
+
+**A fix can break something too.** The step that gives trunks a body put a post into the open door of the Skinwalker's mill. Reach in Edit didn't see it, because it squeezes through narrower gaps than a real path. So after the map steps, ask the game's own pathfinder on the server for a way to every house, and only then hand over.
+
+## The three heights
+Nothing stands between them. Under 1.5 studs: everybody walks over it (`Game/Low` gives it a slope or takes its body away). 1.5 to 5.7: a survivor climbs over, the monster goes around. Higher: a wall for both.
+
+## What is right as it is
+- **Walker, "nothing near x z":** once or twice at a place is a body turning a corner. Three times or more at one spot: go and look.
+- **Reach, monster, "cut off from the others" for every start and nearly the whole map as one TRAP:** its den has a step down and no way back up (El Silbón). It gets out, and it never needs to go back.
+- **Reach LOST, exits of the Yeti:** the tunnels are shut until they are blasted open.
+- **Walker, `Ward` and `Latrine`:** the guard around a hiding place. It keeps the monster out on purpose.
+- **Reach LOST, hiding places on tower tops and under tables:** all 67 were entered and left in the game on 29 Dec 2026.
+- **ZScan `through`, edges of root flares and stumps:** the drawn root is wider than its body by less than a foot. Only the trunk counts.
+- **Lobby, the monsters on display as `air`, `enter`, `through`:** they stand on a plinth behind solid glass, and the Mothman hangs from the ceiling. The scan doesn't count the glass.
+- **Monster on the Skinwalker's map, caught hundreds of times at the church or the school:** the light is on there and keeps it out. That is the game's rule.
+- **Wendigo, Krampus, `Ward` 60 long and 26 wide:** the ring of a campfire, solid only while it burns.
+- **`GetPartBoundsInBox` says nothing drawn is there:** most drawn parts have CanQuery off, so it never names them. Ask `DevTools/Unseen`.
+- A finding that is right as it is gets a line in `FINE` in `ZScan`, with the reason.
+
+## What it can't see
+Whether something looks good, animation, sound, light, what two real players do to each other on a bad connection, and everything that only happens in the shared place. It doesn't replace a look at the map from a player's eyes.

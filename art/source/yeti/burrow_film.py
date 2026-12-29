@@ -10,7 +10,7 @@ import numpy as np
 CELL = 2.35                       # studs from one block to the next
 SOFT = 3.5                        # and from one heap of loose snow to the next. They lie under the blocks and hold them together
 FRONT, WIDE, BACK = 5.4, 4.3, 3.4  # the bulge: so far ahead of him, to each side, and as high behind him
-HIGH = 2.7                        # and so high
+HIGH = 3.1                        # and so high
 LOOSE = 1.38                      # so many times as far out the crust has already cracked
 GRAVITY = 62
 LEANS = .86                       # a block leans as much as the bulge under it is steep, nearly
@@ -115,7 +115,7 @@ class Mound:
                 b.tip += (target - b.tip) * (1 - math.exp(-16 * dt))
                 push = right * np.sign(w) * .55 * lift + way * .5 * lift        # the plough: aside, and a little along
                 b.off += (push - b.off) * (1 - math.exp(-6 * dt)) if lift > np.linalg.norm(b.off) else 0
-            support = want - .95 if b.soft else want + .16 * crack + tremble - .28 * (1 - min(crack * 3, 1))
+            support = want - .45 if b.soft else want + .16 * crack + tremble - .28 * (1 - min(crack * 3, 1))
             if b.rest is None and b.top > .3 and (not live or u < -BACK * .5):
                 side = abs(w) / WIDE if live else .5                             # behind him it lies lower in the middle: he took the snow away from there
                 bank = .14 + .62 * math.exp(-((side - .55) / .30) ** 2)

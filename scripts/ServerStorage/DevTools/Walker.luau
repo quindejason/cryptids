@@ -5,7 +5,8 @@
        task.spawn(_G.W.run, "Survivor")      then "Cryptid". 2 to 5 minutes for a map
        return _G.W.out or _G.W.at
      Twelve copies of that body walk at a sprint along the paths between all tasks, exits, hiding places and starts. CAUGHT is every spot where one of them lost more than
-     two fifths of its speed on something lower than what is climbed, with the name of the thing. HOP is where it went up more than a stud within a tenth of a second. ]]
+     two fifths of its speed on something lower than what is climbed, with the name of the thing. HOP is where it went up more than a stud within a tenth of a second.
+     "nothing near x z" once or twice is a body turning a corner. Three times or more at one spot is a wall nobody sees: go and look. ]]
 local Paths = game:GetService("PathfindingService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,7 +30,10 @@ local function places(map)
 		end
 	end
 	for _, d in map.Props:GetChildren() do
-		if d:IsA("BasePart") then
+		local out = d.Name:match("^Hide") and d:GetAttribute("Out") -- not into the closet itself
+		if out then
+			add(typeof(out) == "CFrame" and out.Position or out, d.Name)
+		elseif d:IsA("BasePart") then
 			add(d.Position, d.Name)
 		elseif d:IsA("Model") then
 			add(d:GetBoundingBox().Position, d.Name)
@@ -42,7 +46,6 @@ function W.run(role, o)
 	o = o or {}
 	W.out = nil
 	local map = workspace.ActiveMap
-	local Actors = require(game.ServerScriptService.Game.Actors)
 	local model
 	for _, d in workspace:GetChildren() do
 		if d:IsA("Model") and d:GetAttribute("Role") == role and d:GetAttribute("Alive") then
@@ -54,7 +57,6 @@ function W.run(role, o)
 	for _, d in model:GetDescendants() do
 		d.Archivable = true
 	end
-	local _ = Actors
 	local list = places(map)
 	local todo = {}
 	for i, a in list do -- to the three nearest and to one far away
@@ -147,7 +149,7 @@ function W.run(role, o)
 					end
 					local top = hit and workspace:Raycast(hit.Position + go.Unit * 0.15 + UP * 6, -UP * 7, look)
 					local high = top and top.Position.Y - foot.Y or 99
-					put(caught, string.format("%s, %s", hit and hit.Instance.Parent.Name .. "/" .. hit.Instance.Name or "nothing", high > 6 and "a wall" or string.format("%.1f high", high)), at)
+					put(caught, string.format("%s, %s", hit and hit.Instance.Parent.Name .. "/" .. hit.Instance.Name or string.format("nothing near %d %d", at.X // 6 * 6, at.Z // 6 * 6), high > 6 and "a wall" or string.format("%.1f high", high)), at)
 					root.CFrame += (to - at) * FLAT + UP * (to.Y + tall + 0.3 - at.Y)
 					slow = 0
 				end

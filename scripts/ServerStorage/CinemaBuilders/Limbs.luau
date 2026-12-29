@@ -11,7 +11,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local TALL = 9 -- so high above the ground a body bumps into it
 local THICK = 3.2 -- wider isn't a limb
-local SOFT = { "Sapling", "Young", "Brush", "Thicket", "Laurel", "Alder", "^Door", "Lid", "Fern", "Drift", "Reeds", "Scrub", "^Bora", "Maize", "CornRow", "Stalk", "Garland", "Laundry", "Net$", "Curtain", "Swing$", "Heron", "^Far" }
+local SOFT = { "Sapling", "Young", "Brush", "Thicket", "Laurel", "Alder", "Door", "Lid", "Fern", "Drift", "Reeds", "Scrub", "^Bora", "Maize", "CornRow", "Stalk", "Garland", "Laundry", "Net$", "Curtain", "Swing$", "Heron", "^Far" }
 
 local function limbs(P, u, cfg) -- { from, to, thick }
 	local lines = P.free(u, { low = 0.4, high = TALL, group = nil }, cfg, TALL + 4)
@@ -101,6 +101,25 @@ return function(map, dry)
 	for s in wrong do
 		table.insert(cfg.ignore, s)
 	end
+	-- No body in a doorway or a passage under seven studs. The post of an open plank door once shut the Skinwalker's mill (29 Dec 2026)
+	local beside = RaycastParams.new()
+	beside.FilterType, beside.RespectCanCollide, beside.IgnoreWater = Enum.RaycastFilterType.Exclude, true, true
+	local function narrow(foot, own)
+		beside.FilterDescendantsInstances = own
+		for k = 0, 7 do
+			local dir = CFrame.Angles(0, k * math.pi / 8, 0).LookVector * 6
+			local wide = 0
+			for _, y in { 2, 5 } do -- a wall on both sides, not a bench
+				local a, b = workspace:Raycast(foot + UP * y, dir, beside), workspace:Raycast(foot + UP * y, -dir, beside)
+				wide = a and b and a.Instance ~= workspace.Terrain and b.Instance ~= workspace.Terrain and math.max(wide, a.Distance + b.Distance) or 99
+			end
+			if wide < 7 then
+				return true
+			end
+		end
+		return false
+	end
+	local left = {}
 	local folder = Instance.new("Folder")
 	folder.Name = "Limbs"
 	local kinds, count = {}, 0
@@ -119,6 +138,19 @@ return function(map, dry)
 			continue
 		end
 		local got = limbs(P, u, cfg)
+		if #got > 0 then
+			local own = table.clone(u.parts)
+			for s in wrong do
+				table.insert(own, s)
+			end
+			for n = #got, 1, -1 do
+				local foot = got[n].from
+				if narrow(Vector3.new(foot.X, math.min(foot.Y, u.lo.Y + 1), foot.Z), own) then
+					table.remove(got, n)
+					left[u.name] = (left[u.name] or 0) + 1
+				end
+			end
+		end
 		for _, l in got do
 			local way = l.to - l.from
 			local foot = l.from - way.Unit * (l.first and 0.8 or 0.1)
@@ -147,6 +179,9 @@ return function(map, dry)
 		table.insert(said, string.format("%s x%d (%d limbs, one at %.0f, %.0f, %.0f)", name, k[1], k[2], k[3].X, k[3].Y, k[3].Z))
 	end
 	table.sort(said)
+	for name, n in left do
+		table.insert(said, string.format("left out in a narrow way: %s x%d", name, n))
+	end
 	if dry then
 		folder:Destroy()
 	else

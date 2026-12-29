@@ -20,8 +20,8 @@ local HIT = 0.56 -- the paws go into the snow: hit of the move Burrow
 local PHONE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local GROW = PHONE and 1.28 or 1 -- on a phone fewer and bigger blocks
 local CELL, SOFT = 2.35 * GROW, 3.5 * GROW -- studs from one block to the next, and from one heap of loose snow to the next
-local FRONT, WIDE, BACK, HIGH = 5.4, 4.3, 3.4, 2.7 -- the bulge: so far ahead of him, to each side, as high behind him, and so high
-local MINE = 0.42 -- for himself it is so much lower: his eyes are 1.7 studs over the snow
+local FRONT, WIDE, BACK, HIGH = 5.4, 4.3, 3.4, 3.1 -- the bulge: so far ahead of him, to each side, as high behind him, and so high
+local MINE = 0.37 -- for himself it is so much lower: his eyes are 1.7 studs over the snow
 local LOOSE = 1.38 -- so many times as far out the crust has already cracked
 local GRAVITY, THROWN = 62, 9 -- no block leaves the bulge faster than THROWN
 local LEANS = 0.86 -- a block leans nearly as much as the bulge under it is steep
@@ -245,7 +245,7 @@ local function crust(dt, at, along, swell, high)
 		if not b.still then
 			local low
 			if b.soft then
-				low = want - 0.95
+				low = want - 0.45 -- the loose snow fills the gaps up to the brim: a heap of snow with broken crust on it, not rubble
 			else
 				low = want + 0.16 * crack + (0.05 + 0.1 * swell) * crack * math.sin(clock * (31 + 9 * b.k) + b.yaw * 7) - 0.28 * (1 - math.min(crack * 3, 1))
 			end

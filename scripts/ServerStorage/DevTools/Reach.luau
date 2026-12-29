@@ -26,6 +26,7 @@ local V3, UP = Vector3.new, Vector3.yAxis
 local floor, abs = math.floor, math.abs
 local STEP = 2
 local LIFT, DROP = 1.5, 14 -- what they step up, and how far they can fall without anybody minding
+local SLOPE = 2.4 -- the same on bare ground: a body walks up fifty degrees of snow (tried on Krampus's map, 29 Dec 2026, two pockets were none)
 
 local R = { out = {}, at = "" }
 
@@ -82,16 +83,17 @@ function R.walk(map, body, targets, from, o)
 	end
 	node(V3(origin.X, start.Y, origin.Z))
 	local ways = { V3(STEP, 0, 0), V3(-STEP, 0, 0), V3(0, 0, STEP), V3(0, 0, -STEP) }
+	local BACK = 0.3 -- a cast doesn't feel what it touches at its start, so it begins this much further back: without it a body that stood right at the edge of the map walked out of it
 	local clock = os.clock()
 	while first <= last do
 		local i = open[first]
 		first += 1
 		local p = at[i]
 		for _, way in ways do
-			local hit = workspace:Blockcast(CFrame.new(p + mid), size, way, cast)
+			local hit = workspace:Blockcast(CFrame.new(p + mid - way.Unit * BACK), size, way + way.Unit * BACK, cast)
 			if not hit then
-				local g = workspace:Raycast(p + way + UP * (LIFT + 0.6), -UP * (DROP + LIFT + 0.6), down)
-				if g and g.Position.Y - p.Y <= LIFT and (g.Normal.Y > 0.35 or g.Position.Y < p.Y) then
+				local g = workspace:Raycast(p + way + UP * (SLOPE + 0.6), -UP * (DROP + SLOPE + 0.6), down)
+				if g and g.Position.Y - p.Y <= (g.Instance == workspace.Terrain and SLOPE or LIFT) and (g.Normal.Y > 0.35 or g.Position.Y < p.Y) then
 					local k = node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))
 					on[k] = on[k] or g.Instance
 					link(i, k)
@@ -100,7 +102,7 @@ function R.walk(map, body, targets, from, o)
 				if not seen(hit.Instance) then
 					table.insert(walls, { hit.Instance, hit.Position, p, way })
 				end
-				if body.hop and not workspace:Blockcast(CFrame.new(p + mid + UP * body.hop), size, way * 1.5, cast) then
+				if body.hop and not workspace:Blockcast(CFrame.new(p + mid + UP * body.hop - way.Unit * BACK), size, way * 1.5 + way.Unit * BACK, cast) then
 					local g = workspace:Raycast(p + way * 1.5 + UP * (LIFT + body.hop + 0.6), -UP * (LIFT + body.hop), down)
 					if g and g.Normal.Y > 0.35 then
 						local k = node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))
@@ -112,7 +114,12 @@ function R.walk(map, body, targets, from, o)
 					local land = body.climb(p, way.Unit)
 					if land then
 						-- on the grid again: the nearest spot of it behind the thing
-						local far = math.ceil((land - p):Dot(way.Unit) / STEP) * STEP
+						local on2 = (land - p):Dot(way.Unit)
+						local far = math.ceil(on2 / STEP) * STEP
+						local over = far - on2
+						if over > 0.05 and workspace:Blockcast(CFrame.new(land * V3(1, 0, 1) + UP * (land.Y - 3) + mid), size, way.Unit * over, cast) then
+							far -= STEP -- the spot behind it is inside of the next thing
+						end
 						local q = p + way.Unit * far
 						local g = workspace:Raycast(V3(q.X, land.Y + 2.5, q.Z), -UP * 9, down)
 						if g then
@@ -376,6 +383,9 @@ local function targetsOf(map)
 		table.insert(out, { name, p, r })
 	end
 	for _, d in map.Props:GetChildren() do
+		if string.find(d.Name, "Light$") or string.find(d.Name, "^Lure") or string.find(d.Name, "Lamp%d*$") then
+			continue -- hangs high, nobody has to get there
+		end
 		local goal = d:GetAttribute("Out")
 		if typeof(goal) == "CFrame" then
 			add(d.Name .. " (way out)", goal.Position, 4)
@@ -390,7 +400,7 @@ local function targetsOf(map)
 	end
 	for _, d in map.Points:GetDescendants() do
 		if d:IsA("BasePart") then
-			add(d.Parent.Name .. "." .. d.Name, d.Position, 4)
+			add(d.Parent.Name .. "." .. d.Name, d.Position, string.find(d.Parent.Name, "Spawn") and 4 or 5.5) -- what lies on a table is picked up over the bench
 			if string.find(d.Parent.Name, "^SurvivorSpawns") then
 				table.insert(starts, d.Position)
 			end
@@ -497,7 +507,7 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 		local targets, starts = targetsOf(map)
 		local ignore = {}
 		for _, d in map:GetDescendants() do
-			if d:IsA("BasePart") and (string.find(d.Name, "Door") or string.find(d.Name, "Flap") or d.Name == "Shut") then
+			if d:IsA("BasePart") and (string.find(d.Name, "Door") or string.find(d.Name, "Flap") or d.Name == "Shut" or d:FindFirstAncestor("Bar1") or d:FindFirstAncestor("Bar2") or d:FindFirstAncestor("Bar3") or string.find(d.Name, "^Bar%d") or d.Name == "Ward") then -- Bar, Ward: what shuts an exit until it opens
 				table.insert(ignore, d)
 			end
 		end

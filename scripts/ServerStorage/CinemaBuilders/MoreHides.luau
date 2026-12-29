@@ -22,7 +22,7 @@ local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody 
 	ElSilbon = { most = 5, kinds = { "Thicket" }, work = { Doorstep = true, Chime = true, Tune = true, Grave = true } },
 	Krampus = { most = 4, kinds = { "Snow", "Log" }, trodden = { [33] = true }, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
 	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, trodden = { [33] = true }, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
-	Yeti = { most = 5, kinds = { "Snow", "Log" }, trodden = { [33] = true }, work = { Slide = true, Pole = true, Plunger = true } },
+	Yeti = { exits = 48, most = 5, kinds = { "Snow", "Log" }, trodden = { [33] = true }, work = { Slide = true, Pole = true, Plunger = true } },
 }
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
 
@@ -172,6 +172,11 @@ return function(id)
 		local foot, material = ground(at)
 		if not foot or PATHS[material] or math.abs(foot.Y - to.Y) > 12 then
 			return nil
+		end
+		for _, p in rule.exits and props:GetChildren() or {} do -- a log once covered half the west tunnel (29 Dec 2026)
+			if p.Name:match("^Exit%d") and far(p:GetPivot().Position, foot) < rule.exits then
+				return nil
+			end
 		end
 		local low, high = foot.Y, foot.Y
 		for i = 0, 7 do
