@@ -24,6 +24,7 @@ local Boards = require(script.Parent.Boards)
 local Pay = require(script.Parent.Pay)
 local Save = require(script.Parent.Save)
 local Shop = require(script.Parent.Shop)
+local Tally = require(script.Parent.Tally)
 local P = Config.Pay
 
 local Purse = {}
@@ -43,6 +44,7 @@ end
 
 function Purse.mark(actor, what, many)
 	if night and actor and actor.player then
+		Tally.did(actor, what)
 		local d = deeds(actor)
 		d[what] += many or 1
 	end
@@ -287,8 +289,10 @@ function Asks.Robux(player, key) -- a look or a pack. Never for something that i
 	local r = Save.get(player)
 	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
 	if r and look and look.Robux and not r.owns[key] then
+		Tally.shop(player, "Press", key, "Robux")
 		asksRobux(player, look.Id, { key }, look.Robux)
 	elseif r and pack and Looks.worth(pack, r.owns) > pack.Robux then
+		Tally.shop(player, "Press", key, "Robux")
 		asksRobux(player, pack.Id, pack.Of, pack.Robux)
 	end
 end
@@ -297,6 +301,7 @@ function Asks.Buy(player, key)
 	if not (r and look and look.Cost) or r.owns[key] or r.purse < look.Cost then
 		return
 	end
+	Tally.shop(player, "Press", key, "Evidence")
 	Save.change(player.UserId, "buy:" .. key, function(now) -- the name of the look is the id: it can't be paid for twice
 		if not now.owns[key] and now.purse >= look.Cost then
 			now.purse -= look.Cost
@@ -308,6 +313,7 @@ function Asks.Buy(player, key)
 	local after = Save.get(player)
 	if after and after.owns[key] then
 		log(player, Enum.AnalyticsEconomyFlowType.Sink, look.Cost, after.purse, "Shop", key)
+		Tally.shop(player, "Bought", key, "Evidence")
 	end
 end
 -- Their loading screen is over and they can play (ReplicatedFirst/Loading). Until then they count as here, but must not be drawn as the
@@ -400,6 +406,15 @@ function Purse.start()
 	local asked = {}
 	remote.OnServerEvent:Connect(function(player, name, ...)
 		local now = os.clock()
+		if name == "Seen" then -- only for the numbers (Tally): the shop was opened, or this is what they look at. Before the wait below, so that it never swallows a "Buy"
+			local key = ...
+			if key == nil then
+				Tally.shop(player, "Open")
+			elseif type(key) == "string" and (Looks.get(key) or Looks.Packs[key] or key == "PickMonster") then
+				Tally.shop(player, "Look", key)
+			end
+			return
+		end
 		if type(name) == "string" and Asks[name] and now - (asked[player] or -1) > 0.2 then
 			asked[player] = now
 			Asks[name](player, ...)

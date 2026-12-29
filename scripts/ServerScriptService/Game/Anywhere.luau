@@ -40,6 +40,7 @@ local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 -- What is heard where one of them is done, and what the monster reads there, by its icon: { word, sound, volume, speed }. says = "..." in the list of kinds wins. Everybody hears it from
@@ -315,6 +316,7 @@ function Anywhere:wait()
 end
 
 function Anywhere.final(kit, places, done)
+	Tally.last()
 	local open = {}
 	for _, place in places do
 		local clear = kit:marker(place.part, place.label, nil, place.icon, true, { kind = "Final" })

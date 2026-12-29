@@ -1,8 +1,8 @@
 --[[ Everything a survivor does at a thing. Kit:task(part, { job = "Winch", .. }) starts one, Game/Kit counts it, Client/Work moves the thing, Client/Bodies the body.
      Brady, 28 Dec 2026: "it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress". So for every
      job, without exception:
-       - one press begins it. From then on the bar fills by itself, in twice the intended time, and a check pops up every 4 to 5 seconds. Each one that is met fills a piece of
-         it at once: fine 7.5 %, good 10 %, perfect 15 %. A missed one, or one that is let go by, is loud and puts them on Krampus's list. It takes nothing away (Brady, 29 Dec 2026)
+       - one press begins it. From then on the bar fills by itself, all the time, and now and then a check pops up: 3 in a task, 5 in a last one (Brady, 29 Dec 2026, 17:32 ET). Each one
+         that is met fills a piece of it at once: fine 7.5 %, good 10 %, perfect 15 %, in a last one 0.6 of that. A missed one, or one that is let go by, is loud and puts them on Krampus's list. It takes nothing away (Brady, 29 Dec 2026)
        - whatever the bar does is seen on the thing, and everybody hears it: the earth flies, the winch turns, the bell swings. Also when nobody presses
        - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next. A finished job never comes undone
        - your view stays your own. No tool and no arm in front of your eyes (Brady, 27 Dec: "the player can still be aware of their surroundings")
@@ -141,24 +141,15 @@ local List = {
 	Power = { tap = "TURN", game = "hold", pose = "Hands", face = FRONT, stages = { none(15, "FuseFit"), none(1, "Breaker") } },
 }
 
--- all = how many pieces, alone = how much of the bar fills by itself in a second, worth = what a check gives, as a part of Config.Tasks.Gives,
--- seconds = how long an ordinary player takes (Config.Tasks.Usual. A bot takes that long, Game/Kit)
-local MEAN = 0 -- what a check gives on the average
-for name, often in T.Usual do
-	MEAN += often * T.Gives[name]
-end
-MEAN /= (T.Every[1] + T.Every[2]) / 2 -- a second
+-- all = how many pieces, alone = how much of the bar fills by itself in a second, checks = how many there are, worth = what one gives, as a part of Config.Tasks.Gives,
+-- seconds = how long an ordinary player takes (a bot takes that long, Game/Kit), slips = how many of them such a one misses in a second
 local function time(job, round)
+	local kind = job.final and 2 or 1
 	local longer = (job.longer or 1) * (job.final and 1 or round)
-	job.alone = 1 / (T.Alone * T.Takes[job.final and 2 or 1] * longer)
-	job.worth = (job.final and T.Final or 1) / longer
-	job.seconds = 1 / (job.alone + job.worth * MEAN)
-	if job.final then
-		job.seconds = T.Between * (#job.final - 1)
-		for i in job.final do
-			job.seconds += 1 / #job.final / (job.alone + job.worth * MEAN / T.Pace[i])
-		end
-	end
+	job.alone = 1 / (T.Alone[kind] * longer)
+	job.checks, job.worth = T.Checks[kind], job.final and T.Final or 1
+	job.seconds = T.Takes[kind] * longer
+	job.slips = job.checks * T.Usual.Miss / job.seconds
 end
 local jobs = table.clone(List)
 for _, job in jobs do

@@ -28,13 +28,13 @@ Files.Wendigo = {
 	Lore = "It was a person once, in a winter when the food ran out. It has been starving ever since. It keeps the voices of everybody it took, and calls with them.",
 	Abilities = {
 		Voices = "It calls from somewhere else with the voice of one of you.",
-		Hunger = "It shrieks. For a few seconds it is faster and sees every breath you let out. Fire ends it.",
+		Hunger = "It shrieks. For a few seconds it is faster and sees every breath you let out. A flare ends it.",
 	},
 	Passive = "The harder the storm blows, the faster it is.",
 	Unique = "It never speaks where you can see it. Whoever sees it call knows what it is.",
 	Live = {
 		"When it shrieks, hold your breath.",
-		"Ask who is calling before you go there. Light and fire end its hunger.",
+		"Ask who is calling before you go there. A flare ends its hunger.",
 	},
 	Goal = {
 		"Call out. The lost answer: dig them out. Or light the signal fires. In any order.",

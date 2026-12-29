@@ -221,7 +221,7 @@ View.Spot = {
 	Attack = { -190, -72, 98 }, Ability = { -90, -204, 88 }, Second = { -204, -182, 84 }, Next = { -90, -204, 80 },
 	Tear = { -84, -88, 100 }, Back = { -256, -236, 72 }, -- the Skinwalker as somebody else has their buttons too: its own two make room
 }
-local LEAST = 0.68 -- of the smallest button on the smallest phone 46 pixels are left
+local LEAST = 0.8 -- the smallest button is 54 pixels on the smallest phone, the main ones 80 (0.68 until 29 Dec 2026: a player on a phone found them too small "when you're panicking")
 function View.thumbs(parent)
 	return View.group(parent, Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(340, 340), LEAST)
 end
@@ -331,6 +331,53 @@ function View.bar(parent, position, size, color)
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.82 }, back)
 	local fill = View.frame(back, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BackgroundTransparency = 0 })
 	return back, fill
+end
+
+-- What a finger can press looks like it, everywhere the same (Brady, 29 Dec 2026: "in the lobby buttons r js text on mobile, make it more clear it's smth u can click"):
+-- a dark plate with an ivory edge and a lower lip, that lights up under the thumb. Only on a touch screen: with a mouse or a gamepad the key stands beside the words.
+-- props: Color (its edge), Fill, Grow (how far it reaches past the button, in the button's own pixels), Round. Returns the plate and dim(on): pale while nothing can be pressed.
+function View.plate(button, props)
+	props = props or {}
+	local color, fill, grow = props.Color or View.Bone, props.Fill or View.Black, props.Grow or 0
+	local plate = View.frame(button, {
+		Name = "Plate", ZIndex = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, grow * 2, 1, grow * 2), BackgroundColor3 = fill, Visible = false,
+	})
+	View.make("UICorner", { CornerRadius = UDim.new(0, props.Round or 10) }, plate)
+	local edge = View.make("UIStroke", { Color = color, Thickness = 1.6 }, plate)
+	local lip = View.frame(plate, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -24, 0, 2), BackgroundColor3 = color, BackgroundTransparency = 0.55 })
+	local down, pale = false, false
+	local function draw()
+		plate.BackgroundColor3 = down and color or fill
+		plate.BackgroundTransparency = down and 0.6 or pale and 0.6 or props.See or 0.3
+		edge.Transparency, lip.Visible = down and 0 or pale and 0.7 or 0.25, not down and not pale
+	end
+	local function up()
+		if down then
+			down = false
+			draw()
+		end
+	end
+	local function look()
+		plate.Visible = View.touch()
+	end
+	button.InputBegan:Connect(function(input)
+		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and not pale then
+			down = true
+			draw()
+			task.delay(0.6, up) -- a thumb that slides off never says so
+		end
+	end)
+	button.InputEnded:Connect(up)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(look)
+	View.player:GetAttributeChangedSignal("AsTouch"):Connect(look)
+	look()
+	draw()
+	return plate, function(on)
+		if on ~= pale then
+			pale = on
+			draw()
+		end
+	end
 end
 
 -- "E Cancel": how to get out of something you are at (Brady, 26 Dec 2026: walking away stays, but some forget that they can). The same button that began it,

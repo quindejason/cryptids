@@ -24,11 +24,12 @@ local PER = 120 -- pixels a stud
 -- Where each stands, from the middle of the hall, and the point it is turned to. People come in at x -9 to 9, z 22 to 28, looking at
 -- the cases (-Z): the signs stand ahead of them to both sides, clear of the carpet down the middle, and face them.
 local SPOTS = {
-	-- 29 Dec 2026: nearer to the middle. From the outer places the last one stood behind the menu at the edge of the screen
-	Group = { V3(-9.2, 0, 11), V3(-1, 0, 29) },
-	Like = { V3(9.2, 0, 11), V3(1, 0, 29) },
-	Plus = { V3(15.4, 0, 11.8), V3(3, 0, 29) },
-	Chess = { V3(-15.4, 0, 11.8), V3(-3, 0, 29) },
+	-- 29 Dec 2026, 18:05 (Brady: "space these signs u put up in the lobby a bit more"): 11.5 studs from one to the next, it was 6.3. The outer two stand
+	-- further back, not further out: there they would be behind the menus at the edges of the screen. 3 studs stay free to the cases of Krampus and the Chupacabra
+	Group = { V3(-7.4, 0, 12.2), V3(-1, 0, 29) },
+	Like = { V3(7.4, 0, 12.2), V3(1, 0, 29) },
+	Plus = { V3(17.6, 0, 6.8), V3(3, 0, 29) },
+	Chess = { V3(-17.6, 0, 6.8), V3(-3, 0, 29) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }

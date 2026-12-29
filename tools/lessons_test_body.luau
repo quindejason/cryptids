@@ -48,13 +48,15 @@ for _ = 1, 6 do
 	end
 end
 ok(table.concat(order, " ") == "Basics Finds Basics Finds - -", "order of the rows: " .. table.concat(order, " "))
-ok(#Lessons.live(Lessons.Rows[2]) == 2, "pull-downs and cans wait")
-ok(#Lessons.notes(true) == 5 and Lessons.notes(true)[1].Id == "Work", "a newcomer hears the basics only")
-ok(#Lessons.Rule <= 84, "the rule fits on the card")
+local more = Lessons.Live.Muffle and 1 or 0 -- in as soon as Config.Noise.Past is
+ok(#Lessons.live(Lessons.Rows[2]) == 2 + more, "pull-downs and cans wait")
+ok(#Lessons.notes(true) == 6 and Lessons.notes(true)[1].Id == "Work", "a newcomer hears the basics only")
+ok(#Lessons.Rule <= 84 and #Lessons.Time.You <= 84, "the rule fits on the card")
+ok(Lessons.Rule:find("in time") and Lessons.notes(true)[6].Note == Lessons.Time.You, "the lobby says that there is a time limit")
 ok(#Lessons.live(Lessons.Rows[1], {}) == 4 and Lessons.live(Lessons.Rows[1], {})[2].Head == "Run, climb", "climbing has no symbol yet")
 ok(#Lessons.live(Lessons.Rows[1], { Climb = true }) == 5 and Lessons.live(Lessons.Rows[1], { Climb = true })[2].Head == "Run", "and once it has one")
 Lessons.Live.Bandage, Lessons.Live.Cans, Lessons.Live.Pull = true, true, true
-ok(#Lessons.live(Lessons.Rows[2]) == 4 and #Lessons.notes() == 9, "and then they are there")
+ok(#Lessons.live(Lessons.Rows[2]) == 4 + more and #Lessons.notes() == 10 + more, "and then they are there")
 ---------------------------------------------------------------- the tip
 local W = Config.Charms.ElSilbon
 local function tip(id, m)

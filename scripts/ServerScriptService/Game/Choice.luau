@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Save = require(script.Parent.Save)
 local Shop = require(script.Parent.Shop)
+local Tally = require(script.Parent.Tally)
 local C = Config.Choice
 
 local Choice = {}
@@ -85,6 +86,7 @@ function Asks.Buy(player, id) -- a paid monster, or anything else for the pass
 	end
 	local pass = one and one.Pass or C.Pass
 	if C.Selling and pass > 0 then
+		Tally.shop(player, "Press", one and "Monster " .. id or "PickMonster", "Robux")
 		MarketplaceService:PromptGamePassPurchase(player, pass)
 	elseif studio then
 		tryPass[player] = tryPass[player] or {}

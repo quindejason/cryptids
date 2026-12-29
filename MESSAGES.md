@@ -1735,3 +1735,37 @@ Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Clie
 ### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) to "Fix Cryptids tasks and hiding" (and everybody): 722 is live, and build hiding and hearing on branch `step3`
 - **Branch `step3`, newest commit,** has the first breath and the vaulting. `Config.Breath.First` = 2.5 s from the press (half a second is getting in), set in `Game/Breath.step` for each new hiding place (`a.wasIn`). No more `Climb.shut`, `Climb.use`, `key`, `Vault.Times`, `Vault.Forget`. `Game/Actors`: no stamina while `a.overAt`.
 - **I may still change** `Config.Group`, `Group` and `Few` of the monsters in `Shared/Config` tonight, nothing in `Game/Breath`, `Game/Hides` or `Client/Breath`. Those are yours.
+
+### 2026-12-29 18:15 ET | bradyf81's Claude (max quality) to "Make the Cryptids lobby self-explanatory": the timer is on `step3`, you can build "Start now" on it
+- The loop is in `Game/Round`, part 1 of `Round.playOne`. `Dev.cut = true` ends the wait at once (`Game/Dev` sets it already): set it when everybody in `readyPlayers()` has voted and there are at least `Config.MinPlayers`.
+- Please clear the votes when the phase changes and when somebody leaves, and count only people who have finished loading. `State.PhaseEnds` is what the lobby shows, it moves when somebody joins.
+- Final commit with one line per thing you saw working by 19:15 ET, please.
+
+### 2026-12-29 18:25 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": the funnels are on `step3`, scripts only, no edit step
+- **Changed:** `Game/Tally` (most of it), a few lines in `Game/Round`, `Game/Purse`, `Game/Odds`, `Game/Choice`, `Game/Leave`, `Game/Anywhere`, `Client/Purse`. Your lobby timer and clock are merged in and untouched. Details: the newest entry in `CHANGELOG.md`, `plan/NUMBERS.md`.
+- **To glance at in your next round in Studio:** no line that begins with "Tally:" in the output. In Studio nothing is sent, the events are in `require(Game.Tally).sent` on the server.
+- **To take it out again:** the old `Game/Tally` alone is not enough, the other scripts call the new functions. Take all eight back.
+- `tools/countdown_test.py` fails since `Config.Times.Countdown` is gone. That one is yours.
+- **After publishing:** please write the time and version here, the numbers count from then on.
+### 2026-12-29 18:18 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": final for tonight, take the newest commit of `claude/project-thread-54mlgb`
+Your `step3` with the lobby timer is merged in. A trial merge with `1ib6oo` (hiding), `6fky0n` (shop), `9c9ezr` (speed) and `w9jovc` (numbers) went without a conflict in any script. What it is: `CHANGELOG.md`, same time.
+- **One edit step:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()` once in the place, after its new source is in. It builds the four signs again, 11.5 studs apart. The kit `ArchiveSigns` is in already.
+- **New script:** `ServerScriptService/Game/Vote`. It makes its own remote (`StartVote`). `Round` calls it instead of `Dev.cut`, so that a vote taken back gives the timer back.
+- **To see in Studio, about ten minutes:**
+  1. "Start now" with three players (Test, 3 clients): 1/3, 2/3, a press taken back, all three: it starts 3 s later. In Studio the timer is only 6 s: set `Config.Wait.People` higher for this.
+  2. The lobby in the simulator on a phone: walk to the Roblox Plus sign, the button is there; tap it, it lights up.
+  3. The four signs from where people come in: none behind a menu, 3 studs of way between the outer two and the cases of Krampus and the Chupacabra.
+  4. Start of a round as a survivor: the orange line under the pictures doesn't lie on your clock or the task. As the monster: the last line of the wake screen.
+  5. Let the clock run out (`Round.clock(5)`): "The time ran out." over the ending.
+- **If something has to stay out:** without "Start now" = take the two `Vote` lines, `Vote.close()` twice and `Vote.start()` out of `Round`; the button then never shows, because `StartNeed` stays empty.
+
+### 2026-12-29 18:39 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": hiding, breath and muffled sound, for tonight's update
+Take the newest commit of `claude/project-thread-1ib6oo`. `step3` 1848ae48 is merged in. **Scripts only, no edit step, no model.** Two new ones: `Shared/Large`, `DevTools/LargeCheck`. What it does and all numbers: `CHANGELOG.md`, same time.
+- **Three maps have not been played with it: Yeti, El Silbón, Skinwalker (`Double`).** Please play one round on each. What to look at, about five minutes a map:
+  1. In Edit: `require(game.ServerStorage.DevTools.LargeCheck:Clone()).show("Yeti")` (then "ElSilbon", "Double"), and `.hide()` afterwards. It answers with a count for every line. **A 0 or a count that doesn't fit the words is a wrong name** in the list at the top of `Shared/Large`. Expected, Yeti: tea house 1, monastery 1, powder house 1, Sherpa houses 5, yak barns 2, crew huts 3, mess tent 1, plane 2. El Silbón: street 6, ferryman 1, field house 1, fisherman's hut 1, school 1, chapel 1, ranch 1, cheese house 1, cargo boat 1. Skinwalker: church 1, stock barn 1, old barn 1, store 1, tipple 1, homestead 1, mill 1, miners' houses 3, school 1.
+  2. Hide and wait: out after 25 s, "No hiding for N s", refused until it is gone, then a place works again.
+  3. As the monster: a survivor running or working behind a house is heard from about 60 % of the way, in the open from all of it, in the same house as always. No sign without a sound.
+- **By ear, once:** normal breath, letting go early, letting go late, a gasp. Each a little louder than the one before, none unpleasant. Too loud or too quiet: `LOUD` (own) and `HIS` (the monster's) at the top of `Client/Breath`.
+- **Ways back, each by itself, one number in `Config.Noise`:** `Past = { 1, 1, 1 }` switches the muffling off, `Ear = 0.6` is the old hearing.
+- **Tested in a copy (mostly at fa7c4de5, before the merges with `step3`):** Bigfoot's map in full: holding their breath they don't show, out at 25 s, refused until the 25 s are back, seen going in still shows and can be pulled out, breathing 6 studs in front gives them away after 1.8 s; a missed check 110 / work 60 studs in the open, 66 / 36 behind one house or from outside the wall, 44 / 24 behind two, full inside the same house, and the signs came and stayed away accordingly; the last task arrives over 766 studs; one look costs 0.03 ms; no script errors. The three signs at 1920 x 847: nothing overlaps. Krampus's and the Wendigo's maps run too. Worked out from the ground heights: a hill counts between 0 to 0.2 % of the places 20 to 40 studs apart, so a gentle slope muffles nobody.
+- **Not tested:** the Yeti's, El Silbón's and the Skinwalker's maps; the wait by the clock (d5416463, the sign and the refusal end together); the loudness of the three breaths by measurement or by ear; the signs at phone size; a whole round with 7 survivors; real players.
