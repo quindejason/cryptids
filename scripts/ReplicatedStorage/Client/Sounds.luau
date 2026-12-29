@@ -41,8 +41,8 @@ local story = part("AudioFader", { Name = "Story" }, sound) -- screens and scare
 local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, sound)
 local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
 Sounds.output = limiter
--- What is music. Only mood: whoever turns it off must not miss anything that helps them. His heartbeat, the sting when you are seen, his whistle and
--- his steps are sounds. Tension and Chase say nothing that the heartbeat and the sting don't say as well. An organ or a radio out there on a map is
+-- What is music. Only mood: whoever turns it off must not miss anything that helps them. The sting when you are seen, his whistle and
+-- his steps are sounds. Tension and Chase say nothing that the sting doesn't say as well. An organ or a radio out there on a map is
 -- a thing you can walk up to: a sound.
 local MUSIC = {
 	LobbyDrone = true, LobbyPiano = true, Drone = true, Dread = true, Tension = true, Chase = true, Presence = true, Riser = true, Joropo = true, JoropoEnd = true,

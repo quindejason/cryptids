@@ -15,6 +15,7 @@ local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Exits = require(script.Parent.Exits)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Between = require(ReplicatedStorage.Shared.Between)
 local Breath = require(script.Parent.Breath)
 local Drag = require(ReplicatedStorage.Shared.Drag)
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -141,7 +142,13 @@ function Hides:enter(h, a)
 		end)
 	end
 	h.known, h.stare = 0, 0
-	if Combat.live and c and c.alive and now - (a.seenAt or 0) < 1 and (c.root.Position - a.root.Position).Magnitude < 70 then
+	-- It saw them go in: near enough, in front of its eyes, nothing in between. Brady, 29 Dec 2026: "it counts as seeing someone go into a hiding spot from sooo far away"
+	-- (until then 70 studs, whoever it had seen within the last second)
+	local far, ahead = math.huge, -1
+	if Combat.live and c and c.alive and not c.frozen and now > math.max(c.stunnedUntil or 0, a.smokeUntil or 0) then
+		far, ahead = Combat.facing(c, a)
+	end
+	if far < H.Far and ahead > H.Front and Combat.clearView(c, a) then
 		self:know(h, H.Saw)
 		self.kit:hint(a, "He saw you go in")
 	end
@@ -297,7 +304,11 @@ function Hides:reaches(h, c, near)
 	if way.Magnitude > 2 and look.Magnitude > 0.05 and way.Unit:Dot(look.Unit) < 0.4 then
 		return false
 	end
-	return sees(c, h, near) or beside(c, h, near)
+	if not (sees(c, h, near) or beside(c, h, near)) then
+		return false
+	end
+	local at = front(h)
+	return not Between.window(c.root.Position, Vector3.new(at.X, c.root.Position.Y, at.Z), Combat.solid()) -- not in through a window either
 end
 
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
