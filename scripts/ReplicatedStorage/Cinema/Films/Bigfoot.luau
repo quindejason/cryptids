@@ -38,6 +38,7 @@ return function(f, Film)
 
 	-- who is here
 	local players = People.players(f, 4, { "Faller", "Choker", "Bucker", "Whistle" })
+	People.soften(f, players, 0.52) -- skin has no pattern like a shirt: anything lighter burned white in these lamps
 	local you, friend, third = players[1], players[2], players[3]
 	People.prop(f, "Lantern")
 	People.prop(f, "Dust")
@@ -678,7 +679,7 @@ return function(f, Film)
 			lights = {
 				flame(0.16, 22, true),
 				moon(spot(trail, -26, 34, 46), spot(trail, 0, 1, 4), 60, 1.5, 100),
-				{ at = spot(trail, 6, 11, -22), look = spot(trail, -2, 3, -4), angle = 60, color = "lamp", power = 0.6, range = 34, shadow = false },
+				{ at = spot(trail, 6, 11, -22), look = spot(trail, -2, 3, -4), angle = 60, color = "lamp", power = 0.2, range = 34, shadow = false },
 			},
 			mist = { spot(trail, 0, -2, 24), V3(40, 6, 40), 14 },
 			act = lower,
