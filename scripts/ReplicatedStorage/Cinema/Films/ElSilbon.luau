@@ -350,19 +350,13 @@ return function(f, Film)
 		}),
 	}
 
-	-- The lamps of the square wake up while the picture comes out of the dark. After the camera's jump the engine switches them on 3 to 4 seconds late, and for
-	-- one or two frames far too bright: at full power the white shirts were a flash (seen in two recordings, 28 and 29 Dec 2026)
-	local function wake(t)
-		return ramp(t, 3.2, 4.9)
-	end
-
 	return {
 		{ -- 1. over the water to the lights; the band; it falls silent; he whistles; she knows what that means
 			long = 22.6, hand = 0.18, cam = function(t)
 				return fly[1](t)
 			end,
 			dark = function(t)
-				return max(1 - ramp(t, 2.7, 4.3), ramp(t, 21.9, 22.5))
+				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
 			end,
 			says = {
 				{ 1.1, 4.4, "Caño Callado, Venezuela, <red>1974</red>" },
@@ -375,10 +369,10 @@ return function(f, Film)
 			end, 11, 0.2, 0.12 },
 			lights = {
 				{ at = V3(9, 15, 3), color = "lamp", power = function(t)
-					return (0.18 - 0.08 * ramp(t, 12.4, 13.8)) * wake(t)
+					return 0.18 - 0.08 * ramp(t, 12.4, 13.8)
 				end, range = 40, shadow = false },
 				{ at = V3(26, 13, 2), look = V3(37, 3, 1.5), angle = 90, color = "lamp", power = function(t)
-					return (0.3 - 0.13 * ramp(t, 12.4, 13.8)) * wake(t)
+					return 0.3 - 0.13 * ramp(t, 12.4, 13.8)
 				end, range = 32, shadow = false },
 				{ at = "Candle", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.1, power = function(t)
 					return 0.12 + 0.16 * ramp(t, 15, 18)
@@ -388,7 +382,7 @@ return function(f, Film)
 				for _, d in horn do -- the loudspeaker over the stage: from here only a pale disc, so it stays in the dark
 					f:borrow(d, "Color", Color3.fromRGB(34, 32, 30))
 				end
-				burn(wake(t) - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
+				burn(1 - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
 				for _, d in out do
 					f:borrow(d, "Transparency", 1)
 				end
