@@ -88,7 +88,10 @@ function Breath.step(dt)
 	if counts then
 		fill.Size = UDim2.fromScale(much, 1)
 		fill.BackgroundColor3 = (rest and much < 0.6 or holding and much < 0.25) and View.Red or View.Bone
-		group.Position = UDim2.fromScale(0.5, View.leave and 0.895 or 0.665) -- in a hiding place it stays out of the gap you look through
+		-- In a hiding place it stays out of the gap you look through. On a phone "Get out" is a plate down there: the bar stands right over it, and the round button says the words already
+		local touch = View.touch()
+		group.Position = touch and View.leave and View.promptTop and UDim2.new(0.5, 0, 0, View.promptTop - 24) or UDim2.fromScale(0.5, View.leave and 0.895 or 0.665)
+		words.Visible = not touch or holding or rest and much < 0.6
 		words.Text = holding and "Don't let go" or rest and much < 0.6 and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
@@ -124,10 +127,12 @@ end
 -- One person breathing, not a sound that repeats (Brady, 28 Dec 2026: "THE BREATHING WHEN U HIDE SOUNDS ALL WRONG"): all of it is one person, recorded (art/source/hiding/soft_breath.py), a soft
 -- breath out, a gap that is never the same, a short pull in. The first ones after they got in follow each other sooner and are a little louder, then it gets small. A new breath ends the one before
 local VOICE = { Out = "HideOut", Go = "HideGo", Gasp = "HideGasp" }
-local LOUD = { Out = 1, Go = 1.1, Gasp = 1.15 } -- whoever hides breathes quietly, also when they have to (Brady, 29 Dec 2026: "more soft ... like real breathing rather than animal breathing")
--- How loud. OWN: about 36 on the scale of method/sound-levels.md, the night round it is 10 to 18 (it was 0.5: 73). HIS, HISGASP: what the monster hears of a hider, nearly what it was with the
--- recording before (1.3 and 0.9), which was louder in itself: that is his chance. Worked out from the two recordings, 29 Dec 2026
-local OWN, HIS, HISGASP = 0.28, 1.65, 1.7
+-- Whoever hides breathes quietly, also when they have to (Brady, 29 Dec 2026: "more soft ... like real breathing rather than animal breathing"). Letting go is louder the longer it was held, a gasp
+-- the loudest, "but never too loud" (17:25 ET). First number: let go at once, second: after holding it all the way
+local LOUD = { Out = { 1, 1 }, Go = { 1.1, 1.4 }, Gasp = { 1.5, 1.5 } }
+local HIS = { Out = { 0.75, 0.75 }, Go = { 0.8, 0.95 }, Gasp = { 1, 1 } } -- the same for the monster, as shares of Config.Noise.Level.Near. On top of that the louder ones reach further, so they fade less on the way
+-- OWN: about 36 on the scale of method/sound-levels.md, the night round it is 10 to 18 (it was 0.5: 73)
+local OWN = 0.28
 local since = setmetatable({}, { __mode = "k" }) -- how many breaths since they got in
 local now = setmetatable({}, { __mode = "k" }) -- the one that is heard at the moment
 local turn = setmetatable({}, { __mode = "k" })
@@ -150,8 +155,8 @@ function Breath.own(char) -- the lips close
 	breathe(char, "HideHold", OWN, nil, nil, math.random(97, 104) / 100)
 end
 
--- kind: Out, Go (let go after holding it), Gasp (out of air). heard: the monster hears this one (Game/Breath). range: from how far that is
-function Breath.out(char, kind, heard, range)
+-- kind: Out, Go (let go after holding it), Gasp (out of air). heard: the monster hears this one (Game/Breath). range: from how far that is. held: 0 to 1, how much of the air was gone
+function Breath.out(char, kind, heard, range, held)
 	local head = char and (char:FindFirstChild("Head") or char.PrimaryPart)
 	if not head then
 		return
@@ -161,7 +166,8 @@ function Breath.out(char, kind, heard, range)
 	turn[char] = (turn[char] or 0) + 1
 	local fresh = hides and math.clamp(math.max(1 - (since[char] - 1) / 4, 0.8 - (char:GetAttribute("Stamina") or 1) * 1.4), 0, 1) or 0.5
 	local speed = (char:GetAttribute("Sprinting") and 1.1 or 1 + 0.04 * fresh) * math.random(97, 103) / 100 -- hardly: played faster it is a small animal, not a scared person
-	local loud = (LOUD[kind] or 1) * (0.85 + 0.25 * fresh) * math.random(88, 108) / 100
+	local much = LOUD[kind] or LOUD.Out
+	local loud = (much[1] + (much[2] - much[1]) * (held or 0)) * (0.85 + 0.25 * fresh) * math.random(88, 108) / 100
 	local mine = char == View.char()
 	local where, volume, far = nil, OWN, nil
 	if not mine and View.role() == "Cryptid" then
@@ -169,11 +175,12 @@ function Breath.out(char, kind, heard, range)
 			return
 		end
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
-		where, volume, far = at, gasp and HISGASP or HIS, math.max(range, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.05)
+		much = HIS[kind] or HIS.Out
+		where, volume, loud, far = at, much[1] + (much[2] - much[1]) * (held or 0), 1, math.max(range, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.05)
 		puff(at, hungry and 3.4 or 1.6)
-		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
+		Cues.heard(at, Noise[gasp and "Gasp" or kind == "Go" and "Go" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
 	elseif not mine then
-		where, volume, far = head, 0.6, gasp and Noise.Gasp[2] or 14
+		where, volume, far = head, 0.6, gasp and Noise.Gasp[2] or kind == "Go" and Noise.Go[2] or Noise.Breath[2]
 	end
 	breathe(char, VOICE[kind] or "HideOut", volume * loud, where, far, speed)
 	if gasp then

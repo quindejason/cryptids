@@ -248,6 +248,7 @@ local function gauge(icon, y, color)
 	return box, fill, back
 end
 local breath, breathFill = gauge("Run", 36, View.Bone)
+local noHide = View.tag(body, 19, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 22), Text = "", TextWrapped = false, Visible = false }) -- they stayed too long in there (Game/Hides)
 
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
@@ -355,7 +356,10 @@ local Thumbs = {
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
 View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
-local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
+local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
+View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
+local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
@@ -385,6 +389,7 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 		holdStart = nil
 	end
 end)
+local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
 	local own = View.leave or View.pull
 	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
@@ -392,25 +397,44 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		pressed, pressedAt = current, os.clock()
 		current:InputHoldBegin()
 	end
 end)
+-- It says "Tap", and a tap is shorter than the moment a key has to be held for (0.2 s at a hiding place): the button stays down for the rest of it, as in Client/Taps
 promptButton.InputEnded:Connect(function(input)
-	if current and input.UserInputType == Enum.UserInputType.Touch then
-		current:InputHoldEnd()
+	local prompt = pressed
+	if prompt and input.UserInputType == Enum.UserInputType.Touch then
+		pressed = nil
+		task.delay(prompt.HoldDuration <= 0.5 and math.max(0, prompt.HoldDuration + 0.1 - (os.clock() - pressedAt)) or 0, function()
+			if pressed ~= prompt then
+				prompt:InputHoldEnd()
+			end
+		end)
 	end
 end)
 
 -- On a phone the prompt is a button as wide as its words, and stands clear of the buttons on the right: with its old width the end of it lay under them on a small screen, and
 -- whoever meant Crouch pressed it.
 local function promptFits()
-	local touch, scale = View.touch(), promptBox.UIScale.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 120, 200, 520) or 520
-	local x = gui.AbsoluteSize.X / 2
-	if touch then
-		x = math.min(x, gui.AbsoluteSize.X - View.edge() - 8 - wide * scale / 2)
+	local touch, room = View.touch(), gui.AbsoluteSize
+	local sizes = promptBox.UIScale
+	if sizes:GetAttribute("Least") ~= (touch and 1 or 0.7) then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
+		sizes:SetAttribute("Least", touch and 1 or 0.7)
+		View.rescale()
 	end
-	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, 0.79, 0)
+	promptPlate.Visible = touch
+	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
+	promptBar.Position = UDim2.new(0.5, -110, 0, touch and 74 or 64)
+	local scale = sizes.Scale
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
+	local x, y = room.X / 2, 0.79
+	if touch then
+		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)
+		y = math.min(0.79, 1 - (0.63 * 84 * scale + 10) / room.Y) -- its foot stays on the screen
+	end
+	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
+	View.promptTop = promptBox.AbsolutePosition.Y - gui.AbsolutePosition.Y -- Client/Breath
 end
 local function showPrompt()
 	Cues.busy = false
@@ -650,7 +674,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
-	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt")
+	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
 	if showCase then
@@ -737,6 +761,11 @@ function Hud.step(dt)
 		breath.Visible = stamina < 0.995
 		breathFill.Size = UDim2.fromScale(stamina, 1)
 		breathFill.BackgroundColor3 = stamina < 0.25 and View.Red or View.Bone
+		local rest = (char:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()
+		noHide.Visible = rest > 0 and not (View.touch() and promptButton.Visible) -- on a phone the button lies there, and says why it can't be done
+		if rest > 0 then
+			noHide.Text = "No hiding for " .. math.ceil(rest) .. " s"
+		end
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0

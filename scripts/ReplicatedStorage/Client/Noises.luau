@@ -22,7 +22,7 @@ function Noises.step()
 	for _, s in View.actors("Survivor") do
 		if s:GetAttribute("Sprinting") and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and s.PrimaryPart and now - (at[s] or 0) > EVERY and now - (Steps.ran[s] or 0) < STEP then
 			at[s] = now
-			Cues.heard(s.PrimaryPart.Position, Noise.Run[1], View.ear(Noise.Run[2]), { key = s, ring = 12 })
+			Cues.heard(s.PrimaryPart.Position, Noise.Run[1], Steps.reach[s] or 0, { key = s, ring = 12 }) -- as far as that very foot was heard
 		end
 	end
 end

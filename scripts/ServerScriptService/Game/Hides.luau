@@ -9,11 +9,12 @@
        doesn't see a hider at all until it KNOWS of them (attribute Shown, Client/Unseen). It knows because
          - it watched them go in: near enough, in front of its eyes, nothing solid in between. Only being close is not enough
          - it heard them breathe
-         - they stayed longer than Config.Hide.Long. The time adds up over all places and runs back slowly outside (a.stayed). They are warned (ShownAt, Client/Warn).
+       Nobody stays longer than Config.Hide.Long: then they have to come out, and can't hide anywhere until their time has run back (a.barred: the clock until which; Brady, 29 Dec 2026, 17:25 ET). The time
+       adds up over all places and runs back outside (a.stayed). They are warned (OutAt, Client/Warn), and afterwards told how long it takes (HideAt, Client/Hud).
        Dragging them out: right at the place and turned to it, and only once it knows, it gets a prompt. So neither the prompt nor anything else gives somebody away.
        It does no harm: the monster has to strike afterwards, and can't for a moment, so there is a chance to run. Nobody can go back into the same place right away.
-       A bot has no eyes and ears: it knows by the same three ways, and goes there when it does. Somebody who stayed too long it only finds where it could see them.
-     On the hider's body: Hiding = the kind, HideEye, Shown, ShownAt. On the place: Quiet = its door shows the monster no crack. HeardUntil, FoundUntil (server time, Client/Warn). The camera and the way out are Client/Hides. ]]
+       A bot has no eyes and ears: it knows by the same two ways, and goes there when it does.
+     On the hider's body: Hiding = the kind, HideEye, Shown, OutAt. On the place: Quiet = its door shows the monster no crack. HeardUntil, FoundUntil (server time, Client/Warn). The camera and the way out are Client/Hides. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -23,6 +24,7 @@ local Between = require(ReplicatedStorage.Shared.Between)
 local Breath = require(script.Parent.Breath)
 local Ward = require(script.Parent.Ward)
 local Drag = require(ReplicatedStorage.Shared.Drag)
+local Large = require(ReplicatedStorage.Shared.Large)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Names = {
@@ -57,12 +59,15 @@ function Hides.new(kit)
 		table.insert(self.all, h)
 		Ward.shut(kit.map, part)
 		local range = 5.5 + math.min(part.Size.X, part.Size.Z) / 2
+		local function why(a)
+			return a.barred and "You can't hide again for " .. math.max(1, math.ceil(a.barred - workspace:GetServerTimeNow())) .. " seconds" or "Not here again so soon"
+		end
 		local function prompt(off)
 			return kit:task(part, {
 				action = "Hide", object = h.name, hold = 0.2, range = range, off = off, extra = true,
-				why = "Not here again so soon",
+				why = why,
 				can = function(a)
-					return not h.who and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
+					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
 				end,
 				done = function(a)
 					self:enter(h, a)
@@ -81,7 +86,7 @@ function Hides.new(kit)
 		-- For the monster. Whether it shows is decided in step: only right at the place, with somebody in it. At the height of a tall one's middle
 		-- A prompt works only while its point is on the screen: with a low place it was above the picture as soon as he looked down at who lay there, and E did
 		-- nothing (a tall one at the truck, 29 Dec 2026)
-		local tall = math.clamp(part.Size.Y + 1.4, 3, 5.5)
+		local tall = kind == "Log" and 2.5 or math.clamp(part.Size.Y + 1.4, 3, 5.5) -- a log is long: from its end the middle is far off, and at 5.5 it was at the top edge
 		h.grab = kit:task(part, {
 			action = "Drag out", object = h.name, hold = H.Hold, range = math.max(part.Size.X, part.Size.Z) / 2 + H.Near + 4, extra = true, role = "Cryptid",
 			off = part.CFrame:VectorToObjectSpace(Vector3.new(0, part:GetAttribute("Out").Y + tall - part.Position.Y, 0)),
@@ -96,7 +101,10 @@ function Hides.new(kit)
 	end
 	if #self.all > 0 then
 		Breath.hears = function(c, a, far)
-			return a.hidden ~= nil and self:hears(a.hidden, c, far)
+			if a.hidden then
+				return self:hears(a.hidden, c, far)
+			end
+			return false
 		end
 		Breath.told = function(a)
 			a.char:SetAttribute("HeardUntil", workspace:GetServerTimeNow() + 1.8)
@@ -189,8 +197,8 @@ function Hides:enter(h, a)
 		task.delay(0.18, look)
 	end
 	a.stayed = a.stayed or 0
-	show(h, now < h.known or a.stayed >= H.Long)
-	a.char:SetAttribute("ShownAt", workspace:GetServerTimeNow() + H.Long - a.stayed)
+	show(h, now < h.known)
+	a.char:SetAttribute("OutAt", workspace:GetServerTimeNow() + H.Long - a.stayed)
 	door(h)
 	a.lit = a.char:GetAttribute("LightOn") == true
 	a.char:SetAttribute("LightOn", false)
@@ -271,7 +279,7 @@ function Hides:leave(a, at) -- at: where the root ends, when they were dragged o
 	if at and a.lit then -- dragged into the dark with something in front of them: their light is on again. Whoever gets out by themselves decides about it
 		a.char:SetAttribute("LightOn", true)
 	end
-	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil", "Pulled", "Shown", "ShownAt" } do
+	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil", "Pulled", "Shown", "OutAt" } do
 		a.char:SetAttribute(name, nil)
 	end
 	door(h)
@@ -298,7 +306,7 @@ local function front(h)
 	return eye.Position + flatLook(eye) * 2
 end
 
-local function sees(c, h, far, ears) -- ears: it needn't look that way
+local function sees(c, h, far)
 	local at = front(h)
 	local way = at - c.root.Position
 	local flat = Vector3.new(way.X, 0, way.Z)
@@ -306,7 +314,7 @@ local function sees(c, h, far, ears) -- ears: it needn't look that way
 		return false
 	end
 	local look = c.root.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if not ears and flat.Magnitude > 5 and look.Magnitude > 0.05 and flat.Unit:Dot(look.Unit) < 0.45 then
+	if flat.Magnitude > 5 and look.Magnitude > 0.05 and flat.Unit:Dot(look.Unit) < 0.45 then
 		return false
 	end
 	local hit = Combat.cast(c.root.Position + Vector3.new(0, 1.5, 0), way - Vector3.new(0, 1.5, 0))
@@ -316,11 +324,11 @@ local function sees(c, h, far, ears) -- ears: it needn't look that way
 end
 
 local OPEN = { Thicket = true, Stilts = true, Under = true, Truck = true, Log = true } -- he can reach in from any side
-local function beside(c, h, reach, ears)
+local function beside(c, h, reach)
 	local way = h.part.Position - c.root.Position
 	local flat, look = way * Vector3.new(1, 0, 1), c.root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local half = math.max(h.part.Size.X, h.part.Size.Z) / 2
-	if not OPEN[h.kind] or flat.Magnitude > reach + half * 0.5 or not ears and flat.Magnitude > 3 and flat.Unit:Dot(look.Unit) < 0.45 then
+	if not OPEN[h.kind] or flat.Magnitude > reach + half * 0.5 or flat.Magnitude > 3 and flat.Unit:Dot(look.Unit) < 0.45 then
 		return false
 	end
 	local hit = Combat.cast(c.root.Position + Vector3.new(0, 1.5, 0), way - Vector3.new(0, 1.5, 0))
@@ -332,10 +340,11 @@ function Hides:know(h, seconds)
 	h.known = math.max(h.known or 0, os.clock() + seconds)
 end
 
--- Would it hear somebody breathe in there? However it is turned, but not through a wall
+-- Would it hear somebody breathe in there? However it is turned. The boards of a closet or a wall between two rooms don't matter, the wall of a house does (Shared/Large)
 function Hides:hears(h, c, far)
-	far += math.min(h.part.Size.X, h.part.Size.Z) / 2
-	return (sees(c, h, far, true)) or beside(c, h, far, true)
+	local at = h.part:GetAttribute("In").Position + Vector3.new(0, 2, 0)
+	local way, reach = at - c.root.Position, Large.carries(far, c.root.Position, at)
+	return reach > 0 and math.abs(way.Y) < 12 and (way * Vector3.new(1, 0, 1)).Magnitude < reach + math.min(h.part.Size.X, h.part.Size.Z) / 2, reach
 end
 
 -- Right at the place and turned to it, in front of the gap or wherever it can reach in.
@@ -505,7 +514,15 @@ function Hides:step(dt)
 	local c, now = Actors.cryptid(), os.clock()
 	for _, a in Actors.survivors() do
 		if not a.hidden and a.stayed then
-			a.stayed = math.max(0, a.stayed - dt * H.Fades)
+			if a.barred then -- by the clock, so that it ends when the sign on their screen does, also on a server that stutters
+				a.stayed = math.clamp((a.barred - workspace:GetServerTimeNow()) * H.Fades, 0, H.Long)
+			else
+				a.stayed = math.max(0, a.stayed - dt * H.Fades)
+			end
+			if a.barred and a.stayed == 0 then
+				a.barred = nil
+				a.char:SetAttribute("HideAt", nil)
+			end
 		end
 	end
 	local awake = Combat.live and c and c.alive and not c.frozen and not c.killing and not c.mask and now >= c.stunnedUntil
@@ -515,7 +532,7 @@ function Hides:step(dt)
 			show(h, true)
 			h.who, a.hidden, a.found = nil, nil, nil
 			h.part:SetAttribute("Crack", nil)
-			for _, name in { "Hiding", "Shown", "ShownAt" } do
+			for _, name in { "Hiding", "Shown", "OutAt" } do
 				a.char:SetAttribute(name, nil)
 			end
 			a = nil
@@ -523,16 +540,21 @@ function Hides:step(dt)
 		local there = a ~= nil and awake and self:reaches(h, c, H.Near)
 		if a then
 			local looks = awake and sees(c, h, SEES) or false
-			a.stayed = (a.stayed or 0) + dt
-			local late = a.stayed >= H.Long
-			if (now < h.known or late) and (looks or there) then -- it doesn't forget while it keeps an eye on the place
+			a.stayed = math.max(a.stayed or 0, H.Long - ((a.char:GetAttribute("OutAt") or math.huge) - workspace:GetServerTimeNow()))
+			if now < h.known and (looks or there) then -- it doesn't forget while it keeps an eye on the place
 				self:know(h, 2)
 			end
 			a.found = now < h.known or nil
-			show(h, late or a.found == true or a.pulled == true)
+			show(h, a.found == true or a.pulled == true)
 			local till = a.found and there and workspace:GetServerTimeNow() + 1 or nil
 			if till and (a.char:GetAttribute("FoundUntil") or 0) < till - 0.6 then -- it is right there, and knows: Client/Warn
 				a.char:SetAttribute("FoundUntil", till)
+			end
+			if a.stayed >= H.Long and not a.pulled then -- the time is up: out, by themselves. Whoever is being dragged out is on the way already
+				a.stayed, a.barred = H.Long, workspace:GetServerTimeNow() + H.Long / H.Fades
+				a.char:SetAttribute("HideAt", a.barred)
+				self:leave(a)
+				a, there = nil, false
 			end
 		end
 		local shows = there and a.found == true and not a.pulled and c.player ~= nil

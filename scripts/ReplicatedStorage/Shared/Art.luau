@@ -47,6 +47,23 @@ Art.Shop = {
 	Second = "rbxassetid://99107674782006",
 	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
+Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
+	Fireflies = "rbxassetid://117357178269883",
+	Grave = "rbxassetid://80826963935086",
+	Specimen = "rbxassetid://138055514914688",
+	Ember = "rbxassetid://136670682277212",
+	Ghost = "rbxassetid://76272361627472",
+	Coal = "rbxassetid://87680270537376",
+	BlackIce = "rbxassetid://107147762915730",
+	Straw = "rbxassetid://136959449902615",
+	Drowned = "rbxassetid://104903863068095",
+	Closed = "rbxassetid://126525404247658",
+	Burnt = "rbxassetid://91019544840113",
+	Crows = "rbxassetid://108473181523183",
+	Cast = "rbxassetid://125139164166374",
+	Lamps = "rbxassetid://86361676995230",
+	Ends = "rbxassetid://88001343728120",
+}
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
 Art.SignSize = Vector2.new(256, 256)

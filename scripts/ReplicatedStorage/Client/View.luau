@@ -10,6 +10,7 @@ View.player = Players.LocalPlayer
 View.State = ReplicatedStorage:WaitForChild("State")
 local Shared = script.Parent.Parent:WaitForChild("Shared")
 View.Config = require(Shared:WaitForChild("Config"))
+local Large = require(Shared:WaitForChild("Large"))
 View.Art = require(Shared:WaitForChild("Art"))
 View.Bone = Color3.fromRGB(226, 218, 198)
 View.Ink = Color3.fromRGB(42, 34, 28)
@@ -80,10 +81,20 @@ function View.playing()
 	return View.hunting() and View.alive() and not View.out()
 end
 
--- How far a noise of the survivors carries on this screen: a monster hears less well than its prey (Config.Noise.Ear).
-function View.ear(range)
+-- How far a noise of the survivors carries on this screen (Config.Noise.Ear). where: a part or a position. With it, large things between here and there take their share (Shared/Large):
+-- every noise of somebody has to say where it is. 0: not to be heard at all. sharp: without Ear, for what has a range of its own (a slip, a call)
+function View.ear(range, where, sharp)
 	local N = View.Config.Noise
-	return range and range < N.Loud and View.role() == "Cryptid" and View.phase() == "Hunt" and range * N.Ear or range
+	if not range or range >= N.Loud or View.role() ~= "Cryptid" or View.phase() ~= "Hunt" then
+		return range
+	end
+	range *= sharp and 1 or N.Ear
+	local me = where and View.char() and View.char().PrimaryPart
+	if not me then
+		return range
+	end
+	local at = typeof(where) == "Vector3" and where or where.Position
+	return (at - me.Position).Magnitude < range + 30 and Large.carries(range, me.Position, at) or range -- too far off anyway: nothing to work out
 end
 
 -- Got away already, while the others are still in there (Scenarios/Yeti).
@@ -210,7 +221,7 @@ View.Spot = {
 	Attack = { -190, -72, 98 }, Ability = { -90, -204, 88 }, Second = { -204, -182, 84 }, Next = { -90, -204, 80 },
 	Tear = { -84, -88, 100 }, Back = { -256, -236, 72 }, -- the Skinwalker as somebody else has their buttons too: its own two make room
 }
-local LEAST = 0.68 -- of the smallest button on the smallest phone 46 pixels are left
+local LEAST = 0.8 -- the smallest button is 54 pixels on the smallest phone, the main ones 80 (0.68 until 29 Dec 2026: a player on a phone found them too small "when you're panicking")
 function View.thumbs(parent)
 	return View.group(parent, Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(340, 340), LEAST)
 end
@@ -447,7 +458,7 @@ task.spawn(function()
 			table.insert(ids, v)
 		end
 	end
-	for _, list in { Art.Photos, Art.Frost, Art.Shop } do
+	for _, list in { Art.Photos, Art.Frost, Art.Shop, Art.Sold } do
 		for _, v in list do
 			table.insert(ids, v)
 		end
