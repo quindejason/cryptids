@@ -89,6 +89,11 @@ function Controls.start()
 	s:WaitForChild("Stun").Pressed:Connect(function()
 		Action:FireServer("Stun")
 	end)
+	s:WaitForChild("Help").Pressed:Connect(function()
+		if View.role() == "Survivor" then -- the Skinwalker in somebody's skin has these keys too, but no pocket
+			Action:FireServer("Help")
+		end
+	end)
 	s:WaitForChild("Crouch").Pressed:Connect(function()
 		Action:FireServer("Crouch")
 	end)

@@ -88,8 +88,9 @@ function Boxes:take(box, a, i)
 		return false
 	end
 	local kit = self.kit
-	if kit.charms:is(name) then -- a flare, or what tonight's monster can't stand
-		local had = kit.charms:held(a)
+	local pocket = kit:pocket(name)
+	if pocket then -- a flare, what tonight's monster can't stand, or something for the second pocket
+		local had = pocket:held(a)
 		if had == name then
 			kit:hint(a, "You already have one")
 			return false
@@ -99,7 +100,7 @@ function Boxes:take(box, a, i)
 		end
 		box.slots[i] = had
 		box.n -= had and 0 or 1
-		kit.charms:hold(a, name)
+		pocket:hold(a, name)
 	else
 		local had = a.carrying
 		if had then
@@ -206,8 +207,8 @@ function Boxes:ready(box)
 	local function use(a)
 		for i = 1, SLOTS do
 			local name = box.slots[i]
-			local tool = name and self.kit.charms:is(name)
-			if name and (tool and self.kit.charms:held(a) == nil or not tool and a.carrying == nil) then
+			local pocket = name and self.kit:pocket(name)
+			if name and (pocket and pocket:held(a) == nil or not pocket and a.carrying == nil) then
 				return i
 			end
 		end

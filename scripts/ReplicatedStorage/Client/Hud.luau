@@ -232,6 +232,7 @@ local T = {
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
+	Help = tool("Survivor", "Help", 5, "Bandage", 58), -- the second pocket (Game/Helpers)
 	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
 	Second = tool("Cryptid", "Second", 6, "Eye", 58),
 	Attack = tool("Cryptid", "Attack", 7, "Attack", 58),
@@ -269,6 +270,7 @@ end
 local Thumbs = {
 	Sprint = thumb("Survivor", "Sprint", "Run", "Run", -190, -62, 84),
 	Stun = thumb("Survivor", "Stun", "Flare", "Flare", -178, -160, 84),
+	Help = thumb("Survivor", "Help", "Bandage", "Bandage", -172, -248, 66),
 	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light", -84, -204, 74),
 	Drop = thumb("Survivor", "Drop", "Drop", "Drop", -272, -118, 66),
 	Crouch = thumb("Survivor", "Crouch", "Crouch", "Crouch", -84, -290, 66),
@@ -648,6 +650,7 @@ function Hud.step(dt)
 		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
+		setTool("Help", false, "", { ready = true })
 		setTool("Attack", true, "Tear out", { ready = true })
 		setTool("Ability", true, "Back " .. kept, { ready = true, icon = "Person" })
 		setTool("Second", false, "", { ready = true })
@@ -659,6 +662,10 @@ function Hud.step(dt)
 	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
 	local charm = survivor and char:GetAttribute("Charm") and Config.Charms[State:GetAttribute("Cryptid")] or nil -- what he can't stand (Game/Charms)
 	setTool("Stun", free, charm and charm.Short .. (char:GetAttribute("Shots") and " " .. char:GetAttribute("Shots") or "") or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
+	local H = Config.Helpers
+	local helper = survivor and char:GetAttribute("Helper")
+	helper = helper and (helper == H.Bandage.Name and H.Bandage or H.Cans)
+	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or helper.Short) or "", { ready = helper == H.Cans or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })

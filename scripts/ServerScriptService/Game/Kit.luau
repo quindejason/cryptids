@@ -37,7 +37,8 @@ function Kit.new(map, survivors)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
-	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
+	kit.helpers = require(script.Parent.Helpers).new(kit) -- the second pocket: a bandage, a string of cans
+	kit.topples = require(script.Parent.Topples)(kit) -- dead trees and other things to bring down behind you
 	return kit
 end
 
@@ -619,6 +620,8 @@ local Items = {
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
 	["Bag of salt"] = { piece = "CharmSalt", s = 1 },
+	Bandage = { piece = "HelperBandage", s = 1 }, -- the second pocket (Game/Helpers): art/source/helpers
+	["String of cans"] = { piece = "HelperCans", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	["Blue paint"] = { own = 1 }, -- Scenarios/Double
 	Bone = { piece = { "BoneThigh", "BoneArm" }, s = 1, tint = rgb(172, 156, 128) }, -- art/source/timber/bones.py. Long ones only: a piece of spine in the hand didn't read as a bone
@@ -786,13 +789,13 @@ function Kit:item(name, cf, look)
 	model.PrimaryPart:SetAttribute("Far", 32)
 	CollectionService:AddTag(model.PrimaryPart, "Near") -- Client/Usable
 	local t
-	local tool = self.charms:is(name) -- a flare, or what he can't stand: one of them at a time, and what you had stays here instead
+	local pocket = self:pocket(name) -- a flare or what he can't stand, or something for the second pocket: one of each at a time, and what you had stays here instead
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = tool and "You already have one" or "Your hands are full",
+		why = pocket and "You already have one" or "Your hands are full",
 		can = function(a)
-			if tool then
-				local held = self.charms:held(a)
+			if pocket then
+				local held = pocket:held(a)
 				return held ~= name and (a.player ~= nil or held == nil)
 			end
 			return a.carrying == nil
@@ -801,9 +804,9 @@ function Kit:item(name, cf, look)
 			self:sound("Pickup", model:GetPivot().Position, 0.8, 45)
 			t.remove()
 			model:Destroy()
-			if tool then
-				local had = self.charms:held(a)
-				self.charms:hold(a, name)
+			if pocket then
+				local had = pocket:held(a)
+				pocket:hold(a, name)
 				if had then
 					self:item(had, cf)
 				end
@@ -814,6 +817,11 @@ function Kit:item(name, cf, look)
 	})
 	t.item = name
 	return t
+end
+
+-- Where a thing goes: the flare's place (Game/Charms), the second pocket (Game/Helpers), or nil: into the hands
+function Kit:pocket(name)
+	return self.charms:is(name) and self.charms or self.helpers:is(name) and self.helpers or nil
 end
 
 -- Puts count items on random points, so every round is a new search.

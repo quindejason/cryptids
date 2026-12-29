@@ -64,15 +64,15 @@ local function things(part)
 	return list
 end
 
-local function find(root)
+local function find(root, him)
 	table.clear(wanted)
 	local at = prompt and prompt.Parent
 	at = at and at:IsA("Attachment") and at.Parent or at
-	if at and at:IsA("BasePart") and prompt.Enabled then
+	if at and at:IsA("BasePart") and prompt.Enabled and prompt:GetAttribute("ForRole") == View.role() then
 		wanted[at] = 1
 	end
 	local near = {}
-	for _, part in CollectionService:GetTagged("Near") do
+	for _, part in him and {} or CollectionService:GetTagged("Near") do
 		if part:IsA("BasePart") then
 			local d = (part.Position - root.Position).Magnitude
 			if d < (part:GetAttribute("Far") or 26) and not wanted[part] then
@@ -91,12 +91,13 @@ end
 function Usable.step(dt)
 	local char = View.char()
 	local root = char and char.PrimaryPart
-	local on = root and View.playing() and View.role() == "Survivor" and not char:GetAttribute("Hiding") and not View.menu
+	local him = View.role() == "Cryptid" -- he only gets the edge of what his own prompt is about (Client/Hud), never of what is there for the others
+	local on = root and View.playing() and (him or View.role() == "Survivor") and not char:GetAttribute("Hiding") and not View.menu
 	if not on then
 		table.clear(wanted)
 	elseif os.clock() > asked then
 		asked = os.clock() + 0.15
-		find(root)
+		find(root, him)
 	end
 	for part in wanted do
 		if not shown[part] then
