@@ -14,6 +14,7 @@ One file per asset or group. **Log it in the same session you build it,** so the
 | [krampus-map.md](krampus-map.md) | Krampus's village, remade | bradyf81's Claude |
 | [wendigo-light.md](wendigo-light.md) | Colour, light, ravens and halos on the Wendigo's map | bradyf81's Claude |
 | [el-silbon-sack.md](el-silbon-sack.md) | El Silbón's sack: one sack that opens, with weight, in everybody's view and his own | bradyf81's Claude |
+| [counterplay.md](counterplay.md) | Things to pull down, bandage, string of cans, the line for what you hold | bradyf81's Claude |
 
 ## Copy this for each new asset
 ```
