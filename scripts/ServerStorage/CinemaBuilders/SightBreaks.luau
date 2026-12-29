@@ -17,6 +17,7 @@ local GOAL, SPRINT, ROUND = 3, 19.5, 1.17
 local GRID, FAR = 12, 100
 local EYE, HEAD, CHEST = 7.5, 5, 3
 local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
+local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
 local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
 
@@ -248,6 +249,23 @@ return function(map, o)
 		return out
 	end
 
+	-- nobody runs off the map or into the river: only sides with ground to run on count
+	for _, s in spots do
+		s.side = table.create(8, 0)
+		for _, n in around(s.at, 52) do
+			if n[2] > 22 then
+				local v = n[1].at - s.at
+				local turn = math.deg(math.atan2(v.Z, v.X))
+				for k = 1, 8 do
+					if math.abs((turn - (k - 1) * 45 + 180) % 360 - 180) <= 32 then
+						s.side[k] += 1
+					end
+				end
+			end
+		end
+		rest()
+	end
+
 	-- leaves stop no ray, but nobody looks through a thicket: boxes stand in for them while we measure
 	local function measure()
 		local stand = Instance.new("Folder")
@@ -334,6 +352,9 @@ return function(map, o)
 			end
 			sees += far / 16
 			for k = 1, 8 do
+				if s.side[k] < SIDE then
+					continue
+				end
 				local t = s.best[k] * ROUND / SPRINT
 				all += 1
 				sum += t
@@ -346,6 +367,9 @@ return function(map, o)
 		local away = 0
 		for _, s in spots do
 			for k = 1, 8 do
+				if s.side[k] < SIDE then
+					continue
+				end
 				local fine = false
 				for _, c in s.cover do
 					if math.abs((c[2] - (k - 1) * 45 + 180) % 360 - 180) <= 45 then
@@ -490,7 +514,7 @@ return function(map, o)
 			local v = at - p.at
 			local turn = math.atan2(v.Z, v.X)
 			for k = 1, 8 do
-				if p.best[k] > goal and math.abs((math.deg(turn) - (k - 1) * 45 + 180) % 360 - 180) <= 42 then
+				if p.side[k] >= SIDE and p.best[k] > goal and math.abs((math.deg(turn) - (k - 1) * 45 + 180) % 360 - 180) <= 42 then
 					much += p.much
 					c += math.cos(2 * turn) * p.much
 					s += math.sin(2 * turn) * p.much
