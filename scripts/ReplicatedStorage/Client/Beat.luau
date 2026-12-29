@@ -454,6 +454,16 @@ function Beat.turn(b, dt)
 	return clock >= b.begins and Beat.inside(b, IN.Good - IN.Fine)
 end
 
+-- One short line in place of the rule, for whoever has their hands full (Client/Hud: "You are on his list for 30 seconds"). false: nobody would see it here
+function Beat.tell(text)
+	local b = now
+	if not b or b.ends or not ROUND[b.o.kind] or #text > 54 then -- the longest rule has 54 letters
+		return false
+	end
+	b.told, b.toldUntil = text, os.clock() + 3
+	return true
+end
+
 function Beat.step(dt)
 	local b = now
 	if not b then
@@ -521,7 +531,8 @@ function Beat.step(dt)
 	roundLine.Transparency, round.BackgroundTransparency = b.on and 0 or 0.65, b.on and 0.25 or 0.55
 	small.Position = UDim2.fromScale(touch and 0.455 or 0.5, 0.78) -- on a phone the end of the longest line lay under the round Call button
 	smallBelow(not b.o.quit)
-	smallLine.Text = line.Text
+	local told = b.told ~= nil and b.frame < b.toldUntil
+	smallLine.Text, smallLine.TextColor3 = told and b.told or line.Text, told and Color3.fromRGB(240, 104, 86) or View.Bone
 	smallTitle.Text = b.title or ""
 	local says = b.look and since < (b.was and 0.7 or 1) -- how it went, where the word stands, and it jumps a little: more for a perfect one
 	smallWord.Text = says and (b.was and b.look[1] or "MISS: LOUD") or b.o.word

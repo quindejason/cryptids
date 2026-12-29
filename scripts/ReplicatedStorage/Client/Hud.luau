@@ -408,7 +408,9 @@ local function busy()
 end
 function Hud.hint(text)
 	if busy() then
-		later = { text, os.clock() }
+		if not (View.tapping and require(script.Parent.Beat).tell(text)) then -- at work it stands beside the check: held back it was too old when they let go
+			later = { text, os.clock() }
+		end
 		return
 	end
 	hint.Text = text
