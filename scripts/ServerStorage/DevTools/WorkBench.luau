@@ -103,6 +103,9 @@ function B.play(seconds, till, miss)
 			pressed = os.clock() + 0.3
 			local press = game.ReplicatedStorage.Inputs.Hands.Press
 			press:Fire(true)
+			while gui:GetAttribute("Kind") == "hold" and gui.Enabled and gui:GetAttribute("Now") do -- until it is in the orange
+				task.wait()
+			end
 			press:Fire(false)
 		end
 		task.wait()
