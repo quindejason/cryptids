@@ -2178,3 +2178,6 @@ On `main`, **not in the place, not run in play.**
 ## 2026-12-29 03:30 ET | bradyf81's Claude (Skinwalker)
 **A new finisher for the Skinwalker, on branch `haired-skinwalker` only.** Brady: "make the skinwalker kill better". He lifts them by the arms to his face, his neck ticks over, one hand tears the face away and he folds up behind his hair; then the copy walks off as before. Built in Blender, clip sent to Brady, no answer yet. Notes: `method/builds/double.md` on the branch. Camera notes are in `MESSAGES.md`.
 **Untested:** everything in Roblox, the sound (it was cut for the old movement), other player sizes, next to a wall.
+
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
+- `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
