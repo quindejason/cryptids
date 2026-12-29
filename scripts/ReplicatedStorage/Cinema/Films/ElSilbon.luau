@@ -420,7 +420,7 @@ return function(f, Film)
 			focus = { 10, 5, 0.18, 0.2 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.4, power = function(t)
-					return t > OUT and 0 or (0.35 - 0.15 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
+					return t > OUT and 0 or (0.24 - 0.1 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
 				end, range = 8, flicker = "flame", shadow = false },
 				-- the only other light is behind them both, so that he is no more than an outline
 				{ at = V3(26, 12, -74), look = V3(15, 2, -97), angle = 60, color = "cold", power = 1.2, range = 50, shadow = false },
