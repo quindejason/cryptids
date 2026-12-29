@@ -1975,3 +1975,8 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Pulled out:** closet and outhouse on both maps, seen from inside, no errors.
 - **Bigfoot's film in the full game:** heads at the rope bridge have the colour of skin. In the two flood scenes the person with the lantern in front of the truck still glows white (shirt, trousers, arm): with the films thread.
 - **Not looked at:** a chest from outside with somebody in it, two real players, a phone, a controller, any sound by ear.
+
+### 2026-12-28 22:53 ET | bradyf81's Claude (all six opening films): Bigfoot's flood, a player's own clothes no longer burn white
+- "Max quality" saw it in the shared place with a real avatar: in the water before the truck (12 to 14 s, 31 to 33 s) shirt print, jeans and arm glowed. My test had only our own loggers in it.
+- **Two causes, both tried there by hand:** the truck's headlights (2.4, now 0.84 in those two scenes) and a player's own white clothes. `People.soften` now also darkens those, to the same 0.52, only for real avatars and only in films that call it (Bigfoot's). With both, face, print and jeans can be seen at 12 s. With the headlights at full power skin still glowed at 31 s.
+- **Not run as finished code yet:** a look at 12 s and 31 s once it is installed.

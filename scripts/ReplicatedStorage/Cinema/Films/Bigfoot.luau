@@ -327,7 +327,7 @@ return function(f, Film)
 	local function flooded(t)
 		dim(3, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
-		headlights(1)
+		headlights(0.35) -- at full power whoever stands in front of the truck is a white glow
 		driver(cf, t, spot(road, 0, 3, 0))
 		if f.cast[you] then -- in up to his waist in the middle of the road, slower and slower, and then he stands
 			local gone = 5.5 * (1 - exp(-max(t + 0.8, 0) * 0.7))
@@ -474,7 +474,7 @@ return function(f, Film)
 		end
 		dim(7, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
-		headlights(1)
+		headlights(0.35) -- at full power whoever stands in front of the truck is a white glow
 		driver(cf, t, spot(road, 0, 3, 0):Lerp(TREE, ramp(t, STOP + 0.3, STOP + 0.8)))
 		if f.cast[you] then -- the road comes out of the water in front of him, and he walks out on it. Then he has heard it too
 			local far = 7 * ramp(t, 1.8, 4.5)

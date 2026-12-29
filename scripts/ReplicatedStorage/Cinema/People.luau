@@ -284,6 +284,7 @@ function make(look, userId)
 			else
 				bare(m)
 				soften(m)
+				m:SetAttribute("Own", true)
 			end
 			return m
 		end
@@ -326,8 +327,19 @@ end
 -- A film on a map with a wide open lens (Bigfoot's) needs everybody's skin darker still: 0.7 was a white glow there, 0.52 is a face.
 function People.soften(f, names, limit)
 	for _, name in names do
-		if f.cast[name] then
-			soften(f.cast[name].model, limit)
+		local m = f.cast[name] and f.cast[name].model
+		if m then
+			soften(m, limit)
+		end
+		-- What players wear themselves can be pure white, and burns just like skin. The clothes of our own people are dark enough already.
+		for _, d in m and m:GetAttribute("Own") and m:GetDescendants() or {} do
+			if d:IsA("SurfaceAppearance") then
+				d.Color = d.Color:Lerp(Color3.new(), 1 - limit)
+			elseif d:IsA("SpecialMesh") then
+				d.VertexColor *= limit
+			elseif d:IsA("Clothing") or d:IsA("ShirtGraphic") then
+				d.Color3 = d.Color3:Lerp(Color3.new(), 1 - limit)
+			end
 		end
 	end
 end
