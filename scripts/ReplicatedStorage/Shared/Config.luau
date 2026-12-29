@@ -76,23 +76,23 @@ Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
 -- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
--- seconds. Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3,
+-- seconds. Far: it only sees them go in from so many studs, and Front: only in front of it (1 straight ahead, 0.5 = 60 degrees to a side). Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
 	Crack = 0.04, Cracks = { Tomb = 0.22, Chest = 0.07, Confessional = 0.2 } }
 
--- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). Brady, 29 Dec 2026: the bar of a task fills by itself, very slowly, "like 4x the intended time", and the checks
--- speed it up: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk".
--- "with half goods, 40% fines, 10% perfects, no misses you finish in 23s ... with a couple of misses like 1-2 misses per task ideally", "without being too hard or complex".
--- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar: half of the 15, 10, 7.5
--- and 5 % he first named, or 23 s would be a check every 3 s, and he doesn't want to wait for them.
--- Final: in a last one so much of that. Beat: seconds from one check to the next. Rest and Miss: the pause after a good one and after a missed one.
+-- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). The bar of a task fills by itself, and skill checks speed it up: "you dont NEED to do the skill checks, but they
+-- speed up ur progress but they are also a lil hard and its a risk" (Brady, 29 Dec 2026, 00:37 ET). "with half goods, 40% fines, 10% perfects, no misses you finish in 23s".
+-- Since 03:00 ET a check pops up only now and then: "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every
+-- like 4-5 seconds but keep the other mechancis js change the numbers". So each one is worth all he first named: 15, 10, 7.5 and minus 5 %.
+-- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar. Final: in a last one so
+-- much of that. Every: seconds from one check to the next, somewhere in between, so nobody can tap along.
 -- Within: how near the middle, in seconds. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
--- Worked out: 23 s with his mix, 26 s with one or two misses, 16 s for one who never leaves the middle, 92 s for one who presses nothing. A last one: 1 minute, 68 s, 43 s, 4 minutes.
-Config.Tasks = { Takes = { 23, 60 }, Alone = 4, Gives = { Perfect = 0.075, Good = 0.05, Fine = 0.0375, Miss = -0.025 }, Final = 0.39, Beat = 1.5, Rest = 0.2, Miss = 0.7,
+-- Worked out: 23 s with his mix, 25 s for an ordinary player, 18 s for one who never leaves the middle, 46 s for one who presses nothing. A last one: 61, 65, 47, 122 s.
+Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = -0.05 }, Final = 0.39, Every = { 4, 5 },
 	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
@@ -116,17 +116,14 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Heart = { "A heart", 2000 },
 	Machine = { "A machine", 130 },
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
--- Rest: times the wait after an ability. After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
--- Until then five of them had a list of their own for the first (Few): what was more than the group is in their own numbers now
+-- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
 Config.Group = {
-	Rest = { 1.5, 1.5, 1.35, 1.15, 1, 0.88, 0.76 },
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
@@ -134,8 +131,12 @@ function Config.group(what, survivors)
 	local list = Config.Group[what]
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
-function Config.rest(_, seconds, survivors)
-	return seconds * Config.group("Rest", survivors)
+-- How long his abilities rest, by survivors at the start: times Config.Cryptids.<id>.Few, only where it is written. The powerful ones rest as long as in version 683, what somebody can get out
+-- of by themselves comes back sooner: the chain (break it), the Count (stand still), the Wendigo's voices (don't go) (Brady, 29 Dec 2026, 03:33 and 03:35 ET: "things that have any
+-- easy way out ... u should lower the cooldown", "keep cooldowns mostly the same ... the more powerful ones can stay"). Nothing rests longer than in 683, for no group
+function Config.rest(id, seconds, survivors)
+	local few = Config.Cryptids[id].Few
+	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
 end
 
 Config.Kill = {
@@ -216,10 +217,10 @@ Config.Charms = {
 	},
 }
 
--- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
+-- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Burst = 3 }
 
 -- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
 -- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
@@ -374,13 +375,14 @@ Config.Cryptids = {
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
+		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
 		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
 		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
 		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
-		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less. Cooldown: 32 until then
+		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 38, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 32, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
 			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
@@ -404,7 +406,11 @@ Config.Cryptids = {
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Ability = { Name = "Whiteout", Cooldown = 32, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
+		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
+		-- Only survivors see less in it since 29 Dec 2026 (Brady: "decrease whiteout visibility for players"). Blinds: the air lets them see so many times as far as before, 0.5 is as
+		-- thick as it gets. Snow: how hard it blows in their faces, 1 = the Wendigo's storm. Measured together: the Yeti to about 22 studs (40), a person to 27 (45).
+		-- Sees: he sees so many times as far as they did before
+		Ability = { Name = "Whiteout", Cooldown = 32, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
@@ -436,8 +442,9 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Wider = 0.08, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 20 s, 15 with seven
-	Ability = { Name = "Count", Cooldown = 20, Pace = 0.35, -- Pace: how much of his speed is left while he counts
+	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 18 s, 10.8 with seven (23 and 13.8 before 29 Dec)
+	Few = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 }, -- Config.rest
+	Ability = { Name = "Count", Cooldown = 18, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. Whoever moves while you count is marked, through every wall. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
@@ -464,7 +471,7 @@ Config.Cryptids.Wendigo = {
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
+	Ability = { Name = "Voices", Cooldown = 10, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
@@ -500,11 +507,12 @@ Config.Cryptids.Krampus = {
 	-- Worked out, 28 Dec 2026: he walked at them with half his speed while he pulled (Pace 0.5, Reel 7), 15 studs a second together, so everybody was in reach of
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
-	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds). So 24 s: 36 with two, 18 with seven
-	Ability = { Name = "Chain", Cooldown = 24, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
-		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
+	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
+	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
+	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Look at somebody until the brackets close, then throw. It reels them in. Walls and trees break it" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
