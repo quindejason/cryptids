@@ -256,9 +256,24 @@ end
 -- One map from end to end, in the background (see B.run): every job once as a person does it, one of the finals, then everything about leaving (RoundBench.leavers).
 -- B.map(R, "Wendigo", { "Buried", "SignalFire" }, { "Coal", "HandCar" })
 function B.map(R, id, jobs, finals, leaves)
+	local function start(n) -- the tasks as the round begins, and how many places are open for them
+		local s = R.H.round(id, "Survivor", n, true)
+		task.wait(2)
+		local open = game.ReplicatedStorage:FindFirstChild("Open")
+		local State = game.ReplicatedStorage.State
+		return string.format("%s | %d survivors: %s, Longer %s | %s", s, n, tostring(State:GetAttribute("Tasks")), tostring(State:GetAttribute("Longer")),
+			open and open.Value:match("([^\n]*)\n?$") or "")
+	end
 	local list = {
 		function()
-			local s = R.H.round(id, "Survivor", 2, true)
+			local s = start(7)
+			R.dev:FireServer("Perk", "God", true)
+			local at = jobs[1] and B.at(jobs[1], R.H) or "no "
+			task.wait(1)
+			return s .. "\nwith seven: " .. at .. " " .. (at:sub(1, 3) == "no " and "" or B.play(75, nil, nil, 0.09))
+		end,
+		function()
+			local s = start(2)
 			R.dev:FireServer("Perk", "God", true)
 			R.dev:FireServer("Clock", 1500)
 			return s
