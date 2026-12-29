@@ -13,7 +13,7 @@ purse = read("Client/Purse.luau")
 piece = lambda a, b: purse[purse.index(a):purse.index(b)]
 code = [(here / "mock.luau").read_text(), "local function mod(f) return f() end"]
 code.append("game = { GetService = function() return { IsStudio = function() return false end } end } Random = { new = function() return {} end } Vector3 = { new = function() return {} end } CFrame = Vector3")
-art = read("Shared/Art.luau").replace("LegendMaps = nil", 'LegendMaps = "legend_maps"')
+art = read("Shared/Art.luau")
 code.append("local Art = mod(function()\n%s\nend)\nlocal Config = mod(function()\n%s\nend)\nlocal Legends = mod(function()\n%s\nend)\nlocal Files = mod(function()\n%s\nend)" % (art, read("Shared/Config.luau"), read("Shared/Legends.luau"), read("Shared/Files.luau")))
 vs = read("Client/View.luau"); part = lambda a, b: vs[vs.index(a):vs.index(b)]
 code.append("local View = { Art = Art, Config = Config }\n" + part("View.Bone", "local State, Art") + part("function View.make", "function View.screen") + part("function View.frame", "function View.group") + part("local function label", "-- Ivory letters")
@@ -30,7 +30,7 @@ if not line: sys.exit("the page did not run:\n" + r.stdout[-1500:] + r.stderr[-1
 tree = json.loads(line[0][2:])
 data = lambda p: "data:image/png;base64," + base64.b64encode((U / p).read_bytes()).decode()
 ids = {m[2]: m[1] for m in re.finditer(r'(\w+) = "(rbxassetid://\d+)"', art)}
-pics = {"legend_maps": ("legend_maps.png", 1024, 600), "Paper": ("paper.png", 768, 1024), "Scrap": ("scrap.png", 768, 256), "Icons": ("icons.png", 512, 512)}
+pics = {"LegendMaps": ("legend_maps.png", 1024, 600), "Paper": ("paper.png", 768, 1024), "Scrap": ("scrap.png", 768, 256), "Icons": ("icons.png", 512, 512)}
 for n in re.findall(r"\d{9,}", art[art.index("Art.Symbols"):art.index("Art.Symbols") + 120])[:1] + re.findall(r"\d{9,}", art[art.index("Art.Symbols"):art.index("Art.Symbols") + 120])[1:2]:
     pics["rbxassetid://" + n] = ("symbols%d.png" % (1 + [*re.findall(r"\d{9,}", art[art.index("Art.Symbols"):art.index("Art.Symbols") + 120])].index(n)), 512, 768)
 rgb = lambda c, t=0: "rgba(%g,%g,%g,%g)" % (c["R"], c["G"], c["B"], 1 - (t or 0))
