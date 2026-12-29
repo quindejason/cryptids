@@ -2,9 +2,9 @@
 --[[ The new counterplay on the maps (Brady, 29 Dec 2026), for the shared place and for every test copy alike. While editing, after the scripts are in and AFTER StepTwo:
 
          _G.S = {} task.spawn(function() require(game.ServerStorage.CinemaBuilders.StepThree:Clone())(_G.S) end)
-         return table.concat(_G.S, "\n")        -- a few seconds, until the last line is ALL DONE
+         return table.concat(_G.S, "\n")        -- 1 to 2 minutes a map, until the last line is ALL DONE
 
-     All three model kits come in from the group's assets (PullKit 119167627605937, PullKit2 123329354221030, HelperKit 104197188084739), then for each of the six maps that is there RockSeats (rocks that hang in the air come down) and PullDowns. Last ShopThings: it needs the haired Skinwalker's body (`Body`).
+     All three model kits come in from the group's assets (PullKit 119167627605937, PullKit2 123329354221030, HelperKit 104197188084739), then for each of the six maps that is there RockSeats (rocks that hang in the air come down), SightBreaks (the maps less open) and PullDowns. Last ShopThings: it needs the haired Skinwalker's body (`Body`).
      It takes its own pieces away first, so it may run again, and has to after every change to a map's houses. Right is "Nobody further than" about 60 studs from one and "Missing models: none". ]]
 local ServerStorage = game:GetService("ServerStorage")
 local MAPS = { "Bigfoot", "ElSilbon", "Krampus", "Yeti", "Double", "Wendigo" }
@@ -45,6 +45,9 @@ return function(said, only)
 		if map and (not only or only[id]) then
 			step(id .. " rocks", function() -- before the pull-downs, they look for room beside them
 				return require(builders.RockSeats:Clone())(map)
+			end)
+			step(id .. " view", function() -- large things that block the view, rows to climb over. 1 to 2 minutes a map; its numbers before and after are in the answer
+				return require(builders.SightBreaks:Clone())(map)
 			end)
 			step(id, function()
 				local on = require(game:GetService("ReplicatedStorage").Shared.Config:Clone()).Topples.On
