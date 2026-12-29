@@ -309,9 +309,10 @@ Config.Cryptids = {
 		Called = "Bigfoot",
 		Place = "Widow Fork, California",
 		Year = 1958,
-		-- 16 until 28 Dec 2026. One steady speed: 2.5 slower than somebody who sprints, 3.5 faster than somebody out of breath. 25 studs behind, he has them after
-		-- about 20 seconds over open ground. A long chase is balanced by what they do (cover, fences, breath) and by what a blow costs him, not by his breath
-		Speed = 17,
+		-- One steady speed for each monster, and not the same for all (Brady, 28 Dec 2026: a kit that is too strong may be paid for with speed). 17 is the middle: 2.5 slower
+		-- than somebody who sprints, 3.5 faster than somebody out of breath. From 10 studs behind over open ground he has them after 17 seconds at 17 and after 20 at 16.4.
+		-- 17 until then: his slam stops everybody near him, and of 28 bots in rounds of four one got away, of 14 in rounds of seven six
+		Speed = 16.4,
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
@@ -340,7 +341,8 @@ Config.Cryptids = {
 		Name = "Yeti",
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
-		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
+		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
+		Speed = 16.6,
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past

@@ -1885,3 +1885,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Four survivors against Bigfoot have 12 tasks instead of 14** (in version 669). Two bot rounds: 316 and 335 s, 10 and 11 of 12 done, nobody away.
 - **`CinemaBuilders/ForkMends`:** furniture out of windows and walls in four houses, lanterns onto the ground. Run and looked at in a test copy, with the opening film and a rip-out of the moved closet frame by frame. Not in the shared place yet: after the playtest.
 - **Not tested:** real players, a phone, the new speeds.
+
+### 2026-12-28 21:12 ET | bradyf81's Claude (max quality)
+**Not every monster is equally fast any more: Bigfoot 16.4, the Yeti 16.6, the others 17.** Brady, 20:26: "based on how strong a monster is u can change their speed stat, like not all monsters need to be the same speed if their kit makes them too strong". Both were too strong for small groups in every bot round of today (`TODO.md`). Worked out: from 10 studs behind over open ground Bigfoot now needs 20 seconds instead of 17 to be level with somebody who sprints and then runs out of breath, the Yeti 19 instead of 14. **On `main`, not in the shared place and not tried yet.** The rounds are asked for in `MESSAGES.md`.
