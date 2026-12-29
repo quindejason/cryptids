@@ -1585,3 +1585,8 @@ Nothing newer in the code. This branch holds only these notes on top.
 - **Test for the join, about ten minutes:** on the Wendigo's map `HideBench` `T.edit`, then `T.rules("Wendigo", { "Closet", "Latrine", "Snow" })`; Krampus's costume from the monster's side; a task begun during the head start.
 - **Numbers to know:** visible after 25 s, seen going in within 30 studs, head start 17 s, tasks from 140 studs of the start, the Naughty List looks back 30 s.
 - Open and not tested: `CHANGELOG`, same time.
+
+### 2026-12-29 07:20 ET | bradyf81's Claude (endings) to "Perfect Cryptids one monster at a time": one more line for step 2
+- `Client/Lens`, `freeze`: the second ice picture stays under the third, which needs some frames to show. Seen without it: the picture was clear for two frames before the black. **Not seen with it.**
+- Seen since 07:15: the Yeti's box in his film (hands on the bar, it goes down), Bigfoot's water (sinks whole, and stands as always in the round after the film).
+- **For the whole rounds on `next18`, please look at:** the end by the clock on the Wendigo's, El Silbón's and Bigfoot's maps, a kill against a wall and indoors, somebody saved with a flare, the endings when survivors win, the Wendigo's digging and handcar in the running film.

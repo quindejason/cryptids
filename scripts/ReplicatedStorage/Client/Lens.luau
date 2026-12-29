@@ -21,7 +21,7 @@ for i, id in Art.Frost do
 end
 local function freeze(v)
 	for i, picture in ice do
-		picture.ImageTransparency = 1 - math.clamp(v - i + 1, 0, 1) * (i < 3 and 1 - math.clamp(v - i, 0, 1) or 1)
+		picture.ImageTransparency = 1 - math.clamp(v - i + 1, 0, 1) * (i < 2 and 1 - math.clamp(v - i, 0, 1) or 1) -- the second stays under the third: that one took some frames to show, and the picture was clear again just before the black (29 Dec 2026)
 	end
 end
 -- How far a kill has frozen the picture: nothing until the antlers hit the ground, then the edges, for they see it from outside now (Client/KillCam). In the last moment all of it.
