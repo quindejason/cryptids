@@ -104,7 +104,7 @@ local function driven(stage, tower)
 			whirl.Rate = t > 0.9 and t < 2.7 and 70 or 0
 			if t > 2.25 and not gone then
 				gone = true
-				Sounds.at("Wind", snow.Position, 0.9, 400, 1.3)
+				Sounds.at("WindGust", snow.Position, 0.9, 400, 1.3)
 				Sounds.at("KrampusRoar", snow.Position, 0.7, 400, 1.15)
 				whirl:Emit(34)
 				if basket then

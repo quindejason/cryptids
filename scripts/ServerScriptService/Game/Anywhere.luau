@@ -4,7 +4,6 @@
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
        told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
        a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
-       long = true there: in a big lobby every piece of work takes longer too (LONG), because seven people share the ways between the places
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
        jobs:close(i, fn)  what to do with what is left of kind i once enough of it is done
@@ -38,9 +37,7 @@ local SAYS = {
 -- Of each kind, by survivors at the start, 1 to 7. Brady's playtest of 28 Dec 2026: rounds were over far too early, "balanced with 2 and with 7". Never more than MOST or
 -- what the map says (most), because it needs most + 1 places of each kind. each = a map or a kind that counts by itself, for everybody in the lobby, him included
 local COUNT, LEAST, MOST = { 2, 3, 4, 5, 5, 5, 5 }, 2, 5
--- Seven were done faster than two or four (bots, 28 Dec 2026: 251 seconds against 322 and 272): so many times as long is a job, by survivors at the start.
--- More places come first (Brady, the same day: "ensure that u didn't JUST make tasks longer but also added more"), this is what the map has no places left for
-local LONG = { 1, 1, 1, 1.15, 1.3, 1.45, 1.6 }
+-- How long a job takes doesn't depend on the lobby any more: 15 to 25 seconds, a last one a minute (Brady, 28 Dec 2026, Config.Tasks)
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 
@@ -49,8 +46,6 @@ Anywhere.__index = Anywhere
 
 function Anywhere.new(kit, text, kinds, o)
 	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(o and o.each and math.round(o.each * (kit.n + 1)) or COUNT[math.clamp(kit.n, 1, #COUNT)], LEAST, o and o.most or MOST) }, Anywhere)
-	kit.long = o and o.long and LONG[math.clamp(kit.n, 1, #LONG)] or 1
-	State:SetAttribute("Long", kit.long) -- Client/Work counts taps with it
 	for _, k in kinds do
 		k.got = 0
 		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other

@@ -832,7 +832,7 @@ return function(centre, id)
 						local hinge = foot * CF(0, 0.75, -1.2)
 						local p = b:prop("Topple" .. topples, V3(2.6, 16.6, 2.6), hinge * CF(0, 8.5, 1.2), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
 						p.PivotOffset = CF(0, -8.5, -1.2)
-						f:lay("Topple", hinge, 1, { into = p })
+						f:lay("Topple", hinge * CF(0, 0, 2.4), 1, { into = p }) -- its trunk is 1.2 off to the wrong side in the model: it stood beside its stump (Brady, 28 Dec 2026, "whats goign on here"). The standing map: CinemaBuilders/PalmMends
 						local tip = foot * CF(0, 0, -16)
 						local far = b.centre.Y + math.max(b:y(tip.X - b.centre.X, tip.Z - b.centre.Z), WATER - 0.6) + 1.5 - (hinge.Y - 1.2) -- its top comes to lie there
 						p:SetAttribute("Fall", hinge * deg(-90 + math.deg(math.atan2(far, 15.5))))

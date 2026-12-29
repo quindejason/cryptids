@@ -5,7 +5,9 @@
                              Skinwalker: "Boards", "Unearth", "TruckStart". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
        B.show("Buried", H)   the whole job for a video, half through your eyes and half from outside
        B.still()             on the server: the bots leave the work to you
-       B.play(12)            does it, held or tapped, and says how long it took. B.play(12, 2): lets go after 2 seconds, or after 2 good taps ]]
+       B.play(90)            does it with one press and then every check, and says how long it took. B.play(90, 2): stops after 2 good ones (E)
+                             B.play(90, nil, 0.1): misses one in ten, as a person does
+       B.all(H)              on every map: how long each kind of job on it takes, one line each ]]
 local player = game:GetService("Players").LocalPlayer
 local B = {}
 
@@ -64,9 +66,9 @@ function B.prompt()
 	end
 	return best
 end
--- Does the job in front of you as a person would. seconds = no longer than that. For a held one let go after `till` seconds, if given; for taps stop after `till` good ones.
+-- Does the job in front of you as a person would. seconds = no longer than that. Stops after `till` good ones, if given. miss = how often it presses too early
 -- Every line of the answer: seconds, how far (0 to 1)
-function B.play(seconds, till)
+function B.play(seconds, till, miss)
 	local p = B.prompt()
 	if not p then
 		return "nothing to do here"
@@ -75,12 +77,10 @@ function B.play(seconds, till)
 	local link = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(kind)
 		slips += kind == "Slip" and 1 or 0
 	end)
-	local held, last, good = p:GetAttribute("Job"), -1, 0
+	local last, good, wrong = -1, 0, 0
 	p:InputHoldBegin()
-	if not held then
-		task.wait(0.1)
-		p:InputHoldEnd()
-	end
+	task.wait(0.1)
+	p:InputHoldEnd()
 	local gui = player.PlayerGui.Beat
 	local pressed = 0
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
@@ -89,25 +89,39 @@ function B.play(seconds, till)
 			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
 			last = far
 		end
-		if held and till and os.clock() - from > till then
-			break
-		end
 		if gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
-			if till and not held and good >= till then
+			if till and good >= till then
+				require(game.ReplicatedStorage.Client.Work).stop()
 				break
 			end
-			pressed, good = os.clock() + 0.6, good + 1
+			if miss and math.random() < miss then -- a hand that comes too late
+				task.wait(0.6)
+				wrong += 1
+			else
+				good += 1
+			end
+			pressed = os.clock() + 0.3
 			local press = game.ReplicatedStorage.Inputs.Hands.Press
 			press:Fire(true)
 			press:Fire(false)
 		end
 		task.wait()
 	end
-	if held then
-		p:InputHoldEnd()
-	end
 	link:Disconnect()
-	return string.format("%.1f s, %d slips, %s: %s", os.clock() - from, slips, p.Parent and "open" or "done", table.concat(out, " "))
+	return string.format("%.1f s, %d good, %d slips heard, %s: %s", os.clock() - from, good, slips, p.Parent and "open" or "done", table.concat(out, " "))
+end
+
+-- Every kind of job that is open on this map now, one of each
+function B.all(H)
+	local out = {}
+	for name, job in require(game.ReplicatedStorage.Shared.Jobs) do
+		if type(job) == "table" and B.find(name) then
+			local at = B.at(name, H)
+			table.insert(out, name .. ": meant to be " .. math.round(job.seconds) .. " s, " .. (at:find("^no ") and at or B.play(120, nil, 0.1)))
+			task.wait(1.5)
+		end
+	end
+	return table.concat(out, "\n")
 end
 
 -- Your own body from outside, or back to your own eyes: B.outside(part), B.outside(nil). To the side of you and the thing, whichever side is free
@@ -173,7 +187,7 @@ function B.show(name, H)
 			task.wait()
 		end
 	end)
-	local ok, said = pcall(B.play, 20)
+	local ok, said = pcall(B.play, 90)
 	task.wait(1.2)
 	busy, B.out = false, nil
 	B.outside(nil)

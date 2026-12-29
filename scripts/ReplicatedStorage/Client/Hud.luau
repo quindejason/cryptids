@@ -285,7 +285,6 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
-		View.finger = input
 		current:InputHoldBegin()
 	end
 end)
@@ -303,7 +302,6 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
-	local current = View.holding or current -- what you hold stays, wherever you look
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
 	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
 	ok = ok and not View.searching and not View.tapping
@@ -314,26 +312,23 @@ local function showPrompt()
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
-	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
-	local busy = job and View.holding ~= nil
-	if job then
-		promptObject.Text, promptObject.Visible = not busy and "Hold" or View.char().Humanoid.MoveDirection.Magnitude > 0.1 and "Stand still" or "Keep holding", true
+	local begun = current:GetAttribute("Job") == true and current:GetAttribute("Work") or 0 -- somebody has begun it: it goes on from there (Game/Kit)
+	if begun > 0 then
+		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
-	promptObject.TextTransparency = job and 0 or 0.3
-	promptText.TextColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
-	promptBar.Size, promptBar.Position = UDim2.fromOffset(job and 300 or 220, job and 10 or 3), UDim2.new(0.5, job and -150 or -110, 0, 64)
-	promptFill.BackgroundColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, 64)
+	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	setPromptKey(pad and current.GamepadKeyCode or View.touch() and (job and "Hold" or "Tap") or current.KeyboardKeyCode)
+	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
 	local fraction = 0
-	if job then
-		fraction = View.char():GetAttribute("WorkDone") or current:GetAttribute("Work") or 0
+	if begun > 0 then
+		fraction = begun
 	elseif current:GetAttribute("Station") then
 		fraction = current.Parent:GetAttribute("Work") or 0
 	elseif holdStart and current.HoldDuration > 0 then
 		fraction = (os.clock() - holdStart) / current.HoldDuration
 	end
-	promptBar.Visible = job and (busy or fraction > 0) or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
+	promptBar.Visible = begun > 0 or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
 	promptFill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -659,7 +654,7 @@ function Hud.step(dt)
 		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
 	end
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
-	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or View.holding and 0.45 or 0.58) -- below an open chest, not across it. Above the skill check while they hold something
+	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it.
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
 	band.ImageTransparency, hintBand.ImageTransparency = FAINT + (1 - FAINT) * announce.TextTransparency, FAINT + (1 - FAINT) * hint.TextTransparency
