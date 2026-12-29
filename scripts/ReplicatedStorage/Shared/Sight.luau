@@ -74,7 +74,7 @@ function Sight.clear(root, prompt, loose)
 			end
 		end
 	end
-	local out = part:GetAttribute("Out") -- a hiding place: whoever sees the ground in front of it can get in. The way under a bed is behind its mattress
+	local out = part:GetAttribute("Eye") and part:GetAttribute("Out") -- chests have an Out as well, and there it let them be opened round the corner of a wall. A hiding place: whoever sees the ground in front of it can get in. The way under a bed is behind its mattress
 	local door = typeof(out) == "CFrame" and out.Position + Vector3.new(0, 1.5, 0)
 	for _, eye in from do
 		if door and free(eye, door, part, model) then
