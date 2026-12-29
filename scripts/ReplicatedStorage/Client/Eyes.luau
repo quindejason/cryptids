@@ -278,6 +278,9 @@ function Eyes.step(dt)
 		elseif alive and (role == "Survivor" or View.face() and not char:GetAttribute("Killing")) then
 			setMode("Survivor")
 			hum = View.face() and View.face():FindFirstChildOfClass("Humanoid") or hum
+			if View.face() then -- setMode has just taken it back, and Roblox's camera sets it only once: its body stood still while it looked round (Brady, 29 Dec 2026)
+				settings().RotationType = Enum.RotationType.CameraRelative
+			end
 			local speed = char.PrimaryPart and (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
 			local sprint = char:GetAttribute("Sprinting")
 			local them = View.cryptid()
