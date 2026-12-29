@@ -148,7 +148,7 @@ function write(pieces)
 	for name, p in pieces do
 		local b = {}
 		for k, v in p.bones do table.insert(b, string.format('"%s":%s', k, numbers(v[1].Transform or CFrame.identity))) end
-		table.insert(o, string.format('"%s":{"at":%s,"glow":%.3f,"bones":{%s}}', name, numbers(p.part.CFrame), p.skin and p.skin.EmissiveStrength or 1, table.concat(b, ",")))
+		table.insert(o, string.format('"%s":{"at":%s,"glow":%.3f,"fade":%.2f,"bones":{%s}}', name, numbers(p.part.CFrame), p.skin and p.skin.EmissiveStrength or 1, p.part.Transparency or 0, table.concat(b, ",")))
 	end
 	print("{" .. table.concat(o, ",") .. "}")
 end

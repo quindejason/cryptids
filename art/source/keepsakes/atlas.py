@@ -67,7 +67,7 @@ def make(out, name, file, parts, sheet):
         me = bpy.data.meshes.new(k); me.from_pydata([tuple(map(float, q)) for q in s.v], [], s.f); me.update(); uv = me.uv_layers.new(name="UVMap")
         for l in me.loops: uv.data[l.index].uv = s.t[l.vertex_index]
         for p in me.polygons: p.use_smooth = True
-        me.set_sharp_from_angle(angle=math.radians(38)); ob = bpy.data.objects.new(k, me); bpy.context.collection.objects.link(ob); me.materials.append(mat)
+        me.set_sharp_from_angle(angle=math.radians(getattr(s, "sharp", 38))); ob = bpy.data.objects.new(k, me); bpy.context.collection.objects.link(ob); me.materials.append(mat)
         print("TRIS", k, sum(len(p.vertices) - 2 for p in me.polygons))
         if bones:
             g = {b: ob.vertex_groups.new(name=b) for b in bones}

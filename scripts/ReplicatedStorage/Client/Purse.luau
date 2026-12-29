@@ -19,7 +19,8 @@ local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
 local Crows = require(script.Parent.Crows)
 local Ash = require(script.Parent.Ash)
-local Shown = { Crows = true, Burnt = true } -- the catches that have a body to show; the others are a flat picture
+local CaseFile = require(script.Parent.CaseFile)
+local Shown = { Crows = true, Burnt = true, Closed = true } -- the catches that have a body to show; the others are a flat picture
 local Lines = require(script.Parent.Lines)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
@@ -597,6 +598,9 @@ local function thing(look)
 	elseif look.Kind == "Catches" and look.Key == "Burnt" then -- on its feet, its hand out to whoever looks
 		Ash.still(model, CFrame.identity, 1.52)
 		return model, CFrame.lookAt(Vector3.new(-1.9, 3.9, -7.6), Vector3.new(0.35, 3.5, -1.2))
+	elseif look.Kind == "Catches" and look.Key == "Closed" then -- somebody pushes from inside, and the iron hangs over them
+		CaseFile.still(model, CFrame.identity)
+		return model, CFrame.lookAt(Vector3.new(-5.2, 6.8, -13.5), Vector3.new(0, 3.1, 0))
 	elseif look.For then
 		local from = Looks.body(look.For, look.Key)
 		if not from then

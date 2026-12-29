@@ -2,7 +2,7 @@
      is on the monster's body (attribute Catch, Game/Purse.dress). Only something to see and hear: it hides nobody, lights nothing up for longer than a
      moment, and lasts at most 4 seconds.
        Catches.show(monster, victim)     from Client/Effects, when somebody is dead
-       Catches.step()                    every frame: the crows fly, the ash walks; your own monster's air (Looks.breathe) is not in front of your own eyes ]]
+       Catches.step()                    every frame: the crows fly, the ash walks, the file shuts; your own monster's air (Looks.breathe) is not in front of your own eyes ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -10,6 +10,7 @@ local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Crows = require(script.Parent.Crows)
 local Ash = require(script.Parent.Ash)
+local CaseFile = require(script.Parent.CaseFile)
 
 local Catches = {}
 local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
@@ -60,7 +61,10 @@ function Kinds.Moths2(at)
 	})
 	Sounds.at("Flap", at, 0.5, 60, 1.9)
 end
-function Kinds.Closed(at) -- the archive's own stamp comes down on them, shakes, and stays for a breath
+function Kinds.Closed(at, from) -- the archive's own file shuts on them, and the iron closes it: Client/CaseFile. Without its pieces only the stamp comes down
+	if CaseFile.start(floor(at), from or at + V3(0, 0, -6)) then
+		return
+	end
 	local p = spot(at + V3(0, 2.4, 0), Vector3.one * 0.2)
 	local b = View.make("BillboardGui", { Name = "Stamp", Adornee = p, Size = UDim2.fromScale(8.4, 1.72), LightInfluence = 0, MaxDistance = 120, ResetOnSpawn = false }, View.player:WaitForChild("PlayerGui"))
 	local i = View.image(b, View.Art.StampClosed, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ImageTransparency = 1, Rotation = -4, ScaleType = Enum.ScaleType.Fit })
@@ -111,6 +115,7 @@ Catches.kinds = Kinds -- to look at one in Studio: Catches.kinds.Crows(position)
 function Catches.step(dt)
 	Crows.step()
 	Ash.step(dt)
+	CaseFile.step(dt)
 	-- What hangs in the air around a monster's look: not before the monster's own eyes, and not while it goes about in somebody's skin
 	for _, m in View.actors("Cryptid") do
 		local air = m:FindFirstChild("LookAir", true)
