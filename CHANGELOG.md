@@ -2538,3 +2538,13 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 ### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
 - Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
 - Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
+
+### 2026-12-29 17:58 ET | bradyf81's Claude (shop and menus) | On sale: everything for Robux (Brady, 13:09 ET: "Yes as soon as anything is ready u can publish it")
+- After 722 was confirmed as the published version (list on the dashboard): 15 shop products, four boosts and the pass "Pick your monster" are on sale at the prices of `plan/ROBUX-PRODUCTS.md`, managed pricing off. The old Boost Odds (29) is off sale. Second monster and 2x Odds stay off. The four boosts are unlisted on the game's page.
+- New pictures with the hairless Skinwalker for The drowned one and All six monsters, both approved by Roblox before the two went on sale.
+- **Checked:** `python3 tools/products_check.py --onsale`: all right but Second monster, which is meant to be off. **Not checked:** the prices seen from inside the live game.
+
+### 2026-12-29 17:58 ET | bradyf81's Claude (shop and menus) | Shop cards show the pictures from Roblox (branch only)
+- Brady, 17:42 ET, about the sheet of product pictures: "make sure the icons u js showed me r how they get displayed in the shop pls". What costs Robux shows its product's picture now (`Shared/Art`, `Art.Sold`), packs too; opened, it is still the thing itself, to turn round. Photographs are square, five in a row (four on a narrow page). Before, each card drew the model live, six bodies of 45,000 triangles at once in the Monsters drawer: that is gone as well.
+- `tools/products_check.py` compares `Art.Sold` with the pictures on Roblox: a new picture there needs its new id here.
+- `Client/Purse`, `Client/View` (preloading), `Shared/Art`. shop 723, lessons 270, choice 13 passed. **Not run in Studio yet**, waiting for a test copy.
