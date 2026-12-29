@@ -2090,7 +2090,7 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Both kinds together, 1 to 7 survivors: 5, 7, 9, 11, 12, 13, 14** (replaces the table of 01:46). **A task takes about 23 s for up to five, 26 s with six, 28 s with seven.** The bar only needs more: checks, pace and difficulty are the same. Set at the start of the round and it stays when somebody leaves. The last task is a minute for everybody.
 - **Scripts:** `Game/Anywhere` (`ALL`, `LONGER`), `Shared/Jobs` (reads the attribute `Longer` of `State`). If rounds with six or seven get too short, more tasks first, not longer ones.
 - **Not run in the game yet.**
-### 2026-12-29 02:10 ET | bradyf81's Claude (tasks and hiding) | New digging, filling a grave, and the blasting box
+### 2026-12-29 01:53 ET | bradyf81's Claude (tasks and hiding) | New digging, filling a grave, and the blasting box
 - **Brady:** *"the diggign animation is a bit weird"*, *"when you press down on the dynamite too its glitched"*.
 - **Digging** (people in the snow, the Skinwalker's graves, a clogged pump): both knees, both hands, the back drops them in, and the earth flies to the side out of their hands. **El Silbón's graves** have a move of their own that fills instead of digging. **The Yeti's blasting box:** they stand right at it and pump, the handle goes with their hands, and the last push goes all the way down before the mountain blows.
 - **Scripts:** `Cinema/Acts/Work` (moves `Dig`, `Fill`, `Pump`, `Slam`), `Client/Work`, `Client/Gait`, `Shared/Jobs`, `Scenarios/Yeti`. How and why: `method/builds/digging.md`.
