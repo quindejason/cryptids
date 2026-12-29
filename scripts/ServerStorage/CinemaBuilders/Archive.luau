@@ -360,7 +360,8 @@ return function(centre, name, only)
 		p:AddTag("StormWindow")
 		put("SurfaceLight", { Face = Enum.NormalId.Bottom, Color = MOON, Range = 60, Brightness = 0.32, Angle = 90, Shadows = false }, p)
 	end
-	spot(centre + V3(0, 53, -47), centre + V3(0, 8, 14), 74, 120, 3, MOON, true) -- the moon itself: his wings lie on the floor
+	-- the moon itself: his wings lie on the floor. 3 until 28 Dec 2026: with this light alone a pale face and white paper were already full white (Brady: "some things r js too bright, including my skin")
+	spot(centre + V3(0, 53, -47), centre + V3(0, 8, 14), 74, 120, 0.8, MOON, true)
 
 	---------------------------------------------------------------- the middle of the hall
 	b.into = rooms.Hall
@@ -569,7 +570,7 @@ return function(centre, name, only)
 	end
 	for i, p in { { -31, -8 }, { 31, -8 }, { -31, 22 }, { 31, 22 } } do
 		if i <= 2 then
-			gas(raise("Pendant", at(p[1], 24.6, p[2])), 1.3, 40)
+			gas(raise("Pendant", at(p[1], 24.6, p[2])), 1.1, 40)
 			f:lay("MothChain", at(p[1], 32.4, p[2]), V3(0.7, 0.68, 0.7))
 		end
 	end
