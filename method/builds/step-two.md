@@ -16,8 +16,8 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 |---|---|---|
 | Bigfoot's tracking, direction of calls | `step2-calls` | yes, real rounds, 29 Dec 06:20 |
 | Haired Skinwalker, new kill, calm crowd | 71bb690f | yes, own copy, 29 Dec 06:00 |
-| Hiding, lost people, tasks while he sleeps | 3e970f48 | on the maps of the Wendigo, the Yeti, El Silbón and Krampus; the Skinwalker's and Bigfoot's are open |
-| Films, endings, kills in third person | 3b79b591 | being run |
+| Hiding, lost people, tasks while he sleeps | fbe271aa | yes, all six maps, own copies, 29 Dec 07:50. `Cover` has to run again on the maps, StepTwo does it |
+| Films, endings, kills in third person | 75a88870 | yes, own copies, 29 Dec 07:15: six kills, six closing scenes, three scenes for time running out. Test list for the join: MESSAGES.md, 07:15 |
 | Chain aimed by hand | c6124244 | not yet |
 | Snow mound, burning juniper | 2b265142 | not yet |
 | Solid props, vaults, slipping past, train | 6261ac89 | not yet. If the weekly usage nears 80 % first, step two is saved without it |
