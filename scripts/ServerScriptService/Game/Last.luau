@@ -3,7 +3,7 @@
      first light got away.
        - At the most Config.Last.Seconds are left, at the least Config.Last.Least. More than Seconds only where many tasks are still open (Task, Way).
        - Their breath is back, and they get a burst.
-       - The monster no longer hears their heart (Brady, 29 Dec 2026: "I dont rlly think its fair that they can hear heartbeats").
+     No heartbeats, for nobody (Brady, 29 Dec 2026: "completley scrap heartbeat").
      Attribute of State: Last (true). What it looks like: Client/Hud, Client/Effects (On.Last). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
