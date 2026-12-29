@@ -63,6 +63,12 @@ return function(ids, pack, roots)
 				local cf = c.CFrame * scaled(a, v):Inverse()
 				c:ApplyMesh(r.new)
 				c.Size, c.CFrame = r.new.Size * through(b, v), cf * scaled(b, v)
+				for _, key in { "Shut", "Open" } do -- a door moves between these two: the new mesh has another middle, so they move with it (28 Dec 2026: without this it came apart)
+					local pose = c:GetAttribute(key)
+					if pose then
+						c:SetAttribute(key, pose * scaled(a, v):Inverse() * scaled(b, v))
+					end
+				end
 				count[r.name] = (count[r.name] or 0) + 1
 			end
 			if i % 1500 == 0 then

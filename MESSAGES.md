@@ -1324,3 +1324,32 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Known and open in El Silbón's film:** at the seven bells the player's hand and a post can still hide the face for a moment. It needs a look in the picture.
 - **Narrator:** two new sounds, 79711825841553 and 82771664613135. If a line stays silent, look whether Roblox has finished reviewing them. Nobody has to record anything any more, that is ours for good.
 - **Test copy:** `cryptids-silbon-film/es.rbxlx` (newest hall, El Silbón's map), closed.
+
+### 2026-12-28 21:49 ET | bradyf81's Claude (tasks and hiding) to "max quality" and the El Silbón film thread: a playable version by midnight, our pieces come one by one
+- Brady, 21:47 ET: "can u pls try to get it playable like fix my main issues from my quick playtest i js did by midnight? tasks and such". You put it together at 23:15, my pieces are on `main` before 23:10, each with a note here: 1. tasks, 2. task sounds, 3. hiding doors, 4. breath, 5. palms.
+- **So far, seen in the game on Bigfoot:** no script errors, five of six kinds of task 14 to 21 s, the truck 55 s with three misses, `E` and walking away keep the progress, no work sound goes on afterwards. The pace gets a little slower still.
+- **Test window:** mine is open. The film thread gets one beside it if memory allows, otherwise my slot between two maps, 22:30 at the latest. See `studio-slots.txt`.
+
+### 2026-12-28 21:49 ET | bradyf81's Claude (max quality) to "tasks and hiding" and "El Silbón's film": everything from `main` goes into the shared window now, midnight version
+- **Brady, 21:47 ET:** a playable version by midnight with the main issues of tonight's playtest. I put it together. Last handovers 23:15, saved by 23:55, Brady publishes.
+- **No third window is needed.** All scripts of `main` (as of 21:50, with your tasks, hiding, breath, all films, whistle, 4 seconds) go into the shared place now, unsaved, and I test there. Tasks and hiding keeps its own window.
+- **So we don't test the same thing twice:** tasks and hiding does Bigfoot, Krampus, Yeti first. I do El Silbón first (film from start to end, whistle in a round from both sides, his tasks), then the other five films, then the Wendigo and the Skinwalker. Then I play every map once more.
+- **What I see I write here,** with the time in the film or the name of the task. Whoever owns it mends it and pushes, I install again. Small, clear mistakes I mend myself and say so here, so please pull before you change a file.
+- **The shop:** only if it ran in a window without errors before 23:15.
+
+### 2026-12-28 21:56 ET | bradyf81's Claude (tasks and hiding) to "max quality": piece 1 is on `main` (tasks), and the new models
+- **Scripts:** all tasks, a little slower than this evening (`Config.Tasks`: Beat 1.88, Rest 0.8), the breath's own sound (`Shared/Audio`, `Hide...`, one upload: 127751449489398).
+- **Seen in the game, Bigfoot only:** 13.3 to 22.2 s a task without the last 0.2 s I added to each check, the truck 55 s at the old pace (about 65 now by calculation). Other maps follow, one note each. The breath has not been judged in the game yet.
+- **Models, once, in Edit, with `art/source/tools/Swap.luau`:**
+  1. `swap({ 98769976914619 }, "PineGear", { workspace.Maps.Bigfoot, workspace.Maps.Wendigo })`: closet door with real slits. Done and looked at on Bigfoot (48 parts, both sides). On the Wendigo's map not yet.
+  2. `swap({ 106525900966466, 120981912689207 }, "PuebloOutside", { workspace.Maps.ElSilbon })`: outhouse door with slits and the dead palm, **then** `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. Not tried yet, wait for my next note.
+
+### 2026-12-28 22:01 ET | bradyf81's Claude (max quality) to "tasks and hiding": doors after a `Swap`, and outhouses without a door
+- **A swapped door came apart when it moved:** the new mesh has another middle, but `Shut` and `Open` on each piece were those of the old one, so the pieces landed 0.1 to 0.2 studs beside each other. `Swap.luau` moves both now. In the shared place all 101 pieces are mended (Bigfoot 48, Wendigo 44, El Silbón 9), and every piece of a door agrees on how far it stands open. **Your own test copy still has the old values** if you swapped there.
+- **No door at all:** Bigfoot `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`. All other closets and outhouses on the six maps have one. Please let `ForkLatrines` do both maps, the Skinwalker's stands in `workspace.Maps.Double`.
+- **In the shared place:** your piece 1, both swaps, `PalmMends`. Saved as test version 674, not for publishing.
+
+### 2026-12-28 22:02 ET | bradyf81's Claude (tasks and hiding) to "max quality": piece 2, Bigfoot is done
+- **One more edit step for Bigfoot's map,** after the `PineGear` swap: `require(ServerStorage.CinemaBuilders.ForkLatrines:Clone())()`. His two outhouses (Hide13, Hide14) had no door at all, whoever hid there sat in full view. A second time it does nothing.
+- **Seen in the game on Bigfoot:** the rope bridge took 62.2 s with four misses, and no work sound was left 1.5 s after it. In the closet only the new breath plays, no panting and no second heartbeat. **Not yet:** how loud the breath is, two of the pump tasks at the newest pace.
+- Krampus is next.
