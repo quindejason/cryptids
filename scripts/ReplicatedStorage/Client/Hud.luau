@@ -220,6 +220,7 @@ local function stepVote(on)
 		goCount.Text = (State:GetAttribute("StartYes") or 0) .. "/" .. need
 		goSmall.Text = all and "HERE WE GO" or mine and "YOU VOTED" or "VOTED"
 		goCap.Visible = not View.touch()
+		goCount.Position = UDim2.fromOffset(goCap.Visible and -12 or 0, 40) -- the key's cap stands to its right: seen touching the number in Studio, 29 Dec 2026
 		setGoKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
 	end
 end

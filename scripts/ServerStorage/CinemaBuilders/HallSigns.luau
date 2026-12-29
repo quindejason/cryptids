@@ -11,7 +11,12 @@
 
      The words: Shared/Files.Signs. Each board is a part nobody sees with the writing on it. One that asks for something carries the tag
      HallSign and the attribute Ask ("Group" or "Plus"): Client/Hall offers it to whoever stands close, and a click on it does the same.
-     Each round lamp is a model with the tag HallSwing: its attribute Hook is where it hangs, every piece's attribute At where it is from there. ]]
+     Each round lamp is a model with the tag HallSwing: its attribute Hook is where it hangs, every piece's attribute At where it is from there.
+
+     29 Dec 2026, 18:30 (Brady: "make the signs larger advertising what u get, and have a big button ON THE SIGN that can be tapped by a mobile
+     player or clicked by a mouse that gives the pop up. Rather than a thing on ur screen"): a sign that gives something (Ask) is BIG times the
+     size, the same stand and lamp, only larger. The lower third of its board is one button, a part of its own that stands out of the board:
+     the card's child "Button", its words in the SurfaceGui "Face" (labels "Words" and "Key"). Client/Hall presses it, lights it and writes it. ]]
 local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
 local MapKit = require(ServerStorage.CinemaBuilders.MapKit)
@@ -23,13 +28,16 @@ local SERIF = "rbxasset://fonts/families/Merriweather.json" -- the hall's own le
 local PER = 120 -- pixels a stud
 -- Where each stands, from the middle of the hall, and the point it is turned to. People come in at x -9 to 9, z 22 to 28, looking at
 -- the cases (-Z): the signs stand ahead of them to both sides, clear of the carpet down the middle, and face them.
+local BIG = 1.6 -- a sign that gives something: its board is 6.9 by 4.1 studs, the others' 4.3 by 2.6
 local SPOTS = {
 	-- 29 Dec 2026, 18:05 (Brady: "space these signs u put up in the lobby a bit more"): 11.5 studs from one to the next, it was 6.3. The outer two stand
 	-- further back, not further out: there they would be behind the menus at the edges of the screen. 3 studs stay free to the cases of Krampus and the Chupacabra
-	Group = { V3(-7.4, 0, 12.2), V3(-1, 0, 29) },
-	Like = { V3(7.4, 0, 12.2), V3(1, 0, 29) },
-	Plus = { V3(17.6, 0, 6.8), V3(3, 0, 29) },
-	Chess = { V3(-17.6, 0, 6.8), V3(-3, 0, 29) },
+	-- 18:30: the two large ones are the inner two, right and left of the way to the middle (8.3 studs stay free between them), where no menu
+	-- lies over them from any place people come in at. The small ones a stud further out: 3.3 studs across and 5.4 back from the large ones
+	Group = { V3(-8.4, 0, 12.2), V3(-1, 0, 29) },
+	Plus = { V3(8.4, 0, 12.2), V3(1, 0, 29) },
+	Like = { V3(18.6, 0, 6.8), V3(3, 0, 29) },
+	Chess = { V3(-18.6, 0, 6.8), V3(-3, 0, 29) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
@@ -44,7 +52,7 @@ local function make(class, props, parent)
 end
 
 -- the round lamp, every piece where it hangs
-local function lamp(kind, hook, into)
+local function lamp(kind, hook, into, k)
 	local shelf = ServerStorage.ForgeKit:FindFirstChild("ArchiveSigns")
 	local from = shelf and shelf:FindFirstChild("Sign" .. kind)
 	if not from then
@@ -55,10 +63,13 @@ local function lamp(kind, hook, into)
 		local at = q:GetAttribute("At")
 		if q:IsA("BasePart") and typeof(at) == "CFrame" then
 			local p = q:Clone()
+			at = CF(at.Position * k) * at.Rotation
+			p.Size *= k
+			p:SetAttribute("At", at) -- Client/Hall swings it by this
 			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CFrame = true, false, false, false, hook * at
 			if p.Material == Enum.Material.Neon then
 				p.Color = GLASS[kind]
-				make("PointLight", { Color = GLASS[kind], Range = 13, Brightness = 0.9, Shadows = false }, p)
+				make("PointLight", { Color = GLASS[kind], Range = 13 * k, Brightness = 0.9, Shadows = false }, p)
 			end
 			p.Parent = model
 		end
@@ -89,9 +100,10 @@ return function(where, lobby)
 		if not cf then
 			continue
 		end
-		local marks = f:raise("SignStand", cf)
+		local k = sign.Ask and BIG or 1
+		local marks = f:raise("SignStand", cf, { s = k })
 		for _, m in marks.hook or {} do
-			if not lamp(kind, m[1], model) then
+			if not lamp(kind, m[1], model, k) then
 				f.missing["Sign" .. kind] = true
 			end
 		end
@@ -112,11 +124,40 @@ return function(where, lobby)
 					FontFace = Font.new(SERIF, bold and Enum.FontWeight.Bold or Enum.FontWeight.Regular), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center,
 				}, gui)
 			end
+			if sign.Ask then
+				-- The button. It stands 0.2 studs out of the board and is as wide as a thumb from where people come in: 5.5 by 1.3 studs.
+				-- Dark iron with a face of the lamp's own glass: the face is drawn, so it is as bright in a dark corner as under a lamp
+				local tall, deep = 0.31, 0.2
+				local button = make("Part", {
+					Name = "Button", Size = V3(m[2].X * 0.8, m[2].Y * tall, deep), CFrame = m[1] * CF(0, m[2].Y * (0.5 - 0.815), -(deep + 0.02) / 2), Anchored = true,
+					Color = rgb(34, 30, 27), Material = Enum.Material.Metal, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false,
+				}, card)
+				button:SetAttribute("Home", button.CFrame)
+				local face = make("SurfaceGui", { Name = "Face", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = PER, LightInfluence = 0, Brightness = 1, MaxDistance = 120 }, button)
+				local fill = make("Frame", { Name = "Fill", BackgroundColor3 = GLASS[kind], BorderSizePixel = 0, Position = UDim2.fromScale(0.012, 0.05), Size = UDim2.fromScale(0.976, 0.9) }, face)
+				make("UICorner", { CornerRadius = UDim.new(0.22, 0) }, fill)
+				make("UIStroke", { Name = "Edge", Color = PALE, Thickness = 7, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, fill)
+				make("TextLabel", {
+					Name = "Words", BackgroundTransparency = 1, Position = UDim2.fromScale(0.08, 0.14), Size = UDim2.fromScale(0.84, 0.72), Text = sign.Press, TextScaled = true,
+					TextColor3 = rgb(22, 18, 16), FontFace = Font.new(SERIF, Enum.FontWeight.Bold),
+				}, fill)
+				local key = make("TextLabel", { -- which key does the same, for whoever stands close with a keyboard or a gamepad (Client/Hall)
+					Name = "Key", Visible = false, BackgroundColor3 = rgb(22, 18, 16), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.035, 0.5), Size = UDim2.fromScale(0.56, 0.56),
+					SizeConstraint = Enum.SizeConstraint.RelativeYY, Text = "E", TextScaled = true, TextColor3 = PALE, FontFace = Font.new(SERIF, Enum.FontWeight.Bold),
+				}, fill)
+				make("UICorner", { CornerRadius = UDim.new(0.2, 0) }, key)
+			end
 			if sign.Live then -- written anew by every reader's own screen (Client/Hall finds these by name)
-				words("Title", sign.Title, 0.05, 0.2, PALE, true)
-				words("Gift", "+" .. Files.GroupGift .. " EVIDENCE", 0.26, 0.24, GOLD, true)
-				words("Odds", "", 0.51, 0.24, GOLD, true)
-				words("Small", "", 0.78, 0.15, PALE)
+				words("Title", sign.Title, 0.04, 0.14, PALE, true)
+				words("Gift", "+" .. Files.GroupGift .. " EVIDENCE", 0.19, 0.19, GOLD, true)
+				words("Odds", "", 0.38, 0.19, GOLD, true)
+				words("Small", "", 0.575, 0.075, PALE)
+			elseif sign.Ask then -- what you get, large, over the button
+				words("Title", sign.Title, 0.05, 0.16, PALE, true)
+				words("Line", sign.Line, 0.23, 0.24, GOLD, true)
+				if sign.Small then
+					words("Small", sign.Small, 0.5, 0.11, QUIET)
+				end
 			else
 				words("Title", sign.Title, 0.1, 0.4, PALE, true)
 				words("Line", sign.Line, 0.54, sign.Small and 0.2 or 0.28, GOLD, true)
