@@ -726,7 +726,7 @@ People.Props = {
 	end,
 	Flare = function(m) -- the one from the game (Game/Kit, Items), upright, and the hand has its lower third
 		local function part(long, wide, up, color, material)
-			piece(m, V3(long, wide, wide), CF(0, up + 0.3, 0) * UP, color, material, ROUND)
+			piece(m, V3(long, wide, wide), CF(0, up + 0.45, 0) * UP, color, material, ROUND)
 		end
 		part(1.3, 0.3, 0, rgb(158, 34, 26), M.Plastic)
 		part(0.42, 0.31, -0.1, rgb(206, 190, 150), M.Cardboard)
@@ -782,7 +782,7 @@ People.Props = {
 		m:GetAttributeChangedSignal("Go"):Connect(slide)
 		slide()
 		-- pictures of models only show from PlayerGui, not from inside the world
-		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer:WaitForChild("PlayerGui")
+		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer and Players.LocalPlayer:WaitForChild("PlayerGui") or game:GetService("StarterGui") -- none while editing (DevTools/Preview)
 		pane.Destroying:Connect(function()
 			gui:Destroy()
 		end)

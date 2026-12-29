@@ -1,5 +1,5 @@
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau a/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
-index 42aa52b7..f6c29910 100644
+index 632f85cc..f6c29910 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
 @@ -44,7 +44,7 @@ return function(f, Film)
@@ -11,11 +11,13 @@ index 42aa52b7..f6c29910 100644
  	f:beast("It", "Bigfoot")
  
  	local dust = f.cast.Dust.model:FindFirstChildWhichIsA("ParticleEmitter", true)
-@@ -367,7 +367,7 @@ return function(f, Film)
+@@ -366,8 +366,8 @@ return function(f, Film)
+ 		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
  		if f.cast[friend] then -- at the bank, with the light, watching the logs
  			local p = on(spot(bank, -5.4, 1, 6.5))
- 			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
--			People.armed(f, friend, LOGS - p)
+-			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), { LeftShoulder = { 78, 0, -22 }, LeftElbow = { 50 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+-			People.armed(f, friend, LOGS - p) -- held up, or the winch hides it
++			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
 +			People.charmed(f, friend, LOGS - p)
  			lantern(friend, LOGS - p, t)
  		end
@@ -43,7 +45,7 @@ index 86658fcd..f20cfbc0 100644
  	end
  
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
-index d2fca5c9..75ba91bc 100644
+index 0b3780aa..75ba91bc 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 @@ -51,7 +51,7 @@ return function(f, Film)
@@ -55,11 +57,15 @@ index d2fca5c9..75ba91bc 100644
  
  	------------------------------------------------ things made of parts
  	local function part(m, size, cf, color, material, surface, more)
-@@ -593,7 +593,7 @@ return function(f, Film)
- 			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+@@ -590,10 +590,10 @@ return function(f, Film)
+ 			local k = clamp((t + 0.8) / 2.7, 0, 1)
+ 			local p = at(-0.1, 5.2 - 8.2 * k)
+ 			local g = on(p.X, p.Z, p.Y + 2)
+-			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), HOLD.Left), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
++			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
  			People.stand(f, "Mother", g, g - OUT * 5, pose)
  			lamp("Lamp1", "Mother", "Right", t)
--			People.armed(f, "Mother", -OUT)
+-			People.armed(f, "Mother", -OUT) -- out to the side: we see her from behind
 +			People.charmed(f, "Mother", -OUT) -- salt: what the Skinwalker can't stand. She keeps it with her
  		end
  		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
@@ -87,7 +93,7 @@ index f7bcc75a..681cc25b 100644
  					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
  				end
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Krampus.luau a/scripts/ReplicatedStorage/Cinema/Films/Krampus.luau
-index 05c0dea7..82ab6378 100644
+index 4152141f..82ab6378 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Krampus.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Krampus.luau
 @@ -30,7 +30,7 @@ return function(f, Film)
@@ -99,11 +105,16 @@ index 05c0dea7..82ab6378 100644
  	-- Krampus, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
  	f:beast("He", "Krampus")
  	for _, d in f.cast.He.model:GetDescendants() do
-@@ -279,7 +279,7 @@ return function(f, Film)
- 			local at = SAINT + OUT * 5.2 + side * 3.4
+@@ -276,10 +276,10 @@ return function(f, Film)
+ 		end
+ 		if f.cast[friend] then -- somebody looks the other way
+ 			local side = OUT:Cross(V3(0, 1, 0))
+-			local at = SAINT + OUT * 1.6 + side * 3.4 -- so near that the camera has them and the flare beside the candles
++			local at = SAINT + OUT * 5.2 + side * 3.4
  			at = on(at.X, at.Z, SAINT.Y)
- 			People.stand(f, friend, at, at + V3(-20, 0, 4), add(add(add(Stand, breath(t, 2)), HOLD), People.Holds))
--			People.armed(f, friend, V3(-1, 0, 0.2))
+-			People.stand(f, friend, at, at + side * 12 + OUT * 14, add(add(add(Stand, breath(t, 2)), HOLD), People.Holds))
+-			People.armed(f, friend, side * 12 + OUT * 14)
++			People.stand(f, friend, at, at + V3(-20, 0, 4), add(add(add(Stand, breath(t, 2)), HOLD), People.Holds))
 +			People.charmed(f, friend, V3(-1, 0, 0.2))
  			carry("Lantern", friend, "Right", 0, 0, -0.1, deg(2 * sin(t * 1.7)))
  		end
@@ -131,7 +142,7 @@ index a3329a50..613f6ce4 100644
  		end
  	end
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
-index 0119f94e..5c03fc71 100644
+index fd367f51..5c03fc71 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 @@ -28,7 +28,7 @@ return function(f, Film)
@@ -143,17 +154,25 @@ index 0119f94e..5c03fc71 100644
  	f:beast("It", "Yeti")
  	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
  		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
-@@ -196,7 +196,7 @@ return function(f, Film)
+@@ -192,12 +192,11 @@ return function(f, Film)
+ 			end
+ 		end
+ 		if f.cast[third] then -- holds the light, and looks the other way
+-			local at = BOARD + FACE * 4 + SIDE * 3.2
+-			local way = FACE * 0.5 - SIDE -- down the pass, past the camera: so the flare is seen in front of them
++			local at = BOARD + FACE * 4.4 + SIDE * 3.2
  			local p = on(at.X, at.Z)
- 			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
- 			lantern(third, FACE, t)
--			People.armed(f, third, FACE)
+-			People.stand(f, third, p, p + way * 10, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
+-			lantern(third, way, t)
+-			People.armed(f, third, way)
++			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
++			lantern(third, FACE, t)
 +			People.charmed(f, third, FACE)
  		end
  	end
  
 diff --git b/scripts/ReplicatedStorage/Cinema/People.luau a/scripts/ReplicatedStorage/Cinema/People.luau
-index 445a05c8..ddb93d53 100644
+index f4c4b579..ddb93d53 100644
 --- b/scripts/ReplicatedStorage/Cinema/People.luau
 +++ a/scripts/ReplicatedStorage/Cinema/People.luau
 @@ -724,15 +724,6 @@ People.Props = {
@@ -162,7 +181,7 @@ index 445a05c8..ddb93d53 100644
  	end,
 -	Flare = function(m) -- the one from the game (Game/Kit, Items), upright, and the hand has its lower third
 -		local function part(long, wide, up, color, material)
--			piece(m, V3(long, wide, wide), CF(0, up + 0.3, 0) * UP, color, material, ROUND)
+-			piece(m, V3(long, wide, wide), CF(0, up + 0.45, 0) * UP, color, material, ROUND)
 -		end
 -		part(1.3, 0.3, 0, rgb(158, 34, 26), M.Plastic)
 -		part(0.42, 0.31, -0.1, rgb(206, 190, 150), M.Cardboard)
@@ -172,6 +191,15 @@ index 445a05c8..ddb93d53 100644
  	Maraca = function(m)
  		piece(m, V3(0.72, 0.13, 0.13), CF(0, 0.1, 0) * UP, rgb(96, 62, 38), M.Wood, ROUND)
  		piece(m, V3(0.6, 0.6, 0.6), CF(0, 0.68, 0), rgb(150, 74, 42), M.Wood, BALL)
+@@ -782,7 +773,7 @@ People.Props = {
+ 		m:GetAttributeChangedSignal("Go"):Connect(slide)
+ 		slide()
+ 		-- pictures of models only show from PlayerGui, not from inside the world
+-		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer and Players.LocalPlayer:WaitForChild("PlayerGui") or game:GetService("StarterGui") -- none while editing (DevTools/Preview)
++		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer:WaitForChild("PlayerGui")
+ 		pane.Destroying:Connect(function()
+ 			gui:Destroy()
+ 		end)
 @@ -815,20 +806,27 @@ function People.copy(f, name, thing)
  	return m
  end

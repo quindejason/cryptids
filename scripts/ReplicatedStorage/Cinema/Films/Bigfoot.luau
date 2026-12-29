@@ -366,8 +366,8 @@ return function(f, Film)
 		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
 		if f.cast[friend] then -- at the bank, with the light, watching the logs
 			local p = on(spot(bank, -5.4, 1, 6.5))
-			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
-			People.armed(f, friend, LOGS - p)
+			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), { LeftShoulder = { 78, 0, -22 }, LeftElbow = { 50 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+			People.armed(f, friend, LOGS - p) -- held up, or the winch hides it
 			lantern(friend, LOGS - p, t)
 		end
 	end

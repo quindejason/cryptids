@@ -590,10 +590,10 @@ return function(f, Film)
 			local k = clamp((t + 0.8) / 2.7, 0, 1)
 			local p = at(-0.1, 5.2 - 8.2 * k)
 			local g = on(p.X, p.Z, p.Y + 2)
-			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), HOLD.Left), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 			People.stand(f, "Mother", g, g - OUT * 5, pose)
 			lamp("Lamp1", "Mother", "Right", t)
-			People.armed(f, "Mother", -OUT)
+			People.armed(f, "Mother", -OUT) -- out to the side: we see her from behind
 		end
 		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
 		local swap = ramp(t, 4.7, 5.2) -- from the first board, down to the second one
