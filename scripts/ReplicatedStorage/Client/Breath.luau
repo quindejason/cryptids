@@ -1,7 +1,7 @@
 --[[ Your breath, and everybody else's. What counts is decided on the server (Game/Breath); this is what you see and hear of it.
      Brady, 28 Dec 2026: "when you hold space, a bar on your screen pops up that starts shrinking, and like shrinks from the left and right at the same time towards
      the middle. And if it runs out, then you exhale and start breathing again."
-       You: while your breath counts (attribute Breathes) the key stands there with "Hold your breath". Held: the bar. You hear yourself breathe in, your heart, and
+       You: while your breath counts (attribute Breathes) the key stands there with "Hold your breath". Held: the bar. You hear yourself breathe in, and
        breathe out. Out of air: a gasp, and the bar fills again, red until you can hold it once more.
        The monster: hears each breath the server says it hears, and sees where it was: a white puff, the ring and the word (Client/Cues), all from the same message.
      Space also climbs (Client/Vault). While your breath counts, it only climbs if you are walking toward what is there.
@@ -45,7 +45,6 @@ key:WaitForChild("Touch").UIButton = thumb
 
 ---------------------------------------------------------------- the key
 local told, spent, was, counted = false, false, false, nil
-local heart = 0
 
 -- How much air there is on this very frame: the server only says when something changes
 local function air(char)
@@ -81,8 +80,6 @@ function Breath.step(dt)
 	end
 	was = holding
 	local much = counts and air(char) or 1
-	heart = View.ease(heart, holding and 0.12 + 0.4 * (1 - much) or 0, 3, dt)
-	Sounds.loop("HeldBreath", heart, { name = "Heartbeat", speed = 0.85 + 0.55 * (1 - much), story = true, rate = 3 })
 
 	canvas.GroupTransparency = View.ease(canvas.GroupTransparency, counts and 0 or 1, counts and 16 or 9, dt)
 	group.Visible = canvas.GroupTransparency < 0.98

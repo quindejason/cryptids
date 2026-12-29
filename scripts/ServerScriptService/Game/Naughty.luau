@@ -1,5 +1,6 @@
 --[[ The Naughty List, Krampus's second ability. Brady, 29 Dec 2026: "EVERYONE who missed a skill check within the last 16 seconds gets marked, and i think the cooldown should be like
      20 seconds + however long ppl stay marked for, so if u use it and no one gets marked, u js wait 20s". Before that it was whoever slipped last (28 Dec).
+     30 seconds since a check comes only every 4 to 5 s (29 Dec, 03:50 ET, our choice, Brady was told): 16 would find half as many as he had in mind.
      He sees all of them through walls for a few seconds, his bells ring loudly meanwhile, and everybody hears where he is. He isn't told beforehand whether anybody is on it.
      Whoever slips is told once that they are on it, and for how long. Three numbers in Config.Cryptids.Krampus.Second: Window (how long a miss counts), Seconds (how long he sees
      them), Cooldown (from when the marks end; from the use, if there were none. Exactly that, not longer with few survivors: they are Brady's numbers).
