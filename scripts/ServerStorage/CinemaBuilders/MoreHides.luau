@@ -21,7 +21,7 @@ local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody 
 	Double = { most = 6, kinds = { "Thicket", "Latrine" }, work = { GraveAt = true, Door = true, TruckCrank = true } },
 	ElSilbon = { most = 5, kinds = { "Thicket" }, work = { Doorstep = true, Chime = true, Tune = true, Grave = true } },
 	Krampus = { most = 4, kinds = { "Snow", "Log" }, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
-	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
+	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, trodden = 33, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
 	Yeti = { most = 5, kinds = { "Snow", "Log" }, work = { Slide = true, Pole = true, Plunger = true } },
 }
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
@@ -74,6 +74,28 @@ return function(id)
 			return hit.Position, hit.Material
 		end
 		return nil, nil
+	end
+
+	local function onPath(at, r) -- trodden snow (ForkSnowTrod) has a number of its own in the ground, a ray says Snow to both
+		if not rule.trodden then
+			return false
+		end
+		local reach = V3(r, 6, r)
+		local now = workspace.Terrain:ReadVoxelChannels(Region3.new(at - reach, at + reach):ExpandToGrid(4), 4, { "SolidMaterialIndex", "SolidOccupancy" })
+		local index, full = now.SolidMaterialIndex, now.SolidOccupancy
+		for x = 1, #index do
+			for z = 1, #index[1][1] do
+				for y = #index[1], 1, -1 do
+					if full[x][y][z] > 0 then
+						if index[x][y][z] == rule.trodden then
+							return true
+						end
+						break
+					end
+				end
+			end
+		end
+		return false
 	end
 
 	-- where it is needed, and what a new one must keep away from
@@ -185,6 +207,9 @@ return function(id)
 			if gap < r + 1 and d.Size.Magnitude < 160 and d.Position.Y + d.Size.Magnitude / 2 > foot.Y + 0.6 then
 				return nil
 			end
+		end
+		if onPath(foot, 2) then
+			return nil
 		end
 		-- nothing high and unseen in between: those are the edges of the map
 		local from, way = foot + V3(0, 14, 0), (to - foot) * FLAT

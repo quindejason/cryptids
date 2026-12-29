@@ -647,7 +647,9 @@ end
 
 function Bodies.step(dt)
 	local list = Bodies.crowd()
-	Gait.bodies(list)
+	local nobody = table.clone(list) -- nobody stands on a body. The lost too: whoever was curled up under their own middle climbed onto themselves and fell off again, eight times a second
+	table.move(CollectionService:GetTagged("LostOne"), 1, 99, #nobody + 1, nobody)
+	Gait.bodies(nobody)
 	table.clear(held)
 	local seen = {}
 	for _, char in list do

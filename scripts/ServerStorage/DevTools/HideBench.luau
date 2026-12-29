@@ -403,17 +403,20 @@ function T.lost()
 			end
 			local out = { at .. " " .. prompt.ActionText, string.format("lying: lowest part %.2f over the ground, head %.1f over the root", low(), model.Head.Position.Y - root.Position.Y) }
 			table.insert(out, B.play(60, nil, nil, 0.09))
-			local from, last, jump = os.clock(), nil, 0
+			local from, last, jump, when = os.clock(), nil, 0, ""
 			while os.clock() - from < 9 and root.Parent do
 				local here = model.Head.Position
-				jump = last and math.max(jump, (here - last).Magnitude) or 0
+				if last and (here - last).Magnitude > jump then
+					jump = (here - last).Magnitude
+					when = string.format("%.2f s, by %s, root %s", os.clock() - from, tostring(here - last), tostring(root.Position))
+				end
 				last = here
 				if (os.clock() - from) % 1 < 0.03 then
 					table.insert(out, string.format("%.0f s: %s, lowest %.2f, %.1f studs a second", os.clock() - from, tostring(model:GetAttribute("Working")), low(), (root.AssemblyLinearVelocity * FLAT).Magnitude))
 				end
 				task.wait()
 			end
-			table.insert(out, string.format("biggest step of the head in one frame %.2f", jump))
+			table.insert(out, string.format("biggest step of the head in one frame %.2f at %s", jump, when))
 			return table.concat(out, "\n") .. R.errors()
 		end,
 	})

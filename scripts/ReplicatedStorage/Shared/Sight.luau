@@ -2,6 +2,7 @@
      (Brady, 29 Dec 2026: "U dont need direct line of sight to pick up bones"). One rule for every prompt: nothing solid between their head and the thing.
        Sight.clear(root, prompt [, loose])   root = their root part. loose: the server asks like this (Game/Kit), a step to either side is allowed as well, because it
                                              sees them a moment later than they see themselves. Then it never says no to something that stood there on their screen.
+     At a hiding place it is enough to see the ground in front of it (its Out).
      The thing itself doesn't stand in its own way: its box may be inside a chest, a winch, or lie on the ground. ]]
 local Sight = {}
 local params = RaycastParams.new()
@@ -73,7 +74,12 @@ function Sight.clear(root, prompt, loose)
 			end
 		end
 	end
+	local out = part:GetAttribute("Out") -- a hiding place: whoever sees the ground in front of it can get in. The way under a bed is behind its mattress
+	local door = typeof(out) == "CFrame" and out.Position + Vector3.new(0, 1.5, 0)
 	for _, eye in from do
+		if door and free(eye, door, part, model) then
+			return true
+		end
 		if free(eye, face, part, model) or free(eye, goal, part, model) or free(eye, top, part, model) then
 			return true
 		end
