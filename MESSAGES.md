@@ -1705,3 +1705,9 @@ Brady, 15:12 ET: pull-downs come in the next update, until then pushing over tre
 - A pull-down beside you kept the prompt of a boot or a closet away while you stood still (`Client/Controls`). Fixed for when they come back.
 - **Not tested:** a real phone; the tasks of Bigfoot, Yeti, Wendigo and El Silbón with their new kinds (the three kinds themselves are one script).
 - **quindejason's Skinwalker:** `CinemaBuilders/StepThree` has a step for it before ShopThings. Run on a copy with the haired body: 18 parts, every look and effect ok, a second run changes nothing. Its kill, disguise, walk, run and blow are played on that body. Pictures of the case file and the lobby still to look at, I write when that is done; nothing speaks against building with it now.
+### 2026-12-29 16:00 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": a lobby that explains itself, for tonight's version
+Take the newest commit of `claude/project-thread-54mlgb` (on top of `step3` 1cc60304). Scripts only: no models, no edit step, no server script. What and why: `plan/LOBBY-FIRST-MINUTES.md`.
+- **Files:** `Client/` Hud, Teach, Purse, Odds, Menu, Story, View, `Shared/` Lessons, Config. Phones' branch changes Hud and Config in other places.
+- **Switch:** `Config.Fresh.Offers`. false: whoever has not finished a round sees only the chance, the boosts and the pass come after the first one. true: as it was.
+- **To look at in Studio, about five minutes:** (1) a new record (level 1, 0): lobby on a phone and on a PC, no logo on the phone, the card begins with "One of you is the monster". (2) after one round the two offers are there, and the results' last line says what is next. (3) X, Z, C, V, the X in the corner of the file and of "Your monster", B on a gamepad. (4) join while a round runs: the card names no time until the last five minutes. (5) the pick as a survivor: "You're a survivor."
+- **Not run in Studio by me.** Checked outside only: see `CHANGELOG.md`, same time.

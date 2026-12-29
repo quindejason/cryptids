@@ -12,6 +12,7 @@ local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
 local Marks = require(script.Parent.Marks)
 local Pack = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Pack)
+local Lessons = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Lessons"))
 local State, Config, Art = View.State, View.Config, View.Art
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
@@ -569,8 +570,8 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	-- The name stood over the hall the whole time, across its own sign or the moth under the roof (polish pass, 27 Dec). Now it greets you
-	-- for six seconds and fades in two.
-	titleSince = inLobby and not View.skipped() and (titleSince or os.clock()) or nil
+	-- for six seconds and fades in two. Not on a phone: there it lay across the chance and the boosts, and the loading screen has just said it.
+	titleSince = inLobby and not View.touch() and not View.skipped() and (titleSince or os.clock()) or nil
 	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
 	-- the waiting card stood half under an open file and under the chess board's words (seen 28 Dec 2026)
 	local purse = require(script.Parent.Purse)
@@ -581,7 +582,7 @@ function Hud.step(dt)
 		eyeCap.Visible = not View.touch()
 		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
 		lobbySmall.Text, lobbyLine.Text = "A ROUND IS RUNNING", "You're in the next one"
-		lobbyHint.Text = GAMES
+		lobbyHint.Text = purse.nextIn() .. "\n" .. GAMES
 		for _, p in places do
 			p.Visible = false
 		end
@@ -593,13 +594,12 @@ function Hud.step(dt)
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
 		local early = View.skipped()
-		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
-		local missing = Config.MinPlayers - here
-		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Opens in " .. math.ceil(View.left())
-			or missing > 0 and missing .. " more to start" or "Somebody is loading in" -- only who has finished loading counts (Game/Round)
+		local missing = phase == "Waiting" and Config.MinPlayers - here or 0
+		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or missing > 0 and "WAITING FOR PLAYERS" or "NEXT ROUND"
+		lobbyLine.Text = early and "Starts in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Starts in " .. math.ceil(View.left())
+			or missing > 0 and missing .. " more to start" or "A player is loading in" -- only who has finished loading counts (Game/Round)
 		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
-			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play.\n" .. GAMES
-			or "One of you will be the monster. Everyone else has to solve the case."
+			or phase == "Waiting" and View.fresh == false and GAMES or Lessons.Rule
 		for i, p in places do
 			local need = i <= Config.MinPlayers
 			p.Visible = true

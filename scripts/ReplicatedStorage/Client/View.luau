@@ -29,6 +29,7 @@ function View.phase()
 	return phase == "Cutscene" and View.player:GetAttribute("Skipped") and "Waiting" or phase
 end
 
+-- View.fresh: true while they have not finished a single round, false after that, nil until the server has said it (set by Client/Purse)
 function View.skipped() -- out of the film before the others, and in the Archive until they are ready (Game/Skip)
 	return State:GetAttribute("Phase") == "Cutscene" and View.player:GetAttribute("Skipped") == true
 end

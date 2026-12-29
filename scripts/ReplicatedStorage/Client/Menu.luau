@@ -82,8 +82,15 @@ function Menu.sheet(title)
 			end)
 		end
 	end
-	local text = Menu.word(sheet.page, 19, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.fromOffset(150, 48) }, sheet.close)
-	text.Text = "Close"
+	-- the same X in the same corner as the file's (Client/Purse): one way to close every page (Brady, 29 Dec 2026: "easy to navigate")
+	local close = View.make("TextButton", { Name = "Close", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 12), Size = UDim2.fromOffset(72, 72) }, sheet.page)
+	local cross = View.text(close, 36, { Size = UDim2.fromScale(1, 1), Text = "X", TextWrapped = false, TextTransparency = 0.15 })
+	for name, clear in { MouseEnter = 0, MouseLeave = 0.15, SelectionGained = 0, SelectionLost = 0.15 } do
+		close[name]:Connect(function()
+			cross.TextTransparency = clear
+		end)
+	end
+	close.Activated:Connect(sheet.close)
 	table.insert(sheets, sheet)
 	fit()
 	return sheet

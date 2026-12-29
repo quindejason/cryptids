@@ -2444,3 +2444,10 @@ On the branch `step3`, not in the shared place yet.
 ### 2026-12-29 15:20 ET | bradyf81's Claude (counterplay) | Pushing over trees and pulling things down are off until the next update
 - Brady, 15:12 ET: the pull-downs come with the next update, until then the trees that can be pushed leave the game and the teaching too. `Config.Topples.On` = 0 (it was 0.5 in `step3`). Prompts, rags, bots, the lesson "Pull it down" and the tip "Look for the red rags" all follow that one number.
 - Checked outside Studio only (names, 66 rules). Where the pull-downs stand and what is left to do: `method/builds/counterplay.md`.
+
+### 2026-12-29 16:00 ET | bradyf81's Claude (lobby) | A lobby that explains itself
+On branch `claude/project-thread-54mlgb`, from `step3` (1cc60304). **Not run in Studio, not in the place.**
+- Brady, 15:25 ET: *"simple onboarding ... nobody leaving cuz they're confused. Especially in the lobby like the ui menu things should be self explanatory and easy to navigate"*.
+- What failed and what it is now, moment by moment: `plan/LOBBY-FIRST-MINUTES.md`. Changed: `Client/` Hud (waiting card), Teach (`stepLobby`), Purse, Odds, Menu, Story (one line), View (`View.fresh`), `Shared/Lessons` (the rule, five lobby lines, `notes(fresh)`), `Shared/Config` (`Fresh`).
+- **A newcomer sees no boosts and no "Pick your monster" in the odds menu until the first finished round.** The shop is open to them. Back with `Config.Fresh.Offers = true`. No price and no product was changed.
+- Checked: Luau compiles, `tools/lessons_test.py` 270 checks (it had been failing since the monster items went off: brought up to date), shop 723 and choice 13, and pictures from the real code at three sizes. **Not checked:** the real game, a gamepad, real players.

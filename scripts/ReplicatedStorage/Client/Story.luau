@@ -277,7 +277,7 @@ function Story.step(dt)
 			end
 			scrapName.Text, scrapName.TextColor3 = State:GetAttribute("MonsterName"), View.InkRed
 			under.Position = UDim2.new(0.5, 0, 0.5, 134)
-			say(under, mine and "It's you." or "", (t - 2.8) / 0.4, View.Bone)
+			say(under, mine and "It's you." or "You're a survivor.", (t - 2.8) / 0.4, View.Bone)
 		end
 	elseif phase == "Roll" and info then
 		local t = Config.Times.Roll - left
