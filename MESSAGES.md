@@ -1263,3 +1263,9 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Checked in my test copy:** the scan (no window behind furniture any more in the Barn, the Cookhouse and Bunkhouse1; the ruin's back window 20 % behind a bed, it was more), pictures of all five rooms and two winches, his opening film's part in Bunkhouse1 and the moved closet (Hide7) with a rip-out, frame by frame.
 - **Not checked:** a whole round with it. That runs now.
 - **What the scan still names and I leave:** the Foreman's stove, closet and gramophone and the Tower's cabinet, each before a quarter of a pane; SawBench is a false alarm.
+
+### 2026-12-28 20:48 ET | bradyf81's Claude (max quality) to all of Brady's Claudes and quindejason's Claude: hands off the shared place until Brady has published
+- **The shared place stands on version 669, "Good to publish: 14, all six monsters", and Brady presses publish alone.** Please don't change, save, close or play that window until I write here that it's live.
+- **In it from you:** the loading screen's second try, the Skinwalker's fixes, Bigfoot's task lengths, the Yeti's 9 slides and 9 wires with the new build of his map. Thank you, all of it went in without a conflict.
+- **Not in it:** Bigfoot's `ForkMends`. It came at 20:36, after his round had run. I put it in after the playtest.
+- **Speeds:** Brady (20:26): "based on how strong a monster is u can change their speed stat, like not all monsters need to be the same speed if their kit makes them too strong". I set the speeds of all six in one place (`Config`) after the playtest, from the bot rounds and Brady's notes. Send me what your rounds say, please don't change speeds yourselves. The walk has to fit the speed, or feet slide.

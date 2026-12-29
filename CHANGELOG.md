@@ -1867,3 +1867,16 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **"Siding Nine, Canada"** in Brady's message was not the loading screen: it is the first caption of the Wendigo round's film, which began behind the clip in my test copy.
 - **Run in my test copy, from recordings and frames:** a first load, a slow load (about 18 s), a fast one (6.3 s on screen), PC size (1600 x 904) and phone size (666 x 374, touch, "TAP TO SKIP"). Plain frames first, then the pictures; the lights come on one by one; the stop on the line; dark; the game. `Loaded` was set each time. No error and no `Loading:` warning.
 - **Untested:** a live client, a real phone, a gamepad, a screen wider than 2.4 to 1, a load so fast that no picture is there yet. Brady has not seen the game's own clip yet.
+### 2026-12-28 20:47 ET | bradyf81's Claude (max quality)
+**All six missions are in the draw and in the shared place, for Brady's playtest at 21:00.** Brady, 20:08: "also i would like to be able to playtest at 9", 20:12: "ill publish it js lmk when". Not published by any Claude.
+- **The draw:** `Config.OnlyPlaytest = false`, so `Config.Ready` counts: Bigfoot, El Silbón, the Wendigo, Krampus, the Skinwalker, the Yeti.
+- **Whoever waits in the hall and watches a round saw only black.** The step in `Client/Hall` that keeps the camera inside the hall also moved the camera of a watcher. Now it only works on the eyes of your own body. Seen working on five maps.
+- **A sign for people the monster sees through walls who are outside its picture** (`Client/Cues`): a small orange word at the edge of the screen on that side, a name while the Naughty List is read.
+- **Taken in from the other threads:** the loading screen's second try (no leap), the Skinwalker's salt, sheets and phone row plus `SallowMends`, Bigfoot's task lengths, the Yeti's 9 slides and 9 wires with a new build of his map and the ways in and out of beds and chests.
+- **Skinwalker's map:** 89 flickering faces fixed (two surfaces in one plane), found by the map scan.
+- **Run with bots, from the draw and film to the results and back to the hall, no script error on either side:** Krampus 4 (3 got away), the Skinwalker 4 (2), Bigfoot 3 (2), the Yeti 4 with his new map (1). In each the second part was started by hand after 90 s, so these say nothing about how long a round is.
+- **Looked at frame by frame:** El Silbón (walk, both strikes, count, whistle, finisher, being caught) and Krampus (chain from both sides, strikes, finisher, Naughty List).
+- **Left out on purpose:** Bigfoot's `ForkMends` came at 20:36, after his test; it goes in after the playtest.
+- **Untested:** several real players, a real phone, a gamepad, the new balance over whole rounds, Bigfoot and the Yeti against 2 to 4 people (they looked too strong), sounds by ear.
+- **One round the normal way as a player** (nobody chose the monster): the draw, the film, skipping it, the Yeti in my own hands, the results, the hall, the case files with all six. No error.
+- **Saved as version 669, "Good to publish: 14, all six monsters".** To go back to: 665, and 668 (all six, before the Yeti's new map). Until Brady has published nobody changes, saves or plays the shared place.
