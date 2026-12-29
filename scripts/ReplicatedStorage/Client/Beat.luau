@@ -70,7 +70,7 @@ View.icon(exit, "Cross", 20, { AnchorPoint = Middle, Position = UDim2.fromScale(
 
 -- The small round ones. The game itself, and beside it the word, the line and how far it is
 local DIAL, RING = 104, 92
-local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118))
+local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118), 0.72)
 local smallBack = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 30, 0.5, -4), Size = UDim2.new(1, 190, 1, 16) }) -- wider than the words: its sides fade, and on snow the end of the line was hard to read
 View.shade(smallBack, "Both")
 local function circle(parent, size, line, color, props)

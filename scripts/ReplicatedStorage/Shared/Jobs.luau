@@ -83,7 +83,7 @@ local List = {
 	---------------------------------------------------------------- Krampus
 	-- The bell is heard in the whole valley with every pull anyway (Scenarios/Krampus)
 	Present = { loud = 130, tap = "FILL", game = "hold", pose = "Hands", pitch = 34, face = FRONT, stages = {
-		none(3, "Rustle"), -- the paper comes off
+		none(4, "Rustle"), -- the paper comes off
 		{ kind = "fit", n = 5, sound = "Pickup", pieces = {
 			{ model = "HandGinger", size = 0.8, from = V2(-1.65, -0.75), to = V2(-1.1, 0.68), into = 0.6, turn = deg(-14, 0, 8) },
 			{ model = "HandApple", size = 0.62, from = V2(0, -0.85), to = V2(-0.29, 0.54), into = 0.6, turn = deg(20, 0, 12) },

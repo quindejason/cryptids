@@ -1943,3 +1943,46 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Click:** Space, a left click, A on a controller, the round button on a phone. Also at Krampus's chain. The key cap shows the mouse.
 - **The line** (`rule` in `Client/Beat`): "Click when the mark is in the orange", with Press or Tap for the others, all the time. A miss now says so in the word above it, the part of a final task stands over that.
 - **The script checker had not looked for wrong names in this container** (its tool could not load Roblox's list and said nothing). It does now, over all scripts: nothing found.
+
+### 2026-12-28 22:07 ET | bradyf81's Claude (max quality) | Closets and outhouses: every door is there, and has slits you can look through
+- **Why:** the tasks thread made the doors stand open only a crack, so the hider looks through the slits. On four maps those were only painted on, and five outhouses had no door at all.
+- **In the shared place (test, not published):** the door with real slits (`PineGear.ClosetDoor`, 98769976914619) in 12 closets on Bigfoot's map, 11 places on the Wendigo's, 15 closets on the Skinwalker's, 7 places on the Yeti's. The last two had the same door under other mesh ids, so `Swap` didn't find them: matched by size instead. Outhouse door and dead palm of El Silbón (`PuebloOutside`) by `Swap`.
+- **`CinemaBuilders/ForkLatrines`** (from the tasks thread, now for two maps): doors for Bigfoot's `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`.
+- **`art/source/tools/Swap.luau`:** moves `Shut` and `Open` of a door with its new mesh. Without that the pieces of a door came apart when it opened.
+- **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
+- **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
+
+### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding): the limited view, the click and the line were run in the game, small phone and confessional
+- **Run on the Yeti's map in a test window** (corrects "not run in the game yet" of 22:10): the view ends at 72 degrees to each side, 45 up, 68 down, also with a fast flick. Whoever starts turned 120 degrees away is brought in gently, at most 6 degrees a frame. Free at once after a cancel. Five real clicks while the mouse moved: two in the light counted, three outside were misses. Space still works, and the `E` that starts or cancels never counts as a check.
+- **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
+- **Times on the Yeti's map:** wires 16.3 s and dynamite about 16 s without a miss, the blasting box 61.3 s with two slips. No script errors so far.
+- **Not tested:** the view right after a task is finished and right after being hit (only after a cancel), the line at 1280x720, how the red "MISSED: LOUD" looks, a controller, a real phone.
+
+### 2026-12-28 22:30 ET | bradyf81's Claude (all six opening films): watched in Studio with sound, whistle and cooldown tested, Bigfoot's faces mended
+- **This replaces "nothing seen in Studio yet"** in my two entries of 21:26 and 21:46.
+- **El Silbón's film,** from start to end, picture and sound: the part about his whistle is there and every line can be understood. The far whistle is the loudest thing to the ear in it, the near one is 17 dB quieter. After watching: lantern a little softer (faces), the other hand at the chimes.
+- **His whistle in a round,** measured at one survivor's ears: 0.30 and soft at 15 studs, 0.50 at 60, 0.58 at 110, 0.90 at 180, always out of his direction. **As El Silbón:** 0.30 three times in a row, the same each time.
+- **Voice lines:** with the key hammered, one line about every 5.1 to 5.5 s (the line, then 4 s of rest). The seconds count down on the button, seen on a computer and in the phone layout.
+- **Krampus, the Yeti, the Skinwalker:** watched with sound, new lines understood, captions fit. Small things left: the Yeti's junction box is dark at 21 to 23 s and the blast loud, the old woman's white hair is bright in the Skinwalker's at 48 to 52 s.
+- **Bigfoot:** the same, but faces, necks and hands were a white glow at 13, 27 and 30 s. Weaker lantern and moon helped at 13 s only. The cause was the colour of the skin itself: `People.soften(f, players, 0.52)` in `Cinema/People`, used in `Films/Bigfoot`. **Tried by hand on one man** at 27 s and 30.5 s: a normal face. The finished lines have compiled and have not been run.
+- **Not tested:** the Wendigo's film. The countdown with a controller. The whistle with two real players. A film that starts while the map still loads. No script errors in anything above.
+
+### 2026-12-28 22:46 ET | bradyf81's Claude (max quality) | Midnight version: the Wendigo's and the Skinwalker's tasks played, and looking out of closets, outhouses and a chest
+- **In the shared place, test version 680, not published:** everything on `main` up to `0e0848d`, with the limited view, the click, the line, and the mended `Cinema/People` and `Films/Bigfoot`.
+- **Wendigo:** digging somebody out 18.7 s with three misses, the handcar 63.4 s with three. **Skinwalker:** boards about 16 s without a miss (stopped at 0.33, went on from 0.33), digging 20.6 s with one, the truck 60.3 s with two. No script errors. On the Skinwalker's map no work sound is left a second later.
+- **Free view:** 160 of 160 degrees right after a finished task (both maps). Hit in the middle of a task: the dial goes at once and the view is free. "MISSED: LOUD" in red looks right.
+- **Looking out:** Wendigo closet, outhouse, bed. Skinwalker closet, outhouse. Yeti chest, closet, outhouse. In the Skinwalker's outhouse a slat covered the middle of the screen: `Client/Hides` took whichever piece of the door came first, now the tallest one, which has the slats.
+- **Pulled out:** closet and outhouse on both maps, seen from inside, no errors.
+- **Bigfoot's film in the full game:** heads at the rope bridge have the colour of skin. In the two flood scenes the person with the lantern in front of the truck still glows white (shirt, trousers, arm): with the films thread.
+- **Not looked at:** a chest from outside with somebody in it, two real players, a phone, a controller, any sound by ear.
+
+### 2026-12-28 22:53 ET | bradyf81's Claude (all six opening films): Bigfoot's flood, a player's own clothes no longer burn white
+- "Max quality" saw it in the shared place with a real avatar: in the water before the truck (12 to 14 s, 31 to 33 s) shirt print, jeans and arm glowed. My test had only our own loggers in it.
+- **Two causes, both tried there by hand:** the truck's headlights (2.4, now 0.84 in those two scenes) and a player's own white clothes. `People.soften` now also darkens those, to the same 0.52, only for real avatars and only in films that call it (Bigfoot's). With both, face, print and jeans can be seen at 12 s. With the headlights at full power skin still glowed at 31 s.
+- **Not run as finished code yet:** a look at 12 s and 31 s once it is installed.
+
+### 2026-12-28 23:06 ET | bradyf81's Claude (all six opening films): all six films watched
+- **The Wendigo's film,** first 51.5 of 60.6 s with sound: every line once, in order, fits its caption; voices clear, nothing distorts, no burned faces, nothing from the old mission. "Max quality" watched the end (from 48 s): both captions, he steps out from behind the birch, the lantern goes out, black.
+- **Bigfoot's flood with the finished code** (`84a599b9`), watched by "max quality" with a real avatar at 12 to 13 and 31 to 33 s: face, print and jeans can be seen, nothing glows.
+- **Small things left in the Wendigo's film:** at about 28.5 s the kneeling woman's hand goes into her hair. The red caption words ("None", "Call") are hard to read on snow.
+- **Still not tested:** the countdown with a controller, the whistle with two real players, a film that starts while the map still loads.

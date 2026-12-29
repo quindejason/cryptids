@@ -38,6 +38,7 @@ return function(f, Film)
 
 	-- who is here
 	local players = People.players(f, 4, { "Faller", "Choker", "Bucker", "Whistle" })
+	People.soften(f, players, 0.52) -- skin has no pattern like a shirt: anything lighter burned white in these lamps
 	local you, friend, third = players[1], players[2], players[3]
 	People.prop(f, "Lantern")
 	People.prop(f, "Dust")
@@ -326,7 +327,7 @@ return function(f, Film)
 	local function flooded(t)
 		dim(3, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
-		headlights(1)
+		headlights(0.35) -- at full power whoever stands in front of the truck is a white glow
 		driver(cf, t, spot(road, 0, 3, 0))
 		if f.cast[you] then -- in up to his waist in the middle of the road, slower and slower, and then he stands
 			local gone = 5.5 * (1 - exp(-max(t + 0.8, 0) * 0.7))
@@ -473,7 +474,7 @@ return function(f, Film)
 		end
 		dim(7, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
-		headlights(1)
+		headlights(0.35) -- at full power whoever stands in front of the truck is a white glow
 		driver(cf, t, spot(road, 0, 3, 0):Lerp(TREE, ramp(t, STOP + 0.3, STOP + 0.8)))
 		if f.cast[you] then -- the road comes out of the water in front of him, and he walks out on it. Then he has heard it too
 			local far = 7 * ramp(t, 1.8, 4.5)
@@ -559,7 +560,7 @@ return function(f, Film)
 	local function moon(from, to, angle, power, range)
 		return { at = from, look = to, angle = angle, color = "moon", power = power, range = range or 80, shadow = false }
 	end
-	local ROAD_LIGHT = { flame(0.34, 20, true), moon(spot(road, 16, 30, WIDE + 34), spot(road, 0, 0, WIDE * 0.4), 62, 2.2, 90), moon(spot(road, -10, 18, -30), spot(road, 0, 1, WIDE * 0.7), 50, 0.7, 80) }
+	local ROAD_LIGHT = { flame(0.13, 20, true), moon(spot(road, 16, 30, WIDE + 34), spot(road, 0, 0, WIDE * 0.4), 62, 1.5, 90), moon(spot(road, -10, 18, -30), spot(road, 0, 1, WIDE * 0.7), 50, 0.7, 80) }
 	local cues2 = {
 		{ 0.45, "ToldBigfootRocks", 1 }, { HIT - 0.3, "BarrelIn", 1.3 }, { HIT, fall(splinters, 60) }, { HIT + 0.35, "Boom", 0.5 },
 	}
@@ -676,9 +677,9 @@ return function(f, Film)
 			says = { { 0.3, 3.1, "Then get out over the <red>rope bridge</red>" } },
 			focus = { 28, 30, 0.1, 0.06 },
 			lights = {
-				flame(0.4, 22, true),
-				moon(spot(trail, -26, 34, 46), spot(trail, 0, 1, 4), 60, 2.4, 100),
-				{ at = spot(trail, 6, 11, -22), look = spot(trail, -2, 3, -4), angle = 60, color = "lamp", power = 0.6, range = 34, shadow = false },
+				flame(0.16, 22, true),
+				moon(spot(trail, -26, 34, 46), spot(trail, 0, 1, 4), 60, 1.5, 100),
+				{ at = spot(trail, 6, 11, -22), look = spot(trail, -2, 3, -4), angle = 60, color = "lamp", power = 0.2, range = 34, shadow = false },
 			},
 			mist = { spot(trail, 0, -2, 24), V3(40, 6, 40), 14 },
 			act = lower,
