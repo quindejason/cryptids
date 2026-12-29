@@ -86,13 +86,13 @@ def NickShrine():
     """Saint Nicholas under a little roof, three candles before him. 3.4 wide, 9 high. You stand at -y. The wicks are at y = -1.06, z = 3.93."""
     h = Alm("NickShrine", 71); s, r = h.s, h.r
     s.box((3.4, 2.9, .5), (0, -.15, .05), GRAN, cut=.1)
-    for i, z in enumerate((.72, 1.42, 2.10)):                                  # field stones, a little narrower with every layer
+    for i, z in enumerate((.70, 1.53, 2.42)):                                  # field stones, a little narrower with every layer
         w, d = 2.5 - i * .14, 1.9 - i * .10
         x = -w / 2
         while x < w / 2 - .05:
             l = min(r.uniform(.6, 1.0), w / 2 - x)
             l = w / 2 - x if w / 2 - x - l < .35 else l
-            s.box((l - .05, d + r.uniform(-.08, .08), .66), (x + l / 2, .1, z), FIELD, Z(r.uniform(-1.5, 1.5)), cut=.09)
+            s.box((l - .05, d + r.uniform(-.08, .08), .80), (x + l / 2, .1, z), FIELD, Z(r.uniform(-1.5, 1.5)), cut=.09)
             x += l
     s.box((3.1, 2.85, .34), (0, -.25, 2.98), GRAN, cut=.07)                     # the ledge: its top is at 3.15
     # the house of the saint
