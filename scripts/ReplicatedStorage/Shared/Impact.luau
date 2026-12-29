@@ -42,7 +42,7 @@ Impact.smooth = smooth
 
 function Impact.aim(from, to, S, at, id)
 	local away = (to.Position - from.Position) * V3(1, 0, 1)
-	away = away.Magnitude > 0.1 and away.Unit or from.LookVector
+	away = away.Magnitude > 0.1 and away.Unit or from.CFrame.LookVector * V3(1, 0, 1) -- they stand in one another
 	local path = S and S.path
 	if path then
 		local i = clamp(at or 2, 2, #path)
