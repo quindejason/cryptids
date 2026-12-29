@@ -430,7 +430,7 @@ function Work.show(part, name)
 	local far = char and char:GetAttribute("WorkDone") or 0
 	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, line = "Press in the light", kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(good)
+	w.beat = Beat.start({ word = job.tap, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(good)
 		if now ~= w then
 			return
 		elseif good then
@@ -443,7 +443,6 @@ function Work.show(part, name)
 end
 
 -- How far it is, and which part of a last one: its title, a deep hit and a breath before the next one, which comes a little quicker
-local LEARN = 4 -- seconds the rule stands there before the title of the part does
 local function far(w, char)
 	w.far = char:GetAttribute("WorkDone") or w.far
 	w.beat.left = w.far
@@ -457,7 +456,45 @@ local function far(w, char)
 		Beat.wait(w.beat, T.Between)
 		Sounds.play("LowHit", 0.3, 0.9 + 0.1 * at)
 	end
-	w.beat.line = (os.clock() - w.from > LEARN or at > 1) and w.job.final[at] or nil
+	w.beat.title = w.job.final[at]
+end
+
+-- While they work they look about as far as a head turns on a body that stays where it is, and no further: to look behind them they have to stop (Brady, 28 Dec 2026: "u can only
+-- look around lik ea normal human head could if you were kneeling or standing in one spot"). Heavier toward the end, never a jump. Before anything is laid on the camera (Client/Start)
+local SIDE, HIGH, LOW, SOFT = math.rad(72), math.rad(45), math.rad(68), math.rad(22) -- to each side, up, down, and where it begins to get heavy, before the end
+local yawed, pitched = nil, 0 -- to the left of the work, and up
+View.turned = 0 -- how far the head is turned on the body, for everybody else (Client/Controls, Client/Gait)
+local function held(was, is, low, high, dt)
+	if was < low or was > high then -- it began outside: gently in
+		local edge = math.clamp(was, low, high)
+		local new = edge + (was - edge) * math.exp(-9 * dt)
+		return math.abs(new - edge) < 0.004 and edge or new
+	end
+	local d = is - was
+	local room = d > 0 and high - was or was - low
+	return math.clamp(was + d * math.clamp(room / SOFT, 0, 1), low, high)
+end
+function Work.look(dt)
+	local char = now and View.char()
+	local root, at = char and char.PrimaryPart, char and char:GetAttribute("WorkAt")
+	local way = root and at and (at - root.Position) * V3(1, 0, 1)
+	if not way or way.Magnitude < 0.3 then
+		yawed, View.turned = nil, 0
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local see = camera.CFrame
+	local x, y = see:ToOrientation()
+	local is = (y - math.atan2(-way.X, -way.Z) + pi) % (2 * pi) - pi
+	if not yawed then
+		yawed, pitched = is, x
+	end
+	is = yawed + ((is - yawed + pi) % (2 * pi) - pi) -- the short way, also behind them
+	yawed, pitched = held(yawed, is, -SIDE, SIDE, dt), held(pitched, x, -LOW, HIGH, dt)
+	if math.abs(yawed - is) > 1e-5 or math.abs(pitched - x) > 1e-5 then
+		camera.CFrame = CF(see.Position) * CFrame.Angles(0, yawed - is, 0) * see.Rotation * CFrame.Angles(pitched - x, 0, 0)
+	end
+	View.turned = clamp(yawed, -SIDE, SIDE)
 end
 
 -- Whoever starts to work steps up to the thing: a prompt is good from ten studs away, and the hands pulled at the air beside the bell rope (28 Dec 2026).
