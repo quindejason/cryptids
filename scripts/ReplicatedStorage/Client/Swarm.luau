@@ -68,11 +68,11 @@ end
 
 function Swarm.live(root, kit, k, mid, own)
 	local from = kit:FindFirstChild("Fly")
-	if not from then
+	if not from and not kit:GetAttribute("Sways") then -- the grave lantern has no beetles, but it hangs from its ring like the jar
 		return
 	end
 	local jar = { root = root, k = k, mid = mid, own = own, flies = {}, taken = {}, t = 0, wave = rng:NextNumber(4, 9), stir = 0, tilt = Vector2.zero, spin = Vector2.zero, tag = Vector2.zero, tagSpin = Vector2.zero }
-	for i = 1, own and MANY or FEW do
+	for i = 1, not from and 0 or own and MANY or FEW do
 		local whole = Instance.new("Model")
 		local p = from:Clone()
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -102,7 +102,7 @@ function Swarm.live(root, kit, k, mid, own)
 		p.Parent = root
 		jar.paper = { p, tag:GetAttribute("At") or CFrame.identity, CF((tag:GetAttribute("Middle") or Vector3.zero) * k) * (tag:GetAttribute("Turn") or CFrame.identity) }
 	end
-	if own then
+	if own and from then
 		local light = Instance.new("PointLight") -- on its own glass and the hand, no further
 		light.Color, light.Range, light.Brightness, light.Shadows = GLOW, 2.6, 0.5, false
 		light.Parent = root

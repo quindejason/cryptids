@@ -8,6 +8,7 @@
                                       every piece has the attribute At). One part nobody sees, as large as the whole lamp and look.long tall;
                                       the pieces are welded to it, so moving that one part moves the lamp. nil for a kit of the old kind. ]]
 local Swarm = require(script.Parent.Swarm)
+local Kept = require(script.Parent.Kept)
 local HandLamp = {}
 local AS = { Body = "body", Trim = "dark", Head = "head" }
 local GLASS = Color3.fromRGB(255, 238, 206)
@@ -64,6 +65,7 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 		tube.Parent = root
 	end
 	Swarm.live(root, from, k, mid, scale ~= nil and scale < 1) -- what is alive in it, if anything is
+	Kept.live(root, from, k, mid, scale ~= nil and scale < 1)
 	root.Parent = parent
 	return root
 end
