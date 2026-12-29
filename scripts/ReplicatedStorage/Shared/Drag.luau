@@ -36,6 +36,9 @@ end
 -- further out than a narrow one. at = where they are now, flat.
 local function rise(o, t, at)
 	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
+	if o.box then -- out of a chest: over its side first
+		return smooth(k / 0.6)
+	end
 	local up = smooth((smooth(k ^ 1.3) - 0.5) / 0.5)
 	local way = flat(o.near.Position - o.inside.Position)
 	if o.over and way.Magnitude > 0.1 then
@@ -68,6 +71,13 @@ function Drag.victim(o, t)
 	if o.low then
 		up = rise(o, t, on)
 		at = at.Rotation + Vector3.new(at.X, o.inside.Y + (o.out.Y - o.inside.Y) * up, at.Z)
+	end
+	if o.low and math.abs(o.inside.UpVector.Y) < 0.5 then -- they lay there: they come up as far as they are high, so the feet stay on the floor and the legs behind them, under the boards
+		local lay, stand = flat(o.inside.UpVector).Unit, flat(o.out.LookVector).Unit
+		local facing = CFrame.Angles(0, between(lay, stand) * turned, 0) * lay
+		local rises = o.box and smooth((k - 0.45) / 0.55) or up
+		local over = o.box and 1.7 * math.sin(math.pi * math.min(1, k / 0.95)) or 0 -- flat over the side of the chest, then the legs come down
+		return CFrame.lookAlong(at.Position + Vector3.new(0, over, 0), facing) * CFrame.Angles(math.asin(math.clamp(rises, 0, 1)) - math.pi / 2, 0, 0), up
 	end
 	local way = (o.near.Position - o.inside.Position) * Vector3.new(1, 0, 1)
 	local lean = math.sin(math.pi * k ^ 0.8)

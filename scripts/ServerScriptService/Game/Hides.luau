@@ -113,6 +113,20 @@ local function flatLook(cf)
 	return look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
 end
 
+-- How somebody lies in a low place. Under a bed they look out, no further back than their feet have room (they went through the wall behind it). In a chest they lie lengthwise.
+local LONG = 3.5 -- from the middle of the root part to the soles
+local function lying(h, inside, look)
+	local at = inside.Position + Vector3.new(0, 0.75, 0)
+	if h.kind == "Chest" then
+		look = h.part.CFrame.RightVector
+		at += look * 0.62
+	else
+		local wall = Combat.cast(at, -look * (LONG + 1.4))
+		at -= look * math.clamp(wall and (wall.Position - at).Magnitude - LONG or 1.2, -0.6, 1.2)
+	end
+	return CFrame.lookAlong(at, look) * CFrame.Angles(-math.pi / 2, 0, 0)
+end
+
 function Hides:enter(h, a)
 	local now = os.clock()
 	local inside, eye = h.part:GetAttribute("In"), h.part:GetAttribute("Eye")
@@ -138,15 +152,15 @@ function Hides:enter(h, a)
 	a.char:SetAttribute("HideEye", eye)
 	a.char:SetAttribute("Hiding", h.kind)
 	a.root.Anchored = true
-	local lying = h.part.Size.Y < FLAT
-	if not STAND[h.kind] and not lying then
+	local lies = h.part.Size.Y < FLAT
+	if not STAND[h.kind] and not lies then
 		a.wantLow = true
 		Actors.crouch(a, true)
 	end
 	local look = flatLook(eye)
 	local at
-	if lying then
-		at = CFrame.lookAlong(inside.Position + Vector3.new(0, 0.75, 0) - look * 1.2, look) * CFrame.Angles(-math.pi / 2, 0, 0)
+	if lies then
+		at = lying(h, inside, look)
 	else
 		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0) + look * (FORTH[h.kind] or 0), look)
 	end
@@ -367,7 +381,7 @@ function Hides:ways(h, c, a)
 		local floor = Combat.cast(way.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
 		leaves = self:upright(a, Vector3.new(way.X, floor and floor.Position.Y or way.Y, way.Z), flatLook(way))
 	end
-	return { from = c.root.CFrame, near = near, back = back, inside = inside, out = leaves, low = low, over = over }
+	return { from = c.root.CFrame, near = near, back = back, inside = inside, out = leaves, low = low, over = over, box = low and h.kind == "Chest" or nil }
 end
 
 -- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards. It takes Drag.Hit seconds, in which neither of them can do anything (the pictures are

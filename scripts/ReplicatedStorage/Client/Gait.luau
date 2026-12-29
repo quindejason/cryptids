@@ -282,8 +282,8 @@ local function choose(g, now, dt, speed, air)
 		return name, u, "free"
 	end
 	g.sill = nil
-	if char:GetAttribute("Hiding") and g.jump.Magnitude < 0.5 then
-		local lies = abs(g.root.CFrame.UpVector.Y) < 0.5
+	local lies = abs(g.root.CFrame.UpVector.Y) < 0.5
+	if char:GetAttribute("Hiding") and (lies or g.jump.Magnitude < 0.5) then
 		return lies and "HideFlat" or char:GetAttribute("Crouch") and "HideLow" or "HideStand", nil, lies and "raw" or "still"
 	end
 	local work = char:GetAttribute("Working")
@@ -360,6 +360,19 @@ local function follow(g, name, target, w, dt) -- goes to the target without a ki
 	return g[name]
 end
 
+-- A chest is as long as somebody who lies in it, but not as wide: elbows and knees came through the wood. Once they lie there you see head and back through the gap, no limbs
+local function tuck(g, on)
+	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character then
+		return
+	end
+	g.tucked = on
+	for _, p in g.char:GetChildren() do
+		if p:IsA("BasePart") and (p.Name:find("^Left") or p.Name:find("^Right")) then
+			p.LocalTransparencyModifier = on and 1 or 0
+		end
+	end
+end
+
 ---------------------------------------------------------------- every frame
 function Gait.step(g, dt, blow)
 	local char, root, now = g.char, g.root, os.clock()
@@ -384,6 +397,11 @@ function Gait.step(g, dt, blow)
 				foot.at, foot.stick, foot.step = nil, nil, nil
 			end
 		end
+	end
+	if hidden == "Chest" and (not g.cut or now - g.cut.at > 0.5) and abs(cf.UpVector.Y) < 0.5 and moved.Magnitude < 0.02 then
+		tuck(g, true)
+	elseif g.tucked and (hidden ~= "Chest" or moved.Magnitude > 0.02) then
+		tuck(g, false)
 	end
 	local walksIn = g.jump.Magnitude > 0.02
 	if walksIn then
@@ -914,14 +932,35 @@ function Gait.step(g, dt, blow)
 
 	---- into the joints
 	local lower = inRoot * CF(hips) * H * CF(0, -g.legs[1].hip.Y, 0) -- the lower torso, seen from the root part
+	g.lay = hidden or g.lay
 	if changed and g.lowest then -- lying down and getting up: the root part itself is turned over, so the whole body is taken from how it was seen last
-		g.cut = { at = now, lower = g.lowest, joints = table.clone(turns), feet = { g.feet[1].last, g.feet[2].last } }
+		-- Down first and then under the bed, and the other way round when they get out: straight across went through the mattress. Over the side of a chest it is the opposite.
+		-- hangs: dragged out, they move with the hand that has them, seen from the root part
+		local hangs = char:GetAttribute("Pulled") == true
+		local feet = {}
+		for i = 1, 2 do
+			feet[i] = g.feet[i].last and g.lowest:Inverse() * g.feet[i].last
+		end
+		g.cut = { at = now, long = hangs and 0.3 or 0.6, hangs = hangs, low = (mode == "raw") ~= (g.lay == "Chest"), lower = hangs and g.lowRoot:Inverse() * g.lowest or g.lowest, joints = table.clone(turns), feet = feet }
 	end
-	local cut = g.cut and smooth((now - g.cut.at) / 0.42)
+	local gone = g.cut and (now - g.cut.at) / g.cut.long
+	local cut = gone and smooth(gone)
+	local ends = cf * lower
 	if cut and cut < 1 then
-		lower = cf:Inverse() * g.cut.lower:Lerp(cf * lower, cut)
+		if g.cut.hangs then
+			lower = g.cut.lower:Lerp(lower, cut)
+		else
+			local first, second = smooth(gone / 0.55), smooth((gone - 0.4) / 0.6)
+			local down, across = g.cut.low and first or second, g.cut.low and second or first
+			local a, b = g.cut.lower, ends
+			local spot = a.Position:Lerp(b.Position, across)
+			local over = g.lay == "Chest" and 2.2 * sin(pi * min(1, gone / 0.9)) or 0 -- a jump over its side
+			lower = cf:Inverse() * (a.Rotation:Lerp(b.Rotation, down) + V3(spot.X, a.Y + (b.Y - a.Y) * down + over, spot.Z))
+			cut = down
+		end
 	end
-	g.lowest = cf * lower
+	local cutting = g.cut and gone < 1
+	g.lowest, g.lowRoot = cf * lower, cf
 	turns.Root = root0:Inverse() * lower * root1
 	turns.Waist = H:Inverse() * C
 	turns.Neck = C:Inverse() * HD
@@ -967,14 +1006,16 @@ function Gait.step(g, dt, blow)
 		local hip = hips + H * (leg.hip * V3(1, 0, 1))
 		local F = world:ToObjectSpace(foot.cf)
 		local ankle = world:PointToObjectSpace(foot.ankle)
-		if cut and cut < 1 and g.cut.feet[i] then -- what the leg sees from hips that are turned over
-			local seen = g.cut.feet[i]:Lerp(foot.cf - foot.cf.Position + foot.ankle, cut)
+		local sole = foot.cf - foot.cf.Position + foot.ankle
+		if cutting and g.cut.feet[i] then -- what the leg sees from hips that are turned over
+			local seen = cf * lower * g.cut.feet[i]:Lerp(ends:Inverse() * sole, cut)
 			seen += UP * max(0, g.floor + leg.sole - seen.Y)
+			foot.last = seen
 			local pelvis = (cf * lower):Inverse() * seen
 			local at = CF(hips) * H * CF(0, -g.legs[1].hip.Y, 0) * pelvis
 			F, ankle = at.Rotation, at.Position
 		else
-			foot.last = foot.cf - foot.cf.Position + foot.ankle
+			foot.last = sole
 		end
 		local near = 0.66 * size - (ankle - hip).Magnitude
 		if near > 0 then -- so near to the hip a leg would spin: it goes round
@@ -995,7 +1036,7 @@ function Gait.step(g, dt, blow)
 		local shin = good and a or b
 		turns[side .. "Hip"], turns[side .. "Knee"], turns[side .. "Ankle"] = H:Inverse() * T, ANG(good and -bend or bend, 0, 0), shin:Inverse() * F.Rotation
 	end
-	if cut and cut < 1 then
+	if cutting then
 		for joint, turn in g.cut.joints do
 			if joint ~= "Root" and not (joint:find("Hip") or joint:find("Knee") or joint:find("Ankle")) then
 				turns[joint] = turn:Lerp(turns[joint], cut)
