@@ -11,7 +11,8 @@ def lay(parts,out,glow,**k):
         fade=np.clip((1-yy)/.12,0,1)[:,None]*np.clip(xx/.08,0,1)[None]*np.clip((1-xx)/.08,0,1)[None]; a[...,3]*=fade; im=Image.fromarray(a.astype('u1'),'RGBA')
         w.alpha_composite(im,(int(N*x-m/2),int(N*y-m/2))) if N*x-m/2>=0 and N*y-m/2>=0 else w.alpha_composite(im,(max(0,int(N*x-m/2)),max(0,int(N*y-m/2))),(max(0,-int(N*x-m/2)),max(0,-int(N*y-m/2))))
     w.save(D+'raw_%s.png'%out); fin(D+'raw_%s.png'%out,D+out+'.png',glow,**k)
-lay([('Ghost',.20,.36,.56,.62),('BlackIce',.80,.36,.56,.62),('Ember',.50,.30,.62,.8),('Drowned',.77,.70,.58,.95),('Coal',.53,.70,.62,1),('Straw',.21,.74,.56,1)],'Cast',[.9,.35,.12],back=.3)
+# raw_Drowned: the hairless body since 29 Dec 2026 (its own picture: branch phone)
+lay([('Ghost',.20,.36,.56,.62),('BlackIce',.82,.33,.56,.62),('Ember',.50,.30,.62,.8),('Drowned',.82,.76,.62,1),('Coal',.47,.72,.58,1),('Straw',.18,.75,.54,1)],'Cast',[.9,.35,.12],back=.3)
 lay([('Fireflies',.24,.52,.62,1),('Specimen',.78,.52,.78,1),('Grave',.50,.52,.90,1)],'Lamps',[.15,.6,.7],back=.3,bloom=1.1)
 lay([('Closed',.29,.70,.68,.9),('Burnt',.70,.60,.80,1),('Crows',.30,.20,.50,1)],'Ends',[.9,.28,.08],back=.3)
 from colorsys import rgb_to_hsv

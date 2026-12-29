@@ -15,6 +15,8 @@
 
 A builder that is cloned must be **parented in `CinemaBuilders`** before `require`, or it stops at once: it looks for its neighbours. `ShopThings` says for each thing whether it worked.
 
+**Changed on 29 Dec, evening (Brady):** the Skinwalker is quindejason's hairless body again, and the drowned look is made for it (kelp instead of hair). `CinemaBuilders/StepThree` on `phone` and `step3` puts it in, so the first row of the table above no longer counts: don't run `Body("Double", 74151800100957)` after it.
+
 ## Seen working, in our own copy with El Silbón's map
 - **Shop:** five drawers, small moving previews, prices, large view that turns. All six skins, three odd lights, four painted flashlights, three catch effects. Buying gives it and puts it on at once.
 - **Odds menu:** 42.9 % > 48.4 % > 58.4 % with two boosts, and at the limit it says so. **Your monster** without the pass (price, opens after buying) and with it (six moving monsters, picking works).

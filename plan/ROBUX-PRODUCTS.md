@@ -40,6 +40,7 @@ The shop (`Client/Purse`) and the odds menu (`Client/Odds`) ask Roblox for each 
 
 1. **Before publishing**, in the version that has the shop: `Config.Choice.Selling = true`. The pass stays unseen until it is on sale: the screen asks Roblox and shows neither the row nor the card without a price. Everything else needs no change in the code.
 2. **Publish**, and restart old servers.
+   - **Then, before anything goes on sale, two new icons** (hairless Skinwalker, 29 Dec): The drowned one (3755016402) gets `art/ui/products/Drowned.png`, All six monsters (3755025094) gets `Cast.png`. Names, texts, prices stay. Both must be through Roblox's check, so upload them first and put these two on sale last.
 3. **Creator Dashboard, Monetization, Developer products,** each of the 19 (15 for the shop, 4 boosts): "Item for sale" on, **type the price in** from the table (Roblox keeps none while an item is off sale), managed pricing off, Save.
 4. **Passes, Pick your monster:** on sale, 299, managed pricing off, Save.
 5. **Old Boost Odds (3752773449): off sale.** Never delete it. It is the only product on sale now (29 Robux), unlisted, and no menu offers it.
@@ -51,6 +52,6 @@ An item that hasn't been seen working stays off sale; the shop then leaves it ou
 
 ## Names, texts and icons
 - Name and one or two plain sentences on each: what it is, that it changes only the look, that it is kept. No blood and nobody dying in them, Roblox reads these texts. That's why the crows are a flock there.
-- Icons: [`art/ui/products/`](../art/ui/products/README.md), real renders of the models. The Drowned one gets a new icon once its model is finished.
+- Icons: [`art/ui/products/`](../art/ui/products/README.md), real renders of the models.
 - The boosts and the second monster show the same pictures in the odds menu (`Shared/Art`, `Art.Shop`).
 - **How the icons got there (for the next one):** the form takes a file, and Roblox shows it whole, so it has to be square. The dashboard page freezes for a minute now and then after Save. Look at the list before saving again, or the product is there twice.
