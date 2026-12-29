@@ -12,9 +12,9 @@ local NEAR, NEED = 65, 2
 -- r: half of the free ground it needs. mesh: what is seen of it. Out: how far in front of its middle somebody comes out is kept from the one that is copied
 local KINDS = {
 	Thicket = { r = 4, mesh = { Thicket = true, ScrubHide = true } },
-	Latrine = { r = 5, mesh = { Latrine = true } },
-	Snow = { r = 8, mesh = { SnowCave = true } },
-	Log = { r = 8.5, mesh = { HollowTrunk = true } },
+	Latrine = { r = 5, mesh = { Latrine = true, Privy = true } },
+	Snow = { r = 7, mesh = { SnowCave = true } },
+	Log = { r = 7.5, mesh = { HollowTrunk = true } },
 }
 local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody works at
 	Bigfoot = { most = 3, kinds = { "Thicket" }, work = { Jam = true, Winch = true, Pump = true, BridgeWinch = true, TruckCrank = true } },
@@ -25,6 +25,22 @@ local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody 
 	Yeti = { most = 5, kinds = { "Snow", "Log" }, work = { Slide = true, Pole = true, Plunger = true } },
 }
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
+
+-- Trees: a box round one is mostly air. So much of half its width counts, from the trunk: those with a high crown, and all others
+local HIGH, TREES = { "^Birch", "^Snag", "^Redwood" }, { "^Black", "^Jack", "^Spruce", "^Larch", "^Pine", "^Fir", "^Arve", "^Alder", "^Juniper", "^Oak", "^Ceiba", "^Mango", "^Palm", "^Beech", "^Maple", "Young$", "Dead$" }
+local function tree(name)
+	for _, n in HIGH do
+		if name:match(n) then
+			return 0.35
+		end
+	end
+	for _, n in TREES do
+		if name:match(n) then
+			return 0.85
+		end
+	end
+	return nil
+end
 
 local function far(a, b)
 	return ((a - b) * FLAT).Magnitude
@@ -101,15 +117,19 @@ return function(id)
 		for i = 1, last do
 			local h = props["Hide" .. i]
 			if h:GetAttribute("Kind") == kind then
-				local pieces, looks = {}, 0
+				local pieces, looks, unit = {}, 0, nil
+				local close = {}
 				for _, d in scenery:GetDescendants() do
 					if d:IsA("BasePart") and far(d.Position, h.Position) < k.r and math.abs(d.Position.Y - h.Position.Y) < 12 then
-						if k.mesh[d.Name] then
-							looks += 1
-							table.insert(pieces, d)
-						elseif d.Name == "Solid" or d.Name == "Floor" then
-							table.insert(pieces, d)
-						end
+						table.insert(close, d)
+						unit = unit or k.mesh[d.Name] and d:GetAttribute("Unit")
+					end
+				end
+				for _, d in close do
+					local looksLike = k.mesh[d.Name]
+					if unit and d:GetAttribute("Unit") == unit or not unit and (looksLike or d.Name == "Solid" or d.Name == "Floor") then -- everything that was put up together has one number
+						looks += looksLike and 1 or 0
+						table.insert(pieces, d)
 					end
 				end
 				local foot = ground(h:GetAttribute("In").Position)
@@ -143,16 +163,23 @@ return function(id)
 			return nil
 		end
 		for _, h in hides do
-			if far(h, foot) < 26 then
+			if far(h, foot) < 22 then
 				return nil
 			end
 		end
 		for _, p in things do
-			if far(p, foot) < r + 7 and math.abs(p.Y - foot.Y) < 20 then
+			if far(p, foot) < r + 4.5 and math.abs(p.Y - foot.Y) < 20 then
 				return nil
 			end
 		end
 		for _, d in seen do -- a box round each thing, turned as it is
+			local crown = tree(d.Name)
+			if crown then
+				if far(d.Position, foot) < r + 0.5 + crown * math.min(d.Size.X, d.Size.Z) / 2 then
+					return nil
+				end
+				continue
+			end
 			local q, half = d.CFrame:PointToObjectSpace(foot + V3(0, 3, 0)), d.Size / 2
 			local gap = V3(math.max(0, math.abs(q.X) - half.X), math.max(0, math.abs(q.Y) - half.Y), math.max(0, math.abs(q.Z) - half.Z)).Magnitude
 			if gap < r + 1 and d.Size.Magnitude < 160 and d.Position.Y + d.Size.Magnitude / 2 > foot.Y + 0.6 then
@@ -181,33 +208,38 @@ return function(id)
 				count[n] += far(h, at) <= NEAR and math.abs(h.Y - at.Y) < 16 and 1 or 0
 			end
 		end
-		local src = sources[(i - 1) % #sources + 1]
-		local best, most, toward
-		for n, at in needy do
-			if not short(count[n]) then
-				continue
-			end
-			for ring = 0, 2 do
-				for a = 0, 15 do
-					local dir = CFrame.Angles(0, a * math.pi / 8 + ring * 0.13, 0) * V3(0, 0, 26 + ring * 12)
-					local worth = -ring * 0.1
-					for m, other in needy do
-						if short(count[m]) and far(other, at + dir) < NEAR - 6 then
-							worth += count[m] == 0 and 2 or 1
+		local src, best, most, toward
+		for turn = 0, #sources - 1 do -- each kind in turn, and another one where it doesn't fit
+			src = sources[(i - 1 + turn) % #sources + 1]
+			for n, at in needy do
+				if not short(count[n]) then
+					continue
+				end
+				for ring = 0, 4 do
+					for a = 0, 19 do
+						local dir = CFrame.Angles(0, a * math.pi / 10 + ring * 0.13, 0) * V3(0, 0, 21 + ring * 8.5)
+						local worth = -ring * 0.1
+						for m, other in needy do
+							if short(count[m]) and far(other, at + dir) < NEAR - 6 then
+								worth += count[m] == 0 and 2 or 1
+							end
 						end
-					end
-					if not most or worth > most then
-						local foot = fits(at + dir, src.r, at)
-						if foot then
-							best, most, toward = foot, worth, at
+						if not most or worth > most then
+							local foot = fits(at + dir, src.r, at)
+							if foot then
+								best, most, toward = foot, worth, at
+							end
 						end
 					end
 				end
 			end
+			if best then
+				break
+			end
 		end
 		if not best then
-			table.insert(said, `no room for another {src.kind}`)
-			continue
+			table.insert(said, "no room for another one, or none is needed")
+			break
 		end
 		local new = CFrame.lookAlong(best, ((toward - best) * FLAT).Unit)
 		local function moved(cf)
