@@ -129,7 +129,10 @@ function Odds.row(order, picture, icon, pressed)
 		end
 	end)
 	local was
-	return function(visible, text, strong, quiet, robux, on)
+	return function(visible, text, strong, quiet, robux, on, photograph) -- photograph: another picture than the row began with
+		if photograph and picture then
+			inside.Image = photograph
+		end
 		b.Visible, b.Active, b.Selectable = visible, on, on
 		title.Text = text .. (robux and '<font transparency="0.25">   ' .. ROBUX .. robux .. "</font>" or "")
 		what.Text, line.Text = strong, quiet
@@ -179,7 +182,8 @@ function draw(o)
 	local n = math.min((o.step or 0) + 1, all)
 	local more = o.more and price[n]
 	setBoost(o.shop == true and (price[n] ~= nil or o.no == "all"), o.no == "all" and "Boosts " .. all .. "/" .. all or "Boost " .. n .. "/" .. all,
-		more and short(o.chance) .. " > " .. short(o.more) or "", more and "Adds up until you're the monster" or Why[o.no] or "", more and price[n] or nil, more ~= nil and more ~= false)
+		more and short(o.chance) .. " > " .. short(o.more) or "", more and "Adds up until you're the monster" or Why[o.no] or "", more and price[n] or nil, more ~= nil and more ~= false,
+		View.Art.Shop and View.Art.Shop[n == 1 and "Boost" or "Boost" .. n])
 end
 
 remote.OnClientEvent:Connect(function(o)

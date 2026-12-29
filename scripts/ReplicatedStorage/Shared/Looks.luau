@@ -35,9 +35,9 @@ Looks.Lights = {
 	Watchman = { Order = 8, Name = "Watchman's lantern", Line = "Six volts. He left it burning.", About = "A big square lantern with a handle. Its beam is wide, and softer to make up for it.", Cost = 300, kit = "BoxLamp", long = 1.15, cone = 56, beam = rgb(255, 246, 222) },
 	Carbide = { Order = 9, Name = "Carbide lamp", Line = "It burns. Keep it off your sleeve.", About = "A miner's lamp with a real flame that flickers. You get it at level 15.", Level = 15, kit = "CarbideLamp", long = 0.95, cone = 50, flame = true, beam = rgb(255, 204, 138) },
 	-- the three for Robux: shapes nobody can earn, and no better at lighting anything. glass: see Client/HandLamp
-	Fireflies = { Order = 10, Name = "Jar of fireflies", Line = "Holes in the lid. Somebody was kind.", About = "Ten fireflies live in it. They crawl up the glass, fly across and blink, and when you run they all take off. Green light.", Robux = 149, Id = 0, kit = "FireflyJar", long = 1.2, cone = 58, glass = { 0.262, 0.06, 0.95 }, beam = rgb(226, 255, 150) },
-	Grave = { Order = 11, Name = "Grave lantern", Line = "It was lit when they dug it up.", About = "Somebody is still in there. They swim round in the blue light, and now and then they notice you and come up to the glass.", Robux = 199, Id = 0, kit = "WispLantern", long = 1.45, cone = 54, flame = true, beam = rgb(168, 220, 255) },
-	Specimen = { Order = 12, Name = "The specimen", Line = "Don't tap the glass.", About = "Something with seven arms, and it is awake. Its eye follows you, it slaps the glass, and it holds on when you run.", Robux = 249, Id = 0, kit = "Specimen", long = 1.35, hold = 0.8, cone = 44, glass = { 0.235, 0.28, 1.22 }, beam = rgb(178, 255, 226) },
+	Fireflies = { Order = 10, Name = "Jar of fireflies", Line = "Holes in the lid. Somebody was kind.", About = "Ten fireflies live in it. They crawl up the glass, fly across and blink, and when you run they all take off. Green light.", Robux = 149, Id = 3755016910, kit = "FireflyJar", long = 1.2, cone = 58, glass = { 0.262, 0.06, 0.95 }, beam = rgb(226, 255, 150) },
+	Grave = { Order = 11, Name = "Grave lantern", Line = "It was lit when they dug it up.", About = "Somebody is still in there. They swim round in the blue light, and now and then they notice you and come up to the glass.", Robux = 199, Id = 3755019746, kit = "WispLantern", long = 1.45, cone = 54, flame = true, beam = rgb(168, 220, 255) },
+	Specimen = { Order = 12, Name = "The specimen", Line = "Don't tap the glass.", About = "Something with seven arms, and it is awake. Its eye follows you, it slaps the glass, and it holds on when you run.", Robux = 249, Id = 3755020610, kit = "Specimen", long = 1.35, hold = 0.8, cone = 44, glass = { 0.235, 0.28, 1.22 }, beam = rgb(178, 255, 226) },
 }
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
@@ -54,21 +54,21 @@ Looks.Monsters = {
 local function look(t)
 	Looks.Monsters[t.Key] = t
 end
-look({ Key = "Ember", Order = 6, For = "Wendigo", Name = "Ember heart", Line = "It ate somebody who was still warm.", About = "Its chest is open, and a heart of fire beats behind the ribs. It beats faster when it runs, and flares up when it screams. Whoever it catches burns instead of freezing.", Robux = 199, Id = 0, tint = { Fur = { 0.36, 0.33, 0.33 }, Skin = { 0.5, 0.4, 0.37 }, Head = { 0.62, 0.5, 0.44 } }, air = "Ember" })
-look({ Key = "Ghost", Order = 7, For = "Bigfoot", Name = "The white one", Line = "Seen twice, both times in fog.", About = "White fur, and nobody inside it. Cold fog pours out of the hollow chest and the eyes, and sometimes the light in there goes out for a moment.", Robux = 199, Id = 0, tint = { Fur = { 1.75, 1.85, 1.95 }, Skin = { 1.5, 1.45, 1.45 }, Head = { 1.6, 1.62, 1.68 } }, air = "Mist" })
-look({ Key = "Coal", Order = 8, For = "Krampus", Name = "Coal sack", Line = "Someone was very bad this year.", About = "There's a stove in his belly with a fire in it, and somebody in there shakes the bars. His horns are stovepipes, and they smoke.", Robux = 199, Id = 0, tint = { Fur = { 0.3, 0.3, 0.33 }, Skin = { 0.42, 0.36, 0.36 }, Head = { 0.5, 0.42, 0.4 } }, air = "Soot" })
-look({ Key = "BlackIce", Order = 9, For = "Yeti", Name = "Black ice", Line = "You don't see it until you're on it.", About = "A Yeti made of broken black ice. A climber is frozen in his belly, with the headlamp still on.", Robux = 199, Id = 0, tint = { Fur = { 0.34, 0.42, 0.56 }, Skin = { 0.42, 0.5, 0.66 }, Head = { 0.46, 0.54, 0.7 } }, air = "Frost" })
-look({ Key = "Moths", Order = 10, For = "ElSilbon", Name = "Moth-eaten", Line = "They live in the sack. They like him.", About = "A huge moth sits where his face was. When he whistles it spreads its wings, and two green eyes stare at you. Something in the sack still shines, and the small ones can't leave it alone.", Robux = 199, Id = 0, tint = { Fur = { 0.86, 0.84, 0.78 }, Skin = { 0.94, 0.94, 0.86 }, Head = { 0.86, 0.84, 0.78 } }, air = "Moths" })
-look({ Key = "Drowned", Order = 11, For = "Double", Name = "The drowned one", Line = "Pulled out of the quarry. Then it stood up.", About = "Someone chained him to the bottom of a quarry. The eels in his ribs stood him up again, and one looks out where his eye was.", Robux = 199, Id = 0, tint = { Fur = { 0.7, 0.92, 0.88 }, Skin = { 0.66, 0.9, 0.86 }, Head = { 0.68, 0.9, 0.86 } }, air = "Drips" })
+look({ Key = "Ember", Order = 6, For = "Wendigo", Name = "Ember heart", Line = "It ate somebody who was still warm.", About = "Its chest is open, and a heart of fire beats behind the ribs. It beats faster when it runs, and flares up when it screams. Whoever it catches burns instead of freezing.", Robux = 199, Id = 3755010920, tint = { Fur = { 0.36, 0.33, 0.33 }, Skin = { 0.5, 0.4, 0.37 }, Head = { 0.62, 0.5, 0.44 } }, air = "Ember" })
+look({ Key = "Ghost", Order = 7, For = "Bigfoot", Name = "The white one", Line = "Seen twice, both times in fog.", About = "White fur, and nobody inside it. Cold fog pours out of the hollow chest and the eyes, and sometimes the light in there goes out for a moment.", Robux = 199, Id = 3755011598, tint = { Fur = { 1.75, 1.85, 1.95 }, Skin = { 1.5, 1.45, 1.45 }, Head = { 1.6, 1.62, 1.68 } }, air = "Mist" })
+look({ Key = "Coal", Order = 8, For = "Krampus", Name = "Coal sack", Line = "Someone was very bad this year.", About = "There's a stove in his belly with a fire in it, and somebody in there shakes the bars. His horns are stovepipes, and they smoke.", Robux = 199, Id = 3755014520, tint = { Fur = { 0.3, 0.3, 0.33 }, Skin = { 0.42, 0.36, 0.36 }, Head = { 0.5, 0.42, 0.4 } }, air = "Soot" })
+look({ Key = "BlackIce", Order = 9, For = "Yeti", Name = "Black ice", Line = "You don't see it until you're on it.", About = "A Yeti made of broken black ice. A climber is frozen in his belly, with the headlamp still on.", Robux = 199, Id = 3755015287, tint = { Fur = { 0.34, 0.42, 0.56 }, Skin = { 0.42, 0.5, 0.66 }, Head = { 0.46, 0.54, 0.7 } }, air = "Frost" })
+look({ Key = "Moths", Order = 10, For = "ElSilbon", Name = "Moth-eaten", Line = "They live in the sack. They like him.", About = "A huge moth sits where his face was. When he whistles it spreads its wings, and two green eyes stare at you. Something in the sack still shines, and the small ones can't leave it alone.", Robux = 199, Id = 3755016000, tint = { Fur = { 0.86, 0.84, 0.78 }, Skin = { 0.94, 0.94, 0.86 }, Head = { 0.86, 0.84, 0.78 } }, air = "Moths" })
+look({ Key = "Drowned", Order = 11, For = "Double", Name = "The drowned one", Line = "Pulled out of the quarry. Then it stood up.", About = "Someone chained him to the bottom of a quarry. The eels in his ribs stood him up again, and one looks out where his eye was.", Robux = 199, Id = 3755016402, tint = { Fur = { 0.7, 0.92, 0.88 }, Skin = { 0.66, 0.9, 0.86 }, Head = { 0.68, 0.9, 0.86 } }, air = "Drips" })
 
 -- What happens around somebody the monster has caught, once it is over (Client/Catches). Whatever monster you are. It lies on top of the
 -- monster's own finisher and changes nothing about it.
 Looks.Catches = {
 	Pages = { Order = 1, Name = "Torn pages", Line = "Their notes go everywhere.", About = "Their notebook is torn apart. The pages fly up and rain down.", Cost = 350 },
 	Moths2 = { Order = 2, Name = "Moths", Line = "They were inside all along.", About = "A cloud of pale moths bursts out of them and flies off.", Cost = 450 },
-	Closed = { Order = 3, Name = "Case closed", Line = "One stamp, straight on the body.", About = "A huge case file rises under them and slams shut. They push against the cover from inside. Then the hot iron comes down.", Robux = 99, Id = 0 },
-	Burnt = { Order = 4, Name = "Burnt to ash", Line = "Embers first. Then nothing.", About = "A ring of fire runs out, and what's left of them gets up, burnt black. It reaches for you, and falls apart from that hand on.", Robux = 149, Id = 0 },
-	Crows = { Order = 5, Name = "A murder of crows", Line = "They have been waiting for this.", About = "A flock of crows drops on them, tears at them and bursts away. The old one stays a moment longer and calls right at you.", Robux = 199, Id = 0 },
+	Closed = { Order = 3, Name = "Case closed", Line = "One stamp, straight on the body.", About = "A huge case file rises under them and slams shut. They push against the cover from inside. Then the hot iron comes down.", Robux = 99, Id = 3755021459 },
+	Burnt = { Order = 4, Name = "Burnt to ash", Line = "Embers first. Then nothing.", About = "A ring of fire runs out, and what's left of them gets up, burnt black. It reaches for you, and falls apart from that hand on.", Robux = 149, Id = 3755024586 },
+	Crows = { Order = 5, Name = "A murder of crows", Line = "They have been waiting for this.", About = "A flock of crows drops on them, tears at them and bursts away. The old one stays a moment longer and calls right at you.", Robux = 199, Id = 3755024851 },
 }
 -- A line over your head in the hall, under your level
 Looks.Titles = {
@@ -80,9 +80,9 @@ Looks.Titles = {
 	Prey = { Order = 6, Name = "Nobody's prey", Line = "Let them try.", Cost = 600 },
 }
 Looks.Packs = {
-	Cast = { Name = "All six monsters", Line = "Every monster look on this page that costs Robux.", Robux = 799, Id = 0, Of = { "Ember", "Ghost", "Coal", "BlackIce", "Moths", "Drowned" } },
-	Lamps = { Name = "Three odd lights", Line = "The jar, the grave lantern and the specimen.", Robux = 449, Id = 0, Of = { "Fireflies", "Grave", "Specimen" } },
-	Ends = { Name = "Every last moment", Line = "Case closed, Burnt to ash and A murder of crows.", Robux = 349, Id = 0, Of = { "Closed", "Burnt", "Crows" } },
+	Cast = { Name = "All six monsters", Line = "Every monster look on this page that costs Robux.", Robux = 799, Id = 3755025094, Of = { "Ember", "Ghost", "Coal", "BlackIce", "Moths", "Drowned" } },
+	Lamps = { Name = "Three odd lights", Line = "The jar, the grave lantern and the specimen.", Robux = 449, Id = 3755025433, Of = { "Fireflies", "Grave", "Specimen" } },
+	Ends = { Name = "Every last moment", Line = "Case closed, Burnt to ash and A murder of crows.", Robux = 349, Id = 3755025683, Of = { "Closed", "Burnt", "Crows" } },
 }
 
 Looks.list = {}

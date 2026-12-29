@@ -244,7 +244,7 @@ Config.Pack = {
 	Alone = { "Double", "Mothman", "Chupacabra" }, -- their missions only work with one of them. Never drawn for a round with two
 	No = 2, -- after so many times no the same buyer can't ask them again
 	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
-	Product = 0, -- the developer product
+	Product = 3755025911, -- the developer product "Second monster" (299), off sale
 	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 

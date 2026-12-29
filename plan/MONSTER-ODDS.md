@@ -68,7 +68,7 @@
 >
 > So a buyer gets about twice as many turns, and nobody ever waits longer than 16 rounds, however much the others buy. If many buy at once, each gets less for the money, and the button says so before they pay.
 >
-> **Switching over, in this order, with the publish that Brady approves:**
+> **Switching over, in this order, with the publish that Brady approves** (newer, for everything that is sold: [`ROBUX-PRODUCTS.md`](ROBUX-PRODUCTS.md)):
 > 1. The new scripts go into the shared place: `Game/Chance`, `Game/Odds`, `Game/Save`, `Client/Odds`, the `Odds` block of `Shared/Config`.
 > 2. Test one round in Studio, on phone size too. Studio opens only test purchases.
 > 3. Publish.

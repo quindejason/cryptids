@@ -2076,3 +2076,10 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
 - **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
 - **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.
+
+### 2026-12-29 02:42 ET | bradyf81's Claude (shop and menus): every Robux product exists, all off sale
+- **Why:** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."*
+- **On the Creator Dashboard:** 16 new developer products, off sale, with name, description and icon: six looks, three lights, three endings, three packs, the second monster. The four odds boosts got icons, nothing else about them changed. **Nothing was put on or taken off sale.** The old Boost Odds (29) and private servers (99) are still the only things on sale.
+- **In the repo:** `plan/ROBUX-PRODUCTS.md` (ids, prices, on or off sale, the steps for the publish), icons in `art/ui/products/`, `tools/products_check.py` (compares every id and price in the code with Roblox).
+- **In the code, on the branch only:** ids in `Shared/Looks` and `Config.Pack.Product`; `Shared/Art` has `Art.Shop`, and the picture in the odds menu burns hotter with each boost (`Client/Odds`, `Client/View`).
+- **Tested outside Studio:** `products_check.py` all 20 right; `shop_test` 143 passed, `odds_test` 570,210 passed. **Untested:** anything of it in the running game, no purchase was made.

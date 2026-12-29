@@ -37,6 +37,14 @@ local Art = {
 
 -- Each cryptid's name is also the icon of its ability.
 local cells = { "Flashlight", "Flare", "Run", "Drop", "Attack", "Chupacabra", "Mothman", "Bigfoot", "Yeti", "Person", "Cross", "Eye", "Flame", "Mouse", "Check", "Clock" }
+-- What is sold, 512 x 512: the same pictures the products have on Roblox (art/ui/products). The claw burns hotter with each boost
+Art.Shop = {
+	Boost = "rbxassetid://125573727165085",
+	Boost2 = "rbxassetid://103707128951216",
+	Boost3 = "rbxassetid://116543516652506",
+	Boost4 = "rbxassetid://77820428651536",
+	Second = "rbxassetid://99107674782006",
+}
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
 Art.SignSize = Vector2.new(256, 256)
