@@ -117,10 +117,12 @@ function Films.Lost(stage)
 	local ground = RaycastParams.new()
 	ground.FilterDescendantsInstances, ground.FilterType, ground.RespectCanCollide = { stage.map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
 	local props = stage.map.Props
-	local truck = props:FindFirstChild("Truck1") or props:FindFirstChild("Truck2") or props:FindFirstChild("Truck3") -- behind the third the road drops away
+	-- One road of the three is shut and its truck is gone, so one of these two is always there. Not at the second: the picture would be taken from inside the barn
+	local truck = props:FindFirstChild("Truck1") or props:FindFirstChild("Truck3") or props:FindFirstChild("Truck2")
 	clean(stage)
 	truck:SetAttribute("Running", true)
-	local eye = truck:GetPivot() * CF(0, 4.7, 14.5) * CFrame.Angles(0, math.pi, 0) -- its -Z looks back into the hollow
+	local rear = truck:GetPivot()
+	local eye = CFrame.lookAlong(stage.floor((rear * CF(0, 1, 14.5)).Position) + V3(0, 4.7, 0), rear.LookVector * V3(-1, 0, -1)) -- its -Z looks back into the hollow, level: the third truck stands on a slope
 	local function feet(x, z)
 		local from = eye * CF(x, 1, z)
 		local hit = workspace:Raycast(from.Position, V3(0, -14, 0), ground)
@@ -133,7 +135,7 @@ function Films.Lost(stage)
 		local n, of = back and k - first or k, back and #all - first or first
 		local x = (n - (of + 1) / 2) * 5.4 + (back and of == first and 2.7 or 0)
 		x += (x >= 0 and 2.2 or -2.2) * (back and 0.5 or 1) -- a gap in the middle: it stands there
-		local m = person(stage, char, feet(x, back and -0.6 or -4.4 - (k % 2) * 0.6), { Mask = true, Faint = 0 })
+		local m = person(stage, char, feet(x, back and -1.4 or -4.4 - (k % 2) * 0.6), { Mask = true, Faint = 0 })
 		if m then
 			m:SetAttribute("LightOn", false)
 			table.insert(list, m)
@@ -141,7 +143,8 @@ function Films.Lost(stage)
 	end
 	-- its own shape stands before them with its back to us, as if it counted them
 	local at = feet(0, -11.5).Position
-	local lens = eye * V3(4.6, 1.2, -27)
+	local lens = eye * V3(4.6, 0, -27)
+	lens = V3(lens.X, math.max(at.Y + 5.9, stage.floor(V3(lens.X, at.Y, lens.Z), 8).Y + 2.5), lens.Z)
 	local him = stage.actor(at, at - eye.LookVector * 10)
 	him.pose("Bend")
 	him.settle(1.2)

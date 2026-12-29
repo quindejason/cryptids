@@ -88,7 +88,7 @@ end
 -- us, and the voice that calls for help is his.
 function Films.Lost(stage)
 	local ramp = stage.ramp
-	local X, SIDE = 44, 11.4 -- where he stands at the end, and how far from the middle of the train
+	local X, SIDE = 25, 11.4 -- where he stands at the end, and how far from the middle of the train. Not at 44: the way there goes through the ramp of the box car
 	local windows = {}
 	for _, d in stage.map.Scenery.Train:GetDescendants() do
 		if d:IsA("BasePart") and (d.Name == "Window" or d.Name == "Flame") then
