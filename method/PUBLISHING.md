@@ -10,6 +10,13 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
    Newest entry in Window > Version History starts with that = safe. Anything newer without it = somebody was in the middle of a change: restore the newest "Good to publish" one (Creator Dashboard >
    the game > Configurations > Places > the place > Version History > Restore, with Studio closed), open the place, publish. Restoring alone publishes nothing.
 
+## How a Claude publishes it (done once, 29 Dec 2026)
+There is no tool and no permission for it over the cloud, so it is clicked in Studio's window with computer use. **The owner has to be at the computer and press Allow twice:** once for Studio, once for the whole screen.
+1. Stop every other playtest, a running one grabs the pointer. The tested version is saved and nothing was changed after it.
+2. Ask for access to Studio by the full path of its exe in the `Versions` folder, then for the whole screen, and go to the screen with the game's window.
+3. File > **Publish to Roblox**. Never Publish As. Give the screen back at once.
+4. Ask Roblox: `GET /assets/v1/assets/<place>/versions?maxPageSize=4`. The newest tested version must say `published: true`.
+
 ## After, the same day: the text on the game's page
 **Brady, 27 Dec 2026, about the description: "Yes keep updating it as we update the game".** Part of every publish, not an extra.
 1. Open a new server and see that the new version really runs.

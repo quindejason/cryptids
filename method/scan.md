@@ -16,6 +16,8 @@ Brady, 29 Dec 2026: *"Make sure all the model and prop issues i found are added 
 | 6 | Play, server | what can be used through a wall, what the mission put up in the air | `ZScan.prompts()`, `ZScan.live()` |
 | 7 | Play | can the monster get everywhere without a jump | `DevTools/WayCheck` |
 | 8 | Play | one bot round in each role, the output without a red line | `DevTools/RoundBench` |
+| 9 | Play, as the monster | every sign of a noise belongs to a sound that can be heard | `DevTools/Signs`: `S.report()`, right is 0 silent ones |
+| 10 | Play, bot rounds | does somebody get away after the first hit, is he told of the last job, how fast is he really | `DevTools/Watch`: `W.count`, `W.hits`, `W.alarms`, `W.top` |
 
 How each one is called stands at the top of its script.
 
@@ -30,6 +32,7 @@ How each one is called stands at the top of its script.
 | "you shouldnt be able to climb up on this plane" | Reach ON |
 | "cant vault fallen tree" | `DevTools/VaultMap` |
 | "i had no way out before he got his second attack back" | Reach HELD |
+| "its very hard to get out of a monsters sight and hide cuz the maps r very open" | `CinemaBuilders/SightBreaks(map, { measure = true })`: cut off within 3 s in how many of 100 runs. Over 60 on every map since 29 Dec 2026 |
 
 ## Counted on 29 Dec 2026, with all map steps of step two
 | Map | Trunks, poles, legs that got a body | Too tall to climb: made smaller / stay | Ways walked: survivor + monster | Shut in |

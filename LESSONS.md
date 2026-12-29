@@ -290,3 +290,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A builder that `require`s its neighbours fails as a loose copy.** Hang the copy beside them for the run (`StepThree`, "Skinwalker", "ShopThings").
 - **A helper that switches prompts off must not do it for people who stand still**, or a boot next to a dead tree has no prompt any more (`Client/Controls`).
 - **Taps in the phone simulator (`user_mouse_input`), measured on an iPhone 17 Pro, 29 Dec 2026:** the picture is smaller than the device (784 for 874 wide), so x = picture x * 1.115 and y = picture y * 1.115 - 58. Without the 58 every tap lands one row too low, and what stands at the very top seems dead (the X of a page: y = -11).
+
+
+## From putting step three together (29 Dec 2026)
+- **An invisible slope or shell must also go with what it leads down to,** not only with what it belongs to. The rocks before the Skinwalker's trucks are cleared at the start of a round, and slopes that had ended on them hung in the air where one cranks. `Game/Low` ties them to both now.
+- **A film that asks for the floor gets invisible things too.** `f:floor` hits everything solid of the map. Where somebody has to stand on the ground beside a big thing, ask the terrain alone (`Films/DoubleCrowd`, the truck).
+- **`execute_luau` answers:** only the first value comes back, and a table with numbers and names loses the names. Give back a plain list. A call that waits longer than about 240 s breaks the connection, the game goes on: wait in pieces of 200 s.
+- **Publishing from Studio with computer use:** `method/PUBLISHING.md`. Stop every other playtest first, they grab the pointer. Studio's app has to be named by its full path in the versions folder, the plain name isn't found.
