@@ -145,7 +145,7 @@ local ROUND = { strike = true, turn = true, swing = true, lane = true, hold = tr
 local AIM = 0.6 -- strike: where the two rings meet
 local ROOM = { strike = 0.27, turn = 0.22, swing = 0.1, lane = 0.17, hold = 0.22, needle = 0.32 } -- how much is lit: a third to half a second in all of them
 local SPILL = 1 -- hold: full, and over
-local SINK, KICK, OVER = 0.42, 0.24, 0.88 -- needle: so much a second it sinks, so far a press lifts it, and there the red begins
+local SINK, KICK, OVER = 0.36, 0.22, 0.88 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: one calm press a second settles in the orange by itself, hurrying ends in the red
 local ONCE = { strike = 1.25, turn = 1.7, swing = T.Beat, lane = 1.9, hold = 1.7, needle = 1 } -- seconds for the mark to go its way once
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
 	local n = k % 2
@@ -310,7 +310,7 @@ function Beat.wait(b, seconds)
 end
 
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, room = o.room or ROOM[o.kind] or 0.2 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, up = o.kind == "needle" and 0.5 or nil, room = o.room or ROOM[o.kind] or 0.2 }
 	now = b
 	place(b, 0.25)
 	word.Text, line.Text, roundWord.Text = o.word, o.line or "", o.word
@@ -397,7 +397,7 @@ function Beat.step(dt)
 	elseif kind == "needle" then
 		local up = math.min(b.up or 0, dt * 2.2)
 		b.up = (b.up or 0) - up
-		b.at = math.clamp(b.at + up - SINK * dt * (os.clock() < b.waits and 0 or 1) / b.pace, 0, 1)
+		b.at = math.clamp(b.at + up - SINK * b.at * dt * (os.clock() < b.waits and 0 or 1) / b.pace, 0, 1)
 		if os.clock() >= b.waits then
 			if b.at > OVER then
 				b.at, b.up, b.gone = 0.3, 0, 0
@@ -416,7 +416,7 @@ function Beat.step(dt)
 	end
 	local inside = os.clock() >= b.waits and Beat.inside(b, -0.02)
 	if kind == "needle" then -- when a hand would press
-		inside = os.clock() >= b.waits and b.at + (b.up or 0) < b.zone - 0.04
+		inside = os.clock() >= b.waits and b.at + (b.up or 0) < b.zone - 0.08
 	elseif kind == "hold" then
 		inside = os.clock() >= b.waits and (not b.down or b.at < b.zone) -- so long a hand would hold
 	end
