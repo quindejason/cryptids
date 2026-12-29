@@ -275,11 +275,9 @@ local function inward(map, cf)
 	return CFrame.lookAlong(at, best)
 end
 
-local again = false -- the same people have just played a round: they don't wait as long as three who have only just come
 function Round.playOne()
 	-- 1. Wait for enough people
 	phase("Waiting")
-	local since = os.clock()
 	local wanted = test("TestBots")
 	local bots = wanted or wanted == nil and studio and Config.BotsInStudio
 	local need = bots and 1 or Config.MinPlayers
@@ -290,27 +288,24 @@ function Round.playOne()
 		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
 	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
-	-- The third player starts the clock. Whoever joins later adds a little to it, up to a limit, and a full lobby starts soon (Config.Wait). Fewer than three: it stops, and the
-	-- next third player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026)
+	-- The third player starts the clock. The more there are, the shorter it is, and whoever joins adds a little (Config.Wait). Fewer than three: it stops, and the next third
+	-- player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026). Dev.cut = true ends it at once
 	local here = #readyPlayers()
-	local wait = here <= Config.MinPlayers and not (again and os.clock() - since < 2) and Config.Wait.Few or Config.Times.Countdown
-	phase("Countdown", wait)
-	local began = os.clock()
-	local untilTime = began + wait
+	local untilTime = os.clock() + Config.waits(0, 0, here)
+	phase("Countdown", untilTime - os.clock())
 	while os.clock() < untilTime and not Dev.cut do
 		task.wait(0.25)
 		local is = #readyPlayers()
 		if is < need or test("TestHold") and not Dev.cut then
 			return
 		end
-		local ends = Config.waits(untilTime, began, here, is, os.clock())
-		if ends ~= untilTime then
-			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - os.clock())
+		if is > here then
+			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
+			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + untilTime - os.clock())
 		end
-		here, untilTime = is, ends
+		here = is
 	end
 	Dev.cut = false
-	again = true
 
 	-- 2. Pick the monster
 	local players = readyPlayers()

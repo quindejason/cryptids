@@ -14,29 +14,26 @@ Config.StudioSurvivorBots = 3
 
 -- Seconds
 Config.Times = {
-	Countdown = 40, -- from the moment enough people (MinPlayers) are there, if they are more than that. Below that it stops. See Config.Wait
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
--- How long the lobby waits (Brady, 29 Dec 2026, 18:06 ET, said yes to it). Few: with exactly as many as it takes, so that the friends who are still loading get in (not between two rounds). Join: somebody more
--- who comes adds so much. Most: never longer than this from the first second, however many come one after the other. Full: nobody else fits in
-Config.Wait = { Few = 75, Join = 15, Most = 105, Full = 10 }
+-- How long the lobby waits, by people in it (Brady, 29 Dec 2026, 18:14 ET: "a long 75s timer, and it gets shorter the more ppl in the lobby but each time someone joins the timer gets
+-- 15 added"). Join: so much for each one who joins, but never more than People gives for that many: a fuller lobby never waits longer. The same before the first round and between two.
+-- Full: 10. Below MinPlayers it stops, and starts anew with all of its seconds
+Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 } }
 if RunService:IsStudio() then
-	Config.Wait.Few = 6
-	Config.Times.Countdown = 6
+	Config.Wait.People = { 6, 6, 6, 6, 6, 6, 6, 6 }
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
 end
 
--- When it starts (os.clock): ends = as it stood, began = the first second, was = how many there were, is = how many there are now (Game/Round)
-function Config.waits(ends, began, was, is, now)
-	if is > was then
-		ends = math.max(ends, math.min(ends + Config.Wait.Join * (is - was), began + Config.Wait.Most))
-	end
-	return is >= Config.MaxPlayers and math.min(ends, now + Config.Wait.Full) or ends
+-- Seconds that are left, when there were was people a moment ago and are is now. was = 0: it only begins (Game/Round)
+function Config.waits(left, was, is)
+	local all = Config.Wait.People[math.clamp(is, 1, #Config.Wait.People)]
+	return was == 0 and all or is > was and math.min(left + Config.Wait.Join * (is - was), all) or left
 end
 
 -- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
