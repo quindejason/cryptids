@@ -8,13 +8,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Crows = require(script.Parent.Crows)
 
 local Catches = {}
 local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
 local V3, rgb = Vector3.new, Color3.fromRGB
 local Volume, Box = Enum.ParticleEmitterShapeStyle.Volume, Enum.ParticleEmitterShape.Box
-local rng = Random.new()
-local flocks = {}
 
 local function spot(at, size)
 	local p = View.make("Part", { Name = "Catch", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = size or V3(2.6, 2.6, 2.6), CFrame = CFrame.new(at) }, workspace)
@@ -27,6 +26,13 @@ local function puff(parent, many, props)
 end
 local function fades(a, b)
 	return NumberSequence.new({ NumberSequenceKeypoint.new(0, a), NumberSequenceKeypoint.new(0.7, b), NumberSequenceKeypoint.new(1, 1) })
+end
+
+function Catches.ground() -- what lies under a body, not the body itself
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = View.actors()
+	params.RespectCanCollide = true
+	return params
 end
 
 local Kinds = {}
@@ -80,71 +86,22 @@ function Kinds.Burnt(at)
 	TweenService:Create(light, TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
 	Sounds.at("FlareLit", at, 0.5, 60, 0.7)
 end
--- The ravens of the Wendigo's woods (ReplicatedStorage.Ravens, art/source; the wings' joints are attributes of its Body): they burst up out of the
--- body and go in every direction
-local CROWS, LONG = 9, 2.8
-function Kinds.Crows(at)
-	local kit = ReplicatedStorage:FindFirstChild("Ravens")
-	if not kit then
-		return
-	end
-	local flock = { at = os.clock(), birds = {}, kit = kit }
-	for i = 1, CROWS do
-		local b = { late = (i - 1) * 0.05 + rng:NextNumber(0, 0.05), beat = rng:NextNumber(4.6, 5.8), climb = rng:NextNumber(7, 11), from = at + V3(rng:NextNumber(-0.8, 0.8), rng:NextNumber(-0.6, 0.6), rng:NextNumber(-0.8, 0.8)) }
-		b.way = CFrame.Angles(0, i / CROWS * math.pi * 2 + rng:NextNumber(-0.25, 0.25), 0).LookVector
-		for slot, name in { body = "Body", left = "WingL", right = "WingR" } do
-			local p = kit[name]:Clone()
-			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency = true, false, false, false, false, 1
-			p.Parent = workspace
-			b[slot] = p
-		end
-		table.insert(flock.birds, b)
-	end
-	table.insert(flocks, flock)
-	puff(spot(at), 16, { Texture = SMOKE, Color = ColorSequence.new(rgb(16, 16, 18)), LightInfluence = 1, Lifetime = NumberRange.new(0.8, 1.6), Speed = NumberRange.new(3, 9), SpreadAngle = Vector2.new(180, 180), Drag = 3, Size = NumberSequence.new(0.9, 2.6), Transparency = fades(0.35, 0.7) })
-	Sounds.at("Flap", at, 1, 100)
-	task.delay(0.1, Sounds.at, "Raven", at, 1, 120)
-	task.delay(0.3, Sounds.at, "Flap", at, 0.7, 100)
-	task.delay(0.55, Sounds.at, "Raven", at, 0.7, 120)
+function Kinds.Crows(at, from) -- fourteen of them, and three seconds: Client/Crows
+	local ground = workspace:Raycast(at + V3(0, 1, 0), V3(0, -9, 0), Catches.ground())
+	Crows.start(ground and ground.Position or at - V3(0, 1, 0), from or at + V3(0, 0, -6))
 end
 
 function Catches.show(monster, victim)
 	local kind = monster and monster:GetAttribute("Catch")
 	local root = victim and victim:FindFirstChild("HumanoidRootPart")
 	if kind and Kinds[kind] and root then
-		Kinds[kind](root.Position + V3(0, 0.6, 0))
+		Kinds[kind](root.Position + V3(0, 0.6, 0), monster.PrimaryPart and monster.PrimaryPart.Position)
 	end
 end
 Catches.kinds = Kinds -- to look at one in Studio: Catches.kinds.Crows(position)
 
 function Catches.step()
-	for i = #flocks, 1, -1 do
-		local f = flocks[i]
-		local now = os.clock() - f.at
-		for _, b in f.birds do
-			local t = math.max(0, now - b.late)
-			local gone = now > LONG
-			if gone then
-				b.body:Destroy()
-				b.left:Destroy()
-				b.right:Destroy()
-				continue
-			end
-			local p = b.from + b.way * (3 * t + 3.4 * t * t) + V3(0, b.climb * t * (1 - 0.06 * t), 0)
-			local nose = (b.way * (3 + 6.8 * t) + V3(0, b.climb, 0)).Unit
-			local phase = t * b.beat * math.pi * 2
-			local cf = CFrame.lookAlong(p + V3(0, -0.18 * math.sin(phase), 0), nose)
-			local lift = 0.2 + 0.85 * math.sin(phase)
-			b.body.CFrame = cf * f.kit.Body:GetAttribute("Mid")
-			b.left.CFrame = cf * f.kit.Body:GetAttribute("Left") * CFrame.Angles(0.12 * math.cos(phase), 0, -lift) * f.kit.WingL:GetAttribute("Mid")
-			b.right.CFrame = cf * f.kit.Body:GetAttribute("Right") * CFrame.Angles(0.12 * math.cos(phase), 0, lift) * f.kit.WingR:GetAttribute("Mid")
-			local seen = math.max(1 - math.clamp(t / 0.12, 0, 1), math.clamp((now - LONG + 0.7) / 0.7, 0, 1))
-			b.body.Transparency, b.left.Transparency, b.right.Transparency = seen, seen, seen
-		end
-		if now > LONG then
-			table.remove(flocks, i)
-		end
-	end
+	Crows.step()
 	-- What hangs in the air around a monster's look: not before the monster's own eyes, and not while it goes about in somebody's skin
 	for _, m in View.actors("Cryptid") do
 		local air = m:FindFirstChild("LookAir", true)

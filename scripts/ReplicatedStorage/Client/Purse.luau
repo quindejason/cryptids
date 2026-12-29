@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
+local Crows = require(script.Parent.Crows)
 local Lines = require(script.Parent.Lines)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
@@ -587,19 +588,10 @@ end
 local function thing(look)
 	local model = Instance.new("Model")
 	if look.Kind == "Catches" and look.Key == "Crows" then -- three of them on the wing
-		local kit = ReplicatedStorage:FindFirstChild("Ravens")
-		for i = 1, kit and 3 or 0 do
-			local cf = CFrame.new(({ 0, 1.9, -1.8 })[i], ({ 0, 0.9, 1.2 })[i], ({ 0, 1.4, 2 })[i]) * CFrame.Angles(0.25, ({ 0.5, -0.4, 1.2 })[i], ({ 0.1, -0.2, 0.3 })[i])
-			local lift = ({ 0.7, -0.3, 1 })[i]
-			for name, at in {
-				Body = kit.Body:GetAttribute("Mid"), WingL = kit.Body:GetAttribute("Left") * CFrame.Angles(0, 0, -lift) * kit.WingL:GetAttribute("Mid"),
-				WingR = kit.Body:GetAttribute("Right") * CFrame.Angles(0, 0, lift) * kit.WingR:GetAttribute("Mid"),
-			} do
-				local p = kit[name]:Clone()
-				p.Anchored, p.CFrame, p.Parent = true, cf * at, model
-			end
-		end
-		return model, CFrame.lookAt(Vector3.new(1.4, 1.4, -5.4), Vector3.new(0, 0.7, 0))
+		Crows.still(model, CFrame.new(0, -0.4, 0) * CFrame.Angles(0.35, 0.45, 0), 14, 2.15, 1.25) -- the old one, calling, and two behind him
+		Crows.still(model, CFrame.new(2.5, 1.7, 2.6) * CFrame.Angles(0.2, -0.5, 0.35), 3, 1.0, 0.8)
+		Crows.still(model, CFrame.new(-2.4, 2.1, 3.2) * CFrame.Angles(0.25, 0.9, -0.3), 7, 1.3, 0.8)
+		return model, CFrame.lookAt(Vector3.new(0.9, 0.2, -6.2), Vector3.new(0, 0.5, 0))
 	elseif look.For then
 		local from = Looks.body(look.For, look.Key)
 		if not from then
