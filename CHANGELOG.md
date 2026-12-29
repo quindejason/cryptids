@@ -1998,7 +1998,7 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Not tested:** several real people, a phone, a controller, any sound by ear, the whistle with two real survivors, whole rounds at the new speeds (Bigfoot 16.4, the Yeti 16.6), a hit in the middle of a task on five of the six maps, stop and come back at Krampus's and the Yeti's.
 - **For testers:** `WorkBench.at("BlastingBox")` a few seconds after "Part" says "no BlastingBox tonight": the second part starts later there. Ask again, it isn't a bug in the game.
 
-### 2026-12-29 00:34 ET | bradyf81's Claude (all six opening films): El Silbón's whistle, one clean recording that glides
+### 2026-12-29 00:26 ET | bradyf81's Claude (all six opening films): El Silbón's whistle, one clean recording that glides
 - **Brady, 00:09 ET,** about a sound file of the whistle: the one for close by is "kinda weird and airy as if they are on a bad mic", the others are good; an even fainter one, and the loudness should follow the distance "fluidly". About the new file: "perf".
 - **`Cinema/Whistle`:** `SilbonLoud` at every distance, always pitch 1, 0.16 at 5 studs up to 0.9 at 180, set anew every frame while it sounds. `SilbonSoft` is out of `Shared/Audio`, his kill (`Client/Effects`), his closing film and his opening film use the clean one too.
 - **`Client/Score`:** wind, rain and drone step back while he whistles close by to a survivor, by up to 70 %, less with every stud, nothing from 120 studs on. For El Silbón's own player nothing changes: 0.30, pitch 1, three times out of three.
