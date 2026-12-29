@@ -126,7 +126,7 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Cues.step(dt)
 	Purse.step()
 	Odds.step(Purse.open)
-	Calls.step()
+	Calls.step(dt)
 	Boxes.step()
 	Work.step(dt)
 	Lens.step(dt)
