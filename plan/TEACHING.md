@@ -1,6 +1,6 @@
 # How players learn to fight back
 
-**Status 29 Dec 2026, 04:25 ET: written and tested outside the game, not run in Studio, not in the place, not released.** Brady has seen pictures and hasn't said yes or no to the look yet.
+**Status 29 Dec 2026, 03:20 ET: written and tested outside the game, not run in Studio, not in the place, not released.** Brady has seen pictures and hasn't said yes or no to the look yet.
 
 **Asked for by Brady, 29 Dec 2026:** *"Somewhere players need to be explained how they fight back and the mechanics of the game."* First what is the same for every monster: *"mechanics liek flares, vaulting, and other core mechanics for survivors"*, *"not necessarily thru cinematics"*. Then *"Monster specific counterplay should be explained more as well in each mission either via cutscene or smth else"*. And: *"however u teach players the mechancis and counterplay and stuff make sure all the new things r in there"*.
 

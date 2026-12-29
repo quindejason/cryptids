@@ -2122,7 +2122,7 @@ On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
 
-### 2026-12-29 04:25 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
+### 2026-12-29 03:20 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
 On the branch `claude/project-thread-c5ssz5`, **not in the place, not run in Studio, not played.** Why, how and what to try: `plan/TEACHING.md`.
 - **New:** `Shared/Lessons` (all words and pictures), `Client/Teach` (shows them), `Game/Teach` (counts per player what was seen, record field `taught`), `tools/lessons_test.py`. Hooks: one line in `Client/Hud`, two in `Client/Start`, one in `Game/Round`.
 - **What players see:** lines on the lobby's waiting card, a row of basics in the first nights, a card with three pictures for each of the six monsters, a cue in the hunt when the held thing would work, one tip after being caught.
