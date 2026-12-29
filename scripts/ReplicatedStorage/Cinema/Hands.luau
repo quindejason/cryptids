@@ -15,6 +15,9 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+-- How much a walk may move the player's own view, whatever the Walk of a monster says: degrees it leans and nods, studs (times its size) to the side and down. A player got sick as the
+-- Yeti (29 Dec 2026): 2.4 degrees and half a stud from side to side, once a second. The weight is in the hands, the steps and the body that others see. Off with "Screen shake" (Client/Prefs)
+local STEADY = { roll = 0.4, dip = 0.4, side = 0.05, bob = 0.06 }
 local Hands = {}
 Hands.__index = Hands
 
@@ -25,6 +28,7 @@ local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("
 local Pace = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 local Sack = require(script.Parent.Parent:WaitForChild("Client"):WaitForChild("Sack"))
 local Swings = require(script.Parent.Parent.Shared:WaitForChild("Swings"))
+local Prefs = require(script.Parent.Parent.Client:WaitForChild("Prefs"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -289,15 +293,15 @@ function Hands:plan(dt, s)
 		end
 		h[10] += (sin(t * 0.9 + k * 2) * 0.05 + sin(t * 2.3) * 0.02) * free
 	end
-	local cam, still = now.Cam, s.still and 0 or 1
-	cam[1] -= (w.dip or 1) * Curve.thump(step - 0.15, self.run) * two * still
-	cam[3] += (w.roll * sin(ph) * two + sin(t * 0.5) * 0.25 * calm) * still
-	cam[4] += w.side * sin(ph) * two * still
-	cam[5] += (-2 * w.bob * Curve.thump(step, self.run) * two + sin(t * 1.1) * 0.03 * calm) * still
+	local cam, still = now.Cam, s.still and 0 or s.sway or 1
+	cam[1] -= min(w.dip or 1, STEADY.dip) * Curve.thump(step - 0.15, self.run) * two * still
+	cam[3] += (min(w.roll, STEADY.roll) * sin(ph) * two + sin(t * 0.5) * 0.25 * calm) * still
+	cam[4] += min(w.side, STEADY.side) * sin(ph) * two * still
+	cam[5] += (-2 * min(w.bob, STEADY.bob) * Curve.thump(step, self.run) * two + sin(t * 1.1) * 0.03 * calm) * still
 	if gal > 0.01 then
-		cam[1] += g.pitch * sin(ph + 0.6) * gal * still
-		cam[5] += g.bob * sin(ph + 1.6) * gal * still
-		cam[3] += g.roll * sin(ph + 0.2) * gal * still
+		cam[1] += min(g.pitch, 2 * STEADY.dip) * sin(ph + 0.6) * gal * still
+		cam[5] += min(g.bob, 2 * STEADY.bob) * sin(ph + 1.6) * gal * still
+		cam[3] += min(g.roll, STEADY.roll) * sin(ph + 0.2) * gal * still
 	end
 
 	local count = spec.Counting
@@ -811,7 +815,7 @@ function Hands.start(View, Bodies)
 		local under = char:GetAttribute("Burrow") -- the Yeti in the snow (Client/Burrow): he digs, he doesn't walk
 		local moved = Bodies.of(char) -- a move that shows how it goes down comes before the stunned hands (Krampus, when his chain snaps)
 		local falls = moved and moved.act and moved.act.data.falls
-		local s = { speed = under == "Under" and 0 or (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, under = under ~= nil, stunned = char:GetAttribute("Stunned") == true and not (falls and moved.act.t < falls), killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, from = char:GetAttribute("CountFrom"), flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), sack = char:GetAttribute("Sack"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
+		local s = { speed = under == "Under" and 0 or (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, under = under ~= nil, stunned = char:GetAttribute("Stunned") == true and not (falls and moved.act.t < falls), killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, from = char:GetAttribute("CountFrom"), flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), sack = char:GetAttribute("Sack"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled, sway = Prefs.shake() }
 		if s.killing then
 			for _, v in View.actors("Survivor") do
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")

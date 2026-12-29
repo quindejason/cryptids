@@ -317,6 +317,9 @@ local Thumbs = {
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
 View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
+local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
+View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setPromptKey = View.key(promptRow, 32, {})
@@ -366,13 +369,21 @@ end)
 -- On a phone the prompt is a button as wide as its words, and stands clear of the buttons on the right: with its old width the end of it lay under them on a small screen, and
 -- whoever meant Crouch pressed it.
 local function promptFits()
-	local touch, scale = View.touch(), promptBox.UIScale.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 120, 200, 520) or 520
-	local x = gui.AbsoluteSize.X / 2
-	if touch then
-		x = math.min(x, gui.AbsoluteSize.X - View.edge() - 8 - wide * scale / 2)
+	local touch, room = View.touch(), gui.AbsoluteSize
+	local sizes = promptBox.UIScale
+	if sizes:GetAttribute("Least") ~= (touch and 1 or 0.7) then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
+		sizes:SetAttribute("Least", touch and 1 or 0.7)
+		View.rescale()
 	end
-	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, 0.79, 0)
+	promptPlate.Visible = touch
+	local scale = sizes.Scale
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
+	local x, y = room.X / 2, 0.79
+	if touch then
+		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)
+		y = math.min(0.79, 1 - (0.63 * 84 * scale + 10) / room.Y) -- its foot stays on the screen
+	end
+	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
 end
 local function showPrompt()
 	Cues.busy = false

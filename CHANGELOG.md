@@ -2538,3 +2538,10 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 ### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
 - Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
 - Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
+
+### 2026-12-29 18:04 ET | bradyf81's Claude (phones) | A calm view for every monster, larger buttons on phones (for tonight's update, not seen in Studio yet)
+- **Why:** players sent a voice message: as the Yeti "I was motion sick because every time I walked the screen was making me feel sick", and on a phone what is in the middle when you want to hide "was really small".
+- **Found:** the Yeti's view leaned 2.4 degrees to each side, moved half a stud sideways and dipped with every step, about once a second. The numbers in `Moves` (`sway`) move only the body that others see.
+- **View:** `STEADY` in `Cinema/Hands` is the most a walk may move the player's own view, for all monsters: 0.4 degrees, 0.05 studs sideways. Hands, steps and the body keep their weight. "Screen shake" in the settings now covers the walk too, for survivors as well. Reduced Motion on the device: no walk, no shake, no wider picture while running.
+- **Phones:** the prompt (hide, search, get out, tasks) is a real button with a border and at least 84 pixels high instead of 59, its letters 23 instead of 16. All round buttons are 18 % larger on phones: attack, breath and climb 80 pixels or close to it, none under 54. `tools/thumbs.py`: nothing touches on five screens.
+- Merged with `step3` (version 722 and what came after).
