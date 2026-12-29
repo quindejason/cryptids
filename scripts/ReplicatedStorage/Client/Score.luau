@@ -127,12 +127,13 @@ local function breath(want, now)
 	return want * (1 - 0.55 * math.clamp((now - panting - 4) / 1.5, 0, 1))
 end
 
+local sung = 0 -- 0 to 1: El Silbón whistles close by, and the night holds its breath: or nobody hears the faint one over wind and rain, least of all on a phone
 local crowd = 0 -- 0 to 1: how far wind, rain and drones step back, because the monster is near or a warning stands there
 local hushed = 0 -- 0 to 1: the crickets have stopped, because something big walks through the grass
 local function tension(eye)
 	local d, other, me = danger()
 	if not d then
-		hushed, crowd = 0, 0
+		hushed, crowd, sung = 0, 0, 0
 		return
 	end
 	local survivor = me:GetAttribute("Role") == "Survivor"
@@ -164,6 +165,10 @@ local function tension(eye)
 			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and me.PrimaryPart or nil)
 		end
 		whistled = beat
+		local t = workspace:GetServerTimeNow() % every
+		sung = survivor and (t < 4.3 or t > every - 0.4) and 1 - math.clamp((d - 5) / 115, 0, 1) or 0 -- his notes last 4.3 seconds. The further he is, the less it takes
+	else
+		sung = 0
 	end
 	-- The Skinwalker as somebody else: the music drops out around it, for everybody near. That warns them, and doesn't say who.
 	local masked = View.cryptid() ~= nil and View.cryptid():GetAttribute("Masked") == true
@@ -440,8 +445,8 @@ function Score.step(dt)
 		if name == "ForestNight" then
 			volume *= 1 - hushed
 		end
-		volume *= 1 - 0.5 * crowd
-		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (where == "Wendigo" and 0.9 + 0.3 * gust or 1) or 1 })
+		volume *= (1 - 0.5 * crowd) * (1 - 0.7 * sung)
+		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or sung > 0 and 5 or 0.9, speed = name == "Wind" and (where == "Wendigo" and 0.9 + 0.3 * gust or 1) or 1 })
 	end
 	far(where, eye)
 	if inMap then
@@ -459,7 +464,7 @@ function Score.step(dt)
 			Sounds.muffle = 0.8
 		end
 	elseif phase == "Results" then
-		hushed, crowd = 0, 0
+		hushed, crowd, sung = 0, 0, 0
 		Sounds.loop("Presence", 0.5, { story = true, rate = 1.5 })
 	end
 end

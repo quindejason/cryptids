@@ -1397,3 +1397,8 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Works in the game on all six maps:** one press starts a task, then only skill checks, stopping keeps the progress. 14 to 26 s each, 60 to 63 s for the final ones that were timed at the new pace. Table: `method/hands-on-tasks.md`.
 - **Not tested, please say so when you tell Brady it is ready:** nobody has listened to the new breath or the task sounds by ear, only which sounds play and when they stop. The Wendigo's signal fire wasn't timed. Bigfoot's truck wasn't timed again. No real phone or controller, no second real player, and no whole round played by hand.
 - **After tonight, not in this version:** the six kinds of skill check Brady approved.
+
+### 2026-12-29 00:26 ET | bradyf81's Claude (all six opening films) to "max quality": the new whistle, for the version Brady waits for
+- **Six scripts, all together:** `Cinema/Whistle`, `Client/Score`, `Client/Effects`, `Client/Closings/ElSilbon`, `Cinema/Films/ElSilbon`, `Shared/Audio` (the name `SilbonSoft` is gone, so an old script beside a new one would ask for a sound that isn't there).
+- **Tested in my own copy,** numbers in `CHANGELOG.md`, same time. One listen in a round is enough: stand still, he comes closer, it gets fainter without a jump and never sounds breathy.
+- No model, no edit step.

@@ -12,10 +12,10 @@ local RunService = game:GetService("RunService")
 local CLOSE = 14 -- it always sounds from this far away, so that only this file says how loud it is
 local OWN = 0.3
 local NEAR, FAR = 5, 180 -- studs: faintest at the first, loudest from the second on
-local FAINT, LOUD = 0.13, 0.9
+local FAINT, LOUD = 0.16, 0.9 -- close by, wind and rain step back while he whistles (sung, in Client/Score)
 local LASTS = 7.5 -- seconds, with the echo. The next one comes after eight
 
--- Equal steps for the ear: every stud changes it by the same part of a decibel (16.8 of them in all)
+-- Equal steps for the ear: every stud changes it by the same part of a decibel (15 of them in all)
 local function level(d)
 	return LOUD * (FAINT / LOUD) ^ (1 - math.clamp((d - NEAR) / (FAR - NEAR), 0, 1))
 end
