@@ -83,6 +83,7 @@ end
 local shown, look
 local rain, storm = nil, nil
 local gust = 0
+local white = 0 -- how much of the Yeti's snow blows in a survivor's face, 0 to 1
 local WIND = workspace.GlobalWind
 
 local function lookFor()
@@ -545,7 +546,8 @@ function Night.step(dt)
 	if Eyes.shot then -- a closing film has to be seen, through any weather
 		thick, whiteout, now.density = thick * 0.62, false, math.min(now.density, thick * 0.62)
 	end
-	now.density = View.ease(now.density, whiteout and 0.86 - (monster and math.log(Config.Cryptids.Yeti.Ability.Sees) / FADES or 0) or thick, 2.2, dt)
+	white = View.ease(white, whiteout and not monster and 1 or 0, 2.2, dt)
+	now.density = View.ease(now.density, whiteout and math.min(1, 0.86 - math.log(monster and Config.Cryptids.Yeti.Ability.Sees or Config.Cryptids.Yeti.Ability.Blinds) / FADES) or thick, 2.2, dt)
 	air.Density = now.density
 	local dim = look.indoors and 0 or DARKER
 	if os.clock() > under.at then
@@ -587,15 +589,16 @@ function Night.step(dt)
 		rain:step(camera, dt)
 	end
 
-	if look.storm and not storm then
-		storm = require(game:GetService("ReplicatedStorage").Cinema.Blizzard).new(look.storm)
-	elseif storm and not look.storm then
+	local blows = look.storm or white > 0.02 and white * Config.Cryptids.Yeti.Ability.Snow or nil
+	if blows and not storm then
+		storm = require(game:GetService("ReplicatedStorage").Cinema.Blizzard).new(blows)
+	elseif storm and not blows then
 		storm:destroy()
 		storm = nil
 	end
 	if storm then
-		storm.power = look.storm * (Eyes.shot and 0.5 or monster and 1 / Config.Sight.More or 1)
-		storm:step(camera, dt, gust)
+		storm.power = blows * (Eyes.shot and 0.5 or monster and 1 / Config.Sight.More or 1)
+		storm:step(camera, dt, look.storm and gust or 1)
 	end
 
 	nightEye.Enabled, nightNear.Enabled = monster, monster or used > 0.02

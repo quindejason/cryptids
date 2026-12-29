@@ -31,6 +31,7 @@ local Hall = require(script.Parent.Hall)
 local Inspect = require(script.Parent.Inspect)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Files = require(ReplicatedStorage.Shared:WaitForChild("Files"))
+local Legend = require(script.Parent.Legend)
 local P = View.Config.Pay
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Purse")
 
@@ -397,10 +398,10 @@ choice(6, "Low detail", "For phones that stutter", "Low", { { "On", true }, { "O
 settingsFit()
 
 -- One monster's file, to read (Brady, 28 Dec: "formatted like a real case file and each one has one u can read"). It lies where the row of
--- files lay: the photograph and its number at the left, three short leaves at the right, so that a phone shows a leaf without scrolling.
+-- files lay: the photograph and its number at the left, four short leaves at the right, so that a phone shows a leaf without scrolling.
 -- What stands in it: Shared/Files, and from Shared/Config the names of the abilities, how long they rest, and what the survivors carry.
 local reader = View.frame(sheet, { Name = "File", Position = UDim2.fromOffset(28, 74), Size = UDim2.new(1, -52, 1, -126), Visible = false })
-local LEAVES = { "The case", "What it does", "How to live" }
+local LEAVES = { "The legend", "The case", "What it does", "How to live" } -- the legend: the real story behind it (Brady, 29 Dec 2026), Client/Legend and Shared/Legends
 local reading, leaf = nil, 1 -- whose file is open, and which leaf of it
 local side = View.frame(reader, { Size = UDim2.new(0, 240, 1, 0) })
 local back = press(side, 0, 150)
@@ -410,6 +411,8 @@ local filePhoto -- laid anew for each of them
 local fileNo = typed(side, 13, { Size = UDim2.new(1, -16, 0, 16), TextXAlignment = Left, TextWrapped = false, TextColor3 = INKRED })
 local fileName = typed(side, 27, { Size = UDim2.new(1, -16, 0, 32), TextXAlignment = Left, TextWrapped = false }) -- no TextScaled: its limits are screen pixels and know nothing of the page's UIScale, so on a phone the name stood larger than everything else
 local filePlace = typed(side, 13, { Size = UDim2.new(1, -16, 0, 32), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3 })
+local mapRoom = View.frame(side, { Name = "MapRoom" }) -- under the name, for the legend's map. Only where the page is high enough
+local kind -- the legend's stamp on the photograph
 local main = View.frame(reader, { Position = UDim2.fromOffset(252, 0), Size = UDim2.new(1, -256, 1, 0) })
 local leafRow = View.frame(main, { Size = UDim2.new(1, 0, 0, 40) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, leafRow)
@@ -435,6 +438,10 @@ local function fileDraw() -- the leaf that is open, written anew
 	if not info then
 		return
 	end
+	mapRoom:ClearAllChildren()
+	if kind then
+		kind.Visible = leaf == 1
+	end
 	local n = 0
 	local function add(head, text, red) -- a small heading, and under it one or two typed sentences
 		n += 1
@@ -446,13 +453,16 @@ local function fileDraw() -- the leaf that is open, written anew
 			View.make("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 7) }, l) -- 3 above: the small heading sat on the first line
 		end
 	end
-	if leaf == 1 then
+	if leaf == 1 and Legend.draw(body, reading, mapRoom.Size.Y.Offset >= 120 and mapRoom or nil) then
+		return
+	end
+	if leaf <= 2 then -- and the first leaf too of one without a legend
 		if file then
 			add("What happened", file.Setting)
 			add("What it is", file.Lore)
 		end
 		add("Remember", Files.note(reading) or info.Case, true)
-	elseif leaf == 2 then
+	elseif leaf == 3 then
 		for _, a in { info.Ability, info.Second } do -- by its name: a new one in Config shows up here by itself
 			add(a.Name .. (a.Cooldown and ", every " .. a.Cooldown .. " s" or ""), file and file.Abilities and file.Abilities[a.Name])
 		end
@@ -490,16 +500,20 @@ local function fileFit() -- a narrow page (a phone): a smaller photograph, so th
 	side.Size = UDim2.new(0, wide + 20, 1, 0)
 	fileName.TextSize = narrow and 23 or 27
 	main.Position, main.Size = UDim2.fromOffset(wide + 32, 0), UDim2.new(1, -wide - 36, 1, 0)
-	if filePhoto then
-		filePhoto:Destroy()
-		filePhoto = nil
+	for _, old in { filePhoto or false, kind or false } do
+		if old then
+			old:Destroy()
+		end
 	end
+	filePhoto, kind = nil, nil
 	if reading then
+		kind = Legend.stamp(side, reading, 8 + wide / 2, 46 + wide * 2 / 3 - 12)
 		filePhoto = View.photo(side, reading, UDim2.fromOffset(8, 46), wide)
 		filePhoto.Rotation = -1.5
 	end
 	local y = 46 + wide * 2 / 3 + 12
 	fileNo.Position, fileName.Position, filePlace.Position = UDim2.fromOffset(10, y), UDim2.fromOffset(10, y + 17), UDim2.fromOffset(10, y + 51)
+	mapRoom.Position, mapRoom.Size = UDim2.fromOffset(8, y + 80), UDim2.fromOffset(wide, math.max(0, sheet.Size.Y.Offset - 126 - y - 80))
 end
 local function read(id) -- opens somebody's file at its first leaf, or with nil goes back to the row of them
 	if id and not caseCards[id] then
@@ -518,7 +532,12 @@ local function read(id) -- opens somebody's file at its first leaf, or with nil 
 		GuiService.SelectedObject = id and leafTabs[1].button or nil
 	end
 end
-sheet:GetPropertyChangedSignal("Size"):Connect(fileFit)
+sheet:GetPropertyChangedSignal("Size"):Connect(function()
+	fileFit()
+	if reading then
+		fileDraw() -- the map may have to move
+	end
+end)
 back.Activated:Connect(function()
 	Sounds.play("Paper", 0.4)
 	read(nil)

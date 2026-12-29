@@ -70,6 +70,22 @@ Files.Krampus = {
 	},
 }
 
+Files.Double = {
+	Setting = "One town over, something was taking people. The rest packed their trucks and ran to Sallow Fork. Twenty-one left. Twenty-two arrived.",
+	Lore = "It learns a face by looking at it, and then it wears it. It stands in the crowd with everybody else. Nobody counted.",
+	Abilities = {
+		["Borrowed face"] = "It looks at somebody until it knows them, and stands up as them. To strike it has to tear out of that skin.",
+		Lunge = "It drops low and springs at you. If it misses, it is slow for a moment.",
+	},
+	Passive = "It carries its lamp in the left hand, whoever it looks like.",
+	Unique = "It can be any of you, or any of the townspeople.",
+	Goal = {
+		"Board up the front doors, or dig up the ones it buried. In any order.",
+		"A boarded door holds it back. Find a grave, and that face is gone for it.",
+		"Then start a truck at one of the gates, and get on.",
+	},
+}
+
 Files.Bigfoot = {
 	Setting = "A logging camp in the redwoods of California. Something has dammed the creek, and the road out is under water.",
 	Lore = "The loggers found prints sixteen inches long, and trees broken off higher than a man can reach. It was here before the camp, and it wants the valley back.",
