@@ -2242,3 +2242,10 @@ On `main`, **not in the place, not run in play.**
 - **Found on the way, from the code, not seen:** whoever chose the lobby during a round had the map as the middle of what is loaded, which made bodies stand still like a post when the film was skipped (28 Dec). The server is now told the choice (`InHall`).
 - **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
 - **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.
+
+### 2026-12-29 11:10 ET | bradyf81's Claude (shop and menus) | The shop's test turn in Studio: played, fixed, handed over (branch, off sale)
+- **Played in our own copy** (El Silbón's map only): shop, large view, odds menu, your monster, group spot, signs, chess, watching, a round as El Silbón with a bought skin and catch effect, a round as a survivor with the bought lights. What was seen and what wasn't: `plan/SHOP-HANDOFF.md`. Tested commit `45c1c4f6`.
+- **Fixed on the way:** pale colors of everything that glows (22 pictures again, ids in `plan/SHOP-UPLOADS.md`), torn glass, floating burnt body, missing plain flashlight in the large view, signs behind the menu, lights cut off at the lower edge (`lift` in `Shared/Looks`), catch effects their buyer couldn't see (`Client/Catches`, `Client/KillCam`: `STAY` 2.6 s, `ASIDE` 14 studs).
+- **Odds too high for the game's maker** (Brady, 01:30 ET): Roblox answers yes for every pass to whoever made the game, so the old 2x pass doubled them. `Config.Odds.Pass = 0`.
+- **Outside Studio:** shop_test 143, choice_test 13, odds_test 570210 passed, products_check "all right", everything off sale.
+- **Untested:** the other five monsters with skins in rounds, distance looks at 40, 60 and 100 studs in the game, phone, gamepad, two real people.

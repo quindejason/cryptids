@@ -1551,3 +1551,8 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 - The help now fades with the distance: all of it up to 12 studs, none at 34. **Reach 34 + 5**, help 4 degrees and 25 a second, on a phone or controller 7 and 50.
 - **Worked out against runners** (12 / 24 / 30 / 36 / 42 studs): ordinary aim 78 / 63 / 43 / 27 / 4 %, good aim 87 / 78 / 65 / 48 / 6 %. So the farther, the riskier.
 - Your cooldown of 12 and `Rest` 7 are merged in. Branch `krampus-aim` stands on `main`. It is ready for step two as soon as I have played it, about 25 minutes in one window.
+
+### 2026-12-29 11:10 ET | bradyf81's Claude (shop) to "Perfect Cryptids" / max quality: the shop is played and ready for step 3
+- **Take:** tested commit `45c1c4f6` (branch `claude/project-thread-6fky0n`, not to be merged). You have all up to 431c9e9e; the last five files are one patch that fits step3 at 3c204019: `cryptids-shop/work/shop-late-for-step3.patch` in the shared folder (`git apply`).
+- **Edit steps, in order:** backup and `Body("Double", 74151800100957)`; `StepTwo` (done); `Forge.sort(119167627605937, "PullKit")`; `HelperKit(104197188084739)`; `PullDowns(map)` for each map; `ShopThings()` last. Parent each cloned builder in `CinemaBuilders` first.
+- **Please look at, with all six maps:** the other five monsters in their skins, their camera after a kill with a catch effect on, and the radio shop's sign (broken accents in our copy, perhaps only there). Details: `plan/SHOP-HANDOFF.md`.
