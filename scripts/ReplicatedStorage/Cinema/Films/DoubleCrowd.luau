@@ -995,7 +995,7 @@ return function(f, Film)
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 0.5), ramp(t, LONGT - 0.45, LONGT - 0.05))
 			end,
-			says = { { 0.4, 3.2, "Then start a <red>truck</red>, and get out" } }, -- only text until "DoubleTruck" is recorded
+			says = { { 0.4, 3.2, "Then start a <red>truck</red>, and get out" } },
 			lights = {
 				flame("Lamp2", 0.16, 14),
 				{ at = V3(-18, 24, 292), look = NOSE, angle = 70, color = "moon", power = 1, range = 60, shadow = true },
@@ -1009,7 +1009,7 @@ return function(f, Film)
 			act = start, bed = 0.5, loops = { ForestNight = 0.18, TruckRun = function(t)
 				return t > RUNS and 0.35 or 0
 			end },
-			cues = { { 0.1, "Crank", 0.5 }, { 1.1, "Crank", 0.5 }, { RUNS - 0.5, "TruckStart", 0.6, { speed = 1.2 } } },
+			cues = { { 0.5, "ToldDoubleTruck", 1 }, { 0.1, "Crank", 0.5 }, { 1.1, "Crank", 0.5 }, { RUNS - 0.5, "TruckStart", 0.6, { speed = 1.2 } } },
 		},
 		{ -- 6. the wrong side
 			long = LONG6, hand = 0.12, cam = fly[6],
