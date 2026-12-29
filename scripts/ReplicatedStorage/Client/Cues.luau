@@ -277,7 +277,11 @@ local function apart(h, i, x, y)
 	local WIDE, HIGH = h.box.AbsoluteSize.X * 0.72, h.box.AbsoluteSize.Y * 1.04 -- on this screen
 	for j = #heard, 1, -1 do
 		local other = heard[j]
-		if j ~= i and other.x and math.abs(other.x - x) < WIDE and math.abs(other.y - (y - up)) < HIGH and (other.since < h.since or other.since == h.since and j < i) then
+		if other.seen and not other.box.Visible then
+			continue
+		end
+		local tall = h.seen and other.seen and HIGH * 3 or HIGH -- "Marked" three times above each other says no more than once
+		if j ~= i and other.x and math.abs(other.x - x) < WIDE and math.abs(other.y - (y - up)) < tall and (other.since < h.since or other.since == h.since and j < i) then
 			if other.text == h.text then
 				hush = true
 			else
@@ -314,7 +318,12 @@ local function stepHeard()
 			x, y = way.X >= 0 and 1e4 or -1e4, 0
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
-		h.box.Visible = not full and not (h.seen and math.abs(x) < size.X / 2 and math.abs(y) < size.Y / 2)
+		if h.seen then -- right at the edge: further in it stood on somebody else who is in the picture
+			mx = size.X / 2 - h.box.AbsoluteSize.X * 0.22
+			h.box.Visible = not full and (math.abs(x) > size.X / 2 or math.abs(y) > size.Y / 2)
+		else
+			h.box.Visible = not full
+		end
 		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
 		local half = h.box.AbsoluteSize.Y / 2
 		if View.banner and math.abs(x) < size.X * 0.36 and y + half > size.Y * -0.25 and y - half < size.Y * -0.09 then -- above the announcement, never through it, as in Client/Calls
