@@ -111,7 +111,8 @@ function Controls.start()
 	end)
 	c:WaitForChild("Second").Pressed:Connect(function()
 		if not View.calling then
-			Action:FireServer("Second")
+			local print = View.print -- Bigfoot: the one he looks at (Client/Scent)
+			Action:FireServer("Second", print and print.color, print and print.id)
 		end
 	end)
 	Calls.start()

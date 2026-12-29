@@ -27,7 +27,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -167,6 +167,11 @@ local function moment(char, id)
 		if who then
 			return "Attack", who:GetAttribute("Hurt") and (Take[id] or "Finish it") or "Strike"
 		end
+	end
+	if View.trail and View.trail > os.clock() then -- Bigfoot on somebody's way (Client/Scent)
+		return "Second", "Follow the scent", nil, math.clamp((View.trail - os.clock()) / info.Second.Seconds, 0, 1), false, true
+	elseif View.print and (char:GetAttribute("SecondReadyAt") or 0) <= t then
+		return "Second", "Smell where they went"
 	end
 	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= t
 	if ready and not wasReady then

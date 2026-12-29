@@ -1282,7 +1282,7 @@ end
        stop(c)     ends it if it runs, and returns true if it did (nil: it can't be ended)
        can(c)      nil or a function: may it now
        bot(c)      for Game/Bots, every tenth of a second: true if it used it
-       use(c)      instead of all that: it does its waits and its taking back by itself (Game/Scent)
+       use(c, a, b)  instead of all that: it does its waits and its taking back by itself (Game/Scent)
      Ready from the moment the hunt begins. The two of a monster are never used right after each other (Config.Apart), whichever was first. A module that ends later
      sets c.secondAt and the attribute SecondReadyAt itself, further out. The button: Client/Hud. ]]
 Combat.Second = {}
@@ -1292,14 +1292,14 @@ do
 	Combat.Second.ElSilbon = require(script.Parent.Chill)(Combat, T)
 	Combat.Second.Yeti = require(script.Parent.Burrow)(Combat, T)
 end
-function Combat.second(c)
+function Combat.second(c, a, b) -- a, b: what his player looks at. Only use(c, a, b) wants it
 	local now, id = os.clock(), State:GetAttribute("Cryptid")
 	local S, info = Combat.Second[id], Config.Cryptids[id].Second
 	if not (S and info) then
 		return false
 	end
 	if S.use then
-		local on = S.use(c)
+		local on = S.use(c, a, b)
 		c.char:SetAttribute("CastSecond", on or nil)
 		return on
 	end

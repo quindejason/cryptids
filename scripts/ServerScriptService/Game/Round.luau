@@ -685,9 +685,9 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
-function Actions.Second(a)
+function Actions.Second(a, value, more)
 	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
-		Combat.second(a)
+		Combat.second(a, value, more)
 	end
 end
 function Actions.Breath(a, on) -- Game/Breath

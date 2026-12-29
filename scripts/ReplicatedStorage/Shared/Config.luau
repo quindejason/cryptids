@@ -380,13 +380,15 @@ Config.Cryptids = {
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
 		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
-		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
-		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
-		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
-		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less
+		-- He tracks people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he finds them, he can use
+		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together every Every steps, from Near studs on. The key, on a print he looks at:
+		-- that person's whole way from there. Windup: seconds he sniffs. Seconds: how long he sees the way. Trail: how old prints get. Trail and Near by survivors at the start: with one or two
+		-- on a large map he would only search. Hide: the last studs before somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water?
+		-- false = that is how they shake him off. Step: studs between two prints. Lights: along one way at most, the rest as it grows. Nothing: the wait if the way was empty.
+		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 32, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
-			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Every = 10, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",

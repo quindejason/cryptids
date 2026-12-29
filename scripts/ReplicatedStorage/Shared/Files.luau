@@ -91,7 +91,7 @@ Files.Bigfoot = {
 	Lore = "The loggers found prints sixteen inches long, and trees broken off higher than a man can reach. It was here before the camp, and it wants the valley back.",
 	Abilities = {
 		["Ground slam"] = "It strikes the ground, and nobody near it can run for a while. Anything solid between you stops it.",
-		Scent = "It sniffs, and sees every step you took in the last 15 seconds. Creep, wade or hide, and you leave none.",
+		Scent = "It finds your footprints, a minute old and more. From a single one it can smell your whole way, up to where you are now. Creep, climb or wade, and you leave none.",
 	},
 	Passive = "It hears anyone who runs, and any engine.",
 	Goal = {
