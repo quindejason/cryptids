@@ -16,7 +16,7 @@ local FLUSH, STEEP = 0.3, 2.2 -- lower nobody feels; a slope is so many times lo
 local SMALL = 2.6 -- narrower than this is nothing one stands on
 local STEP = 4 -- unless it is this long: a tread of some stairs, a kerb. That keeps its body and gets slopes
 local LOG = 5 -- a round thing this long: nobody walks through it up to the shins. It gets a flat hump instead of its own body
-local KEEP = { Ward = true, Crag = true, Shore = true, Rail = true, Coupling = true, Roof = true, Window = true }
+local KEEP = { Ward = true, Crag = true, Shore = true, Rail = true, Coupling = true, Roof = true, Window = true, WinchLever = true }
 
 local Low = {}
 

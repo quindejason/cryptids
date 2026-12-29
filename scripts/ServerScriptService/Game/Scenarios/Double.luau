@@ -352,6 +352,11 @@ return function(kit)
 		if i ~= shut then
 			map.Scenery["Slide" .. i]:Destroy()
 			local gate = props["Gate" .. i]
+			for _, d in props["TruckCrank" .. i]:GetDescendants() do -- one stands right before it to turn it, and doesn't get stuck on it
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+				end
+			end
 			gate:SetAttribute("Gone", gate:GetAttribute("Open")) -- Game/Leave swings it there, from however far it is by then
 			table.insert(roads, { exit = props["TruckExit" .. i], title = ROADS[i], bar = gate, i = i })
 		else
