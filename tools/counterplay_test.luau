@@ -166,6 +166,8 @@ loaded.Span = load("scripts/ReplicatedStorage/Shared/Span.luau")
 local Config = loaded.Config
 local Helpers = load("scripts/ServerScriptService/Game/Helpers.luau")
 loaded.Sight = { clear = function() return true end }
+Config.Topples.On = 1 -- the switch may be off in the game
+local makeTopples = load("scripts/ServerScriptService/Game/Topples.luau")
 
 local FEET = 3
 local function actor(name, role, x, z)
@@ -375,6 +377,134 @@ do
 	go(a, 0, 0)
 	step(0.1)
 	check("walking off: not tied, still in the pocket", #h.strings == 0 and a.helper == "String of cans")
+end
+---------------------------------------------------------------- things to pull down
+-- lune knows no Position and no PivotTo, so these parts are made here
+local Part = {}
+function Part.__index(p, k)
+	return k == "Position" and p.CFrame.Position or Part[k]
+end
+function Part:SetAttribute(k, v) self.attributes[k] = v end
+function Part:GetAttribute(k) return self.attributes[k] end
+function Part:GetPivot() return self.CFrame * self.PivotOffset end
+function Part:PivotTo(cf) self.CFrame = cf * self.PivotOffset:Inverse() end
+function Part:Destroy() self.Parent = nil end
+local function piece(kit, n, kind, x, z, high)
+	local p = setmetatable({ attributes = {}, CanCollide = true }, Part)
+	p.Name, p.Size, p.PivotOffset = "Topple" .. n, V3(2.5, high or 8.3, 2.2), CFrame.new(0, -(high or 8.3) / 2, -1.1)
+	local hinge = CFrame.new(x, 0, z)
+	p.CFrame = hinge * p.PivotOffset:Inverse()
+	p:SetAttribute("Kind", kind)
+	p:SetAttribute("Fall", hinge * CFrame.Angles(math.rad(-90), 0, 0))
+	p.Parent, kit.props[p.Name] = kit.props, p
+	return p
+end
+-- roots here have a Position of their own: whoever is pushed by CFrame is moved with it
+local function dist(a, b)
+	return ((a.root.Position - b.root.Position) * V3(1, 0, 1)).Magnitude
+end
+-- Ann runs along x past a shelf at 0, 0 that falls along -z, so she runs at z = lane. He runs behind her. She taps when she is `tap` studs in front of it.
+local function chase(behind, speed, reach, tap, lane)
+	local kit = fresh()
+	local p = piece(kit, 1, "Shelf", 0, 0)
+	local t = makeTopples(kit)
+	local a, c = actor("Ann", "Survivor", -tap - 1, lane or -3), actor("Him", "Cryptid", -tap - 1 - behind, lane or -3)
+	local out, tapped = {}, false
+	step(6, function(dt)
+		local run = V3(19.5, 0, 0)
+		a.root.AssemblyLinearVelocity = run
+		go(a, a.root.Position.X + run.X * dt, a.root.Position.Z)
+		local free = now >= c.stunnedUntil and not c.windup and not (p.CanCollide and c.root.Position.X > -2.8 and c.root.Position.X < 1)
+		c.root.AssemblyLinearVelocity = V3(free and speed or 0, 0, 0)
+		go(c, c.root.Position.X + (free and speed or 0) * dt, c.root.Position.Z)
+		if not tapped and a.root.Position.X > -tap then
+			tapped = true
+			out.asked = t:ask(a, 1)
+		end
+		if t.all[1].fell and not out.fell then
+			out.fell, out.at, out.gap = now, a.root.Position.X, dist(a, c)
+		end
+		if free and dist(a, c) < reach and not Combat.shut(c, a) then
+			out.hit = true
+		end
+		out.stunned = out.stunned or c.stunnedUntil > now
+	end)
+	out.after = dist(a, c)
+	out.lies = p.CFrame.Position
+	out.part = p
+	return out, a, c, t, kit
+end
+do
+	local o = chase(12, 16, 0, 15)
+	check("a tap 15 studs ahead at a full sprint is enough", o.asked and o.fell ~= nil)
+	check("it comes down behind her, not on her", o.at and o.at > -10 and (o.lies - V3(0, 1.1, -4.15)).Magnitude < 0.05)
+	for _, tap in { 17, 10, 3, -2, -5, -9 } do
+		check("tapped " .. tap .. " studs before it: falls", chase(14, 16, 0, tap).fell ~= nil)
+	end
+	print("  studs behind   stunned   studs behind six seconds later")
+	for _, d in { 3, 6, 8, 10, 12, 15, 20, 30 } do
+		local r = chase(d, 16, 0, 12)
+		print(("  %8d %11s %14.0f"):format(d, r.stunned and "yes" or "no", r.after))
+	end
+	check("he is 10 behind: stunned", chase(10, 16, 0, 12).stunned)
+	check("he is 30 behind: not stunned, but it lies in his way", not chase(30, 16, 0, 12).stunned)
+end
+do
+	local kit = fresh()
+	local p = piece(kit, 1, "Shelf", 0, 0)
+	local t = makeTopples(kit)
+	check("one sign, no prompt of its own", #kit.tasks == 0 and tags[p] == "Pull" and p:GetAttribute("Index") == 1)
+	local a, c = actor("Ann", "Survivor", -5, -4), actor("Him", "Cryptid", 1, -4)
+	check("somebody who stands beside it pulls", t:ask(a, 1) == true)
+	step(0.1)
+	check("falls once", t.all[1].fell and tags[p] == nil and t:ask(a, 1) == false)
+	step(0.6)
+	check("stuns whoever stands under it 2.5 s", math.abs(c.stunnedUntil - now - 2.2) < 0.4 and table.find(tally, "Shelf Worked") ~= nil)
+	check("he is thrown out of it, away from her", c.root.CFrame.Position.X > 3)
+	check("no blow goes over it while it comes down", Combat.shut(c, a) == true)
+	go(c, 5, -4)
+	step(1)
+	check("later it doesn't shield anybody", Combat.shut(c, a) == false)
+	check("solid, and he may smash it", p.CanCollide and #kit.tasks == 1 and kit.tasks[1].role == "Cryptid")
+	check("not while he is stunned", kit.tasks[1].can(c) == false)
+	step(2.6)
+	check("now he can", kit.tasks[1].can(c) == true)
+	kit.tasks[1].done(c)
+	check("he stands there", c.windup == true and c.char:GetAttribute("Smashing") == true and fired("Smash") == 1)
+	step(1)
+	c.stunnedUntil = now + 3 -- a flare in his face
+	step(0.2)
+	check("a flare stops him, it stays", c.windup == nil and c.char:GetAttribute("Smashing") == nil and p.Parent ~= nil and not t.all[1].breaking)
+	step(3)
+	kit.tasks[1].done(c)
+	local s = Config.Topples.Smash[1]
+	step(s - 0.15)
+	check("not yet", p.Parent ~= nil)
+	step(0.35)
+	check("gone in time", fired("Smashed") == 1 and kit.tasks[1].gone and t.all[1].gone)
+end
+do
+	local kit = fresh()
+	piece(kit, 1, "Crates", 0, 0)
+	local t = makeTopples(kit)
+	local a, c = actor("Ann", "Survivor", -1, -3), actor("Him", "Cryptid", 11, -3)
+	a.sprintHeld = true
+	a.root.AssemblyLinearVelocity, c.root.AssemblyLinearVelocity = V3(-19.5, 0, 0), V3(-16, 0, 0)
+	check("a bot with him behind it pulls", t:pull(a, c) == true)
+	c.immuneUntil = now + 20
+	step(1.2, function(dt)
+		go(a, a.root.Position.X - 19.5 * dt, -3)
+	end)
+	go(c, 0, -3)
+	check("no second stun within 7 s", t.all[1].fell and c.stunnedUntil < now)
+	c.root.AssemblyLinearVelocity = V3()
+	go(c, 3.5, -4)
+	go(a, -9, -4)
+	step(1)
+	check("a bot monster smashes what lies between", t:smash(c, a) == true and c.windup == true)
+	c.alive = false
+	step(0.1)
+	check("he leaves the game meanwhile", t.all[1].breaking == nil and t.all[1].part.Parent ~= nil)
 end
 print(("%d right, %d wrong"):format(good, bad))
 process.exit(bad == 0 and 0 or 1)

@@ -13,8 +13,9 @@
        New    not in the game yet: it is shown once Lessons.Live[New] is true. Whoever builds the thing sets that line to true in the same push ]]
 local Lessons = {}
 
-local Helpers = require(script.Parent.Config).Helpers
-Lessons.Live = { Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Helpers.On and .Strings
+local Config = require(script.Parent.Config)
+local Helpers = Config.Helpers
+Lessons.Live = { Pull = Config.Topples.On > 0, Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Topples.On, Config.Helpers.On and .Strings
 
 -- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
 Lessons.Rounds = 2
@@ -28,7 +29,7 @@ Lessons.Rows = {
 	},
 	{ Id = "Finds",
 		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry two things: two flares, two bandages, or one of each." },
-		{ Id = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "On its head, in its way", Note = "Pull things down behind you. They stop it if they hit." },
+		{ Id = "Pull", New = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "Red rag: tap as you run past", Note = "A red rag means you can pull it down. Tap as you run past. It falls behind you." },
 		{ Id = "Bandage", New = "Bandage", Icon = { "Bandage" }, Head = "Bandage", Line = "Heals you if you stand still", Key = { "Survivor", "Help" }, Note = "A bandage heals the first hit. On a friend it is twice as fast." },
 		{ Id = "Cans", New = "Cans", Icon = { "Cans" }, Head = "String of cans", Line = "Tells you when it comes", Note = "Tie cans across a door. If it walks in, everybody knows." },
 	},
@@ -143,7 +144,10 @@ function Lessons.tip(id, m, charm)
 	if id == "Bigfoot" then -- his scent (Config: Second.Creep, Second.Water)
 		return "Creep or walk through water. It leaves no tracks", "Crouch"
 	end
-	return "Pull something down behind you, or climb through a window", "Logs"
+	if not Lessons.Live.Pull then
+		return "Hide where it can't see you go in", "Hide"
+	end
+	return "Look for the red rags. Tap one as you run past", "Logs"
 end
 
 return Lessons
