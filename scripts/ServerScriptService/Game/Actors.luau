@@ -347,7 +347,7 @@ local function survivorSpeed(a, dt, now)
 		a.tired = now + S.RecoverDelay
 	elseif now > a.tired and not a.overAt then -- no breath comes back on the way over something (Brady, 29 Dec 2026)
 		local lost = now < (a.lostUntil or 0) -- it doesn't know where they are: time to breathe
-		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds * (running and 0.5 or 1) * (lost and 2 or 1))
+		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds * (running and 0.5 or a.crouch and not a.hidden and S.Low or 1) * (lost and 2 or 1))
 	end
 	setAttr(a.char, "Sprinting", sprinting)
 	setAttr(a.char, "Puffed", a.puffed or nil) -- Client/Vault: out of breath they climb slowly, however they come
