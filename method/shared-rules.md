@@ -19,9 +19,16 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - **`Cues.heard(position, words, range, o)` is the only way to show a monster a noise.** It makes ring and word together. The sound has to reach as far as the sign. `o.key` = who made it: their next sign replaces the old one.
 - Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (`kit:noise(part, on, says)`): `Client/Noises`, for every monster.
 
-## Hiding (tried: a closet, from the monster's side)
-- The monster can drag somebody out only once it knows: it saw them go in (8 s), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
-- Still to come: looking out through a gap, the move for it.
+## Hiding (Brady, 29 Dec 2026, 01:30 ET; not played yet)
+- **The monster doesn't see a hider at all until it knows of them:** no body, no crack in the door, no prompt, no hint, no bump. It knows because it watched them go in (within 60 studs, in front of its eyes, nothing solid in between; being near isn't enough), because it heard them breathe, or because they stayed longer than 25 s.
+- **The time adds up over all places** and runs back at half speed outside, so hopping out and in gains nothing. Holding the breath silences them but doesn't stop the time. 7 s before, only the hider reads "GET OUT SOON".
+- **It drags out only then**, right at the place. A prompt, never a blow.
+- **It hears breathing only, and only of hiders** (14 studs, a gasp 26). No heart, also not the last survivor's. A survivor hears their own heart from 34 studs on.
+- Everything is decided in `Game/Hides` (attribute `Shown`), drawn in `Client/Unseen`, numbers in `Config.Hide`. A new way to find people must not touch somebody with `Hiding` and without `Shown`.
+
+## Prompts and solid things (Brady, 29 Dec 2026; not played yet)
+- **No prompt through a wall or a door.** `Shared/Sight` is the one rule, on the screen (`Client/Prompts`) and on the server (`Game/Kit`). A thing with a prompt needs its box where a hand would touch it.
+- **What has a door or a lid is solid for the monster**, right through (`Ward.shut`).
 
 ## Movement (tried)
 - Nobody jumps or swims. One steady speed for every monster: take `Winded` out of yours. Things from 1.1 to 4.1 studs high are climbed with Space and can't be walked over, unless they lead up to something.

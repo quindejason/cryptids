@@ -40,6 +40,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Brady: everything interactable is highlighted at least when it can be used. Chests when near. Hiding spots only when close and looking at them.
 
 ## 5. Hiding
+- **Newest, wins over the lines below** (Brady, 29 Dec 2026, 01:30 ET, after playing 683 with friends): "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long"; "I dont rlly think its fair that they can hear heartbeats, only breathing and only when hiding. Increaes range on hearing breathing slightly, and dont let the monstter rip someone out unless they saw them go in or hear the breathing. or if the person has been in there too long and their character becomes visible"; "get rid of roots that u can hide in"; "krampus could walk inside of a locker? ... The door sint a physical thing fix this for everything". How: `method/shared-rules.md`, Hiding.
 - Brady: some spots are better than others. A monster right at an occupied spot gets a prompt and rips the player out. That is NOT an attack; it must attack separately.
 - Brady: the hidden body is really there and visible, but spots hide it pretty well: noticed only when really looking hard.
 - Brady: from inside, the view is a peek: door crack, slats, brush. Not everything.
