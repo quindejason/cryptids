@@ -1,6 +1,6 @@
 # More ways to fight back
 
-**Status: proposal, 29 Dec 2026, 03:20 ET. Brady has not chosen yet, nothing is built.** Asked for by Brady, 29 Dec: *"Steal dbd ideas for counterplay, my friend thinks there either arent enough items or the counterplay isnt good enough"*. Numbers are first values, not measured.
+**Status: proposal, 29 Dec 2026, about 03:10 ET. Brady has not chosen yet, nothing is built.** Asked for by Brady, 29 Dec: *"Steal dbd ideas for counterplay, my friend thinks there either arent enough items or the counterplay isnt good enough"*. Numbers are first values, not measured.
 Read from the scripts and notes on `main` (`86d748f6`). Nobody played for this page.
 
 ## What survivors have today
