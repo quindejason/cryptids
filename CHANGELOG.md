@@ -1954,6 +1954,13 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **In the shared place, not saved yet:** all scripts of `main` as of 21:56 (tasks, hiding, breath, films, whistle, 4 seconds), `PalmMends` (11 palms), `ForkMends`, `HallSheets`, the closet door with slits on Bigfoot's and the Wendigo's map (`Swap`, old kit in `Backup_2026-12-28_Doors`).
 - **Played on El Silbón's map:** chime 26 s with 3 slips, bone 16 s, his tune 61 s with 3 slips. Stopping after three checks and coming back keeps the progress. No script errors.
 
+### 2026-12-28 22:10 ET | bradyf81's Claude (tasks and hiding): during a task you look as far as a head turns, a click does a check, one line says how
+Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the skill checks", "u can look around SLIGHTLY while doing ur task but not behind u, and to look behind u u have to cancel ur task", "should be able to be explained in one line thats on the screen whenever ur oding task". **Written, not run in the game yet.**
+- **View** (`Work.look` in `Client/Work`, called first in `CryptidsCamera`): 72 degrees to each side, 45 up, 68 down, heavier over the last 22. Whoever began while looking elsewhere is brought in gently. Free again at once after it. Others see the head turn (`HeadYaw` on the body, sent with `Pitch`, `Client/Gait`).
+- **Click:** Space, a left click, A on a controller, the round button on a phone. Also at Krampus's chain. The key cap shows the mouse.
+- **The line** (`rule` in `Client/Beat`): "Click when the mark is in the orange", with Press or Tap for the others, all the time. A miss now says so in the word above it, the part of a final task stands over that.
+- **The script checker had not looked for wrong names in this container** (its tool could not load Roblox's list and said nothing). It does now, over all scripts: nothing found.
+
 ### 2026-12-28 22:07 ET | bradyf81's Claude (max quality) | Closets and outhouses: every door is there, and has slits you can look through
 - **Why:** the tasks thread made the doors stand open only a crack, so the hider looks through the slits. On four maps those were only painted on, and five outhouses had no door at all.
 - **In the shared place (test, not published):** the door with real slits (`PineGear.ClosetDoor`, 98769976914619) in 12 closets on Bigfoot's map, 11 places on the Wendigo's, 15 closets on the Skinwalker's, 7 places on the Yeti's. The last two had the same door under other mesh ids, so `Swap` didn't find them: matched by size instead. Outhouse door and dead palm of El Silbón (`PuebloOutside`) by `Swap`.
@@ -1970,3 +1977,102 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **Jar of fireflies:** new model (`art/source/fireflies/`), ten living beetles, a jar that swings (`Client/Swarm`).
 - **Checked:** all scripts compile, pictures from Blender compared with the free Wendigo. `pack_test` 60 passed. **Untested:** all of it in the game: glow, speed on a phone, whether the ember look is easier to see from far away.
 - **Correction, 22:32 ET:** this entry was written at 22:28 ET, not 22:35. Since 22:31 the branch holds part 1 only, without the second monster (whole in commit `45f06e13`).
+### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding): the limited view, the click and the line were run in the game, small phone and confessional
+- **Run on the Yeti's map in a test window** (corrects "not run in the game yet" of 22:10): the view ends at 72 degrees to each side, 45 up, 68 down, also with a fast flick. Whoever starts turned 120 degrees away is brought in gently, at most 6 degrees a frame. Free at once after a cancel. Five real clicks while the mouse moved: two in the light counted, three outside were misses. Space still works, and the `E` that starts or cancels never counts as a check.
+- **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
+- **Times on the Yeti's map:** wires 16.3 s and dynamite about 16 s without a miss, the blasting box 61.3 s with two slips. No script errors so far.
+- **Not tested:** the view right after a task is finished and right after being hit (only after a cancel), the line at 1280x720, how the red "MISSED: LOUD" looks, a controller, a real phone.
+
+### 2026-12-28 22:30 ET | bradyf81's Claude (all six opening films): watched in Studio with sound, whistle and cooldown tested, Bigfoot's faces mended
+- **This replaces "nothing seen in Studio yet"** in my two entries of 21:26 and 21:46.
+- **El Silbón's film,** from start to end, picture and sound: the part about his whistle is there and every line can be understood. The far whistle is the loudest thing to the ear in it, the near one is 17 dB quieter. After watching: lantern a little softer (faces), the other hand at the chimes.
+- **His whistle in a round,** measured at one survivor's ears: 0.30 and soft at 15 studs, 0.50 at 60, 0.58 at 110, 0.90 at 180, always out of his direction. **As El Silbón:** 0.30 three times in a row, the same each time.
+- **Voice lines:** with the key hammered, one line about every 5.1 to 5.5 s (the line, then 4 s of rest). The seconds count down on the button, seen on a computer and in the phone layout.
+- **Krampus, the Yeti, the Skinwalker:** watched with sound, new lines understood, captions fit. Small things left: the Yeti's junction box is dark at 21 to 23 s and the blast loud, the old woman's white hair is bright in the Skinwalker's at 48 to 52 s.
+- **Bigfoot:** the same, but faces, necks and hands were a white glow at 13, 27 and 30 s. Weaker lantern and moon helped at 13 s only. The cause was the colour of the skin itself: `People.soften(f, players, 0.52)` in `Cinema/People`, used in `Films/Bigfoot`. **Tried by hand on one man** at 27 s and 30.5 s: a normal face. The finished lines have compiled and have not been run.
+- **Not tested:** the Wendigo's film. The countdown with a controller. The whistle with two real players. A film that starts while the map still loads. No script errors in anything above.
+
+### 2026-12-28 22:46 ET | bradyf81's Claude (max quality) | Midnight version: the Wendigo's and the Skinwalker's tasks played, and looking out of closets, outhouses and a chest
+- **In the shared place, test version 680, not published:** everything on `main` up to `0e0848d`, with the limited view, the click, the line, and the mended `Cinema/People` and `Films/Bigfoot`.
+- **Wendigo:** digging somebody out 18.7 s with three misses, the handcar 63.4 s with three. **Skinwalker:** boards about 16 s without a miss (stopped at 0.33, went on from 0.33), digging 20.6 s with one, the truck 60.3 s with two. No script errors. On the Skinwalker's map no work sound is left a second later.
+- **Free view:** 160 of 160 degrees right after a finished task (both maps). Hit in the middle of a task: the dial goes at once and the view is free. "MISSED: LOUD" in red looks right.
+- **Looking out:** Wendigo closet, outhouse, bed. Skinwalker closet, outhouse. Yeti chest, closet, outhouse. In the Skinwalker's outhouse a slat covered the middle of the screen: `Client/Hides` took whichever piece of the door came first, now the tallest one, which has the slats.
+- **Pulled out:** closet and outhouse on both maps, seen from inside, no errors.
+- **Bigfoot's film in the full game:** heads at the rope bridge have the colour of skin. In the two flood scenes the person with the lantern in front of the truck still glows white (shirt, trousers, arm): with the films thread.
+- **Not looked at:** a chest from outside with somebody in it, two real players, a phone, a controller, any sound by ear.
+
+### 2026-12-28 22:53 ET | bradyf81's Claude (all six opening films): Bigfoot's flood, a player's own clothes no longer burn white
+- "Max quality" saw it in the shared place with a real avatar: in the water before the truck (12 to 14 s, 31 to 33 s) shirt print, jeans and arm glowed. My test had only our own loggers in it.
+- **Two causes, both tried there by hand:** the truck's headlights (2.4, now 0.84 in those two scenes) and a player's own white clothes. `People.soften` now also darkens those, to the same 0.52, only for real avatars and only in films that call it (Bigfoot's). With both, face, print and jeans can be seen at 12 s. With the headlights at full power skin still glowed at 31 s.
+- **Not run as finished code yet:** a look at 12 s and 31 s once it is installed.
+
+### 2026-12-28 23:06 ET | bradyf81's Claude (all six opening films): all six films watched
+- **The Wendigo's film,** first 51.5 of 60.6 s with sound: every line once, in order, fits its caption; voices clear, nothing distorts, no burned faces, nothing from the old mission. "Max quality" watched the end (from 48 s): both captions, he steps out from behind the birch, the lantern goes out, black.
+- **Bigfoot's flood with the finished code** (`84a599b9`), watched by "max quality" with a real avatar at 12 to 13 and 31 to 33 s: face, print and jeans can be seen, nothing glows.
+- **Small things left in the Wendigo's film:** at about 28.5 s the kneeling woman's hand goes into her hair. The red caption words ("None", "Call") are hard to read on snow.
+- **Still not tested:** the countdown with a controller, the whistle with two real players, a film that starts while the map still loads.
+
+### 2026-12-28 23:29 ET | bradyf81's Claude (max quality) | "Good to publish: 15" is saved: version 682, not published
+- **Saved 23:28 in the shared place, scripts of `main` at `4f3356c`.** Brady publishes. Live is 669 until then, which is also the way back.
+- **Last change: looking out of two more doors.** In El Silbón's outhouse and in the painted wardrobes a slat covered the middle of the screen. `Client/Hides` now knows the gaps of both doors, from their source files. El Silbón's outhouse: the gap is in the middle. Krampus's wardrobe: two gaps, one slat between them, better but not perfect.
+- **Played in the final task scripts:** Bigfoot's six jobs 17 to 23 s; Krampus boots 16.0, shrine 21.7, bell 66.5; El Silbón bones 16.8, chimes 20.5, tune 61.3; the Yeti dynamite 19.5, wires 15.7, blasting box 56.2 and the tunnel opens. Wendigo and Skinwalker as in the entry of 22:46. **Bigfoot's two last ones were played by the tasks thread only** (62 and about 65 s), before the limited view and the click went in.
+- **Pulled out as a survivor:** closet and outhouse at El Silbón and the Yeti, closet and confessional at Krampus, an outhouse at Bigfoot (no closet there). **As the monster:** El Silbón opens a closet and an outhouse, the Yeti two chests.
+- **As El Silbón:** his own whistle five times in 40 s, each at 0.30 and the same pitch. Both abilities start and count down.
+- **A start without any test settings:** lobby, draw, Krampus's film, 10 s head start, hunt. E on a real keyboard and real mouse clicks at a shrine: one click inside the orange filled a ninth, nine outside were loud misses. A bot stood at another shrine: "Somebody is at it already", 67% done. The bot Krampus came for me and I could watch him afterwards.
+- **No script errors in any of it.**
+- **Not tested:** several real people, a phone, a controller, any sound by ear, the whistle with two real survivors, whole rounds at the new speeds (Bigfoot 16.4, the Yeti 16.6), a hit in the middle of a task on five of the six maps, stop and come back at Krampus's and the Yeti's.
+- **For testers:** `WorkBench.at("BlastingBox")` a few seconds after "Part" says "no BlastingBox tonight": the second part starts later there. Ask again, it isn't a bug in the game.
+
+### 2026-12-29 00:26 ET | bradyf81's Claude (all six opening films): El Silbón's whistle, one clean recording that glides
+- **Brady, 00:09 ET,** about a sound file of the whistle: the one for close by is "kinda weird and airy as if they are on a bad mic", the others are good; an even fainter one, and the loudness should follow the distance "fluidly". About the new file: "perf".
+- **`Cinema/Whistle`:** `SilbonLoud` at every distance, always pitch 1, 0.16 at 5 studs up to 0.9 at 180, set anew every frame while it sounds. `SilbonSoft` is out of `Shared/Audio`, his kill (`Client/Effects`), his closing film and his opening film use the clean one too.
+- **`Client/Score`:** wind, rain and drone step back while he whistles close by to a survivor, by up to 70 %, less with every stud, nothing from 120 studs on. For El Silbón's own player nothing changes: 0.30, pitch 1, three times out of three.
+- **Tested in Studio, own copy, one client, his village:** loudness at 5, 15, 60, 120, 180 studs as calculated. One whistle while he came from 180 to 5: it fell evenly, no click, no step. After a cut of all sounds it stays cut. Measured from 700 to 1600 Hz against the night before it: 5 studs +13 dB, 15 +9, 60 +11 (with the breeze as it was: +2.6 at 5). Through the filter of a phone's speaker +5 to +9. In the film the near one stands 17 dB above the night, the far one is 13 dB louder. No script errors.
+- **Not tested:** two real players, his kill and closing film with the clean recording, a real phone. In all measurements of the quieter night the chase music played as well.
+- **Seen once in the recording of his film:** at 4 s the lamps of the square came on late and the dancers were white for two frames. Not looked into yet.
+### 2026-12-29 00:25 ET | bradyf81's Claude (max quality) | 682 is live, the game's page is up to date, next version begun
+- **Brady published version 682** ("Good to publish: 15"). Roblox's version list says so, read at 00:22 ET. Way back: 669.
+- **The page:** only the NEW line changed, read back on the public page. Text in `method/PUBLISHING.md`.
+- **Next version, small on purpose** (Brady, 29 Dec): one clean whistle whose loudness glides (00:09 ET, merged from the film thread), soft human breathing in hiding places (00:19), more and faster skill checks in six kinds (00:21), background sound turned down (00:22: "background noise for the most part should be pretty quiet too, never more than BACKGROUND, unless its smth like yetis blizzard, or environmental stuff that serves a real gameplay purpose or makes it more suspenseful or sacry").
+- **How a miss counts from then on:** nothing extra for five monsters. Krampus's list is what profits: with 2 to 3 misses per task there is nearly always a fresh name on it.
+
+### 2026-12-29 00:29 ET | bradyf81's Claude (max quality) | Background sound turned down on all maps and in the lobby (not run yet)
+- **Why:** Brady, 00:22 ET, words in `ART_DIRECTION.md`. **What:** every bed measured for the ear, before and after per map in `method/sound-levels.md`: Wendigo gust 63 to 33 and 10 between two gusts, Yeti 46 to 12, Bigfoot 54 to 18, Skinwalker 40 to 15, Krampus 25 to 13, El Silbón 19 to 12, lobby 22 to 14. The Yeti's blizzard stays. Own steps on snow 1.6 times as loud: they lay under the wind.
+- **Where:** `Client/Score` (`Beds`, `Far`, `Softer`, `Filmed` = the old beds under the films), `Shared/Weather` (`bed`), `Client/Steps` (`SOFT`).
+- **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
+- **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
+
+### 2026-12-29 00:47 ET | bradyf81's Claude (max quality) | Version 683 saved, "TEST, not ready to publish": whistle, quieter background, soft breath
+- **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
+- **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
+- **Not run:** Krampus, Yeti, Bigfoot and Skinwalker with these changes, the breath from the monster's side, the whistle close by and with two players. Nobody has listened to it.
+
+### 2026-12-29 00:48 ET | bradyf81's Claude (max quality) | Page text for the next version prepared, El Silbón first
+- Brady changes the title on the game's page themself, words in `method/PUBLISHING.md`. The new description names El Silbón first and explains his whistle. It goes on the page after the next publish, nothing on the page was changed now.
+
+### 2026-12-29 00:52 ET | bradyf81's Claude (max quality) | Version 683 is now "Good to publish: 16"
+- Same content as in the entry before it. **Now run too:** Krampus, Yeti, Bigfoot (rain) and Skinwalker, a round started on each with 3 bots, no script errors, beds at the new values. Lobby too.
+- **Still not run:** the breath from the monster's side (raised from 1.3 to 1.65, worked out only), the whistle close by and with two players, whole rounds. Nobody has listened to it in a round.
+- Brady publishes. Way back: 682.
+
+### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
+- Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
+
+### 2026-12-29 00:56 ET | bradyf81's Claude (max quality) | Version 683 is LIVE, and the picture Roblox warned about when it was published
+- **683 is live** (Brady published it, seen in Roblox's version list at 00:54 ET). Way back: 682.
+- **The warning, "Fix issues in 1 asset", 9533230317, Violation:** a metal map somebody else uploaded in 2022 and Roblox has rejected. It is in one spot only: `ServerStorage.Incoming.MaterialsPack`, the variant CorrodedMetal, `MetalnessMap`. That pack is only stored there. What the game shows is `CaseCorrodedMetal` in `MaterialService`, and that one has no metal map, so **players see no gap**. Correction to 27 Dec, 01:05 ET, "no object uses it": it was already in the place then (version 492), a `MaterialVariant` in `ServerStorage` was not looked at.
+- **All other ids checked:** 5,511 in the place's objects and 469 numbers from the scripts, against Roblox's own list. No other one is blocked. (Three numbers in scripts look blocked and aren't pictures: our group, an old product, the start of a random row.)
+- **Next version:** that map gets emptied, the pack stays.
+### 2026-12-29 01:23 ET | bradyf81's Claude (max quality) | The scratches in the lobby floor are out, and there are two sliders for Sound and Music
+- **Lobby floor** (Brady, 01:14 ET: "get rid of the scratch in hte middle of the lobby"): the four claw marks over the star are gone, and two dark streaks under them that read as cracks. **In the shared place, unpublished,** seen in Edit from above and from standing height: no seam, no lighter patch. New meshes: slab 123516773461862, brass 92850040632246 (upload 84483831577620). Way back: slab 99811697579569, brass 130120602573068.
+- **Blocked picture:** the `MetalnessMap` 9533230317 in the stored materials pack is empty now. No other object uses it.
+- **Two sliders** (Brady, 01:12 ET: "also in settings allow u to lower sound, and music separately"): new `Client/Volume`; changed `Client/Prefs` (keys `Loud` and `Music`, 0 to 100, instead of `Sound` 0 to 10; an old record is carried over), `Client/Sounds` (two faders before the limiter, the list `MUSIC`), `Client/Purse` (six rows, closer together on a phone), `Game/Purse` (checks both numbers), `Shared/Art`, `ReplicatedFirst/Loading`. During a round: a small gear beside Roblox's buttons, V, or left on the D-pad.
+- **Untested:** everything about the sliders. They pass the Luau check, but they are not in the place and nobody has run them: mouse, finger, gamepad, saving, films and loading screen come next, once Brady's PC is free for a test.
+### 2026-12-29 01:24 ET | bradyf81's Claude (max quality) | The report after a round no longer says "cryptid"
+- `Client/Story`: "THE CRYPTID WAS" is now "THE MONSTER WAS" (Brady's rule: players never see the name Cryptids). It was the only line left that a player could read. Not run yet, goes into the version after 683.
+
+### 2026-12-29 01:34 ET | bradyf81's Claude (shop and menus): tickets go back to 1 on a new server
+- **Why:** Brady, 29 Dec, 01:30 ET, after playing 683: *"make sure tickets reset to 1 when u leave a server and join a new one, but fi u paid for boosts those stay"*, and that his odds were strangely high (55.6%).
+- **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
+- **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
+- **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.

@@ -22,7 +22,29 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 **Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
 
-**Times** (Brady, 28 Dec 2026): 15 to 25 s for a job, about 1 minute for a final, one person who hits most checks. All of it is `Config.Tasks` times the number of checks in `Shared/Jobs` (`n`): 8 checks 15.7 s, 9: 17.6, 10: 19.6, 12: 23.5, a final with 30: 58.5. `WorkBench.all(H)` times every job of a map.
+**Times** (Brady, 28 Dec 2026): 15 to 25 s for a job, about 1 minute for a final, one person who hits most checks. All of it is `Config.Tasks` times the number of checks in `Shared/Jobs` (`n`): one check takes about 1.85 s in the game (`Beat` 1.88), so 9 checks are 16 to 17 s without a miss and a final with 30 about 60. Every miss adds 2 to 3 s. `WorkBench.all(H)` times every job of a map.
+
+**Measured in the game, 28 Dec 2026, 21:50 to 22:46 ET, played by the test hand:**
+
+| Map | Job | Seconds |
+|---|---|---|
+| Bigfoot | clog, fuel, winch | 16.9, 16.8, 16.7 with 1 miss |
+| Bigfoot | plugs | 22.2 with 3 misses |
+| Bigfoot | belt, hose | 13.3 and 14.9, before each check got 0.2 s longer; not timed again |
+| Bigfoot | rope bridge (final) | 62.2 with 4 misses |
+| Bigfoot | truck (final) | 55 with 3 misses at the old pace; not timed again |
+| Krampus | shrine | 17.6, with 3 misses 25.7 |
+| Krampus | boots | 14.4 and 15.8 with 8 checks; has 9 now, not timed again |
+| Krampus | bell (final) | 60.1 with 1 miss |
+| El Silbón | chime, bone | 26 with 3 misses, 16 |
+| El Silbón | his tune (final) | 61 with 3 misses |
+| Yeti | wires, dynamite | 16.3, about 16 (13.0 for the last 78 %) |
+| Yeti | blasting box (final) | 61.3 with 2 misses |
+| Wendigo | digging out | 18.7 with 3 misses |
+| Wendigo | handcar (final) | 63.4 with 3 misses |
+| Wendigo | signal fire | not timed |
+| Skinwalker | boards, grave | about 16, 20.6 with 1 miss |
+| Skinwalker | truck (final) | 60.3 with 2 misses |
 
 **Sounds end with the work.** `Kit:hands` sends `Effect "Quiet"` when the last person lets go, and every work sound near that place fades. A recording that is a loop is marked `loop = true` in `Shared/Audio`; without that and without a length it plays for up to 40 seconds after the task, which is what Brady heard.
 

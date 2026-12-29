@@ -25,6 +25,7 @@ local CaseFile = require(script.Parent.CaseFile)
 local Shown = { Crows = true, Burnt = true, Closed = true } -- the catches that have a body to show; the others are a flat picture
 local Lines = require(script.Parent.Lines)
 local Prefs = require(script.Parent.Prefs)
+local Volume = require(script.Parent:WaitForChild("Volume"))
 local Eyes = require(script.Parent.Eyes)
 local Hall = require(script.Parent.Hall)
 local Inspect = require(script.Parent.Inspect)
@@ -309,10 +310,20 @@ end
 sheet:GetPropertyChangedSignal("Size"):Connect(casesFit)
 casesFit()
 
--- The settings: five rows, typed. A row of pencil strokes for how much, words for a choice. What they do: Client/Prefs.
+-- The settings: six rows, typed. A line to drag along for how loud (Client/Volume), pencil strokes for how much, words for a choice. What they do: Client/Prefs.
 local settings = View.frame(sheet, { Name = "Settings", Position = UDim2.fromOffset(40, 86), Size = UDim2.new(1, -80, 1, -140), Visible = false })
-View.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, settings)
+local settingGap = View.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, settings)
 local settingRows = {} -- functions that draw a row again
+local function settingsFit() -- a low page (a phone): the rows closer together, so that the last one stays above the line
+	local low = sheet.Size.Y.Offset < 520
+	settingGap.Padding = UDim.new(0, low and 2 or 6)
+	for _, row in settings:GetChildren() do
+		if row:IsA("Frame") then
+			row.Size = UDim2.new(1, 0, 0, low and 50 or 58)
+		end
+	end
+end
+sheet:GetPropertyChangedSignal("Size"):Connect(settingsFit)
 local function setting(order, name, hint)
 	local row = View.frame(settings, { LayoutOrder = order, Size = UDim2.new(1, 0, 0, 58) })
 	typed(row, 21, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(0.42, 0, 0, 26), TextXAlignment = Left, TextWrapped = false, Text = name })
@@ -372,11 +383,18 @@ local function choice(order, name, hint, key, options) -- words side by side, th
 	end)
 	return row
 end
-strokes(1, "Sound", nil, "Sound", 0)
-choice(2, "Voices", "What people call out", "Voices", { { "On", true }, { "Off", false } })
-local mouseRow = strokes(3, "Mouse speed", nil, "Mouse", 1)
-choice(4, "Screen shake", nil, "Shake", { { "Full", 2 }, { "Less", 1 }, { "Off", 0 } })
-choice(5, "Low detail", "For phones that stutter", "Low", { { "On", true }, { "Off", false } })
+for i, v in Volume.Rows do
+	local _, hold = setting(i, v.word)
+	Volume.slider(hold, { key = v.key, icon = v.icon, wide = 230, ink = INK, label = function(parent, props)
+		props.TextColor3 = INKRED
+		return typed(parent, 21, props)
+	end })
+end
+choice(3, "Voices", "What people call out", "Voices", { { "On", true }, { "Off", false } })
+local mouseRow = strokes(4, "Mouse speed", nil, "Mouse", 1)
+choice(5, "Screen shake", nil, "Shake", { { "Full", 2 }, { "Less", 1 }, { "Off", 0 } })
+choice(6, "Low detail", "For phones that stutter", "Low", { { "On", true }, { "Off", false } })
+settingsFit()
 
 -- One monster's file, to read (Brady, 28 Dec: "formatted like a real case file and each one has one u can read"). It lies where the row of
 -- files lay: the photograph and its number at the left, three short leaves at the right, so that a phone shows a leaf without scrolling.
@@ -1417,7 +1435,7 @@ function Purse.step()
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible, open and shownCard == nil
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible and not View.volume, open and shownCard == nil
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	panel.AnchorPoint = Vector2.new(1, View.touch() and 0 or 0.5)
 	panel.Position = View.touch() and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button

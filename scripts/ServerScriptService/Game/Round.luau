@@ -719,10 +719,12 @@ function Round.start()
 			Actions[name](a, value, more)
 		end
 	end)
-	Remotes.Aim.OnServerEvent:Connect(function(player, pitch)
+	Remotes.Aim.OnServerEvent:Connect(function(player, pitch, turned)
 		local a = Actors.byPlayer(player)
 		if a and (a.role == "Survivor" or a.mask) and type(pitch) == "number" and pitch == pitch then
 			(a.mask or a.char):SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
+			local yaw = type(turned) == "number" and turned == turned and math.clamp(math.round(turned * 20) / 20, -1.3, 1.3) or 0
+			a.char:SetAttribute("HeadYaw", a.work and yaw ~= 0 and yaw or nil) -- only while they work (Client/Work)
 		end
 	end)
 	Dev.start(Round)

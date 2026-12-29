@@ -17,7 +17,7 @@ local Chain = require(script.Parent.Chain)
 local striking = 0
 
 local Controls = {}
-local sprinting, lastAim, aimAt = false, 0, 0
+local sprinting, lastAim, lastTurn, aimAt = false, 0, 0, 0
 local resetAllowed = nil
 
 local function sprint(on)
@@ -166,9 +166,10 @@ function Controls.step()
 	if playing and (role == "Survivor" or face) and os.clock() > aimAt then
 		aimAt = os.clock() + 0.12
 		local pitch = math.asin(math.clamp(workspace.CurrentCamera.CFrame.LookVector.Y, -1, 1))
-		if math.abs(pitch - lastAim) > 0.05 then
-			lastAim = pitch
-			Aim:FireServer(pitch)
+		local turned = View.turned or 0 -- at a task the body stays and the head turns
+		if math.abs(pitch - lastAim) > 0.05 or math.abs(turned - lastTurn) > 0.05 or turned == 0 and lastTurn ~= 0 then
+			lastAim, lastTurn = pitch, turned
+			Aim:FireServer(pitch, turned)
 		end
 	end
 end
