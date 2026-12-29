@@ -36,6 +36,8 @@
 The shop (`Client/Purse`) and the odds menu (`Client/Odds`) ask Roblox for each price (`GetProductInfoAsync`) and offer an item only while it is on sale there. The numbers in `Shared/Looks` (`Robux`) and `Config.Odds.Ladder` (`Price`) are for Studio, for adding up a pack and for what a double purchase pays back, so they have to stay the same as on Roblox. `products_check.py` compares them.
 
 ## Switching over, with the publish Brady says yes to
+**Brady said yes on 29 Dec 2026, 13:09 ET:** everything goes on sale at the prices above as soon as the version with the shop is live, and the old Boost Odds goes off then. Not before: version 713 has no shop. Steps 3 to 8 are done by the shop Claude; look first that the live version really has the shop.
+
 1. **Before publishing**, in the version that has the shop: `Config.Choice.Selling = true`. The pass stays unseen until it is on sale: the screen asks Roblox and shows neither the row nor the card without a price. Everything else needs no change in the code.
 2. **Publish**, and restart old servers.
 3. **Creator Dashboard, Monetization, Developer products,** each of the 19 (15 for the shop, 4 boosts): "Item for sale" on, **type the price in** from the table (Roblox keeps none while an item is off sale), managed pricing off, Save.
