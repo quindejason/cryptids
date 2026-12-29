@@ -197,6 +197,7 @@ Config.Group = {
 	Small = { After = { 1.7, 1.7, 1.4, 1.1, 1, 0.94, 0.88 }, Pace = { 0.94, 0.94, 0.96, 0.985, 1, 1.01, 1.02 } },
 	-- Smallest: Krampus caught two, two and three of them with Small as well (29 Dec 2026, 17:25 ET, on the less open maps)
 	Smallest = { After = { 2.1, 2.1, 1.8, 1.2, 1, 0.94, 0.88 }, Pace = { 0.91, 0.91, 0.93, 0.975, 1, 1.01, 1.02 } },
+	Longest = { After = { 2.9, 2.9, 2.5, 1.4, 1, 0.94, 0.88 }, Pace = { 0.91, 0.91, 0.93, 0.975, 1, 1.01, 1.02 } }, -- the Yeti: his leap reaches furthest, so he needs the longest rest after a hit
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
@@ -560,14 +561,14 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Group = "Smallest", -- Config.Group. With Small he caught both of two in 178 s (29 Dec 2026)
+		Group = "Longest", -- Config.Group. With Small he caught both of two in 178 s, with Smallest in 277 and 256 and all of three in 341 (29 Dec 2026)
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
+		Few = { 1.9, 1.9, 1.6, 1.2 }, -- Config.rest. 1.6, 1.6, 1.4 until 29 Dec 2026, 18:40 ET
 		-- Only survivors see less in it since 29 Dec 2026 (Brady: "decrease whiteout visibility for players"). Blinds: the air lets them see so many times as far as before, 0.5 is as
 		-- thick as it gets. Snow: how hard it blows in their faces, 1 = the Wendigo's storm. Measured together: the Yeti to about 22 studs (40), a person to 27 (45).
 		-- Sees: he sees so many times as far as they did before
