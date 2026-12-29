@@ -1986,3 +1986,14 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Bigfoot's flood with the finished code** (`84a599b9`), watched by "max quality" with a real avatar at 12 to 13 and 31 to 33 s: face, print and jeans can be seen, nothing glows.
 - **Small things left in the Wendigo's film:** at about 28.5 s the kneeling woman's hand goes into her hair. The red caption words ("None", "Call") are hard to read on snow.
 - **Still not tested:** the countdown with a controller, the whistle with two real players, a film that starts while the map still loads.
+
+### 2026-12-28 23:29 ET | bradyf81's Claude (max quality) | "Good to publish: 15" is saved: version 682, not published
+- **Saved 23:28 in the shared place, scripts of `main` at `4f3356c`.** Brady publishes. Live is 669 until then, which is also the way back.
+- **Last change: looking out of two more doors.** In El Silbón's outhouse and in the painted wardrobes a slat covered the middle of the screen. `Client/Hides` now knows the gaps of both doors, from their source files. El Silbón's outhouse: the gap is in the middle. Krampus's wardrobe: two gaps, one slat between them, better but not perfect.
+- **Played in the final task scripts:** Bigfoot's six jobs 17 to 23 s; Krampus boots 16.0, shrine 21.7, bell 66.5; El Silbón bones 16.8, chimes 20.5, tune 61.3; the Yeti dynamite 19.5, wires 15.7, blasting box 56.2 and the tunnel opens. Wendigo and Skinwalker as in the entry of 22:46. **Bigfoot's two last ones were played by the tasks thread only** (62 and about 65 s), before the limited view and the click went in.
+- **Pulled out as a survivor:** closet and outhouse at El Silbón and the Yeti, closet and confessional at Krampus, an outhouse at Bigfoot (no closet there). **As the monster:** El Silbón opens a closet and an outhouse, the Yeti two chests.
+- **As El Silbón:** his own whistle five times in 40 s, each at 0.30 and the same pitch. Both abilities start and count down.
+- **A start without any test settings:** lobby, draw, Krampus's film, 10 s head start, hunt. E on a real keyboard and real mouse clicks at a shrine: one click inside the orange filled a ninth, nine outside were loud misses. A bot stood at another shrine: "Somebody is at it already", 67% done. The bot Krampus came for me and I could watch him afterwards.
+- **No script errors in any of it.**
+- **Not tested:** several real people, a phone, a controller, any sound by ear, the whistle with two real survivors, whole rounds at the new speeds (Bigfoot 16.4, the Yeti 16.6), a hit in the middle of a task on five of the six maps, stop and come back at Krampus's and the Yeti's.
+- **For testers:** `WorkBench.at("BlastingBox")` a few seconds after "Part" says "no BlastingBox tonight": the second part starts later there. Ask again, it isn't a bug in the game.
