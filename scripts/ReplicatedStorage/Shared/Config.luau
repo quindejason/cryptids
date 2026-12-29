@@ -238,7 +238,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- People whose lamp is off, once their eyes are used to it: Dark = how much the picture opens, Moon = moon and sky times, Near = light around them, Soft = less contrast, and
 -- Shape = a little moonlight on the monster. Far: from the first number on a monster sees somebody only darkly, at the second not at all; people see its shape as far. Lit: with a
 -- lamp that burns they are seen so many times as far (Client/Far)
-Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 0.7, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
+Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 
@@ -380,10 +380,10 @@ Config.Cryptids = {
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
 		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
 		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
-		-- somebody who hides stay empty. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
+		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
 		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less. Cooldown: 32 until then
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 38, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24,
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 38, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24, Creep = false, Water = false,
 			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
@@ -432,10 +432,11 @@ Config.Cryptids.ElSilbon = {
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
-	-- Everybody in the sack makes the swing slower but longer, "so the difficulty to dodge stays kinda the same" (Brady, 26 Dec 2026). While it winds up
-	-- a fresh sprint gains 19.5 - 0.6 * 17 = 9.3 studs a second on him. Measured (at 16.5) with DevTools/SwingBench: they have 0.4 to 0.5 s to start sprinting, with 0, 3 or 5 in the sack.
-	-- Slower: seconds, Longer: studs, for each of them. Most: after so many it stays as it is
-	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
+	-- Everybody in the sack makes the swing wider, at the same speed (Brady, 29 Dec 2026: "dont make his sack slower as he gains bodies, just make his swing wider cuz
+	-- making it slower makes it worse"; from 26 to 29 Dec it got slower and longer). An empty sack sweeps 126 degrees, every body adds 10, and from five on it is 176: half a circle in front of him.
+	-- So stepping aside stops working, sprinting straight away goes on working: while it winds up a fresh sprint gains 19.5 - 0.6 * 17 = 9.3 studs a second on him, whatever is in it.
+	-- Wider: how much of the sweep each of them adds. Most: after so many it stays as it is
+	Sack = { Wider = 0.08, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
 	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 20 s, 15 with seven

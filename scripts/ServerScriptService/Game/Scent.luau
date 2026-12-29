@@ -1,6 +1,7 @@
 --[[ Bigfoot's second ability, the one for FINDING people (Brady, 28 Dec 2026: "I love this scent is good"). He stops, draws in air through his nose, and
      for a few seconds he sees every footprint of the last 15 seconds on the whole map, a colour for each survivor (Brady, 29 Dec 2026; before, the freshest and the
      last few were missing, and he saw them only from 100 studs). What people can do about it:
+     (the first three can be switched off: Creep, Water and Hide in the numbers)
        - water keeps nothing: in the creek and on flooded ground there is a gap. The ground is asked, not a list of places, because the flood falls
        - nobody leaves any while they creep, climb, hide, ride or are being caught
        - the last Hide studs before somebody in a hiding place are missing. If they go in while he looks, those go out again on his screen (retract)
@@ -79,7 +80,7 @@ local function walked(s, now)
 		return
 	end
 	local char = s.char
-	if s.crouch or s.hidden or s.aboard or s.beingKilled or s.climbs and now < s.climbs or char:GetAttribute("VaultFor") or char:GetAttribute("Seat") or char:GetAttribute("Out") then
+	if s.crouch and not S.Creep or s.hidden or s.aboard or s.beingKilled or s.climbs and now < s.climbs or char:GetAttribute("VaultFor") or char:GetAttribute("Seat") or char:GetAttribute("Out") then
 		return
 	end
 	way.side = -way.side
@@ -87,7 +88,7 @@ local function walked(s, now)
 	local foot = at + ahead:Cross(UP) * (way.side * 0.42)
 	local tall = s.hum.HipHeight + s.root.Size.Y / 2
 	local hit = workspace:Raycast(foot, UP * -(tall + 0.9), floor)
-	if not hit or hit.Normal.Y < 0.55 or wet(hit.Position) then
+	if not hit or hit.Normal.Y < 0.55 or not S.Water and wet(hit.Position) then
 		return
 	end
 	way.last += 1
