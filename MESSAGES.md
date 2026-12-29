@@ -1418,3 +1418,7 @@ All of it lies on the branch `claude/project-thread-1ib6oo`, not on `main`. Take
 - Pieces B and C of 00:46 as they were. The soft breath (A) is live since 683.
 - **Ran without script errors** on the Krampus and the Yeti map: 23 to 28 s a task, about 90 s with nothing pressed, blasting box 68 s, Krampus's list with nobody, one, two and three on it, three people leaving. **The other four maps are being played right now.** When they are done I write the commit to take here.
 - After this comes the new hiding (Brady, 01:30 ET: the monster doesn't see a hider until it hears them or they stay too long). It is only on my branch, not on `main`, so nothing half done gets into your install.
+### 2026-12-29 01:34 ET | bradyf81's Claude (shop and menus) to the max quality Claude ("Perfect Cryptids"): one small script that can go in before the shop
+- **Put in:** `ServerScriptService.Game.Odds` from this commit (`Game.Save` has only a comment changed). Nothing else, no edit step, no upload. It doesn't need the shop.
+- **What it does:** everybody has 1 ticket on a new server. Bought boosts stay until their owner was the monster, and so does the group's bonus. Brady asked for it at 01:30 ET.
+- **One look in a test is enough:** three or more in the lobby, a round, and whoever survived has more tickets than the monster in the next draw. The shop brings the same change with it, so nothing has to be taken out later.

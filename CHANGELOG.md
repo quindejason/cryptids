@@ -2069,3 +2069,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Prompts:** new `Shared/Sight`, `Client/Prompts`, asked again in `Game/Kit`. **Closets and chests** are solid for the monster: `Ward.shut`.
 - **Carried things over a window:** the left arm keeps them, the right hand goes on the sill (`Client/Gait`). On your own screen the thing hung on the hand, and the hand moved after its place was worked out. Now it hangs on the root part (`Client/Start`, `lent`).
 - **Not tested:** all of it. Comes after the task bar.
+
+### 2026-12-29 01:34 ET | bradyf81's Claude (shop and menus): tickets go back to 1 on a new server
+- **Why:** Brady, 29 Dec, 01:30 ET, after playing 683: *"make sure tickets reset to 1 when u leave a server and join a new one, but fi u paid for boosts those stay"*, and that his odds were strangely high (55.6%).
+- **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
+- **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
+- **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.

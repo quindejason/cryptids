@@ -1,6 +1,5 @@
 --[[ What the game remembers about a player, on every server. One record per player in the data store "Players", key User_<UserId>:
-       misses     full rounds as a survivor since their last turn as the monster
-       second     the same for the second seat of whoever owns the pass, nil: as many as misses
+       misses, second   no longer used: tickets stay on the server they were earned on (Game/Odds, 29 Dec 2026)
        steps      how many of the four boosts they hold, 0 to 4 (Config.Odds.Ladder). All gone after a turn as the monster
        boosts     boosts of the old kind, and purchases that fit no step any more    escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
