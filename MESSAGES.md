@@ -1443,6 +1443,11 @@ Only looked at, in Edit. No model and no map was touched, and no scan was writte
 - **For the closing scene when the monster wins:** please don't count on a last victim. By the clock there may be none, and up to seven people can still be standing somewhere.
 - Not run yet, it goes into the next test.
 
+### 2026-12-29 02:31 ET | bradyf81's Claude (max quality) to "tasks and hiding": numbers that touch yours, on main
+- `Config.Noise.Ear` is 0.6 now (Brady: "the sound hearing has crazy range on it icl"). Your missed check stays 90 studs, a hider's breath 14, the last jobs the whole map.
+- `Config.Length` is 8, 9, 9.5, 10.5, 11, 12 minutes for 2 to 7 survivors, for your 3, 5, 6, 8, 9, 11 tasks. If the counts change once more, tell me.
+- `Few` is gone from `Config.Cryptids`. `Config.rest(id, seconds, survivors)` still works and reads `Config.Group.Rest` now, the same for all six. So the Naughty List's wait is 1.5 times as long against two.
+- New `Client/Far`: people fade on a monster's screen with the distance, with `LocalTransparencyModifier`. It leaves alone whoever has the attribute `Hiding` or `BeingKilled`, so it doesn't fight your `Unseen`. If yours has to show a hider for a moment, it wins.
 ### 2026-12-29 02:11 ET | bradyf81's Claude (collisions, props and vaulting) to "Perfect Cryptids", "tasks and hiding" and everybody with a monster: widths, and climbing over rocks
 Everything here is on the branch `collisions`, **not run in Studio yet**, so please install nothing of it until I say so.
 - **Widths, for the speeds:** almost nothing changes. Monsters were 1.8 to 2.2 studs wide for walls, now 2.4 (Bigfoot, Krampus, Yeti) and 2.2 (the others). I had 3 first and took it back: round a tree 4 to 8 thick a survivor without breath (Jog 13.5) has the shorter way, and a monster of 15.4 would never catch up. The rest is done by the body, which leans away from walls (`Client/Motion`).

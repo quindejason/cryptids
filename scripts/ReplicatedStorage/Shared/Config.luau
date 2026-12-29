@@ -29,10 +29,10 @@ end
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
 -- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
--- 29 Dec 2026, from the work there is: 7, 9, 11, 12, 13, 14 tasks for 2 to 7, 23 s each (26 with six, 28 with seven), about 50 s of way to each, then about 140 s for the way
--- there, the final one and getting out. Nobody in the way: 6.6 minutes with two, 5.0 with seven. The limit is that and as much again for hiding, running and people who are
--- missing: three of seven who are left with ten tasks still need 6.7. Until then it was 10 to 20 minutes, which seven could never have reached.
-Config.Length = { { 6, 9 }, { 7, 10 }, { 7.5, 11 }, { 8, 12 }, { 8.5, 13 }, { 9, 14 }, { 9.5, 15 } }
+-- 29 Dec 2026, from the work there is: 1.5 tasks for each survivor (Brady, 02:11 ET), so 3, 5, 6, 8, 9, 11 for 2 to 7, 23 s each (25 with five, 27, 30 with seven), about 50 s of
+-- way to each, then about 140 s for the way there, the final one and getting out. Nobody in the way: everybody does one or two, so 5 minutes, with two as with seven. The limit
+-- is that and time to hide, to run and to do the work of whoever is missing: one of two with all three tasks left needs 6 minutes, three of seven with nine left 6.
+Config.Length = { { 4.5, 7.5 }, { 5, 8 }, { 5.5, 9 }, { 6, 9.5 }, { 6.5, 10.5 }, { 7, 11 }, { 7.5, 12 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -108,13 +108,13 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
--- Ear: a monster hears everything from only so much of its range, sound and sign alike (Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good"):
--- running 36 studs instead of 48, work 56 (75), climbing 68, 45, 34, 10 (90, 60, 45, 14), a machine 98 (130), walking 31 (42), creeping 6 (14). Not a slip (90), not
--- the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- Ear: a monster hears everything from only so much of its range, sound and sign alike (Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good", and at 02:10
+-- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 29 studs instead of 48, work 45 (75), climbing 54, 36, 27, 8 (90, 60, 45, 14), a machine
+-- 78 (130), walking 25 (42), creeping 6 (14). Not a slip (90), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
 -- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
 -- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
 Config.Noise = {
-	Ear = 0.75, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
+	Ear = 0.6, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
 	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
 	Gasp = { "A gasp", 22 },
@@ -127,11 +127,21 @@ Config.Noise = {
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
--- Few against one: his abilities rest so many times as long, by survivors at the start (Config.Cryptids.<id>.Few, only where it is written). More tasks mean more time near him,
--- and two people can't draw him away from each other as seven do (bots, 28 Dec 2026)
-function Config.rest(id, seconds, survivors)
-	local few = Config.Cryptids[id].Few
-	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
+-- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
+-- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
+-- Rest: times the wait after an ability. After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
+-- Until then five of them had a list of their own for the first (Few): what was more than the group is in their own numbers now
+Config.Group = {
+	Rest = { 1.5, 1.5, 1.35, 1.15, 1, 0.88, 0.76 },
+	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
+	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
+}
+function Config.group(what, survivors)
+	local list = Config.Group[what]
+	return list[math.clamp(survivors or 5, 1, #list)]
+end
+function Config.rest(_, seconds, survivors)
+	return seconds * Config.group("Rest", survivors)
 end
 
 Config.Kill = {
@@ -226,7 +236,12 @@ Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 1
 Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- In fog, rain and storm every monster sees More times as far as a survivor in the same weather, and never clearly through it (Brady, 27 Dec 2026: "they
 -- just see around 33% BETTER than players"). One number for all of them and for every weather (Client/Night).
-Config.Sight = { More = 1.33, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
+-- 29 Dec 2026 (Brady: "let players see lsightly better in the night ... make monsters see slightly worse", "i can see someone acrsos the map and they cant see u at all"):
+-- More was 1.33. Eyes: so much of what the night of a map gives a monster (Client/Night, eyes) is left, Glow: of the light it carries that nobody else sees.
+-- People whose lamp is off, once their eyes are used to it: Dark = how much the picture opens, Moon = moon and sky times, Near = light around them, Soft = less contrast, and
+-- Shape = a little moonlight on the monster. Far: from the first number on a monster sees somebody only darkly, at the second not at all; people see its shape as far. Lit: with a
+-- lamp that burns they are seen so many times as far (Client/Far)
+Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 0.7, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 
@@ -362,16 +377,19 @@ Config.Cryptids = {
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
-		-- His ability for finding people (Game/Scent, Client/Scent). Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Late: how old they have
-		-- to be. Gap, Hide: the last studs before where somebody is now stay empty, more if they hide. Step: studs between two prints. Range: how far away he sees any, Most: how
-		-- many come at once. Nothing: the wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing
-		Second = { Name = "Scent", Icon = "Boots", Cooldown = 32, Tip = "Sniff, and see the footprints of whoever went by", Windup = 1, Seconds = 8, Trail = 25, Late = 2.5, Gap = 12, Hide = 24, Step = 3,
-			Range = 100, Most = 90, Nothing = 10, Apart = 8, Heard = 60 },
+		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
+		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
+		-- somebody who hides stay empty. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
+		-- wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing, 60 while it showed less. Cooldown: 32 until then
+		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
+		Second = { Name = "Scent", Icon = "Boots", Cooldown = 38, Tip = "Sniff, and see every footprint of the last 15 seconds, a color for each survivor", Windup = 1, Seconds = 8, Trail = 15, Hide = 24,
+			Step = 3, Near = 90, Most = 220, Nothing = 10, Apart = 8, Heard = 100, Colors = {
+			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
+			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
@@ -392,7 +410,6 @@ Config.Cryptids = {
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest. Bots, 28 Dec 2026: he had both of two after 138 and 197 seconds
 		Ability = { Name = "Whiteout", Cooldown = 32, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
@@ -424,9 +441,8 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	-- Below 1: they come back faster. One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026)
-	Few = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 }, -- Config.rest
-	Ability = { Name = "Count", Cooldown = 23, Pace = 0.35, -- Pace: how much of his speed is left while he counts
+	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 20 s, 15 with seven
+	Ability = { Name = "Count", Cooldown = 20, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. Whoever moves while you count is marked, through every wall. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
@@ -489,9 +505,8 @@ Config.Cryptids.Krampus = {
 	-- Worked out, 28 Dec 2026: he walked at them with half his speed while he pulled (Pace 0.5, Reel 7), 15 studs a second together, so everybody was in reach of
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
-	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds)
-	Few = { 1.6, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1 }, -- Config.rest
-	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds). So 24 s: 36 with two, 18 with seven
+	Ability = { Name = "Chain", Cooldown = 24, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close, then throw. It reels them in. Walls and trees break it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
