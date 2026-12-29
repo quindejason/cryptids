@@ -443,26 +443,46 @@ return function(f, Film)
 	local LONG7 = 9
 	local FALL, STOP, PEEK = 0.8, 4.4, 5.7 -- the water goes, the crickets stop, he leans out
 	local EYE = spot(road, -3.2, 5.2, -24)
-	-- The redwood he stands behind: the one next to this place. Its foot is what people bump into
-	local TREE = V3(-59.3, 4, 42.1)
+	-- The redwood he stands behind: a big one, twice as wide as he is, so that he can wait behind it. The nearest one to this place. Until 29 Dec 2026 it was the nearest
+	-- of any size to (-59, 42): that one went when the creek got its wide banks, the next was thinner than he is and stood in the creek, and he hung six studs over
+	-- the ground inside its trunk (Brady: "floating and glitching as he peaked out from behind the tree")
+	local TREE = V3(-74.5, 0, 10.4)
+	local soil = RaycastParams.new()
+	soil.FilterType, soil.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	soil.IgnoreWater = true
+	local function earth(p) -- the ground itself, never a root or a rock
+		local hit = workspace:Raycast(f.c + V3(p.X, 24, p.Z), V3(0, -48, 0), soil)
+		return V3(p.X, hit and hit.Position.Y - f.c.Y or 0, p.Z)
+	end
+	local THICK = 6 -- half of its trunk at his chest
 	do
 		local best
 		for _, d in scenery:GetDescendants() do
-			if d:IsA("BasePart") and d.CanCollide and d.Size.Y > 8 and d.Name:match("^Redwood") then
+			if d:IsA("BasePart") and d.CanCollide and d.Name:match("^Redwood[12]$") and math.min(d.Size.X, d.Size.Y, d.Size.Z) > 12 then
 				local far = ((d.Position - f.c - TREE) * FLAT).Magnitude
-				if far < 45 and (not best or far < best[1]) then -- a redwood may move when the map is worked on, but he never stands there without one
-					best = { far, d.Position - f.c }
+				if far < 60 and (not best or far < best[1]) then -- a redwood may move when the map is worked on, but he never stands there without one
+					best = { far, d.Position - f.c, d }
 				end
 			end
 		end
-		TREE = best and V3(best[2].X, 4, best[2].Z) or TREE
+		TREE = earth(best and best[2] or TREE)
+		if best then
+			local only = RaycastParams.new()
+			only.FilterType, only.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { best[3] }
+			local hit = workspace:Raycast(f.c + TREE + V3(-24, 8, 0), V3(24, 0, 0), only)
+			THICK = clamp(hit and ((f.c + TREE - hit.Position) * FLAT).Magnitude or THICK, 4.5, 8)
+		end
 	end
 	local CLOSE = spot(road, -5.6, 2.6, -14) -- from here we see him: past the switch box, the open sky beside the trunk
 	local behind = ((TREE - CLOSE) * FLAT).Unit
 	CLOSE += V3(-behind.Z, 0, behind.X) * 2.2 -- to the right: on wide screens the box filled a fifth of the picture
 	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
-	local HIM = TREE + left * 2.4 + V3(0, 2.4, 0)
+	-- Behind the trunk he stands on the ground and nothing of him shows. Then he takes a step to the side, and half of him does
+	local BACK = THICK + 1.2
+	local WAITS, SHOWS = TREE + behind * BACK + left * (THICK - 4.4), TREE + behind * BACK + left * (THICK + 0.3)
+	local LEVEL = math.min(earth(WAITS).Y, earth(SHOWS).Y)
+	local HIM = V3(SHOWS.X, LEVEL + 5.8, SHOWS.Z) + left * 0.6
 	-- The camera passes a hand's breadth from the green box on the line pole here: it slid through the picture as a flat green wall. Away with that one pole
 	local poles = {}
 	for _, d in scenery:GetDescendants() do
@@ -488,10 +508,9 @@ return function(f, Film)
 			People.stand(f, you, p, toward, pose)
 			lantern(you, toward - p, t)
 		end
-		-- behind the tree, and then half of him isn't. Not there at all before: his shoulders are as wide as the trunk
-		if t > PEEK - 0.05 then
-			local out = ramp(t, PEEK, PEEK + 1.3)
-			f:put("It", TREE + behind * 4 + left * (3.1 * out - 0.3) + V3(0, 1, 0), CLOSE)
+		if t > STOP - 0.6 then -- there before the camera turns to him: he is in his pose, and his fur hangs still
+			local at = WAITS:Lerp(SHOWS, ramp(t, PEEK, PEEK + 1.4))
+			f:place("It", V3(at.X, LEVEL + f.cast.It.high, at.Z), CFrame.lookAlong(V3(), (CLOSE - SHOWS) * FLAT))
 			f:pose("It", "Peek")
 		end
 	end
