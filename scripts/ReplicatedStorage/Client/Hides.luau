@@ -29,14 +29,21 @@ local Peek = {
 local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND), behind a door with slits
 local BESIDE = { Closet = 0.82, Latrine = 0 } -- studs from the middle of the door: most closet doors have a post there
 -- The new closet door (art/source/fork/gear.py): between its slats it is open at these heights, seen from its middle, as parts of its height. A slat right before the eyes took
--- the middle of the screen (28 Dec 2026). The painted wardrobe (7.42) has other slats and needs none of this
+-- the middle of the screen (28 Dec 2026)
 local SLIT, NEXT, SLITS = 0.1026, 0.0526, 3
+local PAINTED, STEP, STEPS = 0.0542, 0.0546, 6 -- the painted wardrobe (7.42), WardrobeDoor in art/source/storm/props.py
+local SMALL = 0.077 -- El Silbon's outhouse door is smaller (7.28) and has its widest gap here, under the first slat (LatrineDoor in art/source/llanos/props.py)
 local function slit(door, kind, y, tall)
-	if tall < (kind == "Latrine" and 7.43 or 7.5) then
-		return 0
-	end
 	local at = (y - door.shut.Position.Y) / tall
-	return (SLIT + NEXT * math.clamp(math.round((at - SLIT) / NEXT), 0, SLITS) - at) * tall
+	local first, step, last = SLIT, NEXT, SLITS
+	if tall < 7.2 then
+		return 0
+	elseif kind == "Latrine" and tall < 7.43 then
+		first, last = SMALL, 0
+	elseif kind == "Closet" and tall < 7.5 then
+		first, step, last = PAINTED, STEP, STEPS
+	end
+	return (first + step * math.clamp(math.round((at - first) / step), 0, last) - at) * tall
 end
 local LEAN = 0.3 -- studs the head moves to the side when it looks round
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
