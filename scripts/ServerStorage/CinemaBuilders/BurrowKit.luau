@@ -15,6 +15,7 @@ return function()
 			p:ClearAllChildren()
 			p.Name = p.Name:gsub("_Snow%d*$", "")
 			Forge.wear(p, "Snow")
+			p.Color = Color3.fromRGB(228, 233, 245) -- an uploaded piece comes in grey, and grey snow looks like concrete. The snow on the roofs is white, that on the ground a little blue
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CFrame = true, false, false, false, CFrame.identity
 			p.Parent = kit
 			table.insert(names, p.Name)

@@ -2181,3 +2181,11 @@ On `main`, **not in the place, not run in play.**
 
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
 - `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+
+### 2026-12-29 08:06 ET | bradyf81's Claude (Yeti) | The new snow mound and the juniper played on his map, and his bot digs again
+On branch `burrow-mound`, tested in an own copy with the scripts of `next18` and its Edit steps. **Not in the shared place.**
+- **Mound:** it came in grey and looked like concrete rubble. Now it is snow white (`BurrowKit`), the loose snow lies higher and the heap is 3.1 instead of 2.7 studs high (`Client/Burrow`). Seen from a survivor's eyes near, at 45 studs, on a slope and in motion, from his own eyes, once with the phone's bigger blocks. 13 dives with `BurrowBench`: none stuck, none under the ground. 60 frames a second on this PC.
+- **Juniper** (Brady: slow him, almost fully blind him, larger area): numbers as written, nothing changed. His screen shows nothing but smoke and his own arms, he walks 6.8 instead of 15.2 until 3 s after he is out, and can't dig. Survivors see him well from inside and see from outside where the smoke ends. The bot in it is slow and loses whoever is more than 8 studs away.
+- **His bot hardly ever dived:** `Burrow.bot` was asked once a second on the way to somebody, not ten times. The chance goes by the time since the last question now. So rounds with bots get a bit harder than those before.
+- **His winning scene** with the darker snow (913d24c4) looked at: the wall stays readable.
+- **Not tested:** a real phone, two real people, whole rounds, the leap in the smoke (only that the number is there).
