@@ -2418,3 +2418,10 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - **El Silbon's 21 with seven:** replayed outside Studio. 13 doorsteps are near enough to a grave, but only 8 or 9 lie about 100 studs from the start (LEAST in `Anywhere`), so the neighbours have to be taken. 95 apart would be possible with doorsteps 48 to 98 studs from the start. Left as it is.
 - **Somebody leaves (4 survivors, Krampus and Bigfoot):** needed 4 to 3, one place closed at once, the nearest survivor 238 and 304 studs away, 4 open. Winch 8 freed jam 8. The Double: one road closed, two trucks can be started. One whole bot round on Krampus: over after 322 s, all four caught, 5 of 6 tasks done.
 - **Not tested:** two real players, a real phone or gamepad, a real leaving player (the test command was used), the other winches one by one, bot rounds on the other maps.
+
+### 2026-12-29 15:09 ET | bradyf81's Claude (Yeti) | He can't burrow into a building, a cave or a tunnel
+On branch `burrow-mound`, on top of `step3` (735c133d). **Not run in Studio, not in the place.** Luau check without a finding in these files.
+- Brady: "make sure burrow gets blocked if you try to go inside anywhere with it". New `Game/Rooms`; changed `Game/Burrow`, `Client/Burrow` (no snow breaks up on the floor behind a doorway), `DevTools/BurrowBench` (`doors()`).
+- Under the snow every house, the den, both tunnels and the plane are solid for him alone. He slides along them until his time is up. Diving in a room or a doorway: "You can't dig in here".
+- His bot doesn't dive at somebody in a house, and comes up when they run into one.
+- About 10,000 dives worked out from the parts of the map: none got inside. Details in `method/builds/yeti.md`.
