@@ -288,15 +288,22 @@ function Round.playOne()
 		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
 	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
-	-- The third player starts the clock, and nobody who joins later starts it again. Fewer than three: it stops, and the next third player
-	-- starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 Dec 2026)
-	phase("Countdown", Config.Times.Countdown)
-	local untilTime = os.clock() + Config.Times.Countdown
+	-- The third player starts the clock. The more there are, the shorter it is, and whoever joins adds a little (Config.Wait). Fewer than three: it stops, and the next third
+	-- player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026). Dev.cut = true ends it at once
+	local here = #readyPlayers()
+	local untilTime = os.clock() + Config.waits(0, 0, here)
+	phase("Countdown", untilTime - os.clock())
 	while os.clock() < untilTime and not Dev.cut do
 		task.wait(0.25)
-		if #readyPlayers() < need or test("TestHold") and not Dev.cut then
+		local is = #readyPlayers()
+		if is < need or test("TestHold") and not Dev.cut then
 			return
 		end
+		if is > here then
+			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
+			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + untilTime - os.clock())
+		end
+		here = is
 	end
 	Dev.cut = false
 

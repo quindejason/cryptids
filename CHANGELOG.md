@@ -2545,3 +2545,24 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **View:** `STEADY` in `Cinema/Hands` is the most a walk may move the player's own view, for all monsters: 0.4 degrees, 0.05 studs sideways. Hands, steps and the body keep their weight. "Screen shake" in the settings now covers the walk too, for survivors as well. Reduced Motion on the device: no walk, no shake, no wider picture while running.
 - **Phones:** the prompt (hide, search, get out, tasks) is a real button with a border and at least 84 pixels high instead of 59, its letters 23 instead of 16. All round buttons are 18 % larger on phones: attack, breath and climb 80 pixels or close to it, none under 54. `tools/thumbs.py`: nothing touches on five screens.
 - Merged with `step3` (version 722 and what came after).
+### 2026-12-29 18:09 ET | bradyf81's Claude (max quality) | `step3`: clock for survivors, longer small rounds, longer wait with three, breath while crouching
+- Brady said yes to all four at 18:06 ET.
+- **Clock:** survivors and spectators see the time at the top in the middle, where the monster has it: small and faint, full size and red in the last minute (`Client/Hud`). This replaces "survivors never see the clock" of 28 Dec.
+- **Length** (`Config.Length`): 10 minutes against 2 survivors, 11 against 3, 4 and 5, 11.5 against 6, 12 against 7. Before: 8, 9, 9.5, 10.5, 11, 12.
+- **Wait** (`Config.Wait`, `Config.waits`, `Game/Round`): exactly three people wait 75 s, not 40. Between two rounds it stays 40 (my choice: they are all there already). Each one who joins adds 15 s, never more than 105 s from the first second, and a full lobby starts after 10.
+- **Breath:** 1.5 times as fast while crouching (`Config.Survivor.Low`), not in a hiding place.
+- **Measured in the shared place:** the first breath in a hiding place is heard 2.57 to 2.68 s after going in, five places, also when the place before was left after 1.2 and 1.9 s. Eight bot rounds with vaulting without a limit: no stamina came back on the way over, nobody went over the same thing more than twice.
+- **Bot rounds with the milder numbers, got away / seconds:** Krampus (`Smallest`) 2: 0/193, 1/410; 3: 1/403. El Silbón (`Small`) 2: 0/341; 3: 2/316.
+
+### 2026-12-29 18:15 ET | bradyf81's Claude (max quality) | `step3`: the lobby timer as Brady decided at 18:14 ET
+- Replaces the point "Wait" of my entry before this one. `Config.Wait.People`: 75 s with 3 people, 65 with 4, 55 with 5, 45 with 6, 35 with 7, 10 when full. The same between two rounds.
+- Each one who joins adds 15 s, but never more than the time for the new number of people (`Config.waits`, `Game/Round`).
+- `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
+- The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
+- Not tried in Studio yet.
+
+### 2026-12-29 18:18 ET | bradyf81's Claude (max quality) | `step3`: tried in the shared place
+- Clock for survivors: seen on the PC and on an iPhone 17 Pro in the simulator, small and faint at 9:52 and 6:38, large and red under a minute with "One minute is left". Brady's own DEV button lay on top of it on phones and stands to the left of it now (`Client/Dev`, not seen yet).
+- 10 minutes with 2 survivors: 9:56 on the clock 4 s into the hunt. Breath: 0.093 a second standing, 0.149 crouching.
+- Lobby timer: `Config.waits` gives the right seconds in 11 cases (joining, full, leaving). Several real people joining one after the other can't be tried on one PC.
+- Bot round with the milder numbers: Skinwalker (`Small`) against 3: 2 got away in 274 s.

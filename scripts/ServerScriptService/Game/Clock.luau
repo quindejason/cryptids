@@ -2,7 +2,7 @@
      nobody loses to the clock with everything done but the way out:
        - when the last part of a mission begins, at least Config.Clock.Try seconds are left: enough for one whole try at getting away.
        - somebody who is getting away at zero may finish it, at the most Out seconds long. When nobody is at it any more, it is over at once.
-       - everybody hears it when 60 and when 10 seconds are left (Tell). Survivors never see the clock itself (Brady, 28 Dec 2026).
+       - everybody hears it when 60 and when 10 seconds are left (Tell). The clock itself is in sight for everybody, small for survivors (Client/Hud; Brady, 29 Dec 2026).
      Fewer tasks because somebody left don't change the time. The last survivor has rules of their own on top: Game/Last.
      Attribute of State: Over (true) = zero has passed and somebody is still getting away. The monster reads it: Client/Hud ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
