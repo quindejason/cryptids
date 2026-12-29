@@ -6,10 +6,10 @@
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
      kind: three in the whole game, and every mission has all three: one for each of its two tasks, the third for the way out (Brady, 29 Dec 2026, 14:37 ET: "cut the skill checks to
-     three ... each mission has all of the three"). Small, low on the screen, one button, so that you still see and hear who comes. One rule for all: press in the orange. That line stands
+     three ... each mission has all of the three"). Small, low on the screen, one button, so that you still see and hear who comes. One rule for all: press on the blue. That line stands
      there all the time (rule), o.line replaces it.
-       strike   the closing ring. A match, a hammer, a note: press when the ring is on the orange
-       hold     hold and let go. Filling, digging, tightening, breathing: hold it down, the tube fills, let go in the orange. Too long and it spills
+       strike   the closing ring. A match, a hammer, a note: press when the ring is on the blue
+       hold     hold and let go. Filling, digging, tightening, breathing: hold it down, the tube fills, let go on the blue. Too long and it spills
        bounce   the bouncing mark (Brady, the same message: "it starts, u click in the zone, it reversed direction, and then u have to click in a new zone on the opposite side. And then that's
                 one skill check"). Cranks, levers, ropes. The weaker of the two presses is the grade, and missing one of them is one miss
      There were six, and a needle one: git tag six-skill-checks. Don't bring them back without Brady.
@@ -21,10 +21,11 @@
      misses kill ur progress js make them make noise and put u on the naughty list"). Not when they couldn't press: a menu or the chat was open, or the picture stood still (HITCH).
      hold: not begun in time is a miss.
      On a phone a tap ANYWHERE counts (Brady, 29 Dec 2026), see "a finger anywhere" below, the light is wider (Config.Tasks.Touch).
-     The three zones differ in shape, not only in colour: fine = stripes, good = solid, perfect = a white line across. After the press the mark stands still where it was, with one, two or three
+     The three zones are solid and lie in each other (Brady, 29 Dec 2026, 16:18 ET: "one fat ring or highlighted area, make the fine area kinda transparent yellow, the good area green, and the perfect area light blue"):
+     who mixes the colours up goes by the place, perfect is always in the middle. What moves is white with a dark edge. After the press the mark stands still where it was, with one, two or three
      diamonds over the word.
      b.pace = how slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between. o.every = seconds, for testing.
-     How near the middle decides (Brady, 29 Dec 2026, "kind of like dead by daylight"): the middle is marked white, round it the bright part is good, the rest of the light fine.
+     How near the middle decides (Brady, 29 Dec 2026, "kind of like dead by daylight"): the middle is light blue, round it green is good, the yellow outside is fine.
      press(grade, late) gets "Perfect", "Good", "Fine" or nil for a miss, late = true: it was let go by (the hook: true or false). In seconds, the same in every kind: Config.Tasks.Within. It is judged by what stood on the screen, and a finger on glass is always a little late, so there it counts as that much earlier (LATE)
      quit = fn: there is a way out of it, written below, and a round X beside the button on a phone. b.loud = true: a miss that was heard.
      Beat.flash("DONE"): one word in green, where it was, for a moment.
@@ -36,7 +37,8 @@ local View = require(script.Parent.View)
 local Taps = require(script.Parent.Taps)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
-local Good = Color3.fromRGB(150, 214, 186)
+local Yellow, Good, Blue = Color3.fromRGB(255, 212, 64), Color3.fromRGB(62, 186, 88), Color3.fromRGB(160, 232, 255) -- fine, good, perfect: everywhere the same
+local THROUGH = 0.35 -- so far you see through the yellow
 local T = View.Config.Tasks
 
 local Beat = {}
@@ -58,7 +60,7 @@ View.shade(back, "Both")
 local word = View.tag(group, 34, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), TextWrapped = false })
 local track = View.frame(group, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(360, 16), BackgroundColor3 = View.Black, BackgroundTransparency = 0.35 })
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.5 }, track)
-local lit = View.frame(track, { AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = View.Ember, BackgroundTransparency = 0 })
+local lit = View.frame(track, { AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Good, BackgroundTransparency = 0 })
 local hook = View.frame(track, { AnchorPoint = Middle, Size = UDim2.fromOffset(6, 34), BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 3 })
 View.make("UIStroke", { Color = View.Black, Transparency = 0.2, Thickness = 1.5 }, hook)
 local cap, setKey = View.key(group, 30, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -192, 0, 60) })
@@ -81,7 +83,7 @@ View.icon(exit, "Cross", 24, { AnchorPoint = Middle, Position = UDim2.fromScale(
 View.tag(exit, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = "Stop", TextWrapped = false })
 
 -- The small round ones. The game itself, and beside it the word, the line and how far it is
-local DIAL, FROM, MEETS, TO = 150, 236, 100, 44 -- units: the dark disc. strike: how wide the ring is at first, where it meets the other one, and at the end
+local DIAL, FROM, MEETS, TO = 150, 290, 100, 44 -- units: the dark disc. strike: how wide the ring is at first, where it meets the other one, and at the end
 local R = 60 -- where the light lies on the circle
 local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118), 0.72)
 local smallBack = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 30, 0.5, -4), Size = UDim2.new(1, 190, 1, 16) }) -- wider than the words: its sides fade, and on snow the end of the line was hard to read
@@ -101,31 +103,31 @@ local function spoke(parent, turned, far, size, color, z) -- a short piece that 
 end
 local dial = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, -62, 0.5, 0), Size = UDim2.fromOffset(DIAL, DIAL) })
 circle(dial, DIAL, 1.5, View.Bone, { BackgroundColor3 = View.Black, BackgroundTransparency = 0.3 })
-local Gold = Color3.fromRGB(255, 250, 236)
+local White = Color3.fromRGB(255, 253, 246)
+local LEAST = 6 -- units: the blue is never drawn narrower, or nobody sees it
 local strike = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
-local teeth = {} -- fine: stripes all round
-for i = 1, 36 do
-	teeth[i] = spoke(strike, i * 10, MEETS / 2, UDim2.fromOffset(20, 4), View.Ember, 1)
-end
-local core, coreLine = circle(strike, 30, 4, View.Ember, { ZIndex = 2 }) -- good: solid
-local heart, heartLine = circle(strike, MEETS - 3, 3, Gold, { ZIndex = 3 }) -- perfect: a white line
+local wash, washLine = circle(strike, 30, 4, Yellow, { ZIndex = 1 }) -- three rings in each other: fine, good, perfect
+local core, coreLine = circle(strike, 30, 4, Good, { ZIndex = 2 })
+local heart, heartLine = circle(strike, MEETS - 3, 3, Blue, { ZIndex = 3 })
 local flame = View.icon(strike, "Flame", 28, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
-local closing, closingLine = circle(strike, FROM, 5, View.Bone, { ZIndex = 4 })
+local rim, rimLine = circle(strike, FROM, 10, View.Black, { ZIndex = 4 }) -- its dark edge
+local closing, closingLine = circle(strike, FROM, 5, White, { ZIndex = 5 })
+local WIDE = 24 -- how fat the ring of the bouncing mark is
 local screw = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
-local _, trackLine = circle(screw, 2 * R - 14, 14, View.Bone)
+local _, trackLine = circle(screw, 2 * R - WIDE, WIDE, View.Bone)
 trackLine.Transparency = 0.82
 local arc = View.frame(screw, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 2 }) -- the light, in short pieces
-local STEP, MID, pieces = 4, 16, {}
+local STEP, MID, pieces = 3, 21, {}
 for i = 1, 2 * MID - 1 do
-	pieces[i] = spoke(arc, (i - MID) * STEP, R, UDim2.fromOffset(12, 5), View.Ember)
+	pieces[i] = spoke(arc, (i - MID) * STEP, R, UDim2.fromOffset(WIDE, 5), Yellow)
 end
 local hand = View.frame(screw, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 4 })
 local halves = {} -- bounce: two presses, two dots in the middle
 for i = 1, 2 do
 	halves[i] = circle(screw, 14, 2, View.Bone, { Position = UDim2.new(0.5, i == 1 and -13 or 13, 0.5, 0), BackgroundColor3 = View.Black, ZIndex = 5 })
 end
-local tip = View.frame(hand, { AnchorPoint = Middle, Position = UDim2.new(0.5, R, 0.5, 0), Size = UDim2.fromOffset(34, 7), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
-View.make("UIStroke", { Color = View.Black, Transparency = 0.1, Thickness = 2 }, tip)
+local tip = View.frame(hand, { AnchorPoint = Middle, Position = UDim2.new(0.5, R, 0.5, 0), Size = UDim2.fromOffset(WIDE + 12, 8), BackgroundColor3 = White, BackgroundTransparency = 0 })
+View.make("UIStroke", { Color = View.Black, Transparency = 0.1, Thickness = 2.5 }, tip)
 local smallWord = View.tag(small, 28, { Position = UDim2.new(0.5, 6, 0, 12), Size = UDim2.fromOffset(180, 30), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
 local smallTitle = View.say(small, 16, { Position = UDim2.new(0.5, 6, 0, -8), Size = UDim2.fromOffset(200, 18), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left }) -- the part of a last one
 local smallLine = View.say(small, 17, { Position = UDim2.new(0.5, 6, 0, 44), Size = UDim2.fromOffset(200, 20), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
@@ -135,24 +137,19 @@ for i = 1, 3 do
 	pips[i] = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 14 + (i - 1) * 20, 0, 0), Size = UDim2.fromOffset(11, 11), Rotation = 45, BackgroundColor3 = View.Bone, BackgroundTransparency = 0, Visible = false })
 	View.make("UIStroke", { Color = View.Black, Thickness = 1.5, Transparency = 0.3 }, pips[i])
 end
-local function stripes(parent, n, along) -- fine
-	local list = {}
-	for i = 1, n do
-		local at = (i - 0.5) / n
-		list[i] = View.frame(parent, { AnchorPoint = Middle, Position = along and UDim2.fromScale(at, 0.5) or UDim2.fromScale(0.5, at), Size = along and UDim2.fromScale(0.5 / n, 1) or UDim2.fromScale(1, 0.5 / n), BackgroundColor3 = View.Ember, BackgroundTransparency = 0, ZIndex = 2 })
-	end
-	return list
-end
 local dialScale = View.make("UIScale", {}, dial)
 -- hold: a tube that fills
 local TUBE = 140
-local tube = View.frame(dial, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(58, TUBE), BackgroundColor3 = View.Black, BackgroundTransparency = 0.2, ZIndex = 2 })
+local tube = View.frame(dial, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(64, TUBE), BackgroundColor3 = View.Black, BackgroundTransparency = 0.2, ZIndex = 2 })
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 2 }, tube)
 local band = View.frame(tube, { AnchorPoint = Middle, Size = UDim2.new(1, 0, 0.2, 0), ZIndex = 3 })
-local bandStripes = stripes(band, 8, false)
-local bandNear = View.frame(band, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.42), BackgroundColor3 = View.Ember, BackgroundTransparency = 0, ZIndex = 3 })
-local bandHeart = View.frame(band, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 22, 0, 4), BackgroundColor3 = Gold, BackgroundTransparency = 0, ZIndex = 5 })
-local level = View.frame(tube, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, -26, 0, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.1, ZIndex = 4 })
+local bandWash = View.frame(band, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Yellow, BackgroundTransparency = THROUGH, ZIndex = 2 })
+local bandNear = View.frame(band, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.42), BackgroundColor3 = Good, BackgroundTransparency = 0, ZIndex = 3 })
+local bandHeart = View.frame(band, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, LEAST), BackgroundColor3 = Blue, BackgroundTransparency = 0, ZIndex = 4 })
+local level = View.frame(tube, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, -40, 0, 0), BackgroundColor3 = White, BackgroundTransparency = 0, ZIndex = 5 })
+View.make("UIStroke", { Color = View.Black, Transparency = 0.1, Thickness = 2.5 }, level)
+local top = View.frame(tube, { AnchorPoint = Middle, Size = UDim2.new(1, 14, 0, 6), BackgroundColor3 = White, BackgroundTransparency = 0, ZIndex = 6 }) -- how full: right across, like the mark on the circle
+View.make("UIStroke", { Color = View.Black, Transparency = 0.1, Thickness = 2.5 }, top)
 local ticks = {}
 for i = 1, 2 do
 	ticks[i] = View.frame(smallLeft, { AnchorPoint = Middle, Position = UDim2.fromScale(i / 3, 0.5), Size = UDim2.fromOffset(2, 15), BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 4 })
@@ -171,29 +168,28 @@ local LATE = 0.03 -- seconds from a finger on the glass to here: a guess, no pho
 local SMALL = { Touch = 0.67, Else = 0.75 }
 local WORDS = 236 -- units: how wide the line may be on a phone
 local LOOK = { -- what a check says when it is over: the word, its colour, how loud and how high. Told apart by the word and the pitch, not only by the colour
-	Perfect = { "PERFECT", Color3.fromRGB(255, 214, 110), 0.22, 1.75, 3 },
+	Perfect = { "PERFECT", Blue, 0.22, 1.75, 3 },
 	Good = { "GOOD", Good, 0.15, 1.45, 2 },
-	Fine = { "FINE", View.Bone, 0.1, 1.2, 1 },
+	Fine = { "FINE", Yellow, 0.1, 1.2, 1 },
 	Miss = { "MISS", View.Red, 0.3, 0.8, 0 },
 }
 local SPILL = 1 -- hold: full, and over
 -- Seconds for the mark to go its way once
-local ONCE = { strike = 1.76, hold = 1.58, bounce = 1.8 } -- bounce: once all the way round
+local ONCE = { strike = 1.247 / AIM, hold = 1.58, bounce = 1.8 } -- strike: 1.25 seconds until the rings meet. bounce: once all the way round
 local READY = 0.25 -- so long it stands there before the mark moves
 local FIRST = 1.2 -- seconds from the first press to the first check
 local GO = { hold = 2.4 } -- who doesn't begin in so many seconds has missed it. The others when the mark is past the light
 local HITCH = 0.2 -- a picture that stood still so long in the middle of a check: it doesn't count, met is met but it is no miss
 local SHOWS = 0.85 -- seconds a check is still to be seen after it is over, standing still: so near it was
 local RANK = { Fine = 1, Good = 2, Perfect = 3 }
-local function light(turned, wide, near) -- the light on the circle, round that angle: so many degrees to either side, and so many of them good
+local function light(turned, wide, near, best) -- the zones on the circle, round that angle: so many degrees to either side, so many of them good, so many perfect
 	arc.Rotation = turned
 	for i, p in pieces do
-		local n = math.abs(i - MID)
-		local good = n * STEP <= math.max(near, STEP)
-		p.Visible = good or n * STEP <= wide and n % 2 == 0 -- fine: every other piece is left out
-		p.Size = n == 0 and UDim2.fromOffset(32, 4) or UDim2.fromOffset(good and 18 or 12, good and 5 or 4)
-		p.Parent.ZIndex = n == 0 and 3 or 2
-		p:SetAttribute("Good", good)
+		local far = math.abs(i - MID) * STEP
+		local zone = far <= math.max(best, STEP / 2) and 3 or far <= near and 2 or 1
+		p.Visible = far <= wide
+		p.Parent.ZIndex = zone
+		p:SetAttribute("Zone", zone)
 	end
 end
 local function place(b) -- the hook over the bar, as at the chain: the next light
@@ -220,11 +216,12 @@ local function pop(b)
 		local far = 0.34 + 0.1 * math.random() -- quick, but time enough to see it coming
 		b.way, b.from = math.random(0, 1) * 2 - 1, math.random()
 		b.at, b.zone, b.meets = b.from, b.from + far * b.way, b.begins + far * once
-		light(b.zone * 360, IN.Fine / once * 360, IN.Good / once * 360)
+		light(b.zone * 360, IN.Fine / once * 360, IN.Good / once * 360, IN.Perfect / once * 360)
 	elseif kind == "hold" then
 		b.at, b.zone = 0, 0.52 + 0.3 * math.random()
 		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, 2 * IN.Fine / once)
 		bandNear.Size = UDim2.fromScale(1, IN.Good / IN.Fine)
+		bandHeart.Size = UDim2.new(1, 0, 0, math.max(LEAST, 2 * IN.Perfect / once * TUBE))
 	end
 	Sounds.play("FuseFit", 0.05, 2.1) -- one is coming
 end
@@ -274,7 +271,7 @@ local function turned(b, grade) -- bounce, the first of the two: it turns round 
 	local far = ((b.zone + 0.5 - b.at) * b.way) % 1
 	b.from, b.begins, b.opens = b.at, clock, clock + 0.2 -- a finger that trembles is no second press
 	b.zone, b.meets = b.at + far * b.way, clock + far * b.once
-	light(b.zone * 360, IN.Fine / b.once * 360, IN.Good / b.once * 360)
+	light(b.zone * 360, IN.Fine / b.once * 360, IN.Good / b.once * 360, IN.Perfect / b.once * 360)
 	buzz:Play()
 	Sounds.play("FuseFit", 0.1, 1.2)
 end
@@ -475,12 +472,12 @@ end
 
 -- The whole rule in one short line. It stays there from the first check to the last, with the button they have in their hand (Brady, 28 Dec 2026: "always shoudl be SIMPLE
 -- skill check and easy to understand, should be able to be explained in one line thats on the screen whenever ur oding task")
-local RULE = { strike = "the ring is on the orange", bounce = "the mark is in the orange, twice" }
-local WHOLE = { hold = " and hold, let go in the orange" }
+local RULE = { strike = "the ring is on the blue", bounce = "the mark is on the blue, twice" }
+local WHOLE = { hold = " and hold, let go on the blue" }
 local function rule(kind)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local press = View.touch() and "tap anywhere" or pad and "press" or "click"
-	return press:sub(1, 1):upper() .. press:sub(2) .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the orange"))
+	return press:sub(1, 1):upper() .. press:sub(2) .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the green"))
 end
 
 -- One check, while it is there. Says whether a hand would press now
@@ -530,7 +527,7 @@ function Beat.step(dt)
 	end
 	local kind = b.o.kind
 	local says = rule(kind)
-	if b.o.why then -- "Breathe with them: click and hold, let go in the orange"
+	if b.o.why then -- "Breathe with them: click and hold, let go on the blue"
 		says = b.o.why .. ": " .. says:sub(1, 1):lower() .. says:sub(2)
 	end
 	line.Text, line.TextColor3 = b.o.line or says, View.Bone
@@ -563,11 +560,11 @@ function Beat.step(dt)
 	local since = b.wasAt and os.clock() - b.wasAt or 9
 	local flash = math.max(0, 1 - since * 3)
 	local tint = b.look and b.look[2] or Good
-	lit.BackgroundColor3 = View.Ember:Lerp(tint, b.was and flash or 0)
+	lit.BackgroundColor3 = Good:Lerp(View.Bone, b.was and flash or 0)
 	hook.BackgroundColor3 = View.Bone:Lerp(tint, flash)
 	word.TextColor3 = View.Bone:Lerp(tint, flash)
 	track.Position = UDim2.new(0.5, not b.was and math.sin(since * 60) * 7 * flash or 0, 0, 52)
-	roundLine.Color = lit.BackgroundColor3
+	roundLine.Color = View.Ember:Lerp(tint, b.was and flash or 0)
 	left.Visible = b.left ~= nil
 	b.drawn = b.left and (b.drawn or b.left) + (b.left - (b.drawn or b.left)) * (1 - math.exp(-9 * dt)) -- it fills by itself, and a good check is seen to push it
 	leftFill.Size, leftFill.BackgroundColor3 = UDim2.fromScale(math.clamp(b.drawn or 0, 0, 1), 1), View.Bone:Lerp(tint, flash)
@@ -617,38 +614,34 @@ function Beat.step(dt)
 	dial.Position = UDim2.new(0.5, (touch and -76 or -66) + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 	local over = not b.on
 	local faint = b.on and b.frame < b.begins and 0.65 or over and 0.1 or 0 -- not yet. After it the light stays, with the mark where it was
-	local stripe = lit.BackgroundColor3:Lerp(View.Black, 0.3)
+	local good, blue = View.Black:Lerp(Good, 1 - faint), View.Black:Lerp(Blue, 1 - faint) -- darker, not clear: nothing shines through from below
+	local through = 1 - (1 - THROUGH) * (1 - faint)
 	if kind == "hold" then
-		for _, f in bandStripes do
-			f.BackgroundColor3, f.BackgroundTransparency = stripe, faint
-		end
-		bandNear.BackgroundColor3, bandNear.BackgroundTransparency, bandHeart.BackgroundTransparency = lit.BackgroundColor3, faint, faint
-		level.Size = UDim2.new(1, -26, math.clamp(b.at, 0, 1), 0)
-		level.BackgroundColor3 = hook.BackgroundColor3
+		bandWash.BackgroundTransparency = through
+		bandNear.BackgroundColor3, bandHeart.BackgroundColor3 = good, blue
+		local full = math.clamp(b.at, 0, 1)
+		level.Size, top.Position = UDim2.new(1, -40, full, 0), UDim2.fromScale(0.5, 1 - full)
 		return
 	end
 	if kind == "strike" then
-		coreLine.Transparency, heartLine.Transparency = faint, faint
+		coreLine.Color, heartLine.Color, washLine.Transparency = good, blue, through
 		local wide = FROM - (FROM - TO) * b.at
-		closing.Size = UDim2.fromOffset(wide - 5, wide - 5) -- a line lies outside its circle
-		closingLine.Color = hook.BackgroundColor3
-		closingLine.Transparency = math.clamp((wide - 170) / 90, 0, 0.7) -- large, it lies across the words: it only comes out as it closes in
+		closing.Size, rim.Size = UDim2.fromOffset(wide - 5, wide - 5), UDim2.fromOffset(wide - 10, wide - 10) -- a line lies outside its circle
+		closingLine.Transparency = math.clamp((wide - 200) / 100, 0, 0.7) -- large, it lies across the words: it only comes out as it closes in
+		rimLine.Transparency = math.clamp((wide - 160) / 40, 0.1, 1)
 		local a = (FROM - TO) / (b.once or 1) -- so much narrower in a second
-		local fine, good, perfect = a * IN.Fine, a * IN.Good, math.max(3, a * IN.Perfect)
-		for _, t in teeth do
-			t.Size, t.BackgroundColor3, t.BackgroundTransparency = UDim2.fromOffset(fine, 4), stripe, faint
+		for line, thick in { [washLine] = a * IN.Fine, [coreLine] = a * IN.Good, [heartLine] = math.max(LEAST, a * IN.Perfect) } do
+			line.Thickness = thick
+			line.Parent.Size = UDim2.fromOffset(MEETS - thick, MEETS - thick)
 		end
-		core.Size, coreLine.Thickness, coreLine.Color = UDim2.fromOffset(MEETS - good, MEETS - good), good, lit.BackgroundColor3
-		heart.Size, heartLine.Thickness = UDim2.fromOffset(MEETS - perfect, MEETS - perfect), perfect
 		local far = math.clamp(b.left or 0, 0, 1)
 		flame.ImageColor3 = View.Bone:Lerp(View.Ember, math.max(far, b.was and flash or 0))
 		flame.Size = UDim2.fromOffset(22 + 10 * far, 22 + 10 * far)
 	else
 		hand.Rotation = b.at * 360
-		tip.BackgroundColor3 = hook.BackgroundColor3
-		for i, p in pieces do
-			p.BackgroundColor3 = i == MID and Gold or p:GetAttribute("Good") and lit.BackgroundColor3 or stripe
-			p.BackgroundTransparency = faint
+		local dim = { View.Black:Lerp(Yellow, 1 - through), good, blue } -- the pieces lie on each other at the edges, so the yellow is mixed instead of clear
+		for _, p in pieces do
+			p.BackgroundColor3 = dim[p:GetAttribute("Zone") or 1]
 		end
 		for i, half in halves do -- filled: that press is done
 			local done = i == 1 and b.first ~= nil or b.was and not b.on
