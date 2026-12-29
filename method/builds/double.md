@@ -134,3 +134,11 @@ Every job at the size of an iPhone 13 in Studio's simulator: circles, bar and wo
 3. `require(ServerStorage.CinemaBuilders:Clone().Double)(Vector3.new(22000, 0, 0))`. It builds the whole map again and makes the tools in `WorkKit`. No missing models, no bad places.
 4. Every wood pile flickered (bark and split wood in one plane). `Forge` lifts the bark by 0.06 now, so each map heals when it is built again. Seen: 17 piles before, none after.
 5. **Don't let MapAudit repair this map by itself** (`A.clean`): five rounds went in circles. Read its list instead. Left on the list and looked through for the fair, yards and gates: lamps on strings that "float", collision blocks inside stalls, chain links in each other, flicker of 0.5 square studs and less on the wheel, latrines and stalls.
+
+## The new finisher, 29 Dec 2026 (Brady: "make the skinwalker kill better"), waits for Brady's opinion on the clip
+- **What was weak:** he stood at arm's length, his hands hung over the head without touching it, nothing moved from .5 to 1.4 s, no weight and no blow.
+- **Now** (`art/source/skinwalker/kill.py`, clip seconds): .15 both hands shut round the upper arms; .30 to .63 lifted 4 studs to his face; .74 dead still, his neck ticks over at .835 and 1.135; .92 the right hand lets go and rises; 1.34 it shuts over their face; 1.52 torn away, he lets go; 1.745 on their knees; 2.14 over on their side, while he presses the hand on his own face and folds up. `Copy` 2.06 (was 1.85): then the borrowed body stands there. With `PACE` 3.55 s in the game.
+- The held one moves by an act of its own (`Caught`), so `kneel` is gone from `Client/Bodies`. The head keeps its own direction whatever the chest does: whoever puts hands on his face has to use `turned` and `own` in `kill.py`.
+- **Checked in Blender:** every .03 s against a whole jointed player, on both bodies. Left: hands .47 deep in the arms (the grip), .34 in the head at the tear, their foot .29 and hand .18 in the ground as they topple, his forearm .15 in their hand at 1.47. His own hand at most .07 to .1 in his face.
+- **Not checked:** anything in Roblox, other player sizes, next to a wall (`room` 7.2, he needs 7.8 ahead and 3.9 to the sides), the sound `DoubleKill`, which was cut for the old movement, the camera.
+- **Tools:** `kill_look.py` (`sheet`, `clip`, `scan`), `selfclip.py` with `ONLY=kill`.
