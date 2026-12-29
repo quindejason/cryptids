@@ -13,8 +13,8 @@ Brady, 28 Dec, 21:52 ET: *"make sure all the skins and cosmetics u sell and all 
 - **Glow:** `SurfaceAppearance.EmissiveMaskContent`, one mask for each picture (`*_glow.png`). It blooms and casts no light.
 - **In the game:** `CinemaBuilders/Body` with a third argument, `require(Body)("Wendigo", model, "Ember")`, gives `ReplicatedStorage.LookBodies.Ember` (tag `LivingLook`). `Looks.body(id, key)` picks it for the round, the roll, the films, the end of a round and the shop. `State.Look` = what tonight's monster wears.
 - **Its life:** `Client/Living`. The heart knocks twice and rests, faster when it runs. It flares with the scream (1.0) and with a blow (0.4). Fire on the tips of the antlers and in the chest, sparks behind it. In the catch the snow burns instead of freezing, and the victim turns to coal: as long, large and loud as the ice.
-- **Fair:** no light in the hunt. For others the fire sinks to 16 percent between 28 and 60 studs. Its owner always sees it whole.
-- **Still to look at:** is it easier to see than the plain one at 40, 60 and 100 studs, on every weather? If yes, `DULL`, `NEAR` and `FAR` in `Client/Living`.
+- **Fair (Brady, 28 Dec, 22:54 ET: no advantage and no disadvantage):** as first painted it was 0.35 times as bright as the free Wendigo, so harder to see in the dark, and its fire gave it away. Now its pictures are ash grey, matched by `tools/match.py` (Bone, Skin, Fur, `more=1.21`). Measured with `tools/seen.py` against the free one, 1.00 = the same: outline 1.00, flat dim light 0.95, flashlight 1.02. In the hunt others see it without any glow, fire or spark until 14 studs. Its owner, the draw, the catch, the films and the shop have the dark, burning one (`Deep` in `CinemaBuilders/Body`, `Client/Living`).
+- **Still to look at in the game:** 40, 60 and 100 studs, in his snowstorm, with and without a flashlight. Whether the colour of the skin also darkens its glow.
 
 ## A murder of crows (catch effect, 199)
 - **Bird:** `art/source/crows/crow.py`. One skinned piece, 15 bones, every feather a blade of its own (3,432 triangles), scowling brow, glowing eyes.

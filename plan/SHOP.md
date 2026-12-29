@@ -3,6 +3,7 @@
 **State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady said yes to the items and prices on 28 Dec, 21:52 ET ("yes i like all of this"), and that everything sold has to look epic, with real models and animation from Blender.** The first three to that standard: `method/builds/shop-epics.md`; the others follow after he has seen them. An item whose `Id` is 0 is not offered to anybody in the live game.
 
 ## In the shop: for the eye only
+**Brady, 28 Dec, 22:54 ET: "the skins shoudldnt give or take away an advantage from the monster as much as possible".** So each look is measured next to the free one before it is sold: outline within 3 percent, brightness within 10 percent in flat light and with a flashlight on it (`art/source/tools/seen.py`; `match.py` brings it there), no glow in the hunt. In the hunt others see that matched coat; the whole look is there for its owner, within arm's reach, in the draw, the catch, the films and the shop. In the game it is checked again at 40, 60 and 100 studs on its own map.
 Nothing here gives more light, speed, odds or information. What you buy for Robux you keep for ever. Whoever pays for the same thing twice gets 5 Evidence for each Robux.
 
 | For Robux | Items | Price |

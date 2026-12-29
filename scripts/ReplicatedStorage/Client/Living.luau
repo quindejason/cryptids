@@ -4,8 +4,10 @@
        Living.flare(body, much)     it flares up: 1 = as hard as it can (a scream, a kill), 0.4 = a blow. Fades by itself
        Living.took(monster, victim) its own version of the moment in the finisher. True if it has one, then Client/Effects leaves out the plain one
        Living.step(dt)              every frame
-     Nobody may be easier or harder to see for what they bought (Brady's rule: looks only): nothing here gives light in the hunt but one flash in a kill, all
-     sounds are the ones every Wendigo makes, and for other players the fire sinks to a dull glow beyond NEAR. Its owner always sees it in full. ]]
+     Brady, 28 Dec 2026: "the skins shoudldnt give or take away an advantage from the monster as much as possible". So in the hunt the others see its hunting
+     coat: as bright as the free one's (art/source/tools/match.py and seen.py measure it), and nothing glows, burns or sparks. The whole look, dark and
+     alight, is there for its owner always, for everybody else within arm's reach (NEAR to FAR), in the catch, and wherever nobody is hunted: the draw,
+     the films, the end of a round, the shop. All sounds are the free one's. ]]
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
@@ -14,8 +16,8 @@ local View = require(script.Parent.View)
 local Living = {}
 local V3, rgb = Vector3.new, Color3.fromRGB
 local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
-local NEAR, FAR = 28, 60 -- studs: up to here the fire is whole, from there on it only smoulders
-local DULL = 0.16
+local NEAR, FAR = 5, 14 -- studs: whoever is this close has long seen it. Beyond FAR it wears its hunting coat
+local SHOW = 3.2 -- seconds the whole look is there for everybody, once it has somebody
 local FIRE = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 214, 128)), ColorSequenceKeypoint.new(0.35, rgb(255, 122, 36)), ColorSequenceKeypoint.new(1, rgb(110, 22, 10)) })
 local bodies = {} -- body -> what is known of it
 
@@ -60,10 +62,10 @@ local function beat(t)
 end
 
 local function known(body)
-	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
+	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
 	for _, d in body:GetDescendants() do
 		if d:IsA("SurfaceAppearance") and d.EmissiveStrength > 0 then
-			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core" })
+			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core", d.Parent:GetAttribute("Deep") })
 		elseif d:IsA("Attachment") and d:GetAttribute("Air") and not b.framed then
 			local kind = d:GetAttribute("Air")
 			local e = Instance.new("ParticleEmitter")
@@ -142,6 +144,8 @@ function Living.took(monster, victim)
 	if not (own and CollectionService:HasTag(monster, "LivingLook") and victim and victim.PrimaryPart) then
 		return false
 	end
+	local b = bodies[monster] or known(monster)
+	b.over = os.clock() + SHOW
 	own(monster, victim)
 	return true
 end
@@ -172,9 +176,19 @@ function Living.step(dt)
 		b.phase = (b.phase + dt * (0.85 + 0.9 * b.pace + 0.9 * b.heat)) % 1
 		local knock = beat(b.phase)
 		local mine = body == me
-		local whole = (mine or b.framed or not body:GetAttribute("Role")) and 1 or DULL + (1 - DULL) * (1 - smooth(NEAR, FAR, away)) -- without a Role it is in a film or in the roll
+		-- without a Role it is in a film or in the roll. whole: 1 = the look as it was painted, 0 = the hunting coat
+		local whole = (mine or b.framed or not body:GetAttribute("Role") or os.clock() < b.over) and 1 or 1 - smooth(NEAR, FAR, away)
+		if math.abs(whole - b.coat) > 0.02 or whole ~= b.coat and (whole == 0 or whole == 1) then
+			b.coat = whole
+			for _, s in b.skins do
+				if s[4] then
+					local c = 1 + (s[4] - 1) * whole
+					s[1].Color = Color3.new(c, c, c)
+				end
+			end
+		end
 		local glow = (0.62 + 0.38 * knock + 1.5 * b.heat) * whole
-		if math.abs(glow - b.shown) > 0.02 then
+		if math.abs(glow - b.shown) > 0.02 or whole == 0 and b.shown > 0 then
 			b.shown = glow
 			for _, s in b.skins do
 				s[1].EmissiveStrength = s[2] * (s[3] and glow or 0.35 * whole + 0.65 * glow) -- the skin follows its heart, less
@@ -184,8 +198,8 @@ function Living.step(dt)
 			end
 		end
 		for _, a in b.airs do
-			a[1].Enabled = away < FAR and not (mine and a[4] ~= "Sparks") -- not in front of its own eyes
-			a[1].Rate = a[2] * (1 + (a[3] - 1) * math.min(1, b.heat)) * (whole < 1 and whole or 1)
+			a[1].Enabled = whole > 0.05 and away < 60 and not (mine and a[4] ~= "Sparks") -- not in front of its own eyes
+			a[1].Rate = a[2] * (1 + (a[3] - 1) * math.min(1, b.heat)) * whole
 		end
 	end
 end

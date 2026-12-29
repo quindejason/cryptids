@@ -149,13 +149,14 @@ Specs.LochNess = {
 
 -- A look with a body of its own (Shared/Looks.body): require(this)("Wendigo", model, "Ember"). It stands, moves and is hit exactly like the plain one, so it
 -- takes over everything and only says what is different. sheets: which part wears which picture, and the picture of what glows on it (red = how much; the
--- colour comes from the skin itself). air: where something burns, { part, place, kind } (Client/Living)
+-- colour comes from the skin itself), how strong, and how dark it is worn when nobody is hunted: its pictures are made as bright as the free one's
+-- (art/source/tools/match.py, checked with seen.py), so that nobody is easier or harder to see. air: where something burns, { part, place, kind } (Client/Living)
 local FUR, BONE, SKIN = { "Mane", "HipFur", "LeftShinFur", "RightShinFur" }, { "Head", "Antlers" }, nil
 Specs.Ember = setmetatable({
 	on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot", Core = "UpperTorso" },
 	soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, UpperTorso = true }, -- the cage of its ribs is hollow: seen from inside too
 	sheets = { -- art/source/wendigo-ember/paint.py. Ids: after the upload
-		{ FUR, "", 1.4 }, { BONE, "", 2 }, { SKIN, "", 2 }, { { "Core" }, "", 3 },
+		{ FUR, "", 1.4, 0.42 }, { BONE, "", 2, 0.6 }, { SKIN, "", 2, 0.42 }, { { "Core" }, "", 3 },
 	},
 	air = {
 		{ "Core", V3(0, 1.5, -0.1), "Heart" }, { "Core", V3(0, 1.9, 0.2), "Sparks" },
@@ -276,6 +277,7 @@ local function build(id, file, at, look)
 			local here = sheet[1] and table.find(sheet[1], p.Name) or not sheet[1] and p.Name ~= "Core" and not table.find(FUR, p.Name) and not table.find(BONE, p.Name)
 			if skin and here and sheet[2] ~= "" then
 				skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
+				p:SetAttribute("Deep", sheet[4])
 			end
 		end
 	end

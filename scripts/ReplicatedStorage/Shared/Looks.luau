@@ -189,6 +189,11 @@ function Looks.body(id, key)
 	return own and own:FindFirstChild(key) or store:WaitForChild("Cryptids"):FindFirstChild(id)
 end
 -- key nil: back to how it was made
+-- A colour neither hides a monster nor gives it away (Brady, 28 Dec 2026): whatever its tint, the coat stays as bright to the eye as the plain one
+local function even(t)
+	local lum = 0.2126 * t[1] ^ 2.2 + 0.7152 * t[2] ^ 2.2 + 0.0722 * t[3] ^ 2.2
+	return lum ^ (-1 / 2.2)
+end
 function Looks.wear(body, key)
 	if body:HasTag("LivingLook") then -- it was made like this
 		return
@@ -203,7 +208,8 @@ function Looks.wear(body, key)
 				skin:SetAttribute("Made", made)
 			end
 			local t = look and look.tint[group(skin.Parent.Name)] or { 1, 1, 1 }
-			skin.Color = Color3.new(made.R * t[1], made.G * t[2], made.B * t[3])
+			local k = even(t)
+			skin.Color = Color3.new(made.R * t[1] * k, made.G * t[2] * k, made.B * t[3] * k)
 		end
 	end
 end
