@@ -175,7 +175,8 @@ local function dress(t, key, model, pieces)
 	t.lookOf = key
 	t.color, t.even = Lamps.beam(key)
 	t.cone, t.thin, t.flame = Lamps.shape(key)
-	t.grip = look.hold and look.long and look.hold * look.long * (t.own and 0.56 or 1) or nil -- held by its body: so far under its top
+	local hold = look.hold or t.own and look.lift -- lift: hangs from everybody else's hand, but I hold mine up before my eyes. Hanging, the lower edge of the picture cut it off (seen 29 Dec 2026)
+	t.grip = hold and look.long and hold * look.long * (t.own and 0.56 or 1) or nil -- held by its body: so far under its top
 end
 
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
