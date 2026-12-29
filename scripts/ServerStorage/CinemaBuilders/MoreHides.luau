@@ -18,11 +18,11 @@ local KINDS = {
 }
 local MAPS = { -- most: slightly more, not everywhere. work: the Props somebody works at
 	Bigfoot = { most = 3, kinds = { "Thicket" }, work = { Jam = true, Winch = true, Pump = true, BridgeWinch = true, TruckCrank = true } },
-	Double = { most = 6, kinds = { "Thicket", "Latrine" }, work = { GraveAt = true, Door = true, TruckCrank = true } },
+	Double = { most = 6, kinds = { "Thicket", "Latrine" }, trodden = { [56] = true, [57] = true }, work = { GraveAt = true, Door = true, TruckCrank = true } },
 	ElSilbon = { most = 5, kinds = { "Thicket" }, work = { Doorstep = true, Chime = true, Tune = true, Grave = true } },
-	Krampus = { most = 4, kinds = { "Snow", "Log" }, trodden = 33, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
-	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, trodden = 33, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
-	Yeti = { most = 5, kinds = { "Snow", "Log" }, trodden = 33, work = { Slide = true, Pole = true, Plunger = true } },
+	Krampus = { most = 4, kinds = { "Snow", "Log" }, trodden = { [33] = true }, work = { Boots = true, Shrine = true, BellRope = true, BellSpot = true } },
+	Wendigo = { most = 9, kinds = { "Snow", "Log", "Latrine" }, trodden = { [33] = true }, work = { Lost = true, Signal = true, CoalPlace = true, CartPlace = true } },
+	Yeti = { most = 5, kinds = { "Snow", "Log" }, trodden = { [33] = true }, work = { Slide = true, Pole = true, Plunger = true } },
 }
 local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Water] = true, [Enum.Material.Ice] = true }
 
@@ -76,7 +76,7 @@ return function(id)
 		return nil, nil
 	end
 
-	local function onPath(at, r) -- trodden snow (ForkSnowTrod) has a number of its own in the ground, a ray says Snow to both
+	local function onPath(at, r) -- trodden snow (ForkSnowTrod) has a number of its own in the ground, a ray says Snow to both. The hollow: 56 its paths, 57 its roads
 		if not rule.trodden then
 			return false
 		end
@@ -87,7 +87,7 @@ return function(id)
 			for z = 1, #index[1][1] do
 				for y = #index[1], 1, -1 do
 					if full[x][y][z] > 0 then
-						if index[x][y][z] == rule.trodden then
+						if rule.trodden[index[x][y][z]] then
 							return true
 						end
 						break
