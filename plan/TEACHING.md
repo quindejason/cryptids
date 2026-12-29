@@ -22,6 +22,16 @@ Brady asked for the teaching. That it is these five moments is Claude's design.
 - All six monsters have exactly three pictures, so none looks harder than another.
 - The films show how you notice a monster and one silent look at the thing it hates. Everything in words is here.
 
+## The cards of the first visit (29 Dec 2026)
+Brady, 18:15 ET: *"little cards that u can click thru when u join for the first time that have little video clips repeating in them and a description below of each mechanic when ur in the lobby as a sort of mini tutorial"*, a Help button "that lets u look thru the tutorial cards again whenever u want", "little vids so they aren't too wordy", and 18:24 ET: "u dont need to explain every mechanic js the basics necessary to evade the monster and hunt ppl, but do it visually and in an engaging way that isnt hard and confusing".
+
+- **Six cards:** how you win, skill checks (three films side by side), sprint and vault (fast, then slow, in turn), hide and hold your breath, flares and bandages, when you are the monster. One or two short sentences each, and the key or thumb button of the device in front of you.
+- **When:** by themselves 2.5 s into the lobby, only until somebody has closed them once or reached the last card (`Game/Teach` counts `Cards`, saved like every lesson). Never in a countdown, never in the Archive of a late joiner. A round that begins closes them and they offer themselves again in the next lobby. **Help** in the lobby's right column (and the key H) opens them at any time.
+- **Films are flip-books, not videos.** A video upload costs 2,000 Robux each (Roblox, Dec 2026), a picture is free. `tools/clip_sheet.py` cuts a piece of a recording into sheets of at most 1024 x 1024 (8 pictures a second), they are uploaded as Images of the group, and `Client/Cards` moves `ImageRectOffset`. The line the tool prints goes into `Art.Clips` in `Shared/Art`.
+- **A card without all its films stays away** (`Lessons.cards`), so a missing film never shows an empty window.
+- **Words:** `Lessons.Clips` in `Shared/Lessons`. **Screen:** `Client/Cards` (two shapes: film over words, and on a flat phone film beside words; clear of Roblox's buttons at the upper left; the lobby dims and the stick and jump button step aside while they are up). Keys: E or R1 next, Q or L1 back, B closes.
+- Left out on purpose: a Help button for a caught spectator (not cheap, the cards belong to the lobby). The `?` of the Help entry is drawn by code as a stand-in until a picture of Brady's exists in `Art.Cells.Help`.
+
 ## Where it is
 | File | What |
 |---|---|
