@@ -45,9 +45,10 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	end
 
 	function Burrow.can(c)
-		if c.burrow or not snow(c) then
+		local blind = os.clock() < (c.blindUntil or 0) -- burning juniper (Game/Charms): he can't dive out of it
+		if c.burrow or blind or not snow(c) then
 			if c.player then
-				Effect:FireClient(c.player, "Hint", "The snow is not deep enough here")
+				Effect:FireClient(c.player, "Hint", blind and "You can't dig with smoke in your eyes" or "The snow is not deep enough here")
 			end
 			return false
 		end

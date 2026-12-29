@@ -51,6 +51,12 @@ function View.role()
 	return c and c:GetAttribute("Role")
 end
 
+-- 1 = he stands in the smoke of burning juniper and sees next to nothing (Game/Charms), 0 = not, or it is over. Nothing may shine through it: markers, tracks, outlines ask here
+function View.smoked()
+	local c = View.role() == "Cryptid" and View.player.Character
+	return c and math.clamp(((c:GetAttribute("Smoked") or 0) - workspace:GetServerTimeNow()) / 1.2, 0, 1) or 0
+end
+
 function View.alive()
 	local c = View.player.Character
 	return c ~= nil and c:GetAttribute("Alive") == true

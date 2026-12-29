@@ -246,6 +246,47 @@ local function burn(at, K)
 	table.insert(areas, { key = "CharmFire" .. tostring(lamp), at = lamp, till = os.clock() + K.Seconds, made = made, emit = flames, light = light, bright = 4, sound = true })
 end
 
+-- Almost blind: sheets of smoke that stand in front of his eyes, each a little further away and none of them clear. What is right in front of him shows, as a shape, the rest doesn't.
+-- It needs no light and no blur, so a phone at its lowest setting is as blind as a PC. Drift: they wander, or it would be a grey glass
+local SHEETS = { { 5.5, 0.72 }, { 8, 0.55 }, { 11, 0.4 }, { 15, 0.24 }, { 20, 0.08 } } -- studs from the eye, and how much it lets through
+local sheets, wisps
+local function veil()
+	local much = View.smoked()
+	if much <= 0 then
+		if sheets then
+			for _, p in sheets do
+				p:Destroy()
+			end
+			wisps.Parent:Destroy()
+			sheets, wisps = nil, nil
+		end
+		return
+	end
+	local camera, now = workspace.CurrentCamera, os.clock()
+	if not sheets then
+		sheets = {}
+		for i in SHEETS do
+			sheets[i] = ghost({ Name = "Smoke", Material = Enum.Material.Neon, Color = rgb(48 - i * 2, 52 - i * 2, 57 - i * 2), Transparency = 1 })
+		end
+		local eyes = ghost({ Name = "Smoke", Transparency = 1, Size = V3(9, 7, 1) })
+		wisps = View.make("ParticleEmitter", {
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Lifetime = NumberRange.new(1.2, 2.2), Speed = NumberRange.new(0.4, 1.6), SpreadAngle = Vector2.new(180, 180), Rate = 26, LockedToPart = true, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+			Size = Seq(3, 6), Transparency = Seq({ Key(0, 1), Key(0.3, 0.6), Key(0.7, 0.66), Key(1, 1) }), Color = ColorSequence.new(rgb(92, 98, 102), rgb(60, 66, 72)), LightInfluence = 0, LightEmission = 0, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30),
+		}, eyes)
+		wisps:Emit(16)
+	end
+	local tall = 2 * math.tan(math.rad(camera.FieldOfView / 2))
+	local wide = tall * camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
+	for i, s in SHEETS do
+		local p = sheets[i]
+		p.Size = V3(wide * s[1] * 1.25, tall * s[1] * 1.25, 0.05)
+		p.CFrame = camera.CFrame * CF(0, 0, -s[1] - 0.5 * math.sin(now * 0.9 + i * 1.7)) * ANG(0.06 * math.sin(now * 0.7 + i), 0.08 * math.sin(now * 0.5 + i * 2), 0)
+		p.Transparency = 1 - (1 - s[2]) * much * (0.94 + 0.06 * math.sin(now * 1.3 + i * 2.2))
+	end
+	wisps.Parent.CFrame = camera.CFrame * CF(0, 0, -5.5)
+	wisps.Enabled = much > 0.5
+end
+
 local function smoke(at, K)
 	local bowl = thing("CharmSmoke")
 	local made = {}
@@ -259,17 +300,36 @@ local function smoke(at, K)
 		Size = Seq({ Key(0, 3), Key(0.3, 7), Key(1, 10) }), Transparency = Seq({ Key(0, 1), Key(0.12, 0.42), Key(0.7, 0.55), Key(1, 1) }), Color = ColorSequence.new(rgb(104, 110, 112), rgb(74, 80, 86)), -- dark on purpose: on snow at night pale smoke with a light in it burned the whole screen white for him (28 Dec 2026)
 		LightInfluence = 0.9, LightEmission = 0, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-14, 14), ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Acceleration = V3(0, 0.4, 0),
 	}
+	local emit = {}
 	local e = View.make("ParticleEmitter", puff, cloud)
-	e:Emit(70)
+	if View.role() ~= "Cryptid" then -- whoever threw it has to see through it, and where it ends
+		e.Transparency, e.Rate = Seq({ Key(0, 1), Key(0.12, 0.74), Key(0.7, 0.8), Key(1, 1) }), 34
+	end
+	e:Emit(60)
+	for i = 0, 15 do -- the edge: a low bank of smoke that rolls along the ground all the way round
+		local a = i / 16 * 2 * math.pi
+		local p = floor(at + V3(math.cos(a), 0, math.sin(a)) * (K.Radius - 1.5))
+		if math.abs(p.Y - at.Y) < 7 then
+			local spot = ghost({ Transparency = 1, Size = V3(6.5, 0.4, 2.4), CFrame = CF(p + V3(0, 0.7, 0)) * ANG(0, math.pi / 2 - a, 0) })
+			local bank = View.make("ParticleEmitter", puff, spot)
+			bank.Rate, bank.Speed, bank.Lifetime, bank.Acceleration = 6, NumberRange.new(0.2, 0.9), NumberRange.new(1.6, 2.6), V3(0, 0.1, 0)
+			bank.Size, bank.Transparency = Seq({ Key(0, 1.6), Key(0.4, 3), Key(1, 4) }), Seq({ Key(0, 1), Key(0.15, 0.3), Key(0.7, 0.45), Key(1, 1) })
+			bank:Emit(5)
+			table.insert(emit, bank)
+			table.insert(made, spot)
+		end
+	end
 	local ember = ghost({ Transparency = 1, Size = V3(0.6, 0.6, 0.6), CFrame = CF(at + V3(0, 0.7, 0)) })
 	local light = View.make("PointLight", { Color = rgb(255, 120, 50), Range = 8, Brightness = 0.7, Shadows = false }, ember)
 	local rise = View.make("ParticleEmitter", puff, ember)
 	rise.Size, rise.Speed, rise.Rate, rise.SpreadAngle = Seq(1, 6), NumberRange.new(5, 9), 16, Vector2.new(14, 14)
+	table.insert(emit, e)
+	table.insert(emit, rise)
 	table.insert(made, cloud)
 	table.insert(made, ember)
 	Sounds.at("FireOut", cloud, 1, 120, 0.8)
 	Sounds.at("BoneSnap", cloud, 0.4, 60, 0.7)
-	table.insert(areas, { key = "CharmSmoke" .. tostring(cloud), at = cloud, till = os.clock() + K.Seconds, made = made, emit = { e, rise }, light = light, bright = 0.7 })
+	table.insert(areas, { key = "CharmSmoke" .. tostring(cloud), at = cloud, till = os.clock() + K.Seconds, made = made, emit = emit, light = light, bright = 0.7 })
 end
 
 function Use.Wendigo(who, at, time)
@@ -483,6 +543,7 @@ end
 
 function Charms.step()
 	local now = os.clock()
+	veil()
 	for i = #live, 1, -1 do
 		if live[i].fn(now - live[i].from) then
 			table.remove(live, i)
