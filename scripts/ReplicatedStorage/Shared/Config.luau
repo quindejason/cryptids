@@ -282,7 +282,8 @@ end
 -- Tap: one tap counts from so many studs ahead of it to so many behind; Wait: seconds until it is forgotten; Reach: how near they pass it.
 -- Light: it lights up for somebody who runs towards it, so many SECONDS ahead (Brady, 29 Dec 2026: "highlighted when ur running towards them and have sum time to plan")
 Config.Topples = {
-	On = 0, -- off until the next update, the trees that were in the game before too (Brady, 29 Dec 2026, 15:12 ET). 0.5 = only the trees, 1 = everything, once it has been played
+	On = 0, -- nothing falls until the next update (Brady, 29 Dec 2026, 15:12 ET: "we can do pull downs in the next update but if we do that remove the pushing over trees thats in the game rn. And make sure
+	-- its not in the tutorial"). 0.5 = only the dead trees, 1 = everything
 	Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
 	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
 	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
