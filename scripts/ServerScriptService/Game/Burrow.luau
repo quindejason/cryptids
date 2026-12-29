@@ -1,7 +1,9 @@
 --[[ The Yeti's second ability, Snow Burrow (Brady, 28 Dec 2026: "I love snow burrow"). He dives into the snow, goes on as a ridge that everybody can see,
      and bursts out beside somebody. Nothing about it needs explaining: a hump of snow comes at you, so get out of its way.
        "Down"   he jumps up and goes in head first (Dive seconds). The same key takes it back until his paws are in the snow, a flare stops it
-       "Under"  he goes Speed fast for Seconds, but only where there is deep snow over earth: ice, rock, cobbles, floors and anything with a roof end it.
+       "Under"  he goes Speed fast for Seconds. Bare ground, a path, a rock or an eave is crossed. Only what he really can't dig through ends it: a floor in a house, ice, or no
+                snow for more than a second. Then he is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out
+                of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
                 His body stays what it is for walls, trees and fences, so he can't get stuck and never comes up inside something
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
                 Whoever stands within Near studs is slowed for Slow seconds. He stands still for Stand and can't grab for Rest seconds
@@ -14,7 +16,7 @@ local Actors = require(script.Parent.Actors)
 local Effect = ReplicatedStorage.Remotes.Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local ROOF = 15 -- something solid so near over the ground is a roof
-local EDGE, BARE = 0.12, 0.36 -- seconds under a roof or on ice before he has to come up, and on anything else: a path, a stone or a low wall is not the end of it
+local EDGE, ICE, BARE = 0.3, 0.6, 1.2 -- seconds on a floor, on ice, and on anything else, before he has to come up
 
 return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local Burrow = {}
@@ -24,12 +26,14 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		local high = ahead and 13 or 0 -- further on the hill may be higher or lower than here
 		local ground = T.cast(c.root.Position + (ahead or Vector3.zero) + UP * high, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5 + 2 * high))
 		if ground == nil then -- in the air for a moment, over the edge of a hump
-			return false, BARE
-		elseif T.cast(ground.Position + UP * 0.5, UP * ROOF) then
-			return false, EDGE
+			return false, BARE, "There is no snow here"
+		elseif not ground.Instance:IsA("Terrain") then
+			local inside = T.cast(ground.Position + UP * 0.5, UP * ROOF) ~= nil -- not under an eave or a tree: there he is on snow
+			return false, inside and EDGE or BARE, inside and "You can't dig through a floor" or "There is no snow here"
+		elseif ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Glacier then
+			return false, ICE, "You can't dig through ice"
 		end
-		local earth = ground.Instance:IsA("Terrain")
-		return earth and ground.Material == Enum.Material.Snow, earth and (ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Rock) and EDGE or BARE
+		return ground.Material == Enum.Material.Snow, BARE, "There is no snow here"
 	end
 	Burrow.snow = snow
 
@@ -96,10 +100,13 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				up(c, true)
 				return
 			end
-			local on, most = snow(c)
+			local on, most, why = snow(c)
 			off = on and 0 or off + dt
 			if now >= b.till or not on and off > most or b.stop and now >= b.since + A.Least then
 				up(c)
+				if c.player and now < b.till and not b.stop then
+					Effect:FireClient(c.player, "Hint", why)
+				end
 				return
 			end
 		end
@@ -181,7 +188,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		local way = (best.root.Position - c.root.Position) * FLAT
 		for i = 0, 5 do -- snow all the way, or something he gets across
 			local on, most = snow(c, way * i / 6)
-			if not on and (i == 0 or most == EDGE) then
+			if not on and (i == 0 or most < BARE) then
 				return false
 			end
 		end
