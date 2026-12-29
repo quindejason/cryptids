@@ -2033,3 +2033,18 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - Who presses nothing for 20 s (was 7) makes room for the next one at a task that only one can do.
 - Bots: 27 s a task (was 19), 1 to 2 slips each (`BOTS_SLIP` 0.057, was 0.11). **That moves the balance, whoever owns it has to measure again.**
 - `Shared/Config` (Tasks), `Shared/Jobs`, `Game/Kit`, `Client/Work`, `Client/Beat`, `DevTools/WorkBench`. Table of times, worked out: `method/hands-on-tasks.md`.
+### 2026-12-29 00:47 ET | bradyf81's Claude (max quality) | Version 683 saved, "TEST, not ready to publish": whistle, quieter background, soft breath
+- **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
+- **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
+- **Not run:** Krampus, Yeti, Bigfoot and Skinwalker with these changes, the breath from the monster's side, the whistle close by and with two players. Nobody has listened to it.
+
+### 2026-12-29 00:48 ET | bradyf81's Claude (max quality) | Page text for the next version prepared, El Silbón first
+- Brady changes the title on the game's page themself, words in `method/PUBLISHING.md`. The new description names El Silbón first and explains his whistle. It goes on the page after the next publish, nothing on the page was changed now.
+
+### 2026-12-29 00:52 ET | bradyf81's Claude (max quality) | Version 683 is now "Good to publish: 16"
+- Same content as in the entry before it. **Now run too:** Krampus, Yeti, Bigfoot (rain) and Skinwalker, a round started on each with 3 bots, no script errors, beds at the new values. Lobby too.
+- **Still not run:** the breath from the monster's side (raised from 1.3 to 1.65, worked out only), the whistle close by and with two players, whole rounds. Nobody has listened to it in a round.
+- Brady publishes. Way back: 682.
+
+### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
+- Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
