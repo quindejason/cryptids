@@ -18,6 +18,7 @@ local Art = {
 	StampUnsolved = "rbxassetid://139904315522020", -- 800 x 208
 	Icons = "rbxassetid://140375739851912", -- 4 x 4 cells of 128
 	Signs = "rbxassetid://129311621425573", -- 4 x 2 cells of 256, white: the signs over the doors in Krampus's village. See Art.sign
+	LegendMaps = nil, -- 1024 x 600, 3 x 2 cells of 340 x 300: the maps on the first leaf of the case files (art/ui/legend_maps.png). NOT UPLOADED YET: put "rbxassetid://<id>" here. Without it the leaf shows no map
 	Glint = "rbxassetid://129573834545264", -- 128 x 128, white: an eye that throws the light back
 	Dive = "rbxassetid://106541155614794", -- 512 x 512, white: the circle where Mothman comes down (art/ui/dive.py)
 	Moth = "rbxassetid://80589259720352", -- 2 by 2, white: a small moth, four moments of a wing beat (art/ui/moth.py)
