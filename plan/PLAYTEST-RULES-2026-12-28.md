@@ -26,14 +26,15 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Brady: equally balanced with 2 survivors and with 7, without ridiculously long rounds. Exact times are Claude's call.
 - Brady: survivors see no round timer. If time runs out, the MONSTER wins.
 - Brady's starting numbers: limit 10 min (2 survivors) to 25 (7), intended 7 to 15.
-- Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20.
+- Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20. **Since 29 Dec, sized from the new tasks:** 7/10, 7.5/11, 8/12, 8.5/13, 9/14, 9.5/15.
 - Brady: slightly more tasks AND longer tasks, with a simple skill check in everything, digging people out included. Player must still notice the monster (older rule: no camera takeover).
 - Brady: tasks are pretty loud, louder when messed up. Escape tasks (powering the train) are VERY loud, heard across the map, and take a bit longer.
 - Brady: no task can start before the monster has spawned. The monster has its ability ready the moment it spawns.
 - Brady: every noise that gets the small orange circle also gets a mark saying what the noise was.
 
 ## 4. Finding things
-- Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
+- **Replaced on 29 Dec 2026, 01:53 ET, by Brady:** *"unless teh mission relies on u not knowing where they are like wendigo searchign for survivors, have the tasks marked to players no matter what ... every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI ... let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow"*. How: `Client/Marks`, `method/shared-rules.md`, Signs. Still searched for: only the people in the snow.
+- (old) Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
 - Brady, Wendigo: the lost people are never marked. Only show WHO called and from which DIRECTION.
 - Brady, Wendigo: calling out must be worth more. More people to save, more than there are signal fires.
 - Brady, Wendigo: remove ALL conductor voice lines (asked twice).

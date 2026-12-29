@@ -586,7 +586,7 @@ return function(kit)
 	end
 	local work, lighting = {}, {}
 	for _, fire in signals do
-		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
+		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true, { kind = "Task" }) -- he sees them too: where there is work, somebody comes
 		local t
 		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function(a)
 			work[fire] = nil
@@ -632,7 +632,7 @@ return function(kit)
 	Anywhere.scent(kit)
 
 	kit:everyTick(function()
-		local now, c = os.clock(), Actors.cryptid()
+		local now = os.clock()
 		for _, s in Actors.survivors() do
 			if s.frozen then
 				continue
@@ -642,10 +642,7 @@ return function(kit)
 			-- a voice that wasn't a person
 			for _, l in lures do
 				if now < l.over and not l.seen[s] and away(l.at, s.root.Position) < NEAR then
-					l.seen[s] = true
-					if c and c.player then
-						Effect:FireClient(c.player, "Ripple", l.at)
-					end
+					l.seen[s] = true -- he isn't told (Brady, 29 Dec 2026): he has to see it in what they do
 				end
 				if l.seen[s] and s.hurt and not s.fooled and now < l.over + 5 then
 					s.fooled = true

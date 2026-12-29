@@ -81,12 +81,15 @@ end
 -- him = the monster sees it too: where there is still work, he finds people
 -- o.seen = true, or a number of studs: no sign until somebody has had it in view, and then only for that player (Client/Seen).
 -- o.seen = "never": no sign for anybody, it has to be found and shown by itself
+-- o.kind = "Task": one of the tasks. Survivors see the nearest 3 open ones, the monster the nearest 5 (Brady, 29 Dec 2026, Client/Marks).
+-- o.kind = "Final": the last places and the ways out, yellow, for everybody and however far
 function Kit:marker(part, label, carrying, icon, him, o)
 	part:SetAttribute("MarkerSeen", o and o.seen or nil)
 	part:SetAttribute("Label", label)
 	part:SetAttribute("MarkerFor", carrying)
 	part:SetAttribute("MarkerIcon", icon)
 	part:SetAttribute("MarkerHim", him)
+	part:SetAttribute("MarkerKind", o and o.kind or nil)
 	CollectionService:AddTag(part, "Marker")
 	return function()
 		CollectionService:RemoveTag(part, "Marker")

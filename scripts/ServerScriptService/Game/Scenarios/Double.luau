@@ -207,7 +207,7 @@ return function(kit)
 		pile(d)
 		show(d, 0)
 		kit:noise(d.part, false, "Hammering")
-		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { seen = true })
+		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { kind = "Task" })
 		local t
 		t = kit:task(d.part, {
 			action = "Board it up", object = d.name, job = "Boards", range = 10,
@@ -305,7 +305,7 @@ return function(kit)
 			Spots.settle(parts, CFrame.new(ground) * at.CFrame.Rotation, Vector3.new(4, 0, 6.6))
 		end
 		kit:noise(at, false, "Digging")
-		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { seen = true })
+		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { kind = "Task" })
 		local t
 		t = kit:task(at, {
 			action = "Dig", object = "Somebody lies here", job = "Unearth", range = 11,

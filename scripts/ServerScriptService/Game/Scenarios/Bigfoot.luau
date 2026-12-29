@@ -128,7 +128,7 @@ return function(kit)
 	-- sign: the part that carries the sign as long as anything is left to do there. steps: one after the other at the same place, each { part, job, action, range, step, tick,
 	-- mend (it is done), after (waits: what happens before the next one) }
 	local function work(sign, kind, label, icon, steps, finished)
-		local clear = kit:marker(sign, label, nil, icon, nil, { seen = true }) -- no sign over it before they have seen it themselves (Client/Seen)
+		local clear = kit:marker(sign, label, nil, icon, true, { kind = "Task" })
 		local p = { kind = kind }
 		local function stop()
 			if p.t then
