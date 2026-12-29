@@ -15,10 +15,21 @@ local Lessons = {}
 
 local Config = require(script.Parent.Config)
 local Helpers = Config.Helpers
-Lessons.Live = { Pull = Config.Topples.On > 0, Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0 } -- the switches: Config.Topples.On, Config.Helpers.On and .Strings
+Lessons.Live = { Pull = Config.Topples.On > 0, Bandage = Helpers.On > 0, Cans = Helpers.On > 0 and Helpers.Strings > 0,
+	Muffle = Config.Noise.Past ~= nil } -- the switches: Config.Topples.On, Config.Helpers.On and .Strings. Muffle: large things swallow noise and nobody stays in a hiding place (29 Dec 2026, evening)
 
 -- The whole game in one line: the first thing the lobby's card says (Client/Hud), and what a newcomer reads between the basics
-Lessons.Rule = "One of you is the monster. Everyone else does the tasks, then escapes."
+Lessons.Rule = "One of you is the monster. The rest do the tasks and escape in time, or they lose."
+
+-- The time limit, in the same words wherever the game explains how it is won (Brady, 29 Dec 2026: "make sure whenever things r explained it's explained to players that they
+-- lose if they don't complete their tasks and escape within the time limit"). You: under the pictures at the start of a round (Client/Teach), on the lobby's card and at the end of
+-- a case file's goals (Client/Purse). Monster: while it waits to wake (Client/Brief). Last minute: Config.Clock.Tell. When it has run out: Out, over the ending (Game/Round)
+Lessons.Time = {
+	You = "Do the tasks and escape before the time runs out, or you lose.",
+	Monster = "Stop them until the time runs out, and you win.",
+	Out = "The time ran out.", -- one line: the ending under it needs three, and the Evidence follows
+	Icon = { "Clock" },
+}
 
 -- Two rows for everybody, the same for every monster. One row in a round, until each of them was seen Rounds times.
 Lessons.Rounds = 2
@@ -27,11 +38,12 @@ Lessons.Rows = {
 		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Every task tells you what to press. Miss it, and the monster hears you." },
 		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for the monster." },
 		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
-		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where the monster can't see you go in. Hold your breath, don't stay long." },
+		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in, and hold your breath. You can't stay long." },
 		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in the monster's face blinds it, and it lets go of your friend." },
 	},
 	{ Id = "Finds",
 		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry two things: two flares, two bandages, or one of each." },
+		{ Id = "Muffle", New = "Muffle", Icon = { "Sound" }, Slash = "Sound", Head = "Behind a house", Line = "It hears you less", Note = "Get a house or something as big between you and the monster. It hears you less." },
 		{ Id = "Pull", New = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "Red rag: tap as you run past", Note = "A red rag means you can pull it down. Tap as you run past. It falls behind you." },
 		{ Id = "Bandage", New = "Bandage", Icon = { "Bandage" }, Head = "Bandage", Line = "Heals you if you stand still", Key = { "Survivor", "Help" }, Note = "A bandage heals the first hit. On a friend it is twice as fast." },
 		{ Id = "Cans", New = "Cans", Icon = { "Cans" }, Head = "String of cans", Line = "Tells you when it comes", Note = "Tie cans across a door. If it walks in, everybody knows." },
@@ -113,6 +125,7 @@ function Lessons.notes(fresh)
 			table.insert(out, cell)
 		end
 	end
+	table.insert(out, { Id = "Time", Icon = Lessons.Time.Icon, Note = Lessons.Time.You })
 	return out
 end
 

@@ -14,17 +14,26 @@ Config.StudioSurvivorBots = 3
 
 -- Seconds
 Config.Times = {
-	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
+-- How long the lobby waits, by people in it (Brady, 29 Dec 2026, 18:14 ET: "a long 75s timer, and it gets shorter the more ppl in the lobby but each time someone joins the timer gets
+-- 15 added"). Join: so much for each one who joins, but never more than People gives for that many: a fuller lobby never waits longer. The same before the first round and between two.
+-- Full: 10. Below MinPlayers it stops, and starts anew with all of its seconds
+Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 }, Voted = 3 } -- Voted: so long after the last vote for "Start now" (Game/Vote)
 if RunService:IsStudio() then
-	Config.Times.Countdown = 6
+	Config.Wait.People = { 6, 6, 6, 6, 6, 6, 6, 6 }
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
+end
+
+-- Seconds that are left, when there were was people a moment ago and are is now. was = 0: it only begins (Game/Round)
+function Config.waits(left, was, is)
+	local all = Config.Wait.People[math.clamp(is, 1, #Config.Wait.People)]
+	return was == 0 and all or is > was and math.min(left + Config.Wait.Join * (is - was), all) or left
 end
 
 -- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
@@ -33,11 +42,12 @@ end
 Config.Start = { Far = 140 }
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
--- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
+-- Meant, limit. At the limit the MONSTER wins. Everybody sees the clock (Brady, 29 Dec 2026, 18:06 ET; until then survivors never did).
 -- 29 Dec 2026, from the work there is: 1.5 tasks for each survivor (Brady, 02:11 ET), so 3, 5, 6, 8, 9, 11 for 2 to 7, 23 s each (25 with five, 27, 30 with seven), about 50 s of
 -- way to each, then about 140 s for the way there, the final one and getting out. Nobody in the way: everybody does one or two, so 5 minutes, with two as with seven. The limit
 -- is that and time to hide, to run and to do the work of whoever is missing: one of two with all three tasks left needs 6 minutes, three of seven with nine left 6.
-Config.Length = { { 4.5, 7.5 }, { 5, 8 }, { 5.5, 9 }, { 6, 9.5 }, { 6.5, 10.5 }, { 7, 11 }, { 7.5, 12 } }
+-- 29 Dec, 18:06 ET (Brady's yes): 10 minutes for two survivors and 11 for three, a larger group never less than a smaller one. 7.5, 8, 9, 9.5, 10.5, 11, 12 before.
+Config.Length = { { 4.5, 9.5 }, { 5, 10 }, { 5.5, 11 }, { 6, 11 }, { 6.5, 11 }, { 7, 11.5 }, { 7.5, 12 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -56,6 +66,7 @@ Config.Survivor = {
 	Jog = 13.5, -- whoever holds sprint without any breath left still runs, slower than every monster but not much
 	SecondWind = 0.35, -- so much breath has to come back before they can sprint again
 	Crouch = 6.5,
+	Low = 1.5, -- breath comes back so many times as fast while they crouch (Brady, 29 Dec 2026, 18:06 ET). Not in a hiding place, not on the way over something
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Keep (Brady, 29 Dec 2026, 14:17 ET: "vaulting at sprinting speed should barely be slower than sprinting by like maybe 10%",
@@ -319,7 +330,7 @@ Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, B
 
 -- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
 -- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
-Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 10, "Ten seconds are left" } } }
+Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -534,7 +545,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Group = "Small", -- Config.Group
+		Group = "Smallest", -- Config.Group. With Small he caught both of two in 178 s (29 Dec 2026)
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
@@ -614,7 +625,7 @@ Config.Cryptids.Wendigo = {
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
-		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. Fire ends it" },
+		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. A flare ends it" },
 	Sense = "The harder it storms, the faster you are. Hide before you call: whoever sees you speak knows what you are.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",

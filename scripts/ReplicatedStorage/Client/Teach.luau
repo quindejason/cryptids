@@ -64,12 +64,13 @@ local function across(parent, gap)
 end
 
 ---------------------------------------------------------------- the row and the card
-local HIGH = 190
-local stage = View.make("CanvasGroup", { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(900, HIGH), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false }, gui)
+local HIGH, TIME = 190, 36 -- TIME: under the pictures, every round, that there is a time limit (Brady, 29 Dec 2026)
+local stage = View.make("CanvasGroup", { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(900, HIGH + TIME), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false }, gui)
 local scale = View.make("UIScale", {}, stage)
 local shade = View.frame(stage, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -60, 1, -60) })
 View.shade(shade, "Both", 30, 0.05)
-local cells = View.frame(stage, { Size = UDim2.fromScale(1, 1) })
+local cells = View.frame(stage, { Size = UDim2.new(1, 0, 0, HIGH) })
+View.say(stage, 23, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -20, 0, 30), Text = Lessons.Time.You, TextColor3 = View.Ember, TextWrapped = false })
 local wide = 900
 
 local function cell(info, i, width)
@@ -110,7 +111,7 @@ local function lay(list)
 		cell(info, i, width)
 	end
 	wide = width * #list + 40
-	stage.Size = UDim2.fromOffset(wide, HIGH)
+	stage.Size = UDim2.fromOffset(wide, HIGH + TIME)
 end
 
 local function seen(id)

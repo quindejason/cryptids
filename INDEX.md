@@ -25,6 +25,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 | `plan/SHOP-HANDOFF.md` | Where the shop stands and how to go on with it |
 | `plan/SHOP-UPLOADS.md` | The shop's uploaded models and pictures with their ids |
 | `plan/SHOP.md` | What the shop, the odds menu and the group's sign sell or give, with prices |
+| `plan/NUMBERS.md` | Where players leave: the funnels on Roblox's dashboard, how to read and change them |
 | `plan/PLAYTEST-RULES-2026-12-28.md` | **Brady's newest rules from the playtest of 27-28 Dec. They win over every older note** |
 | `plan/CHASE-MOMENTS.md` | One more moment in a chase for Bigfoot, the Wendigo, El Silbón and the Yeti. A suggestion, waits for Brady |
 | `plan/ISSUES-2026-12-28.md` | The issues of the playtest of 28 Dec, 21:00 ET, against all six monsters: seen in the game, built, or open |

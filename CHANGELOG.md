@@ -2519,3 +2519,41 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 ### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
 - Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
 - Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
+
+### 2026-12-29 18:09 ET | bradyf81's Claude (max quality) | `step3`: clock for survivors, longer small rounds, longer wait with three, breath while crouching
+- Brady said yes to all four at 18:06 ET.
+- **Clock:** survivors and spectators see the time at the top in the middle, where the monster has it: small and faint, full size and red in the last minute (`Client/Hud`). This replaces "survivors never see the clock" of 28 Dec.
+- **Length** (`Config.Length`): 10 minutes against 2 survivors, 11 against 3, 4 and 5, 11.5 against 6, 12 against 7. Before: 8, 9, 9.5, 10.5, 11, 12.
+- **Wait** (`Config.Wait`, `Config.waits`, `Game/Round`): exactly three people wait 75 s, not 40. Between two rounds it stays 40 (my choice: they are all there already). Each one who joins adds 15 s, never more than 105 s from the first second, and a full lobby starts after 10.
+- **Breath:** 1.5 times as fast while crouching (`Config.Survivor.Low`), not in a hiding place.
+- **Measured in the shared place:** the first breath in a hiding place is heard 2.57 to 2.68 s after going in, five places, also when the place before was left after 1.2 and 1.9 s. Eight bot rounds with vaulting without a limit: no stamina came back on the way over, nobody went over the same thing more than twice.
+- **Bot rounds with the milder numbers, got away / seconds:** Krampus (`Smallest`) 2: 0/193, 1/410; 3: 1/403. El Silbón (`Small`) 2: 0/341; 3: 2/316.
+
+### 2026-12-29 18:15 ET | bradyf81's Claude (max quality) | `step3`: the lobby timer as Brady decided at 18:14 ET
+- Replaces the point "Wait" of my entry before this one. `Config.Wait.People`: 75 s with 3 people, 65 with 4, 55 with 5, 45 with 6, 35 with 7, 10 when full. The same between two rounds.
+- Each one who joins adds 15 s, but never more than the time for the new number of people (`Config.waits`, `Game/Round`).
+- `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
+- The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
+- Not tried in Studio yet.
+
+### 2026-12-29 18:25 ET | bradyf81's Claude (numbers) | `step3`: funnels for Roblox's dashboard, where players leave
+- Brady, 17:42 ET: "can u set up funnels to see when ppl leave and stuff". How to read and change them: `plan/NUMBERS.md`.
+- **Seven funnels** in `Game/Tally`: Onboarding, Round, After being caught, First task, Getting away, Monster's round, Shop. **Two single events:** `LeftAt` (where somebody was when they left, and how long they had been there) and `ShopItem` (looked at, pressed buy, bought).
+- **One to three lines each** in `Game/Round`, `Purse`, `Odds`, `Choice`, `Leave`, `Anywhere` and `Client/Purse`. Roblox's own analytics only, nothing about a person. Every call is caught, an error only writes a warning. Rounds with bots don't count.
+- **Found while testing and changed:** "First task" was a step inside two other funnels. Somebody who never did one but stayed would have counted as having done it. It has its own funnel now. "Got away" counts only when the last work was open, not when the monster left the game.
+- **Seen in a Studio copy** (one person, three bots, El Silbón, five rounds): every step of every funnel in order except "First hit" and "Caught everybody" (only outside Studio), the shop with a purchase for Evidence, `LeftAt` "Hunt, as the monster" after a kick. No warning from `Game/Tally`.
+- **Outside Studio:** `tally_test` 207 passed; shop, odds, choice and lessons pass. `countdown_test` fails since `Config.Times.Countdown` is gone (0b231ffa), not because of this.
+- **Not tried:** the code together with the newest `step3` in Studio (the copy was older), two real people, a phone, live.
+### 2026-12-29 18:18 ET | bradyf81's Claude (max quality) | `step3`: tried in the shared place
+- Clock for survivors: seen on the PC and on an iPhone 17 Pro in the simulator, small and faint at 9:52 and 6:38, large and red under a minute with "One minute is left". Brady's own DEV button lay on top of it on phones and stands to the left of it now (`Client/Dev`, not seen yet).
+- 10 minutes with 2 survivors: 9:56 on the clock 4 s into the hunt. Breath: 0.093 a second standing, 0.149 crouching.
+- Lobby timer: `Config.waits` gives the right seconds in 11 cases (joining, full, leaving). Several real people joining one after the other can't be tried on one PC.
+- Bot round with the milder numbers: Skinwalker (`Small`) against 3: 2 got away in 274 s.
+### 2026-12-29 18:18 ET | bradyf81's Claude (lobby): buttons on phones, "Start now", the time limit explained, signs further apart
+Brady, 18:05 to 18:14 ET. On the branch `claude/project-thread-54mlgb`. **Nothing of it was run in Studio.**
+- **Buttons look like buttons on a phone** (`View.plate`: dark plate, ivory edge, a lip, lights up under the thumb; only on touch). On it: the walk-up line ("See Roblox Plus", "Play chess" ...: 250 x 58 units, at least 46 pixels high), Shop, Inventory, Case files, Settings, the boosts, "Pick your monster", Watch and Lobby for whoever comes late, "Case file" and "Back to the lobby" while watching (43 pixels high, they were 24), "Unlock all of them". The eye on the waiting card has a red one. With a mouse nothing changed. The button of a sign is there from 10 studs, it was 7.
+- **"Start now"** on the waiting card, in the place and on the key of the eye (B, up on a gamepad), with the count "2/3". New `Game/Vote`: everybody who is in the lobby and has loaded has to vote, then it starts 3 s later (`Config.Wait.Voted`). A second press takes it back and the timer goes on where it was. Joined = not voted, left = not counted, cleared at every start and stop. One vote a player, whatever a client sends. `tools/vote_test.py` plays the very lines of `Round.playOne`: 66 checks.
+- **The time limit in the same words everywhere** (`Lessons.Time`): the lobby's card (its rule and one more turn), a line under the pictures at the start of every round, the end of the goals in each case file, the monster's own wake screen ("Stop them until the time runs out, and you win."), the last minute ("Then the monster wins"), and "The time ran out." over the ending when the clock decided it. Two lines of the page's description in `method/PUBLISHING.md`.
+- **Teaching, looked through for what is gone:** no monster items, pull-downs, cans, trees, heartbeat or climbing limit in the cards, tips, case files, wake screens, signs or the films' captions (what is left of them is behind switches that are off). Corrected: only a flare ends the Wendigo's hunger, not light. New: "Behind a house, it hears you less" in the second row, by itself once `Config.Noise.Past` is there; "You can't stay long" for hiding places.
+- **The signs** stand 11.5 studs apart, they were 6.3 (`SPOTS` in `HallSigns`): two nearer the carpet, two further back. Calculated for a phone, a PC and a tablet from the places where people come in, not seen.
+- Checked outside Studio: every script compiles, lessons 271 (273 with the hiding branch), vote 66, choice 13, shop 723; the screens drawn from the real code at six sizes and looked at.

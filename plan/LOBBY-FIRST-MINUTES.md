@@ -31,3 +31,8 @@ Read from the code of `step3` and from pictures drawn from it at 812 x 375, 667 
 1. Whoever is caught may walk back into the hall at once instead of only watching: a round lasts up to 12 minutes.
 2. A reward for coming back the next day (Brady has daily rewards on the list for later).
 3. Two or three goals for the night, such as "escape once", with Evidence for each.
+
+## Buttons and "Start now" (Brady, 29 Dec 2026, 18:05 and 18:14 ET)
+- *"in the lobby buttons r js text on mobile, make it more clear it's smth u can click like when it says see Roblox plus"*. So on a touch screen whatever can be pressed lies on the same plate: `View.plate(button)`. New buttons in the lobby get it too. Words that can't be pressed never do, or nobody knows any more which is which.
+- *"add a button thats like vote to start now and if everyone in the lobby voted to start now the game js starts"*, and no "wait for friends" button: *"u wait for so long to get into a game and we don't want that"*. `Game/Vote`, on the waiting card.
+- *"make sure whenever things r explained it's explained to players that they lose if they don't complete their tasks and escape within the time limit"*. The words are in `Lessons.Time`, one place for all of them.

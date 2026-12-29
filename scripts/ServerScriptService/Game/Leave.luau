@@ -9,6 +9,7 @@
        - once somebody is out the others have `holds` seconds. Whoever is out by then has won ]]
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Tally = require(script.Parent.Tally)
 local State = game:GetService("ReplicatedStorage").State
 
 local NEAR, PATIENCE, SEEN, REST = 45, 7, 6, 12 -- waiting at a way out
@@ -85,6 +86,7 @@ function Leave:getOut(way, a)
 	kit:letGo(a, true)
 	a.root.Anchored = true
 	a.char:SetAttribute("LightOn", false)
+	Tally.away(a)
 	a.char:SetAttribute("Out", true) -- Client/Eyes: from here on they watch the others
 	if exit:GetAttribute("Seats") then
 		local x, z = way.gone % 4, way.gone // 4
