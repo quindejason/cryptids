@@ -14,17 +14,29 @@ Config.StudioSurvivorBots = 3
 
 -- Seconds
 Config.Times = {
-	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
+	Countdown = 40, -- from the moment enough people (MinPlayers) are there, if they are more than that. Below that it stops. See Config.Wait
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
+-- How long the lobby waits (Brady, 29 Dec 2026, 18:06 ET, said yes to it). Few: with exactly as many as it takes, so that the friends who are still loading get in (not between two rounds). Join: somebody more
+-- who comes adds so much. Most: never longer than this from the first second, however many come one after the other. Full: nobody else fits in
+Config.Wait = { Few = 75, Join = 15, Most = 105, Full = 10 }
 if RunService:IsStudio() then
+	Config.Wait.Few = 6
 	Config.Times.Countdown = 6
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
+end
+
+-- When it starts (os.clock): ends = as it stood, began = the first second, was = how many there were, is = how many there are now (Game/Round)
+function Config.waits(ends, began, was, is, now)
+	if is > was then
+		ends = math.max(ends, math.min(ends + Config.Wait.Join * (is - was), began + Config.Wait.Most))
+	end
+	return is >= Config.MaxPlayers and math.min(ends, now + Config.Wait.Full) or ends
 end
 
 -- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
@@ -33,11 +45,12 @@ end
 Config.Start = { Far = 140 }
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
--- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
+-- Meant, limit. At the limit the MONSTER wins. Everybody sees the clock (Brady, 29 Dec 2026, 18:06 ET; until then survivors never did).
 -- 29 Dec 2026, from the work there is: 1.5 tasks for each survivor (Brady, 02:11 ET), so 3, 5, 6, 8, 9, 11 for 2 to 7, 23 s each (25 with five, 27, 30 with seven), about 50 s of
 -- way to each, then about 140 s for the way there, the final one and getting out. Nobody in the way: everybody does one or two, so 5 minutes, with two as with seven. The limit
 -- is that and time to hide, to run and to do the work of whoever is missing: one of two with all three tasks left needs 6 minutes, three of seven with nine left 6.
-Config.Length = { { 4.5, 7.5 }, { 5, 8 }, { 5.5, 9 }, { 6, 9.5 }, { 6.5, 10.5 }, { 7, 11 }, { 7.5, 12 } }
+-- 29 Dec, 18:06 ET (Brady's yes): 10 minutes for two survivors and 11 for three, a larger group never less than a smaller one. 7.5, 8, 9, 9.5, 10.5, 11, 12 before.
+Config.Length = { { 4.5, 9.5 }, { 5, 10 }, { 5.5, 11 }, { 6, 11 }, { 6.5, 11 }, { 7, 11.5 }, { 7.5, 12 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -56,6 +69,7 @@ Config.Survivor = {
 	Jog = 13.5, -- whoever holds sprint without any breath left still runs, slower than every monster but not much
 	SecondWind = 0.35, -- so much breath has to come back before they can sprint again
 	Crouch = 6.5,
+	Low = 1.5, -- breath comes back so many times as fast while they crouch (Brady, 29 Dec 2026, 18:06 ET). Not in a hiding place, not on the way over something
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Keep (Brady, 29 Dec 2026, 14:17 ET: "vaulting at sprinting speed should barely be slower than sprinting by like maybe 10%",
