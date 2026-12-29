@@ -37,7 +37,7 @@ Asked for and chosen by Brady, 29 Dec 2026 (why, numbers, what was left out: `pl
 ## Where it stands, 29 Dec 2026, 03:48 ET
 Belongs into the next version (Brady, 03:45 ET: "all this new stuff needs to be in"). Waits for its window in Studio, nothing of it is on `main` or in the shared place yet.
 **Next, in this order**
-1. Merge `main` into the branch, run the Luau check and `tools/counterplay_test.luau`. The copies on the PC (`cryptids-counterplay-test`, one file for each map, scripts of 29 Dec, 03:36) are older then: make new ones with `art/source/tools/counter_copies.sh`.
+1. Test copies are made from branch `step3` (everybody's work joined), not from this one: check it out, then `art/source/tools/counter_copies.sh`. Fixes go on this branch. In every copy first the edit steps of step 2: `PropMends`, `Limbs`, `MoreHides`, on the Wendigo's `TrainGaps`, for the Skinwalker the haired body (`MESSAGES.md`, 29 Dec, 06:00), then ours.
 2. Open one copy, put both models in and run the three steps under "Into a place". Look at every spot, from both sides, then MapAudit.
 3. `CounterBench`: `say`, `pulls`, `pulls dodge`, `cans 8`, `bandage`, `leave`, on all six maps.
 4. Pictures of a hanging string through the monster's eyes: at a run, walking, standing. Hard to notice in a chase, to be found by somebody who takes their time.
