@@ -178,6 +178,7 @@ local eye = View.make("TextButton", { Name = "Watch", Text = "", AutoButtonColor
 local eyeSign = View.icon(eye, "Eye", 74, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(65, 42), ImageColor3 = View.InkRed })
 local eyeNear = View.make("UIScale", {}, eyeSign)
 View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, TextColor3 = View.InkRed, Text = "Watch" })
+View.plate(eye, { Color = View.InkRed, Fill = View.InkRed, See = 0.88, Grow = -1 }) -- on a phone: red on the paper
 local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
 for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
 	eye[name]:Connect(function()
@@ -187,6 +188,41 @@ end
 eye.Activated:Connect(function()
 	require(script.Parent.Purse).watch()
 end)
+-- While the countdown runs, in the same place and on the same key: "Start now" (Brady, 29 Dec 2026, 18:14 ET: "add a button thats like vote to start now and if everyone in the
+-- lobby voted to start now the game js starts"). A button on every device, full and red until you have pressed it, then only its edge and a check: pressed again it takes the vote
+-- back. Under it how many have voted, of all who are here. The server counts: Game/Vote
+local go = View.make("TextButton", { Name = "StartNow", Text = "", AutoButtonColor = false, BackgroundColor3 = View.InkRed, BackgroundTransparency = 0.05, Position = UDim2.fromOffset(484, 12), Size = UDim2.fromOffset(126, 104), Visible = false }, note)
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, go)
+View.make("UIStroke", { Color = View.InkRed, Thickness = 2 }, go)
+local goNear = View.make("UIScale", {}, go)
+local goWords = View.text(go, 23, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 28), TextWrapped = false, Text = "Start now" })
+local goCount = View.text(go, 34, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false })
+local goSmall = View.small(go, 13, { Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 16), TextWrapped = false })
+local goCap, setGoKey = View.key(go, 22, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0, 59) })
+function Hud.vote()
+	local remote = ReplicatedStorage.Remotes:FindFirstChild("StartVote")
+	if remote and go.Visible then
+		Sounds.play("Type", 0.4)
+		goNear.Scale = 0.94
+		TweenService:Create(goNear, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		remote:FireServer()
+	end
+end
+go.Activated:Connect(Hud.vote)
+local function stepVote(on)
+	local need = on and State:GetAttribute("StartNeed") or 0
+	go.Visible = need > 0
+	if need > 0 then
+		local mine, all = View.player:GetAttribute("VotedStart") == true, (State:GetAttribute("StartYes") or 0) >= need
+		go.BackgroundTransparency = mine and 0.9 or 0.05
+		local ink = mine and View.InkRed or View.Bone
+		goWords.TextColor3, goCount.TextColor3, goSmall.TextColor3 = ink, ink, ink
+		goCount.Text = (State:GetAttribute("StartYes") or 0) .. "/" .. need
+		goSmall.Text = all and "HERE WE GO" or mine and "YOU VOTED" or "VOTED"
+		goCap.Visible = not View.touch()
+		setGoKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
+	end
+end
 -- Who is here, as people and not as "2/8", which read as if eight were needed (Brady, 29 Dec 2026). In front, large: those a round can't do without
 -- (MinPlayers), red while they are missing. Behind them, small and pale: places for whoever else comes.
 local places = {}
@@ -578,7 +614,8 @@ function Hud.step(dt)
 	local purse = require(script.Parent.Purse)
 	local canWatch = purse.canWatch()
 	lobby.Visible, title.Visible = (inLobby or canWatch) and not purse.open, inLobby and titleMark.ImageTransparency < 1
-	eye.Visible, hereWord.Visible = canWatch, not canWatch
+	stepVote(phase == "Countdown" and inLobby and not View.skipped())
+	eye.Visible, hereWord.Visible = canWatch, not canWatch and not go.Visible
 	if canWatch then
 		eyeCap.Visible = not View.touch()
 		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
@@ -604,7 +641,7 @@ function Hud.step(dt)
 			or phase == "Waiting" and View.fresh == false and GAMES or Lessons.Rule
 		for i, p in places do
 			local need = i <= Config.MinPlayers
-			p.Visible = true
+			p.Visible = not go.Visible
 			p.ImageColor3 = need and i > here and View.InkRed or View.Ink
 			p.ImageTransparency = i <= here and 0 or need and 0.35 or 0.78
 		end
