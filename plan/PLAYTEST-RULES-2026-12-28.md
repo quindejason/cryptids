@@ -24,7 +24,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 
 ## 3. Rounds and balance
 - Brady: equally balanced with 2 survivors and with 7, without ridiculously long rounds. Exact times are Claude's call.
-- Brady: survivors see no round timer. If time runs out, the MONSTER wins.
+- Brady: ~~survivors see no round timer~~ (29 Dec, 18:06 ET: they see it, small and out of the way). If time runs out, the MONSTER wins.
 - Brady's starting numbers: limit 10 min (2 survivors) to 25 (7), intended 7 to 15.
 - Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20. **Since 29 Dec, 02:20 ET, sized from 1.5 tasks for each survivor (3, 5, 6, 8, 9, 11):** 5/8, 5.5/9, 6/9.5, 6.5/10.5, 7/11, 7.5/12.
 - Brady: slightly more tasks AND longer tasks, with a simple skill check in everything, digging people out included. Player must still notice the monster (older rule: no camera takeover).

@@ -51,13 +51,13 @@ This gives every rule a reason: why players wait together, why one is taken at r
 ## Proposed: how a round goes
 | Step | What happens |
 |---|---|
-| 1. Lobby | Up to 8 players explore the archive. A 40-second countdown starts when the third player is there. |
+| 1. Lobby | Up to 8 players explore the archive. A countdown starts when the third player is there: 75 seconds with 3 people, shorter with each one more, 10 when full (29 Dec). |
 | 2. The pick | The lights go out and one player is gone. Everyone has the same chance at first, and it rises each round a player isn't picked, so nobody waits forever. |
 | 3. The roll | Case files spin past and one opens: the cryptid, the place and the year. Everybody sees it. |
 | 4. Cutscene | About 15 seconds, watched together. It shows the place, the year and what went wrong. The cryptid player's version ends through the monster's eyes. After it, the others get about 30 seconds before the cryptid is released. |
 | 5. The scenario | Three stages: **find** what is wrong, **fix** it, then **finish** with a tense last event. Item locations change each round, and the amount of work grows with the number of players. |
 | 6. Getting caught | The kill takes about 2 seconds. A teammate who stuns the cryptid in that time saves the player. Otherwise they are dead for the round and can spectate. |
-| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (8 minutes with 2 survivors to 12 with 7, never shown to survivors, 29 Dec). |
+| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (10 minutes with 2 survivors, 11 with 3 to 5, 12 with 7; everybody sees the clock, survivors small and faint until the last minute; Brady, 29 Dec 18:06 ET). |
 
 **Stuns** come from things found on the map. They are scarce and last a few seconds, so they save a life but don't win the round.
 
@@ -93,18 +93,18 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 ### The round
 | Step | Length | What happens |
 |---|---|---|
-| Lobby | 40 s countdown (6 in Studio) | Starts with the third player, later ones do not start it again, below 3 it stops (Brady, 28 Dec 2026; live with the next publish) |
+| Lobby | 75, 65, 55, 45, 35 s with 3 to 7 people, 10 when full (6 in Studio, `Config.Wait`) | Starts with the third player. Each one who joins adds 15 s, never more than the time for the new number. Below 3 it stops. The same between two rounds (Brady, 29 Dec 2026, 18:14 ET) |
 | Pick | 4.6 s | The archive loses its power and one player is taken |
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
 | Head start | 17 s (10 in Studio), tasks can be begun at once | The cryptid is held back |
-| Hunt | 8 to 12 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
+| Hunt | 10 to 12 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
 - **Survivors** (28 Dec): walk 10.5, sprint 19.5 for 8 seconds, winded 13.5. A fresh sprint beats every monster, a walk beats none. Monsters have one steady speed (15.1 to 16.7, Brady, 29 Dec) and no sprint; with every bonus together never more than 18.5 on foot (`Config.Fastest`). Nobody jumps, low things are vaulted, much slower when winded. Items are carried one at a time.
 - **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 3 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
-- **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. Flares on the map: 6, 6, 7, 8, 9, 11 for 2 to 7 survivors; with two or three everybody also begins with one.
+- **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. Flares on the map: 7, 9, 11, 13, 15, 17 for 2 to 7 survivors (Brady, 29 Dec 18:24 ET), a third of them in the open, the rest in chests and closets; with two or three everybody also begins with one.
 - **Pull down** (switched off, for the update after the next version, pushing over dead trees too): shelves, carts, crates, log stacks, hay men and dead trees, 60 to 75 studs from one to the next over the whole map, each with a red rag and nothing else with one. They light up while you run at them, one tap in passing, and it falls behind you. From half way down no blow gets through, and it stuns him 2.5 seconds if it hits him (never twice within 7 seconds, flares count too). It lies in his way; survivors climb it, he smashes it in 2.4 seconds, Bigfoot in 1.3.
 - **Two places to carry things** (29 Dec, not live yet): any mix of flares (Q) and bandages (R). Full: picking up the other kind swaps it. A bandage heals the first hit once a night, 10 seconds alone, 5 with a friend, and he hears it. The items against single monsters and the string of cans are switched off, nothing is deleted (`Config.Charms.On`, `Config.Helpers.Strings`).
 - **Rewards** (branch `rewards`): after each round both sides earn Evidence for what they did. It buys looks, never an advantage. Levels show how much somebody plays. `plan/REWARDS.md`.

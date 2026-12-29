@@ -23,7 +23,7 @@ Config.Times = {
 -- How long the lobby waits, by people in it (Brady, 29 Dec 2026, 18:14 ET: "a long 75s timer, and it gets shorter the more ppl in the lobby but each time someone joins the timer gets
 -- 15 added"). Join: so much for each one who joins, but never more than People gives for that many: a fuller lobby never waits longer. The same before the first round and between two.
 -- Full: 10. Below MinPlayers it stops, and starts anew with all of its seconds
-Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 } }
+Config.Wait = { Join = 15, People = { 75, 75, 75, 65, 55, 45, 35, 10 }, Voted = 3 } -- Voted: so long after the last vote for "Start now" (Game/Vote)
 if RunService:IsStudio() then
 	Config.Wait.People = { 6, 6, 6, 6, 6, 6, 6, 6 }
 	Config.Times.HeadStart = 10
@@ -244,8 +244,9 @@ Config.Stun = {
 	Immunity = 7, -- after a stun ends
 	-- How many lie on the map, for 1 to 7 survivors. Brady, 29 Dec 2026, 14:43 ET: flares, the bandage and pull-downs, no more things of their own against each monster (Config.Charms.On).
 	-- Until then there were 3 3 3 4 5 6 7 flares and as many as 3 3 3 3 3 3 4 of those: together the same as now, so that nobody has less to fight back with
-	Flares = { 5, 6, 6, 7, 8, 9, 11 },
-	Open = 3, -- so many at the most lie about in the open, the others are in chests and closets
+	-- 29 Dec 2026, 18:24 ET: "Make flares a bit more prevalent tho like 7 flares for 2 survivors, and then add 2 more flares per survivor after that". 5, 6, 6, 7, 8, 9, 11 before.
+	Flares = { 7, 7, 9, 11, 13, 15, 17 },
+	Open = 3, -- a third of them lies about in the open, at least so many, the others are in chests and closets
 	Gift = 3, -- up to so many survivors, each of them begins with a flare (28 Dec 2026: two of them lost every round of bots)
 }
 
@@ -344,7 +345,7 @@ Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, B
 
 -- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
 -- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
-Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 10, "Ten seconds are left" } } }
+Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -639,7 +640,7 @@ Config.Cryptids.Wendigo = {
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
-		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. Fire ends it" },
+		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. A flare ends it" },
 	Sense = "The harder it storms, the faster you are. Hide before you call: whoever sees you speak knows what you are.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
