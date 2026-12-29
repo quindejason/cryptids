@@ -138,7 +138,17 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Machine = { "A machine", 130 },
+	-- How loud, at the ear (rms of the loudest 0.3 s, method/sound-levels.md; the night is 0.03). Who listens decides (Brady, 29 Dec 2026: "if im the monster and im jsut barely in range to hear a
+	-- task be completed i get the visual indicator and i hear it faintly, but if im right next it it i just hear it at like a medium volume ... they dont rlly need to hear it unless they are the one doing the task").
+	-- The monster, for everything that has a sign: Near at the most, right beside it, and Edge where the sign ends. Wind: so much more in the worst of a gust or in the whiteout.
+	-- Survivors, for work, misses, finished jobs and people climbing: Own beside it, gone Around studs away. The last jobs of a map ring as far as All.
+	Level = { Near = 0.14, Edge = 0.06, Wind = 1.2, Own = 0.11, Around = 40, All = 200 },
+	-- Feet of survivors, as survivors hear them (Brady, 29 Dec 2026: running "ESP those of the other players shouldnt be allat loud cuz rn its a bit loud and at the start theres js so much running noise").
+	-- Volumes: one's own, the others', and how far those carry. Most: only the nearest so many of the others at a time. Before: Step 0.32, 0.6, 42. Creep 0.16, 0.35, 14. Run 0.45, 1, 90, and everybody at once.
+	-- His own feet stay as they were (Client/Steps, Weight): they are a warning. He hears people run by the rule above.
+	Feet = { Step = { 0.24, 0.25, 22 }, Creep = { 0.14, 0.2, 10 }, Run = { 0.28, 0.35, 28 }, Most = 2 },
+	Charm = 130, -- somebody uses the thing against this monster. The word: its Short name
+	Done = 330, -- a job is finished (Game/Anywhere). Until 29 Dec 2026 he saw that across the whole map and heard nothing
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8

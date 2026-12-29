@@ -41,6 +41,10 @@ function Calls.hear(sound, position, wrong, range, who)
 	if not Said[sound] or far > range or not View.hunting() then
 		return
 	end
+	local bench = ReplicatedStorage:FindFirstChild("SignBench") -- only in a test (DevTools/Signs)
+	if bench and far >= 4 then
+		bench:Fire("(a call)", position, far, range)
+	end
 	local long = #Said[sound] > 32 -- two lines. In one line the second half of a long call was never seen
 	local tall = long and 86 or 56
 	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(WIDE, tall) })
@@ -79,9 +83,12 @@ local function come(text) -- apart
 end
 
 -- Where a voice came from (Brady, 29 Dec 2026: "it does a poor job of showing the direction"; until then a thin arc on a circle in the middle, for every direction the same).
--- In view: the tip stands over the spot itself, with the words on top. Out of view: it stands at the left or right edge, points outwards, and sinks lower the further behind it is.
+-- In view: the tip stands above the direction it came from, with the words on top. Out of view: it stands at the left or right edge and points outwards, the further behind the more it turns down,
+-- and right behind the name says so. All of them on one line across the screen (ROW), whether somebody stands on a roof or in a ditch and wherever you look up or down to (Brady, 29 Dec 2026:
+-- "make sure the arrow doesnt sit lower if the call came from lower cuz that can give away the wendigo"). Until then the tip stood over the spot itself.
 -- Near is large, far is small. Your own words stand in the middle without a tip. A copied voice is placed like a real one: it gives itself away only by what Mimic says.
-local FROM, TO = math.rad(82), math.rad(150) -- on the ellipse at the edge, 0 = top: just out of view, and right behind
+local FROM, TO = math.rad(82), math.rad(150) -- where it points at the edge, 0 = up: just out of view, and right behind
+local ROW, FLAT = -0.05, Vector3.new(1, 0, 1) -- of the height of the screen, from the middle
 local function turn(a, b, t) -- the short way round
 	return a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * t
 end
@@ -90,7 +97,6 @@ local function stepHeard(dt)
 	local size = camera.ViewportSize
 	local now = os.clock()
 	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line over the other
-	local middle = gui.AbsolutePosition + gui.AbsoluteSize / 2 + Vector2.new(0, GuiService:GetGuiInset().Y)
 	local wide = math.atan(math.tan(math.rad(camera.FieldOfView / 2)) * size.X / size.Y) -- half of what one sees from left to right
 	for i = #heard, 1, -1 do
 		local h = heard[i]
@@ -118,20 +124,26 @@ local function stepHeard(dt)
 				shake = 2 * math.noise(now * 21, h.since % 97)
 			end
 		end
-		local far = (h.at - camera.CFrame.Position).Magnitude
-		local own = h.own
-		local on, depth = camera:WorldToViewportPoint(h.at + Vector3.yAxis * 1.6)
-		local spot = Vector2.new(on.X, on.Y) - middle
-		local room = Vector2.new(size.X / 2 - (h.seen and 60 or 90) * unit, size.Y / 2 - (h.seen and 50 or 80) * unit)
-		h.seen = on.Z > 0.5 and math.abs(spot.X) < room.X and spot.Y < room.Y and spot.Y > -room.Y + h.tall * unit
+		local way = (h.at - camera.CFrame.Position) * FLAT
+		local far, own = way.Magnitude, h.own
+		local right = camera.CFrame.RightVector
+		local angle = math.atan2(way:Dot(right), way:Dot(Vector3.yAxis:Cross(right))) -- on the ground. How high somebody stands never shows
+		local ahead = math.abs(angle) < math.rad(80)
+		local spot = Vector2.new(ahead and math.tan(angle) / math.tan(wide) * size.X / 2 or 0, size.Y * ROW)
+		h.seen = ahead and math.abs(spot.X) < size.X / 2 - (h.seen and 60 or 90) * unit
 		h.view = h.view and h.view + math.clamp((h.seen and 1 or 0) - h.view, -dt / 0.15, dt / 0.15) or h.seen and 1 or 0
 		-- at the edge
-		local way = camera.CFrame:VectorToObjectSpace(h.at - camera.CFrame.Position)
-		local angle = math.atan2(way.X, -way.Z)
 		local round = math.sign(angle == 0 and 1 or angle) * (FROM + (TO - FROM) * math.clamp((math.abs(angle) - wide) / (math.pi - wide), 0, 1))
 		h.round = h.round and turn(h.round, round, 1 - math.exp(-dt * 14)) or round
 		local out = Vector2.new(math.sin(h.round), -math.cos(h.round))
-		local edge = Vector2.new(out.X * math.min(size.X * 0.36, size.Y * 0.72), out.Y * size.Y * 0.3)
+		h.side = h.side and h.side + math.clamp(math.sign(out.X) - h.side, -dt / 0.08, dt / 0.08) or math.sign(out.X)
+		local edge = Vector2.new(h.side * math.min(size.X * 0.36, size.Y * 0.72), size.Y * ROW)
+		local behind = math.abs(angle) > math.rad(h.behind and 120 or 132)
+		if behind ~= h.behind and not own then
+			h.behind = behind
+			local who = h.who and string.upper(h.who)
+			h.name.Text = behind and (who and who .. ", BEHIND YOU" or "BEHIND YOU") or who or ""
+		end
 		local t = h.view * h.view * (3 - 2 * h.view)
 		local at = own and Vector2.new(0, size.Y * 0.25) or h.seen and edge:Lerp(spot, t) or edge:Lerp(h.last or edge, t)
 		if h.seen then
@@ -143,7 +155,7 @@ local function stepHeard(dt)
 		h.mark.Position = UDim2.new(0.5, at.X, 0.5, at.Y)
 		h.mark.Rotation = math.deg(turn(math.atan2(out.Y, out.X) - math.pi / 2, 0, t)) + shake * 6
 		-- the words: over the tip, or beside it towards the middle
-		local x = at.X - (1 - t) * math.clamp(out.X / 0.35, -1, 1) * (WIDE / 2 + 46) * unit -- also from behind, where the tip stands near the middle
+		local x = at.X - (1 - t) * h.side * (WIDE / 2 + (h.behind and 64 or 46)) * unit
 		local y = at.Y - t * (46 * big + h.tall / 2) * unit - (1 - t) * 6 * unit
 		if own then
 			x, y = at.X, at.Y

@@ -109,7 +109,6 @@ return function(kit)
 				kit:letGo(a, true)
 				open[boots]()
 				fill(boots)
-				kit:sound("Bell", boots, 0.3, 110, 1.7)
 				jobs:did(1, boots.Position)
 			end,
 		})
@@ -234,7 +233,6 @@ return function(kit)
 				for k = 1, 3 do
 					candle(shrine, k, true)
 				end
-				kit:sound("Bell", shrine, 0.35, 120, 1.35)
 				jobs:did(2, shrine.Position)
 			end })
 		filling[shrine] = t
@@ -308,7 +306,7 @@ return function(kit)
 		if place.how == "Church" then
 			Effect:FireAllClients("Bell", props.BellRope)
 		else
-			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88)
+			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88, "The big bell")
 			Effect:FireAllClients("PostBell", place.part)
 		end
 	end

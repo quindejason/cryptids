@@ -164,7 +164,6 @@ return function(kit)
 					task.spawn(blast, place)
 				else
 					whole(place)
-					kit:sound("Breaker", place.part, 0.9, 120)
 					jobs:did(2, place.part.Position)
 				end
 			end,

@@ -447,6 +447,7 @@ function Score.step(dt)
 	local where = inMap and id or "Lobby"
 	local gust = where == "Wendigo" and Storm.gust() or 0
 	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
+	Sounds.wind = storm and 1 or gust -- what has a sign has to be heard over it (Sounds.told)
 	for name, volume in inMap and Weather.beds(where, Beds[where]) or Beds[where] do
 		if where == "Yeti" and name == "Blizzard" then
 			volume = storm and 0.85 or 0

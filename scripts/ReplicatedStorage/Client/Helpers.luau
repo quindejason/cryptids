@@ -115,10 +115,10 @@ local function draw(s, now)
 	end
 end
 
-local function clatter(at, many, volume, range)
+local function clatter(at, many, volume, range, told) -- told: there is a sign for it, so the first ones reach as far as that
 	task.spawn(function()
 		for i = 1, many do
-			Sounds.at("Clank", at + V3(math.random() - 0.5, 0, math.random() - 0.5), volume * (1 - 0.55 * i / many), range, 1.45 + 0.75 * math.random())
+			(told and i <= 3 and Sounds.told or Sounds.at)("Clank", at + V3(math.random() - 0.5, 0, math.random() - 0.5), volume * (1 - 0.55 * i / many), range, 1.45 + 0.75 * math.random())
 			task.wait(0.05 + 0.1 * math.random() + 0.012 * i)
 		end
 	end)
@@ -145,7 +145,7 @@ function Helpers.fall(a, b) -- cut or torn: it lies on the ground for a moment
 end
 
 function Helpers.ring(at, monster) -- he is in it: the whole map hears that
-	clatter(at, 11, 1, 900)
+	clatter(at, 11, 1, 900, true)
 	if monster == View.char() then
 		Eyes.shake = math.max(Eyes.shake, 1)
 		Hud.hint("Cans on a string. Everybody heard that")

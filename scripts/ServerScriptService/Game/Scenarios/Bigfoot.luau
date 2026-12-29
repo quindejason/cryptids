@@ -122,7 +122,7 @@ return function(kit)
 		local function begin(i)
 			local o = steps[i]
 			p.part, p.tick, p.second = o.part, o.tick, i > 1
-			kit:noise(o.part, false)
+			o.part:SetAttribute("On", false)
 			p.t = kit:task(o.part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function(who)
 				if steps[i + 1] then
 					stop()
@@ -174,7 +174,7 @@ return function(kit)
 			end
 			local busy = next(p.t.workers) ~= nil
 			if p.part:GetAttribute("On") ~= busy then
-				p.part:SetAttribute("On", busy) -- he hears it (Client/Senses)
+				p.part:SetAttribute("On", busy)
 				if p.tick then
 					p.tick(busy)
 				end
@@ -203,7 +203,6 @@ return function(kit)
 				kit:sound("Crank", winch, 1, 170)
 			end,
 			mend = function()
-				kit:sound("Collapse", jam, 1, 260)
 				kit:sound("Splash", jam, 1, 200)
 				local from, gone = jam:GetPivot(), jam:GetAttribute("Gone")
 				task.spawn(function() -- it gives way, tips, and the water takes it down
@@ -305,7 +304,6 @@ return function(kit)
 				end })
 		end
 		work(pump[broken[1][2]], 2, "Water pump", "Pump", steps, function()
-			kit:sound("TruckStart", pump, 0.7, 150, 1.25)
 			pump:SetAttribute("Volume", 0.4)
 			for _, d in pump:GetDescendants() do
 				if d:IsA("ParticleEmitter") then
@@ -331,7 +329,6 @@ return function(kit)
 	local up, down = leaf:GetAttribute("Up"), leaf:GetAttribute("Gone")
 	for _, p in { lift, props.TruckCrank } do
 		p.Lever:SetAttribute("Rest", p.Lever.CFrame)
-		kit:noise(p, false)
 	end
 	local rod, spindle = Instance.new("Part"), props.TruckCrank.Lever -- the crank stood free in front of the bumper. Under the lever, so it turns and goes with it
 	rod.Name, rod.Shape, rod.Material, rod.Color = "CrankRod", Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(46, 43, 40)
@@ -358,9 +355,8 @@ return function(kit)
 			props.TruckCrank.Lever:Destroy()
 		end
 	end)
-	local crank, winch
+	local winch
 	for _, t in kit.tasks do
-		crank = t.part == props.TruckCrank and t or crank
 		winch = t.part == lift and t or winch
 	end
 	local steps, at = 0, 0
@@ -368,12 +364,6 @@ return function(kit)
 		steps += s.n
 	end
 	kit:everyTick(function(dt)
-		for _, t in { crank, winch } do
-			local busy = not (t == crank and ride.open or t == winch and bridge.open) and next(t.workers) ~= nil
-			if t.part:GetAttribute("On") ~= busy then
-				t.part:SetAttribute("On", busy)
-			end
-		end
 		local want = bridge.open and 1 or 0.96 * winch.step / steps -- the boards come down with every turn
 		if at < want then
 			at = math.min(want, at + 0.35 * dt)

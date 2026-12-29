@@ -1,4 +1,5 @@
 -- Things that happen in a moment: flares, slams, kills, the bell, the bridge.
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -76,10 +77,18 @@ function On.Quiet(position)
 		end
 	end
 end
-function On.Sound(name, position, volume, range, speed, says)
-	range = View.ear(range)
-	local p = Sounds.at(name, position, volume, range, speed)
-	if says then
+function On.Sound(name, position, volume, range, speed, says, done) -- says: false = no word for it. done: a job is finished there (Game/Anywhere)
+	local words = says
+	if says == nil then
+		words = Cues.word(name)
+	end
+	local everywhere = range >= View.Config.Noise.Loud -- the last jobs of a map: everybody knows where that is
+	local work = says ~= nil and says ~= false
+	for _, part in work and {} or CollectionService:GetTagged("Worked") do -- a winch, a bell: what turns or rings while somebody works at it
+		work = work or part:IsA("BasePart") and (part.Position - position).Magnitude < 3
+	end
+	local p = Cues.noise(name, position, words, View.ear(range), { volume = volume, speed = speed, exact = everywhere, work = work, done = done, near = done and 0 or nil, ring = done and 44 or nil })
+	if says and not done then
 		for old in works do
 			if not old.Parent then
 				works[old] = nil
@@ -88,9 +97,6 @@ function On.Sound(name, position, volume, range, speed, says)
 		if p then
 			works[p] = position
 		end
-		Cues.heard(position, says, range)
-	else
-		Cues.sound(name, position, range)
 	end
 end
 
@@ -101,7 +107,7 @@ function On.Voice(name, position, under, wrong, range, who, flat)
 		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
 	end
 	Calls.hear(name, position, wrong, range, who)
-	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5, flat = flat })
+	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.35, flat = flat }) -- 0.18 at the ear beside you, 0.07 at the end of the range (method/sound-levels.md)
 end
 
 -- The body is somewhere else now: black for a moment (getting on the train).
@@ -111,13 +117,6 @@ function On.Blink(look)
 	if look then
 		camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, look)
 	end
-end
-
--- Only the monster sees this, however far away it is: a job is done there. exact: a last job of the map, everybody knows where that is.
--- Until 29 Dec 2026 the Wendigo also read here that somebody had believed one of his voices. Brady: "on wendigo it shouldnt have a indicator for like someone
--- beleived u". He has to see it in what they do.
-function On.Ripple(position, text, exact)
-	Cues.heard(position, text, 1e4, { near = 0, ring = 44, exact = exact })
 end
 
 function On.Released()
@@ -315,8 +314,7 @@ end
 
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
-		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.ear(View.Config.Survivor.Vault.Heard[kind]), { key = char })
+		require(script.Parent.Vault).sound(rootOf(char), kind, false, char)
 	end
 end
 
@@ -329,8 +327,7 @@ end
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
 	local far = loud or Slip[2]
-	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, far * 1.4)
-	Cues.heard(position, Slip[1], far, { ring = 26 })
+	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 26 })
 end
 
 function On.Box(part, name, list)
@@ -1062,7 +1059,7 @@ end
 
 function On.Bell(rope)
 	Sounds.at("Lever", rope, 0.6, 50, 0.8)
-	Sounds.at("Bell", rope, 1.3, 800, 0.8)
+	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, 800, { volume = 1.3, speed = 0.8, exact = true, work = true })
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then

@@ -75,8 +75,9 @@ function Kit:need(least, most)
 end
 
 -- Everyone within range hears it from that spot.
-function Kit:sound(name, at, volume, range, speed, says) -- says: what the monster reads there (Client/Cues), if the sound alone has no word
-	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says)
+-- says: what the monster reads there (Client/Cues), if the sound alone has no word, false = nothing. done: a job is finished there
+function Kit:sound(name, at, volume, range, speed, says, done)
+	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says, done)
 end
 
 -- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
@@ -96,13 +97,6 @@ function Kit:marker(part, label, carrying, icon, him, o)
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
 	end
-end
-
--- The monster hears these while On is true (Client/Noises). says = the word for it, "A machine" if left out
-function Kit:noise(part, on, says)
-	part:SetAttribute("On", on)
-	part:SetAttribute("Says", says or part:GetAttribute("Says"))
-	CollectionService:AddTag(part, "Noise")
 end
 
 function Kit:everyTick(fn)
@@ -307,9 +301,6 @@ function Kit:hands(t, job)
 			a.char:SetAttribute("WorkDone", nil)
 			show(a, false, how)
 			if next(t.workers) == nil then
-				if CollectionService:HasTag(part, "Noise") and part:GetAttribute("On") then
-					part:SetAttribute("On", false) -- nobody is at it: it makes no noise
-				end
 				Effect:FireAllClients("Quiet", part.Position) -- whatever of it is still to be heard (Client/Effects)
 				if job.own then
 					local who = left()
@@ -849,19 +840,16 @@ end
 function Kit:several(list, o)
 	local got, open = 0, {}
 	for _, part in list do
-		self:noise(part, false)
 		local clear = self:marker(part, o.label)
 		local t
 		local function close()
 			open[part] = nil
 			t.remove()
 			clear()
-			part:SetAttribute("On", false)
 		end
 		t = self:task(part, {
 			action = o.action, object = o.object, job = o.job, range = o.range or 10,
 			step = function()
-				part:SetAttribute("On", true)
 				local r = o.ring
 				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
 				if o.step then

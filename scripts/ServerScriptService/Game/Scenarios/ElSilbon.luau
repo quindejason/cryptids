@@ -197,18 +197,15 @@ return function(kit)
 	------------------------------------------------------------ 2. a chime for each note of his whistle
 	local ringing = {} -- chime -> its task
 	for _, chime in chimes do
-		kit:noise(chime, false, "Chimes")
 		local clear = kit:marker(chime, "Chime", nil, "Chime", true, { kind = "Task" })
 		local t
 		open[chime] = function()
 			open[chime] = nil
 			clear()
 			t.remove()
-			chime:SetAttribute("On", false)
 		end
 		t = kit:task(chime, { action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
 			step = function() -- whichever it is, it gives him his next note
-				chime:SetAttribute("On", true)
 				kit:sound("Bell", chime, 0.55, 170, 1.3 * Notes[math.min(jobs.kinds[2].got + 1, 7)])
 			end,
 			done = function()

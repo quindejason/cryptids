@@ -575,11 +575,12 @@ return function(kit)
 		end
 	end
 	Combat.call = function(c, value) -- the Wendigo, with somebody's voice
-		local who, line, spot
+		local who, line, spot, like -- like: somebody who is still out there
 		if type(value) == "table" and type(value.who) == "string" and type(value.line) == "string" and typeof(value.at) == "Vector3" and value.at == value.at then
 			local ours = table.find(said, value.who .. ":" .. value.line)
 			for _, p in missing() do
 				if p.name == value.who and value.line ~= "Thanks" then
+					like = p
 					for _, l in Voices.LostLines do
 						ours = ours or l[1] == value.line
 					end
@@ -592,7 +593,7 @@ return function(kit)
 		if not who then -- a bot, or somebody who only pressed the key
 			local list = missing()
 			local p = list[kit.rng:NextInteger(1, #list)]
-			who, line = p.name, other(Voices.Copied)
+			who, line, like = p.name, other(Voices.Copied), p
 			spot = c.root.Position + c.root.CFrame.LookVector * kit.rng:NextNumber(40, 90)
 		end
 		local way = (spot - c.root.Position) * FLAT
@@ -607,7 +608,9 @@ return function(kit)
 				name = nil -- a real friend's call shows a name. This one doesn't
 			end
 		end
-		Calls.say(Voices.sound(who, line), at, { wrong = true, who = name })
+		-- Under the snow like the one it copies: until 29 Dec 2026 a buried person sounded dull and the copy of the same one clear, and that gave it away
+		local under = like and like.name == who and not like.out and like.place:GetAttribute("Muffle") or 0
+		Calls.say(Voices.sound(who, line), at, { wrong = true, who = name, under = under })
 		table.insert(lures, { at = at, over = os.clock() + LISTENS, seen = {} })
 	end
 
