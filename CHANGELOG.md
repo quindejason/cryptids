@@ -1997,3 +1997,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **No script errors in any of it.**
 - **Not tested:** several real people, a phone, a controller, any sound by ear, the whistle with two real survivors, whole rounds at the new speeds (Bigfoot 16.4, the Yeti 16.6), a hit in the middle of a task on five of the six maps, stop and come back at Krampus's and the Yeti's.
 - **For testers:** `WorkBench.at("BlastingBox")` a few seconds after "Part" says "no BlastingBox tonight": the second part starts later there. Ask again, it isn't a bug in the game.
+
+### 2026-12-29 00:25 ET | bradyf81's Claude (max quality) | 682 is live, the game's page is up to date, next version begun
+- **Brady published version 682** ("Good to publish: 15"). Roblox's version list says so, read at 00:22 ET. Way back: 669.
+- **The page:** only the NEW line changed, read back on the public page. Text in `method/PUBLISHING.md`.
+- **Next version, small on purpose** (Brady, 29 Dec): one clean whistle whose loudness glides (00:09 ET, merged from the film thread), soft human breathing in hiding places (00:19), more and faster skill checks in six kinds (00:21), background sound turned down (00:22: "background noise for the most part should be pretty quiet too, never more than BACKGROUND, unless its smth like yetis blizzard, or environmental stuff that serves a real gameplay purpose or makes it more suspenseful or sacry").
+- **How a miss counts from then on:** nothing extra for five monsters. Krampus's list is what profits: with 2 to 3 misses per task there is nearly always a fresh name on it.
