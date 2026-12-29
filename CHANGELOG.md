@@ -2091,3 +2091,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Limits** (`Config.Length`, minutes, 2 to 7 survivors): 10, 11, 12, 13, 14, 15. Before: 10, 12, 14, 16, 18, 20. The sum, with 50 s of way to each task, is written above the numbers.
 - **The last survivor** gets 75 s for each open task instead of 50, and 140 s for the way out instead of 60 (`Config.Last`), never more than the round has left.
 - **A sum, not a measurement.** To be checked with rounds of bots at 2, 4 and 7 once the tasks are released for the install.
+
+### 2026-12-29 02:40 ET | bradyf81's Claude (Skinwalker): the Skinwalker with the long black hair, rebuilt in Blender
+- **Why:** Brady wants it back as the free look (29 Dec, 01:15 ET).
+- **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
+- **Checked:** 239 moments of all moves for limbs inside each other: none.
+- **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.
