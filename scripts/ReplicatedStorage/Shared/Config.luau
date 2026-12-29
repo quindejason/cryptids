@@ -107,7 +107,6 @@ Config.Noise = {
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Heart = { "A heart", 2000 },
 	Machine = { "A machine", 130 },
 }
 -- One ability is never used right after the other: so many seconds are always in between
@@ -197,10 +196,10 @@ Config.Charms = {
 	},
 }
 
--- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
+-- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.

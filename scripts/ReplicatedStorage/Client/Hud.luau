@@ -561,7 +561,7 @@ function Hud.step(dt)
 				Sounds.play("Type", 0.14)
 			end
 		end
-		showJobs(not (last and monster) and State:GetAttribute("Tasks") or "") -- the last one still has the whole job to do
+		showJobs(State:GetAttribute("Tasks") or "") -- for both sides, also with one left: the monster lost sight of it then (Brady, 29 Dec 2026: "stopped telling me the status of the tasks as the monster")
 		local counted, measured = max > 0 and max < 100, max >= 100
 		progress.Visible = counted or measured
 		goalBar.Visible = measured or max > #ticks
