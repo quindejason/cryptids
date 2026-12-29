@@ -9,6 +9,7 @@
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Between = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Between"))
 local View = require(script.Parent.View)
 local Chain = require(script.Parent.Chain)
 local Faces = require(script.Parent.Faces)
@@ -71,15 +72,26 @@ fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 
 local ray = RaycastParams.new()
 ray.RespectCanCollide = true
+local walls, lookedAt = {}, 0 -- who has a wall in front of them, asked ten times a second: the same question as on the server (Game/Combat)
+local function walled(char, s)
+	if os.clock() - lookedAt > 0.1 then
+		table.clear(walls)
+		lookedAt = os.clock()
+	end
+	if walls[s] == nil then
+		walls[s] = Between.wall(char.PrimaryPart.Position, s.PrimaryPart.Position, ray) ~= nil
+	end
+	return walls[s]
+end
 -- Who stands in front of it, close enough for a blow and not behind a wall: the line may never give away somebody it can't see.
 local function near(char, reach)
 	local camera = workspace.CurrentCamera.CFrame
 	local best, far = nil, reach
+	ray.FilterDescendantsInstances = View.actors() -- people are no wall
 	for _, s in View.actors("Survivor") do
 		local way = s.PrimaryPart.Position - char.PrimaryPart.Position
 		if s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and way.Magnitude < far and (way * Vector3.new(1, 0, 1)).Unit:Dot((camera.LookVector * Vector3.new(1, 0, 1)).Unit) > 0.6 then
-			ray.FilterDescendantsInstances = { char, s }
-			if not workspace:Raycast(camera.Position, s.PrimaryPart.Position - camera.Position, ray) then
+			if not workspace:Raycast(camera.Position, s.PrimaryPart.Position - camera.Position, ray) and not walled(char, s) then
 				best, far = s, way.Magnitude
 			end
 		end
