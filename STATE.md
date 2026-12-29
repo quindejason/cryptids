@@ -94,7 +94,7 @@
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
-**More for survivors to fight back with** (Brady, 29 Dec, second version of the afternoon): pull-downs made for a real chase and many more of them, a smash of its own for every monster, two places for any mix of flares and bandages, the items against single monsters switched off. On `claude/project-thread-mvucl6` with `step3` joined in, being tested in copies, not in the place yet. `method/builds/counterplay.md`.
+**More for survivors to fight back with** (Brady, 29 Dec): two places for any mix of flares and bandages, the items against single monsters off: in `step3` for the next version, played on the Yeti's map only. **Pull-downs are paused for the update after it** and everything that falls is off (`Config.Topples.On = 0`), the trees too: written, never run in Studio, what is left to do is in `method/builds/counterplay.md`.
 
 **Teaching players to fight back** (Brady, 29 Dec): written and tested outside the game, on the branch `claude/project-thread-c5ssz5`, not in the place. `plan/TEACHING.md`.
 

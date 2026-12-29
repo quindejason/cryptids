@@ -2440,3 +2440,7 @@ On the branch `step3`, not in the shared place yet.
 - **Speeds** (14:54): El Silbon 16.7, Wendigo 16.2, Krampus 16.2, Bigfoot 15.8, Yeti 15.3 and burrow 21, Skinwalker 15.1. Gust 1.2 instead of 1.8, and nobody on foot over 18.5: with seven survivors the Wendigo came to 20.7 before, faster than a sprint.
 - **Joined:** six films with a flare (7af44e97), first piece for phones with the first pull-downs (branch `phone`).
 - **Not tested:** by ear, two real players, the last jobs' alarm on five maps, the new speeds in whole rounds.
+
+### 2026-12-29 15:20 ET | bradyf81's Claude (counterplay) | Pushing over trees and pulling things down are off until the next update
+- Brady, 15:12 ET: the pull-downs come with the next update, until then the trees that can be pushed leave the game and the teaching too. `Config.Topples.On` = 0 (it was 0.5 in `step3`). Prompts, rags, bots, the lesson "Pull it down" and the tip "Look for the red rags" all follow that one number.
+- Checked outside Studio only (names, 66 rules). Where the pull-downs stand and what is left to do: `method/builds/counterplay.md`.

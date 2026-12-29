@@ -3,6 +3,14 @@
 Asked for by Brady, 29 Dec 2026 (why, numbers, what was left out: `plan/COUNTERPLAY.md`). Built by the counterplay Claude on `claude/project-thread-mvucl6`.
 **Second version, 29 Dec afternoon.** Brady, 13:36 ET: *"it needs to be easier to do as u run by, like they should get highlighted when ur running towards them and have sum time to plan to pull them down [...] the smash needs to look clean and be integrated well. Keep them but make it clear to the survivor what is and isn't a pulldown and have enough of them that they actually get used"*. 13:43 ET: **the only items are flares and bandages.** 14:17 ET: *"make sure players can hold 2 bandages, 2 flares, 1 flare 1 bandage"*. The six monster items and the cans are asleep, nothing of them is deleted: `Config.Charms.On = 1` and `Config.Helpers.Strings` wake them.
 
+## Where it stands, 29 Dec 2026, 15:20 ET: paused, in the next update
+Brady, 15:12 ET: *"we can do pull downs in the next update but if we do that remove the pushing over trees thats in the game rn. And make sure its not in the tutorial."*
+- **`Config.Topples.On = 0`:** nothing can be pulled down or pushed over, nothing of it stands on a map in a round, and the lessons and tips don't speak of it. 0.5 = only the trees, 1 = everything.
+- **Flares, the bandage and the two places are not touched by it.** They go into the version of tonight.
+- **Written and right outside Studio (66 rules, `lune run tools/counterplay_test.luau`):** all of the pull-downs below. **Never run in Studio:** `PullDowns` and `PullBits` on the maps, the red edge and the sign, the fall, the six smashes, the chases.
+- **To go on:** `counter_copies.sh` makes copies with the switch on. In each, while editing, `StepThree`, and read how far apart they stand. Then, in a round, `CounterBench`: "pulls", "pulls dodge", "chase 10 8", "chase 15 8", "chase 20 8", "chase 30 8", each also with "none" to compare. Look at every smash from the side and through the monster's eyes, and at a phone size.
+- **Then a clip of a chase from both sides goes to Brady, before it goes in.** After their yes: `On = 1`, `StepThree` in the shared place, the lesson "Pull it down" comes back by itself.
+
 ## Pulling down while you run
 1. **Seen in time:** the light edge comes on `Light.Seconds` (2.7 s) of sprinting ahead, only for what lies ahead of you, strongest on the nearest. Calm when nobody runs. (`Client/Pulls`)
 2. **One tap** from 17 studs before it to 10 behind it, at full sprint. No stopping, no turning round. `Topples:ask` waits, at most 1.3 s, until it will come down **behind** the one who pulled: never on them, never in their way.
