@@ -685,6 +685,11 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
+function Actions.Point(a, value) -- where he looks while he whirls the chain (Client/Chain)
+	if a.role == "Cryptid" and a.cast and a.cast.whirl then
+		Combat.point(a, value)
+	end
+end
 function Actions.Second(a, value, more)
 	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
 		Combat.second(a, value, more)

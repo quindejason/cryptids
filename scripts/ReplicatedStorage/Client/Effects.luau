@@ -703,9 +703,9 @@ function On.Alight(monster)
 end
 
 -- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
-function On.Chain(monster, target, from, dir)
+function On.Chain(monster, target, from, dir, turn)
 	if rootOf(monster) then
-		Chain.throw(monster, target, from, dir)
+		Chain.throw(monster, target, from, dir, turn)
 	end
 end
 function On.ChainEnd(monster, victim, at, wall)

@@ -58,7 +58,7 @@ Files.Krampus = {
 	Setting = "A village in the Alps on 5 December, the night before Saint Nicholas. Seven straw costumes stand in the streets.",
 	Lore = "Krampus may take somebody from every house the saint has not been to. Tonight the saint is not coming.",
 	Abilities = {
-		Chain = "He looks at you until he has you, then throws his chain and reels you in. A wall or a tree in the way snaps it.",
+		Chain = "He whirls his chain, throws it where he looks and reels you in. A wall or a tree in the way snaps it.",
 		["The Naughty List"] = "For a few seconds he sees everybody who has just made a mistake at their work. His bells ring loudly meanwhile.",
 	},
 	Passive = "When he stands still his bells are silent, and he looks like one of the costumes.",

@@ -6,7 +6,7 @@
 --                    SlowedUntil          the ground shook, I am slow
 --                    SlamOver             it shook, and something solid stood between him and me
 --                    LostUntil            it chased me and lost me
---                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
+--                    ChainAs, ChainUntil  Krampus and his chain: "Aimed" (he whirls it and looks about my way), "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
@@ -49,10 +49,10 @@ local Signs = {
 	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "Something made him stop counting" },
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
 	Away = { icon = "Check", color = Calm, edge = 0.12, head = "YOU GOT AWAY", line = "It lost sight of you. Catch your breath and stay out of view" },
-	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
+	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it your way. Turn, or get behind something", sound = { "Spotted", 0.4 } },
 	Dive = { icon = "Mothman", high = true, color = Marked, edge = 0.07, head = "HE IS ABOVE YOU", line = "Get under a roof, or jump aside when the circle stops", sound = { "Spotted", 0.5 } },
 	Aside = { icon = "Run", high = true, color = Marked, edge = 0.13, head = "JUMP ASIDE", line = "Out of the circle", sound = { "LowHit", 0.4 } },
-	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
+	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't hit you there" },
 	Lured = { icon = "Check", color = Calm, edge = 0.1, head = "HE GOES FOR THE LAMP", line = "Run while he can't help it" },
 	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He needs a moment. Go" },
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },

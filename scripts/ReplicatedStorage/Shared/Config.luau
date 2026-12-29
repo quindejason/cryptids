@@ -364,7 +364,7 @@ Config.Cryptids = {
 		--   El Silbon 17    counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
 		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
 		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
-		--   Krampus   16.2  the chain from 48 studs, the list
+		--   Krampus   16.2  the chain from 34 studs, the list
 		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
 		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
 		-- 16.4 until then
@@ -502,8 +502,8 @@ Config.Cryptids.Krampus = {
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
-	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after
-	-- them. Miss: seconds until he can walk again after nobody was hit.
+	-- Range: studs, up to there it helps him to aim, all of it from 12 and less and less after that (Chain.share). Far: how much longer the chain is than that, then it falls. Lock: how many degrees beside their body he may be and it still helps. Speed: studs a second. Turn: degrees a second
+	-- that it bends after them. Pad: the two of them for a phone and a controller (Shared/Chain). Miss: seconds until he can walk again after nobody was hit.
 	-- Then somebody is ON the chain (Combat, "link"; modelled on the Deathslinger of Dead by Daylight, see method/monster-styles.md):
 	-- Hold: seconds they can't move at all. Reel: studs a second he pulls them in. Near: closer than this he can't pull them. Pace, Side: what is left of
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
@@ -514,9 +514,9 @@ Config.Cryptids.Krampus = {
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
 	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
-	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
-		Tip = "Look at somebody until the brackets close, then throw. It reels them in. Walls and trees break it" },
+		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
