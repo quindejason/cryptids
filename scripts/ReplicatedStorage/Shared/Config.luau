@@ -274,30 +274,32 @@ function Config.charm(id) -- what tonight's monster can't stand, nil as long as 
 	return Config.Charms.On > 0 and Config.Charms[id or ""] or nil
 end
 
--- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). On = 0 (F2 > Balance): only the trees, to compare. Falls: seconds a tree takes, and
+-- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). THE SWITCH: On = 0 (F2 > Balance too, from the next round on): nothing can be pulled down, nothing of it stands on the map, dead trees are only trees, and the lessons don't speak of it. Falls: seconds a tree takes, and
 -- everything smaller. Half: from this part of the fall on it stops blows and hits him, Catch: until so long after it landed, Shut: and so long no blow goes over it.
 -- Stun: seconds; it shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a
 -- fallen tree closed the way for him for the rest of the night), After: and so long until he can strike.
 -- Tap: one tap counts from so many studs ahead of it to so many behind; Wait: seconds until it is forgotten; Reach: how near they pass it.
 -- Light: it lights up for somebody who runs towards it, so many SECONDS ahead (Brady, 29 Dec 2026: "highlighted when ur running towards them and have sum time to plan")
 Config.Topples = {
-	On = 1, Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
+	On = 0, -- until it has been played (29 Dec 2026, 15:10 ET)
+	Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
 	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
 	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
 	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge", Logs = "Log stack", Hay = "Haystack" },
 }
 
--- The second pocket (Game/Helpers, Client/Helpers), one key: R. Since 29 Dec 2026 there are two things to carry in the whole game: one flare (Q) and one bandage (R), and
--- nothing ever has to be swapped (Brady said yes to that at 14:43 ET). Many: bandages in the chests, for 1 to 7 survivors.
+-- What somebody carries (Shared/Pack): two places, any mix of flares (Q) and bandages (R) (Brady, 29 Dec 2026, 14:17 ET). Each kind has its own key, so there is nothing to choose.
+-- Here: the bandage (Game/Helpers, Client/Helpers). Many: bandages in the chests, for 1 to 7 survivors.
 -- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
 -- Strings = 0: the string of cans is built and tested, but waits for a later update. Extra: strings in the chests for everybody and so many more.
 Config.Helpers = {
-	On = 1, Many = { 1, 1, 2, 2, 3, 3, 4 }, Strings = 0, Extra = 0,
+	On = 1, Many = { 1, 2, 2, 3, 4, 4, 5 }, Strings = 0, Extra = 0,
 	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
 		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
 	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly
 		Tip = "Tie it here. When he walks in, all of you see him", Where = "Stand in a door or between two trees, then tie it" },
 }
+Config.Packed = { Flare = true, [Config.Helpers.Bandage.Name] = true, [Config.Helpers.Cans.Name] = true } -- what goes into one of the two places, not into the hands
 -- What stands on the screen for a thing in the hands (Client/Held), by its name
 Config.Carries = {
 	Bone = "Bring it to the grave", ["Blue paint"] = "Paint a door with it, so that it stays out", Dynamite = "Bring it to the tunnel", Present = "Put it in the boots by a door",

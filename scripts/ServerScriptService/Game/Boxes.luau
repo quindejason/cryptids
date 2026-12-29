@@ -7,9 +7,10 @@
        kit.boxes:list()                        { { box, name } .. } everything that is in them right now
        kit.boxes:clear(name)                   takes every one of these out of the game
      Who has a box open sees its slots (Client/Boxes). The server alone gives things out, one at a time, so two people at the same box can never
-     both get the same thing. Whoever already carries something swaps it. An empty box stays open: nobody has to look into it twice. ]]
+     both get the same thing. Whoever has no place left swaps it (Shared/Pack). An empty box stays open: nobody has to look into it twice. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
+local Pack = require(ReplicatedStorage.Shared.Pack)
 local Ward = require(script.Parent.Ward)
 local Effect = ReplicatedStorage.Remotes.Effect
 local SLOTS, REACH = 8, 13
@@ -91,18 +92,17 @@ function Boxes:take(box, a, i)
 	end
 	local kit = self.kit
 	local pocket = kit:pocket(name)
-	if pocket then -- a flare, what tonight's monster can't stand, or something for the second pocket
-		local had = pocket:held(a)
-		if had == name then
-			kit:hint(a, "You already have one")
+	if pocket then -- a flare or a bandage
+		if not Pack.leaves(a.char, name) then
+			kit:hint(a, "You carry two of these. That is all anybody can carry")
 			return false
 		end
+		local had = Pack.give(a, name)
 		if had then
 			kit:shelf(had)
 		end
 		box.slots[i] = had
 		box.n -= had and 0 or 1
-		pocket:hold(a, name)
 	else
 		local had = a.carrying
 		if had then
@@ -210,7 +210,7 @@ function Boxes:ready(box)
 		for i = 1, SLOTS do
 			local name = box.slots[i]
 			local pocket = name and self.kit:pocket(name)
-			if name and (pocket and pocket:held(a) == nil or not pocket and a.carrying == nil) then
+			if name and (pocket and Pack.count(a.char) < Pack.Most and Pack.leaves(a.char, name) or not pocket and a.carrying == nil) then
 				return i
 			end
 		end

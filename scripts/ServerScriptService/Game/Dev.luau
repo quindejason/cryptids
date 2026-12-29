@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local Balance = require(ReplicatedStorage.Shared.Balance)
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -368,7 +369,7 @@ function Commands.Flare(player)
 	local a = live(player)
 	local kit = round.kit()
 	if a and kit and a.role == "Survivor" then
-		kit.charms:hold(a, "Flare")
+		Pack.give(a, "Flare")
 	end
 end
 
