@@ -34,6 +34,7 @@ for _, l in Voices.CrewLines do
 	Said[Voices.sound("Conductor", l[1])] = l[2]
 end
 
+local WIDE = 380 -- of the words
 local heard = {}
 function Calls.hear(sound, position, wrong, range, who)
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
@@ -41,13 +42,15 @@ function Calls.hear(sound, position, wrong, range, who)
 		return
 	end
 	local long = #Said[sound] > 32 -- two lines. In one line the second half of a long call was never seen
-	local tall = long and 70 or 46
-	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(300, tall) })
-	View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
+	local tall = long and 86 or 56
+	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(WIDE, tall) })
+	local dark = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) }) -- as wide as the words (stepHeard). Without it nobody could read them on snow
+	local _, cloud = View.shade(dark, nil, 30, 1)
+	local scaled = View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
 	local mark = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(4, 4), BackgroundTransparency = 1 }) -- its middle is the tip, and it points down
 	local scale = View.make("UIScale", {}, mark)
 	local function line(side)
-		local l = View.frame(mark, { AnchorPoint = Middle, Position = UDim2.new(0.5, side * 12, 0.5, -10), Size = UDim2.fromOffset(33, 4), Rotation = side * -40, BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
+		local l = View.frame(mark, { AnchorPoint = Middle, Position = UDim2.new(0.5, side * 17, 0.5, -14), Size = UDim2.fromOffset(46, 6), Rotation = side * -40, BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 		return l, View.make("UIStroke", { Color = Color3.new(), Thickness = 1, Transparency = 0.5 }, l)
 	end
 	local left, edge1 = line(-1)
@@ -58,9 +61,9 @@ function Calls.hear(sound, position, wrong, range, who)
 			h.since = -99
 		end
 	end
-	local name = View.tag(box, 14, { Size = UDim2.new(1, 0, 0, 16), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
-	local words = View.say(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 1, -18), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
-	table.insert(heard, { box = box, mark = mark, scale = scale, left = left, right = right, edge1 = edge1, edge2 = edge2, who = who, own = far < 4, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
+	local name = View.tag(box, 17, { Size = UDim2.new(1, 0, 0, 20), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
+	local words = View.say(box, 25, { Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 1, -21), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
+	table.insert(heard, { box = box, unit = scaled, dark = dark, cloud = cloud, mark = mark, scale = scale, left = left, right = right, edge1 = edge1, edge2 = edge2, who = who, own = far < 4, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = far < 4 and 0.3 or 0.15 * math.min(1, far / range) })
 	if #heard > 4 then
 		heard[1].since = -99
 	end
@@ -140,19 +143,19 @@ local function stepHeard(dt)
 		h.mark.Position = UDim2.new(0.5, at.X, 0.5, at.Y)
 		h.mark.Rotation = math.deg(turn(math.atan2(out.Y, out.X) - math.pi / 2, 0, t)) + shake * 6
 		-- the words: over the tip, or beside it towards the middle
-		local x = at.X - (1 - t) * math.clamp(out.X / 0.35, -1, 1) * 186 * unit -- also from behind, where the tip stands near the middle
-		local y = at.Y - t * (34 * big + h.tall / 2) * unit - (1 - t) * 6 * unit
+		local x = at.X - (1 - t) * math.clamp(out.X / 0.35, -1, 1) * (WIDE / 2 + 46) * unit -- also from behind, where the tip stands near the middle
+		local y = at.Y - t * (46 * big + h.tall / 2) * unit - (1 - t) * 6 * unit
 		if own then
 			x, y = at.X, at.Y
 		end
-		x = math.clamp(x, -size.X / 2 + 155 * unit, size.X / 2 - 155 * unit)
+		x = math.clamp(x, -size.X / 2 + (WIDE / 2 + 5) * unit, size.X / 2 - (WIDE / 2 + 5) * unit)
 		h.words.TextXAlignment = (own or t > 0.5) and Enum.TextXAlignment.Center or out.X > 0 and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
 		h.name.TextXAlignment = h.words.TextXAlignment
-		if View.banner and math.abs(x) < 380 * unit and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
-			y = size.Y * -0.245
+		if View.banner and math.abs(x) < 380 * unit and y > size.Y * -0.3 and y < size.Y * -0.06 then -- under the announcement and the tip, never through them. Above it stands the red warning (Client/Warn)
+			y = math.max(at.Y + (h.tall / 2 + 12) * unit, size.Y * -0.08 + h.tall / 2 * unit)
 		end
 		for _, o in taken do
-			if math.abs(o.X - x) < 280 * unit and math.abs(o.Y - y) < (o.Z + h.tall) / 2 * unit - 2 then
+			if math.abs(o.X - x) < (WIDE - 20) * unit and math.abs(o.Y - y) < (o.Z + h.tall) / 2 * unit - 2 then
 				y = o.Y - (o.Z + h.tall) / 2 * unit
 			end
 		end
@@ -163,6 +166,10 @@ local function stepHeard(dt)
 		h.left.BackgroundTransparency, h.right.BackgroundTransparency, h.edge1.Transparency, h.edge2.Transparency = clear, clear, 0.5 + 0.5 * clear, 0.5 + 0.5 * clear
 		h.name.TextTransparency, h.words.TextTransparency = 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear
+		local long = math.max(h.words.TextBounds.X, h.name.TextBounds.X) / h.unit.Scale
+		local side = h.words.TextXAlignment == Enum.TextXAlignment.Center and 0 or h.words.TextXAlignment == Enum.TextXAlignment.Right and 1 or -1
+		h.dark.Size, h.dark.Position = UDim2.new(0, long, 1, -8), UDim2.new(0.5, side * (WIDE - long) / 2, 0.5, 0)
+		h.cloud.ImageTransparency = 0.38 + 0.62 * clear
 	end
 end
 
