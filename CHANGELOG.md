@@ -1943,3 +1943,10 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Click:** Space, a left click, A on a controller, the round button on a phone. Also at Krampus's chain. The key cap shows the mouse.
 - **The line** (`rule` in `Client/Beat`): "Click when the mark is in the orange", with Press or Tap for the others, all the time. A miss now says so in the word above it, the part of a final task stands over that.
 - **The script checker had not looked for wrong names in this container** (its tool could not load Roblox's list and said nothing). It does now, over all scripts: nothing found.
+### 2026-12-28 22:07 ET | bradyf81's Claude (max quality) | Closets and outhouses: every door is there, and has slits you can look through
+- **Why:** the tasks thread made the doors stand open only a crack, so the hider looks through the slits. On four maps those were only painted on, and five outhouses had no door at all.
+- **In the shared place (test, not published):** the door with real slits (`PineGear.ClosetDoor`, 98769976914619) in 12 closets on Bigfoot's map, 11 places on the Wendigo's, 15 closets on the Skinwalker's, 7 places on the Yeti's. The last two had the same door under other mesh ids, so `Swap` didn't find them: matched by size instead. Outhouse door and dead palm of El Silbón (`PuebloOutside`) by `Swap`.
+- **`CinemaBuilders/ForkLatrines`** (from the tasks thread, now for two maps): doors for Bigfoot's `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`.
+- **`art/source/tools/Swap.luau`:** moves `Shut` and `Open` of a door with its new mesh. Without that the pieces of a door came apart when it opened.
+- **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
+- **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
