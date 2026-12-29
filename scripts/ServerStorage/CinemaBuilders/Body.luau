@@ -196,6 +196,21 @@ Specs.BlackIce = setmetatable({ -- Black ice: splinters where he had fur, and so
 	air = { { "Case", V3(0, 0.15, -1.55), "Fog" }, { "Head", V3(0, 2.95, -2.7), "Breath" } },
 }, { __index = Specs.Yeti })
 
+local moths = table.clone(Specs.ElSilbon.on)
+moths.Moth, moths.LeftFore, moths.LeftHind, moths.RightFore, moths.RightHind, moths.HatMoths, moths.Cocoons, moths.CoatMoths = "Head", "Head", "Head", "Head", "Head", "Head", "Head", "UpperTorso"
+local cloth = table.clone(Specs.ElSilbon.soft)
+cloth.LeftFore, cloth.LeftHind, cloth.RightFore, cloth.RightHind, cloth.HatMoths, cloth.CoatMoths = true, true, true, true, true, true
+Specs.Moths = setmetatable({ -- Moth-eaten: a moth where his face was, and light in the sack. art/source/el-silbon-moths. Then CinemaBuilders/NewSack with its own sack
+	on = moths,
+	soft = cloth,
+	hinges = { LeftFore = V3(-0.105, 3.77, -1.265), LeftHind = V3(-0.095, 3.64, -1.235), RightFore = V3(0.105, 3.77, -1.265), RightHind = V3(0.095, 3.64, -1.235) }, -- Client/Living beats the wings round these
+	sheets = {
+		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot" }, "", 1.6, 0.81 },
+		{ { "Moth", "Cocoons" }, "", 2.2, 0.70 }, { { "LeftFore", "LeftHind", "RightFore", "RightHind", "HatMoths", "CoatMoths" }, "", 2.6, 0.29 }, { nil, "", 2.4, 0.66 },
+	},
+	air = { { "UpperTorso", V3(1.2, 1.3, 1.9), "Moths" }, { "Head", V3(0, 4.1, -1.2), "Moths" } },
+}, { __index = Specs.ElSilbon })
+
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
 	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
@@ -289,6 +304,9 @@ local function build(id, file, at, look)
 	for name, on in s.on or {} do
 		local p = model[name]
 		put("Weld", { Part0 = model[on], Part1 = p, C0 = model[on].CFrame:ToObjectSpace(p.CFrame) }, p)
+		if s.hinges and s.hinges[name] then
+			p:SetAttribute("Hinge", model[on].CFrame:PointToObjectSpace(at * s.hinges[name]))
+		end
 	end
 	local hull = put("Part", {
 		Name = "Hull", Size = s.hull[1], CFrame = at * CF(s.hull[2]), Transparency = 1, CastShadow = false, Massless = true, CanQuery = false, CanTouch = false,

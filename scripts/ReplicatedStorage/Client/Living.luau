@@ -68,7 +68,15 @@ Kinds.Soot = function()
 		Acceleration = V3(0, 1.8, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.16), NumberSequenceKeypoint.new(1, 1.3) }), Transparency = fades(0.45, 0.7, 0.4), Rate = 8,
 	}
 end
-local BIG = { Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
+-- small moths that can't leave the light alone
+Kinds.Moths = function()
+	return {
+		Texture = "rbxassetid://80589259720352", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(18, 30), FlipbookStartRandom = true,
+		Color = ColorSequence.new(rgb(196, 214, 168)), LightInfluence = 0.7, LightEmission = 0.1, Lifetime = NumberRange.new(1.2, 2.8), Speed = NumberRange.new(0.8, 2.4), SpreadAngle = Vector2.new(180, 180), Drag = 0.4,
+		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-140, 140), Size = NumberSequence.new(0.2, 0.1), Transparency = fades(0.05, 0.15), Rate = 4,
+	}
+end
+local BIG = { Moths = 7, Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
 
 local function smooth(a, b, x)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -95,6 +103,9 @@ local Lives = {
 	Coal = function(b, t) -- a fire that draws: it flickers, and it breathes in through the door
 		return 0.80 + 0.13 * math.sin(t * 1.5) + 0.17 * math.noise(t * 5.5, 3) + 0.10 * math.noise(t * 13, 9)
 	end,
+	Moths = function(b, t) -- a light in a sack, and wings that cross it
+		return 0.80 + 0.12 * math.sin(t * 0.8) + 0.22 * math.noise(t * 4.5, 21) - 0.25 * math.clamp(math.noise(t * 9, 5) - 0.25, 0, 1)
+	end,
 	BlackIce = function(b, t) -- a headlamp whose battery is nearly gone: it burns steadily, stutters, goes out, and is there again
 		local gone = t - b.dark
 		if gone > b.rest then
@@ -104,17 +115,17 @@ local Lives = {
 	end,
 }
 
--- pieces that move by themselves: body, the joint of the piece, what is known of the body, the time
+-- pieces that move by themselves: what is known of the body, the joint of the piece, the time, how it is joined at rest, the piece
 local Moves = {
-	Grip = function(b, weld, t) -- whoever is in there shakes the bars, gives up, and begins again. Harder while it flares
+	Grip = function(b, weld, t, grip) -- whoever is in there shakes the bars, gives up, and begins again. Harder while it flares
 		local gone = t - b.shook
 		if gone > b.calm then
 			b.shook, b.calm, gone = t, 3 + 5 * math.random(), 0
 		end
 		local k = math.max(gone < 1.1 and math.sin(gone / 1.1 * math.pi) or 0, math.min(1, b.heat))
-		weld.C0 = b.grip * CFrame.new(0.012 * math.sin(t * 31) * k, -0.035 * (1 - k) + 0.02 * math.sin(t * 23) * k, 0.045 * math.sin(t * 27) * k)
+		weld.C0 = grip * CFrame.new(0.012 * math.sin(t * 31) * k, -0.035 * (1 - k) + 0.02 * math.sin(t * 23) * k, 0.045 * math.sin(t * 27) * k)
 	end,
-	Climber = function(b, weld, t) -- three knocks on the ice from inside, slowly. Then nothing for so long that you think you imagined it. While he roars they hammer on it
+	Climber = function(b, weld, t, grip) -- three knocks on the ice from inside, slowly. Then nothing for so long that you think you imagined it. While he roars they hammer on it
 		local gone = t - b.shook
 		if gone > b.calm then
 			b.shook, b.calm, gone = t, 6 + 7 * math.random(), 0
@@ -122,9 +133,31 @@ local Moves = {
 		local slow = gone < 1.65 and math.max(0, math.sin((gone % 0.55) / 0.55 * math.pi * 2 - 0.6)) or 0
 		local wild = math.min(1, b.heat) * math.abs(math.sin(t * 15))
 		local k = math.max(slow * slow, wild)
-		weld.C0 = b.grip * CFrame.new(0, 0.012 * math.sin(t * 0.8), 0.03 - 0.085 * k) * CFrame.Angles(math.rad(-1.6 * k), math.rad(1.2 * math.sin(t * 0.5)), 0)
+		weld.C0 = grip * CFrame.new(0, 0.012 * math.sin(t * 0.8), 0.03 - 0.085 * k) * CFrame.Angles(math.rad(-1.6 * k), math.rad(1.2 * math.sin(t * 0.5)), 0)
 	end,
 }
+-- the moth on his face. Folded, its wings lie down over his cheeks. Now and then they shiver. When he whistles or strikes they are thrown open, and on the
+-- hind ones are two eyes as large as saucers: under the brim of his hat that makes a second, larger face
+local function wing(side, far)
+	return function(b, weld, t, grip, piece)
+		if t ~= b.winged then -- once a frame, whichever wing comes first
+			local dt = math.min(0.1, t - (b.winged or t))
+			b.winged = t
+			local want = math.clamp(b.heat * 2.4, 0, 1)
+			b.open = (b.open or 0) + (want - (b.open or 0)) * (1 - math.exp(-dt * (want > (b.open or 0) and 22 or 4.5)))
+			local gone = t - b.shook
+			if gone > b.calm then
+				b.shook, b.calm, gone = t, 3 + 5 * math.random(), 0
+			end
+			b.shiver = gone < 0.7 and math.sin(gone / 0.7 * math.pi) or 0
+		end
+		local open = b.open + 0.07 * b.shiver * (1 + math.sin(t * 46)) + 0.10 * b.open * math.sin(t * 24)
+		local bend = 0.22 * b.open + 0.10 * b.shiver * math.sin(t * 46 + far) + 0.30 * b.open * math.sin(t * 24 + 1)
+		local at = CFrame.new(piece:GetAttribute("Hinge") or Vector3.zero)
+		weld.C0 = at * CFrame.Angles(0, side * bend, side * math.rad(far) * open) * at:Inverse() * grip
+	end
+end
+Moves.LeftFore, Moves.LeftHind, Moves.RightFore, Moves.RightHind = wing(-1, 80), wing(-1, 56), wing(1, 80), wing(1, 56)
 
 local function known(body)
 	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, look = body:GetAttribute("Look"), dark = 0, rest = 3, shook = 0, calm = 2, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
@@ -145,11 +178,12 @@ local function known(body)
 	if core then
 		b.core, b.size = core, core.Size
 	end
+	b.moves = {}
 	for name, how in Moves do
 		local p = body:FindFirstChild(name)
 		for _, w in p and body:GetDescendants() or {} do
 			if w:IsA("Weld") and w.Part1 == p then
-				b.moves, b.joint, b.grip = how, w, w.C0
+				table.insert(b.moves, { how, w, w.C0, p })
 			end
 		end
 	end
@@ -269,9 +303,16 @@ function Living.step(dt)
 				b.core.Size = b.size * (1 + 0.075 * knock + 0.05 * b.heat)
 			end
 		end
-		if b.moves and whole > 0.05 and away < 60 then
-			b.moves(b, b.joint, os.clock())
+		if whole > 0.05 and away < 60 then
+			for _, m in b.moves do
+				m[1](b, m[2], os.clock(), m[3], m[4])
+			end
+		elseif b.moving then -- as it was made: in the hunt nothing on it stands out further than on the free one
+			for _, m in b.moves do
+				m[2].C0 = m[3]
+			end
 		end
+		b.moving = whole > 0.05 and away < 60
 		for _, a in b.airs do
 			a[1].Enabled = whole > 0.05 and away < 60 and not (mine and a[4] ~= "Sparks") -- not in front of its own eyes
 			a[1].Rate = a[2] * (1 + (a[3] - 1) * math.min(1, b.heat)) * whole
