@@ -29,7 +29,7 @@ end
 
 return function(kit)
 	local props = kit.props
-	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }) -- 9 of each on the map. The wires are quicker: nothing to fetch
+	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }) -- more slides than wires: they bury the line. 9 of each on the map
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end

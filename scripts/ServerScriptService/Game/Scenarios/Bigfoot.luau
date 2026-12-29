@@ -75,7 +75,7 @@ end
 
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }) -- the pumps are quicker: the winches are heavy in a big lobby
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }) -- more jams than pumps: they are what dams the creek. 9 places of each on the map
 	local big = kit.n >= BIG
 	Anywhere.scent(kit)
 	Scent.new(kit) -- his second ability: from now on it remembers where they walk

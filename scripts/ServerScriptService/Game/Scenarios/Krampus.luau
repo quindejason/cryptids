@@ -57,7 +57,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	Naughty.new(kit)
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }) -- 13 places of each on the map. The shrines are quicker: nothing to fetch
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }) -- more boots than shrines: they are what keeps him from the houses. 13 places of each on the map
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()

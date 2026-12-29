@@ -19,7 +19,6 @@ local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local TURN = 1 -- seconds: turn somebody around who walks in circles
 local ANSWERS, AT_ONCE = 150, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
 local LONELY = 75 -- nobody found for so long: the nearest one calls, and it carries across the map
@@ -40,7 +39,7 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire", most = 6 } }) -- 7 fires on the map, so the rest for a big lobby is people. The fires are quicker: nobody has to be heard first
+	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire" } }) -- more people than fires (Brady, 29 Dec 2026)
 	local need, souls = jobs.kinds[2].need, jobs.kinds[1].need -- at the start
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
@@ -474,12 +473,13 @@ return function(kit)
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)
 			p.out = true -- nothing muffles them, wherever they are
-			p.task = kit:task(p.root, {
-				action = "Turn them around", object = p.name, hold = TURN, range = 9, counts = true,
-				done = function()
-					free(p)
-				end,
-			})
+			p.task = kit:task(p.root, { action = "Calm them down", object = p.name, job = "Calm", range = 9, step = function(n, all)
+				if n == math.floor(all / 2) then
+					speak(p, other({ "Hands", "Leave", "Light" }), 60)
+				end
+			end, done = function()
+				free(p)
+			end })
 		end
 		if p.kind == "Wandering" then
 			p.root.Anchored = false
@@ -488,9 +488,28 @@ return function(kit)
 			task.spawn(function()
 				local turn = kit.rng:NextNumber(0, 6)
 				while on() and not p.state do
+					local by = next(p.task.workers)
+					if by then -- somebody holds them and talks to them: they stand still and look at who it is
+						if p.held ~= by then
+							p.held, p.root.Anchored = by, true
+							animate(p, "idle")
+							local at = p.root.Position
+							p.root.CFrame = CFrame.lookAt(at, Vector3.new(by.root.Position.X, at.Y, by.root.Position.Z))
+						end
+						task.wait(0.15)
+						continue
+					elseif p.held then
+						p.held, p.root.Anchored = nil, false
+						p.root:SetNetworkOwner(nil)
+						animate(p, "walk")
+					end
 					turn += 0.5
 					p.hum:MoveTo(p.place.Position + Vector3.new(math.cos(turn), 0, math.sin(turn)) * 12)
-					task.wait(0.9)
+					for _ = 1, 6 do -- as long as nobody takes hold of them
+						if not next(p.task.workers) then
+							task.wait(0.15)
+						end
+					end
 				end
 				p.hum.WalkSpeed = 11
 			end)
