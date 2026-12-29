@@ -60,10 +60,10 @@ Large.List = {
 		{ "The inn", "Inn", room = true },
 		{ "The workshop", "Workshop", room = true },
 		{ "The bakery", "Bakery", room = true },
-		{ "The family houses (star, moon, heart, fish, key, bell, boot)", "Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", room = true },
+		{ "The family houses (star, moon, heart, fish, key, bell, boot)", "Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", room = true, wide = 12 },
 		{ "The forester's house, the alpine hut and the mill", "Forester", "Hut", "Mill", room = true, wide = 20 },
 		{ "The five hay barns", "Barn1", "Barn2", "Barn3", "Barn4", "Barn5", room = true },
-		{ "The covered bridge", "CoveredBridge", room = true },
+		{ "The covered bridge", "CoveredBridge", room = true, deep = true },
 		{ "The snowed-in bus", "Bus", room = true },
 		{ "Cliffs and the biggest rocks", "CliffSnow", "RockSnow3", high = 11 },
 	},
@@ -225,6 +225,14 @@ function Large.mark(map, id)
 		local folder = map:FindFirstChild(name)
 		if folder then
 			look(folder)
+			for i, line in ipairs(list) do
+				for _, d in line.deep and folder:GetDescendants() or {} do -- it stands in the group of something else that is large
+					local b = d:IsA("BasePart") and fits(d, names[i]) and box(d, line)
+					if b then
+						take(i, b)
+					end
+				end
+			end
 		end
 	end
 	local text = {}
