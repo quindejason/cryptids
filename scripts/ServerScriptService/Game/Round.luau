@@ -22,6 +22,7 @@ local Second = require(script.Parent.Second)
 local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
@@ -378,6 +379,8 @@ function Round.playOne()
 	end
 
 	-- 3. Roll the cryptid
+	local look = Purse.look(monster, id) or test("TestLook") -- what the roll, the films and the body show (Shared/Looks.body)
+	State:SetAttribute("Look", look)
 	State:SetAttribute("Cryptid", id)
 	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
@@ -411,7 +414,9 @@ function Round.playOne()
 	bodies = addSurvivor
 	-- Whoever was picked is given the creature's body in place of their own.
 	local function addCryptid(player, name)
-		local body = ReplicatedStorage.Cryptids[id]:Clone()
+		local wears = Purse.look(player, id) or not player and look or nil
+		local body = Looks.body(id, wears):Clone()
+		body:SetAttribute("Look", wears)
 		body.Name = player and player.Name or "Cryptid"
 		body.PrimaryPart.Anchored = true
 		-- Everybody has everybody's body all the time. A device with little memory drops what is more than 64 studs from its focus: the

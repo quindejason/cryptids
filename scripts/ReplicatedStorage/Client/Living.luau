@@ -1,0 +1,193 @@
+--[[ The monster looks for Robux that have a body of their own (ReplicatedStorage.LookBodies, made in Blender, Shared/Looks.body) are alive: what burns in
+     them beats, breathes and flares up. A body says so itself, with the tag "LivingLook" and the attribute Look, so it works on the real monster, in the
+     roll, in a film, at the end of a round and in the shop.
+       Living.flare(body, much)     it flares up: 1 = as hard as it can (a scream, a kill), 0.4 = a blow. Fades by itself
+       Living.took(monster, victim) its own version of the moment in the finisher. True if it has one, then Client/Effects leaves out the plain one
+       Living.step(dt)              every frame
+     Nobody may be easier or harder to see for what they bought (Brady's rule: looks only): nothing here gives light in the hunt but one flash in a kill, all
+     sounds are the ones every Wendigo makes, and for other players the fire sinks to a dull glow beyond NEAR. Its owner always sees it in full. ]]
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+local View = require(script.Parent.View)
+
+local Living = {}
+local V3, rgb = Vector3.new, Color3.fromRGB
+local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
+local NEAR, FAR = 28, 60 -- studs: up to here the fire is whole, from there on it only smoulders
+local DULL = 0.16
+local FIRE = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 214, 128)), ColorSequenceKeypoint.new(0.35, rgb(255, 122, 36)), ColorSequenceKeypoint.new(1, rgb(110, 22, 10)) })
+local bodies = {} -- body -> what is known of it
+
+local function fades(a, b, at)
+	return NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, a), NumberSequenceKeypoint.new(at or 0.6, b), NumberSequenceKeypoint.new(1, 1) })
+end
+local Kinds = {
+	-- the fire round its heart, seen through the ribs
+	Heart = function()
+		return {
+			Texture = View.Art.Flame, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = FIRE, LightEmission = 0.9, LightInfluence = 0,
+			Lifetime = NumberRange.new(0.35, 0.65), Speed = NumberRange.new(1, 2.2), SpreadAngle = Vector2.new(16, 16), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.4, 0.75), NumberSequenceKeypoint.new(1, 0.2) }),
+			Transparency = fades(0.25, 0.45), Rotation = NumberRange.new(-14, 14), LockedToPart = true, Rate = 9,
+		}
+	end,
+	-- a tongue of fire that licks from a tip of the antlers or a shoulder
+	Lick = function()
+		return {
+			Texture = View.Art.Flame, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = FIRE, LightEmission = 0.85, LightInfluence = 0,
+			Lifetime = NumberRange.new(0.3, 0.6), Speed = NumberRange.new(0.8, 1.8), SpreadAngle = Vector2.new(10, 10), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.35, 0.36), NumberSequenceKeypoint.new(1, 0.08) }),
+			Transparency = fades(0.2, 0.5), Rotation = NumberRange.new(-12, 12), LockedToPart = true, Rate = 7,
+		}
+	end,
+	-- sparks that come loose and drift behind it as it runs
+	Sparks = function()
+		return {
+			Texture = SPARK, Color = FIRE, LightEmission = 0.8, LightInfluence = 0, Lifetime = NumberRange.new(0.8, 2.1), Speed = NumberRange.new(0.6, 2.4), SpreadAngle = Vector2.new(70, 70), Drag = 0.6,
+			Acceleration = V3(0, 2.6, 0), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.6, 0.07), NumberSequenceKeypoint.new(1, 0) }), Transparency = NumberSequence.new(0, 0.3), Rate = 8,
+		}
+	end,
+}
+local BIG = { Heart = 5, Lick = 6, Sparks = 5 } -- how many times as many while it flares
+
+local function smooth(a, b, x)
+	local t = math.clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+-- two knocks and a rest, like a heart: t from 0 to 1 is one beat
+local function beat(t)
+	local a, b = (t - 0.10) / 0.055, (t - 0.34) / 0.075
+	return math.exp(-a * a) + 0.62 * math.exp(-b * b)
+end
+
+local function known(body)
+	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
+	for _, d in body:GetDescendants() do
+		if d:IsA("SurfaceAppearance") and d.EmissiveStrength > 0 then
+			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core" })
+		elseif d:IsA("Attachment") and d:GetAttribute("Air") and not b.framed then
+			local kind = d:GetAttribute("Air")
+			local e = Instance.new("ParticleEmitter")
+			for k, v in Kinds[kind]() do
+				e[k] = v
+			end
+			e.Name, e.Parent = "Burns", d
+			table.insert(b.airs, { e, e.Rate, BIG[kind], kind })
+		end
+	end
+	local core = body:FindFirstChild("Core")
+	if core then
+		b.core, b.size = core, core.Size
+	end
+	bodies[body] = b
+	return b
+end
+
+function Living.flare(body, much)
+	local b = body and (bodies[body] or CollectionService:HasTag(body, "LivingLook") and known(body))
+	if b then
+		b.heat = math.max(b.heat, much)
+	end
+end
+
+local function part(at, size, long)
+	local p = View.make("Part", { Name = "Took", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = size, CFrame = CFrame.new(at) }, workspace)
+	Debris:AddItem(p, long)
+	return p
+end
+-- The Wendigo drives its antlers into the ground round somebody, and they freeze (Client/Effects, iceUp). This one sets the snow on fire instead: a ring of
+-- flame runs out along the ground, and whoever lies in it turns to coal with the embers still in them. As long, as loud and as large as the ice.
+local function burnUp(monster, victim)
+	local root = victim.PrimaryPart
+	local head = victim:FindFirstChild("Head") or root
+	local mid = head.Position
+	Living.flare(monster, 1)
+	local p = part(mid, V3(4, 0.4, 4), 3.4)
+	local function out(many, props)
+		props.Rate, props.EmissionDirection = 0, Enum.NormalId.Top
+		View.make("ParticleEmitter", props, p):Emit(many)
+	end
+	for i = 0, 11 do -- the ring: twelve flames that run outwards
+		local a = i / 12 * math.pi * 2
+		local way = V3(math.cos(a), 0, math.sin(a))
+		local f = part(mid + way * 1.2 - V3(0, 0.3, 0), V3(0.7, 0.2, 0.7), 2.2)
+		local e = View.make("ParticleEmitter", {
+			Texture = View.Art.Flame, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = FIRE, LightEmission = 0.85, LightInfluence = 0, Rate = 26,
+			Lifetime = NumberRange.new(0.28, 0.55), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(8, 8), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.4, 1.5), NumberSequenceKeypoint.new(1, 0.3) }),
+			Transparency = fades(0.1, 0.4), Rotation = NumberRange.new(-10, 10), EmissionDirection = Enum.NormalId.Top,
+		}, f)
+		TweenService:Create(f, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = f.Position + way * 3.4 }):Play()
+		task.delay(0.6, function()
+			e.Enabled = false
+		end)
+	end
+	out(60, { Texture = SPARK, Color = FIRE, LightEmission = 0.9, LightInfluence = 0, Lifetime = NumberRange.new(0.6, 2), Speed = NumberRange.new(9, 26), SpreadAngle = Vector2.new(62, 62), Drag = 2, Acceleration = V3(0, -14, 0), Size = NumberSequence.new(0.2, 0.03) })
+	out(14, {
+		Texture = SMOKE, Color = ColorSequence.new(rgb(38, 32, 30)), LightInfluence = 1, Lifetime = NumberRange.new(0.9, 2), Drag = 4, Speed = NumberRange.new(5, 14), SpreadAngle = Vector2.new(82, 82), Size = NumberSequence.new(1.6, 5),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }),
+	})
+	local light = View.make("PointLight", { Color = rgb(255, 128, 50), Range = 14, Brightness = 3, Shadows = false }, p)
+	TweenService:Create(light, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+	if victim ~= View.char() then -- they glow, and go out: named Ice, because Effects takes it off again under that name
+		local skin = View.make("Highlight", { Name = "Ice", Adornee = victim, FillColor = rgb(255, 120, 40), FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, victim)
+		TweenService:Create(skin, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FillTransparency = 0.35 }):Play()
+		task.delay(0.4, function()
+			TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { FillColor = rgb(16, 12, 11), FillTransparency = 0.22 }):Play()
+		end)
+	end
+end
+
+local Took = { Ember = burnUp }
+function Living.took(monster, victim)
+	local own = monster and Took[monster:GetAttribute("Look")]
+	if not (own and CollectionService:HasTag(monster, "LivingLook") and victim and victim.PrimaryPart) then
+		return false
+	end
+	own(monster, victim)
+	return true
+end
+
+function Living.step(dt)
+	local me, eye = View.char(), workspace.CurrentCamera.CFrame.Position
+	for _, body in CollectionService:GetTagged("LivingLook") do
+		if not bodies[body] and (body:IsDescendantOf(workspace) or body:FindFirstAncestorWhichIsA("ViewportFrame")) then
+			known(body)
+		end
+	end
+	for body, b in bodies do
+		if not body.Parent then
+			bodies[body] = nil
+			continue
+		end
+		local root = body.PrimaryPart
+		if not root then
+			continue
+		end
+		local away = b.framed and 0 or (root.Position - eye).Magnitude
+		if away > 220 then
+			continue
+		end
+		local speed = b.framed and 0 or root.Anchored and 0 or root.AssemblyLinearVelocity.Magnitude
+		b.pace += (math.clamp(speed / 20, 0, 1) - b.pace) * math.min(1, dt * 1.5)
+		b.heat = math.max(0, b.heat - dt * 0.75)
+		b.phase = (b.phase + dt * (0.85 + 0.9 * b.pace + 0.9 * b.heat)) % 1
+		local knock = beat(b.phase)
+		local mine = body == me
+		local whole = (mine or b.framed or not body:GetAttribute("Role")) and 1 or DULL + (1 - DULL) * (1 - smooth(NEAR, FAR, away)) -- without a Role it is in a film or in the roll
+		local glow = (0.62 + 0.38 * knock + 1.5 * b.heat) * whole
+		if math.abs(glow - b.shown) > 0.02 then
+			b.shown = glow
+			for _, s in b.skins do
+				s[1].EmissiveStrength = s[2] * (s[3] and glow or 0.35 * whole + 0.65 * glow) -- the skin follows its heart, less
+			end
+			if b.core then
+				b.core.Size = b.size * (1 + 0.075 * knock + 0.05 * b.heat)
+			end
+		end
+		for _, a in b.airs do
+			a[1].Enabled = away < FAR and not (mine and a[4] ~= "Sparks") -- not in front of its own eyes
+			a[1].Rate = a[2] * (1 + (a[3] - 1) * math.min(1, b.heat)) * (whole < 1 and whole or 1)
+		end
+	end
+end
+
+return Living

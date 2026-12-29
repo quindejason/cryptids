@@ -192,6 +192,13 @@ function Purse.over(winner)
 	end
 end
 
+-- What this player wears as this monster, or nil
+function Purse.look(player, id)
+	local r = player and Save.get(player)
+	local key = r and r.skins[id]
+	return key and r.owns[key] and Looks.Monsters[key] and Looks.Monsters[key].For == id and key or nil
+end
+
 -- The light in their hand is drawn by the screens (Client/Night), so for a survivor only the name goes on the body
 function Purse.dress(actor, id)
 	local r = actor.player and Save.get(actor.player)
@@ -202,9 +209,8 @@ function Purse.dress(actor, id)
 	else
 		local ends = r.skins.Catch -- what happens when they catch somebody (Client/Catches)
 		actor.char:SetAttribute("Catch", ends and r.owns[ends] and Looks.Catches[ends] and ends or nil)
-		local key = r.skins[id]
-		local look = key and r.owns[key] and Looks.Monsters[key]
-		if look and look.For == id then
+		local key = Purse.look(actor.player, id)
+		if key then
 			Looks.wear(actor.char, key)
 		end
 	end

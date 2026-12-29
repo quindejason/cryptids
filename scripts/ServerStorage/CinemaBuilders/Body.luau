@@ -147,6 +147,23 @@ Specs.LochNess = {
 	eyes = { V3(0.53, 0.88, -0.58), V3(-0.53, 0.88, -0.58) }, -- from the joint of the head
 }
 
+-- A look with a body of its own (Shared/Looks.body): require(this)("Wendigo", model, "Ember"). It stands, moves and is hit exactly like the plain one, so it
+-- takes over everything and only says what is different. sheets: which part wears which picture, and the picture of what glows on it (red = how much; the
+-- colour comes from the skin itself). air: where something burns, { part, place, kind } (Client/Living)
+local FUR, BONE, SKIN = { "Mane", "HipFur", "LeftShinFur", "RightShinFur" }, { "Head", "Antlers" }, nil
+Specs.Ember = setmetatable({
+	on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot", Core = "UpperTorso" },
+	soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, UpperTorso = true }, -- the cage of its ribs is hollow: seen from inside too
+	sheets = { -- art/source/wendigo-ember/paint.py. Ids: after the upload
+		{ FUR, "", 1.4 }, { BONE, "", 2 }, { SKIN, "", 2 }, { { "Core" }, "", 3 },
+	},
+	air = {
+		{ "Core", V3(0, 1.5, -0.1), "Heart" }, { "Core", V3(0, 1.9, 0.2), "Sparks" },
+		{ "Antlers", V3(-1.71, 4.97, 0.8), "Lick" }, { "Antlers", V3(1.86, 4.89, 0.67), "Lick" }, { "Antlers", V3(1.16, 5.2, -0.7), "Lick" }, { "Antlers", V3(-1.26, 5.01, -0.64), "Lick" },
+		{ "UpperTorso", V3(0, 2.6, 0.8), "Sparks" },
+	},
+}, { __index = Specs.Wendigo })
+
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
 	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
@@ -164,8 +181,8 @@ local function put(class, props, into)
 	return i
 end
 
-local function build(id, file, at)
-	local s = assert(Specs[id], "No measurements for " .. id)
+local function build(id, file, at, look)
+	local s = assert(Specs[look or id], "No measurements for " .. (look or id))
 	local raw = file:Clone()
 	if s.scale then
 		raw:ScaleTo(s.scale)
@@ -253,6 +270,20 @@ local function build(id, file, at)
 		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,
 		DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
 	}, model)
+	for _, sheet in s.sheets or {} do
+		for _, p in model:GetChildren() do
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			local here = sheet[1] and table.find(sheet[1], p.Name) or not sheet[1] and p.Name ~= "Core" and not table.find(FUR, p.Name) and not table.find(BONE, p.Name)
+			if skin and here and sheet[2] ~= "" then
+				skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
+			end
+		end
+	end
+	for _, a in s.air or {} do
+		local spot = put("Attachment", { Name = "Air" }, model[a[1]])
+		spot.WorldCFrame = at * CF(a[2])
+		spot:SetAttribute("Air", a[3])
+	end
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	if s.grow then
 		model:ScaleTo(s.grow)
@@ -266,17 +297,23 @@ local function build(id, file, at)
 	return model
 end
 
-return function(id, file)
+return function(id, file, look)
 	if not PhysicsService:IsCollisionGroupRegistered("CryptidSkin") then
 		PhysicsService:RegisterCollisionGroup("CryptidSkin")
 	end
 	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
 		PhysicsService:CollisionGroupSetCollidable("CryptidSkin", group.name, false)
 	end
-	local model = build(id, file, CF(0, Specs[id].tall, 0))
+	local model = build(id, file, CF(0, Specs[id].tall, 0), look)
 	local folder = ReplicatedStorage.Cryptids
-	if folder:FindFirstChild(id) then
-		folder[id]:Destroy()
+	if look then
+		folder = ReplicatedStorage:FindFirstChild("LookBodies") or put("Folder", { Name = "LookBodies" }, ReplicatedStorage)
+		model.Name = look
+		model:SetAttribute("Look", look)
+		model:AddTag("LivingLook")
+	end
+	if folder:FindFirstChild(model.Name) then
+		folder[model.Name]:Destroy()
 	end
 	model.Parent = folder
 	return model

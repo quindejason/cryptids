@@ -601,7 +601,7 @@ local function thing(look)
 		end
 		return model, CFrame.lookAt(Vector3.new(1.4, 1.4, -5.4), Vector3.new(0, 0.7, 0))
 	elseif look.For then
-		local from = ReplicatedStorage:WaitForChild("Cryptids"):FindFirstChild(look.For)
+		local from = Looks.body(look.For, look.Key)
 		if not from then
 			return model, CFrame.new(0, 0, 8)
 		end

@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
+local Looks = require(game:GetService("ReplicatedStorage").Shared.Looks)
 local V3, CF = Vector3.new, CFrame.new
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
@@ -56,7 +57,7 @@ function Closing.play(id, how)
 	end
 	stage.cloud = cloud
 	function stage.monster(at, facing)
-		local body = ReplicatedStorage.Cryptids:FindFirstChild(id)
+		local body = Looks.body(id, View.State:GetAttribute("Look"))
 		if not body then
 			return nil
 		end

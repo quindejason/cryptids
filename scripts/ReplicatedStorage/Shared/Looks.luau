@@ -7,6 +7,8 @@
        Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys } }     several at once. Only offered while it is the cheaper way (Looks.worth)
        Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
        Looks.wear(body, name)     puts a monster's look on a body (the server on the real one, the screens on their pictures)
+       Looks.body(id, name)       the body to copy for this monster in this look: one of its own (ReplicatedStorage.LookBodies, tag LivingLook, alive in
+                                  Client/Living), or the plain one, on which Looks.wear lays the colours
        Looks.beam(name)           colour and how strong, so that every colour is as bright to the eye as the plain one
        Looks.shape(name)          how wide its beam is (degrees), how much dimmer for that, and whether it is a flame that flickers
      Nothing here has to do with being the monster or its odds: that is the odds menu at the left (Brady, 28 Dec 2026, Client/Odds).
@@ -181,8 +183,16 @@ function Looks.breathe(body, air)
 	end
 	e.Parent = at
 end
+function Looks.body(id, key)
+	local store = game:GetService("ReplicatedStorage")
+	local own = key and Looks.Monsters[key] and Looks.Monsters[key].For == id and store:FindFirstChild("LookBodies")
+	return own and own:FindFirstChild(key) or store:WaitForChild("Cryptids"):FindFirstChild(id)
+end
 -- key nil: back to how it was made
 function Looks.wear(body, key)
+	if body:HasTag("LivingLook") then -- it was made like this
+		return
+	end
 	Looks.breathe(body, key and Looks.Monsters[key] and Looks.Monsters[key].air)
 	local look = key and Looks.Monsters[key]
 	for _, skin in body:GetDescendants() do

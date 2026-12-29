@@ -26,6 +26,7 @@ local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
 local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
+local Living = require(script.Parent.Living)
 local Naughty = require(script.Parent.Naughty)
 
 local On = {}
@@ -150,6 +151,9 @@ local function iceUp(monster, victim)
 	local root = rootOf(victim)
 	if not (monster:GetAttribute("Killing") and root) then
 		return
+	end
+	if Living.took(monster, victim) then -- a look with a moment of its own
+		return shakeFrom(root.Position, 70, 1.3)
 	end
 	local head = victim:FindFirstChild("Head") or root
 	local mid = head.Position
@@ -493,6 +497,7 @@ function On.Swing(monster, low, own, second)
 		local id = monster:GetAttribute("CryptidId")
 		local S = Swings.path(id, low, second, monster:GetAttribute("Sack"))
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
+		Living.flare(monster, 0.4)
 		if not S then -- measured at once: this one only comes after a miss
 			task.delay(0.3, On.Missed, monster)
 		end
@@ -815,6 +820,7 @@ function On.Second(monster, id)
 	end
 	if id == "Wendigo" then -- a shriek the whole map hears: from now on nobody should breathe
 		Bodies.play(monster, "Howl", 1.3 / View.Config.Cryptids.Wendigo.Second.Windup)
+		task.delay(0.45, Living.flare, monster, 1)
 		cast[monster] = Sounds.at("WendigoScream", rootOf(monster), mine(monster) and 0.7 or 1.3, 900, 0.86)
 		task.delay(0.55, function()
 			if rootOf(monster) and monster:GetAttribute("Hunger") then
