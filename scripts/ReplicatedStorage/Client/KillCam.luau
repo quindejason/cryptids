@@ -19,7 +19,8 @@ local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from behind it, the best first
 local FRONT = { 122, -122, 104, -104, 86, -86, 66, -66, 140, -140 } -- where something is only to be seen from there: the open sack
 local HUG = { 100, -100, 116, -116, 82, -82, 132, -132, 62, -62 } -- the one it holds is at its chest: from behind its own back hides them (the Yeti, 27 Dec 2026)
-local FROM = { ElSilbon = FRONT, Yeti = HUG }
+local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalker holds them up and tears the face off with his right hand: from his right both faces show, up to 110 (29 Dec 2026)
+local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
