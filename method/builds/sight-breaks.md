@@ -26,4 +26,4 @@ Work, exits, starts, hiding places, chests, item places, doors, roads and paths,
 - The new things are cover, not hiding places: nobody can press a key there.
 
 ## Trying it
-In a test copy, in Edit: `StepThree`, then `DevTools/Reach` with the folder and without it (nothing new may be LOST, TRAP or HELD). In Play: `DevTools/Walker`, paths between 60 pairs of places with the folder and without it (as many found, not longer), whole bot rounds.
+In a test copy, in Edit: `StepThree`, then `DevTools/CoverCheck`: it walks the map with `DevTools/Reach` with the pieces and without them and names only what is new (nothing may be LOST, TRAP or HELD). In Play: `DevTools/Walker`, paths between 60 pairs of places with the folder and without it (as many found, not longer), whole bot rounds.
