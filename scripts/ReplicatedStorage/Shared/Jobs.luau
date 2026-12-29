@@ -28,6 +28,7 @@
        glow    a small flame at each of `at`
        none    the scenario moves the thing (a bell, a gate, paint)
      stays = what it put there stays to be seen until the whole job is done (else it is gone with its stage, and the scenario shows its own)
+     why = "Breathe with them": what the checks stand for, where the thing itself doesn't show it. It comes before the rule on the screen
      near = how close whoever works steps up to the middle of it (left out: 2.6, or as far as something solid lets them: Client/Work). 20: they stay where they are.
      Where the pane is: face = that side of the thing (else the side they stand on), pitch = tilted up by so many degrees, out = so far in front, lift = so much
      higher, spot = the piece of the thing it belongs to. front = true: a person can only do it from the side of face, behind it they are told to go round (Game/Kit). ]]
@@ -78,6 +79,8 @@ local List = {
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { loud = 130, tap = "DIG", game = "lane", pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 17, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	-- whoever isn't in the snow walks in circles, out of their mind with cold. Until 29 Dec 2026 one press was enough (Brady: "i js had to click E, everyone should have a skill check")
+	Calm = { near = 3, says = "Voices", loud = 90, tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Hands", slip = "Gasp", stages = { none(17, "Rustle") } },
 	SignalFire = { loud = 130, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 18, per = 2, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0), V3(0.35, 0.4, 0), V3(-0.4, 0.15, 0) } },
 	} },

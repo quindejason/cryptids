@@ -3,8 +3,7 @@
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
        told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
-       How many: ALL below, the same on every map. Of an odd number the kind that is quicker there gets one more: the second one, or quick = true in the first.
-       most = n in a kind: the map has no more than n + 1 places of it, and the other kind takes the rest
+       How many: MANY below, the same on every map. The first kind is the one that matters more, and there are more of it. main = true in the second: that one instead.
        jobs.kinds[i].need so many of kind i tonight. It follows the size of the lobby at the start and never changes when somebody dies. Not the same for both kinds!
        jobs:places(i, fn) what of kind i is still open: fn() returns a list of { at = where, task = its task, shut = takes it away }, how many are carried
                           and so aren't in the list, how many hold something for one that is, and how many are as good as done but not counted yet (a fuse that burns)
@@ -42,12 +41,13 @@ local SAYS = {
 	Boots = "A boot is full", Shrine = "A shrine burns", Dynamite = "A slide is cleared", Wire = "Wires are joined", Gate = "A house is boarded up", Grave = "A grave is open",
 }
 
--- Both kinds together, by survivors at the start, 1 to 7. Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other".
--- Until then 8 to 20, and every map counted for itself.
--- LONGER: so much longer a job is in a big lobby (23 s, 26 with six, 28 with seven). Brady, the same night: "you can maybe MAYBE increase the length of tasks with more
--- players so u dont need to make it a ridiculous amount". Set at the start, also when somebody leaves. The last one takes a minute for everybody
-local ALL = { 5, 7, 9, 11, 12, 13, 14 }
-local LONGER = { 1, 1, 1, 1, 1, 1.13, 1.22 }
+-- How many, by survivors at the start, 1 to 7: of the kind that matters most on the map, and of the other one. Brady, 29 Dec 2026: "it should go back to being 1.5x tasks times
+-- the number of playres, but make it so liek theres more of the more important task, like in wendigo there should be more ppl to find than fires to light", and "wait not
+-- including the monster". So 1.5 for each survivor, rounded up: 3, 5, 6, 8, 9, 11 for 2 to 7 (an hour before it was 7 to 14).
+-- LONGER: so much longer a job is in a big lobby: 23 s for 2 to 4, then 25, 27 and 30 s with seven. Brady, the same night: "making them maybe slightly longer with more players".
+-- Set at the start, also when somebody leaves. The last one takes a minute for everybody
+local MANY = { { 1, 1 }, { 2, 1 }, { 3, 2 }, { 4, 2 }, { 5, 3 }, { 6, 3 }, { 7, 4 } }
+local LONGER = { 1, 1, 1, 1, 1.09, 1.17, 1.3 }
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local UNSEEN = 45 -- a place that isn't needed any more closes when nobody is that near
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
@@ -57,10 +57,8 @@ Anywhere.__index = Anywhere
 
 -- So many of each of the two kinds for n survivors
 local function count(kinds, n)
-	local all = ALL[math.clamp(n, 1, #ALL)]
-	local first = kinds[1].quick and math.ceil(all / 2) or math.floor(all / 2)
-	first = math.min(math.max(first, all - (kinds[2].most or all)), kinds[1].most or all)
-	return { first, all - first }
+	local many = MANY[math.clamp(n, 1, #MANY)]
+	return kinds[2].main and { many[2], many[1] } or many
 end
 
 function Anywhere.new(kit, text, kinds)

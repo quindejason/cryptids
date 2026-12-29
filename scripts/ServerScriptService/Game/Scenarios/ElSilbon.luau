@@ -56,8 +56,7 @@ return function(kit)
 		return list
 	end
 	local graves, tunes = all("Grave"), all("Tune")
-	-- 4 and 4 for 2 survivors, 5 and 5, 7 and 7, 8 and 8, 9 and 8, 10 and 8 for 7 (Brady, 28 Dec 2026: more tasks, not only longer ones). The map has 13 doorsteps to use, 9 chimes
-	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime", most = 8 } }) -- 14 doorsteps, 9 chimes. The chimes are quicker: nothing to carry
+	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } }) -- more bones than chimes: the bones are what he is after. 14 doorsteps, 9 chimes on the map
 	kit:shelf("Bone") -- the closing film breaks his sack open
 	local shelf = ReplicatedStorage.ItemShelf
 	if not shelf:FindFirstChild("CountBones") then -- what he takes out of it when he counts (Client/Motion, Cinema/Hands)

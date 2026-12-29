@@ -446,7 +446,7 @@ function Work.show(part, name)
 	local far = char and char:GetAttribute("WorkDone") or 0
 	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade) -- nil: missed
+	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade) -- nil: missed
 		if now ~= w then
 			return
 		elseif grade then
