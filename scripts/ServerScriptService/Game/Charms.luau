@@ -4,7 +4,7 @@
        Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
        El Silbon a whip            he can neither swing nor count for a while
        Wendigo   a pot of hot fat  thrown: a patch of fire that drives it back, and it has to go round (Game/Hearth)
-       Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
+       Yeti      burning juniper   thrown: a cloud in which he is slow and almost blind, and for a few seconds after it. It hides whoever stands in it
        Bigfoot   a flash camera    he sees nothing but white
        Skinwalker a bag of salt thrown: a white patch it can only wade through. Whoever it looks like, the face is gone. A friend feels nothing
        Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
@@ -204,7 +204,14 @@ function Charms:step(now)
 				self:hits(c, area.by, area.at)
 				c.tameUntil = now
 			end
-			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
+			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + (K.Lingers or 0.35))
+			if K.Lingers then -- his eyes run: Client/Charms draws it, Shared/Swings and Game/Burrow ask for it, and a bot can't see either
+				c.blindUntil = now + K.Lingers
+				if c.blindUntil > (c.blindSent or 0) + 0.25 then -- not ten times a second to everybody
+					c.blindSent = c.blindUntil
+					c.char:SetAttribute("Smoked", workspace:GetServerTimeNow() + K.Lingers)
+				end
+			end
 		end
 		if area.wall and c and c.alive then -- a fire: he doesn't wade through it, it drives him back
 			Hearth.keep(area, c, now)

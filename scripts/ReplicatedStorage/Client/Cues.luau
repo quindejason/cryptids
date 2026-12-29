@@ -205,7 +205,7 @@ local STAY = Noise.Stay
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.heard(position, text, range, o)
 	o = o or {}
-	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") then
+	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") or View.smoked() > 0.3 then
 		return
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
@@ -317,7 +317,7 @@ end
 local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
-	local gone = not View.playing() or View.char():GetAttribute("Killing")
+	local gone = not View.playing() or View.char():GetAttribute("Killing") or View.smoked() > 0.3
 	local full = View.char() and View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
 	for i = #heard, 1, -1 do
 		local h = heard[i]

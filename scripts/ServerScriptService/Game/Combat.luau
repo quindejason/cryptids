@@ -133,7 +133,7 @@ function Combat.look()
 			continue
 		end
 		local distance, dot = facing(c, s)
-		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+		local smoke = now < math.max(s.smokeUntil or 0, c.blindUntil or 0) and distance > 8 -- Game/Charms
 		if s.pulled or s.hidden and s.found then -- it knows where they are (Game/Hides): nobody has got away yet
 			s.seenAt = now
 		end

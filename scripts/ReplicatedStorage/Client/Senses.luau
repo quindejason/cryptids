@@ -79,6 +79,9 @@ for _, m in { "Ice", "Glacier", "Rock", "Slate", "Basalt", "Cobblestone", "Pavem
 	Hard[Enum.Material[m]] = true
 end
 function Hunt.Yeti()
+	if View.smoked() > 0 then
+		return
+	end
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
 		local at = s.PrimaryPart.Position
@@ -140,7 +143,7 @@ function Senses.step()
 	local role = View.role()
 	if View.playing() and role then
 		for _, a in View.actors(role == "Survivor" and "Cryptid" or "Survivor") do
-			if (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and a:GetAttribute("Alive") and not a:GetAttribute("Rest") then
+			if View.smoked() < 0.3 and (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and a:GetAttribute("Alive") and not a:GetAttribute("Rest") then
 				glow(a, Color3.fromRGB(255, 96, 60), View.State:GetAttribute("Ending") and 1 or 0.6) -- the ending is worth seeing: only the line around him
 				used[a] = true
 			end
@@ -159,7 +162,7 @@ function Senses.step()
 			p.part:Destroy()
 			table.remove(prints, i)
 		else
-			p.part.Transparency = 0.1 + 0.9 * age ^ 1.6
+			p.part.Transparency = math.max(0.1 + 0.9 * age ^ 1.6, View.smoked())
 		end
 	end
 	if not on then

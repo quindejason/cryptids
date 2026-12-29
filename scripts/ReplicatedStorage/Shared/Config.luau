@@ -198,6 +198,7 @@ Config.Stun = {
      (1 = dead ahead, -1 = anywhere), Through = also behind walls. After = seconds from the key until it works. Seconds = how long. Pace = what is left of his speed.
      Still = he can't attack or use his ability. NoAbility = only the second. Throw = it lands on the ground and works Radius studs around. Hides = whoever stands in it can't be found.
      Bars = he can't walk through it at all (Game/Hearth).
+     Lingers = in it he is almost blind, sees Sees studs, leaps only Leap times as far and can't dig, and all of it stays for so many seconds after he is out (29 Dec 2026).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
 	PerSurvivor = 0.5, Least = 3, Rest = 10, Flinch = 0.7, Wind = 0.25,
@@ -221,8 +222,8 @@ Config.Charms = {
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {
-		Name = "Burning juniper", Short = "Smoke", Model = "CharmSmoke", Icon = "Juniper", Range = 26, Wide = 0.55, Throw = true, Radius = 13, Seconds = 9, Pace = 0.6, Hides = true,
-		Tip = "Throw it. In the smoke he can't find you", Works = "He has lost you in the smoke", Hit = "Smoke! You can't see their tracks",
+		Name = "Burning juniper", Short = "Smoke", Model = "CharmSmoke", Icon = "Juniper", Range = 26, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Hides = true, Lingers = 3, Sees = 8, Leap = 0.35,
+		Tip = "Throw it at him. In the smoke he is slow and almost blind", Works = "He can hardly see. Run!", Hit = "Smoke in your eyes! Get out of it",
 	},
 	Bigfoot = {
 		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35,
@@ -438,8 +439,8 @@ Config.Cryptids = {
 		Ability = { Name = "Whiteout", Cooldown = 32, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
-		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",

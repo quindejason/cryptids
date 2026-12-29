@@ -448,7 +448,7 @@ function Actors.step(dt)
 				a.turning = nil
 			end
 		end
-		speed = a.under or speed -- the Yeti under the snow (Game/Burrow)
+		speed = a.under and a.under * (now < (a.tameUntil or 0) and a.tame or 1) or speed -- the Yeti under the snow (Game/Burrow)
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = a.away or 0 -- away = out of the film, in the Archive (Game/Skip)
