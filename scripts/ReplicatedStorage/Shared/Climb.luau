@@ -1,14 +1,13 @@
 --[[ What can be climbed over, and how the body goes over it. Client/Vault does it for a player, Game/Bots for a bot, so both follow the same rules.
      Nothing has to be marked on a map, whatever stands in front of somebody is measured (Brady, 29 Dec 2026: "make sure most props that are low and for the
      purpose of counterplay are vaultable"): fences and walls, but also round logs and sloping rocks.
-       Climb.find(root, hum, look, ignore)  { front, into, sill, thick, tall, land (where the root ends up), more, key } or nil
+       Climb.find(root, hum, look, ignore)  { front, into, sill, thick, tall, land (where the root ends up), more } or nil
              more  so many times longer than a low, thin sill: high and deep things take their time
-             key   what counts as the same thing: the rock, the trunk, or one window of a wall (nobody runs circles round it)
        Climb.at(at, from, kind, k)          where the root is, k = 0..1 of the way
        Climb.time(at, from, kind, speed, carries)   how many seconds it takes: the way at nine tenths of their speed (Config.Survivor.Vault.Keep), without breath the long one
        Climb.rest(at, from)                 where they stand afterwards: where it ends, or if something is in the way there now, the nearest place that is free
-       Climb.shut(used, key), Climb.use(used, key)   three times the same thing in a short while, and it is closed to them. A part with the attribute Loop
-             counts as the same thing as all others with that word: the couplings of a train
+     As often as they like (Brady, 29 Dec 2026, 17:14 ET: "dont limit amount of times u can vault smth, that stuff gets balanced js by making vaults slow with no stamina and
+     not letting stamina regen during vaults"): until then the same thing was closed after three times in 40 seconds
      It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind. ]]
 local S = require(script.Parent.Config).Survivor
 local V = S.Vault
@@ -81,7 +80,6 @@ local function measure(hit, foot, tall, high, deep)
 					front = hit.Position * FLAT + right * aside, into = into, sill = sill, thick = thick, tall = tall,
 					land = behind * FLAT + UP * y,
 					more = 1 + math.max(0, sill - foot - V.Sill) * V.Up + math.max(0, thick - V.Thick) * V.Across,
-					key = hit.Instance:GetAttribute("Loop") or inside and string.format("%d %d %d", hit.Position.X // 5, sill // 3, hit.Position.Z // 5) or hit.Instance,
 				}
 			end
 		end
@@ -153,20 +151,6 @@ function Climb.rest(at, from)
 		end
 	end
 	return from
-end
-
-function Climb.shut(used, key)
-	local list = used[key]
-	for i = list and #list or 0, 1, -1 do
-		if os.clock() - list[i] > V.Forget then
-			table.remove(list, i)
-		end
-	end
-	return list ~= nil and #list >= V.Times
-end
-function Climb.use(used, key)
-	used[key] = used[key] or {}
-	table.insert(used[key], os.clock())
 end
 
 local function smooth(k)

@@ -61,11 +61,11 @@ Config.Survivor = {
 	-- them passes above the sill. Keep (Brady, 29 Dec 2026, 14:17 ET: "vaulting at sprinting speed should barely be slower than sprinting by like maybe 10%",
 	-- "vaulting while walking should be like 10% slower than walking speed"): so much of their speed is left on the way over, sprinting, walking and in between, whatever the height. Tired: seconds, and
 	-- Up and Across count only for it: "when out of stamina should be the slow one".  Whoever sprints goes over as fast as they run, however high it is and from whatever side (Brady, 29 Dec 2026: "it should
-	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
+	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. As often as they like. Carry: so much longer with something in their hands
 	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
 	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
 	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Keep = 0.9, Tired = 2.7,
-		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
+		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
@@ -125,7 +125,7 @@ Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good =
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
 -- Refill: from nothing to full. Pace: outside a hiding place, how much of the walking speed is left meanwhile.
-Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 0.6, Refill = 6, Pace = 0.4 }
+Config.Breath = { First = 2.5, Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 0.6, Refill = 6, Pace = 0.4 }
 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
@@ -170,6 +170,8 @@ Config.Apart = 8
 -- two every time and were fair against seven, the Skinwalker let three of four go.
 Config.Group = {
 	Small = { After = { 1.7, 1.7, 1.4, 1.1, 1, 0.94, 0.88 }, Pace = { 0.94, 0.94, 0.96, 0.985, 1, 1.01, 1.02 } },
+	-- Smallest: Krampus caught two, two and three of them with Small as well (29 Dec 2026, 17:25 ET, on the less open maps)
+	Smallest = { After = { 2.1, 2.1, 1.8, 1.2, 1, 0.94, 0.88 }, Pace = { 0.91, 0.91, 0.93, 0.975, 1, 1.01, 1.02 } },
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
 }
@@ -532,6 +534,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
+		Group = "Small", -- Config.Group
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
@@ -563,6 +566,7 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
+	Group = "Small", -- Config.Group
 	Speed = 16.7, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
@@ -627,6 +631,7 @@ Config.Cryptids.Krampus = {
 	Called = "Krampus",
 	Place = "Glockenau, Austria",
 	Year = 1987,
+	Group = "Smallest", -- Config.Group
 	Speed = 16.2, -- 17 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
@@ -643,7 +648,7 @@ Config.Cryptids.Krampus = {
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
-	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
+	Few = { 1.6, 1.6, 1.4, 1.2, 1.1 }, -- 1.3, 1.3, 1.2, 1.15 until 29 Dec 2026, 17:25 ET
 	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
 		-- A phone gets clearly more (Brady, 29 Dec 2026: "on krampus mobile give more auto aim"): Lock degrees beside somebody it still goes for them. Pull: how much of what the
 		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
@@ -667,6 +672,7 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
+	Group = "Small", -- Config.Group
 	Speed = 15.1, -- 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,

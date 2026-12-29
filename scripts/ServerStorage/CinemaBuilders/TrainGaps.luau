@@ -44,7 +44,6 @@ return function(map)
 			p.Name, p.Anchored, p.Transparency, p.CastShadow, p.CanTouch, p.Material = "Coupling", true, 1, false, false, Enum.Material.Metal
 			p.Size = V3(s[1] - last + 0.4, 4.1, 1.5)
 			p.CFrame = CFrame.new(centre + V3(x, y + 1.85, 0)) -- 3.9 over the ground: the top of the iron
-			p:SetAttribute("Loop", "Train") -- all of them count as one: three times over the train in 40 seconds, then it is closed to that survivor for a while (Shared/Climb)
 			p.Parent = train
 			table.insert(said, string.format("%.0f (%.1f wide)", x, s[1] - last))
 		end

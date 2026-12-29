@@ -2501,3 +2501,21 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **What:** `CinemaBuilders/SightBreaks` (new, a step of `StepThree` on every map, folder `Scenery.SightBreaks`), `CinemaBuilders/FilmSpots` (written by `tools/film_spots.py`), `DevTools/CoverCheck` (new). Only kits the maps already have, no uploads. The numbers of the hit are unchanged.
 - **Of 100 ways to run, cover within 3 seconds, before and after:** Skinwalker 26 to 62, El Silbon 45 to 69, Wendigo 50 to 63, Bigfoot 50 to 72, Krampus 66 to 78, Yeti 67 to 81. A calculation on the map, not real chases. Main squares, roads and the ground round the tasks stay open on purpose.
 - **Tested and not tested, how it works, all numbers:** `method/builds/sight-breaks.md`.
+
+### 2026-12-29 17:05 ET | bradyf81's Claude (max quality) | Step 3 is whole and saved: version 722, not published
+- **In the shared place since 15:55:** the lobby's menus in one column at each edge, smaller and solid skill check rings, the six films with a flare, the less open maps on all six (`CinemaBuilders/SightBreaks`, then `SmallMaps` for the Wendigo and Bigfoot), second part of the phones. Test switches off, clean state checked.
+- **Fixed on the way:** in the Skinwalker's film the one with the crank stood knee-high in the air (`Films/DoubleCrowd` asks only the terrain now). Invisible slopes hung before his trucks after the rocks there were cleared (`Game/Low` ties a slope to what it leads down to). His lunge could kill one second after his first hit: a leap waits as long as the next blow now (`Strikes` in `Config`, `hurt` in `Game/Combat`).
+- **Tried in the shared place, no errors:** rounds start in both roles on all six maps; every hiding place had its prompt in a round (Bigfoot 67, small 48; Krampus 57; Skinwalker 44; El Silbón 42; Wendigo 36, small 22 and 20; Yeti 36); lobby on four screen sizes; the Skinwalker's and the Yeti's films in full.
+- **Bot rounds on the new maps, got away / seconds:** Bigfoot against 2: 1/279, 1/315, 1/402; 3: 2/262; 7: 2/574. Against 2: Krampus 0/347, Skinwalker 0/271, El Silbón 0/312, Yeti 0/288. Before the new cover, against 7: Krampus 3/395, Skinwalker 6/318, El Silbón 6/317, Wendigo 5/341.
+- **After 722, on `step3` only:** `Group = "Small"` for those four as well (milder against 2 to 4). Being tried in copies.
+- **Not tried:** two real players, a real phone, a gamepad, the last jobs with 2 and 3 on the new maps, items by hand on every map, frame rate at phone settings, sound by ear.
+
+### 2026-12-29 17:22 ET | bradyf81's Claude (max quality) | After 722, on `step3` only: first breath, vaulting without a limit, small lobbies
+- **Hiding** (Brady, 17:14 ET: "when someone hides give them like 2s to hold their breath before their first audible breath is released"): `Config.Breath.First` = 2.5 seconds from the moment they press, half a second of it is getting in. It counts anew for every hiding place: before, a breath left over from the place before could come after half a second (`Game/Breath`).
+- **Vaulting** ("dont limit amount of times u can vault smth"): the limit of three times in 40 seconds and its red line are gone, for players and bots (`Shared/Climb`, `Client/Vault`, `Game/Bots`). No stamina comes back on the way over something (`Game/Actors`).
+- **Small lobbies:** Krampus, the Skinwalker, El Silbón and the Yeti with `Group = "Small"`. Krampus still caught 2, 2 and 3 of them that way, so he gets `Smallest` (speed times 0.91 against 2 and 3, slow 2.1 times as long after a hit) and his chain rests 19 s with 2, not 15.6. Nothing changes from five on.
+- **Untested when written:** all of it, bot rounds are running.
+
+### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
+- Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
+- Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
