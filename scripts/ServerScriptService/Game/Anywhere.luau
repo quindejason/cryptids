@@ -205,7 +205,7 @@ end
 function Anywhere.final(kit, places, done)
 	local open = {}
 	for _, place in places do
-		local clear = kit:marker(place.part, place.label, nil, place.icon, true)
+		local clear = kit:marker(place.part, place.label, nil, place.icon, true, { kind = "Final" })
 		local told, t = false, nil
 		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
 			step = function(n, all)

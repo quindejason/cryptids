@@ -2,7 +2,7 @@
      Two kinds of work on one line of poles that runs round the whole valley, in any order (Game/Anywhere, plan/other-four/2-yeti-tasks.md): blast a slide off the
      line, or join the torn wires on a pole. Then push the plunger at one of the two tunnels and run through it. The mission before this one: archive/scripts/Yeti-first-mission.
      The Yeti is a person, and nothing here counts on him doing anything:
-       - tonight's work lies as far apart as the valley allows, and nothing is marked before somebody has seen it with their own eyes. The wire leads from one to the next,
+       - tonight's work lies as far apart as the valley allows, and the nearest ones are marked (Client/Marks). The wire leads from one to the next,
          and where the line is torn its lamps are dark
        - a slide that goes up is loud and he sees where. Whoever stands too near is thrown down, him too: that makes it a trap
        - two blasting boxes, 328 studs apart, one pair of hands is enough for either, and what is done there stays done ]]
@@ -196,7 +196,7 @@ return function(kit)
 	end
 	for place in table.clone(open) do
 		local slide = place.kind == 1
-		place.clear = kit:marker(place.part, slide and "Rockslide" or "Torn wires", nil, slide and "Dynamite" or "Wire", true, { seen = 75 }) -- a survivor has to find it first (Client/Seen). He knows all of them: where there is work, somebody comes
+		place.clear = kit:marker(place.part, slide and "Rockslide" or "Torn wires", nil, slide and "Dynamite" or "Wire", true, { kind = "Task" })
 		place.task = kit:task(place.part, {
 			action = slide and "Blast the slide" or "Join the wires", object = slide and "Rockslide" or "Torn wires", job = slide and "Blast" or "Wires", range = 10,
 			step = slide and function(n)

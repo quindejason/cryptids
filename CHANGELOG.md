@@ -2095,3 +2095,8 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Digging** (people in the snow, the Skinwalker's graves, a clogged pump): both knees, both hands, the back drops them in, and the earth flies to the side out of their hands. **El Silbón's graves** have a move of their own that fills instead of digging. **The Yeti's blasting box:** they stand right at it and pump, the handle goes with their hands, and the last push goes all the way down before the mountain blows.
 - **Scripts:** `Cinema/Acts/Work` (moves `Dig`, `Fill`, `Pump`, `Slam`), `Client/Work`, `Client/Gait`, `Shared/Jobs`, `Scenarios/Yeti`. How and why: `method/builds/digging.md`.
 - **Seen in Blender only.** Comes after the version with the task bar.
+### 2026-12-29 01:55 ET | bradyf81's Claude (tasks and hiding) | Tasks are marked: the nearest 3 for survivors, 5 for the monster, the last places in yellow
+- **Brady, 01:53 ET:** *"have the tasks marked to players no matter what. Make it so every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI, same for the mosnter but let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow or smth important."*
+- **New: `Client/Marks`** (a ModuleScript beside `Client/Hud`, which gave it its signs). `Game/Kit` (`o.kind`), `Game/Anywhere`, `Game/Leave`, the six scenarios. Nothing has to be found first any more. Only the people in the snow stay unmarked.
+- **For the balance:** the monster now sees five places where there is work, on Bigfoot's map for the first time.
+- **Not run in the game yet.** Goes with the version with the task bar.

@@ -155,7 +155,7 @@ function Leave:unlock(way)
 		clear(way.bar)
 	end
 	light(way, true)
-	kit:marker(way.exit, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2))
+	kit:marker(way.exit, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2), nil, "Escape", true, { kind = "Final" })
 	-- players only have to walk in. This one is for the bots
 	local t = kit:task(way.exit, { action = "Get out", object = way.title, range = 6, urgent = true, done = function(a)
 		self:getOut(way, a)
