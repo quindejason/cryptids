@@ -81,7 +81,7 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 }
 -- how far from a thing to use to the edge of a large piece, of a row
 local FREE = {
-	Exit = { 28, 22 }, Work = { 12, 8 }, Hide = { 10, 6 }, Box = { 10, 6 }, Start = { 14, 8 }, Item = { 3.5, 2.5 }, Mouth = { 10, 6 }, Film = { 9, 5 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 12, 6 },
+	Exit = { 28, 22 }, Work = { 10, 8 }, Hide = { 8, 6 }, Box = { 8, 6 }, Start = { 11, 8 }, Item = { 2.5, 2 }, Mouth = { 10, 6 }, Film = { 6, 4 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 7, 5 },
 }
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
