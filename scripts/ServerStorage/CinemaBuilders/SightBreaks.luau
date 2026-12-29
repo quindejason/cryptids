@@ -210,7 +210,7 @@ return function(map, o)
 	for _, e in eyes do
 		from, to = from:Min(e.at), to:Max(e.at)
 	end
-	local spots, at_ = {}, {}
+	local spots, at_, field_ = {}, {}, {}
 	for x = from.X - 30, to.X + 30, GRID do
 		for z = from.Z - 30, to.Z + 30, GRID do
 			rest()
@@ -228,12 +228,56 @@ return function(map, o)
 				continue
 			end
 			local s = { at = at, much = (work and 1.5 or 1) * (ROADS[g.Material] and 1.2 or 1), i = #spots + 1 }
+			s.x, s.z = math.round((x - from.X) / GRID), math.round((z - from.Z) / GRID)
+			field_[s.x .. "," .. s.z] = s
 			table.insert(spots, s)
-			local k = x // 48 .. "," .. z // 48
+		end
+	end
+	-- only where one gets to on foot from the start: not the rock around the map
+	local edge = RaycastParams.new()
+	edge.FilterType, edge.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { map:FindFirstChild("Border") }
+	local seen, queue = {}, {}
+	for _, d in map.Points:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent.Name:find("SurvivorSpawns") then
+			for _, s in spots do
+				if not seen[s] and (s.at - d.Position).Magnitude < 17 then
+					seen[s] = true
+					table.insert(queue, s)
+				end
+			end
+		end
+	end
+	while #queue > 0 do
+		local s = table.remove(queue)
+		for i = -2, 2 do
+			for j = -2, 2 do
+				local n = field_[s.x + i .. "," .. s.z + j]
+				if n and not seen[n] then
+					local v = n.at - s.at
+					local wall = map:FindFirstChild("Border") and workspace:Raycast(s.at + UP * 3, v, edge)
+					if math.abs(v.Y) < 0.75 * (v * FLAT).Magnitude and not wall then
+						local mid = workspace:Raycast(s.at + v / 2 + UP * 30, UP * -60, land)
+						if mid and math.abs(mid.Position.Y - s.at.Y - v.Y / 2) < 5 and (math.max(math.abs(i), math.abs(j)) < 2 or mid.Material ~= Enum.Material.Water) then
+							seen[n] = true
+							table.insert(queue, n)
+						end
+					end
+				end
+			end
+		end
+	end
+	local reached = {}
+	for _, s in spots do
+		if seen[s] then
+			table.insert(reached, s)
+			s.i = #reached
+			local k = s.at.X // 48 .. "," .. s.at.Z // 48
 			at_[k] = at_[k] or {}
 			table.insert(at_[k], s)
 		end
 	end
+	local outside = #spots - #reached
+	spots = reached
 	local function around(at, far)
 		local out = {}
 		for i = (at.X - far) // 48, (at.X + far) // 48 do
@@ -391,7 +435,7 @@ return function(map, o)
 	end
 	local lines = {}
 	local before = measure()
-	table.insert(lines, say("before", before) .. (", %d places"):format(#spots))
+	table.insert(lines, say("before", before) .. (", %d places (%d more nobody gets to)"):format(#spots, outside))
 	if o.measure then
 		return lines[1]
 	end
