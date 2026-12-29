@@ -48,7 +48,7 @@ local function curtain(dt, char)
 	end
 end
 Lens.iced = 0
-local caughtAt
+local caughtAt, icedOver -- icedOver: until when the ice holds, whatever comes next. Every black there is lies over it, and one frame without ice before the black showed (29 Dec 2026)
 local over = View.screen("Grain", 30, true) -- above the story screens too
 local grain = View.image(over, Art.Grain, { Size = UDim2.new(1, 256, 1, 256), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(256, 256), ImageTransparency = 1 })
 
@@ -96,10 +96,15 @@ function Lens.step(dt)
 		want.dark = 0.85
 	end
 	local me = View.char()
-	if closing then
+	if caughtAt and not alive and not icedOver then
+		icedOver = os.clock() + 0.9
+	end
+	if icedOver and os.clock() < icedOver then
+		Lens.iced, want.red = 3, 0
+	elseif closing then
 		caughtAt, Lens.iced = nil, 0
 	elseif survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
-		caughtAt = caughtAt or os.clock()
+		caughtAt, icedOver = caughtAt or os.clock(), nil
 		Lens.iced = frozen(os.clock() - caughtAt)
 		want.red = 0
 	elseif caughtAt then

@@ -23,7 +23,7 @@ local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalk
 local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local LEAST = 13 -- never nearer than this in the open: the Skinwalker is small, but he lifts them up and raises his hand to 9.5 studs, and the picture cut both off (29 Dec 2026)
-local AWAY = { Krampus = 1.2 } -- he lifts them over his head: from nearer the picture holds that or his feet
+local AWAY = { Krampus = 1.2, Wendigo = 0.88 } -- Krampus lifts them over his head: from nearer the picture holds that or his feet. The Wendigo has them on the ground before him
 local HIGH = { "Head", "LeftHand", "RightHand" } -- what has to stay below the top edge
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -38,8 +38,8 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
-local EDGE = { Double = 2.4 } -- and more from behind, or he is a hole in the night
+local BRIGHT = { Wendigo = 0.24, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
+local EDGE = { Double = 2.4, Wendigo = 1.8 } -- and more from behind, or he is a hole in the night
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)

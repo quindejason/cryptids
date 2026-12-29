@@ -336,7 +336,7 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
-	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
+	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken") and not View.char():GetAttribute("BeingKilled")
 	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
 	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok

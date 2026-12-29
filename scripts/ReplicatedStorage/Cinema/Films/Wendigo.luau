@@ -259,7 +259,7 @@ return function(f, Film)
 				local at = V3(g.X + x, 0, g.Z + z)
 				local w = t * 6.2 + i * 1.9
 				local stand = ramp(t, UP - 0.1, UP + 1.1)
-				local pose = mix(add(Kneel, { Waist = { -30 * work - 4 + 6 * work * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
+				local pose = mix(add(Kneel, { Waist = { -20 * work - 4 + 6 * work * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
 				pose = add(pose, { Neck = { 12 * (1 - stand), 0 } })
 				local see = V3(g.X, g.Y + 1 + 3.2 * rise, g.Z)
 				local toward = V3(g.X, 0, g.Z - 0.6):Lerp(V3(-24, 0, -66), ramp(t, AWAY + 0.5 + i * 0.35, AWAY + 1.9 + i * 0.35)) -- both watch her go
@@ -270,7 +270,7 @@ return function(f, Film)
 				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose, { lift = -1.05 * (1 - stand) * (0.4 + 0.6 * work) }) -- on their knees they sink into the snow, or their hands would dig in the air
 				for k, side in { "Right", "Left" } do
 					local p = w + (k == 1 and 0 or math.pi)
-					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.85 or -0.85), g.Y + 0.7 - 0.6 * open + 0.6 * max(sin(p), 0), g.Z + 0.7 + 0.7 * cos(p)) -- low and wide: higher up a hand went into her hair
+					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.85 or -0.85), g.Y + 0.5 - 0.6 * open + 0.3 * max(sin(p), 0), g.Z + 0.7 + 0.7 * cos(p)) -- low and wide: higher up a hand went into her hair, and past their own faces
 					People.reach(f, who, side, scoop, work)
 				end
 				if i == 1 and f.cast.Edith and t > FREE then -- take my hand
