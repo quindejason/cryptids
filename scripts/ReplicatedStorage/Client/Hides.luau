@@ -31,8 +31,7 @@ local BESIDE = { Closet = 0.82, Latrine = 0 } -- studs from the middle of the do
 -- The new closet door (art/source/fork/gear.py): between its slats it is open at these heights, seen from its middle, as parts of its height. A slat right before the eyes took
 -- the middle of the screen (28 Dec 2026). The painted wardrobe (7.42) has other slats and needs none of this
 local SLIT, NEXT, SLITS = 0.1026, 0.0526, 3
-local function slit(door, kind, y)
-	local tall = math.max(door.part.Size.X, door.part.Size.Y, door.part.Size.Z)
+local function slit(door, kind, y, tall)
 	if tall < (kind == "Latrine" and 7.43 or 7.5) then
 		return 0
 	end
@@ -120,10 +119,16 @@ local function head(part, eye)
 	local up = TALL[kind] and 4.6 or part.Size.Y < 3.4 and 0.9 or 3.1
 	local right = ahead:Cross(Vector3.yAxis)
 	local at = (inside.Position + Vector3.new(0, up, 0)):Lerp(eye.Position, p[1]) + right * (p.side or 0)
-	local door = TALL[kind] and doors(part)[1]
-	if door and math.max(door.part.Size.X, door.part.Size.Y, door.part.Size.Z) < BLIND then
+	local door, tall = nil, 0 -- its tallest piece: that one has the slats, and in which order the pieces come nobody knows
+	for _, d in TALL[kind] and doors(part) or {} do
+		local high = math.max(d.part.Size.X, d.part.Size.Y, d.part.Size.Z)
+		if high > tall then
+			door, tall = d, high
+		end
+	end
+	if door and tall < BLIND then
 		local to = door.shut.Position - at
-		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND) + Vector3.yAxis * slit(door, kind, at.Y), ahead
+		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND) + Vector3.yAxis * slit(door, kind, at.Y, tall), ahead
 	end
 	local gap = crack(part, H.Cracks[kind] or H.Crack)
 	if gap then
