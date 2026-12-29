@@ -3,6 +3,8 @@
        Crags.raise(map)   once, when the map stands (Round)
      Rocks, stumps and lying logs get upright boxes inside them that end above their top. Only the bodies of monsters and people feel those: no ray, no
      camera and no sound does. Whoever climbs over (Client/Vault) or hides feels nothing either, and nobody can stand on top. Bots look for a way round.
+     On top of what is named in OFF nobody ever stands, from whatever side they come: everything solid of it goes on upward, 12 studs, for bodies only. The Yeti stood on the nose
+     of the plane on his lake (Brady, 29 Dec 2026: "you shouldnt be able to climb up on this plane"). The way through the inside stays open. DevTools/Reach lists such places (ON).
      A closet, a latrine or a confessional is full as well. Only its walls were solid, the shut door wasn't, and everybody walked in through it. ]]
 local PhysicsService = game:GetService("PhysicsService")
 
@@ -11,6 +13,8 @@ local ROUND = { "^Boulder", "^RockSnow", "^SawLog", "^LogSnow", "^BirchLog", "^N
 local SHUT = { Closet = true, Latrine = true, Confessional = true, Hut = true }
 local LOW, TALL = 1.7, 14 -- lower is a step (Config.Hop.Step), taller is no prop
 local OVER = 1.2
+local OFF = { PlaneTail = true, PlaneNose = true } -- names of kit pieces: every solid part of the same unit
+local UPWARD, FLOOR = 12, 2.5 -- FLOOR: a solid that ends lower than this over the ground is a floor or a step
 
 local function group()
 	for _, name in { "Monster", "Person", "Vault", "Crag" } do
@@ -60,12 +64,55 @@ local function crag(folder, d)
 	end
 end
 
+local function top(d) -- the height of its upper side
+	local cf, h = d.CFrame, d.Size / 2
+	return d.Position.Y + math.abs(cf.RightVector.Y) * h.X + math.abs(cf.UpVector.Y) * h.Y + math.abs(cf.LookVector.Y) * h.Z
+end
+local function keepOff(folder, place)
+	local units = {}
+	for _, d in place:GetDescendants() do
+		local unit = OFF[d.Name] and d:IsA("BasePart") and d:GetAttribute("Unit")
+		if unit then
+			units[d.Parent] = units[d.Parent] or {}
+			units[d.Parent][unit] = true
+		end
+	end
+	local down = RaycastParams.new()
+	down.FilterType, down.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	for where, list in units do
+		local solids = {}
+		for _, d in where:GetDescendants() do
+			local unit = d:IsA("BasePart") and d.CanCollide and d:GetAttribute("Unit")
+			if unit and list[unit] and not d:IsA("MeshPart") then -- the drawn shell is as wide as its boxes, and its own box is full of rooms
+				solids[unit] = solids[unit] or {}
+				table.insert(solids[unit], d)
+			end
+		end
+		for _, parts in solids do
+			local above = RaycastParams.new()
+			above.FilterType, above.FilterDescendantsInstances = Enum.RaycastFilterType.Include, parts
+			for _, d in parts do
+				local y = top(d)
+				local at = Vector3.new(d.Position.X, y, d.Position.Z)
+				local ground = workspace:Raycast(at + Vector3.yAxis * 2, Vector3.yAxis * -60, down)
+				if (not ground or y - ground.Position.Y > FLOOR) and not workspace:Raycast(at + Vector3.yAxis * 0.05, Vector3.yAxis * UPWARD, above) then
+					local look = d.CFrame.LookVector * Vector3.new(1, 0, 1)
+					if math.abs(d.CFrame.UpVector.Y) > 0.8 and look.Magnitude > 0.1 then
+						box(folder, CFrame.lookAlong(at + Vector3.yAxis * UPWARD / 2, look), Vector3.new(d.Size.X + 1.2, UPWARD, d.Size.Z + 0.6))
+					end
+				end
+			end
+		end
+	end
+end
+
 function Crags.raise(map)
 	group()
 	local folder = Instance.new("Folder")
 	folder.Name = "Crags"
 	local props = map:FindFirstChild("Props")
 	for _, place in { map:FindFirstChild("Scenery") or folder, props or folder } do
+		keepOff(folder, place)
 		for _, d in place:GetDescendants() do
 			if d:IsA("MeshPart") and d.CanCollide and d.Anchored then
 				for _, name in ROUND do

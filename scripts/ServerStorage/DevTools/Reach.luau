@@ -11,6 +11,9 @@
        LOST     a start, a task, an exit, a hiding place, something to pick up, that can't be reached
        TRAP     ground one gets to and never away from
        BARRIER  something stops a body that nobody can see: no part of the map is drawn there
+       ON       something one gets up on that is no floor: a roof, a wreck, a big prop, under the open sky and HIGH studs or more over the ground around it (Brady, 29 Dec 2026:
+                "you shouldnt be able to climb up on this plane"). By steps, slopes, climbing, a drop from above, and what a monster can hop (its swing half a stud, the
+                Skinwalker's lunge 2.2). What is meant to be stood on has a line in FINE, with the reason. The rest goes into OFF in Game/Crags, or gets a gentler side
        HELD     a place with one way out so narrow that a monster standing in it fills it, for a survivor who can also climb: nobody gets out until it moves (Brady, 29 Dec 2026:
                 "wendigo stood in my way somewhere and i had no way out"). It needs a second way: a window, a gap, something to climb
      Doors count as open. ]]
@@ -44,7 +47,7 @@ function R.walk(map, body, targets, from, o)
 	local size = V3(body.wide, body.high - body.low, body.wide)
 	local mid = UP * ((body.low + body.high) / 2)
 	local origin = from[1]
-	local ids, at, n = {}, {}, 0
+	local ids, at, on, n = {}, {}, {}, 0
 	local open, nexts, backs = {}, {}, {}
 	local first, last = 1, 0
 	local function node(p)
@@ -87,11 +90,21 @@ function R.walk(map, body, targets, from, o)
 			if not hit then
 				local g = workspace:Raycast(p + way + UP * (LIFT + 0.6), -UP * (DROP + LIFT + 0.6), down)
 				if g and g.Position.Y - p.Y <= LIFT and (g.Normal.Y > 0.35 or g.Position.Y < p.Y) then
-					link(i, (node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))))
+					local k = node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))
+					on[k] = on[k] or g.Instance
+					link(i, k)
 				end
 			else
 				if not seen(hit.Instance) then
 					table.insert(walls, { hit.Instance, hit.Position, p, way })
+				end
+				if body.hop and not workspace:Blockcast(CFrame.new(p + mid + UP * body.hop), size, way * 1.5, cast) then
+					local g = workspace:Raycast(p + way * 1.5 + UP * (LIFT + body.hop + 0.6), -UP * (LIFT + body.hop), down)
+					if g and g.Normal.Y > 0.35 then
+						local k = node(V3(p.X + way.X, g.Position.Y, p.Z + way.Z))
+						on[k] = on[k] or g.Instance
+						link(i, k)
+					end
 				end
 				if body.climb then
 					local land = body.climb(p, way.Unit)
@@ -101,7 +114,9 @@ function R.walk(map, body, targets, from, o)
 						local q = p + way.Unit * far
 						local g = workspace:Raycast(V3(q.X, land.Y + 2.5, q.Z), -UP * 9, down)
 						if g then
-							link(i, (node(V3(q.X, g.Position.Y, q.Z))))
+							local k = node(V3(q.X, g.Position.Y, q.Z))
+							on[k] = on[k] or g.Instance
+							link(i, k)
 						end
 					end
 				end
@@ -181,7 +196,69 @@ function R.walk(map, body, targets, from, o)
 			table.insert(lost, t)
 		end
 	end
-	return { spots = n, traps = traps, lost = lost, walls = walls, near = near, at = at, back = back, nexts = nexts }
+	return { spots = n, traps = traps, lost = lost, walls = walls, near = near, at = at, back = back, nexts = nexts, on = on }
+end
+
+local HIGH = 4.5
+local FINE = { -- name of the part or of a folder it is in = why one may stand there
+	Stairs = "stairs", Steps = "stairs", Bridge = "a bridge", RopeBridge = "a bridge", Porch = "a floor outside", Deck = "a floor outside", Floor = "a floor", Ramp = "a ramp", CarRamp = "a ramp",
+}
+function R.up(r, map)
+	local sky, earth = RaycastParams.new(), RaycastParams.new()
+	sky.FilterDescendantsInstances = {}
+	sky.RespectCanCollide = true
+	earth.FilterType, earth.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	local by = {}
+	for i, part in r.on do
+		if part:IsA("Terrain") or not part:IsDescendantOf(map) then
+			continue
+		end
+		local d, fine = part, false
+		while d and d ~= map do
+			fine = fine or FINE[d.Name] ~= nil
+			d = d.Parent
+		end
+		local p = r.at[i]
+		if fine or workspace:Raycast(p + UP * 0.5, UP * 40, sky) then
+			continue
+		end
+		-- the ground beside it: the lowest within 8 studs
+		local low
+		for k = 0, 7 do
+			local g = workspace:Raycast(p + CFrame.Angles(0, k * math.pi / 4, 0).LookVector * 8 + UP, -UP * 60, earth)
+			if g and (not low or g.Position.Y < low) then
+				low = g.Position.Y
+			end
+		end
+		if low and p.Y - low >= HIGH then
+			local unit = part:GetAttribute("Unit")
+			local key = `{part.Parent.Name}/{unit or part.Name}`
+			by[key] = by[key] or { n = 0, at = p, high = 0, name = part.Name }
+			by[key].n += 1
+			if p.Y - low > by[key].high then
+				by[key].high, by[key].at = p.Y - low, p
+			end
+			if part.Name ~= "Solid" then
+				by[key].name = part.Name
+			end
+		end
+	end
+	local out = {}
+	for key, e in by do
+		if e.name == "Solid" then -- what is drawn there
+			for _, d in workspace:GetPartBoundsInRadius(e.at, 3) do
+				if d:IsDescendantOf(map) and d.Transparency < 0.95 then
+					e.name = d.Name
+					break
+				end
+			end
+		end
+		table.insert(out, { key, e.n * STEP * STEP, e.at, e.high, e.name })
+	end
+	table.sort(out, function(a, b)
+		return a[2] > b[2]
+	end)
+	return out
 end
 
 -- Places a monster can close by standing in the one way out. For every spot: is everything round it still connected without a circle of WIDE studs? What is cut off and
@@ -374,8 +451,8 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 			end
 		end
 		local bodies = {
-			{ name = "survivor", wide = 1.7, low = 1.7, high = 5, climb = climb },
-			{ name = "monster", wide = 2, low = 1.8, high = 6, group = "Monster" },
+			{ name = "survivor", wide = 1.7, low = 1.7, high = 5, climb = climb, group = "Person" },
+			{ name = "monster", wide = 2, low = 1.8, high = 6, group = "Monster", hop = id == "Double" and 2.2 or 0.5 },
 		}
 		for _, body in bodies do
 			if not o.who or o.who == body.name then
@@ -412,6 +489,11 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 				table.insert(text, `    LOST {#lost}: {table.concat(lost, ", ")}`)
 				table.insert(text, `    TRAP {#r.traps}: {table.concat(traps, ", ")}`)
 				table.insert(text, `    BARRIER: {table.concat(shut, ", ")}`)
+				local up = {}
+				for _, e in R.up(r, map) do
+					table.insert(up, string.format("%s (%s) %d square studs, %.0f high %s", e[1], e[5], e[2], e[4], short(e[3])))
+				end
+				table.insert(text, `    ON {#up}: {table.concat(up, ", ")}`)
 				if body.name == "survivor" then
 					local held = {}
 					for _, e in R.held(r) do
