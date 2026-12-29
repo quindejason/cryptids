@@ -13,9 +13,10 @@
      Everything is from kits the maps already have. It lies in Scenery.SightBreaks; running it again takes that away first. How it was built and tried: method/builds/sight-breaks.md ]]
 local V3, CF = Vector3.new, CFrame.new
 local FLAT, UP = V3(1, 0, 1), Vector3.yAxis
-local GOAL, SPRINT, ROUND = 4.5, 19.5, 1.17
-local GRID, FAR = 12, 118
+local GOAL, SPRINT, ROUND = 3, 19.5, 1.17
+local GRID, FAR = 12, 100
 local EYE, HEAD, CHEST = 7.5, 5, 3
+local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
 local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
 
@@ -292,7 +293,7 @@ return function(map, o)
 		local sees, all, inTime, sum, bad = 0, 0, 0, 0, 0
 		for _, s in spots do
 			rest()
-			s.best = table.create(8, FAR)
+			s.best, s.cover = table.create(8, FAR), {}
 			local list = around(s.at, FAR)
 			table.sort(list, function(a, b)
 				return a[2] < b[2]
@@ -310,7 +311,10 @@ return function(map, o)
 					local off = math.abs((turn - (k - 1) * 45 + 180) % 360 - 180)
 					need = need or off <= 45 and s.best[k] > d
 				end
-				if need and hidden(s.at, q.at) then
+				if (need or d <= NEAR) and hidden(s.at, q.at) then
+					if d <= NEAR then
+						table.insert(s.cover, { q, turn, d })
+					end
 					for k = 1, 8 do
 						local off = math.abs((turn - (k - 1) * 45 + 180) % 360 - 180)
 						if off <= 45 and s.best[k] > d then
@@ -318,9 +322,9 @@ return function(map, o)
 							open -= 1
 						end
 					end
-					if open == 0 then
-						break
-					end
+				end
+				if open == 0 and d > NEAR then
+					break
 				end
 			end
 			local far = 0
@@ -334,14 +338,32 @@ return function(map, o)
 				all += 1
 				sum += t
 				inTime += t <= GOAL and 1 or 0
-				bad += t > 6 and 1 or 0
+				bad += t > 4.5 and 1 or 0
 			end
 		end
 		stand:Destroy()
-		return { inTime = inTime / all * 100, mean = sum / all, bad = bad / all * 100, sees = sees / #spots }
+		-- really away: the first cover in time, and from there the next one in time, before it comes round the corner
+		local away = 0
+		for _, s in spots do
+			for k = 1, 8 do
+				local fine = false
+				for _, c in s.cover do
+					if math.abs((c[2] - (k - 1) * 45 + 180) % 360 - 180) <= 45 then
+						for j = -1, 1 do
+							fine = fine or c[1].best[(k - 1 + j) % 8 + 1] <= NEAR
+						end
+					end
+					if fine then
+						break
+					end
+				end
+				away += fine and 1 or 0
+			end
+		end
+		return { away = away / all * 100, inTime = inTime / all * 100, mean = sum / all, bad = bad / all * 100, sees = sees / #spots }
 	end
 	local function say(what, m)
-		return ("%s %s: hidden within %.1f s in %.0f of 100 runs, on average after %.1f s, longer than 6 s in %.0f of 100. One sees %.0f studs on average"):format(id, what, GOAL, m.inTime, m.mean, m.bad, m.sees)
+		return ("%s %s: hidden within %.1f s in %.0f of 100 runs, and again behind something else within %.1f s more in %.0f. On average after %.1f s, longer than 4.5 s in %.0f of 100. One sees %.0f studs on average"):format(id, what, GOAL, m.inTime, GOAL, m.away, m.mean, m.bad, m.sees)
 	end
 	local lines = {}
 	local before = measure()
@@ -457,12 +479,12 @@ return function(map, o)
 		end
 		return true
 	end
-	local goal = GOAL * SPRINT / ROUND
+	local goal = NEAR
 	local function gain(at) -- how much running this would help, and which way they come
 		local much, c, s = 0, 0, 0
-		for _, n in around(at, goal - 8) do
+		for _, n in around(at, goal - 6) do
 			local p, d = n[1], n[2]
-			if d < 15 then
+			if d < 13 then
 				continue
 			end
 			local v = at - p.at
@@ -478,7 +500,7 @@ return function(map, o)
 		return much, math.atan2(s, c) / 2
 	end
 	local function helps(at)
-		for _, n in around(at, goal - 8) do
+		for _, n in around(at, goal - 6) do
 			local p, d = n[1], n[2]
 			local v = at - p.at
 			local turn = math.deg(math.atan2(v.Z, v.X))
