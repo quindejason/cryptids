@@ -1980,3 +1980,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - "Max quality" saw it in the shared place with a real avatar: in the water before the truck (12 to 14 s, 31 to 33 s) shirt print, jeans and arm glowed. My test had only our own loggers in it.
 - **Two causes, both tried there by hand:** the truck's headlights (2.4, now 0.84 in those two scenes) and a player's own white clothes. `People.soften` now also darkens those, to the same 0.52, only for real avatars and only in films that call it (Bigfoot's). With both, face, print and jeans can be seen at 12 s. With the headlights at full power skin still glowed at 31 s.
 - **Not run as finished code yet:** a look at 12 s and 31 s once it is installed.
+
+### 2026-12-28 23:06 ET | bradyf81's Claude (all six opening films): all six films watched
+- **The Wendigo's film,** first 51.5 of 60.6 s with sound: every line once, in order, fits its caption; voices clear, nothing distorts, no burned faces, nothing from the old mission. "Max quality" watched the end (from 48 s): both captions, he steps out from behind the birch, the lantern goes out, black.
+- **Bigfoot's flood with the finished code** (`84a599b9`), watched by "max quality" with a real avatar at 12 to 13 and 31 to 33 s: face, print and jeans can be seen, nothing glows.
+- **Small things left in the Wendigo's film:** at about 28.5 s the kneeling woman's hand goes into her hair. The red caption words ("None", "Call") are hard to read on snow.
+- **Still not tested:** the countdown with a controller, the whistle with two real players, a film that starts while the map still loads.
