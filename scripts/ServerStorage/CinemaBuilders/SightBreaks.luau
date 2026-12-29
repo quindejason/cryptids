@@ -146,6 +146,8 @@ return function(map, o)
 	land.FilterType, land.FilterDescendantsInstances, land.IgnoreWater = Enum.RaycastFilterType.Include, { Terrain }, false
 	local solid = OverlapParams.new()
 	solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide, solid.MaxParts = Enum.RaycastFilterType.Include, { map.Scenery, map.Props }, true, 1
+	local high = OverlapParams.new()
+	high.FilterType, high.FilterDescendantsInstances, high.RespectCanCollide = Enum.RaycastFilterType.Include, { map.Scenery, map.Props }, true
 	local hard = RaycastParams.new()
 	hard.FilterType, hard.FilterDescendantsInstances, hard.RespectCanCollide, hard.IgnoreWater = Enum.RaycastFilterType.Include, { map.Scenery, map.Props, Terrain }, true, false
 
@@ -561,6 +563,14 @@ return function(map, o)
 		local side = which == 1 and ROOM or 4.6
 		if #workspace:GetPartBoundsInBox(cf * CF(0, 4.6 + up / 2, 0), V3(long + ROOM * 2, 5.6 + up, deep + side * 2), solid) > 0 then
 			return no("no room")
+		end
+		if which == 2 then -- a row is a step: nobody may get from it onto a crag, a roof or a wreck, where he can't follow
+			for _, d in workspace:GetPartBoundsInBox(cf * CF(0, up + 8, 0), V3(long + 18, 5, deep + 18), high) do
+				local h = half(d.CFrame, d.Size)
+				if math.min(h.X, h.Z) > 2.2 and not d:IsDescendantOf(folder) then
+					return no("a height beside it")
+				end
+			end
 		end
 		if lies(cf, long, deep) then
 			return no("something lies there")
