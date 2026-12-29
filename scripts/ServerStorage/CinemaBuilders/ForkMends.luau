@@ -3,10 +3,10 @@
 
          require(ServerStorage.CinemaBuilders.ForkMends:Clone())()      -- a second time it does nothing and says so
 
-     1. Barn: the wall of tools hung over a window at the back. Now it hangs on the front wall, over the chest.
+     1. Barn: the wall of tools hung over a window at the back. A post went through it as well. Now it hangs between two posts of the same wall.
      2. Cookhouse: the pegs with the coats hung in a window. Now between the torn front door and the next window.
      3. Bunkhouse1: beds before three windows. One is beside its window now, one changes places with the closet, the third is gone: there is no wall left that is long enough.
-     4. Bunkhouse2: one bed beside its window. The pipe of the fallen stove went out through the back wall.
+     4. Bunkhouse2: one bed stood before a window with a fallen rafter through it. Now it stands along the wall and the rafter leans on it. The pipe of the fallen stove went out through the back wall.
      5. The lanterns beside the winches stand on the ground, on whatever slope there is.
      The saw bench "through the wall" of the Barn is a false alarm: the scan took the bench's own blade for a wall.
      Written here and not in PineHouses, because Sallow Fork is made of the same houses. ]]
@@ -18,13 +18,13 @@ end
 local X, Z = V3(1, 0, 0), V3(0, 0, 1)
 -- house, piece, where it is, where it goes (nil = away with it), how many solid boxes it has
 local MOVES = {
-	{ "Barn", "ToolWall", set(20.5, 5, 17.4, X), set(-13.2, 7.2, -17.4, -X), 0 },
-	{ "Cookhouse", "PegShort", set(-7.2, 6.7, -12.5, -X), set(5.95, 6.7, -12.5, -X), 0 },
+	{ "Barn", "ToolWall", set(20.5, 5, 17.4, X), set(-6.5, 5, 17.4, X), 0 },
+	{ "Cookhouse", "PegShort", set(-7.2, 6.7, -12.5, -X), set(5.65, 6.7, -12.5, -X), 0 },
 	{ "Bunkhouse1", "Bunk", set(15.6, 5.2, 6, -Z), set(18.2, 5.2, 6, -Z), 6 },
 	{ "Bunkhouse1", "Closet", set(-20.8, 5.2, -6, Z), set(-20.2, 5.2, 6.8, X), 4 },
 	{ "Bunkhouse1", "Bunk", set(-17.6, 5.2, 6, -Z), set(-18.1, 5.2, -6, -Z), 6 },
 	{ "Bunkhouse1", "Bunk", set(8.4, 5.2, -6, -Z), nil, 6 },
-	{ "Bunkhouse2", "Bunk", set(13.4, 0.5, 5.8, X), set(10.7, 0.5, 5.8, X), 6 },
+	{ "Bunkhouse2", "Bunk", set(13.4, 0.5, 5.8, X), set(9.6, 0.5, 8.5, -Z), 6 },
 	{ "Bunkhouse2", "StoveFallen", set(-5.4, 0.5, 5.4, V3(0.866, 0, -0.5)), set(-5.4, 0.5, 4.4, V3(0.866, 0, -0.5)), 1 },
 }
 local ITEM = { "Bunkhouse1", V3(-18, 5.2, -4.6), V3(-14, 5.2, 0.4) } -- something to find lay where the bed is now
@@ -47,7 +47,7 @@ return function(map)
 	if map:GetAttribute("ForkMended") then
 		return "ForkMends: done before"
 	end
-	local notes = require(script.Parent.PineGear)
+	local notes = require(game:GetService("ServerStorage").CinemaBuilders.PineGear) -- not script.Parent: this runs as a clone without one
 	local said, work, taken = {}, {}, {}
 	local function mine(p, house, piece, cf) -- of two beds in one room each mesh belongs to the nearer one
 		local far = (p.Position - cf.Position).Magnitude
