@@ -1240,7 +1240,7 @@ function Abilities.Krampus(c, value)
 		local gone, hit, wall, last = 0, nil, false, os.clock()
 		while gone < A.Range + A.Far and not hit and not wall and not off() do
 			task.wait()
-			local dt = math.min(os.clock() - last, 0.1)
+			local dt = math.min(os.clock() - last, 0.1, (A.Range + A.Far - gone) / A.Speed + 1e-3) -- a slow server doesn't make it longer
 			last = os.clock()
 			local to
 			to, dir = Chain.step(at, dir, target and Chain.soon(at, target.root.Position, target.root.AssemblyLinearVelocity, A), dt, flight)

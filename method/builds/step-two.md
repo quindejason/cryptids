@@ -19,6 +19,6 @@ Branch `next18`. In the place before it: version 706, scripts of `main` a754a956
 | Haired Skinwalker, new kill, calm crowd | 71bb690f | yes, own copy, 29 Dec 06:00 |
 | Hiding, lost people, tasks while he sleeps | fbe271aa | yes, all six maps, own copies, 29 Dec 07:50. `Cover` has to run again on the maps, StepTwo does it |
 | Films, endings, kills in third person | 913d24c4 | yes, but for two late fixes, to be seen in a whole round: the Wendigo's ice (`Client/Lens`) and the snow at the end of the Yeti (`Client/Closings/Yeti`), own copies, 29 Dec 07:15: six kills, six closing scenes, three scenes for time running out. Test list for the join: MESSAGES.md, 07:15 |
-| Chain aimed by hand | c6124244 | not yet |
+| Chain aimed by hand | 960a43b3 | yes, on `next18`, own copy, 29 Dec 07:40 |
 | Snow mound, burning juniper | 2b265142 | not yet |
 | Solid props, vaults, slipping past, train | 6261ac89 | not yet. If the weekly usage nears 80 % first, step two is saved without it |
