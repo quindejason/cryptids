@@ -233,6 +233,22 @@ return function(kit)
 			clear()
 		end
 	end
+	local function still(list) -- of these, where there is still work (Game/Anywhere, when somebody leaves)
+		local out = {}
+		for _, part in list do
+			if todo[part] then
+				table.insert(out, { at = part.Position, task = busy[part], shut = todo[part] })
+			end
+		end
+		return out
+	end
+	jobs:places(1, function()
+		local parts = {}
+		for _, d in doors do
+			table.insert(parts, d.part)
+		end
+		return still(parts)
+	end)
 	jobs:close(1, function()
 		for _, d in doors do
 			if todo[d.part] then
@@ -331,6 +347,9 @@ return function(kit)
 			clear()
 		end
 	end
+	jobs:places(2, function()
+		return still(chosen.GraveAt)
+	end)
 	jobs:close(2, function()
 		for _, at in chosen.GraveAt do
 			if todo[at] then

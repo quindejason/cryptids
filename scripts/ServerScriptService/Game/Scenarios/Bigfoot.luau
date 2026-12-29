@@ -120,7 +120,14 @@ return function(kit)
 	end
 
 	local open = {} -- sign -> what there is to do at that place, while there is something
-	local done, total = 0, 2 * jobs.need
+	local done = 0
+	local function dry() -- how much of the water is gone
+		return math.min(done / (jobs.kinds[1].need + jobs.kinds[2].need), 1)
+	end
+	jobs.changed = function() -- somebody left, and there is less to do (Game/Anywhere)
+		Flood.sink(dry(), FALLS)
+		task.delay(FALLS + 1, Shore.refresh)
+	end
 	-- sign: the part that carries the sign as long as anything is left to do there. steps: one after the other at the same place, each { part, job, action, range, step, tick,
 	-- mend (it is done), after (waits: what happens before the next one) }
 	local function work(sign, kind, label, icon, steps, finished)
@@ -140,7 +147,7 @@ return function(kit)
 		end
 		local function begin(i)
 			local o = steps[i]
-			p.part, p.tick = o.part, o.tick
+			p.part, p.tick, p.second = o.part, o.tick, i > 1
 			kit:noise(o.part, false)
 			p.t = kit:task(o.part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function(who)
 				if steps[i + 1] then
@@ -158,7 +165,7 @@ return function(kit)
 				o.mend()
 				finished()
 				done += 1
-				Flood.sink(math.min(done / total, 1), FALLS)
+				Flood.sink(dry(), FALLS)
 				kit:sound("WaterRuns", sign, 1.2, 260)
 				task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
 				kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
@@ -169,6 +176,15 @@ return function(kit)
 		begin(1)
 	end
 	for kind = 1, 2 do
+		jobs:places(kind, function()
+			local list = {}
+			for sign, p in open do
+				if p.kind == kind then
+					table.insert(list, { at = sign.Position, task = p.t, begun = p.second or not p.t, shut = p.close })
+				end
+			end
+			return list
+		end)
 		jobs:close(kind, function() -- the spare one
 			for _, p in table.clone(open) do
 				if p.kind == kind then
@@ -289,13 +305,13 @@ return function(kit)
 						show(lies, not busy)
 					end
 				end,
-				step = function(n)
+				step = function(n, all)
 					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
 					if piece and not fitted then
 						fit()
 					elseif job == "PumpClog" then
-						if clog[n] then
-							clog[n].Transparency = 1
+						for i = 1, math.floor(#clog * n / all) do -- however many pieces lie there: the last one goes with the last pull
+							clog[i].Transparency = 1
 						end
 					end
 				end,
