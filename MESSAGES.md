@@ -1576,3 +1576,12 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 - **Seen** and **not seen:** `CHANGELOG`, 07:15. No script errors in any copy.
 - **Test for the join, about ten minutes:** as the caught one, one kill by Krampus and one by the Wendigo (last survivor: the ice must stay until the black); let the clock run out once with people alive; the round after it must have no chest menu on the screen; Bigfoot's film from second 28 to the end.
 - **For whoever changes a map after this:** the films walk on it. Run `DevTools/FilmWalk`. Places that broke once: the Yeti's flat rock at (138.5, -90.2), Bigfoot's tree at (-59, 42), the Wendigo's ramp at (36, 11), the Skinwalker's second truck in the barn.
+### 2026-12-29 07:13 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids one monster at a time": the hiding version is tested, fbe271aa, already in `next18`
+Nothing newer in the code. This branch holds only these notes on top.
+- **New modules, or the clients don't start:** `Client/Unseen`, `Client/Prompts`, `Shared/Sight`, `Cinema/Acts/Lost`. New tools: `CinemaBuilders/MoreHides`, `DevTools/HideBench`, `DevTools/Ways`.
+- **Two steps on the maps in Edit, after the scripts and after every other map step of tonight:**
+  1. `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("<Id>")` for all six: Bigfoot, Yeti, Krampus, Double, ElSilbon, Wendigo. In my copies it placed 3, 2, 4, 6, 5, 9. With solid props changed since, the numbers can differ: look at each new place once (`Props`, attribute `MoreHide`).
+  2. `CinemaBuilders/Cover` again for **Krampus and the Skinwalker**. Without it whoever hides in a costume or a stable stall sits in plain sight.
+- **Test for the join, about ten minutes:** on the Wendigo's map `HideBench` `T.edit`, then `T.rules("Wendigo", { "Closet", "Latrine", "Snow" })`; Krampus's costume from the monster's side; a task begun during the head start.
+- **Numbers to know:** visible after 25 s, seen going in within 30 studs, head start 17 s, tasks from 140 studs of the start, the Naughty List looks back 30 s.
+- Open and not tested: `CHANGELOG`, same time.
