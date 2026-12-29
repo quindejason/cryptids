@@ -101,7 +101,7 @@ Files.Yeti = {
 	},
 }
 
--- The notices that stand in the hall (Brady, 28 Dec 2026: small physical signs, not UI: join the group, like the game, Roblox Plus,
+-- The signs that stand in the hall (Brady, 28 Dec 2026: physical signs, not UI, big and with few words: join the group, like the game, Roblox Plus,
 -- with a reward only where Roblox's rules allow). Built by CinemaBuilders/HallSigns, asked for by Client/Hall, checked by Game/Hall.
 -- Only the group can be checked by a game, so only the group pays. Nobody can read whether somebody liked a game: that notice only asks.
 Files.Group = 965559933 -- the group the game belongs to
@@ -110,8 +110,8 @@ Files.Signs = {
 	-- Brady, 28 Dec 2026, 21:09: "when you go to join the group it should tell u how much evidence u get and what ur odds exactly get boosted to".
 	-- So this card is written by the screen of whoever reads it (Client/Hall, live): what stands here is only what a card says without one.
 	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group" },
-	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
-	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
+	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
+	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus" },
 }
 
 function Files.of(id)

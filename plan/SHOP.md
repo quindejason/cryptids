@@ -1,0 +1,34 @@
+# What the shop sells, and what sits where
+**bradyf81's Claude (shop and menus), 28 Dec 2026, 21:45 ET.** Brady, 28 Dec, 21:07 and 21:09 ET: the group's gift is not in the shop but a spot in the lobby you walk up to and click; the odds boosts and the second monster are in the odds menu at the left; the shop needs more, "robux specific cosmetic stuff (which should rlly be worth it)", and nothing that has to do with being the monster.
+**State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady has not said yes to these items and prices yet: they are Claude's.** An item whose `Id` is 0 is not offered to anybody in the live game.
+
+## In the shop: for the eye only
+Nothing here gives more light, speed, odds or information. What you buy for Robux you keep for ever. Whoever pays for the same thing twice gets 5 Evidence for each Robux.
+
+| For Robux | Items | Price |
+|---|---|---|
+| Monster looks: another colour and something in the air round it | Ember heart (Wendigo), The white one (Bigfoot), Coal sack (Krampus), Black ice (Yeti), Moth-eaten (El Silbón), The drowned one (Skinwalker) | 199 each |
+| Lights, each its own model | Jar of fireflies 149, Grave lantern 199, The specimen 249 | |
+| What happens round somebody you caught | Case closed 99, Burnt to ash 149, A murder of crows 199 | |
+| Packs | All six monsters 799 (1194 one by one), Three odd lights 449 (597), Every last moment 349 (447) | |
+
+A pack is offered only while it is cheaper than the pieces you still miss.
+
+| For Evidence | Items | Price |
+|---|---|---|
+| Lights | Ranger green 60, Signal red 90, North face 160, Service light 220, Watchman's lantern 300 (three more come with levels 5, 10, 15, 20) | |
+| Monster looks | The red one (Yeti), Old grey (Bigfoot), Heart of ice (Wendigo), Postcard red (Krampus), Dry season (El Silbón), Old hide (Skinwalker, new) | 250 each |
+| What happens round somebody you caught (new) | Torn pages 350, Moths 450 | |
+| A line under your name in the hall (new) | Night shift 40, Believer 80, Field agent 150, Folklorist 250, Still alive 400, Nobody's prey 600 | |
+
+A round pays about 60 to 80 Evidence, so the dearest is eight to ten rounds away.
+
+## In the odds menu at the left
+- **Four boosts:** 5, 15, 39, 99 Robux ([`MONSTER-ODDS.md`](MONSTER-ODDS.md)). They follow you to every server until you have been the monster; then it starts at 5 again.
+- **A second monster, 299 Robux, next round only.** `Config.Pack.Selling = false` until whole rounds with two monsters were played on every map.
+
+## The group's sign in the lobby
+Walk up and click it, or press the key: Roblox's own question. **100 Evidence** (was 50; enough for the first light at once) **and 1.5 times the tickets until you have been the monster, once for each account.** The sign says both, with your real odds before and after.
+
+## To make before the publish that sells them
+Twelve products (six looks, three lights, three endings), three packs, the second monster. **All off sale, only after Brady's yes to the list.** Their ids go into `Shared/Looks` (`Id`) and `Config.Pack`. Pictures of the boost and the second monster (`art/ui/game/shop_boost.png`, `shop_second.png`) go up as images, their ids into `View.Art.Shop`.

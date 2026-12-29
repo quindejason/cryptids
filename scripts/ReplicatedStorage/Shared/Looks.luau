@@ -21,7 +21,7 @@ Looks.Plain = { body = rgb(74, 76, 78), dark = rgb(38, 38, 40), head = rgb(84, 8
 -- body, dark (the rings), head: the colours of the lamp. kit: a model out of CinemaKit or ForgeKit.HandLamps instead, hanging from the
 -- hand. long: how tall it is. hold: it is held by its body, so far down from its top (0 to 1), not by a handle on top.
 -- cone: how wide its beam is (the plain one: 46). flame: it burns, and flickers a little.
--- Brady, 28 Dec 2026: "Cosmetics, flashlights for example, need more work". The last three are shapes of their own (art/source/archive/lamps.py).
+-- Brady, 28 Dec 2026: "Cosmetics, flashlights for example, need more work". The last six are shapes of their own (art/source/archive/lamps.py).
 Looks.Lights = {
 	Ranger = { Order = 1, Name = "Ranger green", Line = "Standard issue, Bluff Creek, 1967.", Cost = 60, body = rgb(62, 78, 52), dark = rgb(28, 32, 24), head = rgb(80, 96, 66), metal = M.Metal, beam = rgb(255, 238, 200) },
 	Signal = { Order = 2, Name = "Signal red", Line = "So they can find you. So can it.", Cost = 90, body = rgb(140, 32, 26), dark = rgb(30, 28, 28), head = rgb(160, 44, 34), metal = M.SmoothPlastic, beam = rgb(255, 226, 206) },
@@ -32,6 +32,10 @@ Looks.Lights = {
 	Service = { Order = 7, Name = "Service light", Line = "Clips to a belt. It was on somebody's, once.", Cost = 220, kit = "AngleLamp", long = 1.1, hold = 0.62, cone = 38, beam = rgb(246, 244, 216) },
 	Watchman = { Order = 8, Name = "Watchman's lantern", Line = "Six volts. He left it burning.", Cost = 300, kit = "BoxLamp", long = 1.15, cone = 56, beam = rgb(255, 246, 222) },
 	Carbide = { Order = 9, Name = "Carbide lamp", Line = "It burns. Keep it off your sleeve.", Level = 15, kit = "CarbideLamp", long = 0.95, cone = 50, flame = true, beam = rgb(255, 204, 138) },
+	-- the three for Robux: shapes nobody can earn, and no better at lighting anything. glass: see Client/HandLamp
+	Fireflies = { Order = 10, Name = "Jar of fireflies", Line = "Holes in the lid. Somebody was kind.", Robux = 149, Id = 0, kit = "FireflyJar", long = 1.2, cone = 58, glass = { 0.262, 0.06, 0.95 }, beam = rgb(226, 255, 150) },
+	Grave = { Order = 11, Name = "Grave lantern", Line = "It was lit when they dug it up.", Robux = 199, Id = 0, kit = "WispLantern", long = 1.45, cone = 54, flame = true, beam = rgb(168, 220, 255) },
+	Specimen = { Order = 12, Name = "The specimen", Line = "Don't tap the glass.", Robux = 249, Id = 0, kit = "Specimen", long = 1.35, hold = 0.8, cone = 44, glass = { 0.235, 0.28, 1.22 }, beam = rgb(178, 255, 226) },
 }
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
@@ -41,6 +45,7 @@ Looks.Monsters = {
 	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } } },
 	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },
 	Dust = { Order = 5, For = "ElSilbon", Name = "Dry season", Line = "The dust of the plains, and nobody left to brush it off.", Cost = 250, tint = { Fur = { 1.12, 0.98, 0.8 }, Skin = { 1.15, 1.0, 0.8 }, Head = { 1.06, 0.98, 0.86 } } },
+	OldHide = { Order = 5.5, For = "Double", Name = "Old hide", Line = "Worn too long, and left out in the sun.", Cost = 250, tint = { Fur = { 1.2, 1.02, 0.78 }, Skin = { 1.18, 0.98, 0.76 }, Head = { 1.12, 0.98, 0.8 } } },
 }
 -- The ones for Robux don't only change the colour: something hangs in the air around them (air, see Looks.breathe). Small and dim on purpose: it is
 -- no light, and it is no help and no harm to anybody who looks for them.
@@ -74,6 +79,7 @@ Looks.Titles = {
 }
 Looks.Packs = {
 	Cast = { Name = "All six monsters", Line = "Every monster look on this page that costs Robux.", Robux = 799, Id = 0, Of = { "Ember", "Ghost", "Coal", "BlackIce", "Moths", "Drowned" } },
+	Lamps = { Name = "Three odd lights", Line = "The jar, the grave lantern and the specimen.", Robux = 449, Id = 0, Of = { "Fireflies", "Grave", "Specimen" } },
 	Ends = { Name = "Every last moment", Line = "Case closed, Burnt to ash and A murder of crows.", Robux = 349, Id = 0, Of = { "Closed", "Burnt", "Crows" } },
 }
 

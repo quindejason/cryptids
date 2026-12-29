@@ -558,58 +558,102 @@ local function join() -- Roblox's own question. What it answers here counts for 
 	end)
 end
 
--- The group's notice, written for whoever reads it: exactly how much Evidence, and exactly what their chance becomes, by the sum the draw
--- itself does (Game/Odds). Over it, until they have it, a word that is read across the hall.
+-- The group's sign, written for whoever reads it: exactly how much Evidence, and exactly what their chance becomes, by the sum the draw
+-- itself does (Game/Odds). A sign that asks for something can be clicked or tapped as well (CinemaBuilders/HallSigns).
 local Odds = require(script.Parent.Odds)
 local TIMES = View.Config.Odds.Group.Times
 local written = 0
-local cards = {} -- the card -> { its labels, the word over it }
+local clicks = {} -- the card -> its ClickDetector
 local function groupHas() -- both given already
 	local o = Odds.now()
 	return o ~= nil and (o.group == "on" or o.group == "had") and o.paid == true
 end
 local function groupCard(card)
-	local c = cards[card]
-	if not c then
-		local gui = card:FindFirstChild("Writing")
-		if not (gui and gui:FindFirstChild("Odds")) then
-			return -- built before the live one
-		end
-		c = { gui = gui }
-		cards[card] = c
-		card.CanQuery = true -- the card itself can be clicked or tapped, not only the key pressed
-		local click = View.make("ClickDetector", { MaxActivationDistance = 14 }, card)
-		click.MouseClick:Connect(function()
-			if not groupHas() and not View.role() then
-				Sounds.play("Type", 0.4)
-				join()
-			end
-		end)
-		c.click = click
-		local b = View.make("BillboardGui", { Name = "GroupWord", Adornee = card, Size = UDim2.fromScale(5.2, 1.5), StudsOffsetWorldSpace = Vector3.new(0, 1.9, 0), MaxDistance = 90, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
-		View.image(b, View.Art.Evidence, { Size = UDim2.fromScale(0.24, 0.84), Position = UDim2.fromScale(0.02, 0.08), ScaleType = Enum.ScaleType.Fit })
-		View.say(b, 20, { Position = UDim2.fromScale(0.28, 0.02), Size = UDim2.fromScale(0.72, 0.5), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, Text = "+" .. Files.GroupGift .. " Evidence" })
-		View.tag(b, 16, { Position = UDim2.fromScale(0.28, 0.54), Size = UDim2.fromScale(0.72, 0.36), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, Text = "and better monster odds" })
-		c.word = b
+	local g = card:FindFirstChild("Writing")
+	if not (g and g:FindFirstChild("Odds") and g:FindFirstChild("Small")) then
+		return -- an older sign
 	end
-	local o, g = Odds.now(), c.gui
+	local o = Odds.now()
 	local state = o and o.group or "offer"
-	local change = o and o.from and Odds.short(o.from) .. " > " .. Odds.short(o.to)
+	local change = o and o.from and Odds.short(o.from) .. " TO " .. Odds.short(o.to)
 	local helps = change and o.to - o.from > 0.0005
 	g.Title.Text = (state == "on" or state == "had") and "THANK YOU" or Files.Signs.Group.Title
 	g.Gift.Text = o and o.paid and Files.GroupGift .. " EVIDENCE: YOURS" or "+" .. Files.GroupGift .. " EVIDENCE"
-	g.Gift.TextSize = o and o.paid and 27 or 40
-	g.What.Text = state == "on" and "YOUR BOOST IS ON" or "YOUR MONSTER ODDS"
 	if state == "had" then
-		g.What.Text, g.Odds.Text, g.Small.Text = "", "", "YOUR BOOST WAS USED WHEN YOU WERE THE MONSTER"
+		g.Odds.Text, g.Small.Text = "BOOST USED", "YOU WERE THE MONSTER"
 	elseif state == "private" then
-		g.Odds.Text, g.Small.Text = TIMES .. "x TICKETS", "WAITS FOR YOUR NEXT PUBLIC SERVER"
+		g.Odds.Text, g.Small.Text = "ODDS x" .. TIMES, "WAITS FOR YOUR NEXT PUBLIC SERVER"
 	else
-		g.Odds.Text = helps and change or TIMES .. "x TICKETS"
-		g.Small.Text = o and change and not helps and "AS HIGH AS IT GOES RIGHT NOW. KEPT UNTIL YOU ARE THE MONSTER" or (o and o.with and "ONCE " .. o.with .. " PEOPLE ARE HERE. " or "") .. "UNTIL YOU ARE THE MONSTER"
+		g.Odds.Text = "ODDS " .. (helps and change or "x" .. TIMES)
+		g.Small.Text = o and change and not helps and "ALREADY AS HIGH AS IT GOES. KEPT UNTIL YOU'RE THE MONSTER" or (o and o.with and "WITH " .. o.with .. " PEOPLE HERE, " or "") .. "UNTIL YOU'RE THE MONSTER"
 	end
-	c.word.Enabled = not groupHas() and not View.role()
-	c.click.MaxActivationDistance = groupHas() and 0 or 14
+end
+local function plus(player) -- are they a member already? Then that sign asks nothing
+	local ok, has = pcall(function()
+		return player.HasRobloxSubscription
+	end)
+	return ok and has == true
+end
+local function clickable(card, kind)
+	local click = clicks[card]
+	if not click then
+		card.CanQuery = true
+		click = View.make("ClickDetector", { MaxActivationDistance = 0 }, card)
+		clicks[card] = click
+		click.MouseClick:Connect(function()
+			if not View.role() and click.MaxActivationDistance > 0 then
+				Sounds.play("Type", 0.4)
+				if kind == "Group" then
+					join()
+				elseif remote then
+					remote:FireServer("Plus")
+				end
+			end
+		end)
+	end
+	local wants = kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer)
+	click.MaxActivationDistance = wants and 18 or 0
+end
+-- The round lamps over the signs swing a little on their hooks, and their light breathes with it. Only for eyes that are in the hall
+local swings = {}
+local function swing()
+	local eye, now = workspace.CurrentCamera.CFrame.Position, os.clock()
+	for _, model in CollectionService:GetTagged("HallSwing") do
+		local hook = model:GetAttribute("Hook")
+		if typeof(hook) ~= "CFrame" or (hook.Position - eye).Magnitude > 110 then
+			continue
+		end
+		local s = swings[model]
+		if not s or #s.parts == 0 then -- its pieces may still be on their way
+			s = { parts = {}, ats = {}, off = hook.X * 0.37 }
+			for _, p in model:GetChildren() do
+				local at = p:IsA("BasePart") and p:GetAttribute("At")
+				if typeof(at) == "CFrame" then
+					table.insert(s.parts, p)
+					table.insert(s.ats, at)
+					s.light = s.light or p:FindFirstChildOfClass("PointLight")
+				end
+			end
+			swings[model] = s
+			if s.light then
+				s.bright = s.light.Brightness
+			end
+		end
+		if GuiService.ReducedMotionEnabled then
+			continue
+		end
+		local t = now + s.off
+		-- to the side like a pendulum, and a slower turn to and fro, so that the symbol stays readable from the front
+		local cf = hook * CFrame.Angles(0, math.rad(9) * math.sin(t * 0.7), math.rad(3.2) * math.sin(t * 1.55))
+		local list = table.create(#s.parts)
+		for i, at in s.ats do
+			list[i] = cf * at
+		end
+		workspace:BulkMoveTo(s.parts, list, Enum.BulkMoveMode.FireCFrameChanged)
+		if s.light then
+			s.light.Brightness = s.bright * (1 + 0.22 * math.sin(t * 2.1))
+		end
+	end
 end
 
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
@@ -709,13 +753,8 @@ RunService:BindToRenderStep("HallEyes", Enum.RenderPriority.Camera.Value + 1, fu
 end)
 
 local looked = 0
-local function plus(player) -- are they a member already? Then that notice asks nothing
-	local ok, has = pcall(function()
-		return player.HasRobloxSubscription
-	end)
-	return ok and has == true
-end
 function Hall.step(dt, quiet)
+	swing()
 	if not remote then
 		remote = ReplicatedStorage.Remotes:FindFirstChild("Hall")
 		if remote then
@@ -843,9 +882,11 @@ function Hall.step(dt, quiet)
 	if os.clock() - written > 0.25 then
 		written = os.clock()
 		for _, s in CollectionService:GetTagged("HallSign") do
-			if s:GetAttribute("Ask") == "Group" then
+			local kind = s:GetAttribute("Ask")
+			if kind == "Group" then
 				groupCard(s)
 			end
+			clickable(s, kind)
 		end
 	end
 	notice = nil

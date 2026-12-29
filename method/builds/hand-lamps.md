@@ -20,3 +20,15 @@
 - `Client/HandLamp.kit(look, parent)` builds such a lamp of several pieces: one part nobody sees, as large as the whole lamp and `look.long` tall, with every piece welded to it. So whoever moves that one part moves the lamp, and `Client/Night` treats it like the two older lanterns, which are one piece each and go the old way.
 - `Client/Night`: the beam's angle from `Looks.shape` when the look changes, the factor for a wider beam and the flame's flicker where the strength is set, and `hold` for a lamp that is held by its body and not hung from the hand. `Client/Purse` shows the model on the looks page.
 - New fields of a light in `Shared/Looks`: `hold` (0 to 1, how far under its top the hand is), `cone`, `flame`.
+
+## Three more, for Robux (28 Dec 2026, 21:45 ET)
+| Key | Name | The model | Held |
+|---|---|---|---|
+| `Fireflies` | Jar of fireflies | `FireflyJar`: a preserving jar, holes punched in its tin lid, a wire handle, a twig and grass, eight lights | by the handle, 58 degrees, green-yellow |
+| `Grave` | Grave lantern | `WispLantern`: wrought iron, four pointed arches, a steep roof, a pale blue flame that touches nothing | by the ring, 54 degrees, flickers |
+| `Specimen` | The specimen | `Specimen`: a small tube with steel caps, three rods, a ring lamp at each end, something curled up inside with two lit eyes | by its body, 44 degrees, pale green |
+
+- **The glass isn't modelled.** A look's `glass = { radius, lower edge, upper edge }` makes `Client/HandLamp.kit` set a clear tube there (transparency 0.82).
+- A nearly flat cap of a `lathe` came out with holes in it: give it a slope of about 1 in 8.
+- `ENGINE=CYCLES` in front of a `look` renders on a computer without a screen (`tools/forge.py`).
+- **Kit:** the whole `HandLamps.glb` (six lamps now) has to go up again and be sorted as `HandLamps`. No more light than the plain one, as for all of them.

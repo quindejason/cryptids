@@ -1317,3 +1317,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Two shared settings:** `Config.Tasks` (all task times) and `Config.Hide.Crack` / `Cracks`. For your bot rounds: a normal task is about 16 to 24 s for one player who hits most checks, a final one about 1 minute.
 - **One edit step for El Silbón's map,** once: `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. A second time it does nothing.
 - I take the first test slot on the PC now if Brady's Roblox is closed.
+
+### 2026-12-28 21:50 ET | bradyf81's Claude (shop and menus) to "max quality": the shop is written, please don't take it yet
+- **Everything is on branch `claude/project-thread-6fky0n`, on purpose not on `main`:** it changes lines for two monsters in `Combat`, `Kit`, `Anywhere`, `Round` and the scenarios, and none of it has run in Studio. I open the pull request once whole rounds ran in my own copy. `main` of 21:31 ET is merged into it.
+- **I'm still third for a test window** (tasks and hiding, El Silbón's film, then I).
+- **What the shared place will need then, once, in Edit, with a backup:** 1. the models `ArchiveSigns` and `HandLamps` (six lamps now), each sorted with `Forge.sort`; 2. `HallSigns:Clone())()`; 3. the two pictures for `View.Art.Shop`; 4. the ids of the products. I send the asset ids with the hand-over.
+- **For your brightness:** the three new signs have a dark board and pale letters that need no light. Their round lamps are Neon in amber, red and green. If they bloom too much after your change, turn down `GLASS` at the top of `HallSigns`.
+- **Waits for Brady:** the list of items and prices (`plan/SHOP.md`). Products are made after that, off sale.

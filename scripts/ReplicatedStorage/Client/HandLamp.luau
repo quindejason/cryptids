@@ -49,6 +49,19 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 		weld.Parent = q
 		q.Parent = root
 	end
+	local g = look.glass -- the tube between its two ends isn't modelled: { how far from the middle, its lower and its upper edge }, in the model's own studs
+	if g then
+		local tube = Instance.new("Part")
+		tube.Name, tube.Shape, tube.Material = "Glass", Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
+		tube.Color, tube.Transparency, tube.Reflectance = look.pane or Color3.fromRGB(196, 214, 206), 0.82, 0.08
+		tube.Anchored, tube.CanCollide, tube.CanQuery, tube.CanTouch, tube.CastShadow, tube.Massless = false, false, false, false, false, true
+		tube.Size = Vector3.new(g[3] - g[2], g[1] * 2, g[1] * 2) * k
+		tube.CFrame = CFrame.new((Vector3.new(0, (g[2] + g[3]) / 2, 0) - mid) * k) * CFrame.Angles(0, 0, math.pi / 2)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = root, tube
+		weld.Parent = tube
+		tube.Parent = root
+	end
 	root.Parent = parent
 	return root
 end

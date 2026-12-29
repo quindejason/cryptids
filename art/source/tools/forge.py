@@ -473,7 +473,9 @@ def shoot(file, made, out, skin, views, size=700):
     import kit
     sc = bpy.context.scene
     try:
-        sc.render.engine = "BLENDER_EEVEE"
+        sc.render.engine = os.environ.get("ENGINE") or "BLENDER_EEVEE"      # ENGINE=CYCLES on a computer without a screen
+        if sc.render.engine == "CYCLES":
+            sc.cycles.samples, sc.cycles.device = 24, "CPU"
     except TypeError:
         sc.render.engine = "BLENDER_EEVEE_NEXT"
     w = sc.world = bpy.data.worlds.new("W")
