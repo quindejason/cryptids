@@ -27,7 +27,6 @@ local FAULTS = {
 	{ "PumpHose", "HoseSpot", "Fit the hose", "It dies. The hose is still off" },
 	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
-local PLACES = 9 -- of each kind on the map (JAMS and PUMPS in CinemaBuilders/Bigfoot)
 local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
@@ -76,9 +75,7 @@ end
 
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 1.25, most = PLACES - 1 }) -- 4, 5, 6, 8, 8, 8 of each for 2 to 7 survivors
-	jobs.spares = math.min(jobs.spares, PLACES - jobs.need) -- one spare: on a map with too few places there is none
-	local many = jobs.need + jobs.spares
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }) -- the pumps are quicker: the winches are heavy in a big lobby
 	local big = kit.n >= BIG
 	Anywhere.scent(kit)
 	Scent.new(kit) -- his second ability: from now on it remembers where they walk
@@ -95,7 +92,7 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local function pick(name) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
+	local function pick(name, many) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
 		local all = {}
 		while props:FindFirstChild(name .. #all + 1) do
 			table.insert(all, #all + 1)
@@ -216,7 +213,7 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ 1. the log jams
-	local jams, last = pick("Jam")
+	local jams, last = pick("Jam", jobs.kinds[1].need + jobs.spares)
 	for i = 1, last do
 		local jam, winch = props["Jam" .. i], props["Winch" .. i]
 		if not table.find(jams, i) then
@@ -247,7 +244,7 @@ return function(kit)
 	------------------------------------------------------------ 2. the pumps
 	local faults = table.clone(FAULTS)
 	kit.rng:Shuffle(faults)
-	local pumps, all = pick("Pump")
+	local pumps, all = pick("Pump", jobs.kinds[2].need + jobs.spares)
 	for i = 1, all do
 		local pump = props["Pump" .. i]
 		local which = table.find(pumps, i)

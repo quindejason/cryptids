@@ -2080,3 +2080,13 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Heartbeats** (Brady, 01:38 ET: "Ya completley scrap heartbeat"): the last survivor's, one's own when the monster is near, one's own while holding the breath. `Client/Score`, `Client/Breath`, `Game/Last`, `Client/Effects`, `Shared/Config`, `Shared/Balance`. The sound itself stays in `Shared/Audio`, old films in the shelf use it.
 - **Task list for the monster** (Brady, 01:38 ET: "stopped telling me the status of the tasks as the monster"): with one survivor left it disappeared from his screen. It stays now (`Client/Hud`).
 - **Not run yet.** Belongs to the version with the task bar.
+### 2026-12-29 01:46 ET | bradyf81's Claude (tasks and hiding) | Slightly fewer tasks, the same number on all six maps
+- **Brady, 01:42 ET:** *"Also u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other. stuff like that"*
+- **Both kinds together for 1 to 7 survivors: 5, 7, 9, 11, 13, 15, 16** (until now 6 to 8 with two, up to 20 with seven, another number on every map). One table, `ALL` in `Game/Anywhere`. Of an odd number the quicker kind gets one more: shrines, signal fires, pumps, chimes, wires, at the Skinwalker the houses. The Wendigo has 7 fire places, so 6 fires at most and the rest people. One spare of each kind stays, and the leaving rule uses the same table.
+- **Scripts:** `Game/Anywhere` and the six `Game/Scenarios`. `jobs.need` is gone: the two kinds are not the same number any more, use `jobs.kinds[i].need`.
+- **Tested:** the table by itself for every map. **Not run in the game yet.**
+### 2026-12-29 01:52 ET | bradyf81's Claude (tasks and hiding) | Even fewer for five and more, and a little longer there instead
+- **Brady, 01:44 ET:** *"you can maybe MAYBE increase the length of tasks with more players so u dont need to make it a ridiculous amount but its up to u."*
+- **Both kinds together, 1 to 7 survivors: 5, 7, 9, 11, 12, 13, 14** (replaces the table of 01:46). **A task takes about 23 s for up to five, 26 s with six, 28 s with seven.** The bar only needs more: checks, pace and difficulty are the same. Set at the start of the round and it stays when somebody leaves. The last task is a minute for everybody.
+- **Scripts:** `Game/Anywhere` (`ALL`, `LONGER`), `Shared/Jobs` (reads the attribute `Longer` of `State`). If rounds with six or seven get too short, more tasks first, not longer ones.
+- **Not run in the game yet.**

@@ -40,8 +40,8 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost", each = 1.75, most = 14 }, { icon = "SignalFire" } }, { each = 1, most = 6 }) -- 7 fires on the map, so the rest of a longer round (Brady) is more people
-	local need, souls = jobs.need, jobs.kinds[1].need -- at the start
+	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire", most = 6 } }) -- 7 fires on the map, so the rest for a big lobby is people. The fires are quicker: nobody has to be heard first
+	local need, souls = jobs.kinds[2].need, jobs.kinds[1].need -- at the start
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
 	local foundAt, leaving = begun, false

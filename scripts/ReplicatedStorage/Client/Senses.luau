@@ -38,40 +38,6 @@ end
 
 Senses.ring = ring
 
--- A scent on the wind (Game/Anywhere.scent): a soft bow on the side it comes from, for the monster that has had nobody near for a while. Only roughly where:
--- it is wide, it says nothing about how far, and it stays where it was while they walk on.
-local LASTS, PIECES = 6, 9
-local bow, bowTo, bowAt = {}, nil, -99
-for i = 1, PIECES do
-	bow[i] = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(255, 190, 110), BackgroundTransparency = 1 }, gui)
-	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, bow[i])
-end
-function Senses.scent(way)
-	bowTo, bowAt = way, os.clock()
-end
-local function stepBow()
-	local t = (os.clock() - bowAt) / LASTS
-	local on = bowTo and t < 1 and View.role() == "Cryptid" and View.phase() == "Hunt"
-	if not on then
-		for _, f in bow do
-			f.BackgroundTransparency = 1
-		end
-		return
-	end
-	local camera = workspace.CurrentCamera
-	local look, size = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.ViewportSize
-	local side = math.atan2(look.X * bowTo.Z - look.Z * bowTo.X, look:Dot(bowTo)) -- 0 = straight ahead, to the right is positive
-	local r = size.Y * 0.36
-	local shown = math.min(1, t * 6) * math.min(1, (1 - t) * 2.5) * (0.8 + 0.2 * math.sin(os.clock() * 5))
-	for i, f in bow do
-		local k = (i - (PIECES + 1) / 2) / ((PIECES - 1) / 2) -- -1 .. 1
-		local a = side + k * 0.42
-		f.Position = UDim2.fromOffset(size.X / 2 + math.sin(a) * r, size.Y / 2 - math.cos(a) * r)
-		f.Size, f.Rotation = UDim2.fromOffset(r * 0.112, 7 * (1 - 0.6 * math.abs(k))), math.deg(a)
-		f.BackgroundTransparency = 1 - shown * (1 - math.abs(k)) ^ 0.7 * 0.75
-	end
-end
-
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
 
@@ -164,7 +130,6 @@ function Hunt.Chupacabra()
 end
 
 function Senses.step()
-	stepBow()
 	local used = {}
 	local id = View.State:GetAttribute("Cryptid")
 	local on = View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()
