@@ -120,7 +120,7 @@ local function danger()
 	return best, who, me
 end
 
--- A red edge or a heartbeat near the Wendigo would say "that voice is a lie" before anybody has listened.
+-- A red edge or music near the Wendigo would say "that voice is a lie" before anybody has listened.
 local Quiet = { Wendigo = true, Double = true }
 function Score.secret()
 	return Quiet[State:GetAttribute("Cryptid")] == true and os.clock() - seenAt > 6
@@ -197,11 +197,6 @@ local function tension(eye)
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.6 or 0.3) * (1 - 0.9 * Score.chase), { story = true, rate = 1 })
 	Sounds.loop("Chase", Score.chase * (survivor and 0.5 or 0.36), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
-	if survivor then
-		local heart = near > 0 and math.clamp(1 - (d - 12) / 66, 0, 1) or 0
-		Sounds.loop("Heartbeat", me:GetAttribute("Holding") and 0 or heart * 0.6, -- while they hold their breath it is the heart of Client/Breath: two at once beat against each other
-			 { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
-	end
 	-- It breathes and mutters, more often the closer it is.
 	local winded = View.cryptid() and View.cryptid():GetAttribute("Winded") == true
 	if winded and not Score.winded then -- out of breath: everybody near him hears it at once

@@ -74,6 +74,7 @@ function On.Quiet(position)
 	end
 end
 function On.Sound(name, position, volume, range, speed, says)
+	range = View.ear(range)
 	local p = Sounds.at(name, position, volume, range, speed)
 	if says then
 		for old in works do
@@ -109,13 +110,11 @@ function On.Blink(look)
 	end
 end
 
--- Only the monster sees this, however far away it is. text: a job is done there. Without: somebody went to look who called (the Wendigo's voices)
-function On.Ripple(position, text)
-	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
-end
-
-function On.Scent(way)
-	Senses.scent(way)
+-- Only the monster sees this, however far away it is: a job is done there. exact: a last job of the map, everybody knows where that is.
+-- Until 29 Dec 2026 the Wendigo also read here that somebody had believed one of his voices. Brady: "on wendigo it shouldnt have a indicator for like someone
+-- beleived u". He has to see it in what they do.
+function On.Ripple(position, text, exact)
+	Cues.heard(position, text, 1e4, { near = 0, ring = 44, exact = exact })
 end
 
 function On.Released()
@@ -245,6 +244,26 @@ local function scream(who, volume, range)
 	end
 end
 
+-- What the monster's own player hears when a blow lands (Brady, 29 Dec 2026: "we need a hit marker SOUND rather than just a hit marker visual"). Straight to the
+-- ears, together with the mark in Client/Hud, and in place of the same blow out there in the world, or it would be heard twice. Short: over in 0.4 seconds.
+-- The one that catches somebody is lower, with a crack in it. A blow into the air has nothing but its swing. Measured: method/sound-levels.md
+local Lands = {
+	Heavy = { { "BodyHit", 1.2, 0.9 }, { "LowHit", 0.75, 1.2, 0.35 }, { "Flesh", 0.5, 1 } },
+	Claws = { { "BodyHit", 1.2, 1 }, { "LowHit", 0.4, 1.3, 0.3 }, { "Flesh", 0.6, 1 } },
+	Sack = { { "SackHit", 0.9, 1 }, { "LowHit", 0.6, 1.2, 0.35 } },
+	Birch = { { "BodyHit", 1, 1.1 }, { "Twig", 0.9, 1 } },
+	Caught = { { "BodyHit", 1.1, 0.7 }, { "LowHit", 0.8, 0.8, 0.7 }, { "BoneSnap", 1.1, 0.85 } },
+}
+local Weighs = { ElSilbon = "Sack", Krampus = "Birch", Bigfoot = "Heavy", Yeti = "Heavy" } -- the rest have claws
+local function landed(kind)
+	for _, l in Lands[kind] do -- { sound, volume, speed, so many seconds of it }
+		local p = Sounds.hit(l[1], l[2], { speed = l[3] })
+		if l[4] then
+			task.delay(l[4], Sounds.fade, p, 0.12)
+		end
+	end
+end
+
 -- The first of two hits.
 local Birch = { Krampus = 1.4 } -- who strikes with twigs: a higher, thinner swish (how much faster), and a crack where it lands
 local dull = 0 -- until then my ears ring
@@ -254,7 +273,7 @@ function On.Hurt(monster, victim, dir)
 	if rootOf(victim) then
 		dir = dir or (victim.PrimaryPart.Position - monster:GetPivot().Position).Unit
 		room = Bodies.hit(victim, id, dir)
-		if n.low > 0 then
+		if n.low > 0 and not mine(monster) then
 			Sounds.at("LowHit", rootOf(victim), n.low, 70)
 		end
 	end
@@ -266,9 +285,11 @@ function On.Hurt(monster, victim, dir)
 		end
 	end
 	if rootOf(victim) then
-		Sounds.hit(monster:GetAttribute("CryptidId") == "ElSilbon" and "SackHit" or "BodyHit", 0.8, { at = rootOf(victim), range = 90 })
-		if Birch[monster:GetAttribute("CryptidId")] then
-			Sounds.at("Twig", rootOf(victim), 0.8, 90)
+		if not mine(monster) then
+			Sounds.hit(id == "ElSilbon" and "SackHit" or "BodyHit", 0.8, { at = rootOf(victim), range = 90 })
+			if Birch[id] then
+				Sounds.at("Twig", rootOf(victim), 0.8, 90)
+			end
 		end
 		task.delay(0.12, scream, victim, 0.6, 140)
 	end
@@ -282,7 +303,7 @@ function On.Hurt(monster, victim, dir)
 	elseif mine(monster) then
 		Swings.stop()
 		Hud.hit()
-		Sounds.play("Flesh", 0.35, 0.9)
+		landed(Weighs[id] or "Claws")
 		Hud.hint("Hurt. Catch them once more")
 	end
 end
@@ -290,7 +311,7 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.Config.Survivor.Vault.Heard[kind], { key = char })
+		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.ear(View.Config.Survivor.Vault.Heard[kind]), { key = char })
 	end
 end
 
@@ -315,6 +336,7 @@ function On.KillStart(monster, victim)
 	if mine(monster) then
 		Swings.stop()
 		Hud.hit(true)
+		landed("Caught")
 	end
 	local id = monster:GetAttribute("CryptidId")
 	local function on(at, ...) -- at that moment of the finisher, however slowly it goes by (Shared/Moves)
@@ -563,19 +585,13 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("Your hands are quicker now. But it hears your heart")
+		Hud.hint("Your hands are quicker now")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. Their hands are quicker now")
+		Hud.hint("Their hands are quicker now")
 	else
 		Hud.hint(name .. " is the last one")
 	end
-end
-function On.Heart(char, position)
-	if rootOf(char) then
-		Sounds.at("Heartbeat", rootOf(char), 1, 260)
-	end
-	Cues.heard(position, View.Config.Noise.Heart[1], View.Config.Noise.Heart[2], { key = char, near = 0, ring = 26 })
 end
 
 -- What tonight's monster can't stand (Game/Charms)
@@ -714,12 +730,9 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 end
 
 -- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
-function On.Naughty(monster, name, ends, who)
+function On.Naughty(monster, name, ends) -- the sign that says where to look for each of them: Client/Cues, stepMarked
 	if rootOf(monster) then
 		Naughty.read(monster, name, ends)
-	end
-	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
-		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
 	end
 end
 

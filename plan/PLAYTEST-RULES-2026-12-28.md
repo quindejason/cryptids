@@ -26,14 +26,15 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Brady: equally balanced with 2 survivors and with 7, without ridiculously long rounds. Exact times are Claude's call.
 - Brady: survivors see no round timer. If time runs out, the MONSTER wins.
 - Brady's starting numbers: limit 10 min (2 survivors) to 25 (7), intended 7 to 15.
-- Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20.
+- Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20. **Since 29 Dec, 02:20 ET, sized from 1.5 tasks for each survivor (3, 5, 6, 8, 9, 11):** 5/8, 5.5/9, 6/9.5, 6.5/10.5, 7/11, 7.5/12.
 - Brady: slightly more tasks AND longer tasks, with a simple skill check in everything, digging people out included. Player must still notice the monster (older rule: no camera takeover).
 - Brady: tasks are pretty loud, louder when messed up. Escape tasks (powering the train) are VERY loud, heard across the map, and take a bit longer.
 - Brady: no task can start before the monster has spawned. The monster has its ability ready the moment it spawns.
 - Brady: every noise that gets the small orange circle also gets a mark saying what the noise was.
 
 ## 4. Finding things
-- Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
+- **Replaced on 29 Dec 2026, 01:53 ET, by Brady:** *"unless teh mission relies on u not knowing where they are like wendigo searchign for survivors, have the tasks marked to players no matter what ... every player can see the nearest 3 tasks to them, not all tasks or it might overwhelm the UI ... let the mosnter see the nearest 5 tasks, and when they complete all primary tasks,e veryone sees both the exit tasks adn their icosn are yellow"*. How: `Client/Marks`, `method/shared-rules.md`, Signs. Still searched for: only the people in the snow.
+- (old) Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
 - Brady, Wendigo: the lost people are never marked. Only show WHO called and from which DIRECTION.
 - Brady, Wendigo: calling out must be worth more. More people to save, more than there are signal fires.
 - Brady, Wendigo: remove ALL conductor voice lines (asked twice).
@@ -75,7 +76,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 
 ## 11. Second abilities (Claude's picks, shown to Brady 28 Dec 04:06 ET)
 One button, a short buff, one clear downside. On top of the first ability. Numbers are starting values.
-- Krampus, The Naughty List (BUILD): 6 s, shows him who messed up a skill check most recently. His bells ring loudly meanwhile.
+- Krampus, The Naughty List (BUILD; changed by Brady 29 Dec 00:33 ET): marks EVERYONE who missed a skill check in the last 16 s, for 6 s. Then 20 s of waiting, counted from when the marks end (from the use if nobody was marked). His bells ring loudly meanwhile.
 - Bigfoot: Rampage, Tree Knock and Rock Throw are out (Brady). Scent proposed 04:16 ET (WAIT for their answer): sniffs, about 8 s sees the fresh footprints of people who walked by, not their exact place; water breaks the trail.
 - Yeti, Snow Burrow (BUILD, Brady 28 Dec 04:09 ET: "I love snow burrow but it needs real testing to be good"): dives under the snow, only a moving ridge shows, bursts out next to somebody; not under buildings or rock; no attack for about 1 s after. Ice Coat is out.
 - El Silbon, Chilling Whistle (BUILD, Brady 28 Dec 04:15 ET): he whistles, anyone close is slowed for a couple of seconds. Held Breath, Tall as the Trees, Lights Out, Bone Trail and Drop the Sack are out.

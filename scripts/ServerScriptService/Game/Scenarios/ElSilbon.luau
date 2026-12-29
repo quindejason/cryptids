@@ -56,8 +56,7 @@ return function(kit)
 		return list
 	end
 	local graves, tunes = all("Grave"), all("Tune")
-	-- 4 and 4 for 2 survivors, 5 and 5, 7 and 7, 8 and 8, 9 and 8, 10 and 8 for 7 (Brady, 28 Dec 2026: more tasks, not only longer ones). The map has 13 doorsteps to use, 9 chimes
-	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone", each = 1.3, most = 11 }, { icon = "Chime" } }, { each = 1.3, most = 8 })
+	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } }) -- more bones than chimes: the bones are what he is after. 14 doorsteps, 9 chimes on the map
 	kit:shelf("Bone") -- the closing film breaks his sack open
 	local shelf = ReplicatedStorage.ItemShelf
 	if not shelf:FindFirstChild("CountBones") then -- what he takes out of it when he counts (Client/Motion, Cinema/Hands)
@@ -128,7 +127,7 @@ return function(kit)
 	local open = {} -- places where there is still work
 	local function lying(t, door, backAt)
 		t.part:SetAttribute("Note", Notes[(table.find(doors, door) or 1) % 7 + 1])
-		table.insert(bones, { t = t, door = door, backAt = backAt, at = t.part.Position, clear = kit:marker(t.part, "A bone", "", "Bone", true) })
+		table.insert(bones, { t = t, door = door, backAt = backAt, at = t.part.Position, clear = kit:marker(t.part, "A bone", "", "Bone", true, { kind = "Task" }) })
 	end
 	local function lay(door)
 		lying(kit:item("Bone", door.CFrame * CFrame.new(0, door.Size.Y / 2, 0)), door)
@@ -183,7 +182,7 @@ return function(kit)
 	end)
 	local dug = {}
 	for _, grave in graves do
-		local clear = kit:marker(grave, "Bury it here", "Bone", "Grave")
+		local clear = kit:marker(grave, "Bury it here", "Bone", "Grave", nil, { kind = "Task" })
 		local t = kit:task(grave, { action = "Bury the bone", object = "Open grave", job = "Bone", needs = "Bone", range = 12, why = "Find one of his father's bones first",
 			can = function(a)
 				return a.carrying == "Bone"
@@ -199,6 +198,20 @@ return function(kit)
 			t.remove()
 		end)
 	end
+	jobs:places(1, function()
+		local list, carried = {}, 0
+		for _, b in bones do
+			if b.t.active then -- otherwise somebody has just picked it up, and it counts as carried
+				table.insert(list, { at = b.at, shut = function()
+					lift(b)
+				end })
+			end
+		end
+		for _, s in Actors.survivors() do
+			carried += s.carrying == "Bone" and 1 or 0
+		end
+		return list, carried
+	end)
 	jobs:close(1, function()
 		kit:announce("His father's bones are at rest")
 		for _, shut in dug do
@@ -215,9 +228,10 @@ return function(kit)
 	end)
 
 	------------------------------------------------------------ 2. a chime for each note of his whistle
+	local ringing = {} -- chime -> its task
 	for _, chime in chimes do
 		kit:noise(chime, false, "Chimes")
-		local clear = kit:marker(chime, "Chime", nil, "Chime", true)
+		local clear = kit:marker(chime, "Chime", nil, "Chime", true, { kind = "Task" })
 		local t
 		open[chime] = function()
 			open[chime] = nil
@@ -234,7 +248,15 @@ return function(kit)
 				open[chime]()
 				jobs:did(2, chime.Position)
 			end })
+		ringing[chime] = t
 	end
+	jobs:places(2, function()
+		local list = {}
+		for chime, shut in open do
+			table.insert(list, { at = chime.Position, task = ringing[chime], shut = shut })
+		end
+		return list
+	end)
 	jobs:close(2, function()
 		kit:announce("He has his notes back")
 		for _, shut in table.clone(open) do

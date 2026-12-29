@@ -1,59 +1,7 @@
-"""What the player who is the Skinwalker sees: two long grey arms that never quite hang still, and black hair. tools/hands.py explains the numbers."""
-
-VIEW = {
-    "Eye": (0, 2.55, -1.75),                # in the body: from the root part
-    "Height": 7.0, "Ahead": 1.6,            # where the camera is in the game: above the ground, and in front of the root part
-    "Pole": (1.0, -.7, .5),
-    "Keep": ("LeftArmHair", "RightArmHair"),
-    "Glow": (150, 170, 205, .35, 6),
-    "Call": {"Roar": "Crack"},
-    "Walk": {"swing": .20, "lift": .08, "side": .10, "bob": .10, "roll": 1.4, "stride": (5.0, .30)},
-    # the hands hang from the wrists in front of it, one higher than the other, as if it had been told to hold them like that
-    "Rest": {"Left": (-1.08, -1.02, -2.05, .15, -.62, -.90, -.35, .75, -.55, .10, .35), "Right": (1.02, -.86, -1.90, -.10, -.75, -.72, .35, .65, -.65, .16, .25), "Cam": (0, 0, 0, 0, 0, 0)},
-    # on its hands: they reach for the ground ahead
-    "Run": {"Left": (-.98, -1.00, -2.45, .05, -.30, -1, -.35, .9, -.25, .05, .8), "Right": (.98, -1.00, -2.35, -.05, -.30, -1, .35, .9, -.25, .05, .8), "Cam": (-5, 0, 0, 0, -.6, 0)},
-    # when it really runs it is down on all fours for everybody else (moves.py, gallop: one hand, then the other), so its own hands have to run too
-    "Gallop": {"from": 11, "after": .5, "order": (.62, .12), "reach": .8, "lift": .58, "bob": .22, "pitch": 1.6, "roll": 2.4, "Left": (-.88, -1.28, -2.45, .04, -.12, -1, -.35, .92, -.1, .05, .95), "Right": (.88, -1.28, -2.45, -.04, -.12, -1, .35, .92, -.1, .05, .95), "Cam": (-3, 0, 0, 0, -1.6, -.4)},
-    "Stunned": {"Left": (-.66, -.42, -1.55, .06, .75, -.25, -.4, .2, 1, .25, .9), "Right": (.70, -.50, -1.65, -.06, .75, -.25, .4, .2, 1, .25, .9), "Cam": (-14, 8, 14, 0, -.7, .5)},
-    "Acts": {
-        # a hook: out past the shoulder, round behind you, and back to itself. It counts on the way back (0.70)
-        "Swing": {"long": 1.35, "blendOut": .35, "keys": [
-            (0, {}),
-            (.22, {"Right": (1.45, -.10, -1.45, .35, .50, -.75, -.45, .60, .55, 0, 1), "Left": (-1.1, -1.1, -1.8, .2, -.4, -.9, -.4, .8, -.3, .1, .5), "Cam": (1, -8, -4, 0, .05, .2)}),
-            (.48, {"Right": (.95, -.20, -3.05, -.45, .05, -.90, .35, .75, -.50, .05, 1), "Left": (-1.1, -1.1, -1.7, .2, -.4, -.9, -.4, .8, -.3, .1, .5), "Cam": (-3, -3, 0, 0, -.1, -.5)}, "snap"),
-            (.70, {"Right": (.10, -.62, -2.10, -.95, -.10, -.10, 0, .45, -.90, .75, .2), "Cam": (-5, 8, 5, 0, -.2, .1)}, "snap"),
-            (.86, {"Right": (-.10, -.80, -1.75, -.92, -.25, .10, 0, .45, -.90, .85, .1), "Cam": (-4, 9, 5, 0, -.2, .2)}),
-            (1.35, {}),
-        ]},
-        # the disguise bursts: arms out, the head falls to the side, one finger after the other
-        "Crack": {"long": 2.2, "blendIn": .08, "blendOut": .4, "keys": [
-            (0, {}),
-            (.30, {"Left": (-.98, -.72, -1.75, .20, .55, -.75, -.5, .3, .8, .85, 0), "Right": (.98, -.72, -1.75, -.20, .55, -.75, .5, .3, .8, .85, 0), "Cam": (-6, 0, -5, 0, -.2, .1)}),
-            (.94, {"Left": (-1.55, -.30, -2.05, -.35, .45, -.80, -.3, .85, .4, 0, 1), "Right": (1.55, -.30, -2.05, .35, .45, -.80, .3, .85, .4, 0, 1), "Cam": (6, 0, 13, 0, .2, 0)}, "snap"),
-            (1.55, {"Left": (-1.62, -.26, -2.0, -.35, .5, -.80, -.3, .85, .4, .1, 1), "Right": (1.62, -.26, -2.0, .35, .5, -.80, .3, .85, .4, .1, 1), "Cam": (7, 0, 16, 0, .22, 0)}),
-            (2.2, {}),
-        ]},
-        # it folds up: first one hand lies over its own face, the fingers wide apart, then the other one across it, and it is dark.
-        # (Until 27 Dec 2026 both came up side by side, and looked like two legs hanging into the picture.)
-        "Fold": {"long": 2.4, "blendOut": .4, "keys": [
-            (0, {}),
-            (.42, {"Left": (-.95, -.62, -1.2, .62, .78, -.05, -.10, .10, -1, .12, 1), "Right": (1.05, -.86, -1.55, -.35, .30, -.90, .35, .75, -.45, .25, .8), "Cam": (-9, 5, 6, 0, -.5, .1)}),
-            (.92, {"Left": (-.80, -.48, -.92, .86, .50, .0, -.05, .05, -1, .10, 1), "Right": (.90, -.32, -1.06, -.88, .46, 0, .05, .05, -1, .10, 1), "Cam": (-22, 0, -3, 0, -1.4, .15)}),
-            (1.6, {"Left": (-.68, -.44, -.66, .90, .42, .05, -.05, 0, -1, .22, .7), "Right": (.72, -.20, -.80, -.97, .22, .05, .05, 0, -1, .22, .7), "Cam": (-38, 0, 0, 0, -2.6, .2)}),
-        ]},
-        "Unfold": {"long": 1.2, "blendIn": .01, "blendOut": .35, "keys": [
-            (0, {"Left": (-.68, -.44, -.66, .90, .42, .05, -.05, 0, -1, .22, .7), "Right": (.72, -.20, -.80, -.97, .22, .05, .05, 0, -1, .22, .7), "Cam": (-30, 0, 0, 0, -2.0, .2)}),
-            (.42, {"Left": (-1.30, -.25, -1.95, -.35, .55, -.75, -.3, .85, .4, 0, 1), "Right": (1.30, -.25, -1.95, .35, .55, -.75, .3, .85, .4, 0, 1), "Cam": (5, 0, -7, 0, .1, 0)}, "snap"),
-            (.80, {"Left": (-1.45, -.30, -2.0, -.35, .45, -.80, -.3, .85, .4, .05, 1), "Right": (1.45, -.30, -2.0, .35, .45, -.80, .3, .85, .4, .05, 1), "Cam": (6, 0, 6, 0, .15, 0)}),
-            (1.2, {}),
-        ]},
-    },
-    "Kill": [
-        (0, {"Left": (-1.10, -.60, -2.3, .12, .15, -.95, -.6, .75, 0, .1, .7), "Right": (1.10, -.60, -2.3, -.12, .15, -.95, .6, .75, 0, .1, .7), "Cam": (-3, 0, 0, 0, -.2, 0)}),
-        (.45, {"Left": (-1.10, -.62, -2.35, .12, .35, -.90, -.85, .45, 0, .25, .5), "Right": (1.10, -.62, -2.35, -.12, .35, -.90, .85, .45, 0, .25, .5), "Cam": (-8, 0, 0, 0, -1.2, -.2)}),
-        (1.25, {"Left": (-1.10, -.58, -2.30, .12, .40, -.88, -.85, .45, 0, .3, .5), "Right": (1.10, -.58, -2.30, -.12, .40, -.88, .85, .45, 0, .3, .5), "Cam": (-6, 0, 9, 0, -1.6, -.6)}),
-        (1.75, {"Left": (-.80, -.48, -.92, .86, .50, .0, -.05, .05, -1, .10, 1), "Right": (.90, -.32, -1.06, -.88, .46, 0, .05, .05, -1, .10, 1), "Cam": (-34, 0, 0, 0, -2.4, .2)}),
-        (2.0, {"Left": (-.68, -.44, -.66, .90, .42, .05, -.05, 0, -1, .22, .7), "Right": (.72, -.20, -.80, -.97, .22, .05, .05, 0, -1, .22, .7), "Cam": (-38, 0, 0, 0, -2.6, .2)}),
-    ],
-    "Shots": ["Swing:.22", "Swing:.48", "Swing:.70", "Crack:.3", "Crack:1.2", "Fold:.55", "Fold:1.3", "Unfold:.5"], "Ground": (.30, .30, .27),
-}
+"""What the player who is the Skinwalker sees: the same arms and moves as with ../skinwalker/view.py (one skeleton), with black hair on them. tools/hands.py explains the numbers.
+For pictures run arms.py first: it cuts the arms out of the body."""
+import os, importlib.util
+_s = importlib.util.spec_from_file_location("skinwalker_view", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skinwalker", "view.py"))
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+VIEW = _m.VIEW | {"Keep": ("LeftArmHair", "RightArmHair")}

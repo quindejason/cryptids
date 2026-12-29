@@ -19,7 +19,6 @@ local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local TURN = 1 -- seconds: turn somebody around who walks in circles
 local ANSWERS, AT_ONCE = 150, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
 local LONELY = 75 -- nobody found for so long: the nearest one calls, and it carries across the map
@@ -40,8 +39,8 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost", each = 1.75, most = 14 }, { icon = "SignalFire" } }, { each = 1, most = 6 }) -- 7 fires on the map, so the rest of a longer round (Brady) is more people
-	local need, souls = jobs.need, jobs.kinds[1].need
+	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire" } }) -- more people than fires (Brady, 29 Dec 2026)
+	local need, souls = jobs.kinds[2].need, jobs.kinds[1].need -- at the start
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
 	local foundAt, leaving = begun, false
@@ -442,6 +441,17 @@ return function(kit)
 		State:SetAttribute("Missing", "")
 		jobs:did(1, p.place.Position)
 	end
+	jobs:places(1, function()
+		local list = {}
+		for _, p in lost do
+			if not p.state then
+				table.insert(list, { at = p.kind == "Buried" and p.place.Position or p.root.Position, task = p.task, shut = function() -- they follow the fires by themselves
+					free(p, true)
+				end })
+			end
+		end
+		return list
+	end)
 	jobs:close(1, function()
 		kit:announce("Everybody is found")
 		State:SetAttribute("Missing", "")
@@ -463,12 +473,13 @@ return function(kit)
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)
 			p.out = true -- nothing muffles them, wherever they are
-			p.task = kit:task(p.root, {
-				action = "Turn them around", object = p.name, hold = TURN, range = 9, counts = true,
-				done = function()
-					free(p)
-				end,
-			})
+			p.task = kit:task(p.root, { action = "Calm them down", object = p.name, job = "Calm", range = 9, step = function(n, all)
+				if n == math.floor(all / 2) then
+					speak(p, other({ "Hands", "Leave", "Light" }), 60)
+				end
+			end, done = function()
+				free(p)
+			end })
 		end
 		if p.kind == "Wandering" then
 			p.root.Anchored = false
@@ -477,9 +488,28 @@ return function(kit)
 			task.spawn(function()
 				local turn = kit.rng:NextNumber(0, 6)
 				while on() and not p.state do
+					local by = next(p.task.workers)
+					if by then -- somebody holds them and talks to them: they stand still and look at who it is
+						if p.held ~= by then
+							p.held, p.root.Anchored = by, true
+							animate(p, "idle")
+							local at = p.root.Position
+							p.root.CFrame = CFrame.lookAt(at, Vector3.new(by.root.Position.X, at.Y, by.root.Position.Z))
+						end
+						task.wait(0.15)
+						continue
+					elseif p.held then
+						p.held, p.root.Anchored = nil, false
+						p.root:SetNetworkOwner(nil)
+						animate(p, "walk")
+					end
 					turn += 0.5
 					p.hum:MoveTo(p.place.Position + Vector3.new(math.cos(turn), 0, math.sin(turn)) * 12)
-					task.wait(0.9)
+					for _ = 1, 6 do -- as long as nobody takes hold of them
+						if not next(p.task.workers) then
+							task.wait(0.15)
+						end
+					end
 				end
 				p.hum.WalkSpeed = 11
 			end)
@@ -573,9 +603,9 @@ return function(kit)
 		end
 		return false
 	end
-	local work = {}
+	local work, lighting = {}, {}
 	for _, fire in signals do
-		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
+		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true, { kind = "Task" }) -- he sees them too: where there is work, somebody comes
 		local t
 		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function(a)
 			work[fire] = nil
@@ -586,11 +616,23 @@ return function(kit)
 			kit:hint(a, "He can't come near it while it burns high")
 			jobs:did(2, fire.Position)
 		end })
+		lighting[fire] = t
 		work[fire] = function()
 			clear()
 			t.remove()
 		end
 	end
+	jobs:places(2, function()
+		local list = {}
+		for fire, stop in work do
+			table.insert(list, { at = fire.Position, task = lighting[fire], shut = function()
+				stop()
+				lantern(fire)
+				work[fire] = nil
+			end })
+		end
+		return list
+	end)
 	jobs:close(2, function()
 		kit:announce("Enough fires are burning")
 		for fire, stop in table.clone(work) do
@@ -609,7 +651,7 @@ return function(kit)
 	Anywhere.scent(kit)
 
 	kit:everyTick(function()
-		local now, c = os.clock(), Actors.cryptid()
+		local now = os.clock()
 		for _, s in Actors.survivors() do
 			if s.frozen then
 				continue
@@ -619,10 +661,7 @@ return function(kit)
 			-- a voice that wasn't a person
 			for _, l in lures do
 				if now < l.over and not l.seen[s] and away(l.at, s.root.Position) < NEAR then
-					l.seen[s] = true
-					if c and c.player then
-						Effect:FireClient(c.player, "Ripple", l.at)
-					end
+					l.seen[s] = true -- he isn't told (Brady, 29 Dec 2026): he has to see it in what they do
 				end
 				if l.seen[s] and s.hurt and not s.fooled and now < l.over + 5 then
 					s.fooled = true
@@ -659,7 +698,7 @@ return function(kit)
 					speak(p, other({ "Help", "HelpMe", "Hands", "Hello" }))
 				end
 			end
-			if now - foundAt > LONELY and jobs.kinds[1].got < souls then -- nobody should walk about for long and find nothing
+			if now - foundAt > LONELY and jobs.kinds[1].got < jobs.kinds[1].need then -- nobody should walk about for long and find nothing
 				foundAt = now
 				local best, near
 				for _, p in lost do

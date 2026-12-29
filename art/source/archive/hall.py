@@ -624,12 +624,10 @@ def Portal():
     return h.shapes()
 
 
-GOUGE, STONEL = dye("Slab", (44, 40, 37), .10), dye("Slab", (176, 170, 158), .2)
-
-
 @prop
 def Seal():
-    """The seal in the floor, 13 across the middle: brass let into stone, and four deep scratches."""
+    """The seal in the floor, 13 across the middle: brass let into stone. Four deep scratches ran over it until 29 Dec 2026
+    (Brady: "get rid of the scratch in hte middle of the lobby")."""
     h = House("Seal", 95); s = h.s
     z = .05
     def ring_(r0, r1, zz, strip, n=64):
@@ -653,23 +651,12 @@ def Seal():
         a = 90 - 360 * i / len(text)
         m = Z(a - 90) @ X(-90)
         letters(s, c, V(10.8 * math.cos(math.radians(a)), 10.8 * math.sin(math.radians(a)), z), 1.7, BRASS, m, .07)
-    r = np.random.default_rng(7)
-    for i in range(4):                                                # claws: a pale, chipped edge with the dark cut inside it
-        long, x0 = (7.4, 9.6, 9.0, 6.6)[i], -3.4 + i * 1.25
-        T = np.linspace(0, 1, 23)
-        mid = [V(x0 + .9 * t * t + .5 * math.sin(t * 2), 5.2 - (0, -.5, -.3, .6)[i] - long * t, 0) for t in T]
-        deep = [.17 * math.sin(math.pi * min(1, .06 + t * .97)) ** .6 for t in T]
-        for lift, wide, strip in ((.074, lambda k: deep[k] + .05 + r.uniform(0, .10), STONEL), (.101, lambda k: deep[k] * r.uniform(.75, 1.0), GOUGE)):
-            L, R_ = [m + V(-wide(k), 0, z + lift) for k, m in enumerate(mid)], [m + V(wide(k), 0, z + lift) for k, m in enumerate(mid)]
-            def work():
-                for k in range(len(mid) - 1):
-                    poly(s, [L[k], R_[k], R_[k + 1], L[k + 1]], UP, strip)
-            s._one(work)
     return h.shapes()
 
 
 SHADES = {n: dict(ground=False, moss=0, dirt=0, reach=4.0, deep=1.0) for n in
-          ("Coffer12", "Coffer15", "Edge15", "Edge3", "EdgeGap", "Edge12", "ColumnUp", "Beam", "SideCeiling", "Rib", "VaultBay", "Gable", "EndBeam", "UpperPlain", "Seal")}
+          ("Coffer12", "Coffer15", "Edge15", "Edge3", "EdgeGap", "Edge12", "ColumnUp", "Beam", "SideCeiling", "Rib", "VaultBay", "Gable", "EndBeam", "UpperPlain")}
+SHADES["Seal"] = dict(ground=False, moss=0, dirt=0, reach=4.0, deep=0)       # no shade: the brass lies on the stone, and its shade ran over the long faces as dark streaks like cracks
 low, up_ = (-.5, -1, .25), (-.5, -1, -.35)
 VIEWS = {n: (low,) for n in PROPS}
 VIEWS.update({"Coffer12": (up_,), "Coffer15": (up_,), "SideCeiling": (up_,), "SpiralW": ((-.6, 1, .25), (.9, -.7, .1)), "SpiralE": ((.6, 1, .25),), "Gate": ((-.25, -1, .02),), "Portal": ((-.2, -1, .05),),

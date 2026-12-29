@@ -27,7 +27,6 @@ local FAULTS = {
 	{ "PumpHose", "HoseSpot", "Fit the hose", "It dies. The hose is still off" },
 	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
-local PLACES = 9 -- of each kind on the map (JAMS and PUMPS in CinemaBuilders/Bigfoot)
 local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
@@ -76,9 +75,7 @@ end
 
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 1.25, most = PLACES - 1 }) -- 4, 5, 6, 8, 8, 8 of each for 2 to 7 survivors
-	jobs.spares = math.min(jobs.spares, PLACES - jobs.need) -- one spare: on a map with too few places there is none
-	local many = jobs.need + jobs.spares
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }) -- more jams than pumps: they are what dams the creek. 9 places of each on the map
 	local big = kit.n >= BIG
 	Anywhere.scent(kit)
 	Scent.new(kit) -- his second ability: from now on it remembers where they walk
@@ -95,7 +92,7 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local function pick(name) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
+	local function pick(name, many) -- numbers. All there are for a full lobby, otherwise one of the nearest groups
 		local all = {}
 		while props:FindFirstChild(name .. #all + 1) do
 			table.insert(all, #all + 1)
@@ -120,11 +117,18 @@ return function(kit)
 	end
 
 	local open = {} -- sign -> what there is to do at that place, while there is something
-	local done, total = 0, 2 * jobs.need
+	local done = 0
+	local function dry() -- how much of the water is gone
+		return math.min(done / (jobs.kinds[1].need + jobs.kinds[2].need), 1)
+	end
+	jobs.changed = function() -- somebody left, and there is less to do (Game/Anywhere)
+		Flood.sink(dry(), FALLS)
+		task.delay(FALLS + 1, Shore.refresh)
+	end
 	-- sign: the part that carries the sign as long as anything is left to do there. steps: one after the other at the same place, each { part, job, action, range, step, tick,
 	-- mend (it is done), after (waits: what happens before the next one) }
 	local function work(sign, kind, label, icon, steps, finished)
-		local clear = kit:marker(sign, label, nil, icon, nil, { seen = true }) -- no sign over it before they have seen it themselves (Client/Seen)
+		local clear = kit:marker(sign, label, nil, icon, true, { kind = "Task" })
 		local p = { kind = kind }
 		local function stop()
 			if p.t then
@@ -140,7 +144,7 @@ return function(kit)
 		end
 		local function begin(i)
 			local o = steps[i]
-			p.part, p.tick = o.part, o.tick
+			p.part, p.tick, p.second = o.part, o.tick, i > 1
 			kit:noise(o.part, false)
 			p.t = kit:task(o.part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function(who)
 				if steps[i + 1] then
@@ -158,7 +162,7 @@ return function(kit)
 				o.mend()
 				finished()
 				done += 1
-				Flood.sink(math.min(done / total, 1), FALLS)
+				Flood.sink(dry(), FALLS)
 				kit:sound("WaterRuns", sign, 1.2, 260)
 				task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
 				kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
@@ -169,6 +173,15 @@ return function(kit)
 		begin(1)
 	end
 	for kind = 1, 2 do
+		jobs:places(kind, function()
+			local list = {}
+			for sign, p in open do
+				if p.kind == kind then
+					table.insert(list, { at = sign.Position, task = p.t, begun = p.second or not p.t, shut = p.close })
+				end
+			end
+			return list
+		end)
 		jobs:close(kind, function() -- the spare one
 			for _, p in table.clone(open) do
 				if p.kind == kind then
@@ -200,7 +213,7 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ 1. the log jams
-	local jams, last = pick("Jam")
+	local jams, last = pick("Jam", jobs.kinds[1].need + jobs.spares)
 	for i = 1, last do
 		local jam, winch = props["Jam" .. i], props["Winch" .. i]
 		if not table.find(jams, i) then
@@ -231,7 +244,7 @@ return function(kit)
 	------------------------------------------------------------ 2. the pumps
 	local faults = table.clone(FAULTS)
 	kit.rng:Shuffle(faults)
-	local pumps, all = pick("Pump")
+	local pumps, all = pick("Pump", jobs.kinds[2].need + jobs.spares)
 	for i = 1, all do
 		local pump = props["Pump" .. i]
 		local which = table.find(pumps, i)
@@ -289,13 +302,13 @@ return function(kit)
 						show(lies, not busy)
 					end
 				end,
-				step = function(n)
+				step = function(n, all)
 					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
 					if piece and not fitted then
 						fit()
 					elseif job == "PumpClog" then
-						if clog[n] then
-							clog[n].Transparency = 1
+						for i = 1, math.floor(#clog * n / all) do -- however many pieces lie there: the last one goes with the last pull
+							clog[i].Transparency = 1
 						end
 					end
 				end,

@@ -57,7 +57,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	Naughty.new(kit)
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }, { each = 1.3, most = 10 }) -- 4, 5, 7, 8, 9, 10 of each for 2 to 7 survivors (Brady, 28 Dec 2026: more tasks, not only longer ones). 13 places of each on the map
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots", says = "Boots were filled" }, { icon = "Shrine", says = "A shrine was lit" } }) -- more boots than shrines: they are what keeps him from the houses. 13 places of each on the map
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()
@@ -74,9 +74,8 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local many = jobs.need + jobs.spares
-	local pairs_, full = choose(kit, every("Boots"), many, middle, {})
-	local dark, lit = choose(kit, every("Shrine"), many, middle, pairs_)
+	local pairs_, full = choose(kit, every("Boots"), jobs.kinds[1].need + jobs.spares, middle, {})
+	local dark, lit = choose(kit, every("Shrine"), jobs.kinds[2].need + jobs.spares, middle, pairs_)
 
 	---------------------------------------------------------------- 1. the boots
 	local open, lying, gone = {}, {}, {} -- boots that wait, presents on the ground, and since when there is one too few at a pair
@@ -99,7 +98,7 @@ return function(kit)
 		fill(boots, true)
 	end
 	local function present(t) -- somebody with empty hands is shown this, somebody who carries one the boots
-		lying[t] = kit:marker(t.part, "Present", "", "Present", nil, { seen = 60 }) -- once they have seen it themselves
+		lying[t] = kit:marker(t.part, "Present", "", "Present", nil, { kind = "Task" })
 	end
 	local function put(boots) -- near the boots it belongs to, but any present fits any boots
 		local spots = {}
@@ -116,9 +115,10 @@ return function(kit)
 			present(t)
 		end
 	end
+	local filling = {} -- boots or shrine -> its task
 	for _, boots in pairs_ do
 		put(boots)
-		local clear = kit:marker(boots, "Empty boots", "Present", "Boots", true, { seen = 75 }) -- he sees them from the start: where there is work, somebody comes
+		local clear = kit:marker(boots, "Empty boots", "Present", "Boots", true, { kind = "Task" }) -- he sees them from the start: where there is work, somebody comes
 		local t
 		t = kit:task(boots, {
 			action = "Fill the boots", object = "Empty boots", job = "Present", range = 9, needs = "Present", why = "Find a present first",
@@ -133,12 +133,40 @@ return function(kit)
 				jobs:did(1, boots.Position)
 			end,
 		})
+		filling[boots] = t
 		open[boots] = function()
 			open[boots] = nil
 			t.remove()
 			clear()
 		end
 	end
+	jobs:places(1, function()
+		local list, hands = {}, 0
+		for _, s in Actors.survivors() do
+			hands += s.carrying == "Present" and not s.work and 1 or 0
+		end
+		for boots, stop in open do
+			table.insert(list, { at = boots.Position, task = filling[boots], shut = function() -- he has been here, and one present less lies about
+				stop()
+				fill(boots, true)
+				local best, near
+				for t in lying do
+					local far = t.active and away(t.part.Position, boots.Position)
+					if far and far < 60 and (not near or far < near) then
+						best, near = t, far
+					end
+				end
+				if best then
+					lying[best]()
+					lying[best] = nil
+					local model = best.part.Parent
+					best.remove()
+					model:Destroy()
+				end
+			end })
+		end
+		return list, 0, hands
+	end)
 	jobs:close(1, function()
 		kit:announce("The boots are full")
 		for boots, stop in table.clone(open) do -- he is on his way already
@@ -212,7 +240,7 @@ return function(kit)
 		end
 	end
 	for _, shrine in dark do
-		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true, { seen = 75 })
+		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true, { kind = "Task" })
 		local t
 		t = kit:task(shrine, { action = "Light the candles", object = "Saint Nicholas", job = "Shrine", range = 9,
 			step = function(n, all) -- three candles, and a match can go out before one burns
@@ -229,12 +257,25 @@ return function(kit)
 				kit:sound("Bell", shrine, 0.35, 120, 1.35)
 				jobs:did(2, shrine.Position)
 			end })
+		filling[shrine] = t
 		work[shrine] = function()
 			work[shrine] = nil
 			t.remove()
 			clear()
 		end
 	end
+	jobs:places(2, function()
+		local list = {}
+		for shrine, stop in work do
+			table.insert(list, { at = shrine.Position, task = filling[shrine], shut = function()
+				stop()
+				for k = 1, 3 do
+					candle(shrine, k, true, true)
+				end
+			end })
+		end
+		return list
+	end)
 	jobs:close(2, function()
 		kit:announce("The saint can see the way")
 		for shrine, stop in table.clone(work) do
