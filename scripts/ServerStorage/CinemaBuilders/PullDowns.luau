@@ -3,7 +3,8 @@
        require(this:Clone())(workspace.Maps.Bigfoot)  or  (map, { count = 12, seed = 7, dry = true })     dry: only says where
      It looks for places by itself: a straight wall 5 wide and 8 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
      room for HIM to walk past while it stands, and 22 studs to the next one. Best is a passage that it closes when it lies there. Running it again takes its
-     own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py, in ServerStorage.ForgeKit.PullKit. ]]
+     own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py,
+     asset 119167627605937, in ServerStorage.ForgeKit.PullKit after Forge.sort(model, "PullKit"). ]]
 local V3, CF = Vector3.new, CFrame.new
 local FLAT = V3(1, 0, 1)
 local PIECES = { -- high, deep (= how high it lies there)

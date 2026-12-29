@@ -1,5 +1,5 @@
 --!nocheck
---[[ Puts the things for the second pocket (art/source/helpers/hands.py, HelperKit.glb) where the game looks for them: ServerStorage.CinemaKit for what lies in a chest
+--[[ Puts the things for the second pocket (art/source/helpers/hands.py, HelperKit.glb, asset 104197188084739) where the game looks for them: ServerStorage.CinemaKit for what lies in a chest
      (Game/Kit) and ReplicatedStorage.WorkKit for what is held, hangs in a doorway or flies when he smashes something (Client/Helpers, Client/Topples).
      In Edit: require(this:Clone())(model)  with model = the asset, loaded into the place. ]]
 local V3 = Vector3.new
