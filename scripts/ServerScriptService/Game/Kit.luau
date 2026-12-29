@@ -225,7 +225,7 @@ end
      every check that is met (Config.Tasks.Gives * job.worth). job.all = the pieces you see, job.seconds = how long it is for a bot.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Every, a little quicker at the end of a last one), and so much sooner one can be met, early in the one and late in the other
-local BOTS_SLIP = 0.02 -- how often a bot messes one up, for each second of it: as often as an ordinary player (Config.Tasks.Usual, a check every 4.5 s)
+local BOTS_SLIP = 0.047 -- how often a bot messes one up, for each second of it: as often as an ordinary player (Config.Tasks.Usual, a check every 4.5 s)
 local WAITS = 2.2 -- a piece that has come by itself waits so long for the next check, and goes with it: a check that is met should always be seen to do something
 local FLAWLESS, SURE = 8, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
 local IDLE = 20 -- who presses nothing for so long makes room for the next one. It goes on by itself meanwhile, so nobody blocks a job

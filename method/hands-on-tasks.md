@@ -31,7 +31,8 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Skinwalker | boards `strike`, graves `hold` | truck `bounce` |
 
 - **`bounce`:** the grade is the weaker of the two presses, a miss on either is one miss. The light is a quarter wider in time than in the others (`Config.Tasks.Twice`), because two have to be met. The second one only counts 0.2 s after the turn, so a finger that trembles doesn't miss it.
-- **Clear zones, told apart by shape as well as by colour:** white is perfect, solid bright is good, thin broken lines are fine.
+- **Clear zones:** light blue is perfect, green is good, clear yellow is fine, five equally wide bands (`method/hud.md`).
+- **Kinda hard on purpose** (Brady, 29 Dec 2026, 17:17 ET: "I think they should be kinda hard or else no noise is made and krampus ability is kinda bad"). `Config.Tasks.Within` 18, 54, 90 ms, `Touch` 22, 66, 110 ms, each to either side; before it was 12, 76, 152 and 18, 95, 185. Worked out for a player who is 70 ms off on a computer, 85 ms on a phone: one in five missed, in all three kinds. How far off people really are is a guess. Bots slip as often (`BOTS_SLIP` in `Game/Kit`).
 - **A tap anywhere on a phone** (`Client/Beat`, "a finger anywhere", with `Client/Taps`): inside the light it counts the moment it comes down; beside it only a real tap (under 0.32 s, under 16 pixels) is a miss, so walking and looking round cost nothing.
 - **Heaving at Krampus's chain** still is the hook over a bar (no `game`): Brady said on 29 Dec that getting off the chain stays as it is.
 
@@ -40,13 +41,13 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | Worked out, not measured yet | A task | A final |
 |---|---|---|
 | his mix, no miss | 23 s | 61 s |
-| an ordinary player, one in eleven missed | 24 s | 63 s |
+| an ordinary player, one in five missed | 25 s | 66 s |
 | only perfect | 18 s | 47 s |
 | one in three missed | 28 s | 74 s |
 | nothing pressed | 46 s and about ten misses | 2 min |
 
 - **Not to a beat:** somewhere between 4 and 5 s (`Every`), and each mark a little quicker or slower than the last, so nobody taps along. Stopping and starting again brings no check any sooner (`popped` in `Client/Beat`, `checkDue` in `Game/Kit`).
-- **About five checks in a task** instead of fifteen, so an ordinary player misses about one in every second task (it was one or two in each). Krampus's list and the noise get less from it.
+- **About five checks in a task** instead of fifteen, so an ordinary player misses about one in each task. Krampus's list and the noise get less from it.
 - **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
 
 | Grade | Off by at most | Fills | Meant to be, for an ordinary player |

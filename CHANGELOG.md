@@ -2501,3 +2501,9 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **What:** `CinemaBuilders/SightBreaks` (new, a step of `StepThree` on every map, folder `Scenery.SightBreaks`), `CinemaBuilders/FilmSpots` (written by `tools/film_spots.py`), `DevTools/CoverCheck` (new). Only kits the maps already have, no uploads. The numbers of the hit are unchanged.
 - **Of 100 ways to run, cover within 3 seconds, before and after:** Skinwalker 26 to 62, El Silbon 45 to 69, Wendigo 50 to 63, Bigfoot 50 to 72, Krampus 66 to 78, Yeti 67 to 81. A calculation on the map, not real chases. Main squares, roads and the ground round the tasks stay open on purpose.
 - **Tested and not tested, how it works, all numbers:** `method/builds/sight-breaks.md`.
+
+### 2026-12-29 17:35 ET | bradyf81's Claude (phones) | Skill checks: harder, even bands, no black gap (waits for Brady's OK, not in `step3`)
+- Brady, 17:17 ET: the bars are badly proportioned, a black gap in the closing ring, the area too big, and "I think they should be kinda hard or else no noise is made and krampus ability is kinda bad". This takes back the easier sizes of today.
+- **What:** `Client/Beat` (five equal bands, no dark edge on the zones, the ring closes in 1.05 s, the tube fills in 1.3 s), `Config.Tasks` (`Within`, `Touch`, `Usual`), `BOTS_SLIP` in `Game/Kit` 0.02 to 0.047 a second. An ordinary player misses one in five instead of one in eleven, a task takes 25 s instead of 24, a final 66 instead of 63.
+- **Seen in play:** all three on an iPhone 17 Pro and on a computer. A simulated hand, 85 and 70 ms off, missed 11 of 51.
+- **Not tested:** a real phone, real people, whole bot rounds with the new number. More misses make every monster a little stronger, Krampus the most.
