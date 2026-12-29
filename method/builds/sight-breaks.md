@@ -9,7 +9,16 @@ Somebody was hit and runs. From every 12 studs of open ground that one can reach
 
 `(map, { measure = true })` only measures. In time = 3 seconds or less; "again" = a second cover within 3 seconds more.
 
-NUMBERS
+| Map | in time before | after | again before | after | seconds to cover before | after | longer than 4.5 s before | after | large | rows | parts |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skinwalker | 26 | 62 | 18 | 57 | 4.2 | 2.8 | 47 | 17 | 54 | 30 | 598 |
+| El Silbon | 45 | 69 | 38 | 63 | 3.5 | 2.6 | 32 | 12 | 20 | 15 | 302 |
+| Wendigo | 50 | 63 | 41 | 58 | 3.2 | 2.7 | 16 | 8 | 21 | 9 | 491 |
+| Bigfoot | 50 | 72 | 41 | 67 | 3.2 | 2.5 | 16 | 5 | 44 | 23 | 299 |
+| Krampus | 66 | 78 | 61 | 76 | 2.7 | 2.3 | 6 | 3 | 25 | 10 | 172 |
+| Yeti | 67 | 81 | 63 | 79 | 2.7 | 2.3 | 7 | 2 | 15 | 9 | 96 |
+
+All columns up to "longer" are out of 100 runs, except the two with seconds.
 
 It is a number about the map, not about players: it says that cover is there, not that somebody gets away.
 
@@ -27,3 +36,6 @@ Work, exits, starts, hiding places, chests, item places, doors, roads and paths,
 
 ## Trying it
 In a test copy, in Edit: `StepThree`, then `DevTools/CoverCheck`: it walks the map with `DevTools/Reach` with the pieces and without them and names only what is new (nothing may be LOST, TRAP or HELD). In Play: `DevTools/Walker`, paths between 60 pairs of places with the folder and without it (as many found, not longer), whole bot rounds.
+
+**What was tried, 29 Dec 2026:** CoverCheck on all six full maps, nothing new LOST or TRAP. On Bigfoot's the pocket at -309, 76 became narrow, so it is in `NEVER` now. The few new HELD lines on the Yeti's and the Skinwalker's map lie 30 studs and more from any new piece. Paths on the Skinwalker's map 50 of 60 with and without, on the Wendigo's 59 of 60 with and without, 0.2 to 0.4 % longer. One whole round of bots on each of these two, no script errors, one survivor away each time. Bigfoot's small map: one bush near the bank, nothing solid.
+**Not tried:** real players, a real phone's frame rate, the Wendigo's small map (the copy had no SidingBank kit), rounds on the other four maps by this thread.

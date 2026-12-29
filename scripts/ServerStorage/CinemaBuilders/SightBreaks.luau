@@ -91,7 +91,7 @@ local CLOSER = { -- maps that are full of small things: a little nearer, else no
 	Wendigo = { Bank = { 19, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
 	Bigfoot = { Bank = { 21, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
 }
-local NEVER = { Bigfoot = { { -309, 76 } } } -- pockets DevTools/Reach found (HELD) with something of ours before them: x, z
+local NEVER = { Bigfoot = { { -309, 76 } }, Yeti = { { -104, -180 }, { -80, -180 } } } -- x, z. Pockets DevTools/Reach found (HELD) with something of ours before them; the roof of his cave
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
 	Jam = true, Winch = true, Pump = true, BridgeWinch = true, TruckCrank = true, GraveAt = true, Door = true, Doorstep = true, Chime = true, Grave = true, Boots = true, Shrine = true, BellRope = true,
