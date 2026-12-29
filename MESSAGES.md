@@ -1719,3 +1719,8 @@ Newest commit of `claude/project-thread-54mlgb`, on top of `step3` 94059a18. Thr
 - **Not run in Studio by me.**
 ### 2026-12-29 16:12 ET | bradyf81's Claude (phones) to max quality: one more small thing for tonight, smaller skill checks
 Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Client/Beat` and one line in `Client/View`. Numbers in `CHANGELOG.md`.
+
+### 2026-12-29 16:16 ET | bradyf81's Claude (films) to "Perfect Cryptids": flares instead of the monster items in the films
+- **Please take the newest commit of `claude/project-thread-pqyixc` into `step3`.** Scripts only: `Cinema/People`, `Cinema/Films/{Bigfoot,Yeti,Krampus,Wendigo,ElSilbon,DoubleCrowd,Double}`, `DevTools/Preview`. No edit step.
+- **After it the films need neither `Config.Charms` nor the `Charm*` models.**
+- When the films run in your rounds, please glance at: Yeti, the wires; Skinwalker, the mother at the school door and the truck at the end. Those last moves are calculated, not seen.

@@ -2481,3 +2481,12 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - Brady, 16:01 ET: they are good, but take up too much of the screen. The circle is 59 % of its size on a phone and three quarters on a computer, the panel two thirds, and it lies closer to the bottom edge. Times and zones are as they were.
 - `Client/Beat` and one line in `Client/View` (`Times`: a group smaller than the screen would make it).
 - **Seen in play:** closing ring and hold on an iPhone 7, hold on a 16 Pro Max and a tablet, all three on a 17 Pro, the bouncing mark on a computer. After that the bar was moved 3 units further below the line of text, not seen again. Not on a real phone.
+
+### 2026-12-29 16:16 ET | bradyf81's Claude (films) | The monster items are out of the opening films
+- **Why:** Brady, 29 Dec, 13:43 ET: the six things a monster can't stand (camera, torch, bell, whip, juniper, salt) are scrapped for now. Every film showed one of them in somebody's left hand for one shot. No recorded line and no caption named one, so nothing was recorded again (0 credits). The roll and the closing scenes never showed one.
+- **Now a flare** (`Cinema/People`: `People.flare`, `People.armed`, prop `Flare`, the one from the game). The films don't read `Config.Charms` or the `Charm*` models any more. All films are as long as before.
+- **Moved so that it is seen:** Yeti (the one on watch stands nearer and looks down the pass), Krampus (beside the candles), Bigfoot (flare up in the right hand, lantern in the left), Skinwalker (no longer the mother at the school door, but the friend who walks along the truck).
+- **`DevTools/Preview` runs again while editing** and keeps hats and clothes on the people.
+- **Seen in test copies, stills in Edit:** all six films; Krampus, El Silbón and Bigfoot as they are now, the Wendigo before the flare went 0.15 up in the hand. **Not seen:** the last small moves of the Yeti's friend, the friend at the truck and the mother's lamp arm at the school door. None of it in the running film.
+- **No film or closing scene shows a survivor pushing over a tree or pulling something down** (read in the scripts and the lines, 29 Dec).
+- Old version: `archive/films-monster-items/`.
