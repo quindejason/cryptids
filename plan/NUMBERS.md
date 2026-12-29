@@ -9,6 +9,14 @@ Creator Hub > the game > Analytics.
 - **Explore**: the single events, `LeftAt` first.
 - **View Events** (button at the top of both pages) shows what came in, nearly at once. The charts take up to 24 hours ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)).
 
+**One link for each question** (signed in as somebody who may see the game's analytics. Built like the ones that work for FNAF Company, not opened yet for this game):
+- Where new players drop off: [Onboarding](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Onboarding)
+- Where players were when they left: [LeftAt](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/explore?metric=CustomEventsV2&filter_CustomEventName=LeftAt&filter_AggregationType=Count&breakdown=CustomField1&chartType=pie&granularity=Cumulative)
+- Who leaves during a round, and who plays another: [Round](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Round)
+- Who leaves after being caught: [After being caught](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=After%20being%20caught)
+- Who never does a task: [First task](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=First%20task); who gets away: [Getting away](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Getting%20away); how the monster does: [Monster's round](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Monster%27s%20round)
+- Who opens the shop, looks and buys: [Shop](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Shop); which thing: [ShopItem, bought](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/explore?metric=CustomEventsV2&filter_CustomEventName=ShopItem&filter_AggregationType=Count&breakdown=CustomField1&chartType=pie&granularity=Cumulative&filter_CustomField2=Step%20-%20Bought)
+
 ## The funnels
 | Funnel | Steps | Fields |
 |---|---|---|
