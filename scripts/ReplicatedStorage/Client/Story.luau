@@ -143,7 +143,7 @@ field("Name", View.text, 40, 34, 76, 380, 42)
 field("Place", View.text, 16, 34, 119, 380, 18)
 local reportPhoto = View.photo(reportPaper, "Yeti", UDim2.fromOffset(34, 144), 218)
 field("Monster", View.text, 18, 268, 172, 150, 90)
-field("MonsterHead", View.small, 13, 268, 150, 150, 16).Text = "THE CRYPTID WAS"
+field("MonsterHead", View.small, 13, 268, 150, 150, 16).Text = "THE MONSTER WAS"
 fields.MonsterHead.TextTransparency = 0.35
 field("PeopleHead", View.small, 13, 34, 311, 200, 14).Text = "THE WITNESSES"
 fields.PeopleHead.TextTransparency = 0.35
