@@ -20,7 +20,7 @@ local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = 40, 30 -- from one large thing to the next at least; from one row to the next
+local APART, ROWS = { ElSilbon = 29 }, 30 -- from one large thing to the next at least; from one row to the next
 
 local PACKS = {
 	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside", "PineWood" }, Krampus = { "TirolTrees", "TirolThings" },
@@ -653,7 +653,7 @@ return function(map, o)
 	end
 
 	-- the large things, the barest place first
-	local most, rows = o.tall or 26, o.low or 26
+	local most, rows = o.tall or 34, o.low or 24
 	local tried = {}
 	for _ = 1, 400 do
 		if #tall >= most then
@@ -662,7 +662,7 @@ return function(map, o)
 		rest()
 		local best, much, axis = nil, 0, 0
 		for _, s in spots do
-			if not tried[s.i] and apart(tall, s.at, APART) then
+			if not tried[s.i] and apart(tall, s.at, APART[id] or 38) then
 				if not s.gain or s.old then
 					s.gain, s.axis = gain(s.at)
 					s.old = false
@@ -672,7 +672,7 @@ return function(map, o)
 				end
 			end
 		end
-		if not best or much < (o.least or 8) then
+		if not best or much < (o.least or 5) then
 			break
 		end
 		tried[best.i] = true
