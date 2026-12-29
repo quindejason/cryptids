@@ -13,6 +13,7 @@
      air      a thing that stands on one end, with air under the other               a snowy wood stack on a slope
      open     you see the inside of a model, because it has no skin on that side     dolls from behind
      enter    a body gets further in than the drawn surface                          closets, whose shut door wasn't solid
+     through  a trunk, pole, beam or wall thicker than a hand that a body walks through   the big X of tied trunks
      hide     a hiding place out of which something of the body shows                hiding spots that covered half a body
      low      cover that is low enough to climb, and nobody can                      rocks, a fallen tree
      over     a monster walks up and over it                                         rocks
@@ -614,6 +615,194 @@ function CHECKS.enter(r, cfg, list)
 	end
 end
 
+---------------------------------------------------------------- through: a pole, a trunk, a wall that isn't solid where it is drawn
+-- "enter" asks whether a body gets into something as wide as itself. This cuts what is drawn at body height and asks at every cut whether anything stops a body there.
+-- Every outline: { y, mid, points, thick (its narrow side), long }
+local CUT, GRID = 0.5, 0.35
+local function outlines(u, from, to, step)
+	local see = {}
+	for _, p in u.see do
+		local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+		if not (skin and skin.AlphaMode == Enum.AlphaMode.Transparency) then -- leaves
+			table.insert(see, p)
+		end
+	end
+	local tris = world(see)
+	local levels = ceil((to - from) / step)
+	local cells = {}
+	for i = 0, levels do
+		cells[i] = {}
+	end
+	for i = 1, #tris, 3 do
+		local a, b, c = tris[i], tris[i + 1], tris[i + 2]
+		local k0, k1 = max(0, ceil((min(a.Y, b.Y, c.Y) - from) / step)), min(levels, floor((max(a.Y, b.Y, c.Y) - from) / step))
+		for k = k0, k1 do
+			local y = from + k * step
+			local p, q
+			for _, e in { { a, b }, { b, c }, { c, a } } do
+				local s, t = e[1], e[2]
+				if (s.Y <= y) ~= (t.Y <= y) then
+					local x = s + (t - s) * ((y - s.Y) / (t.Y - s.Y))
+					if p then
+						q = x
+					else
+						p = x
+					end
+				end
+			end
+			if q then
+				local n = max(1, ceil(len(q - p) / (GRID * 0.8)))
+				for j = 0, n do
+					local x = p + (q - p) * (j / n)
+					cells[k][floor(x.X / GRID) * 65536 + floor(x.Z / GRID)] = x
+				end
+			end
+		end
+		if i % 3000 == 1 then
+			rest()
+		end
+	end
+	local out = {}
+	for k = 0, levels do
+		local mine, seen = cells[k], {}
+		for start in mine do
+			if not seen[start] then
+				seen[start] = true
+				local g, i = { start }, 1
+				while g[i] do
+					for x = -1, 1 do
+						for z = -1, 1 do
+							local n = g[i] + x * 65536 + z
+							if mine[n] and not seen[n] then
+								seen[n] = true
+								table.insert(g, n)
+							end
+						end
+					end
+					i += 1
+				end
+				local points, mid = {}, Vector3.zero
+				for _, key in g do
+					table.insert(points, mine[key])
+					mid += mine[key] / #g
+				end
+				local thin, long = huge, 0 -- turned on the spot until it is narrowest
+				for a = 0, 11 do
+					local d = V3(math.cos(a * math.pi / 12), 0, math.sin(a * math.pi / 12))
+					local lo, hi = huge, -huge
+					for _, p in points do
+						local s = dot(p - mid, d)
+						lo, hi = min(lo, s), max(hi, s)
+					end
+					thin, long = min(thin, hi - lo), max(long, hi - lo)
+				end
+				table.insert(out, { y = from + k * step, mid = mid, points = points, thick = thin, long = long })
+			end
+		end
+	end
+	return out
+end
+P.outlines = outlines
+
+-- The outlines of this thing that nothing solid stands in for. who = { low, high, group }: what stops a body stops it at any height between low and high
+function P.free(u, who, cfg, most)
+	local out, all = {}, 0
+	local ground = RaycastParams.new()
+	ground.FilterType, ground.RespectCanCollide, ground.IgnoreWater = Enum.RaycastFilterType.Exclude, true, true
+	local own = table.clone(u.parts)
+	for _, p in cfg.ignore or {} do
+		table.insert(own, p)
+	end
+	ground.FilterDescendantsInstances = own
+	local stops = OverlapParams.new()
+	stops.FilterType, stops.RespectCanCollide, stops.MaxParts = Enum.RaycastFilterType.Exclude, true, 1
+	stops.FilterDescendantsInstances = cfg.ignore or {}
+	pcall(function()
+		stops.CollisionGroup = who.group or "Default"
+	end)
+	local probe = Instance.new("Part")
+	probe.Anchored, probe.CanCollide, probe.CanQuery, probe.CanTouch, probe.Transparency = true, false, false, false, 1
+	probe.Parent = workspace
+	local floors, asked = {}, {}
+	local function floorAt(p)
+		local key = floor(p.X / 2) * 65536 + floor(p.Z / 2)
+		if floors[key] == nil then
+			local hit = workspace:Raycast(V3(p.X, min(p.Y, u.lo.Y + 6), p.Z), -UP * 24, ground)
+			floors[key] = hit and hit.Position.Y or false
+		end
+		return floors[key]
+	end
+	local bottom = u.lo.Y
+	for _, line in outlines(u, bottom + 0.1, min(u.hi.Y, bottom + (most or 12)), CUT) do
+		if line.thick < 0.4 then
+			continue
+		end
+		local under = floorAt(line.mid)
+		local up = under and line.y - under
+		if not up or up < who.low or up > who.high then
+			continue
+		end
+		-- a pole is asked at its middle. A wall or a rock every stud along its skin, and may be drawn half a stud thicker than it is
+		local spots, wide = { line.mid }, 0.7
+		if line.long > 2 then
+			spots, wide = {}, 1.1
+			local taken = {}
+			for _, p in line.points do
+				local key = floor(p.X) * 65536 + floor(p.Z)
+				if not taken[key] then
+					taken[key] = true
+					table.insert(spots, p)
+				end
+			end
+		end
+		local bad = {}
+		for _, p in spots do
+			local key = string.format("%d %d %d %.1f", floor(p.X * 3), floor(p.Z * 3), floor(under), wide)
+			if asked[key] == nil then
+				probe.Size = V3(wide, who.high - who.low, wide)
+				probe.CFrame = CFrame.new(p.X, under + (who.low + who.high) / 2, p.Z)
+				asked[key] = #workspace:GetPartsInPart(probe, stops) == 0
+			end
+			all += 1
+			if asked[key] then
+				table.insert(bad, p)
+			end
+		end
+		if #bad / #spots > 0.2 then
+			line.bad, line.up = bad, up
+			table.insert(out, line)
+		end
+		rest()
+	end
+	probe:Destroy()
+	return out, all
+end
+
+P.HARD = { "Post", "Pole", "Frame", "Crossed" } -- a rope's post isn't a rope
+function CHECKS.through(r, cfg, list)
+	for _, who in { { name = "person", low = 1.6, high = 4.8 }, { name = "monster", low = 1.6, high = 6.4 } } do
+		who.group = cfg[who.name] and cfg[who.name].group
+		if not cfg[who.name] then
+			continue
+		end
+		for _, u in list do
+			if u.size.Y > 1.8 and not (u.told and u.told.through) and (named(u.name, P.HARD) or not named(u.name, cfg.soft)) and not named(u.name, cfg.skip and cfg.skip.through) then
+				local got = P.free(u, who, cfg)
+				if #got >= 2 then
+					local thick, low, high = 0, huge, 0
+					for _, l in got do
+						thick, low, high = max(thick, l.thick), min(low, l.up), max(high, l.up)
+					end
+					u.told = u.told or {}
+					u.told.through = true
+					say(r, "through", u, got[1].bad[1], string.format("a %s walks through it: %d cuts between %.1f and %.1f over the ground, up to %.1f thick", who.name, #got, low, high, thick), thick)
+				end
+			end
+			rest()
+		end
+	end
+end
+
 ---------------------------------------------------------------- hide: something of the body shows
 function CHECKS.hide(r, cfg, list)
 	local down = RaycastParams.new()
@@ -805,7 +994,7 @@ function P.run(cfg)
 	cfg.soft = cfg.soft or P.SOFT
 	local list = things(cfg)
 	local r = { seconds = {}, things = #list, ran = {} }
-	for _, what in { "part", "air", "open", "enter", "hide", "low", "dead" } do
+	for _, what in { "part", "air", "open", "enter", "through", "hide", "low", "dead" } do
 		if not cfg.only or cfg.only[what] then
 			local t = os.clock()
 			CHECKS[what](r, cfg, list)

@@ -27,6 +27,8 @@ local FINE = {
 	open = {},
 	enter = { "Tent", "Cave", "Hollow", "Gate", "Arch", "Portal", "Porch", "Stall", "Roof", "Jetty", "Bridge", "Truck", "Bus" }, -- one goes in there
 	low = {},
+	-- a hand pushes these aside, or a script moves them
+	through = { "Sapling", "Young", "Brush", "Thicket", "Laurel", "Alder", "^Door", "Lid", "Fern", "Drift", "Reeds", "Scrub", "^Bora", "Maize", "CornRow", "Stalk", "Garland", "Laundry", "Net$", "Curtain", "Swing$", "Heron", "^Far" },
 	dead = {},
 }
 local COVER = { "^Boulder", "^RockSnow", "^SawLog", "^LogSnow", "^BirchLog", "^NurseLog", "^Stump", "^Fence", "^FieldWall", "^StoneWall", "^YardWall", "^WoodPile", "^WoodStack", "^SplitPile", "^LogStack", "^LogHeap", "^Lumber",
@@ -152,7 +154,7 @@ function Z.lobby(o)
 	Z.at = "Lobby"
 	local P = require(Tools.PlayAudit:Clone())
 	local ok, r = xpcall(P.run, debug.traceback, {
-		roots = { lobby }, skip = FINE, only = o.only or { part = true, air = true, open = true, enter = true },
+		roots = { lobby }, skip = FINE, only = o.only or { part = true, air = true, open = true, enter = true, through = true },
 		unitOf = function(p)
 			local n = p:GetAttribute("Unit")
 			return n and p.Parent:GetFullName() .. n or nil
