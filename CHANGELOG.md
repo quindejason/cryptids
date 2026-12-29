@@ -2515,3 +2515,16 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Vaulting** ("dont limit amount of times u can vault smth"): the limit of three times in 40 seconds and its red line are gone, for players and bots (`Shared/Climb`, `Client/Vault`, `Game/Bots`). No stamina comes back on the way over something (`Game/Actors`).
 - **Small lobbies:** Krampus, the Skinwalker, El Silbón and the Yeti with `Group = "Small"`. Krampus still caught 2, 2 and 3 of them that way, so he gets `Smallest` (speed times 0.91 against 2 and 3, slow 2.1 times as long after a hit) and his chain rests 19 s with 2, not 15.6. Nothing changes from five on.
 - **Untested when written:** all of it, bot rounds are running.
+
+### 2026-12-29 17:30 ET | bradyf81's Claude (max quality) | LIVE: version 722, "19 beta" (step 3)
+- Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
+- Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
+
+### 2026-12-29 18:09 ET | bradyf81's Claude (max quality) | `step3`: clock for survivors, longer small rounds, longer wait with three, breath while crouching
+- Brady said yes to all four at 18:06 ET.
+- **Clock:** survivors and spectators see the time at the top in the middle, where the monster has it: small and faint, full size and red in the last minute (`Client/Hud`). This replaces "survivors never see the clock" of 28 Dec.
+- **Length** (`Config.Length`): 10 minutes against 2 survivors, 11 against 3, 4 and 5, 11.5 against 6, 12 against 7. Before: 8, 9, 9.5, 10.5, 11, 12.
+- **Wait** (`Config.Wait`, `Config.waits`, `Game/Round`): exactly three people wait 75 s, not 40. Between two rounds it stays 40 (my choice: they are all there already). Each one who joins adds 15 s, never more than 105 s from the first second, and a full lobby starts after 10.
+- **Breath:** 1.5 times as fast while crouching (`Config.Survivor.Low`), not in a hiding place.
+- **Measured in the shared place:** the first breath in a hiding place is heard 2.57 to 2.68 s after going in, five places, also when the place before was left after 1.2 and 1.9 s. Eight bot rounds with vaulting without a limit: no stamina came back on the way over, nobody went over the same thing more than twice.
+- **Bot rounds with the milder numbers, got away / seconds:** Krampus (`Smallest`) 2: 0/193, 1/410; 3: 1/403. El Silbón (`Small`) 2: 0/341; 3: 2/316.
