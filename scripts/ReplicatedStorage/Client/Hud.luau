@@ -135,7 +135,8 @@ local goalAt, goalShown = 0, 0
 
 -- Top middle: the time. Small, in the row of Roblox's own buttons, so that an open chat stays clear of it
 local clock = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(170, 58), 0.7)
-View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
+local clockShade = View.frame(clock, { Size = UDim2.fromScale(1, 1) })
+View.shade(clockShade, "Both", SOFT, FAINT)
 local time = View.say(clock, 34, { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
 local timeLabel = View.tag(clock, 13, { Position = UDim2.fromOffset(0, 39), Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextWrapped = false })
 
@@ -611,7 +612,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
-	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or monster) -- a survivor never knows how long is left (Brady, 28 Dec 2026)
+	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt")
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
 	if showCase then
@@ -676,7 +677,11 @@ function Hud.step(dt)
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and "THEY ARE LEAVING" or "TIME LEFT"
+		-- Survivors see it as well (Brady, 29 Dec 2026, 18:06 ET), small and faint until the last minute: they look at the woods, not at a number
+		local faint = not monster and phase == "Hunt" and left > 60
+		time.TextSize, time.TextTransparency = faint and 24 or 34, faint and 0.35 or 0
+		timeLabel.Visible, clockShade.Visible = not faint, not faint
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and (monster and "THEY ARE LEAVING" or "LAST CHANCE") or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
 		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")

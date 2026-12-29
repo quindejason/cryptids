@@ -275,9 +275,11 @@ local function inward(map, cf)
 	return CFrame.lookAlong(at, best)
 end
 
+local again = false -- the same people have just played a round: they don't wait as long as three who have only just come
 function Round.playOne()
 	-- 1. Wait for enough people
 	phase("Waiting")
+	local since = os.clock()
 	local wanted = test("TestBots")
 	local bots = wanted or wanted == nil and studio and Config.BotsInStudio
 	local need = bots and 1 or Config.MinPlayers
@@ -288,17 +290,27 @@ function Round.playOne()
 		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
 	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
-	-- The third player starts the clock, and nobody who joins later starts it again. Fewer than three: it stops, and the next third player
-	-- starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 Dec 2026)
-	phase("Countdown", Config.Times.Countdown)
-	local untilTime = os.clock() + Config.Times.Countdown
+	-- The third player starts the clock. Whoever joins later adds a little to it, up to a limit, and a full lobby starts soon (Config.Wait). Fewer than three: it stops, and the
+	-- next third player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026)
+	local here = #readyPlayers()
+	local wait = here <= Config.MinPlayers and not (again and os.clock() - since < 2) and Config.Wait.Few or Config.Times.Countdown
+	phase("Countdown", wait)
+	local began = os.clock()
+	local untilTime = began + wait
 	while os.clock() < untilTime and not Dev.cut do
 		task.wait(0.25)
-		if #readyPlayers() < need or test("TestHold") and not Dev.cut then
+		local is = #readyPlayers()
+		if is < need or test("TestHold") and not Dev.cut then
 			return
 		end
+		local ends = Config.waits(untilTime, began, here, is, os.clock())
+		if ends ~= untilTime then
+			State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - os.clock())
+		end
+		here, untilTime = is, ends
 	end
 	Dev.cut = false
+	again = true
 
 	-- 2. Pick the monster
 	local players = readyPlayers()
