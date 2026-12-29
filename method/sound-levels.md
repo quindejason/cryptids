@@ -8,12 +8,39 @@ Brady, 25 Dec 2026: *"it looks like the rain is a bit too loud"* and, about the 
 | People calling, close | 0.12 to 0.17 |
 | A sting or a sign (Spotted, LowHit, HorrorHit) | 0.05 to 0.1 |
 | A roar, a blast or a kill right beside you | 0.3 at most |
-| Weather and other beds | 0.03 to 0.06. It carries on for minutes, so it sits under everything |
+| Weather and other beds, all of a map together | **0.02 to 0.035 (until 28 Dec: 0.04 to 0.1).** It carries on for minutes, so it sits under everything. See "Background" |
+
+## Background stays background
+Brady, 29 Dec 2026, 00:22 ET: *"background noise for the most part should be pretty quiet too, never more than BACKGROUND, unless its smth like yetis blizzard, or environmental stuff that serves a real gameplay purpose or makes it more suspenseful or sacry"*.
+
+Measured with an `AudioAnalyzer`, 25 s of each recording. **Ear** = its spectrum weighted the way an ear does it (A curve), times a thousand: that is what competes with a step or a breath. A deep hum has a high rms and is hardly heard, wind and crickets are heard at once. Nobody has listened to it yet, these are numbers.
+
+| Map | Before | Now | |
+|---|---|---|---|
+| Lobby | 22 | 14 | drone, piano, wind. The fire a third quieter too |
+| Wendigo, between two gusts | 25 | 10 | the wind loop almost goes away |
+| Wendigo, the worst of a gust | 63 | 33 | rises over 4 s and goes down again: the storm hides voices. This was the rumble that grew while somebody dug |
+| Yeti | 46 | 12 | |
+| Yeti, in the whiteout | 125 | 117 | **left at full strength on purpose** (Brady names it), only while the ability lasts |
+| Krampus | 25 | 13 | in heavy snowfall 37, now 17 |
+| Bigfoot | 54 | 18 | crickets above wind, because they stop when he comes near. In rain 46, now 16 |
+| Skinwalker | 40 | 15 | |
+| El Silbón | 19 | 12 | dust storm 42, now 15. Clear 26, now 13 |
+
+**What sits above it, same scale, loudest moment, close by:** your own step 25 on grass, 14 on snow (was 9, under the wind: `SOFT` in `Client/Steps`). A dig 50. A slip 84. El Silbón's whistle 59 at its faintest, 330 at its loudest. A spotted sting 40.
+
+**Single sounds out in the dark** (`Far` in `Client/Score`): owls, creaks, ice and eerie wind are at 55% of before, so 20 to 25 at the ear. What scares or tells something, 75%: wolf, tree knocks, the howl, the Yeti far off, bells.
+**Things that hum:** the train's boiler 35%, radios 60%, lamps about half, pumps and the water wheel 60%, the fair organ 80%.
+**While he whistles close by** the night still steps back (`sung`), by half instead of 70%, because it starts lower: the faint whistle keeps its lead of about 13 dB.
+**Films keep their own mix** (`Filmed` in `Client/Score`): they were made with the old levels and seen by Brady.
+**Rule for new maps:** beds together 10 to 18 on this scale. More only for an ability, a gust or a scare, and it has to go down again.
 
 **How to get the number.** Level = the recording's own level x the gain in `Shared/Audio` x the volume where it is played.
 1. **One recording:** in a playtest, `AudioPlayer` -> `Wire` -> `AudioAnalyzer`, and smooth `RmsLevel` squared over 0.3 s.
 2. **A whole round:** an analyzer on the limiter in `SoundService.SoundRack`. Write down every moment above 0.17 with the names of what plays. That finds what a list doesn't: the storm wind on the Yeti's and the Wendigo's map was as loud as the rain that Brady noticed.
 
 **The limiter** (`Sounds.output`) only stops crackling. It doesn't make a loud sound fine: everything else ducks under it.
+
+**The two sliders** (29 Dec 2026): in front of the limiter are two faders in `SoundRack`, `Sound` and `Music`. All numbers here are with both at 100%. Set both to 100 before you measure.
 
 **Checking a voice effect without ears:** `art/source/tools/voice_spectrum.py` draws a recording as a picture. A person is a stack of clean curves. A broken voice is smeared, lower, and full of small steps.

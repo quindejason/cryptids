@@ -32,12 +32,21 @@ local function part(class, props, into)
 	return i
 end
 local output = part("AudioDeviceOutput", {})
-local master = part("AudioFader", { Name = "Master" }, output) -- how loud the player wants all of it (Client/Prefs, the settings page)
-local limiter = part("AudioLimiter", { MaxLevel = -1, Release = 0.12 }, master)
-local story = part("AudioFader", { Name = "Story" }, limiter) -- screens, scares and music
-local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, limiter)
+local limiter = part("AudioLimiter", { MaxLevel = -1, Release = 0.12 }, output)
+-- How loud the player wants it: one slider for the music, one for everything else (Client/Prefs, Client/Volume; Brady, 29 Dec 2026). Every sound
+-- of the game goes through one of these two, films too. The loading screen has a player of its own and asks Prefs itself.
+local sound = part("AudioFader", { Name = "Sound" }, limiter)
+local music = part("AudioFader", { Name = "Music" }, limiter)
+local story = part("AudioFader", { Name = "Story" }, sound) -- screens and scares
+local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, sound)
 local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
 Sounds.output = limiter
+-- What is music. Only mood: whoever turns it off must not miss anything that helps them. His heartbeat, the sting when you are seen, his whistle and
+-- his steps are sounds. Tension and Chase say nothing that the heartbeat and the sting don't say as well. An organ or a radio out there on a map is
+-- a thing you can walk up to: a sound.
+local MUSIC = {
+	LobbyDrone = true, LobbyPiano = true, Drone = true, Dread = true, Tension = true, Chase = true, Presence = true, Riser = true, Joropo = true, JoropoEnd = true,
+}
 local listener = View.make("AudioListener", { Name = "Ears" }, workspace.CurrentCamera)
 wire(listener, world)
 
@@ -109,7 +118,7 @@ function Sounds.play(name, volume, speed, from)
 		return nil
 	end
 	local p = player(take, volume or 0.6, rack)
-	wire(p, story)
+	wire(p, MUSIC[name] and music or story)
 	start(p, take, speed, from, p)
 	return p
 end
@@ -159,7 +168,7 @@ function Sounds.hit(name, volume, o)
 		holder = holder == o.at and into or holder
 	end
 	local p = player(take, volume, into)
-	wire(p, o.at and into or story)
+	wire(p, o.at and into or MUSIC[name] and music or story)
 	if from > take[3] + 0.02 then -- it starts in the middle, so ease in to avoid a click
 		local full = p.Volume
 		p.Volume = 0
@@ -235,7 +244,7 @@ function Sounds.loop(key, target, o)
 		end
 		l.p = player(take, 0, l.emitter or rack)
 		l.p.Looping = true
-		wire(l.p, l.emitter or (o.story and story or world))
+		wire(l.p, l.emitter or (MUSIC[o.name or key] and music or o.story and story or world))
 		loops[key] = l
 	end
 	l.target, l.asked = target, true
@@ -253,7 +262,7 @@ function Sounds.step(dt)
 		listener.Parent = workspace.CurrentCamera
 	end
 	world.Volume = 1 - math.clamp(Sounds.hush, 0, 1)
-	master.Volume = math.clamp(Prefs.Sound / 10, 0, 1)
+	sound.Volume, music.Volume = Prefs.volume("Loud"), Prefs.volume("Music")
 	local clear = 1 - math.clamp(Sounds.muffle, 0, 1)
 	filter.Frequency = View.ease(filter.Frequency, 420 + 19580 * clear * clear, 9, dt)
 	Sounds.hush, Sounds.muffle = 0, 0

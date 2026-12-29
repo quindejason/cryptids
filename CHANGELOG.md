@@ -2010,3 +2010,38 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **The page:** only the NEW line changed, read back on the public page. Text in `method/PUBLISHING.md`.
 - **Next version, small on purpose** (Brady, 29 Dec): one clean whistle whose loudness glides (00:09 ET, merged from the film thread), soft human breathing in hiding places (00:19), more and faster skill checks in six kinds (00:21), background sound turned down (00:22: "background noise for the most part should be pretty quiet too, never more than BACKGROUND, unless its smth like yetis blizzard, or environmental stuff that serves a real gameplay purpose or makes it more suspenseful or sacry").
 - **How a miss counts from then on:** nothing extra for five monsters. Krampus's list is what profits: with 2 to 3 misses per task there is nearly always a fresh name on it.
+
+### 2026-12-29 00:29 ET | bradyf81's Claude (max quality) | Background sound turned down on all maps and in the lobby (not run yet)
+- **Why:** Brady, 00:22 ET, words in `ART_DIRECTION.md`. **What:** every bed measured for the ear, before and after per map in `method/sound-levels.md`: Wendigo gust 63 to 33 and 10 between two gusts, Yeti 46 to 12, Bigfoot 54 to 18, Skinwalker 40 to 15, Krampus 25 to 13, El Silbón 19 to 12, lobby 22 to 14. The Yeti's blizzard stays. Own steps on snow 1.6 times as loud: they lay under the wind.
+- **Where:** `Client/Score` (`Beds`, `Far`, `Softer`, `Filmed` = the old beds under the films), `Shared/Weather` (`bed`), `Client/Steps` (`SOFT`).
+- **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
+- **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
+
+### 2026-12-29 00:47 ET | bradyf81's Claude (max quality) | Version 683 saved, "TEST, not ready to publish": whistle, quieter background, soft breath
+- **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
+- **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
+- **Not run:** Krampus, Yeti, Bigfoot and Skinwalker with these changes, the breath from the monster's side, the whistle close by and with two players. Nobody has listened to it.
+
+### 2026-12-29 00:48 ET | bradyf81's Claude (max quality) | Page text for the next version prepared, El Silbón first
+- Brady changes the title on the game's page themself, words in `method/PUBLISHING.md`. The new description names El Silbón first and explains his whistle. It goes on the page after the next publish, nothing on the page was changed now.
+
+### 2026-12-29 00:52 ET | bradyf81's Claude (max quality) | Version 683 is now "Good to publish: 16"
+- Same content as in the entry before it. **Now run too:** Krampus, Yeti, Bigfoot (rain) and Skinwalker, a round started on each with 3 bots, no script errors, beds at the new values. Lobby too.
+- **Still not run:** the breath from the monster's side (raised from 1.3 to 1.65, worked out only), the whistle close by and with two players, whole rounds. Nobody has listened to it in a round.
+- Brady publishes. Way back: 682.
+
+### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
+- Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
+
+### 2026-12-29 00:56 ET | bradyf81's Claude (max quality) | Version 683 is LIVE, and the picture Roblox warned about when it was published
+- **683 is live** (Brady published it, seen in Roblox's version list at 00:54 ET). Way back: 682.
+- **The warning, "Fix issues in 1 asset", 9533230317, Violation:** a metal map somebody else uploaded in 2022 and Roblox has rejected. It is in one spot only: `ServerStorage.Incoming.MaterialsPack`, the variant CorrodedMetal, `MetalnessMap`. That pack is only stored there. What the game shows is `CaseCorrodedMetal` in `MaterialService`, and that one has no metal map, so **players see no gap**. Correction to 27 Dec, 01:05 ET, "no object uses it": it was already in the place then (version 492), a `MaterialVariant` in `ServerStorage` was not looked at.
+- **All other ids checked:** 5,511 in the place's objects and 469 numbers from the scripts, against Roblox's own list. No other one is blocked. (Three numbers in scripts look blocked and aren't pictures: our group, an old product, the start of a random row.)
+- **Next version:** that map gets emptied, the pack stays.
+### 2026-12-29 01:23 ET | bradyf81's Claude (max quality) | The scratches in the lobby floor are out, and there are two sliders for Sound and Music
+- **Lobby floor** (Brady, 01:14 ET: "get rid of the scratch in hte middle of the lobby"): the four claw marks over the star are gone, and two dark streaks under them that read as cracks. **In the shared place, unpublished,** seen in Edit from above and from standing height: no seam, no lighter patch. New meshes: slab 123516773461862, brass 92850040632246 (upload 84483831577620). Way back: slab 99811697579569, brass 130120602573068.
+- **Blocked picture:** the `MetalnessMap` 9533230317 in the stored materials pack is empty now. No other object uses it.
+- **Two sliders** (Brady, 01:12 ET: "also in settings allow u to lower sound, and music separately"): new `Client/Volume`; changed `Client/Prefs` (keys `Loud` and `Music`, 0 to 100, instead of `Sound` 0 to 10; an old record is carried over), `Client/Sounds` (two faders before the limiter, the list `MUSIC`), `Client/Purse` (six rows, closer together on a phone), `Game/Purse` (checks both numbers), `Shared/Art`, `ReplicatedFirst/Loading`. During a round: a small gear beside Roblox's buttons, V, or left on the D-pad.
+- **Untested:** everything about the sliders. They pass the Luau check, but they are not in the place and nobody has run them: mouse, finger, gamepad, saving, films and loading screen come next, once Brady's PC is free for a test.
+### 2026-12-29 01:24 ET | bradyf81's Claude (max quality) | The report after a round no longer says "cryptid"
+- `Client/Story`: "THE CRYPTID WAS" is now "THE MONSTER WAS" (Brady's rule: players never see the name Cryptids). It was the only line left that a player could read. Not run yet, goes into the version after 683.

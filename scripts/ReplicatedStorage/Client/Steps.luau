@@ -36,6 +36,8 @@ local gone = 0
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Exclude
 
+local SOFT = { Snow = 1.6 } -- people on snow: the recordings are a third as loud as grass, and under the wind nobody heard their own feet (measured, 29 Dec 2026)
+
 -- The corridor and the films make their own steps, except for actors marked Heard.
 local function quiet(char)
 	local phase = View.phase()
@@ -62,10 +64,11 @@ local function walked(char, root, hum, at, mine)
 	elseif char:GetAttribute("Sprinting") then
 		how, own, others, far = "Run", 0.45, 1, View.role() == "Cryptid" and View.Config.Noise.Run[2] * 1.5 or 90 -- at the edge of what is marked (Client/Noises) it is still to be heard
 	end
+	local more = SOFT[name] or 1
 	if mine then
-		Sounds.play(how .. name, own, pitch)
+		Sounds.play(how .. name, own * more, pitch)
 	else
-		Sounds.at(how .. name, root, others, far, pitch)
+		Sounds.at(how .. name, root, others * more, far, pitch)
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
 		Sounds.at("FloorCreak", root, 0.6, 40)
