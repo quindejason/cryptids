@@ -225,14 +225,15 @@ RunService.RenderStepped:Connect(function()
 			step.print.sole.Transparency, step.print.heel.Transparency = t, t
 		end
 		local l = step.light
-		if l then -- as large on the screen far away as near, and an old one is smaller: a Highlight has only one strength
-			local wide = math.clamp(far * 0.0085, 0.28, 3.2) * (1.1 - 0.6 * old) * math.max(seen, 0.02)
+		if l then -- nearly as large on the screen far away as near, and an old one is smaller: a Highlight has only one strength. It comes and goes by its size, never by
+			-- its transparency: from 0.05 on the engine draws no Highlight on a part, and the trail was gone behind every tree (seen 29 Dec 2026)
+			local wide = math.clamp(0.1 + far * 0.012, 0.26, 4.5) * (1.1 - 0.6 * old) * math.max(seen, 0.02)
 			if math.abs(wide - l.wide) > 0.08 * l.wide then
 				l.wide = wide
 				l.part.Size = Vector3.one * wide
 			end
 			l.part.Position = step.at + Vector3.new(0, 0.7 + wide * 0.8, 0)
-			l.part.Transparency = math.min(t, 0.98)
+			l.part.Transparency = seen > 0.04 and 0 or 1
 		end
 	end
 end)

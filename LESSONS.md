@@ -248,3 +248,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **The long map scan (`MapAudit`) eats the frame rate.** Run it in `task.spawn` and film nothing meanwhile: freezes in the recording are the scan's.
 - **`execute_luau` hands back only the first value.** Join everything into one string.
 - **Freeze for a test by the clock:** save a way back, take in only what has run elsewhere, build it in, save, run every monster once from the draw to the results, then change nothing. The version that was tested and the version that is saved must be the same one. A late hand-over waits, however small.
+
+## From looking at the next version in Edit (29 Dec 2026, each one seen)
+- **A Highlight draws nothing on a part that is even a little transparent.** 0 and 0.01 are drawn, 0.05 and more aren't. Whatever has to shine through walls stays solid and comes and goes by its size, or by the Highlight's `FillTransparency`.
+- **A Highlight ignores fog.** A dark one makes somebody far away stand out in fog or snow instead of hiding them. To hide by distance, fade the body (`LocalTransparencyModifier`).
+- **A colour worked out on paper is a guess.** The hall's warm, strong light turned a worked-out slate gray nearly white. Set it in the place's own light and look, from every seat.
+- **Look at every line a note can show,** not only the first. The longest one had lost its last word (`TextFits` tells).
