@@ -719,7 +719,10 @@ return function(f, Film)
 			if you and f.cast[you] then -- hands on the crank all the way round, as in the round
 				local axle = (still.RightVector * FLAT).Unit
 				local p = still.Position - f.c - axle * 1.7 -- at 2.5 the hands came short by up to 1.3 at the top
-				p = on(p.X, p.Z, p.Y + 1)
+				local earth = RaycastParams.new() -- only the ground: whatever else lies at the nose once put them knee-high in the air
+				earth.FilterType, earth.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+				local ground = workspace:Raycast(f.c + p, V3(0, -12, 0), earth)
+				p = ground and ground.Position - f.c or on(p.X, p.Z, p.Y + 1)
 				local grip = (now * CF(-0.62, 1.64, 0)).Position - f.c
 				local bend = clamp(p.Y + 3.6 - grip.Y, -2, 2)
 				local off = ramp(t, RUNS + 0.1, RUNS + 0.5)
