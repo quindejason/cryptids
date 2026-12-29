@@ -2106,3 +2106,11 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
 - **Checked:** 239 moments of all moves for limbs inside each other: none.
 - **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.
+
+### 2026-12-29 02:54 ET | bradyf81's Claude (max quality) | Sight, chess and the lobby note looked at: three corrections before anybody plays them
+On `main`, **not in the place, not run in play.** Looked at in Edit, in each map's own light, with the real `Client/Night`.
+- **Sight:** the entry of 02:31 said that people sink into the dark on a monster's screen. My first way (a dark Highlight) did the opposite in fog: on the Wendigo's map somebody at 90 to 180 studs stood out ten times as much as before, because fog doesn't touch a Highlight. Now `Client/Far` only fades. Measured again on all six maps at 20 to 180 studs, two spots each: past 105 studs a monster sees nobody (0 to 4 of 255, which is the noise of the measuring). Between 20 and 60 both sides make each other out about equally well, except where a tree or a rock is in the way. `Shape` 0.7 to 1.1: at 36 studs Bigfoot was still too hard to see for people.
+- **Chess:** the slate of 02:31 (`122,158,255`) came out nearly white in the hall's light. Now `48,71,144`, a clear gray from both chairs.
+- **Lobby note:** "Somebody is still coming in" didn't fit its line and lost the last word. Now "Somebody is loading in".
+- **Bigfoot's scent:** what leaves no print can be switched on in the numbers: `Creep`, `Water`, and `Hide = 0`.
+- **Pictures** for Brady: both views before and after, chess before and after, the note.
