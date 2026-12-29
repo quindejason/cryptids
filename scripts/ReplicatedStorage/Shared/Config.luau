@@ -118,6 +118,7 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- 29 Dec, 17:17 ET, taken back: "the area is also too big, make it smaller and a bit harder to hit. Lowk maybe I was wrong abt making it easier I think they should be kinda hard or else no
 -- noise is made and krampus ability is kinda bad". So the whole of it is two fifths narrower, and the five bands (fine, good, perfect, good, fine) are equally wide, 1 to 3 to 5:
 -- "it seems like the bars aren't proportioned well". What is drawn is what counts. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Ring: the closing ring, so much of its zone is blue, and blue and green together (Brady, 29 Dec, 17:46 ET: yellow the largest, green second, blue quite small).
 -- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, only its perfect one is narrower (Heart; Brady, 29 Dec, 17:31 ET: "make the perfect zone smaller on the pull one"), and a check of it is worth as much as any other.
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
 -- 29 Dec, 17:32 ET, after watching it: "I don't see any constant progress. Make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks,
@@ -126,7 +127,7 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Final: a check of a last one is worth so much of one of a task. Gap: seconds between two checks at the least.
 -- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one: 60, 44, 79 s.
 Config.Tasks = { Takes = { 24, 60 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
-	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7 }
+	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7, Ring = { Perfect = 0.14, Good = 0.52 } }
 do
 	local T, mean = Config.Tasks, 0 -- what a check gives an ordinary player
 	for name, often in T.Usual do

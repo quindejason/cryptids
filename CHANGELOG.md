@@ -2516,3 +2516,8 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Worked out, not played by people:** 0.6 misses in a task and 1 in an escape task, 1.6 in a minute of work (1.2 in version 722).
 - **Seen in play on an iPhone 17 Pro:** a candle task with 3 checks in 23 s, boots with 3 in 19 s, the church bell with 5 in 55 s.
 - **Not seen yet:** the narrower blue and the faint filling. **Not tested:** a computer, several at one task, whole bot rounds, a real phone.
+
+### 2026-12-29 17:53 ET | bradyf81's Claude (phones) | Closing ring: slower, smaller, yellow largest (approved by Brady, 17:46 ET; not in `step3` yet)
+- It takes 1.2 seconds instead of 1.05 until the rings meet, the zone is an eighth narrower. Of its width 14 % are blue, 38 % green, 48 % yellow (`Config.Tasks.Ring`). In seconds the zone is the same, so about one in five is still missed.
+- **Seen in play on an iPhone 17 Pro:** the ring (with 13 % and 35 %), the narrower blue of the bouncing mark, the faint filling of the tube. **Not seen yet:** the blue at least 1.8 pixels wide, and the line of the tube at 2 pixels (at 1.5 it vanished for single frames).
+- Brady hasn't said yet whether the other two get the same proportions.

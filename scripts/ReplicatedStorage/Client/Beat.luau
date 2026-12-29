@@ -106,6 +106,7 @@ end
 local dial = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, -62, 0.5, 0), Size = UDim2.fromOffset(DIAL, DIAL) })
 circle(dial, DIAL, 1.5, View.Bone, { BackgroundColor3 = View.Black, BackgroundTransparency = 0.3 })
 local White = Color3.fromRGB(255, 253, 246)
+local THIN = 1.8 -- pixels: nor that of the closing ring, or it blends into the green
 local LEAST = 4 -- units: the blue is never drawn narrower, or nobody sees it
 local strike = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
 local wash, washLine = circle(strike, 30, 4, Yellow, { ZIndex = 1 }) -- three rings in each other: fine, good, perfect
@@ -176,7 +177,7 @@ local LOOK = { -- what a check says when it is over: the word, its colour, how l
 }
 local SPILL = 1 -- hold: full, and over
 -- Seconds for the mark to go its way once
-local ONCE = { strike = 1.05 / AIM, hold = 1.3, bounce = 1.8 } -- strike: 1.05 seconds until the rings meet. bounce: once all the way round
+local ONCE = { strike = 1.2 / AIM, hold = 1.3, bounce = 1.8 } -- strike: 1.2 seconds until the rings meet (Brady, 29 Dec 2026, 17:46 ET: "slow it down slightly"). bounce: once all the way round
 local READY = 0.25 -- so long it stands there before the mark moves
 local FIRST = 1.2 -- seconds from the first press to the first check
 local GO = { hold = 2.4 } -- who doesn't begin in so many seconds has missed it. The others when the mark is past the light
@@ -216,6 +217,9 @@ local function pop(b)
 	popped = now
 	if kind == "strike" then -- it closes
 		b.at, b.zone, b.meets = 0, AIM, b.begins + AIM * once
+		-- "making yellow the largest area, green the second largest, and blue quite small in the middle" (17:46 ET). What is drawn is what counts
+		local fast = (FROM - TO) / once * small.UIScale.Scale * (b.touch and DIALS.Touch or DIALS.Else) -- pixels in a second
+		IN = { Perfect = math.max(THIN / fast, BASE.Fine * T.Ring.Perfect), Good = BASE.Fine * T.Ring.Good, Fine = BASE.Fine }
 	elseif kind == "bounce" then
 		local far = 0.34 + 0.1 * math.random() -- quick, but time enough to see it coming
 		b.way, b.from = math.random(0, 1) * 2 - 1, math.random()
@@ -228,6 +232,7 @@ local function pop(b)
 		local tall = TUBE * small.UIScale.Scale * (b.touch and DIALS.Touch or DIALS.Else)
 		local n = math.max(2, math.round(2 * BASE.Perfect / once * tall)) / tall
 		IN = { Perfect = n / 2 * once, Good = n * 1.5 * once, Fine = n * 2.5 * once }
+		top.Size = UDim2.new(1, 14, 2 / tall, 0) -- two pixels: less, and it is gone wherever it falls between two rows
 		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, 5 * n)
 		bandNear.Size, bandHeart.Size = UDim2.fromScale(1, 0.6), UDim2.fromScale(1, 0.2)
 	end
@@ -637,7 +642,7 @@ function Beat.step(dt)
 		closingLine.Transparency = math.clamp((wide - 200) / 100, 0, 0.7) -- large, it lies across the words: it only comes out as it closes in
 		local a = (FROM - TO) / (b.once or 1) -- so much narrower in a second
 		rimLine.Transparency = math.abs(wide - MEETS) < a * IN.Fine + 4 and 1 or math.clamp((wide - 160) / 40, 0.1, 1)
-		for line, thick in { [washLine] = a * IN.Fine, [coreLine] = a * IN.Good, [heartLine] = math.max(LEAST, a * IN.Perfect) } do
+		for line, thick in { [washLine] = a * IN.Fine, [coreLine] = a * IN.Good, [heartLine] = a * IN.Perfect } do
 			line.Thickness = thick
 			line.Parent.Size = UDim2.fromOffset(MEETS - thick, MEETS - thick)
 		end
