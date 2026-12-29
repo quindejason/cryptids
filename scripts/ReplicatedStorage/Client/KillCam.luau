@@ -341,6 +341,7 @@ local function staying(char, dt)
 	camera.Focus, camera.FieldOfView, last = CFrame.new(shot.mid), 62, camera.CFrame
 	part(last.Position, shot.mid, dt)
 	lit(0.6, shot.mid, char)
+	arms(0) -- the kill is over, so Cinema/Hands has drawn them again: a second pair stuck out of its neck (seen 29 Dec 2026)
 	return true
 end
 
