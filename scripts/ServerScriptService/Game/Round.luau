@@ -441,6 +441,12 @@ function Round.playOne()
 			end
 			table.sort(far)
 			local close = far[math.min(3, #far)]
+			for _, box in kit.boxes.all do -- a chest that stands there for just this: always in that one
+				local d = (box.part.Position - from).Magnitude
+				if box.part:GetAttribute("StartChest") and d < 40 then
+					close = d
+				end
+			end
 			if close and kit.boxes:put(charm.Name, function(at)
 				return (at - from).Magnitude <= close + 0.1
 			end) then

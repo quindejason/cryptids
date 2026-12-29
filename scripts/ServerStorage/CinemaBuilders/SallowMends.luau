@@ -7,6 +7,7 @@
      3. The kitchen tables of MinerHouse2 and 3 stood where the closet door swings: they move 3.2 to the wall, with all that is on them.
      4. The chests in the stock barn and the supper shed hung .3 above the ground.
      5. The mill's door stood less than half open, right across its doorway, and the Skinwalker didn't get in: now as wide open as the one of MinerHouse1.
+     6. The sheets over the mirrors and the kettles on the stoves burned out to plain white in a flashlight: darker, so that folds and torn edges show.
      Not here: the walls between the church's tower and hall share about 1 square stud with the boards. Thinner or thicker makes it worse, tried from .14 to .5. ]]
 local V3 = Vector3.new
 
@@ -48,9 +49,22 @@ local function millDoor(map)
 	return moved == 2 and "the mill's door open" or "the mill's door was open"
 end
 
+-- What is white burns out in a flashlight from near. Only what still is white, so it may run again
+local PALE = Color3.fromRGB(150, 142, 130)
+local function pale(map)
+	local n = 0
+	for _, p in map:GetDescendants() do
+		if p:IsA("MeshPart") and p.Color == Color3.new(1, 1, 1) and (p.Name == "Sheet" and p.Parent.Name:match("^Mirror%d+$") or p.Name == "Stove" and p.Material == Enum.Material.Metal) then
+			p.Color = PALE
+			n += 1
+		end
+	end
+	return `{n} white things darker`
+end
+
 return function(map)
 	map = map or workspace.Maps.Double
-	local mill = millDoor(map)
+	local mill = millDoor(map) .. ", " .. pale(map)
 	if map:GetAttribute("Mended") then
 		return `SallowMends: {mill}, the rest done before`
 	end
