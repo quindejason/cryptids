@@ -1,6 +1,6 @@
 # The Yeti's new map: Khangri Pass (26 Dec 2026)
 
-**State (28 Dec 2026): polished by the playtest rules, tested in the Yeti's own test copy with bots only. It goes into the shared place next, see `MESSAGES.md`.** Owner: the Yeti's Claude (bradyf81). The old map stays: builder `CinemaBuilders/Yeti`, mission `archive/scripts/Yeti-first-mission.luau`.
+**State (28 Dec 2026, 20:30 ET): with nine places of each kind, tested in the Yeti's own test copy with bots only. Steps for the shared place: `MESSAGES.md`, 28 Dec, 20:30.** Owner: the Yeti's Claude (bradyf81). The old map stays: builder `CinemaBuilders/Yeti`, mission `archive/scripts/Yeti-first-mission.luau`.
 
 Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-four/2-yeti-tasks.md). The legend and what we leave out: [`2-yeti.md`](../../plan/other-four/2-yeti.md).
 
@@ -23,12 +23,12 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - `Props.Tunnel1, 2` (front to the valley; `Shut`, `Open`), `Bar1, 2`, `Exit1, 2` (attribute `Title`), `ExitLamp1, 2`, `Lights1, 2`, `Plunger1, 2` with `Handle`. 1 = east, 2 = west.
 - Three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
 - **Not checked:** solid shapes against the pictures of every prop, piece by piece in Studio. Walked by bots and looked at only.
-- 34 places to hide, 18 to search, 72 items, 40 flares, 14 things to push over, 96 trees, 5,405 parts, 178 lights.
+- 34 places to hide, 18 to search, 72 items, 42 flares, 14 things to push over, 86 trees, 5,684 parts, 205 lights.
 
 ## Building it
 1. Back up the old map: a copy of `Maps.Yeti` into `ServerStorage.MapBackup`. The new one stands where the old one stood: centre (20000, 0, 0) in the shared place, (0, 0, 3000) was only my test copy. Clear the old terrain first; the old builder `CinemaBuilders/Yeti` can make it again. Nothing depends on the position, only keep it on multiples of 4 (terrain).
 2. Kits, sorted into `ForgeKit` like the others: `KhangriHouses` = **102869171230573** (28 Dec, doors and windows he fits through; before it 127758497172973), `KhangriThings` = **107611979528025**. From the maps before it: `TirolThings`, `TirolTrees`, `SidingThings`, `SidingTrees`, `PineGear`, `PuebloGoods`, `PineWood` (ids in `wendigo-map.md` and `../MAPS-REMAKE.md`). Their notes are the modules `CinemaBuilders/KhangriHouses` and `CinemaBuilders/KhangriThings`.
-3. Clone the whole folder first (`_G.CB = ServerStorage.CinemaBuilders:Clone()`), because it asks for its neighbours: `require(_G.CB.Khangri)(Vector3.new(20000, 0, 0), "Yeti")`. Expect 5,405 parts, 178 lights, no stand-ins, no missing models, 34 hides, 18 to search, 72 items, 40 flares, 14 to push over.
+3. Clone the whole folder first (`_G.CB = ServerStorage.CinemaBuilders:Clone()`), because it asks for its neighbours: `require(_G.CB.Khangri)(Vector3.new(20000, 0, 0), "Yeti")`. Then `require(_G.CB.Hangs).cords(workspace.Maps.Yeti)` (22 lanterns get a cord). Expect 5,684 parts, 205 lights, no stand-ins, no missing models, 34 hides, 18 to search, 72 items, 42 flares, 14 to push over.
    Then `require(_G.CB.Life).run("Yeti")`, or flags, plants and lamps don't move.
 4. `require(_G.CB.KhangriHands)()` for the stick in your hand.
 5. Icons of the markers: 130937241667418 (28 Dec, with the claws of Snow Burrow; before it 96826384499301), already in `Shared/Art`.
@@ -43,7 +43,9 @@ Seen from above with the roofs cut away, stoves, a wardrobe and a closet stood i
 - **Grass came up through the floor of the tea house:** scattered plants have to ask `anyHouse` too.
 - `DevTools/Blocked` still lists the chest in the tent, three beds and a hollow log: each of them is in its own way, that is fine.
 - `DevTools/InTheWay` with the builder's `WAYS`: a hollow log lay across the path by the well at (99, 136), it lies at (86, 140) now. What it still lists belongs there: the wires and the crate of a task, the well, the rock slides, the shut tunnel, the open air at the foot of a birch you can push over.
-- `DevTools/WayCheck`: he reaches all 60 places with work, hiding or a chest, without a jump.
+- `DevTools/WayCheck`: he reaches all 65 places with work, hiding or a chest, without a jump (28 Dec, evening, with the new places). Every one of the 18 tasks has free room on at least 8 of 16 sides.
+- **Found by the evening's scan and mended:** the outhouse stood in a path, hay went through the barn's wall, rock through a floor, furniture before windows, his second start lay beside a log.
+- **Pyramid tents:** their solid sides go up to 9 studs, so nobody gets onto them. Tried from 12 to 16 sides: never higher than standing on the ground.
 
 ## Models: `art/source/khangri/`
 `houses.py` (8 houses and the table `ROOMS`; a change of furniture needs only new notes) and `things.py` (poles, joint boards, slides, plugs, portal, tunnel frames, flags, field walls, ice). Rocks are `fork/wood.py`'s with the surface "Stone": the first ones had a zigzag in the texture. Ice is one pale colour in split blocks: two strong tones looked like candy.

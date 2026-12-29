@@ -346,6 +346,7 @@ Config.Cryptids = {
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
+		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest. Bots, 28 Dec 2026: he had both of two after 138 and 197 seconds
 		Ability = { Name = "Whiteout", Cooldown = 32, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there

@@ -67,3 +67,11 @@ Still missing, in this order:
 - **Breath** (`Client/Breath`): about 7 seconds with Space, heard within about 10 studs with a clear line. During Hunger everybody can hold it, at 40 % speed.
 - Two of these a monster's own file can change: `kit.onSlip(actor)` (somebody got out of its grip) and `kit:marker(..., { seen = ... })`.
 - **Not tried:** two real people, a phone, a gamepad, the sounds by ear.
+
+## In and out without going through things (28 Dec 2026, evening, all monsters)
+- **Dragged out from under a bed** the body lies with the legs behind it under the boards and rises only once it is clear of the frame (`Shared/Drag`, `rise`, `turned`). Before that the legs went through the mattress from 0.56 to 0.76 s.
+- **Out of a chest** (`o.box`) it goes over the side first, the legs come down last.
+- **How somebody lies** is `lying` in `Game/Hides`: `LONG` keeps the feet out of the wall behind the bed, in a chest the body lies lengthwise.
+- **By oneself** (`Client/Gait`, the "cut", 0.6 s): under a bed first down, then across. Into a chest first across, then down. Out the other way round.
+- **Others don't see arms and legs of somebody in a chest** until they move (`tuck`).
+- **Looked at from outside:** three beds, two chests, closet, outhouse, log, snow cave, two heaps of hay, dragged out by the Yeti. As the hider: a bed and a chest. **Not looked at:** through the monster's eyes, getting out by oneself, bunks in huts, the other monsters.

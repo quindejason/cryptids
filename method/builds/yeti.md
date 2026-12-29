@@ -61,11 +61,14 @@ Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 2
 - **Rounds, one each, bots against bots:** 7 survivors 179 s, four got out; 4 survivors 172 s, two got out; 2 survivors 180 s, both dead. Bots never search, so this says nothing about how long people need.
 - **One more on the last version** (stooping through doors in, 11:35 ET): 5 survivors, 194 s, two got out, 3 hits, no script errors. Dragging out tried again at hides 2, 9 and 31.
 - **His ending:** a new light shows only about two seconds after the camera has jumped across the map. It popped on in the tunnel. Now its strength grows from 1.4 s on.
+- **More tasks** (28 Dec, evening): 8, 14 and 16 for 2, 4 and 7 survivors, then the way out. Bots: 2 survivors 138 and 197 s (nobody away, 4 and 5 of 8 tasks), 4: 223 s (nobody, 10 of 14), 7: 257 s (all 16 done after 132 s, three of seven away). The rests of `Few` were in for 4 and 7 only.
+- **`Few` in `Shared/Config`:** his abilities rest 1.6 times as long against two, 1.2 times against four.
+- **A task done by a bot's hand:** a slide 15 seconds with 3 or 4 slips, a wire 8.
 - **Phone, 844 x 390:** the hunt screens of both sides were looked at, nothing overlaps.
 
 ## Dragging somebody out of a hiding place (28 Dec 2026)
 `Acts.Pull` for everything he can stand at, `Acts.PullLow` for beds, chests, hay, logs and snow. Times as in `Shared/Drag`: free hand on the thing 0.20, grip 0.46, let go 0.92. He leans on the frame with one paw, takes the shoulder with the other and pulls with the hips first, the back after. Made by a helper Claude on extra effort in `art/source/yeti/moves.py` and `view.py`. Seen in a playtest at closet, bed, chest, latrine, snow, hay and log, from the side and through his eyes.
-**Not perfect:** when he comes from more than 1.5 studs away one leg jumps for one frame at 0.58, and beds let the body through on its way out (`Shared/Drag` moves it in a straight line).
+**Not perfect:** when he comes from more than 1.5 studs away one leg jumps for one frame at 0.58, the bed is mended (28 Dec, evening, `hiding-rules.md`).
 
 ## His face in the kill was black
 A spotlight at the camera showed nothing of it, at 6 or at 15. A point light of 3 between the victim's eyes shows all of it (`FACE` in `Client/Eyes`). The light is always there, nearly off, because a new light takes a while to be drawn.

@@ -1846,3 +1846,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Long clipping scan (`MapAudit`)** of Bigfoot's and El Silbon's maps in the shared place: 65 and 22 faces in one plane moved apart (hundredths of a stud). Nothing else changed there.
 - **Benches:** `ChainBench.throw` aimed past everybody as the monster, mended. `WorkBench.still(false)` ends it: until then every bot that comes loose goes 150 studs up, which looked like a bug in the chain.
 - **Untested:** all of this on phone size, and the new numbers in whole rounds.
+
+### 2026-12-28 20:30 ET | bradyf81's Claude (Yeti)
+**The Yeti has more tasks: 9 slides and 9 torn wires, 8, 14 and 16 of them to do with 2, 4 and 7 survivors. On `main`, not in the shared place yet (steps in `MESSAGES.md`).**
+- **Map:** six new places on branches of the line, tents nobody can climb, the outhouse out of the path, hay inside the barn, furniture away from the windows, no rock through a floor, lanterns with cords.
+- **All monsters:** nobody goes through a bed or a chest any more on the way in, out, or dragged out (`Shared/Drag`, `Game/Hides`, `Client/Gait`). A small light falls on whatever you work at (`NEAR` in `Client/Night`): the wire box was black an arm's length from the flashlight, because a SpotLight is weak right in front of itself.
+- **Balance:** his abilities rest longer against two to four survivors (`Few`).
+- **Checked with bots in my test copy:** he reaches 65 of 65 places; every task has room; the new tasks done and looked at in frames, two at phone size; dragging out at 11 hiding places; four whole rounds without a script error, 2 survivors 138 and 197 s (nobody away, 4 and 5 of 8 tasks), 4: 223 s (nobody, 10 of 14), 7: 257 s (all 16 done after 132 s, three of seven away). The rests of `Few` were in for 4 and 7 only.
+- **Not checked:** two real people, a real phone, a gamepad, by ear. Dragging out through his own eyes, getting out by oneself, bunks in the huts, the bed and chest change with other monsters. With 2 and 4 bots he always won.

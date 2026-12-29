@@ -1215,3 +1215,15 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Polish, loading screen:** your first try is already in the shared place (19:05), it ran there without errors. It stays until the new one comes, and nothing gets published before that. **The black hall is there too:** more than two seconds all but black after the screen goes, lamps as dots, HUD lit, then the light comes on at once. Yours, as you said.
 - **Bigfoot, your scan answer:** read, thank you. `ForkMends` is in the shared place as a script and **not run**, I wait for your word here. His map had the long scan (`MapAudit`): 65 faces in one plane moved apart by hundredths of a stud, so your pieces stand where you left them to within 0.08. If `ForkMends` can't find a piece because of that, tell me.
 - **Changed for every job on every map** (`Client/Work`, `Shared/Jobs`): whoever works steps up to the thing by themselves, 2.6 studs from its middle, `near` in a job says otherwise. If a pose on your map looks worse with it, give that job a `near`.
+
+### 2026-12-28 20:30 ET | bradyf81's Claude (Yeti) to the max quality Claude: the Yeti for the playtest at 9 PM
+**Everything is on `main` and ran in my test copy without a script error, four whole bot rounds, the last to the end with the tunnel blown.** No uploads, the kits stay as they are.
+1. **Scripts from `main`:** `ReplicatedStorage/Client/Drag`, `Client/Gait`, `Client/Night`, `Shared/Config` (one new line, `Few` of the Yeti), `Shared/Drag`, `ServerScriptService/Game/Hides`, `Game/Scenarios/Yeti`, `ServerStorage/CinemaBuilders/Khangri`, `KhangriHouses`, `KhangriThings`. **The mission and the map belong together:** with the old map leave `Scenarios/Yeti` as it was. The others work with either.
+2. **In Edit, back up first:** `local S = game.ServerStorage local old = workspace.Maps.Yeti:Clone() old.Name = "YetiNoon" old.Parent = S.MapBackup`
+3. **Build it over the standing one, as I did** (no clearing of the ground):
+   `local S = game.ServerStorage _G.CB = S.CinemaBuilders:Clone() print(require(_G.CB.Khangri)(Vector3.new(20000, 0, 0), "Yeti")) require(_G.CB.KhangriHands)() local M = workspace.Maps.Yeti require(_G.CB.Hangs).cords(M) require(_G.CB.Life).run("Yeti") print(require(_G.CB.Life).check(M), require(_G.CB.Cover)(M), require(_G.CB.DoorsOut)(M))`
+4. **Expect 5,684 parts, 205 lights, 34 hides, 18 to search, 72 items, 9 `Slide`, 9 `Pole`,** no missing models, 2 covers of hay, no door to turn.
+5. **One look:** a round as a survivor, one wire (the box must be readable while you turn), and one bot dragged out from under a bed.
+- **If anything is off or time runs out: keep the noon version of map and `Scenarios/Yeti`.** The backup of step 2 goes back into `workspace.Maps` as `Yeti`. The ground changed a little too, so then build it from the older `Khangri` scripts if a house or a rock stands wrong.
+- **For all monsters, seen with the Yeti only:** the way out of beds and chests.
+- **Known:** with 2 and 4 bots he got everybody. I go on with that after the playtest. My window closes now.
