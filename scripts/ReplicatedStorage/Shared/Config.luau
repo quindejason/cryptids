@@ -325,7 +325,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- lamp that burns they are seen so many times as far (Client/Far)
 Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
-Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
+Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
@@ -633,6 +633,9 @@ Config.Cryptids.Krampus = {
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
 	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
 	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
+		-- A phone gets clearly more (Brady, 29 Dec 2026: "on krampus mobile give more auto aim"): Lock degrees beside somebody it still goes for them, and leaves his hand towards where they will be
+		-- (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody
+		Touch = { Lock = 14, Turn = 50, Least = 0.6, Lead = 0.8 },
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty

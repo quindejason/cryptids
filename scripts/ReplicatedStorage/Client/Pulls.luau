@@ -5,7 +5,7 @@
        - From Tap.Before studs ahead to Tap.After behind there is one button for it, before every other prompt: one tap, no stopping, no looking at it.
          The server lets it fall as soon as it lands behind you (Game/Topples).
      The next one also carries a small sign over it, which is there in snow and fog and on a small screen as well. Never through a wall.
-       View.pulls = { [part] = how strong }   for the light edge (Client/Usable)      View.pull = { text, object, go }   for the button (Client/Hud)
+       View.pulls = { [part] = how strong }   for the light edge (Client/Usable)      View.pull = { text, object, go, part }   for the button (Client/Hud) and a tap on it (Client/Taps)
      Numbers: Config.Topples.Tap and .Light. ]]
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -121,7 +121,7 @@ function Pulls.step(dt)
 		View.pulls = lit
 		first = runs and next_ or nil
 		local mine = target and (runs or not View.prompting) and (tapped[target] or 0) < os.clock()
-		View.pull = mine and { text = "Pull it down", object = word(target), go = go, first = runs } or nil
+		View.pull = mine and { text = "Pull it down", object = word(target), go = go, first = runs, part = target } or nil
 	end
 	sign.Enabled = first ~= nil and first.Parent ~= nil
 	if sign.Enabled then

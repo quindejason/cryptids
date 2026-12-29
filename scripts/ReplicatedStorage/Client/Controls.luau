@@ -14,6 +14,7 @@ local Action, Aim = Remotes:WaitForChild("Action"), Remotes:WaitForChild("Aim")
 local Swings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Swings"))
 local Effects = require(script.Parent.Effects)
 local Chain = require(script.Parent.Chain)
+local Taps = require(script.Parent.Taps)
 local striking = 0
 
 local Controls = {}
@@ -81,6 +82,21 @@ local function strike()
 	throw(char, id, them, S)
 end
 
+Taps.strike = strike -- a phone: a tap anywhere
+
+-- A phone: the ability's own button cancels it (Brady, 29 Dec 2026: "js let them re click the ability button to cancel it"). Two quick taps in a row are one, or whoever hits it twice by accident
+-- has cancelled what they just began. The server takes only a cancel for what can be cancelled (Game/Combat).
+local TWICE = 0.45
+local last = 0
+local function again()
+	local char, now = View.char(), os.clock()
+	if View.touch() and char and char:GetAttribute("Casting") and now - last < TWICE then
+		return true
+	end
+	last = now
+	return false
+end
+
 function Controls.start()
 	local s, c = Inputs:WaitForChild("Survivor"), Inputs:WaitForChild("Cryptid")
 	s:WaitForChild("Sprint").Pressed:Connect(function()
@@ -122,7 +138,7 @@ function Controls.start()
 		strike()
 	end)
 	c:WaitForChild("Ability").Pressed:Connect(function()
-		if not Calls.ability(true) then
+		if not again() and not Calls.ability(true) then
 			Action:FireServer("Ability", Chain.value())
 		end
 	end)
@@ -130,7 +146,7 @@ function Controls.start()
 		Calls.ability(false)
 	end)
 	c:WaitForChild("Second").Pressed:Connect(function()
-		if not View.calling then
+		if not View.calling and not again() then
 			local print = View.print -- Bigfoot: the one he looks at (Client/Scent)
 			Action:FireServer("Second", print and print.color, print and print.id)
 		end

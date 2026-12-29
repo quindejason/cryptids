@@ -518,6 +518,13 @@ local function setTool(name, shown, text, o)
 	end
 	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
 	lights(b, o.on == true)
+	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
+	if hint or b.hint then
+		b.hint = hint
+		b.edge.Color = hint and On or View.Bone
+		b.edge.Thickness = hint and 3 or b.on and 3 or 1
+		b.edge.Transparency = hint and 0.25 + 0.25 * math.sin(os.clock() * 5) or b.on and 0 or 0.62
+	end
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
@@ -718,12 +725,12 @@ function Hud.step(dt)
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
-	local casts, two = hunting and char:GetAttribute("Casting") == true, hunting and info and info.Second -- the same key takes it back (Game/Combat)
+	local casts, two = hunting and char:GetAttribute("Stops") == true, hunting and info and info.Second -- it can be cancelled now, with the same key or button (Game/Combat)
 	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
 	local again = two and cooldown(char, "SecondReadyAt") or 0
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
-	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and (two and two.Name ~= "Scent" or View.print ~= nil), wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or (View.trail or 0) > os.clock() or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
-	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and (two and two.Name ~= "Scent" or View.print ~= nil), wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (takes and View.touch() or under or (View.trail or 0) > os.clock() or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
+	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = counts and 0 or ability, on = counts and View.touch(), icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

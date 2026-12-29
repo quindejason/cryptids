@@ -130,7 +130,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			return false
 		end
 		c.windup = true
-		local o = T.begins(c)
+		local o = T.begins(c, true)
 		says(c, "Down")
 		task.spawn(function()
 			while os.clock() - o.from < A.Paws do -- until his paws are in the snow he can take it back

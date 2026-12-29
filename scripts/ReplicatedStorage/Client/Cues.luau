@@ -18,6 +18,7 @@ local Chain = require(script.Parent.Chain)
 local Faces = require(script.Parent.Faces)
 local Senses = require(script.Parent.Senses)
 local Sounds = require(script.Parent.Sounds)
+local Taps = require(script.Parent.Taps)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Middle = Vector2.new(0.5, 0.5)
 
@@ -32,6 +33,12 @@ local Do = {
 }
 -- The same for the second one, with the key that is its own
 local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
+local COMMANDS = { ["Smell where they went"] = true, ["Burst out"] = true } -- lines that only name a button
+for _, list in { Do, Do2 } do
+	for _, text in list do
+		COMMANDS[text] = true
+	end
+end
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -103,6 +110,10 @@ local function near(char, reach)
 	return best
 end
 
+Taps.near = function(char) -- a tap on a cupboard is a blow while somebody stands there (Client/Taps)
+	return near(char, View.info().Reach + 4)
+end
+
 local wasReading = false
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
@@ -130,15 +141,24 @@ local function moment(char, id)
 	if char:GetAttribute("Counting") then
 		local from, to = char:GetAttribute("CountFrom") or t, char:GetAttribute("CountTo") or t
 		if t < from then
+			if View.touch() then
+				return "Ability", "He opens the sack", nil, 1, false, true
+			end
 			return "Ability", "Stop", "He opens the sack", 1
 		end
 		local n = 0
 		for _, s in View.actors("Survivor") do
 			n += s:GetAttribute("Alive") and (s:GetAttribute("SeenUntil") or 0) > t and 1 or 0
 		end
+		if View.touch() then -- to stop there is the button
+			return "Ability", n > 0 and n .. " marked" or "Whoever moves now is marked", nil, math.clamp((to - t) / math.max(0.1, to - from), 0, 1), n > 0, true
+		end
 		return "Ability", "Stop", n > 0 and n .. " marked" or "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1), n > 0
-	elseif casting then
-		return char:GetAttribute("CastSecond") and "Second" or "Ability", "Take it back"
+	elseif casting then -- only what can be cancelled says so, and on a phone the button does (Brady, 29 Dec 2026)
+		if char:GetAttribute("Stops") and not View.touch() then
+			return char:GetAttribute("CastSecond") and "Second" or "Ability", "Cancel"
+		end
+		return nil
 	end
 	if char:GetAttribute("Hunger") == "On" then
 		local left = (View.State:GetAttribute("HungerUntil") or t) - t
@@ -182,7 +202,8 @@ local function moment(char, id)
 		readyAt = os.clock()
 	end
 	wasReady = ready
-	if ready and ((used[id] or 0) < LEARNED or os.clock() - readyAt < 3) then
+	-- The chain only when there is somebody to throw it at (Brady, 29 Dec 2026: "it kept prompting me to chain them when there was nobody there")
+	if ready and (id ~= "Krampus" or Chain.prey()) and ((used[id] or 0) < LEARNED or os.clock() - readyAt < 3) then
 		if id == "Double" then
 			local knows = false
 			for name, much in char:GetAttributes() do
@@ -426,13 +447,16 @@ function Cues.step(dt)
 	local monster = playing and role == "Cryptid" and View.phase() == "Hunt"
 	if os.clock() > lookAt then
 		lookAt = os.clock() + 0.08
-		now = nil
+		now, View.hint = nil, nil
 		if monster then
 			stepMarked(char)
 			stepAlarm()
 		end
 		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
 			local act, text, high, much, hot, plain = moment(char, View.State:GetAttribute("Cryptid"))
+			if act and View.touch() and COMMANDS[text] and not high then -- a phone: the button itself lights up, nothing in the middle of the picture (Client/Hud)
+				View.hint, act = act, nil
+			end
 			if act then
 				now, said, over, left, bare = act, text, high or "", much, plain == true -- plain: nothing to press
 				above.TextSize, above.TextColor3 = hot and 23 or 17, hot and Hot or View.Bone

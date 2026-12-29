@@ -33,6 +33,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
+local Taps = require(script.Parent.Taps)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
 local Good = Color3.fromRGB(150, 214, 186)
@@ -354,40 +355,15 @@ end)
 --   it comes down beside it: only if it was a tap (short, hardly moved) is that a miss. A finger that looks round or pushes the stick costs nothing.
 --   it comes down on a button (Stop, Flare, Call, the round one): it is that button's, never this one's too. So no tap counts twice.
 -- hold: it fills from the first moment, unless the finger wanders off at once.
-local TAP, WANDER = 0.32, 16 -- seconds, pixels
+local TAP, WANDER = Taps.TAP, Taps.WANDER
 local fingers = {}
-local function stick(at) -- is that where the stick is (Roblox keeps those touches for itself)
-	local pad = View.player.PlayerGui:FindFirstChild("TouchGui")
-	pad = pad and pad:FindFirstChild("TouchControlFrame")
-	for _, name in { "DynamicThumbstickFrame", "ThumbstickFrame" } do
-		local f = pad and pad:FindFirstChild(name)
-		if f and f.Visible then
-			local p, size = f.AbsolutePosition, f.AbsoluteSize
-			if at.X >= p.X and at.Y >= p.Y and at.X <= p.X + size.X and at.Y <= p.Y + size.Y then
-				return true
-			end
-		end
-	end
-	return false
-end
-local function button(at)
-	for _, g in View.player.PlayerGui:GetGuiObjectsAtPosition(at.X, at.Y) do
-		if g:IsA("GuiButton") and g.Active and not (g:FindFirstAncestorOfClass("ScreenGui") or gui).Name:find("^Touch") then
-			return true
-		end
-	end
-	return false
-end
-local function finger(input)
-	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 and View.touch() -- the mouse: AsTouch in Studio
-end
 UserInputService.InputBegan:Connect(function(input, taken)
 	local b = now
-	if not b or b.ends or not finger(input) or View.menu or View.calling or GuiService.MenuIsOpen then
+	if not b or b.ends or not Taps.finger(input) or View.menu or View.calling or GuiService.MenuIsOpen then
 		return
 	end
 	local at = Vector2.new(input.Position.X, input.Position.Y)
-	if button(at) or taken and input.UserInputType == Enum.UserInputType.Touch and not stick(at) then
+	if not Taps.free(input, taken, at) then
 		return
 	end
 	local round, clock = ROUND[b.o.kind], os.clock()

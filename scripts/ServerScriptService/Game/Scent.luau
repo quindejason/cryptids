@@ -13,8 +13,7 @@
      Against few people he sees prints from further away, and they last longer: on a large map he would only search (Trail and Near, by survivors at the start).
        Scent.new(kit)             at the start of a round (Scenarios/Bigfoot): from then on it remembers where they walk
        Scent.can(c)               may he now?
-       Scent.use(c, color, id)    the key, and which print he looks at. While he still sniffs the same key takes it back, as with every ability. true = he has begun
-       Scent.cancel(c)            takes it back from outside
+       Scent.use(c, color, id)    the key, and which print he looks at. Once begun it goes through. true = he has begun
      Attribute SecondReadyAt of his body: when he can do it again, like AbilityReadyAt. It and the slam are never used right after each other (Second.Apart).
      Until 29 Dec 2026 a sniff showed every print of the last 15 seconds on the whole map. Numbers: Config.Cryptids.Bigfoot.Second. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -232,17 +231,8 @@ function Scent.can(c)
 		and now >= c.stunnedUntil and now >= (c.secondAt or 0) and c.char:GetAttribute("CryptidId") == "Bigfoot"
 end
 
-function Scent.cancel(c)
-	if c.cast and c.cast.scent then
-		Combat.cancel(c)
-	end
-end
-
 function Scent.use(c, color, id)
-	if c.cast and c.player then -- he still winds something up: the key takes it back
-		Combat.cancel(c)
-		return false
-	elseif not Scent.can(c) then
+	if not Scent.can(c) then
 		return false
 	end
 	local S, now = second(), os.clock()
@@ -265,10 +255,7 @@ function Scent.use(c, color, id)
 	Effect:FireAllClients("Sniff", c.char)
 	task.delay(S.Windup, function()
 		now = os.clock()
-		if o.stopped then
-			ready(c, "SecondReadyAt", "secondAt", now + Config.Cancel)
-			return
-		elseif c.cast == o then
+		if c.cast == o then
 			c.cast, c.windup = nil, nil
 			c.char:SetAttribute("Casting", nil)
 		end
