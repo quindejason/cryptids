@@ -1010,9 +1010,20 @@ function On.Bell(rope)
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then
-		local rest = bell:GetPivot()
+		local ropes = {} -- the rope goes down with the hands and up again with the bell
+		for _, p in map.Scenery:GetChildren() do
+			if p.Name == "BellRope" or p.Name == "BellPull" then
+				ropes[p] = p:GetAttribute("Rest") or p.CFrame
+				p:SetAttribute("Rest", ropes[p])
+			end
+		end
+		local rest = bell:GetAttribute("Rest") or bell:GetPivot()
+		bell:SetAttribute("Rest", rest)
 		for i = 1, 60 do
 			bell:PivotTo(rest * CFrame.Angles(0, 0, math.sin(i * 0.28) * 0.35 * (1 - i / 60)))
+			for p, at in ropes do
+				p.CFrame = at - Vector3.new(0, 0.7 * math.sin(math.pi * math.min(i / 34, 1)), 0)
+			end
 			task.wait()
 		end
 		bell:PivotTo(rest)

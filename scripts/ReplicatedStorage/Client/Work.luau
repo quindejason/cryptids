@@ -527,6 +527,30 @@ local function stepHold(char)
 	end
 end
 
+-- Whoever starts to work steps up to the thing: a prompt is good from ten studs away, and the hands pulled at the air beside the bell rope (28 Dec 2026).
+-- NEAR: how close to the middle of it (job.near), BODY: how close to anything solid on the way, STEP: studs a second. Never over an edge
+local NEAR, BODY, STEP = 2.6, 1.6, 9
+local ahead = RaycastParams.new()
+ahead.RespectCanCollide = true
+local function closer(char, root, hum, way, dt)
+	local go = math.min(way.Magnitude - (char:GetAttribute("WorkNear") or NEAR), STEP * dt)
+	if go < 0.01 then
+		return
+	end
+	local dir = way.Unit
+	ahead.FilterDescendantsInstances = { char }
+	for _, up in { 0.6, -1.2 } do
+		local hit = workspace:Raycast(root.Position + V3(0, up, 0), dir * (go + BODY), ahead)
+		if hit then
+			go = math.min(go, hit.Distance - BODY)
+		end
+	end
+	local tall = hum.HipHeight + root.Size.Y / 2
+	if go > 0.01 and workspace:Raycast(root.Position + dir * (go + 0.6), V3(0, -tall - 1.2, 0), ahead) then
+		root.CFrame += dir * go
+	end
+end
+
 local walked, turned, yaw = 0, nil, nil
 function Work.step(dt)
 	for _, part in CollectionService:GetTagged("Worked") do
@@ -553,6 +577,7 @@ function Work.step(dt)
 			if math.abs(off) > 0.01 then
 				root.CFrame = CF(root.Position) * CFrame.Angles(0, yaw, 0)
 			end
+			closer(char, root, hum, way, math.min(dt, 0.1))
 		end
 	elseif turned then
 		turned.AutoRotate, turned, yaw = true, nil, nil

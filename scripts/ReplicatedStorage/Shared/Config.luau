@@ -439,12 +439,13 @@ Config.Cryptids.Krampus = {
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
 	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
 	-- Help: how near a friend has to stand to pull too
-	-- Worked out, 28 Dec 2026: with Reel 7 and Heave 0.2 nobody he can reach ever got off by pulling alone (33 to 49 studs, he throws from 36). With 6 and 0.26
-	-- somebody who pulls well (four of five) breaks it after about 4 seconds and 23 studs: from close by it is a catch, from far away a chance
+	-- Worked out, 28 Dec 2026: he walked at them with half his speed while he pulled (Pace 0.5, Reel 7), 15 studs a second together, so everybody was in reach of
+	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
+	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
 	-- Bots, 28 Dec 2026: with 2, 4 and 7 he had everybody (thirteen of thirteen in three rounds)
 	Few = { 1.6, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1 }, -- Config.rest
 	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
-		Link = { Hold = 0.6, Reel = 6, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.26, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
+		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Cooldown = 32, Seconds = 6, Apart = 8, Tip = "Shows you whoever slipped at a task last, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
