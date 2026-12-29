@@ -369,7 +369,7 @@ function Actors.step(dt)
 			end
 		else
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
-			speed = (info.Swim and Actors.inWater(a) and info.Swim or info.Speed) + (info.Gust and info.Gust * Storm.gust() or 0)
+			speed = (info.Swim and Actors.inWater(a) and info.Swim or info.Speed) * Config.group("Pace", State:GetAttribute("Survivors")) + (info.Gust and info.Gust * Storm.gust() or 0)
 			if now < a.slowMissUntil then
 				speed *= 0.5
 			end

@@ -7,8 +7,8 @@ out = sys.argv[sys.argv.index("--") + 1]
 kit.fresh()
 for n in spec.PARTS:
     o = kit.recall(n, out + "/hi_%s.npz" % n)
-    if n.startswith("Left"):
-        kit.mirror(o, n.replace("Left", "Right"))
+    if n == "Body":
+        kit.mirror(o, "Right")
 pics = []
 for name, v in (("front", "front"), ("three", "three2"), ("left", "left"), ("rear", (-.6, 1, .15)), ("back", "back")):
     p = out + "/clay_%s.png" % name

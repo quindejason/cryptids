@@ -166,8 +166,17 @@ local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), S
 local lobbyLine = View.text(note, 31, { Position = UDim2.fromOffset(30, 40), Size = UDim2.fromOffset(440, 36), TextXAlignment = Left, TextColor3 = View.Ink })
 local lobbyHint = View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink })
 View.frame(note, { Position = UDim2.fromOffset(482, 22), Size = UDim2.new(0, 1, 1, -44), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.6 })
-local lobbyCount = View.text(note, 40, { Position = UDim2.fromOffset(484, 26), Size = UDim2.fromOffset(128, 44), TextColor3 = View.Ink })
-View.small(note, 14, { Position = UDim2.fromOffset(484, 74), Size = UDim2.fromOffset(128, 18), TextColor3 = View.Ink, TextTransparency = 0.25, Text = "HERE TONIGHT" })
+-- Who is here, as people and not as "2/8", which read as if eight were needed (Brady, 29 Dec 2026). In front, large: those a round can't do without
+-- (MinPlayers), red while they are missing. Behind them, small and pale: places for whoever else comes.
+local places = {}
+for i = 1, Config.MaxPlayers do
+	local need = i <= Config.MinPlayers
+	local of, at = need and Config.MinPlayers or Config.MaxPlayers - Config.MinPlayers, need and i or i - Config.MinPlayers
+	places[i] = View.icon(note, "Person", need and 36 or 19, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(548 + (at - (of + 1) / 2) * (need and 37 or 21), need and 56 or 80),
+	})
+end
+View.small(note, 14, { Position = UDim2.fromOffset(484, 88), Size = UDim2.fromOffset(128, 18), TextColor3 = View.Ink, TextTransparency = 0.25, Text = "HERE TONIGHT" })
 local lobbyStamp = View.image(note, Art.Clip, { Position = UDim2.fromOffset(430, -26), Size = UDim2.fromOffset(30, 75), Rotation = 6 })
 lobbyStamp.ZIndex = 3
 
@@ -498,9 +507,17 @@ function Hud.step(dt)
 		local here = #game:GetService("Players"):GetPlayers()
 		local early = View.skipped()
 		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
-		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase == "Waiting" and "Waiting for more people" or "Opens in " .. math.ceil(View.left())
-		lobbyHint.Text = early and "You left the film. Look around, you go in together with them." or "One of you will be the monster. Everyone else has to solve the case."
-		lobbyCount.Text = here .. "/" .. Config.MaxPlayers
+		local missing = Config.MinPlayers - here
+		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Opens in " .. math.ceil(View.left())
+			or missing > 0 and missing .. " more to start" or "Somebody is still coming in" -- only who has finished loading counts (Game/Round)
+		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
+			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play."
+			or "One of you will be the monster. Everyone else has to solve the case."
+		for i, p in places do
+			local need = i <= Config.MinPlayers
+			p.ImageColor3 = need and i > here and View.InkRed or View.Ink
+			p.ImageTransparency = i <= here and 0 or need and 0.35 or 0.78
+		end
 	end
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
