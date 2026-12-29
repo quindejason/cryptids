@@ -203,9 +203,9 @@ end
 -- Main = the corner, the easiest place: whatever matters most at the moment. Climb or Pull (Client/Vault), else holding the breath, else the check of a task.
 View.Spot = {
 	Main = { -84, -88, 100 }, Side = { -290, -62, 78 }, -- Side: Climb, while the corner holds the breath. Crouch makes room for it
-	Work = { -92, -94, 124 }, Leave = { -214, -62, 68 },
-	Sprint = { -196, -66, 88 }, Stun = { -178, -168, 84 }, Flashlight = { -80, -206, 76 }, Crouch = { -290, -62, 70 },
-	Drop = { -268, -150, 68 }, Call = { -168, -264, 68 }, Help = { -256, -236, 68 },
+	Work = { -84, -82, 112 }, Leave = { -214, -62, 68 },
+	Sprint = { -196, -66, 88 }, Stun = { -182, -186, 84 }, Flashlight = { -80, -206, 76 }, Crouch = { -290, -62, 70 },
+	Drop = { -268, -150, 68 }, Call = { -168, -272, 68 }, Help = { -264, -240, 68 },
 	Attack = { -190, -72, 98 }, Ability = { -90, -204, 88 }, Second = { -204, -182, 84 }, Next = { -90, -204, 80 },
 	Tear = { -84, -88, 100 }, Back = { -256, -236, 72 }, -- the Skinwalker as somebody else has their buttons too: its own two make room
 }

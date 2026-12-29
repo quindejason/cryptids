@@ -36,6 +36,23 @@ local function box(folder, cf, size)
 	return p
 end
 
+-- What nobody sees goes with the thing it stands for (Brady, 29 Dec 2026: "invisible barriers" before the Skinwalker's trucks. The rocks over the road
+-- were cleared away when the round began, their shells stayed). solid: it also opens and shuts with it.
+function Crags.tie(d, parts, solid)
+	d.Destroying:Connect(function()
+		for _, p in parts do
+			p:Destroy()
+		end
+	end)
+	if solid then
+		d:GetPropertyChangedSignal("CanCollide"):Connect(function()
+			for _, p in parts do
+				p.CanCollide = d.CanCollide
+			end
+		end)
+	end
+end
+
 local function crag(folder, d)
 	local cf, size = d.CFrame, d.Size
 	local axes = { { cf.RightVector, size.X }, { cf.UpVector, size.Y }, { cf.LookVector, size.Z } }
@@ -55,12 +72,11 @@ local function crag(folder, d)
 	end
 	if a[2] > b[2] * 1.8 and math.abs(a[1].Y) < 0.6 then -- a log: a wall along it, leaning as it does
 		local up = a[1]:Cross(Vector3.yAxis:Cross(a[1])).Unit
-		box(folder, CFrame.fromMatrix(cf.Position + up * OVER / 2, a[1], up), Vector3.new(a[2] * 0.97, high[2] + OVER, b[2] * 0.8))
+		Crags.tie(d, { box(folder, CFrame.fromMatrix(cf.Position + up * OVER / 2, a[1], up), Vector3.new(a[2] * 0.97, high[2] + OVER, b[2] * 0.8)) }, true)
 	elseif tall < TALL then -- a rock or a stump: two boxes across each other come close to round
 		local way = (a[1] * Vector3.new(1, 0, 1)).Unit
 		local at = CFrame.fromMatrix(cf.Position + Vector3.yAxis * OVER / 2, way, Vector3.yAxis)
-		box(folder, at, Vector3.new(a[2] * 0.84, tall + OVER, b[2] * 0.5))
-		box(folder, at, Vector3.new(a[2] * 0.5, tall + OVER, b[2] * 0.84))
+		Crags.tie(d, { box(folder, at, Vector3.new(a[2] * 0.84, tall + OVER, b[2] * 0.5)), box(folder, at, Vector3.new(a[2] * 0.5, tall + OVER, b[2] * 0.84)) }, true)
 	end
 end
 
@@ -98,7 +114,7 @@ local function keepOff(folder, place)
 				if (not ground or y - ground.Position.Y > FLOOR) and not workspace:Raycast(at + Vector3.yAxis * 0.05, Vector3.yAxis * UPWARD, above) then
 					local look = d.CFrame.LookVector * Vector3.new(1, 0, 1)
 					if math.abs(d.CFrame.UpVector.Y) > 0.8 and look.Magnitude > 0.1 then
-						box(folder, CFrame.lookAlong(at + Vector3.yAxis * UPWARD / 2, look), Vector3.new(d.Size.X + 1.2, UPWARD, d.Size.Z + 0.6))
+						Crags.tie(d, { box(folder, CFrame.lookAlong(at + Vector3.yAxis * UPWARD / 2, look), Vector3.new(d.Size.X + 1.2, UPWARD, d.Size.Z + 0.6)) }, true)
 					end
 				end
 			end
@@ -130,6 +146,7 @@ function Crags.raise(map)
 			local through = Instance.new("PathfindingModifier") -- a bot walks up to it as it did
 			through.PassThrough = true
 			through.Parent = full
+			Crags.tie(d, { full })
 		end
 	end
 	folder.Parent = map
