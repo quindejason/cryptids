@@ -1,5 +1,7 @@
 # More ways to fight back
 
+> **What counts now (Brady, 29 Dec 2026, 13:33 to 14:17 ET):** only **flares, bandages and pull-downs**. Two places to carry things, any mix: *"make sure players can hold 2 bandages, 2 flares, 1 flare 1 bandage"*. The items against single monsters are off, because they *"seem a bit like flare reworks"*; the string of cans and the toy wait. Pull-downs stay, but *"easier to do as u run by"*, clearly marked, and enough of them. How it is built: `method/builds/counterplay.md`. What follows is how it came to this.
+
 **Status: chosen by Brady, 29 Dec 2026, 03:11 ET: *"everything except wind up toy for now"*. Built and played in copies of all six maps (results: `method/builds/counterplay.md`), 29 Dec, 10:35 ET. Not live yet.** What he added: really test all of it; the trap must be hard to see in a chase and findable for a monster that takes its time; everything new that can be used is highlighted; whatever is in your hand has a line on the screen that says what it does; all of it goes into the teaching. Asked for by Brady, 29 Dec: *"Steal dbd ideas for counterplay, my friend thinks there either arent enough items or the counterplay isnt good enough"*. Numbers are first values, not measured.
 Read from the scripts and notes on `main` (`86d748f6`). Nobody played for this page.
 

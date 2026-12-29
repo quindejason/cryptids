@@ -274,30 +274,32 @@ function Config.charm(id) -- what tonight's monster can't stand, nil as long as 
 	return Config.Charms.On > 0 and Config.Charms[id or ""] or nil
 end
 
--- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). On = 0 (F2 > Balance): only the trees, to compare. Falls: seconds a tree takes, and
+-- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). THE SWITCH: On = 0 (F2 > Balance too, from the next round on): nothing can be pulled down, nothing of it stands on the map, dead trees are only trees, and the lessons don't speak of it. Falls: seconds a tree takes, and
 -- everything smaller. Half: from this part of the fall on it stops blows and hits him, Catch: until so long after it landed, Shut: and so long no blow goes over it.
 -- Stun: seconds; it shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a
 -- fallen tree closed the way for him for the rest of the night), After: and so long until he can strike.
 -- Tap: one tap counts from so many studs ahead of it to so many behind; Wait: seconds until it is forgotten; Reach: how near they pass it.
 -- Light: it lights up for somebody who runs towards it, so many SECONDS ahead (Brady, 29 Dec 2026: "highlighted when ur running towards them and have sum time to plan")
 Config.Topples = {
-	On = 1, Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
+	On = 0.5, -- 0.5 = only the dead trees, as they were in the game before. 1 = everything, as soon as it has been played (29 Dec 2026, 15:10 ET)
+	Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
 	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
 	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
 	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge", Logs = "Log stack", Hay = "Haystack" },
 }
 
--- The second pocket (Game/Helpers, Client/Helpers), one key: R. Since 29 Dec 2026 there are two things to carry in the whole game: one flare (Q) and one bandage (R), and
--- nothing ever has to be swapped (Brady said yes to that at 14:43 ET). Many: bandages in the chests, for 1 to 7 survivors.
+-- What somebody carries (Shared/Pack): two places, any mix of flares (Q) and bandages (R) (Brady, 29 Dec 2026, 14:17 ET). Each kind has its own key, so there is nothing to choose.
+-- Here: the bandage (Game/Helpers, Client/Helpers). Many: bandages in the chests, for 1 to 7 survivors.
 -- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
 -- Strings = 0: the string of cans is built and tested, but waits for a later update. Extra: strings in the chests for everybody and so many more.
 Config.Helpers = {
-	On = 1, Many = { 1, 1, 2, 2, 3, 3, 4 }, Strings = 0, Extra = 0,
+	On = 1, Many = { 1, 2, 2, 3, 4, 4, 5 }, Strings = 0, Extra = 0,
 	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
 		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
 	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly
 		Tip = "Tie it here. When he walks in, all of you see him", Where = "Stand in a door or between two trees, then tie it" },
 }
+Config.Packed = { Flare = true, [Config.Helpers.Bandage.Name] = true, [Config.Helpers.Cans.Name] = true } -- what goes into one of the two places, not into the hands
 -- What stands on the screen for a thing in the hands (Client/Held), by its name
 Config.Carries = {
 	Bone = "Bring it to the grave", ["Blue paint"] = "Paint a door with it, so that it stays out", Dynamite = "Bring it to the tunnel", Present = "Put it in the boots by a door",
@@ -474,15 +476,16 @@ Config.Cryptids = {
 		-- 17 until then: his slam stops everybody near him, and of 28 bots in rounds of four one got away, of 14 in rounds of seven six
 		-- All six side by side, 29 Dec 2026 (Brady: "i think yeti is too fast considering he has a movement ability and a tracking passive plus a trracking ability",
 		-- "the skin walker shouldnt be so dam fast since he has his lunge"): whoever has more to catch or to find people with walks slower.
-		--   El Silbon 17    counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
-		--   Wendigo   16.6  voices, and Hunger: 2 faster for 8 s
-		--   Bigfoot   16.2  the slam stops everybody near him, prints, hears runners
+		--   El Silbon 16.7  counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
+		--   Wendigo   16.2  voices, gusts (up to 1.2 more), and Hunger: 2 faster for 8 s. Never more than Config.Fastest, 18.5
 		--   Krampus   16.2  the chain from 34 studs, the list
-		--   Bigfoot   15.4  since 12:40 ET, see below
-		--   Yeti      15.6  footprints all the time, Whiteout, a dive at 22.5, the longest leap
-		--   Skinwalker 15.4 the lunge: 22 studs every 30 s, and nobody knows its face
+		--   Bigfoot   15.8  the slam stops everybody near him, hears runners
+		--   Yeti      15.3  footprints all the time, Whiteout, a dive at 21, the longest leap
+		--   Skinwalker 15.1 the lunge: 22 studs every 30 s, and nobody knows its face
+		-- Since 14:54 ET (Brady: "just drop the guys with movement abilities slightly and drop the guys with slow abilities a bit less than the movement abilities but do only slight drops",
+		-- "Make Bigfoot faster than yeti make him about 15.8 since he only has a short range slow while yeti can speed himself up", "Burrow is a bit fast drop that to 21").
 		-- 16.4 until then
-		Speed = 15.4, -- 16.2 until 29 Dec 2026, 12:40 ET: nobody of two and of four got away from him in six bot rounds, at 15.4 one of three. The slam and the scent do the rest
+		Speed = 15.8, -- Brady's number, 29 Dec 2026, 14:54 ET. 16.2 until 12:40 (nobody of two and of four got away from him in six bot rounds), then 15.4. Too strong again: the slam first, not his speed
 		Group = "Small", -- Config.Group
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
@@ -523,7 +526,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Speed = 15.6, -- 16.6 until 29 Dec 2026, see Bigfoot's
+		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
@@ -537,7 +540,7 @@ Config.Cryptids = {
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 22.5, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 21, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
@@ -554,7 +557,7 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
-	Speed = 17, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. As fast as the Wendigo and Krampus now
+	Speed = 16.7, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
@@ -589,7 +592,7 @@ Config.Cryptids.Wendigo = {
 	Name = "Wendigo",
 	Place = "Siding Nine, Canada",
 	Year = 1913,
-	Speed = 16.6, -- 17 until 29 Dec 2026, see Bigfoot's
+	Speed = 16.2, -- 17, then 16.6 until 29 Dec 2026, see Bigfoot's
 	Group = "Small", -- Config.Group
 	Gust = 1.2, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. In a gust he hunts, in a lull he calls. 1.8 until 29 Dec 2026: gust, Hunger and a big group
 	-- together were 20.7, faster than a fresh sprint (Brady: "wendigo felt rlly fast"). Config.Fastest holds everything together now
@@ -654,7 +657,7 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
-	Speed = 15.4, -- 17 until 29 Dec 2026, see Bigfoot's
+	Speed = 15.1, -- 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,
 	Wide = 1.9,

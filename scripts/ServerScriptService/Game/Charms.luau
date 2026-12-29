@@ -1,6 +1,6 @@
 --[[ One thing per monster that it can't stand, to find, carry and use once (Bigfoot's camera: Shots times) (Brady, 26 Dec 2026: "make more items that relate to the cryptid ... players can get
      something or find things that slow them down so they can get away"). Numbers and words: Config.Charms. What it looks like: Client/Charms.
-     It goes where the flare goes: one hand, one key. Whoever has a flare and takes this one leaves the flare lying there, and the other way round.
+     It takes one of the two places somebody has (Shared/Pack), and the key of the flare: it goes first.
        Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
        El Silbon a whip            he can neither swing nor count for a while
        Wendigo   a pot of hot fat  thrown: a patch of fire that drives it back, and it has to go round (Game/Hearth)
@@ -10,12 +10,13 @@
        Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
      Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
        kit.charms:use(a)          the key: a flare or the charm. Also for bots
-       kit.charms:hold(a, name)   "Flare", a charm's name, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
+       kit.charms:hold(a, name)   exactly one "Flare", or a charm, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Hearth = require(script.Parent.Hearth)
+local Pack = require(ReplicatedStorage.Shared.Pack)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect

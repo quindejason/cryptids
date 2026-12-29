@@ -10,7 +10,7 @@ Brady asked for the teaching. That it is these five moments is Claude's design.
 | When | What | How often |
 |---|---|---|
 | Waiting in the lobby | The waiting card turns through the basics, one line and one picture, 5.5 s each | Always |
-| The monster still sleeps | A row of pictures for 7.5 s: work, run and climb, hide, flare. The next night: chests, things to pull down, bandage, cans | A player's first four nights as a survivor (each row twice) |
+| The monster still sleeps | A row of pictures for 7.5 s: work, run and climb, hide, flare. The next night: chests, things to pull down, bandage | A player's first four nights as a survivor (each row twice) |
 | Right after | The card of tonight's monster: what it hates, its move and the answer, how you win | 6.5 s for three nights with that monster, then 3.5 s |
 | In the hunt | "Now! Crack the whip", only when what you hold would really work | Until it worked three times |
 | After you were caught | One tip that fits how it happened, over the watching panel, 9 s | Always |

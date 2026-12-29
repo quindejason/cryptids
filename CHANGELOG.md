@@ -2425,3 +2425,12 @@ On branch `burrow-mound`, on top of `step3` (735c133d). **Not run in Studio, not
 - Under the snow every house, the den, both tunnels and the plane are solid for him alone. He slides along them until his time is up. Diving in a room or a doorway: "You can't dig in here".
 - His bot doesn't dive at somebody in a house, and comes up when they run into one.
 - About 10,000 dives worked out from the parts of the map: none got inside. Details in `method/builds/yeti.md`.
+### 2026-12-29 14:59 ET | bradyf81's Claude (max quality) | step 3: Brady's notes of 13:23 to 14:54 ET
+On the branch `step3`, not in the shared place yet.
+- **Noises** (13:23, 13:31, 14:41): sound and sign are one call, loudness by who listens, far, halfway and near clearly different, the weather steps back while one plays. Ten recordings started too late, one was uneven: put right. Words and numbers: `method/shared-rules.md`, `method/sound-levels.md`.
+- **Calls:** the arrow stands at the same height wherever they come from; the Wendigo's copy of somebody buried is as dull as they are. Loudness, range, delay and arrow of a copy are the same as of a real call.
+- **Last jobs are an alarm for the monster, on all six maps** (14:31). Krampus: sign and sound from 412, 190 and 9 studs. The other five are built the same way and not played yet.
+- **Bigfoot's prints** (14:31): a pair here and there instead of one every 18 studs. Three survivors, 2,579 studs walked with him close behind: 5 pairs, the nearest two 64 studs apart. The Yeti still follows fresh footprints, that is his sense.
+- **Speeds** (14:54): El Silbon 16.7, Wendigo 16.2, Krampus 16.2, Bigfoot 15.8, Yeti 15.3 and burrow 21, Skinwalker 15.1. Gust 1.2 instead of 1.8, and nobody on foot over 18.5: with seven survivors the Wendigo came to 20.7 before, faster than a sprint.
+- **Joined:** six films with a flare (7af44e97), first piece for phones with the first pull-downs (branch `phone`).
+- **Not tested:** by ear, two real players, the last jobs' alarm on five maps, the new speeds in whole rounds.

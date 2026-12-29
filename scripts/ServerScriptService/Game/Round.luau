@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
@@ -479,7 +480,7 @@ function Round.playOne()
 			end
 			kit:scatter(charm.Name, many, map.Points.Flares)
 		end
-		local H = Config.Helpers -- the second pocket
+		local H = Config.Helpers -- bandages
 		for i = 1, (H.On > 0 and H.Many[n] or 0) + (H.On > 0 and H.Strings > 0 and count + H.Extra or 0) do
 			local name = i <= H.Many[n] and H.Bandage.Name or H.Cans.Name
 			if not kit.boxes:put(name) then
@@ -488,7 +489,7 @@ function Round.playOne()
 		end
 		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
 			for _, s in Actors.survivors() do
-				kit.charms:hold(s, "Flare")
+				Pack.give(s, "Flare")
 			end
 		end
 
@@ -660,7 +661,7 @@ function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples
 		kit.topples:ask(a, i)
 	end
 end
-function Actions.Help(a) -- the second pocket (Game/Helpers)
+function Actions.Help(a) -- the bandage (Game/Helpers)
 	if kit and a.role == "Survivor" then
 		kit.helpers:use(a)
 	end
