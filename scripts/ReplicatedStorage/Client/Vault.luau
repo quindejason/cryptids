@@ -1,7 +1,7 @@
 --[[ Survivors jump through windows, over sills, fences, crates and logs. Monsters don't: their hull is too big for the opening (Brady,
      26 Dec 2026). Nothing has to be marked on a map. Whatever stands in front of a survivor is measured (Shared/Climb). The higher and the deeper it
      is, the longer they are on it: a big rock takes twice as long as a window.
-       Straight at it at full speed: fast, and heard far away. At full speed but at an angle: in between. Walking: slow, and almost silent.
+       At a sprint, from whatever side: over it without losing any speed, and heard far away. Just starting to run: in between. Walking: slow, and almost silent.
        Running without any breath left: the slowest, and heard. A monster behind you catches you there (Brady, 27 Dec 2026).
        (Config.Survivor.Vault; the three ways are those of Dead by Daylight, see method/monster-styles.md)
      The same opening three times in a short while, and it is closed to them for a moment: nobody runs circles round one window.
@@ -30,22 +30,22 @@ local function finish(speed)
 	local g = going
 	going = nil
 	for p, group in g.groups do
-		p.CollisionGroup = group
+		if p.CollisionGroup == "Vault" then
+			p.CollisionGroup = group
+		end
 	end
 	Eyes.dip, Eyes.lean = 0, 0
 	if speed and g.root.Parent then
 		g.root.AssemblyLinearVelocity = g.at.into * speed
 	end
 	g.char:SetAttribute("VaultFor", nil)
+	g.char:SetAttribute("VaultDone", workspace:GetServerTimeNow()) -- only here: with a slow line the server's word about it comes when it is long over (Client/Gait)
 end
 
-local function go(char, root, at, kind)
-	local more = at.more * (char:GetAttribute("Carrying") and V.Carry or 1)
-	local seconds = V[kind] * more
-	local list = used[at.key] or {}
-	table.insert(list, os.clock())
-	used[at.key] = list
-	going = { char = char, root = root, at = at, kind = kind, seconds = seconds, t0 = os.clock(), from = root.Position, groups = {} }
+local function go(char, root, at, kind, speed)
+	local seconds = Climb.time(at, root.Position, kind, speed, char:GetAttribute("Carrying"))
+	Climb.use(used, at.key)
+	going = { char = char, root = root, at = at, kind = kind, speed = speed, seconds = seconds, t0 = os.clock(), from = root.Position, groups = {} }
 	for _, d in char:GetDescendants() do
 		if d:IsA("BasePart") then
 			going.groups[d] = d.CollisionGroup
@@ -54,7 +54,7 @@ local function go(char, root, at, kind)
 	end
 	char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
 	char:SetAttribute("VaultFor", seconds)
-	Action:FireServer("Vault", kind, more)
+	Action:FireServer("Vault", kind, seconds)
 	Vault.sound(root, kind, true)
 end
 
@@ -81,12 +81,21 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	local at = g.at
 	local k = math.min(1, (os.clock() - g.t0) / g.seconds)
+	for p in g.groups do -- the server gave a part another group meanwhile (Game/Apart): that one counts afterwards, on the way over nothing may stop them
+		if p.CollisionGroup ~= "Vault" then
+			g.groups[p], p.CollisionGroup = p.CollisionGroup, "Vault"
+		end
+	end
 	g.root.CFrame = Climb.at(at, g.from, g.kind, k)
 	g.root.AssemblyLinearVelocity, g.root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 	local arc = math.sin(math.pi * k)
 	Eyes.dip, Eyes.lean = 0.35 * arc, math.rad(g.kind == "Fast" and 9 or 5) * arc
 	if k >= 1 then
-		finish(g.kind == "Fast" and V.Out or g.kind == "Medium" and 9 or 3)
+		local rest = Climb.rest(at, g.from) -- somebody shut a door or moved something there meanwhile: never left inside of it (Brady, 29 Dec 2026: "one person got stuck in the vault")
+		if rest ~= at.land then
+			g.root.CFrame = CFrame.lookAlong(rest, at.into)
+		end
+		finish(g.kind == "Fast" and g.speed or g.kind == "Medium" and 9 or 3)
 	end
 end)
 
@@ -116,19 +125,6 @@ UserInputService.InputBegan:Connect(function(input, taken) -- no JumpRequest com
 	end
 end)
 
-local function closed(key)
-	local list = used[key]
-	if not list then
-		return false
-	end
-	for i = #list, 1, -1 do
-		if os.clock() - list[i] > V.Forget then
-			table.remove(list, i)
-		end
-	end
-	return #list >= V.Times
-end
-
 -- Whatever can be climbed can't be walked over: a wall only this body feels, along its front (Brady, 28 Dec 2026: "not walk up and over a bench")
 local rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
 local railAt = 0
@@ -146,6 +142,7 @@ local function block(root, hum)
 	rail.CanCollide = at and true or false
 end
 
+local ran, ranAt = 0, 0 -- how fast they were at a sprint, and when
 function Vault.step()
 	local char = View.char()
 	local root = char and char.PrimaryPart
@@ -156,6 +153,10 @@ function Vault.step()
 		seen, gui.Enabled, rail.CanCollide = nil, false, false
 		Breath.over = going ~= nil
 		return
+	end
+	local v = root.AssemblyLinearVelocity * FLAT
+	if char:GetAttribute("Sprinting") and v.Magnitude > View.Config.Survivor.Sprint * 0.7 then -- the wall in front of it stops them before they have pressed
+		ran, ranAt = v.Magnitude, os.clock()
 	end
 	block(root, hum)
 	if os.clock() > lookAt then
@@ -174,7 +175,7 @@ function Vault.step()
 	if not seen then
 		return
 	end
-	local shut = closed(seen.key)
+	local shut = Climb.shut(used, seen.key)
 	line.Text = shut and "Not again. Find another way" or "Climb over"
 	line.TextColor3 = shut and View.Red or View.Bone
 	cap.Visible = not shut and not View.touch()
@@ -183,12 +184,9 @@ function Vault.step()
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
 	if os.clock() - pressed < 0.25 and not shut then
 		pressed = 0
-		local v = root.AssemblyLinearVelocity * FLAT
-		local straight = v.Magnitude > 1 and v.Unit:Dot(seen.into) or 0
-		local S = View.Config.Survivor
-		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
+		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and (os.clock() - ranAt < 0.35 and "Fast" or "Medium") or v.Magnitude > View.Config.Survivor.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false
-		go(char, root, seen, kind)
+		go(char, root, seen, kind, math.clamp(ran, 1, 34))
 		seen = nil
 	end
 end

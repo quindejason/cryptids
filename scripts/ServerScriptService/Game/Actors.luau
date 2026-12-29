@@ -366,6 +366,11 @@ function Actors.step(dt)
 		if not a.alive then
 			continue
 		end
+		if a.overAt and now > a.overAt then -- the climb is over (Round, Actions.Vault)
+			a.overAt = nil
+			a.char:SetAttribute("VaultFor", nil)
+		end
+		Apart.step(a, now)
 		local held = a.frozen or a.beingKilled or a.killing or a.windup or now < a.stunnedUntil
 		local speed
 		if a.role == "Survivor" or a.mask then -- mask: the Skinwalker as somebody else (Game/Disguise)

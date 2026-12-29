@@ -171,6 +171,25 @@ local function sillOf(g, cf)
 	return top > foot + 0.5 and { front = best.Position * FLAT, into = look, top = top, thick = max(thick, 0.3), from = (cf.Position * FLAT - best.Position * FLAT):Dot(look), u = 0 } or nil
 end
 
+-- How long the climb they are in takes, or nil. Whatever the server says or doesn't: half a second after its time it is over, nobody hangs there in that pose
+local function overOf(g, now)
+	local vault = g.char:GetAttribute("VaultFor")
+	if not vault then
+		return nil
+	end
+	local at = g.char:GetAttribute("VaultAt") or 0
+	if at <= (g.char:GetAttribute("VaultDone") or 0) then
+		return nil
+	end
+	if g.vaultAt ~= at then
+		if not g.vaultSince or now - g.vaultSince > (g.vaultLong or 0) * 0.8 then -- the own body hears of its climb twice: from its own computer and from the server
+			g.vaultSince, g.vaultLong, g.sill = now, vault, sillOf(g, g.root.CFrame)
+		end
+		g.vaultAt = at
+	end
+	return now - g.vaultSince < vault + 0.5 and vault or nil
+end
+
 ---------------------------------------------------------------- what they do
 local function mix(g, name, u, weight, total) -- another clip into g.a, by weight
 	local clip = Acts.of(name)
@@ -263,12 +282,8 @@ end
 -- Which clip, and where in it. Clips with feet that stand on the spot are "still".
 local function choose(g, now, dt, speed, air)
 	local char = g.char
-	local vault = char:GetAttribute("VaultFor")
+	local vault = overOf(g, now)
 	if vault then
-		local at = char:GetAttribute("VaultAt") or 0
-		if g.vaultAt ~= at then
-			g.vaultAt, g.vaultSince, g.sill = at, now, sillOf(g, g.root.CFrame)
-		end
 		local name = vault < 0.7 and "VaultFast" or vault < 1.2 and "VaultMedium" or "VaultSlow"
 		local M = Acts.of(name).marks
 		local w, u = g.sill, (now - g.vaultSince) / vault
@@ -391,7 +406,7 @@ function Gait.step(g, dt, blow)
 	local face = flatOf(cf)
 	local close = (cf.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < Gait.near
 	local size, turns = g.size, g.turns
-	local vaults = char:GetAttribute("VaultFor") ~= nil
+	local vaults = overOf(g, now) ~= nil
 	local hidden = char:GetAttribute("Hiding")
 
 	-- The server puts whoever hides into the place at once. You see them walk in, a third of a second long. Any other jump is a new beginning

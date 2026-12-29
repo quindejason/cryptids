@@ -2,7 +2,10 @@
      they no longer saw it (Brady, 27 Dec 2026: "u can kinda walk into Bigfoot or Bigfoot can walk into the player"). A ball around its hips now keeps
      people out. Only people feel it: walls, doors and trees still meet the hull. A ball and nothing with a flat top, so nobody can stand on it.
        Apart.monster(char, id)  as wide as it stands when it grabs somebody (near in its Moves), so a kill begins where they already are
-       Apart.person(char)       off while they hide, ride, are being killed or have got away ]]
+       Apart.person(char)       off while they hide, ride, are being killed or have got away
+       Apart.slip(s, c, till)   whoever was hit walks right through the monster, body and all, until then, and as long as they still stand in it (at most two seconds more).
+                                The Wendigo stood in somebody's only way out until he could hit again (Brady, 29 Dec 2026)
+       Apart.step(a, now)       every step (Actors.step) ]]
 local PhysicsService = game:GetService("PhysicsService")
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 
@@ -10,7 +13,7 @@ local Apart = {}
 local HALF = 0.85 -- half a person
 local FREE = { "Hiding", "Seat", "BeingKilled", "Out" }
 
-for _, name in { "Monster", "Ward", "Vault", "CryptidSkin", "Person", "Space" } do
+for _, name in { "Monster", "Ward", "Vault", "CryptidSkin", "Person", "Space", "Slip" } do
 	if not PhysicsService:IsCollisionGroupRegistered(name) then
 		PhysicsService:RegisterCollisionGroup(name)
 	end
@@ -20,7 +23,10 @@ for _, g in PhysicsService:GetRegisteredCollisionGroups() do
 end
 for _, name in { "Ward", "Vault", "CryptidSkin" } do -- what a person walked through before
 	PhysicsService:CollisionGroupSetCollidable("Person", name, false)
+	PhysicsService:CollisionGroupSetCollidable("Slip", name, false)
 end
+PhysicsService:CollisionGroupSetCollidable("Slip", "Monster", false)
+PhysicsService:CollisionGroupSetCollidable("Slip", "Space", false)
 
 function Apart.monster(char, id)
 	local root, spec = char:FindFirstChild("HumanoidRootPart"), Moves[id]
@@ -41,19 +47,44 @@ function Apart.monster(char, id)
 	p.Parent = char
 end
 
+local OWN = { Default = true, Person = true, Slip = true }
+function Apart.set(char)
+	local slips = char:GetAttribute("Slip")
+	local shins = char:FindFirstChild("Shins")
+	if shins and OWN[shins.CollisionGroup] then
+		shins.CollisionGroup = slips and "Slip" or "Default"
+	end
+	local box = char:FindFirstChild("CollisionPart")
+	if not box or not OWN[box.CollisionGroup] then
+		return
+	end
+	local free = char:GetAttribute("Alive") == false
+	for _, name in FREE do
+		free = free or char:GetAttribute(name) ~= nil and char:GetAttribute(name) ~= false
+	end
+	box.CollisionGroup = slips and "Slip" or free and "Default" or "Person"
+end
+
+function Apart.slip(s, c, till)
+	s.slip = { till = till, from = c }
+	s.char:SetAttribute("Slip", true)
+end
+function Apart.step(a, now)
+	local slip = a.slip
+	if slip and now > slip.till then
+		local off = (a.root.Position - slip.from.root.Position) * Vector3.new(1, 0, 1)
+		if off.Magnitude > 3.5 or now > slip.till + 2 or a.beingKilled then
+			a.slip = nil
+			a.char:SetAttribute("Slip", nil)
+		end
+	end
+end
+
 function Apart.person(char)
 	local function set()
-		local box = char:FindFirstChild("CollisionPart")
-		if not box or box.CollisionGroup ~= "Default" and box.CollisionGroup ~= "Person" then
-			return
-		end
-		local free = char:GetAttribute("Alive") == false
-		for _, name in FREE do
-			free = free or char:GetAttribute(name) ~= nil and char:GetAttribute(name) ~= false
-		end
-		box.CollisionGroup = free and "Default" or "Person"
+		Apart.set(char)
 	end
-	for _, name in { "Alive", unpack(FREE) } do
+	for _, name in { "Alive", "Slip", unpack(FREE) } do
 		char:GetAttributeChangedSignal(name):Connect(set)
 	end
 	char.ChildAdded:Connect(function(d)

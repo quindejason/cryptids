@@ -5,6 +5,10 @@
              more  so many times longer than a low, thin sill: high and deep things take their time
              key   what counts as the same thing: the rock, the trunk, or one window of a wall (nobody runs circles round it)
        Climb.at(at, from, kind, k)          where the root is, k = 0..1 of the way
+       Climb.time(at, from, kind, speed, carries)   how many seconds it takes. At a sprint: as long as the way takes at that speed
+       Climb.rest(at, from)                 where they stand afterwards: where it ends, or if something is in the way there now, the nearest place that is free
+       Climb.shut(used, key), Climb.use(used, key)   three times the same thing in a short while, and it is closed to them. A part with the attribute Loop
+             counts as the same thing as all others with that word: the couplings of a train
      It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind. ]]
 local V = require(script.Parent.Config).Survivor.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
@@ -76,7 +80,7 @@ local function measure(hit, foot, tall, high, deep)
 					front = hit.Position * FLAT + right * aside, into = into, sill = sill, thick = thick, tall = tall,
 					land = behind * FLAT + UP * y,
 					more = 1 + math.max(0, sill - foot - V.Sill) * V.Up + math.max(0, thick - V.Thick) * V.Across,
-					key = inside and string.format("%d %d %d", hit.Position.X // 5, sill // 3, hit.Position.Z // 5) or hit.Instance,
+					key = hit.Instance:GetAttribute("Loop") or inside and string.format("%d %d %d", hit.Position.X // 5, sill // 3, hit.Position.Z // 5) or hit.Instance,
 				}
 			end
 		end
@@ -110,6 +114,47 @@ function Climb.find(root, hum, look, ignore)
 	end
 	-- First as a window or a fence. Measured from higher up, the wall over a low window would count as the top of what is climbed
 	return measure(hit, foot, tall, V.Sill, V.Thick) or measure(hit, foot, tall, V.High, V.Deep)
+end
+
+function Climb.time(at, from, kind, speed, carries)
+	if kind == "Fast" then
+		return math.max(V.Fast, ((at.land - from) * FLAT).Magnitude / math.max(speed, 1))
+	end
+	return V[kind] * at.more * (carries and V.Carry or 1)
+end
+
+local function stands(p, into) -- is there room for a body whose root is at p
+	return function(tall)
+		return not full(CFrame.lookAlong(p - UP * (tall - 2.7), into), Vector3.new(1.4, 4.2, 1))
+	end
+end
+function Climb.rest(at, from)
+	if stands(at.land, at.into)(at.tall) then
+		return at.land
+	end
+	local right = at.into:Cross(UP)
+	for _, d in { at.into, right, -right, at.into * 2, at.into + right, at.into - right, right * 2, right * -2 } do
+		local g = workspace:Raycast(at.land + d * 1.2 + UP, -UP * (at.tall + 4), solid)
+		local p = g and g.Position + UP * at.tall
+		if p and not workspace:Raycast(at.land, d * 1.2, solid) and stands(p, at.into)(at.tall) then
+			return p
+		end
+	end
+	return from
+end
+
+function Climb.shut(used, key)
+	local list = used[key]
+	for i = list and #list or 0, 1, -1 do
+		if os.clock() - list[i] > V.Forget then
+			table.remove(list, i)
+		end
+	end
+	return list ~= nil and #list >= V.Times
+end
+function Climb.use(used, key)
+	used[key] = used[key] or {}
+	table.insert(used[key], os.clock())
 end
 
 local function smooth(k)

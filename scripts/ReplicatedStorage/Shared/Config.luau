@@ -50,12 +50,12 @@ Config.Survivor = {
 	Crouch = 6.5,
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
-	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
-	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
+	-- them passes above the sill. Medium, Slow, Tired: seconds. Whoever sprints goes over as fast as they run, however high it is and from whatever side (Brady, 29 Dec 2026: "it should
+	-- not slow u down at all"); Fast is never shorter than that. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
 	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
 	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
-	Vault = { Low = 1.1, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
-		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
+	Vault = { Low = 1.1, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Medium = 0.75, Slow = 1.5, Tired = 2.7,
+		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
@@ -161,6 +161,7 @@ Config.Hurt = {
 	Stamina = 1, -- they have at least this much of a sprint left
 	Slow = 2.5, -- seconds the monster is slowed down after it
 	Rest = 3, -- seconds before it can hit again
+	Slip = 3.5, -- so long whoever was hit can walk through the monster, and always until it can hit again (Game/Apart): nobody is held in a dead end until the second blow (Brady, 29 Dec 2026)
 }
 
 -- A second chance (Game/Second). On: 1, or 0 for the old rule, the second hit is the end. Seconds: how long the others have to find them. Hold: seconds to help

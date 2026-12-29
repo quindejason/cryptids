@@ -19,7 +19,7 @@ local function group()
 		end
 	end
 	for _, g in PhysicsService:GetRegisteredCollisionGroups() do
-		PhysicsService:CollisionGroupSetCollidable("Crag", g.name, g.name == "Monster" or g.name == "Person")
+		PhysicsService:CollisionGroupSetCollidable("Crag", g.name, g.name == "Monster" or g.name == "Person" or g.name == "Slip")
 	end
 end
 

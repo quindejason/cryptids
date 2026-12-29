@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Climb = require(ReplicatedStorage.Shared.Climb)
 local Actors = require(script.Parent.Actors)
+local Apart = require(script.Parent.Apart)
 local Calls = require(script.Parent.Calls)
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local Combat = require(script.Parent.Combat)
@@ -79,13 +80,15 @@ local function climb(actor, to)
 		table.insert(ignore, a.char)
 	end
 	local at = Climb.find(root, hum, way.Unit, ignore)
-	if not at then
+	actor.used = actor.used or {}
+	if not at or Climb.shut(actor.used, at.key) then -- the same rule as for a player: three times, then it is closed for a while
 		return false
 	end
-	local V = Config.Survivor.Vault
-	local kind = actor.puffed and "Tired" or root.AssemblyLinearVelocity.Magnitude > Config.Survivor.Walk + 1 and "Medium" or "Slow"
-	local more = at.more * (char:GetAttribute("Carrying") and V.Carry or 1)
-	local seconds, t0, from = V[kind] * more, os.clock(), root.Position
+	Climb.use(actor.used, at.key)
+	local speed = flat(root.AssemblyLinearVelocity).Magnitude
+	local kind = actor.puffed and "Tired" or char:GetAttribute("Sprinting") and (speed > Config.Survivor.Sprint * 0.7 and "Fast" or "Medium") or "Slow"
+	local t0, from = os.clock(), root.Position
+	local seconds = Climb.time(at, from, kind, speed, char:GetAttribute("Carrying"))
 	local groups = {}
 	for _, d in char:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -93,7 +96,7 @@ local function climb(actor, to)
 			d.CollisionGroup = "Vault"
 		end
 	end
-	Bots.vaulted(actor, kind, more)
+	Bots.vaulted(actor, kind, seconds)
 	local k = 0
 	while k < 1 and actor.alive and root.Parent and not root.Anchored and not actor.beingKilled do
 		k = math.min(1, (os.clock() - t0) / seconds)
@@ -103,6 +106,14 @@ local function climb(actor, to)
 	end
 	for d, group in groups do
 		d.CollisionGroup = group
+	end
+	Apart.set(char) -- it may have been hit meanwhile
+	if k >= 1 then
+		local rest = Climb.rest(at, from)
+		if rest ~= at.land then
+			root.CFrame = CFrame.lookAlong(rest, at.into)
+		end
+		root.AssemblyLinearVelocity = at.into * (kind == "Fast" and speed or 3)
 	end
 	return true
 end

@@ -633,13 +633,13 @@ function Actions.Heave(a, good)
 		Combat.heave(a, good == true)
 	end
 end
-function Actions.Vault(a, kind, more) -- Client/Vault moves the body. Here everybody else hears and sees it
+function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		local seconds = V[kind] * (type(more) == "number" and more == more and math.clamp(more, 1, 3) or 1)
+		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V[kind]
 		a.char:SetAttribute("VaultFor", seconds)
-		task.delay(seconds + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
+		a.overAt = os.clock() + seconds + 0.1
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
 	end
 end

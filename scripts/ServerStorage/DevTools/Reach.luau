@@ -11,6 +11,8 @@
        LOST     a start, a task, an exit, a hiding place, something to pick up, that can't be reached
        TRAP     ground one gets to and never away from
        BARRIER  something stops a body that nobody can see: no part of the map is drawn there
+       HELD     a place with one way out so narrow that a monster standing in it fills it, for a survivor who can also climb: nobody gets out until it moves (Brady, 29 Dec 2026:
+                "wendigo stood in my way somewhere and i had no way out"). It needs a second way: a window, a gap, something to climb
      Doors count as open. ]]
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -179,7 +181,83 @@ function R.walk(map, body, targets, from, o)
 			table.insert(lost, t)
 		end
 	end
-	return { spots = n, traps = traps, lost = lost, walls = walls, near = near, at = at, back = back }
+	return { spots = n, traps = traps, lost = lost, walls = walls, near = near, at = at, back = back, nexts = nexts }
+end
+
+-- Places a monster can close by standing in the one way out. For every spot: is everything round it still connected without a circle of WIDE studs? What is cut off and
+-- not bigger than MOST spots is such a place. { square studs, middle, where it stands }
+local WIDE, MOST, LEAST = 3.2, 260, 5
+function R.held(r)
+	local at, nexts, back = r.at, r.nexts, r.back
+	local cells = {}
+	for i in back do
+		local key = `{floor(at[i].X / 4)} {floor(at[i].Z / 4)}`
+		cells[key] = cells[key] or {}
+		table.insert(cells[key], i)
+	end
+	local found, clock = {}, os.clock()
+	for c in back do
+		local p, inside, rim = at[c], {}, {}
+		for x = -1, 1 do
+			for z = -1, 1 do
+				for _, i in cells[`{floor(p.X / 4) + x} {floor(p.Z / 4) + z}`] or {} do
+					local d = at[i] - p
+					if d.X * d.X + d.Z * d.Z < WIDE * WIDE and abs(d.Y) < 5 then
+						inside[i] = true
+					end
+				end
+			end
+		end
+		for i in inside do
+			for _, b in nexts[i] do
+				if back[b] and not inside[b] then
+					rim[b] = true
+				end
+			end
+		end
+		local seenBy = {}
+		for b in rim do
+			if not seenBy[b] then -- how far one gets from there, without going through it
+				local list, k = { b }, 1
+				seenBy[b] = b
+				while list[k] and #list <= MOST do
+					for _, n in nexts[list[k]] do
+						if back[n] and not inside[n] and seenBy[n] ~= b then
+							seenBy[n] = b
+							table.insert(list, n)
+						end
+					end
+					k += 1
+				end
+				if #list <= MOST and #list >= LEAST then
+					local sum = Vector3.zero
+					for _, i in list do
+						sum += at[i]
+					end
+					table.insert(found, { #list * STEP * STEP, sum / #list, p })
+				end
+			end
+		end
+		if os.clock() - clock > 0.1 then
+			task.wait()
+			clock = os.clock()
+		end
+	end
+	-- one line for each place: the biggest that was found there
+	table.sort(found, function(a, b)
+		return a[1] > b[1]
+	end)
+	local out = {}
+	for _, f in found do
+		local new = true
+		for _, o in out do
+			new = new and (o[2] - f[2]).Magnitude > 14
+		end
+		if new then
+			table.insert(out, f)
+		end
+	end
+	return out
 end
 
 -- What stops a body without being seen. Drawn = is there anything else to see where it stops
@@ -334,6 +412,13 @@ function R.one(id, part, o) -- part: "Full" or the name of a small one
 				table.insert(text, `    LOST {#lost}: {table.concat(lost, ", ")}`)
 				table.insert(text, `    TRAP {#r.traps}: {table.concat(traps, ", ")}`)
 				table.insert(text, `    BARRIER: {table.concat(shut, ", ")}`)
+				if body.name == "survivor" then
+					local held = {}
+					for _, e in R.held(r) do
+						table.insert(held, `{e[1]} square studs at {short(e[2])} from {short(e[3])}`)
+					end
+					table.insert(text, `    HELD {#held}: {table.concat(held, ", ")}`)
+				end
 			end
 		end
 	end, debug.traceback)
