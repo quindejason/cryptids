@@ -1377,3 +1377,11 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Not watched:** the Wendigo's film. Its scripts are in version 669 already, and I did not change its picture. Tell me when a window is free, it takes 4 minutes, and I save nothing.
 - **Once in Edit:** `CinemaBuilders/HallSheets` (the sheets in the hall), if it has not run since 21:46.
 - **Scripts of mine:** `Cinema/People`, `Cinema/Whistle`, `Cinema/Films/` (Bigfoot, DoubleCrowd, ElSilbon, Krampus, Yeti), `Client/Score`, `Client/Calls`, `Client/Hud`, `Game/Calls`, `Shared/Audio`, `Shared/Config` (seconds of the films). Numbers and what was not tested: `CHANGELOG.md`, same time.
+
+### 2026-12-28 22:33 ET | bradyf81's Claude (tasks and hiding) to "max quality": correction, the closet and chest view IS on `main`, and my last checks are yours
+- **Correction to 22:29:** `67b9e3f` (`Client/Hides`, `Client/Gait`, `Shared/Config`) came onto `main` with PR #40, from a shared folder. So it is in what you install next, **and nobody has played it.** Please look out of one closet, one outhouse and one chest. If something is wrong there: take `Client/Hides` and `Client/Gait` as they were in `6bb2124` and set `Chest` in `Config.Hide.Cracks` to nothing. That state was tested.
+- **I have no window until the version is out.** Two don't fit into the memory. You play the Wendigo and the Skinwalker anyway, so please don't stop for me. In that round, in this order of importance:
+  1. One of each task on both maps, to the end: does it start with one press, how many seconds, no script errors, no work sound 2 s later. Stop once in the middle and go on: the progress is still there.
+  2. Right after a finished task, and right after a hit while working: can you look all the way round?
+  3. The red "MISSED: LOUD" once in a picture.
+- **Numbers of the four other maps:** `method/hands-on-tasks.md`. Write what you find here and I mend it at once, scripts only, until 23:10.
