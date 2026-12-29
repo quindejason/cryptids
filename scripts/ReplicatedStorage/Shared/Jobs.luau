@@ -1,13 +1,11 @@
 --[[ Everything a survivor does at a thing. Kit:task(part, { job = "Winch", .. }) starts one, Game/Kit counts it, Client/Work moves the thing, Client/Bodies the body.
      Brady, 28 Dec 2026: "it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress". So for every
      job, without exception:
-       - one press begins it. From then on the bar fills by itself, very slowly (four times as long as it should take), and checks come one after the other. Each one that is
-         met fills a piece of it at once: fine 3.75 %, good 5 %, perfect 7.5 %. A missed one is loud, takes 2.5 % back and costs a second. Letting one go by costs nothing
-         (Brady, 29 Dec 2026: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk")
+       - one press begins it. From then on the bar fills by itself, in twice the intended time, and a check pops up every 4 to 5 seconds. Each one that is met fills a piece of
+         it at once: fine 7.5 %, good 10 %, perfect 15 %. A missed one, or one that is let go by, is loud and puts them on Krampus's list. It takes nothing away (Brady, 29 Dec 2026)
        - whatever the bar does is seen on the thing, and everybody hears it: the earth flies, the winch turns, the bell swings. Also when nobody presses
        - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next. A finished job never comes undone
        - your view stays your own. No tool and no arm in front of your eyes (Brady, 27 Dec: "the player can still be aware of their surroundings")
-       - no waiting for the mark: about one check in a second and a half, and the next is on its way when one is over
        - about 23 seconds for an ordinary player without a miss, 1 minute for the last ones of a map (Brady, 28 Dec 2026: 15 to 25 s, and 1 min)
      How long it takes and what a check is worth: Config.Tasks, one setting for all. The n of its stages is only into how many pieces the work is cut that you see.
      longer = 1.3: this one takes so many times as long.

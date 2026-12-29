@@ -2397,3 +2397,16 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - Nothing was put on sale, who can join is unchanged, title and description are Brady's and still true. No server was restarted.
 - **Brady, 13:09 ET:** "Yes as soon as anything is ready u can publish it". So step 3 gets published too once it is tested as a whole. It then sells: `Config.Choice.Selling` is true on `step3` (54610f20), the dashboard part is the shop Claude's (`plan/ROBUX-PRODUCTS.md` on `step3`).
 - How it was done, for the next time: File > Publish only takes real clicks, so it needs Brady's two OKs on the PC or phone (Roblox Studio, then the whole screen). A playtest in another Studio window grabs the mouse: stop it first.
+
+### 2026-12-29 13:15 ET | bradyf81's Claude (tasks) | A skill check let go by is a miss, and a miss costs no progress
+- **Brady, 13:13 ET, after playing 713.** All six kinds, tasks and last ones. `Config.Tasks.Gives.Miss` 0 (was minus 5 %). `Client/Beat` (`passed`), `Client/Work`, `Game/Kit`, texts in `Shared/Lessons`, notes in `Shared/Jobs`, `Shared/Config`, `method/hands-on-tasks.md`.
+- **The line on the screen** no longer begins with "Faster:", because pressing isn't optional any more.
+- **Not counted:** after stopping, walking away or being hit, with a full bar, with a menu or the chat open, or when the picture stood still for 0.2 s. The needle: more than half kept is a FINE.
+- **Worked out:** 23 s with Brady's mix, 24 s for an ordinary player, last ones 61 and 63 s. Bots unchanged: they never lost progress.
+
+### 2026-12-29 13:45 ET | bradyf81's Claude (tasks) | One spare of each task, and no two of a kind side by side
+- **Brady, 13:37 ET:** "make it so every task has the amount needed +1 so there's only one redundancy". Read through on all six maps: the number was already needed + 1 of each kind, for 2 to 7 survivors, and it stays that when somebody leaves (`Anywhere:settle`). Nothing else adds any.
+- **What was wrong is where they are.** Bigfoot took one of the four groups nearest to the start, without a rule against neighbours. Krampus, the Double and El Silbon had a rule each that gave way at different points. Now one for five maps: `Anywhere.choose` (see `method/shared-rules.md`). The Wendigo's own way already spreads both kinds.
+- **Worked out from the maps' coordinates, closest two of a kind, 2 / 4 / 7 survivors:** Bigfoot 224 / 158 / 67, Double 220 / 171 / 130, El Silbon 231 / 140 / 21, Krampus 199 / 120 / 77, Yeti 218 / 133 / 48. With 6 and 7 El Silbon and the Yeti need nearly every place there is, and some of those are neighbours.
+- `State.Places` (Studio only) says it during a round. The Double's closed road is now the one farthest from tonight's places themselves.
+- **Luau check only when this was written.** The run in Studio follows, together with the skill check rule.
