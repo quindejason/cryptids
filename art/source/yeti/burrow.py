@@ -16,6 +16,9 @@ EDGE = dye("Snow", (178, 200, 234), .03)                                        
 LOOSE = dye("Snow", (214, 224, 241), .02)                                                      # what comes up from below
 DEEPS = dye("Snow", (112, 136, 184), .02)                                                      # down in the crack
 LUMP = [dye("Snow", c, .03) for c in ((244, 248, 255), (224, 233, 249))]
+EDGE2 = dye("Snow", (206, 219, 242), .02)
+SHADE = dye("Snow", (138, 162, 206), .02)
+LOOSE2 = dye("Snow", (168, 188, 224), .02)                                                     # the soft snow at the side of a block
 forge.CALM = False
 UNDER = -.6
 PROPS = {}
@@ -261,6 +264,131 @@ def Crater():
     return middle(s, 1.4)
 
 
+# ---------------------------------------------------------------- the crust itself, in blocks (29 Dec 2026). They lie in the snow, and the bulge that passes lifts them one by one (Client/Burrow)
+def block(name, seed, wide, deep, n=13, rider=False):
+    """A block of the pass's own snow: the top is the old hard crust, level with the ground (z = 0). Under it, a little further in, the soft snow, bluer the deeper it was."""
+    rng = np.random.default_rng(seed)
+    s = shape_(name)
+    corners = 5 + int(rng.integers(3))                                                    # broken straight from corner to corner, not round
+    ca = np.sort((np.arange(corners) + rng.uniform(-.28, .28, corners)) / corners) * 2 * math.pi
+    cr = rng.uniform(.80, 1.12, corners) * wide / 2
+    C = np.stack([np.cos(ca) * cr, np.sin(ca) * cr * rng.uniform(.80, .95)], 1)
+    C = np.concatenate([C, C[:1]])
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+    t = (np.arange(n) + .5 * rng.uniform(-.6, .6, n)) / n * along[-1]
+    rim = np.stack([np.interp(t, along, C[:, k]) for k in (0, 1)], 1)
+    out = rim / np.linalg.norm(rim, axis=1)[:, None]
+    rough = lambda k: rng.uniform(-k, k, n)[:, None]
+    slab = rng.uniform(.30, .42)                                                          # how thick the crust is
+    fold = np.interp(np.arange(n), np.arange(0, n + 3, 3), rng.uniform(-1, 1, len(np.arange(0, n + 3, 3))), period=n)      # the side is broken in faces, not turned on a lathe
+    rings = [(rim * .60, .05 + .06 * rough(1)[:, 0]), (rim - out * .13, .02 + .03 * rough(1)[:, 0]), (rim + out * rough(.05), -.09 + .05 * rough(1)[:, 0]),
+             (rim - out * (.04 + abs(rough(.10))), -slab + .12 * rough(1)[:, 0]),
+             (rim * .95 + out * (.16 * fold[:, None] + rough(.10)), -deep * .38 + .20 * rough(1)[:, 0]), (rim * .92 + out * (.30 * fold[:, None] + rough(.14)), -deep * .70 + .20 * rough(1)[:, 0]),
+             (rim * .74 + out * rough(.16), -deep + .14 * rough(1)[:, 0])]
+    P, polys, strips = [np.array([0, 0, .09])], [], []
+    top = CRUST[int(rng.integers(2))]
+    tones = [top, top, CRUST[2], EDGE2, LOOSE2, LOOSE2, SHADE]
+    for r, z in rings:
+        P += [np.array([a[0], a[1], h]) for a, h in zip(r, z)]
+    for i in range(n):
+        polys.append((0, 1 + i, 1 + (i + 1) % n))
+        strips.append(top)
+    for k in range(len(rings) - 1):
+        a, b = 1 + k * n, 1 + (k + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            for f in ((a + i, b + i, b + j), (a + i, b + j, a + j)):
+                polys.append(f)
+                strips.append(tones[k + 1])
+    last = 1 + (len(rings) - 1) * n
+    for i in range(1, n - 1):
+        polys.append((last, last + i + 1, last + i))
+        strips.append(DEEPS)
+    one(s, faces, s, P, polys, strips, .35)
+    if rider:                                                                             # a smaller slab that slid onto it
+        a = rng.uniform(0, 6)
+        plate(s, (math.cos(a) * wide * .16, math.sin(a) * wide * .16, .16), rng.uniform(10, 18), (math.cos(a), math.sin(a), 0), (wide * .5, wide * .42), rng, .2, 6)
+    for _ in range(2):
+        a = rng.uniform(0, 6)
+        lump(s, (math.cos(a) * wide * .26, math.sin(a) * wide * .24, .12), rng.uniform(.22, .42) * np.array([1.1, 1, .8]), rng)
+    return [s]
+
+
+for _i, (_n, _w, _d, _r) in enumerate((("BlockA", 3.5, 2.7, False), ("BlockB", 3.0, 2.5, True), ("BlockC", 2.5, 2.2, False), ("BlockD", 3.9, 2.8, False), ("BlockE", 2.1, 1.9, False))):
+    PROPS[_n] = (lambda n, k, w, d, r: lambda: block(n, k, w, d, 14 if w > 2.4 else 11, r))(_n, 51 + _i * 7, _w, _d, _r)
+
+
+def drift(name, seed):
+    """The soft snow that comes up between the blocks and holds them together: a low heap with a skirt that reaches down, so it can be lifted 2 studs without showing a gap."""
+    rng = np.random.default_rng(seed)
+    s = shape_(name)
+    N, R, Z = 14, (.0, .8, 1.5, 2.15, 2.65, 2.7, 2.2), (.62, .56, .36, .08, -.30, -.75, -2.3)
+    G = np.zeros((N, len(R), 3))
+    bump = rng.uniform(0, 6.28, 3)
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        out = 1 + .13 * math.sin(2 * a + bump[0]) + .09 * math.sin(3 * a + bump[1])
+        for j, r in enumerate(R):
+            q = r * out + (rng.uniform(-.12, .12) if j else 0)
+            z = Z[j] + (rng.uniform(-.12, .16) if 0 < j < 5 else 0) + .10 * math.sin(2 * a + bump[2]) * (r / 2.6 if j < 5 else 0)
+            G[i, j] = (q * math.cos(a), q * math.sin(a), z)
+    skin(s, G, lambda m: DEEPS if m[2] < -1.0 else LOOSE2 if m[2] < -.35 else LOOSE, close=True, soft=.8)
+    for i in range(8):
+        a, r, k = rng.uniform(0, 6.28), rng.uniform(.6, 2.3), rng.choice((.28, .4, .62)) * rng.uniform(.85, 1.15)
+        lump(s, (r * math.cos(a), r * math.sin(a), .58 - .11 * r * r * .9 + .08), k * np.array([1.25, 1, .8]), rng, fine=k > .5, strip=LUMP[i % 2], soft=.7, cut=(.45, .75))
+    return [s]
+
+
+@prop
+def DriftA():
+    return drift("DriftA", 131)
+
+
+@prop
+def DriftB():
+    return drift("DriftB", 144)
+
+
+def crumbs(name, seed):
+    """What rolls off: a handful of lumps in one piece. They lie on the ground (z = 0), no two the same."""
+    rng = np.random.default_rng(seed)
+    s = shape_(name)
+    for i in range(9):
+        a, r, k = rng.uniform(0, 6.28), 1.5 * rng.uniform(.1, 1) ** .7, rng.choice((.24, .34, .5, .72)) * rng.uniform(.85, 1.15)
+        lump(s, (r * math.cos(a), r * math.sin(a), k * .22), k * np.array([1.25, 1, .8]), rng, fine=k > .45, strip=LUMP[i % 2], soft=.7, cut=(.45, .75))
+    return [s]
+
+
+@prop
+def CrumbsA():
+    return crumbs("CrumbsA", 91)
+
+
+@prop
+def CrumbsB():
+    return crumbs("CrumbsB", 98)
+
+
+@prop
+def Pit():
+    """Where he came out: churned snow, dark towards the middle. The blocks round it are the wall (Client/Burrow leans them outwards)."""
+    rng = np.random.default_rng(77)
+    s = shape_("Pit")
+    N, R = 20, (.0, .9, 1.7, 2.5, 3.3, 4.2)
+    Z = (.10, .11, .16, .34, .30, UNDER)
+    G = np.zeros((N, len(R), 3))
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        for j, r in enumerate(R):
+            q = r + (rng.uniform(-.22, .22) if 0 < j < 5 else .35 * math.sin(a * 3 + 1) if j == 5 else 0)
+            G[i, j] = (q * math.cos(a), q * math.sin(a), Z[j] + (rng.uniform(-.05, .12) if 0 < j < 5 else 0))
+    skin(s, G, lambda m: DEEPS if math.hypot(m[0], m[1]) < 1.75 else EDGE if math.hypot(m[0], m[1]) < 2.6 else LOOSE, close=True, soft=.5)
+    for i in range(12):
+        a, r = rng.uniform(0, 6.28), rng.uniform(.4, 2.9)
+        lump(s, (r * math.cos(a), r * math.sin(a), .22), rng.uniform(.3, .75) * np.array([1.1, 1, .8]), rng, strip=EDGE if r < 1.8 else LUMP[1])
+    return [s]
+
+
 # ---------------------------------------------------------------- what flies: the pivot is the middle of the piece
 def clod(name, seed, size, bits):
     rng = np.random.default_rng(seed)
@@ -322,8 +450,8 @@ def notes(path):
         a = kit.coords(o)
         lo, hi = a.min(0), a.max(0)
         total += kit.tris(o)
-        rows.append("\t%s = { Up = %.3f, Size = Vector3.new(%.3f, %.3f, %.3f), Triangles = %d }," % (n, (lo[2] + hi[2]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1], kit.tris(o)))
-    open(path, "w", newline="\n").write("-- YetiBurrow.glb (art/source/yeti/burrow.py). Up = how far the middle of the part lies above its pivot, which is on the ground. Front = -Z.\nreturn {\n%s\n}\n" % "\n".join(rows))
+        rows.append("\t%s = { Mid = Vector3.new(%.3f, %.3f, %.3f), Size = Vector3.new(%.3f, %.3f, %.3f), Triangles = %d }," % (n, (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, -(lo[1] + hi[1]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1], kit.tris(o)))
+    open(path, "w", newline="\n").write("-- YetiBurrow.glb (art/source/yeti/burrow.py). Mid = where the middle of the part lies, seen from its origin, which is on the ground. Front = -Z.\nreturn {\n%s\n}\n" % "\n".join(rows))
     print("TOTAL", total)
 
 
