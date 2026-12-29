@@ -26,6 +26,9 @@ FILMS = {
     "second": {"BigfootCreek": 1.6, "BigfootWinch": 1.4, "KrampusRing": 1.7, "KrampusGo": 1.2, "ElSilbonHere": 1.0, "ElSilbonWhistle": 1.9, "ElSilbonRest": 2.2, "WendigoBoiler": 1.9, "WendigoWood": 2.2},
     # the Wendigo's two jobs as they are since 27 Dec, recorded that evening: fires-1.mp3 and fires-2.mp3 are the two takes
     "fires": {"WendigoFires": 1.8, "WendigoEngine": 2.7},
+    # 28 Dec, the five that were only text in Bigfoot's, Krampus's and the Yeti's films, and all ten of the Skinwalker's (Brady: "jason doesnt have elevenlabs he cant record them")
+    "missing": {"BigfootFlood": 2.1, "BigfootPumps": 1.5, "BigfootBridge": 2.0, "KrampusShrines": 1.6, "YetiWires": 1.3},
+    "crowd": {"DoublePlaceTwo": 3.5, "DoubleTaking": 2.4, "DoubleRan": 2.4, "DoubleLeft": 1.5, "DoubleArrived": 1.4, "DoubleCounted": 1.0, "DoubleBoard": 2.6, "DoubleGraves": 3.5, "DoubleAnyone": 2.2, "DoubleHandTwo": 2.7},
 }
 # Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
 LATER = {
@@ -34,7 +37,9 @@ LATER = {
     "plain": [("bigfoot", "Drive", 3.35), ("bigfoot", "Engine", 3.4), ("bigfoot", "Crickets", 2.95), ("krampus", "Midnight", 3.4), ("wendigo", "Enough", 2.85)],
     "plainloch": [("lochness", "Else", 2.0), (None, None, 3.0)],
 }
-USE = {}                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
+USE = {("missing", "KrampusShrines"): 2, ("crowd", "DoublePlaceTwo"): 2}
+WHOLE = {"crowd": "DoublePlaceTwo"}                             # longer than a slot: cut off in its own, and once more whole behind the last one
+# USE                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
 
 
 def read(path):
@@ -98,7 +103,7 @@ for film, script in FILMS.items():
             if of == film:
                 for n in 0, 1:
                     takes[n][list(script).index(line)] = later[name][n][i]
-    y = np.zeros(int(SLOT * len(script) * RATE))
+    y = np.zeros(int(SLOT * (len(script) + 2 * (film in WHOLE)) * RATE))
     for i, line in enumerate(script):
         told = []
         for z, long in (t[i] for t in takes):
@@ -107,12 +112,13 @@ for film, script in FILMS.items():
             told.append((long, float(np.median(f)), float(np.percentile(f, 90) / np.percentile(f, 10))))
         calm = min((0, 1), key=lambda n: told[n][1] / 100 + told[n][2] / 2)   # low, and little melody: "the narrator should never sound excited"
         n = USE.get((film, line), calm + 1) - 1
-        z = level(takes[n][i][0], .13)[:int((SLOT - .1) * RATE)]
-        e = int(.03 * RATE)
-        z[:e // 2] *= np.linspace(0, 1, e // 2)
-        z[-3 * e:] *= np.linspace(1, 0, 3 * e)
-        at = int((i * SLOT + .04) * RATE)
-        y[at:at + len(z)] += z
+        for slot, room_for in [(i, SLOT)] + [(len(script), 2 * SLOT)] * (WHOLE.get(film) == line):
+            z = level(takes[n][i][0], .13)[:int((room_for - .1) * RATE)].copy()
+            e = int(.03 * RATE)
+            z[:e // 2] *= np.linspace(0, 1, e // 2)
+            z[-3 * e:] *= np.linspace(1, 0, 3 * e)
+            at = int((slot * SLOT + .04) * RATE)
+            y[at:at + len(z)] += z
         print("TOLD %-9s %-9s take %d | " % (film, line, n + 1) + " | ".join("%.2f s %.0f Hz %.2f" % t for t in told))
     # the same place as in the roll: close to the microphone, chest and breath kept, and the smallest room behind him
     y = shape(y, lambda f: bandpass(48, 15000)(f) * (1 + .22 * np.exp(-((np.maximum(f, 1) - 130) / 70) ** 2) + .25 * np.exp(-((np.maximum(f, 1) - 3200) / 1500) ** 2)))

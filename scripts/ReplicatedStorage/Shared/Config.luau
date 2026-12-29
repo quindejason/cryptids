@@ -484,7 +484,7 @@ Config.Cryptids.Krampus = {
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
-	Film = 32.8,
+	Film = 35.2,
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
 }
