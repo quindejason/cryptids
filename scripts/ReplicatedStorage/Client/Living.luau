@@ -61,7 +61,14 @@ Kinds.Breath = function()
 	e.Rate, e.Lifetime, e.Size = 3, NumberRange.new(0.8, 1.6), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1.1) })
 	return e
 end
-local BIG = { Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8 } -- how many times as many while it flares
+-- what comes out of a stovepipe
+Kinds.Soot = function()
+	return {
+		Texture = SMOKE, Color = ColorSequence.new(rgb(74, 66, 62), rgb(26, 24, 24)), LightInfluence = 1, Lifetime = NumberRange.new(1.1, 2.4), Speed = NumberRange.new(1.2, 2.2), SpreadAngle = Vector2.new(12, 12), Drag = 0.5,
+		Acceleration = V3(0, 1.8, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.16), NumberSequenceKeypoint.new(1, 1.3) }), Transparency = fades(0.45, 0.7, 0.4), Rate = 8,
+	}
+end
+local BIG = { Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
 
 local function smooth(a, b, x)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -85,10 +92,25 @@ local Lives = {
 		end
 		return (0.78 + 0.16 * math.sin(t * 1.1) + 0.08 * math.noise(t * 2.3, 7)) * (gone < 0.16 and 0.04 or 1 + 0.7 * math.exp(-(gone - 0.16) * 3.2))
 	end,
+	Coal = function(b, t) -- a fire that draws: it flickers, and it breathes in through the door
+		return 0.80 + 0.13 * math.sin(t * 1.5) + 0.17 * math.noise(t * 5.5, 3) + 0.10 * math.noise(t * 13, 9)
+	end,
+}
+
+-- pieces that move by themselves: body, the joint of the piece, what is known of the body, the time
+local Moves = {
+	Grip = function(b, weld, t) -- whoever is in there shakes the bars, gives up, and begins again. Harder while it flares
+		local gone = t - b.shook
+		if gone > b.calm then
+			b.shook, b.calm, gone = t, 3 + 5 * math.random(), 0
+		end
+		local k = math.max(gone < 1.1 and math.sin(gone / 1.1 * math.pi) or 0, math.min(1, b.heat))
+		weld.C0 = b.grip * CFrame.new(0.012 * math.sin(t * 31) * k, -0.035 * (1 - k) + 0.02 * math.sin(t * 23) * k, 0.045 * math.sin(t * 27) * k)
+	end,
 }
 
 local function known(body)
-	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, look = body:GetAttribute("Look"), dark = 0, rest = 3, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
+	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, look = body:GetAttribute("Look"), dark = 0, rest = 3, shook = 0, calm = 2, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
 	for _, d in body:GetDescendants() do
 		if d:IsA("SurfaceAppearance") and (d.EmissiveStrength > 0 or d.Parent:GetAttribute("Hunt")) then
 			table.insert(b.skins, { d, d.EmissiveStrength, d.Parent.Name == "Core", d.Parent:GetAttribute("Whole"), d.Parent:GetAttribute("Hunt") })
@@ -105,6 +127,14 @@ local function known(body)
 	local core = body:FindFirstChild("Core")
 	if core then
 		b.core, b.size = core, core.Size
+	end
+	for name, how in Moves do
+		local p = body:FindFirstChild(name)
+		for _, w in p and body:GetDescendants() or {} do
+			if w:IsA("Weld") and w.Part1 == p then
+				b.moves, b.joint, b.grip = how, w, w.C0
+			end
+		end
 	end
 	bodies[body] = b
 	return b
@@ -221,6 +251,9 @@ function Living.step(dt)
 			if b.core then
 				b.core.Size = b.size * (1 + 0.075 * knock + 0.05 * b.heat)
 			end
+		end
+		if b.moves and whole > 0.05 and away < 60 then
+			b.moves(b, b.joint, os.clock())
 		end
 		for _, a in b.airs do
 			a[1].Enabled = whole > 0.05 and away < 60 and not (mine and a[4] ~= "Sparks") -- not in front of its own eyes

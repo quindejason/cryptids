@@ -32,6 +32,12 @@ def shines(power=2.2):
     render.material = material
 
 
+def plain(o):
+    """a piece that the game moves or scales by itself: no bones in it, or it would go on following the body"""
+    for m in [m for m in o.modifiers if m.type == "ARMATURE"]: o.modifiers.remove(m)
+    w = o.matrix_world.copy(); o.parent = None; o.matrix_world = w; o.vertex_groups.clear(); return o
+
+
 def save_glow(out, sheet, C, G):
     import kit
     from project import fill

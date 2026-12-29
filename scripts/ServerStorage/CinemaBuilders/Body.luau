@@ -172,6 +172,20 @@ Specs.Ghost = setmetatable({ -- The white one: a hide with nobody in it. art/sou
 	air = { { "UpperTorso", V3(0, 1.7, -0.75), "Fog" }, { "Head", V3(0, 3.7, -0.8), "Breath" } },
 	eyes = { V3(0.15, 4.05, -0.52), V3(-0.15, 4.05, -0.52) },
 }, { __index = Specs.Bigfoot })
+local held = table.clone(Specs.Krampus.on)
+held.Stove, held.Grip = "UpperTorso", "UpperTorso"
+Specs.Coal = setmetatable({ -- Coal sack: a stove that got up and walks. art/source/krampus-coal
+	on = held,
+	soft = { Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Straps = true, Head = true, Horns = true, Stove = true },
+	sheets = {
+		{ { "Head", "Horns" }, "", 2.2, 0.41 }, { { "Trunk", "HipFur", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }, "", 1.4, 0.73 },
+		{ { "Straps", "Chains", "Loose", "Bells", "Basket", "Birch" }, "", 2, 0.35 }, { { "Stove", "Grip" }, "", 2.2, 1, { 0.225, 0.344, 0.668 } }, { nil, "", 2, 0.54 },
+	},
+	air = {
+		{ "Stove", V3(-0.25, 0.1, -0.85), "Heart" }, { "Stove", V3(0.25, 0.2, -0.8), "Heart" }, { "Stove", V3(0, 0.9, -1.5), "Sparks" }, { "Head", V3(0, 2.62, -3), "Lick" },
+		{ "Horns", V3(2.02, 3.75, -1.35), "Soot" }, { "Horns", V3(-1.79, 3.65, -1.24), "Soot" }, { "Basket", V3(0, -0.9, 3.4), "Sparks" },
+	},
+}, { __index = Specs.Krampus })
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -295,8 +309,10 @@ local function build(id, file, at, look)
 				if sheet[2] ~= "" then
 					skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
 				end
+				local free, hunt = Specs[id].tint, tone(sheet[5])
+				free = free and (free[p.Name] or free[Specs[id].soft[p.Name] and "fur" or "skin"]) or tone(1) -- some free ones are worn darker than they are painted
 				p:SetAttribute("Whole", tone(sheet[4]))
-				p:SetAttribute("Hunt", tone(sheet[5]))
+				p:SetAttribute("Hunt", Color3.new(hunt.R * free.R, hunt.G * free.G, hunt.B * free.B))
 				skin.Color = tone(sheet[4])
 			end
 		end

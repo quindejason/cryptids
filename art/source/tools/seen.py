@@ -26,9 +26,12 @@ def measure(out):
         if o.type in ("LIGHT", "CAMERA"): bpy.data.objects.remove(o)
     if os.path.exists(out + "/hunt.json"):                                                          # the tint it wears in the hunt (match.py)
         lin, srgb = lambda c: np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4), lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - .055)
-        for s, t in json.load(open(out + "/hunt.json")).items():
-            from PIL import Image
-            a = np.asarray(Image.open(out + "/%s_color.png" % s).convert("RGBA"), float) / 255; a = np.dstack([srgb(lin(a[..., :3]) * t), a[..., 3]]); q = "/tmp/_hunt_%s.png" % s; Image.fromarray((a * 255 + .5).astype("u1")).save(q)
+        from PIL import Image
+        hunt = json.load(open(out + "/hunt.json"))
+        for s in {k.split(":")[0] for k in hunt}:
+            a = np.asarray(Image.open(out + "/%s_color.png" % s).convert("RGBA"), float) / 255; c = lin(a[..., :3]); rest = np.ones(c.shape[:2], bool); q = "/tmp/_hunt_%s_%d.png" % (s, os.getpid())
+            for k in [k for k in hunt if k.startswith(s + ":")]: m = np.load(out + "/hunt_%s.npy" % k.replace(":", "_")); c[m] *= hunt[k]; rest &= ~m
+            c[rest] *= hunt.get(s, [1, 1, 1]); Image.fromarray((np.dstack([srgb(c), a[..., 3]]) * 255 + .5).astype("u1")).save(q)
             for im in bpy.data.images:
                 if (im.filepath + im.name).find(s + "_color") >= 0:
                     if im.packed_file: im.unpack(method="REMOVE")

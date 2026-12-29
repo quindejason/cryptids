@@ -54,9 +54,10 @@ def check(parts):
 
 
 def export(path, made, skeleton):
-    _export(path.replace("Wendigo.glb", "WendigoEmber.glb"), made + [bpy.data.objects["Core"]], skeleton)
+    _export(path.replace("Wendigo.glb", "WendigoEmber.glb"), made + [plain(bpy.data.objects["Core"])], skeleton)
 
 
+from look import plain
 rig.check, rig.export = check, export
 if __name__ == "__main__":
     rig.main(sys.argv[sys.argv.index("--") + 1])
