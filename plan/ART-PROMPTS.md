@@ -462,7 +462,7 @@ Looked at 200 pixels wide, in my order (my judgement, not a test):
 
 **Honest to the game:** the player who becomes the monster really turns into it, but the red beanie on the antler and the wrong shadow are jokes of the picture. The faces shown are only the two monsters that are live now, the others are black shapes, as in the real roulette. When more monsters are back, they can take a face.
 
-## 9. Six symbols for the teaching and the new things (29 Dec 2026, **waiting for Brady's pictures**)
+## 9. Six symbols for the teaching and the new things (29 Dec 2026, **done**: `art/ui/chatgpt/symbols3.png`, cut to `art/ui/symbols3.png`)
 For `plan/TEACHING.md` and `plan/COUNTERPLAY.md`. Attach the sheet of today's symbols. Names in `Art.Symbols`, in the order of the picture: `Chest`, `Climb`, `Hide`, `Pull`, `Bandage`, `Cans`.
 ```
 Use the attached picture as reference. These are my game's symbols. Make six new ones in exactly the same style, so they look like part of the same set.

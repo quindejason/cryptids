@@ -21,8 +21,8 @@ Lessons.Rows = {
 	{ Id = "Basics",
 		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Tasks fill up by themselves. Good checks make it faster, a miss is loud." },
 		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for when it comes." },
-		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb through windows, over logs and low rocks. At a sprint you lose no speed, out of breath you are slow." }, -- Breath and climbing are the same key
-		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in. Hold your breath when it is near, and don't stay long." },
+		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
+		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in. Hold your breath, and don't stay too long." },
 		{ Id = "Flare", Icon = { "Flare" }, Head = "Flare", Line = "Blinds it, saves a friend", Key = { "Survivor", "Stun" }, Note = "A flare in its face blinds it, and it lets go of your friend." },
 	},
 	{ Id = "Finds",
@@ -143,7 +143,7 @@ function Lessons.tip(id, m, charm)
 	if id == "Bigfoot" then -- his scent (Config: Second.Creep, Second.Water)
 		return "Creep or walk through water. It leaves no tracks", "Crouch"
 	end
-	return "Pull something down behind you, or climb through a window", "Pull"
+	return "Pull something down behind you, or climb through a window", "Logs"
 end
 
 return Lessons

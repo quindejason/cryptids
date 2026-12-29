@@ -307,6 +307,7 @@ local function stepTip(dt)
 		end
 		local id = State:GetAttribute("Cryptid")
 		local text, icon, slash = Lessons.tip(id, {
+		icon = if icon == "Logs" and Art.Cells.Pull then "Pull" else icon
 			hid = since(life.hid), marked = since(life.marked), chained = since(life.chained), slowed = since(life.slowed), held = life.held, charmed = life.charmed, breath = life.breath,
 		}, charm())
 		tipPic:ClearAllChildren()

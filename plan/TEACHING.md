@@ -34,6 +34,7 @@ Three hooks in files of others: `Hud.lobbyHint` in `Client/Hud`, `Teach.step(dt)
 
 ## Switches for what isn't in the game yet
 - `Lessons.Live = { Bandage = false, Cans = false }`: set to true in the same push that brings the thing into the game. A lesson about something nobody can find is worse than none.
+- **One step left for the pictures:** Brady sent all six (29 Dec, 03:46 ET). Upload `art/ui/symbols3.png` as an Image of the group and write its id into `Art.Third` in `Shared/Art`. While that is empty the stand-ins show.
 - **Pictures turn up by themselves:** as soon as `Shared/Art` knows `Chest`, `Climb`, `Hide`, `Pull`, `Bandage` or `Cans`, that picture replaces its stand-in. Until `Climb` is there, running and climbing share one picture, because the same picture twice side by side says nothing. Prompt: `plan/ART-PROMPTS.md`, part 9.
 
 ## Still to try in Studio
