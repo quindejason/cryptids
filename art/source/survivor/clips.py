@@ -315,8 +315,49 @@ PickUp = dict(STANCE, long=.72, upper=True, **{
     "chest": [(0, (-16, 0, 0)), (.13, (-36, -14, 0)), (.30, (-32, -10, 0)), (.55, (-10, 0, -2)), (.72, (-3, -3, -3))], "head": [(0, (0, 0, 0))],
     "lhand": [(0, (-.70, 1.5, -1.2)), (.13, (-.42, .62, -1.62)), (.24, (-.40, .70, -1.55)), (.50, (-.66, 2.70, -1.24)), (.62, (-.76, 2.98, -1.10)), (.72, (-.78, 2.90, -1.08))], "lin": "root", "lout": [(0, 24)], "lwrist": [(0, (0, 0, 0)), (.14, (20, 0, 0)), (.5, (12, 0, 0)), (.72, (4, 0, 0))]})
 
+# ------------------------------------------------------------------ the lost on the Wendigo's map (Brady, 29 Dec 2026: "they should be curled up in a ball on the ground and you have
+# to help them up or convince them to go"). Curled: on the ground, arms round their knees, face down, shaking. The shaking is quick and small and comes in fits, the breath under it
+# is slow: only so it reads as cold and not as a machine. Lifted: the head comes first, then a foot is set, then the weight goes over it. Comfort, Steady: whoever helps
+def shiver(long, base, much, n, fits=2):
+    """base, with a quick tremble on it that swells and dies away fits times in the loop."""
+    ks = []
+    for i in range(n * 2):
+        t = long * i / (n * 2)
+        k = (1 if i % 2 else -1) * (.35 + .65 * max(0, math.sin(2 * math.pi * (fits * t / long - .12))) ** 2)
+        slow = math.sin(2 * math.pi * t / long)
+        ks.append((round(t, 4), tuple(b + m * k + q * slow for b, m, q in zip(base, much[0], much[1]))))
+    return ks
+
+
+_sit = {"lfoot": [(0, (-.36, 0, -.92))], "lsole": [(0, (0, 6, 0))], "rfoot": [(0, (.34, 0, -.98))], "rsole": [(0, (0, -4, 0))], "lknee": [(0, 4)], "rknee": [(0, 2)], "lin": "root", "rin": "root", "lout": [(0, 6)], "rout": [(0, 6)]}
+Curled = dict(_sit, long=4.4, loop=True, **{
+    "hips": loop(4.4, wave((0, -1.72, .24), (.015, 0, .02), .1)), "turn": loop(4.4, wave((4, 0, 0), (0, .8, .6), .1)),
+    "chest": shiver(4.4, (-38, 0, 0), ((.5, .5, .5), (2.4, 0, 0)), 24), "head": shiver(4.4, (-62, 4, 3), ((.7, .9, .5), (2.0, 1.5, 0)), 24),
+    "lhand": shiver(4.4, (.16, .82, -1.46), ((.012, .014, 0), (0, .03, 0)), 24), "rhand": shiver(4.4, (-.20, 1.06, -1.42), ((.012, -.014, 0), (0, .03, 0)), 24),
+    "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
+Lifted = dict(STANCE, long=2.3, **{
+    "lfoot": [(0, (-.36, 0, -.92)), (.55, (-.38, 0, -.92)), (.80, (-.44, .16, -.60)), (1.02, (-.50, 0, -.34), SN), (2.3, (-.50, 0, -.34))], "lsole": [(0, (0, 6, 0)), (.8, (-10, 8, 0)), (1.02, (0, 10, 0)), (2.3, (0, 10, 0))],
+    "rfoot": [(0, (.34, 0, -.98)), (1.30, (.36, 0, -.98)), (1.55, (.44, .24, -.42)), (1.82, (.52, 0, .14), SN), (2.3, (.52, 0, .14))], "rsole": [(0, (0, -4, 0)), (1.3, (0, -4, 0)), (1.55, (-14, -8, 0)), (1.82, (0, -14, 0)), (2.3, (0, -14, 0))],
+    "lknee": [(0, 4), (2.3, 4)], "rknee": [(0, 2), (2.3, 6)],
+    "hips": [(0, (0, -1.72, .24)), (.50, (0, -1.70, .22)), (.95, (-.04, -1.30, -.10)), (1.35, (-.12, -.72, -.46)), (1.80, (-.02, -.30, -.14)), (2.05, (.03, -.14, -.02)), (2.3, (.03, -.17, .02))],
+    "turn": [(0, (4, 0, 0)), (.55, (0, 0, 0)), (.98, (-26, 4, 0)), (1.35, (-30, 4, 2)), (1.8, (-14, 0, 1)), (2.3, (-4, 0, 0))],
+    "chest": [(0, (-38, 0, 0)), (.40, (-24, 0, 0)), (.95, (-34, -6, 0)), (1.40, (-28, -4, -2)), (1.86, (-16, 2, 0)), (2.3, (-11, 0, 0))],
+    "head": [(0, (-62, 4, 3)), (.38, (6, 0, 0)), (.70, (10, 0, 0)), (1.10, (-14, 0, 0)), (1.6, (-10, 0, 0)), (2.3, (-6, 0, 0))],
+    "lhand": [(0, (.16, .82, -1.46)), (.45, (-.30, 1.15, -1.50)), (.85, (-.60, 1.10, -1.20)), (1.35, (-.52, 1.62, -1.10)), (1.85, (-.18, 2.90, -.92)), (2.3, (.22, 3.10, -.80))],
+    "rhand": [(0, (-.20, 1.06, -1.42)), (.45, (.36, 1.35, -1.62)), (.75, (.52, 1.60, -1.86)), (1.30, (.56, 2.05, -1.80)), (1.85, (.42, 2.75, -1.15)), (2.3, (-.24, 3.34, -.82))],
+    "lin": "root", "rin": "root", "lout": [(0, 6), (2.3, 26)], "rout": [(0, 6), (2.3, 26)], "lwrist": [(0, (0, 0, 20)), (.8, (10, 0, 0)), (2.3, (0, 0, 16))], "rwrist": [(0, (0, 0, -20)), (.8, (-20, 0, 0)), (2.3, (0, 0, -16))]})
+# down on one knee in front of them, a hand on their shoulder, breathing slowly so that they can follow
+Comfort = dict(WORK, long=4.4, loop=True, **{
+    "lfoot": [(0, (-.58, 0, -.72))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.60, .30, .92))], "rsole": [(0, (-56, -8, 0))], "lknee": [(0, 18)], "rknee": [(0, 10)],
+    "hips": loop(4.4, wave((.04, -.92, -.04), (.02, .03, .03), .1)), "turn": loop(4.4, wave((-8, -4, 0), (.8, 1, .5), .1)), "chest": loop(4.4, wave((-13, 6, 0), (4.2, 0, .5), .12)), "head": loop(4.4, wave((-20, -4, 4), (-3.0, 2, 2), .2)),
+    "rhand": loop(4.4, wave((.66, 2.20, -1.72), (0, .04, 0), .16)), "lhand": loop(4.4, wave((-.52, 1.72, -1.16), (0, .02, 0), .16)), "rwrist": [(0, (40, 0, 0))], "lwrist": [(0, (-10, 0, 14))], "lout": [(0, 34)], "rout": [(0, 30)]})
+# the same with somebody who stands: both hands on their shoulders
+Steady = dict(WORK, long=4.4, loop=True, **{
+    "hips": loop(4.4, wave((0, -.18, -.14), (.03, .02, .02), .1)), "turn": loop(4.4, wave((-6, 0, 0), (.6, 1.2, .5), .1)), "chest": loop(4.4, wave((-8, 0, 0), (3.6, 1, 0), .12)), "head": loop(4.4, wave((-6, 0, 3), (-2.6, 2, 2), .2)),
+    "rhand": loop(4.4, wave((.98, 3.42, -1.62), (0, .035, 0), .16)), "lhand": loop(4.4, wave((-.98, 3.38, -1.62), (0, .035, 0), .16)), "rwrist": [(0, (22, 0, 0))], "lwrist": [(0, (22, 0, 0))], "lout": [(0, 24)], "rout": [(0, 24)]})
+
 ALL = {k: v for k, v in dict(globals()).items() if isinstance(v, dict) and "long" in v and not k.startswith("_")}
 ALL.update(gaits.ALL)
 ALL["Rest"] = {"long": 1, "hips": [(0, (0, -.1, 0))]}
 SETS = {"Ways": list(gaits.ALL), "Still": ["Idle", "LookAround", "LookBehind", "Shift", "Wary", "Winded", "Low", "HurtIdle", "Fall"], "Over": ["VaultFast", "VaultMedium", "VaultSlow"],
-        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel"], "Arm": ["Throw", "Show", "PickUp"]}
+        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted"], "Arm": ["Throw", "Show", "PickUp"]}

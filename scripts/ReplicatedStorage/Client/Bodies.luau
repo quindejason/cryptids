@@ -3,6 +3,7 @@
      Client/Gait; here they get into the truck, are hit, and are caught.
      Whoever is caught goes where the monster carries them: only what you see moves, their
      real place (the hidden root part) stays put until the server decides how it ends. ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
@@ -657,6 +658,12 @@ function Bodies.step(dt)
 	end
 	for _, char in list do
 		if char:GetAttribute("Role") == "Survivor" or char:GetAttribute("Role") == "Town" then
+			safely(stepPerson, char, dt)
+		end
+	end
+	for _, char in CollectionService:GetTagged("LostOne") do -- the people the Wendigo's survivors look for (Scenarios/Wendigo)
+		if char:IsDescendantOf(workspace) and char.PrimaryPart then
+			seen[char] = true
 			safely(stepPerson, char, dt)
 		end
 	end

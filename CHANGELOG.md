@@ -2130,3 +2130,10 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - *"i found a lost guy in wendigo where i js had to click E, everyone should have a skill check"*: whoever walks in circles is now calmed down, a job like all others (`Calm` in `Shared/Jobs`: hold and let go, "Breathe with them"). They stand still and look at you meanwhile, and go on walking if you leave. A job may have `why`, a few words before the rule (`Client/Beat`, `Client/Work`). Curled up people whom you help up come with the hiding version.
 - *"it counts as seeing someone go into a hiding spot from sooo far away"*: 30 studs instead of 70, only in front of its eyes (60 degrees to a side) and with nothing in between, at that moment. Before, having seen them within the last second was enough. `Game/Hides`, `Config.Hide.Far`, `Front`.
 - **Not run in the game yet.**
+
+### 2026-12-29 02:15 ET | bradyf81's Claude (tasks and hiding) | The lost on the Wendigo's map: in the snow, curled up on it, or walking in circles
+- **Brady, 02:10 ET:** *"everyone should have a skill check like dig them out, or they should be curled up in a ball on the ground and you have to help them up or convince them to go"*. Now a third of each: `Buried` (dig), `Curled` ("Help them up", job `HelpUp`), `Wandering` ("Calm them down", job `Calm`). With two survivors one of each lies out there.
+- **New moves from Blender** (`art/source/survivor/clips.py`, exported to `Cinema/Acts`): `Curled` (arms round the knees, a quick small shiver that comes in fits over a slow breath), `Lifted` (head first, then one foot, then the weight over it, 2.3 s), `Comfort` (on one knee, a hand on them) and `Steady` (both hands on their arms) for whoever helps. No upload: the game plays them itself.
+- **The lost move like players now** (tag `LostOne`, `Client/Bodies`), feet stay on the ground, not Roblox's old walk.
+- **Scripts:** `Scenarios/Wendigo`, `Shared/Jobs`, `Client/Bodies`, `Cinema/Acts/Work`, `Cinema/Acts/Lost` (new). Goes with the version with the new hiding.
+- **Seen in Blender only, not in the game yet.**
