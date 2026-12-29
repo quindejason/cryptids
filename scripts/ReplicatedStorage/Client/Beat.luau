@@ -444,6 +444,7 @@ function Beat.step(dt)
 	end
 	setSmall(key)
 	smallCap.Visible = not touch
+	small.Position = UDim2.fromScale(touch and 0.455 or 0.5, 0.78) -- on a phone the end of the longest line lay under the round Call button
 	smallBelow(not b.o.quit)
 	smallLine.Text = line.Text
 	smallTitle.Text = b.title or ""
