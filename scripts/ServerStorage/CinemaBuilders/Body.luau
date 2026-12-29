@@ -300,7 +300,7 @@ local function build(id, file, at, look, more) -- more: the file with what Specs
 		if p:IsA("MeshPart") then
 			p.DoubleSided = s.soft[p.Name] == true
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
-				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[p.Name] or s.tint[s.soft[p.Name] and "fur" or "skin"]
+				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[p.Name] or s.soft[p.Name] and s.tint.fur or s.tint.skin
 			end
 		end
 		local shine = s.glow and s.glow[p.Name]
