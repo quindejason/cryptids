@@ -244,8 +244,8 @@ return function(kit)
 
 	------------------------------------------------------------ his whole tune. One player is enough, and either place will do
 	local function note(part)
-		return function(n)
-			kit:sound("Bell", part, 0.8, 500, 1.3 * Notes[(n - 1) % 7 + 1])
+		return function(n, _, far)
+			kit:sound("Bell", part, 0.8, far, 1.3 * Notes[(n - 1) % 7 + 1])
 		end
 	end
 	Anywhere.deed(kit, "Play his tune, at the chapel or the school", {

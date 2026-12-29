@@ -164,7 +164,7 @@ local LEVEL = {
 	RunMud = 0.113, RunGrass = 0.128, RunDirt = 0.13, RunSnow = 0.099, RunIce = 0.089, RunWood = 0.133, RunWater = 0.114, RunStone = 0.124, RunMetal = 0.082, RunFloor = 0.12,
 	HideOut = 0.108, HideGo = 0.098, HideGasp = 0.12, HideIn = 0.122, Swing = 0.12, LogDrop = 0.117, FloorCreak = 0.058, GateSqueal = 0.148, Lever = 0.136, HoodSlam = 0.175, Breaker = 0.115,
 	Static = 0.187, DynamiteSet = 0.106, DynamiteBox = 0.122, Plunger = 0.146, FireWhoosh = 0.146, FireOut = 0.157, Pickup = 0.099, RockFall = 0.156, TruckStart = 0.278, Bell = 0.235, Clank = 0.144,
-	Splash = 0.218, Twig = 0.103, Snap = 0.145, Gasp = 0.139, Bones = 0.115, Boom = 0.23, WorkSpark = 0.111, PlankDrop = 0.04, Rustle = 0.092, Crank = 0.102, Ratchet = 0.114, SheetPull = 0.086,
+	Splash = 0.218, Twig = 0.103, Snap = 0.145, Gasp = 0.139, Bones = 0.115, Boom = 0.23, WorkSpark = 0.111, PlankDrop = 0.064, Rustle = 0.092, Crank = 0.102, Ratchet = 0.114, SheetPull = 0.086,
 	Pour = 0.139, Dig = 0.075, Knock = 0.079, FlareLit = 0.172, FuseFit = 0.09, Collapse = 0.217, DoorSafe = 0.129, HouseCreak = 0.16, DinnerBell = 0.175,
 }
 -- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
