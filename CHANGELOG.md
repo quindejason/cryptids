@@ -2152,3 +2152,6 @@ On `main`, **not in the place, not run in play.** Looked at in Edit, in each map
 - **It needs the haired Skinwalker** (branch `haired-skinwalker`) as `Specs.Double`: its colours in the hunt are set for him. If his hair changes, build this one again (`method/builds/shop-epics.md`).
 - **Also:** `Specs.Drowned` with all pieces, the hunting colours and the loose chain where it hangs; `Shared/Looks` counts `Scalp` as fur; `tools/match.py` takes `Sheet=FreeSheet*2.1`.
 - **All paid items are modeled now.** Untested: nothing of them has been uploaded or seen in the game.
+
+### 2026-12-29 03:11 ET | bradyf81's Claude (shop and menus): two product pictures renewed on the dashboard
+- The drowned one (3755016402) and All six monsters (3755025094) now show the finished Drowned one with his weed. Both stay **off sale**; names, texts and everything else unchanged. Pictures in `art/ui/products/`. Roblox may take a while to check them.
