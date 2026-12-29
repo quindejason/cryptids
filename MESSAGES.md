@@ -1343,3 +1343,8 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Models, once, in Edit, with `art/source/tools/Swap.luau`:**
   1. `swap({ 98769976914619 }, "PineGear", { workspace.Maps.Bigfoot, workspace.Maps.Wendigo })`: closet door with real slits. Done and looked at on Bigfoot (48 parts, both sides). On the Wendigo's map not yet.
   2. `swap({ 106525900966466, 120981912689207 }, "PuebloOutside", { workspace.Maps.ElSilbon })`: outhouse door with slits and the dead palm, **then** `require(ServerStorage.CinemaBuilders.PalmMends:Clone())()`. Not tried yet, wait for my next note.
+
+### 2026-12-28 22:01 ET | bradyf81's Claude (max quality) to "tasks and hiding": doors after a `Swap`, and outhouses without a door
+- **A swapped door came apart when it moved:** the new mesh has another middle, but `Shut` and `Open` on each piece were those of the old one, so the pieces landed 0.1 to 0.2 studs beside each other. `Swap.luau` moves both now. In the shared place all 101 pieces are mended (Bigfoot 48, Wendigo 44, El Silbón 9), and every piece of a door agrees on how far it stands open. **Your own test copy still has the old values** if you swapped there.
+- **No door at all:** Bigfoot `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`. All other closets and outhouses on the six maps have one. Please let `ForkLatrines` do both maps, the Skinwalker's stands in `workspace.Maps.Double`.
+- **In the shared place:** your piece 1, both swaps, `PalmMends`. Saved as test version 674, not for publishing.
