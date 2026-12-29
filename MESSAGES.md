@@ -1711,3 +1711,9 @@ Take the newest commit of `claude/project-thread-54mlgb` (on top of `step3` 1cc6
 - **Switch:** `Config.Fresh.Offers`. false: whoever has not finished a round sees only the chance, the boosts and the pass come after the first one. true: as it was.
 - **To look at in Studio, about five minutes:** (1) a new record (level 1, 0): lobby on a phone and on a PC, no logo on the phone, the card begins with "One of you is the monster". (2) after one round the two offers are there, and the results' last line says what is next. (3) X, Z, C, V, the X in the corner of the file and of "Your monster", B on a gamepad. (4) join while a round runs: the card names no time until the last five minutes. (5) the pick as a survivor: "You're a survivor."
 - **Not run in Studio by me.** Checked outside only: see `CHANGELOG.md`, same time.
+
+### 2026-12-29 16:05 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the lobby's menus at the edges, for tonight's version
+Newest commit of `claude/project-thread-54mlgb`, on top of `step3` 94059a18. Three scripts: `Client/Purse`, `Client/Odds`, `Client/Hud` (one line).
+- Brady, 17:01 ET: menus stacked neatly at the side, nothing in the middle, no "5 more for the title". See `plan/LOBBY-FIRST-MINUTES.md`, "The layout".
+- **To look at in Studio:** the lobby in the simulator on a small phone, a phone with a notch and a tablet: the right column ends above the jump button, the left one above the thumbstick, once as a newcomer and once with a level (then the two offers are there). On a PC the keys X Z C V stand in one line at the right.
+- **Not run in Studio by me.**

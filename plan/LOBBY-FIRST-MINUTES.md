@@ -5,17 +5,23 @@ Read from the code of `step3` and from pictures drawn from it at 812 x 375, 667 
 ## What failed, worst first
 | # | Moment | What a stranger saw | Now |
 |---|---|---|---|
-| 1 | First seconds, phone | Logo over the boost, two Robux offers, four large buttons, level, evidence, card, all at once | No logo on a phone. The offers beside the chance come after the first finished round (`Config.Fresh.Offers`). Shop and Inventory large, Case files and Settings small |
+| 1 | First seconds, phone | Logo over the boost, two Robux offers, four large buttons, level, evidence, card, all at once | No logo on a phone. The offers beside the chance come after the first finished round (`Config.Fresh.Offers`). Since 17:00 ET one column at each edge, see below |
 | 2 | Waiting | "THE ARCHIVE IS OPEN", "Opens in 23", then any tip out of seven | "WAITING FOR PLAYERS, 1 more to start", "NEXT ROUND, Starts in 23". First line: "One of you is the monster. Everyone else does the tasks, then escapes." Then the five basics from the start |
 | 3 | Joining while a round runs | "You are in the next one", nothing about when | "It starts when this round ends.", in the last five minutes "It starts in 4 min at most." Only for whoever is not in the round: survivors still never see the time |
 | 4 | The pick | "It's you." for the monster, nothing for everybody else | "You're a survivor." |
-| 5 | Evidence | "0 Evidence" | "Play to earn it, spend it in the Shop". Later the nearest thing: "5 more for the title Believer" |
+| 5 | Evidence | "0 Evidence" | "Play to earn it, spend it in the Shop". Gone once they have some (Brady, 17:01 ET) |
 | 6 | "Looks", a flashlight | Nobody knows that it is what they own | "Inventory", a chest. The page has the same name |
 | 7 | Closing a page | An X at the top right, or "Close" at the bottom | The same X in the same corner. B on a gamepad closes the file too |
 | 8 | The chance | A number without a reason | "Grows every round until it's you" |
 | 9 | The shop, first look | Only Robux prices on a phone | A newcomer's first look opens at the lights, where something for Evidence is in the first row |
-| 10 | After a round | What was earned, not what for | The line under the level says what is next |
 | 11 | PC, the odds menu | "R$ 299" lay under the waiting card | The price has a line of its own |
+
+## The layout (Brady, 29 Dec, 17:01 ET)
+*"the lobby menu on mobile or anything shouldn't have these things leaking into the center of their screen and should instead be neatly stacked on the side"*. And: no line about how much is missing until the next thing, *"that's not necessary, but before they earn any the text that explains how to earn it is good"*.
+- **Right edge, `Client/Purse`:** one column, 196 wide (168 on a phone): level, Evidence, Shop, Inventory, Case files, Settings, 52 high each, pictures under pictures, words under words. `stack()` makes it as large as fits over Roblox's jump button.
+- **Left edge, `Client/Odds`:** the chance, and the two offers under it. On a phone low rows of 58 without the quiet line, between Roblox's buttons and the thumbstick.
+- **Bottom:** only the waiting card, on a phone 10 from the edge.
+- Drawn and looked at: 667 x 375, 812 x 375, 932 x 430, 1024 x 768 (touch), 1366 x 768, 1920 x 1080.
 
 ## Compared with others
 - Roblox's own guide: people leave within minutes when they don't know what to do; show only what is needed now, visuals over words, and what comes next after the first loop. [Onboarding](https://create.roblox.com/docs/production/game-design/onboarding-techniques.md), [retention](https://create.roblox.com/docs/production/analytics/retention.md)

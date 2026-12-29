@@ -7,8 +7,8 @@
      Nothing of this is in the shop, and nothing of the shop is here. The group has its own notice in the hall (Client/Hall).
      Every number comes from the server (Game/Odds), and it is the one the draw uses. Roblox wants to see before every purchase what it
      changes, in numbers: that is "12.5% > 15.2%". Don't take it away while something is for sale.
-     Ivory letters straight on the picture and photographs, no boxes. On a phone the rows stand beside the chance instead of under it, so that
-     the thumbstick stays free. Whoever owns the pass has a small sign over their head in the lobby, so that the others know why.
+     Ivory letters straight on the picture and photographs, no boxes. ONE column at the left edge, on every screen: beside the chance the rows
+     reached the middle of a phone (Brady, 29 Dec 2026: "neatly stacked on the side"). On a phone they are low, without the quiet line, and end over the thumbstick. Whoever owns the pass has a small sign over their head in the lobby, so that the others know why.
        Odds.row(order, picture, icon, pressed)   one more row. Returns set(shown, title, big, small, robux, on)
        Odds.now()                                what the server said last, or nil (for the notice in the hall)
        Odds.short(x)                             0.182 as "18.2%" ]]
@@ -25,7 +25,9 @@ local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Odds")
 local Odds = {}
 local ROBUX = utf8.char(0xE002)
 local Left = Enum.TextXAlignment.Left
-local WIDE, ROW = 340, 104
+local WIDE, ROW = 300, 92 -- a row. On a phone:
+local LOW = { Wide = 236, Row = 58 }
+local looks = {} -- how each row is laid out: called with true on a phone
 local now -- what the server said last
 local price = {} -- each boost: what this player would pay, or nil
 local shown -- the chance as it stands on the screen: it runs to the new one
@@ -46,33 +48,34 @@ local panel = View.frame(gui, { Size = UDim2.fromOffset(0, 0), AutomaticSize = E
 local scale = View.make("UIScale", {}, panel)
 local flow = View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 14) }, panel)
 local head = View.frame(panel, { LayoutOrder = 1, Size = UDim2.fromOffset(WIDE, 128) })
-View.tag(head, 18, { Size = UDim2.new(1, 0, 0, 24), TextXAlignment = Left, TextTransparency = 0.12, TextWrapped = false, Text = "Your chance to be the monster" })
+local title = View.tag(head, 18, { Size = UDim2.new(1, 0, 0, 24), TextXAlignment = Left, TextTransparency = 0.12, TextWrapped = false, Text = "Your chance to be the monster" })
 local big = View.say(head, 76, { Position = UDim2.fromOffset(-3, 22), Size = UDim2.new(1, 0, 0, 78), TextXAlignment = Left, TextWrapped = false })
 local under = View.tag(head, 18, { Position = UDim2.fromOffset(0, 101), Size = UDim2.new(1, 0, 0, 26), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false })
 local rows = View.frame(panel, { LayoutOrder = 2, Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y })
-View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, rows)
+local rowFlow = View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, rows)
 
 local function fit()
 	local size = workspace.CurrentCamera.ViewportSize
 	local touch = View.touch()
+	head.Size = touch and UDim2.fromOffset(LOW.Wide, 92) or UDim2.fromOffset(WIDE, 122)
+	title.TextSize, big.TextSize, under.TextSize = touch and 17 or 18, touch and 46 or 72, touch and 15 or 17
+	big.Position, big.Size = UDim2.fromOffset(-2, touch and 21 or 22), UDim2.new(1, 0, 0, touch and 48 or 74)
+	under.Position = UDim2.fromOffset(0, touch and 69 or 96)
+	flow.Padding, rowFlow.Padding = UDim.new(0, touch and 6 or 14), UDim.new(0, touch and 4 or 8)
+	rows.Size = UDim2.fromOffset(touch and LOW.Wide or WIDE, 0)
+	for _, lay in looks do
+		lay(touch)
+	end
 	if touch then
-		scale.Scale = math.clamp(math.min(size.Y / 540, size.X / 1150), 0.68, 1.6)
-		flow.FillDirection, flow.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 0)
-		head.Size = UDim2.fromOffset(250, 128)
-		big.TextSize = 62
-		under.Position, under.TextWrapped, under.Size = UDim2.fromOffset(0, 90), true, UDim2.fromOffset(236, 48)
-		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(16, 62) -- under Roblox's own buttons, over the thumbstick
-		dusk.Size = UDim2.fromScale(0.62, 1)
+		local stick = math.min(size.X, size.Y) > 500 and 260 or 140 -- what Roblox's thumbstick takes at the bottom
+		scale.Scale = math.clamp((size.Y - 58 - stick) / (92 + 6 + LOW.Row * 2 + 4), 0.6, 1.2)
+		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(14, 58) -- under Roblox's own buttons, over the thumbstick
 	else
 		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.8, 2.6) -- no limit a 4K screen would reach
-		flow.FillDirection, flow.Padding = Enum.FillDirection.Vertical, UDim.new(0, 14)
-		head.Size = UDim2.fromOffset(WIDE, 128)
-		big.TextSize = 76
-		under.Position, under.TextWrapped, under.Size = UDim2.fromOffset(0, 101), false, UDim2.new(1, 0, 0, 26)
 		-- at the bottom: Roblox's chat and Discord's list of voices lie on the upper left (Brady, 29 Dec 2026)
-		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(24 * scale.Scale), 1, -math.round(30 * scale.Scale))
-		dusk.Size = UDim2.fromScale(0.44, 1)
+		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(20 * scale.Scale), 1, -math.round(26 * scale.Scale))
 	end
+	dusk.Size = UDim2.fromScale(0.34, 1)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(fit)
@@ -83,18 +86,35 @@ fit()
 function Odds.row(order, picture, icon, pressed)
 	local b = View.make("TextButton", { Name = "Row" .. order, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(WIDE, ROW), LayoutOrder = order, Visible = false }, rows)
 	local tilt = order % 2 == 0 and 1.6 or -1.6
-	local photo = View.frame(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(48, ROW / 2), Size = UDim2.fromOffset(92, 92), Rotation = tilt, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0 })
+	local photo = View.frame(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(42, ROW / 2), Size = UDim2.fromOffset(80, 80), Rotation = tilt, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0 })
 	local near = View.make("UIScale", {}, photo)
 	local inside
 	if picture then
 		inside = View.image(photo, picture, { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8) })
 	else
 		photo.BackgroundTransparency = 1
-		inside = View.icon(photo, icon, 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		inside = View.icon(photo, icon, 60, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 	end
 	local title = View.say(b, 24, { Position = UDim2.fromOffset(110, 8), Size = UDim2.new(1, -110, 0, 28), TextXAlignment = Left, TextWrapped = false, RichText = true })
 	local what = View.say(b, 21, { Position = UDim2.fromOffset(110, 37), Size = UDim2.new(1, -110, 0, 26), TextXAlignment = Left, TextWrapped = false })
 	local line = View.tag(b, 18, { Position = UDim2.fromOffset(110, 64), Size = UDim2.new(1, -110, 0, 40), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top })
+	local low, strongs = false, true
+	local function lay(to) -- to: a phone
+		if to ~= nil then
+			low = to
+		end
+		local x = low and 62 or 96
+		b.Size = UDim2.fromOffset(low and LOW.Wide or WIDE, low and LOW.Row or ROW)
+		photo.Size, photo.Position = UDim2.fromOffset(low and 50 or 80, low and 50 or 80), UDim2.fromOffset(low and 27 or 42, (low and LOW.Row or ROW) / 2)
+		title.TextSize, what.TextSize, line.TextSize = low and 19 or 22, low and 17 or 19, low and 15 or 16
+		title.Position, title.Size = UDim2.fromOffset(x, low and 5 or 2), UDim2.new(1, -x, 0, 26)
+		what.Position, what.Size = UDim2.fromOffset(x, low and 29 or 28), UDim2.new(1, -x, 0, 24)
+		line.Position = UDim2.fromOffset(x, strongs and 52 or low and 29 or 30)
+		line.Size = UDim2.new(1, -x, 0, 40)
+		line.Visible = not (low and strongs) -- there the name, the numbers and the price have to do
+	end
+	looks[order] = lay
+	lay(View.touch())
 	local over = false
 	local function light()
 		local on = b.Active
@@ -143,8 +163,8 @@ function Odds.row(order, picture, icon, pressed)
 		end
 		title.Text = text .. (robux and '<font transparency="0.25">   ' .. ROBUX .. robux .. "</font>" or "")
 		what.Text, line.Text = strong, quiet
-		what.Visible = strong ~= ""
-		line.Position, line.Size = UDim2.fromOffset(110, strong ~= "" and 64 or 38), UDim2.new(1, -110, 0, strong ~= "" and 40 or 66)
+		what.Visible, strongs = strong ~= "", strong ~= ""
+		lay()
 		if was ~= on then
 			was = on
 			light()

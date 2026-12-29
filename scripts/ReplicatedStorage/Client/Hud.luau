@@ -587,6 +587,7 @@ function Hud.step(dt)
 			p.Visible = false
 		end
 	end
+	lobby.Position = UDim2.new(0.5, 0, 1, View.touch() and -10 or -30) -- on a phone as low as it goes: the middle stays free (Brady, 29 Dec 2026)
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)

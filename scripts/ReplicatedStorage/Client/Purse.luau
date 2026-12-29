@@ -67,19 +67,23 @@ local function bar(parent, x, y, w, h)
 	return View.frame(back, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.1 }), back
 end
 
--- The lobby's right side: ivory letters and pictures straight on the picture, no boxes (Brady, 26 Dec, ART_DIRECTION)
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -30, 0.46, 0), Size = UDim2.fromOffset(264, 366), Visible = false }))
+-- The lobby's right side: ivory letters and pictures straight on the picture, no boxes (Brady, 26 Dec, ART_DIRECTION). ONE column at the edge, pictures under pictures and
+-- words under words, so that the middle of the screen stays free (Brady, 29 Dec 2026: "shouldn't have these things leaking into the center of their screen and should instead be
+-- neatly stacked on the side"). It was two and two, 264 wide.
+local COLUMN, HEAD, HINT, ENTRY = 196, 78, 44, 52 -- how wide; level and Evidence; what Evidence is for; one button
+local NARROW = 168 -- the column on a phone, where no keys stand at its end
+local WORDS = 56 -- where the words begin, right of the pictures
+local panel = View.frame(gui, { Size = UDim2.fromOffset(COLUMN, HEAD + ENTRY * 4), Visible = false })
+local panelScale = View.make("UIScale", {}, panel)
 View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Left", 40, 0.08)
-local levelText = View.say(panel, 38, { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(264, 44), TextXAlignment = Right, TextWrapped = false })
-local levelTrack = View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(264, 50), Size = UDim2.fromOffset(220, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
+local levelText = View.say(panel, 28, { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -4, 0, 32), TextXAlignment = Left, TextWrapped = false })
+local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(4, 35), Size = UDim2.new(1, -4, 0, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
-local moneyLine = View.frame(panel, { Position = UDim2.fromOffset(0, 62), Size = UDim2.fromOffset(264, 38) })
-View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, moneyLine)
-View.image(moneyLine, View.Art.Evidence, { Size = UDim2.fromOffset(38, 38) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
-local money = View.tag(moneyLine, 24, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34), TextXAlignment = Right, TextTransparency = 0.1, TextWrapped = false })
--- What Evidence is for: a newcomer reads where it comes from and where it goes, everybody else how far the next thing is (Brady, 29 Dec 2026: "self explanatory")
-local goalLine = View.tag(panel, 17, { Position = UDim2.fromOffset(-76, 99), Size = UDim2.fromOffset(340, 24), TextXAlignment = Right, TextTransparency = 0.2, TextWrapped = false })
--- The ways into the file: a large picture each, one word under it and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
+View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
+local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size = UDim2.new(1, -WORDS, 0, 32), TextXAlignment = Left, TextTransparency = 0.1, TextWrapped = false })
+-- What Evidence is for, only until they have the first of it (Brady, 29 Dec 2026: "before they earn any the text that explains how to earn it is good"; no line about the next thing)
+local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
+-- The ways into the file: a picture each, its word and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
 -- "change the keybinds for lobby menus", "add a lobby menu for robux shop as well and some other thing"; 28 Dec: a settings menu, icons on the buttons).
 local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
 local entries = {}
@@ -110,12 +114,43 @@ local function way(parent, e, y) -- one way in: its picture, its words, its key
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
-local function big(e, x, y, on, little) -- one of the four, or a choice on another card: 76 of picture, 50 for the ones nobody needs at first (little). Under the mouse it comes nearer, pressed it gives
-	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, little and 92 or 124) }, on or panel)
-	local sign = View.icon(b, e[4], little and 50 or 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(64, little and 32 or 44) })
+local function big(e, x, y, on) -- a choice on a card: 76 of picture. Under the mouse it comes nearer, pressed it gives
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, on)
+	local sign = View.icon(b, e[4], 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(64, 44) })
 	local near = View.make("UIScale", {}, sign)
-	local text = View.say(b, little and 20 or 23, { Position = UDim2.fromOffset(0, little and 60 or 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
-	local cap, setKey = View.key(b, little and 22 or 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(little and 112 or 122, 2) })
+	local text = View.say(b, 23, { Position = UDim2.fromOffset(0, 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
+	local cap, setKey = View.key(b, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(122, 2) })
+	local function over(on)
+		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
+		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
+		text.TextTransparency = on and 0 or 0.08
+	end
+	over(false)
+	b.MouseEnter:Connect(function()
+		over(true)
+		Sounds.play("Type", 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		over(false)
+	end)
+	b.SelectionGained:Connect(function()
+		over(true)
+	end)
+	b.SelectionLost:Connect(function()
+		over(false)
+	end)
+	b.Activated:Connect(function()
+		near.Scale = 0.86
+		over(View.touch() == false)
+	end)
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
+end
+local function entry(e) -- one of the four in the column: the whole width of it can be pressed
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, ENTRY) }, panel)
+	local sign = View.icon(b, e[4], 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, ENTRY / 2) })
+	local near = View.make("UIScale", {}, sign)
+	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
+	local cap, setKey = View.key(b, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
 		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
@@ -142,7 +177,24 @@ local function big(e, x, y, on, little) -- one of the four, or a choice on anoth
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
 for i, e in ENTRIES do
-	entries[i] = big(e, (i - 1) % 2 * 136, i > 2 and 268 or 134, nil, i > 2)
+	entries[i] = entry(e)
+end
+local function stack() -- where the column stands and how large it is, every frame it is seen
+	local size, touch = gui.AbsoluteSize, View.touch()
+	local top = HEAD + (earnLine.Visible and HINT or 0)
+	local high = top + ENTRY * #entries
+	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
+	for i, e in entries do
+		e.button.Position = UDim2.fromOffset(0, top + (i - 1) * ENTRY)
+	end
+	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
+		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
+		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, 1.2)
+		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
+	else
+		panelScale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.72, 2.6)
+		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)
+	end
 end
 -- Whoever only watches a round has one of them: tonight's file (Brady, 28 Dec: "to the lobby or while spectating")
 local peek = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 30, 0.43, 0), Size = UDim2.fromOffset(250, 41), Visible = false }))
@@ -1223,18 +1275,6 @@ do
 	end)
 end
 
--- The cheapest thing for Evidence they haven't got: "20 more for the title Night shift". nil: they have it all
-local WHAT = { Lights = "light", Monsters = "monster look", Catches = "catch", Titles = "title" }
-local function nextGoal(purse)
-	local best
-	for _, look in Looks.list do
-		if look.Cost and not mine.owns[look.Key] and (not best or look.Cost < best.Cost) then
-			best = look
-		end
-	end
-	return best and (purse >= best.Cost and "You can get something in the Shop" or best.Cost - purse .. " more for the " .. WHAT[best.Kind] .. " " .. best.Name)
-end
-
 local had = {}
 function Purse.draw()
 	if not mine then
@@ -1243,7 +1283,7 @@ function Purse.draw()
 	levelText.Text = "Level " .. mine.level
 	levelBar.Size = UDim2.fromScale(math.clamp(mine.into / mine.need, 0, 1), 1)
 	money.Text = mine.purse .. " " .. P.Money
-	goalLine.Text = View.fresh and "Play to earn it, spend it in the Shop" or nextGoal(mine.purse) or ""
+	earnLine.Visible = View.fresh == true or mine.purse == 0 and next(mine.owns) == nil
 	if (page == "Looks" and drawer == "Packs") then
 		drawer = "Lights"
 	end
@@ -1446,10 +1486,6 @@ local function report(t)
 			text ..= "     New: " .. Looks.get(new).Name
 		end
 	end
-	if f >= 1 and tonight.levels == 0 and not tonight.half and mine then -- what the next round is for
-		local goal = nextGoal(tonight.purse)
-		text ..= goal and "     " .. goal or ""
-	end
 	lower.Text = tonight.half and text .. "     Two players: half" or text
 	if said and level > said then
 		Sounds.play("Stamp", 0.8)
@@ -1546,8 +1582,9 @@ function Purse.step()
 	-- The entries at the right, the odds at the left (Brady, 28 Dec 2026). While watching, the hint is at the bottom left, clear of Roblox's chat and
 	-- of Discord's list of voices, which lie on the upper left (Brady, 29 Dec 2026); on a phone a little above the middle, clear of the thumbstick
 	local touch = View.touch()
-	panel.AnchorPoint = Vector2.new(1, touch and 0 or 0.5)
-	panel.Position = touch and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
+	if panel.Visible then
+		stack()
+	end
 	peek.AnchorPoint, peek.Position = Vector2.new(0, touch and 0.5 or 1), touch and UDim2.new(0, 24, 0.38, 0) or UDim2.new(0, 28, 1, -28)
 	for i, e in entries do
 		e.cap.Visible = not View.touch() and (not pad or i == 1)
