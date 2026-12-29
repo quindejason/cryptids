@@ -12,7 +12,7 @@ local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
-local FACED, PULLED = 0.3, 0.7 -- and for whoever is caught: first a moment of its face in their own eyes, then out
+local FACED, PULLED = { Bigfoot = 0, Krampus = 0 }, 0.7 -- and for whoever is caught: first 0.3 s of its face in their own eyes, then out. Of these two they would see nothing but fur
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
 local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
@@ -23,6 +23,7 @@ local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalk
 local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local LEAST = 13 -- never nearer than this in the open: the Skinwalker is small, but he lifts them up and raises his hand to 9.5 studs, and the picture cut both off (29 Dec 2026)
+local AWAY = { Krampus = 1.2, Wendigo = 0.88 } -- Krampus lifts them over his head: from nearer the picture holds that or his feet. The Wendigo has them on the ground before him
 local HIGH = { "Head", "LeftHand", "RightHand" } -- what has to stay below the top edge
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -37,7 +38,8 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.24, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
+local EDGE = { Double = 3.4, Wendigo = 1.8 } -- and more from behind, or he is a hole in the night
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
@@ -48,7 +50,7 @@ local function lit(much, mid, monster)
 	if much > 0 then
 		local id = monster and monster:GetAttribute("CryptidId")
 		much *= BRIGHT[id] or 1
-		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
+		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much * (EDGE[id] or 1)
 		local cf = workspace.CurrentCamera.CFrame
 		key.Position = CLOSE[id] and mid - cf.LookVector * 5 - cf.RightVector * 3 + Vector3.new(0, 5, 0) or cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
 		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
@@ -177,7 +179,7 @@ local function begin(char, them, prey) -- prey: it is seen by the one who is cau
 	local root = char.PrimaryPart
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local base = math.atan2(-look.X, -look.Z)
-	local far = math.max(LEAST, FAR * char:GetScale())
+	local far = math.max(LEAST, FAR * char:GetScale()) * (AWAY[char:GetAttribute("CryptidId")] or 1)
 	ray.FilterDescendantsInstances = { View.actors(), char }
 	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
 	local camera = workspace.CurrentCamera
@@ -270,7 +272,7 @@ end
 -- The same for whoever is caught. Written only when it changes: in his sack Client/Bodies takes them out of the picture, and that has to stay so.
 local function mine(char, from)
 	local near = math.huge
-	for _, name in { "Head", "UpperTorso" } do
+	for _, name in { "Head", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" } do -- a raised hand filled the picture on the way out
 		local p = char:FindFirstChild(name)
 		if p then
 			local at, half = p.CFrame:PointToObjectSpace(from), p.Size / 2
@@ -365,10 +367,11 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
 		-- closer at once, or it would be in the wall; further away again slowly
 		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
-		if prey and t < FACED then
+		local waits = prey and (FACED[killer:GetAttribute("CryptidId")] or 0.3) or 0
+		if t < waits then
 			shot.from, shot.fov = camera.CFrame, camera.FieldOfView
 		end
-		local k = smooth((t - (prey and FACED or 0)) / out)
+		local k = smooth((t - waits) / out)
 		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
 		-- it turns towards how it will look from there. Looking at them all the way whipped it round while it was still close to them
 		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(turned, k)

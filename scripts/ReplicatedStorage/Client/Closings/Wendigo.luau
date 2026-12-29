@@ -108,7 +108,7 @@ function Films.Lost(stage)
 	him.settle(1)
 	local eye = stage.at(X - 15.5, 5.4, 26)
 	stage.lamp(Color3.fromRGB(150, 176, 224), 34, 1, stage.at(X - 9, 13, 25))
-	local face, _, shine = stage.lamp(Color3.fromRGB(255, 196, 120), 15, 1.6, stage.at(X, 8, 6)) -- the last window
+	local face, _, shine = stage.lamp(Color3.fromRGB(255, 196, 120), 15, 1, stage.at(X, 8.6, 6)) -- the last window
 	local out, last = 0, false
 	local cue = stage.cues({
 		{ WALK + 0.1, function()

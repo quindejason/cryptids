@@ -90,13 +90,13 @@ end
 
 function Flood:write(level)
 	local liquid = copy(self.was)
+	local under = self.low ~= nil and level < self.low - 0.01 -- lower than the water that was built (only a film does that): then that goes down too, or patches of it stay behind
 	for _, c in self.cells do
 		local i, k = c[1], c[2]
 		for j = 1, ROWS do
 			local low = BOTTOM + (j - 1) * 4
-			if (level - low) / 4 > LEAST and self.solid[i][j][k] < 1 then
-				liquid[i][j][k] = math.max(liquid[i][j][k], math.min((level - low) / 4, 1))
-			end
+			local fill = (level - low) / 4 > LEAST and self.solid[i][j][k] < 1 and math.min((level - low) / 4, 1) or 0
+			liquid[i][j][k] = under and fill or math.max(liquid[i][j][k], fill)
 		end
 	end
 	self.level = level
@@ -177,6 +177,7 @@ function Flood.watch()
 				table.insert(n, tonumber(v))
 			end
 			local flood = Flood.new(map:GetAttribute("Centre") or map.WorldPivot.Position, { n[1], n[2], n[3], n[4] }, { { n[5], n[6] } }, n[7])
+			flood.low = n[8]
 			flood:set(n[7])
 			table.insert(Flood.now, { flood = flood, top = n[7], low = n[8] })
 		end

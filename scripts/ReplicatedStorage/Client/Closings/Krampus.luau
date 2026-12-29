@@ -189,19 +189,28 @@ function Films.Lost(stage)
 	local him = stage.actor(on(0), on(1))
 	local basket = him.model:FindFirstChild("Basket", true)
 	him.settle(1)
-	-- they look over its rim: head and shoulders, the rest is in there
+	-- they look over its rim. Only the head and what is on it: the body lay limp when it was copied and straightens itself afterwards, so a head measured on it hung in the air
+	-- beside the basket (29 Dec 2026)
 	local inside = {}
 	for i, m in basket and stage.caught(3) or {} do
-		for _, d in m:GetDescendants() do
-			if (d:IsA("BasePart") or d:IsA("Decal")) and not (d.Name == "Head" or d.Name == "face" or d:FindFirstAncestorOfClass("Accessory")) then
-				d.LocalTransparencyModifier = 1
-			end
-		end
 		local head = m:FindFirstChild("Head")
 		if head then
+			local pieces = { { head, CFrame.identity } }
+			for _, d in m:GetChildren() do
+				local handle = d:IsA("Accessory") and d:FindFirstChild("Handle")
+				local weld = handle and handle:FindFirstChildWhichIsA("Weld")
+				if weld and (weld.Part0 == head or weld.Part1 == head) then
+					table.insert(pieces, { handle, head.CFrame:ToObjectSpace(handle.CFrame) })
+				elseif d ~= head and (d:IsA("BasePart") or d:IsA("Accessory")) then
+					d:Destroy()
+				end
+			end
+			for _, one in pieces do
+				one[1].Anchored = true
+			end
 			local w = basket.Size
 			local seat = CF((i - 2) * w.X * 0.24, w.Y * 0.5 + head.Size.Y * (0.25 + 0.12 * (i % 2)), (i % 2 - 0.5) * w.Z * 0.22) * ANG(math.rad(14), math.rad(180 + (i - 2) * 24), math.rad((i - 2) * 12))
-			table.insert(inside, { m, m:GetPivot():ToObjectSpace(head.CFrame):Inverse(), seat, i })
+			table.insert(inside, { pieces, seat, i })
 			m.Parent = workspace
 		end
 	end
@@ -219,7 +228,7 @@ function Films.Lost(stage)
 		{ 6.1, function() -- the last lamp
 			flame.Transparency, flame.PointLight.Enabled = 1, false
 			Sounds.at("FireOut", flame.Position, 0.8, 200)
-			shine(0.75)
+			shine(1.5)
 		end },
 	})
 	Sounds.at("BellsWalk", on(0), 0.6, 300)
@@ -249,11 +258,14 @@ function Films.Lost(stage)
 		moon.Position = p - side * 7 + out * 4 + V3(0, 8, 0)
 		rim.Position = p + side * 6 + out * 5 + V3(0, 9, 0)
 		for _, m in inside do
-			local sway = ANG(0.05 * math.sin(t * 5 + m[4]), 0, 0.07 * math.sin(t * 2.6 + m[4] * 2))
-			m[1]:PivotTo(basket.CFrame * m[3] * sway * m[2])
+			local place = basket.CFrame * m[2] * ANG(0.05 * math.sin(t * 5 + m[3]), 0, 0.07 * math.sin(t * 2.6 + m[3] * 2))
+			for _, one in m[1] do
+				one[1].CFrame = place * one[2]
+			end
 		end
 		local k = ramp(t, 0, 5.6)
-		return CFrame.lookAt(eye + side * 2.4 * k + out * 0.5 * k, at + out * (4.6 + 0.7 * k) + side * 12 + V3(0, 4 + 0.7 * k, 0))
+		local near = ramp(t, 2.6, 5.6) -- and after him, so that his face is big enough when he turns round
+		return CFrame.lookAt(eye + side * (2.4 * k + 8 * near) + out * 0.5 * k + V3(0, 0.6 * near, 0), at + out * (4.6 + 0.7 * k + 0.4 * near) + side * (12 + 3 * near) + V3(0, 4 + 0.7 * k + 0.6 * near, 0))
 	end)
 end
 
