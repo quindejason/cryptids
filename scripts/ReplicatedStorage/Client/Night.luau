@@ -192,6 +192,7 @@ end
 local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
 local GLOW = 1.3
+local NEAR = 0.45 -- how much of it falls on a task in your hands
 local function shine(eye, on, strong, dt)
 	local want = 0
 	for _, m in on and View.actors("Cryptid") or {} do
@@ -200,6 +201,12 @@ local function shine(eye, on, strong, dt)
 			want = math.clamp((20 - to.Magnitude) / 8, 0, 1)
 			glow.CFrame = eye * CFrame.new(-1.6, 0.6, -math.min(3.4, to.Magnitude * 0.3)) -- away from the lamp in your own hand, or that turns pale
 		end
+	end
+	-- The same with your work: a box on a pole in the shade stayed black an arm's length from the lamp, its two joints with it (seen 28 Dec 2026)
+	local me = View.char()
+	if want == 0 and on and me and me:GetAttribute("Working") then
+		want = NEAR
+		glow.CFrame = eye * CFrame.new(-0.9, 0.7, -1.4)
 	end
 	glowLight.Brightness = View.ease(glowLight.Brightness, want * GLOW * strong, 10, dt)
 	local parent = glowLight.Brightness > 0.01 and workspace or nil
