@@ -2027,7 +2027,7 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
 - **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
 
-## 29 Dec 2026, 00:50 ET. Tasks fill by themselves, checks speed them up (Brady's Claude, "tasks and hiding"). On a branch, not played yet
+## 29 Dec 2026, 00:42 ET. Tasks fill by themselves, checks speed them up (Brady's Claude, "tasks and hiding"). On a branch, not played yet
 - Brady, 00:37 to 00:40 ET. Replaces what a check was worth in the entry above. The bar of a task fills by itself in 92 s (4 x 23), and a check fills 7.5, 5 or 3.75 % at once, a miss takes 2.5 %. His first numbers were twice that; with those, 23 s would have meant a check every 3 s. Meant: 23 s with half good, 40 % fine, 10 % perfect; one or two misses a task. Finals: 1 minute with the same mix, 4 minutes by themselves.
 - Nobody has to press. A check that goes by is no miss, the needle lies at the bottom until somebody lifts it and slips only in the red. The line on the screen begins with "Faster:". The bar beside the dial is larger and glides.
 - Who presses nothing for 20 s (was 7) makes room for the next one at a task that only one can do.
