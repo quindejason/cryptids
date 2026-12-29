@@ -70,7 +70,7 @@ function R.server()
 	for _, n in { "Hand", "SwingBench", "ChainBench" } do
 		require(tools[n]:Clone()).server()
 	end
-	for _, n in { "Ears", "VaultMap", "WorkBench" } do
+	for _, n in { "Ears", "VaultMap", "WorkBench", "HideBench" } do
 		tools[n]:Clone().Parent = ReplicatedStorage
 	end
 	local told = Instance.new("StringValue")
