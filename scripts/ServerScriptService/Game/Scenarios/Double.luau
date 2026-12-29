@@ -86,6 +86,7 @@ return function(kit)
 				table.remove(list, i)
 			end
 		end
+		list = Anywhere.far(list, many[kind] + 1) -- one more than needed: they must also stand apart from each other
 		local score = {}
 		for _, p in list do
 			score[p] = away(p.Position, middle) + kit.rng:NextNumber(0, 110)

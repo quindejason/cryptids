@@ -10,6 +10,7 @@ local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Calls = require(Game.Calls)
 local Combat = require(Game.Combat)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Hearth = require(Game.Hearth)
 local Leave = require(Game.Leave)
 local Roosts = require(Game.Roosts)
@@ -68,12 +69,7 @@ return function(kit)
 	end
 	local count = math.min(need + jobs.spares, #signals)
 	do
-		local pool = {}
-		for _, fire in signals do
-			if away(fire.Position, middle) > HOME then
-				table.insert(pool, fire)
-			end
-		end
+		local pool = Anywhere.far(signals, count)
 		local fire = table.remove(pool, kit.rng:NextInteger(1, #pool))
 		while fire do
 			unlit[fire] = true
@@ -203,15 +199,25 @@ return function(kit)
 		lose(place)
 	end
 	local ROOM = Vector3.new(7, 5, 5)
+	local home = Config.Start.Far
 	local function only(p) -- not where they begin, not beside the train and not at a fire
 		for _, fire in signals do
 			if away(fire.Position, p) < FIRE then
 				return false
 			end
 		end
-		return away(p, middle) > HOME and math.abs(p.Z - car.Z) > 30
+		return away(p, middle) > home and math.abs(p.Z - car.Z) > 30
 	end
-	for i, cf in Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP }) do
+	local found = Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP })
+	if #found < many - #lost then -- not enough room that far out
+		home = HOME
+		local near = table.clone(taken)
+		for _, cf in found do
+			table.insert(near, cf.Position)
+		end
+		table.move(Spots.find(kit, many - #lost - #found, { apart = 50, taken = near, only = only, size = ROOM, lies = HEAP }), 1, many, #found + 1, found)
+	end
+	for i, cf in found do
 		-- one in the snow, one curled up on it, one who walks in circles, and again (Brady, 29 Dec 2026: "like dig them out, or they should be curled up in a ball on the
 		-- ground and you have to help them up or convince them to go")
 		local kind = ({ "Buried", "Curled", "Wandering" })[(i - 1) % 3 + 1]

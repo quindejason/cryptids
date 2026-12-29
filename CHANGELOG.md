@@ -2210,3 +2210,10 @@ On `main`, **not in the place, not run in play.**
 
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | More places to hide: the edit step
 - `CinemaBuilders/MoreHides` (new, one map at a time: `require(ServerStorage.CinemaBuilders.MoreHides:Clone())("Wendigo")`). It copies hiding places a map already has to free, level ground where work, a last place or a start had fewer than two within 65 studs. At most: Wendigo 9 (six roots are gone there), Double 6, El Silbón 5, Yeti 5, Krampus 4, Bigfoot 3. Not run yet.
+
+### 2026-12-29 05:02 ET | bradyf81's Claude (tasks and hiding) | tasks can be begun while the monster sleeps
+- **Why:** Brady, 04:23 ET: friends didn't like being refused ("Not yet. Spread out..."); tasks should lie so far from the start that the monster wakes about when somebody gets to the first.
+- **Game/Kit:** nobody is refused any more. **Config.Times.HeadStart** 25 -> 17 s. Not 15: the monster's card and the survivors' lessons (7.5 + 6.5 s and the breaks) need about 16.
+- **Config.Start.Far = 140 studs:** Game/Anywhere.far keeps tonight's places at least that far from the start. Where a map has too few, the nearest go first. All six scenarios use it.
+- **Worked out from the maps' coordinates (straight line), all starts, also the small parts:** enough places everywhere for up to five survivors but for a few at 98 to 139 studs; with seven El Silbon's nearest bone lies at 101 and the Yeti's nearest slide at 99 to 122. Nothing had to be moved.
+- **New DevTools/Ways:** the same on foot and in seconds. **Not run in Studio yet.**

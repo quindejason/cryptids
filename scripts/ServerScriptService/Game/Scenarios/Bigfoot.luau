@@ -97,16 +97,20 @@ return function(kit)
 		while props:FindFirstChild(name .. #all + 1) do
 			table.insert(all, #all + 1)
 		end
-		local groups = {}
-		local function add(from, group, far)
-			if #group == math.min(many, #all) then
-				table.insert(groups, { group, far })
+		local groups, far = {}, {}
+		for _, i in all do
+			table.insert(far, props[name .. i])
+		end
+		far = Anywhere.far(far, many)
+		local function add(from, group, way)
+			if #group == math.min(many, #far) then
+				table.insert(groups, { group, way })
 				return
 			end
-			for i = from, #all do
+			for i = from, #far do
 				local more = table.clone(group)
-				table.insert(more, i)
-				add(i + 1, more, far + away(props[name .. i].Position, middle))
+				table.insert(more, tonumber(string.match(far[i].Name, "%d+$")))
+				add(i + 1, more, way + away(far[i].Position, middle))
 			end
 		end
 		add(1, {}, 0)

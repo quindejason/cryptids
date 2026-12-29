@@ -152,7 +152,6 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (o.role or not (job or o.counts) or State:GetAttribute("Phase") ~= "HeadStart") -- nobody begins before the monster is out there
 			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
@@ -163,8 +162,6 @@ function Kit:task(part, o)
 				Purse.job(t, actor)
 			end
 			o.done(actor)
-		elseif t.active and (job or o.counts) and State:GetAttribute("Phase") == "HeadStart" and actor.role == "Survivor" and not o.role then
-			self:hint(actor, "Not yet. Spread out, it wakes in a moment")
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then

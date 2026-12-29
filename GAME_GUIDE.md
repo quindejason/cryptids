@@ -97,7 +97,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Pick | 4.6 s | The archive loses its power and one player is taken |
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
-| Head start | 25 s (10 in Studio) | The cryptid is held back |
+| Head start | 17 s (10 in Studio), tasks can be begun at once | The cryptid is held back |
 | Hunt | 8 to 12 minutes at the most, by lobby size (`Config.Length`, 29 Dec) | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 

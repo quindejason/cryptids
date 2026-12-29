@@ -17,7 +17,7 @@ Config.Times = {
 	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
-	HeadStart = 25,
+	HeadStart = 17, -- about as long as the way to the first task (Config.Start.Far). Whoever is the monster reads its card meanwhile, survivors theirs: together those take 16 s
 	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
@@ -26,6 +26,11 @@ if RunService:IsStudio() then
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
 end
+
+-- Brady, 29 Dec 2026: "My friends don't like that u can't do tasks while the monster sleeps, so maybe make it so that tasks are placed further from spawn ... because the monster
+-- spawns by the time u reach ur first task or pretty close to then". So nobody is refused any more, and tonight's tasks lie at least so many studs from where the survivors start:
+-- 9 to 12 s of running. Where a map hasn't got enough of them, the nearest go first (Anywhere.far)
+Config.Start = { Far = 140 }
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
 -- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.

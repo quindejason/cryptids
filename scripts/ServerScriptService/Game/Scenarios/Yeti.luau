@@ -115,8 +115,20 @@ return function(kit)
 		return least + 0.5 * all
 	end
 	local sets = {}
-	for _, x in choices(kinds[1], math.min(jobs.kinds[1].need + jobs.spares, #kinds[1])) do
-		for _, y in choices(kinds[2], math.min(jobs.kinds[2].need + jobs.spares, #kinds[2])) do
+	local function far(k) -- not beside the start
+		local n, parts, of = math.min(jobs.kinds[k].need + jobs.spares, #kinds[k]), {}, {}
+		for _, p in kinds[k] do
+			table.insert(parts, p.part)
+			of[p.part] = p
+		end
+		parts = Anywhere.far(parts, n)
+		for i, part in parts do
+			parts[i] = of[part]
+		end
+		return choices(parts, n)
+	end
+	for _, x in far(1) do
+		for _, y in far(2) do
 			local set = table.move(y, 1, #y, #x + 1, table.clone(x))
 			table.insert(sets, { set, spread(set) })
 		end
