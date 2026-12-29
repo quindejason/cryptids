@@ -28,8 +28,11 @@ if RunService:IsStudio() then
 end
 
 -- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
--- Meant: a good group is out by then, the jobs are sized for it (kit:need). At the limit the MONSTER wins. Survivors never see the clock.
-Config.Length = { { 6, 9 }, { 7, 10 }, { 8, 12 }, { 9.5, 14 }, { 11, 16 }, { 12, 18 }, { 13, 20 } }
+-- Meant, limit. At the limit the MONSTER wins. Survivors never see the clock.
+-- 29 Dec 2026, from the work there is: 7, 9, 11, 12, 13, 14 tasks for 2 to 7, 23 s each (26 with six, 28 with seven), about 50 s of way to each, then about 140 s for the way
+-- there, the final one and getting out. Nobody in the way: 6.6 minutes with two, 5.0 with seven. The limit is that and as much again for hiding, running and people who are
+-- missing: three of seven who are left with ten tasks still need 6.7. Until then it was 10 to 20 minutes, which seven could never have reached.
+Config.Length = { { 6, 9 }, { 7, 10 }, { 7.5, 11 }, { 8, 12 }, { 8.5, 13 }, { 9, 14 }, { 9.5, 15 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -206,7 +209,7 @@ Config.Charms = {
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
 
 -- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
 -- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left

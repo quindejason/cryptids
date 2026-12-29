@@ -2085,3 +2085,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Signs for noises:** a direction, no address: up to 22 % of the way beside the spot (40 studs at most), no metres, gone after 2.4 s (3.6 before), a runner makes one every 1.8 s (0.9 before). Work that goes on no longer keeps its sign alight the whole time. A finished task is still told from anywhere, now as such a rough direction.
 - **F2 menu:** a slider "Monster hears".
 - **Untested:** all of it. Bots as the monster don't hear, they look: rounds of bots won't show this change.
+
+### 2026-12-29 01:57 ET | bradyf81's Claude (max quality): the time limit is sized from the new tasks
+- **Numbers from "tasks and hiding":** 7, 9, 11, 12, 13, 14 tasks for 2 to 7 survivors, 23 s each, 26 with six, 28 with seven, the final one about a minute.
+- **Limits** (`Config.Length`, minutes, 2 to 7 survivors): 10, 11, 12, 13, 14, 15. Before: 10, 12, 14, 16, 18, 20. The sum, with 50 s of way to each task, is written above the numbers.
+- **The last survivor** gets 75 s for each open task instead of 50, and 140 s for the way out instead of 60 (`Config.Last`), never more than the round has left.
+- **A sum, not a measurement.** To be checked with rounds of bots at 2, 4 and 7 once the tasks are released for the install.

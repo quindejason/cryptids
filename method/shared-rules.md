@@ -31,7 +31,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - Every hunt is 0.22 darker (`DARKER` in `Client/Night`). With the flashlight on, survivors see 1.4 times further (`Config.Sight.Torch`).
 
 ## Rounds (tried: hidden clock not)
-- `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
+- `Config.Length`: minutes by the size of the lobby, 10 with two survivors to 15 with seven, worked out from the number and length of the tasks. Change the tasks, and this has to be worked out again. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
 - **The end of the clock** (`Game/Clock`, `Config.Clock`, 29 Dec): the last part of a mission always has at least 150 s. Whoever is at a way out at zero may finish, 60 s at the most. Everybody is told at one minute and at ten seconds. Written, not run yet.
 - **Monsters hear 25 % less far** (Brady, 29 Dec: "it seems like onsters hearing is a lil TOO good"): `Config.Noise.Ear` 0.75 on every noise of the survivors, sound and sign alike, through `View.ear(range)`. Not on a missed check (90 studs), the last jobs (whole map) and the breath of a hider (14). A sign is a direction: up to 22 % of the way beside the spot, no metres, gone after 2.4 s; a runner makes one every 1.8 s. `exact = true` in `Cues.heard` for what may stand on the spot. F2 slider "Monster hears".
 - **Nobody is told that a trick worked** (Brady, 29 Dec, on the Wendigo's voices: "it shouldnt have a indicator for like someone beleived u"). The monster has to see it in what people do.
