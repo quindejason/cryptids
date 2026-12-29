@@ -316,7 +316,7 @@ return function(kit)
 		return nil
 	end
 	local function frighten(p)
-		local c = Actors.cryptid(p.root.Position)
+		local c = Actors.cryptid()
 		if not (c and c.alive and Combat.live) or os.clock() < (p.braveAt or 0) or away(c.root.Position, p.root.Position) > FEAR then
 			return
 		end
@@ -557,7 +557,7 @@ return function(kit)
 			end
 		end
 		Calls.say(Voices.sound(who, line), at, { wrong = true, who = name })
-		table.insert(lures, { at = at, by = c, over = os.clock() + LISTENS, seen = {} })
+		table.insert(lures, { at = at, over = os.clock() + LISTENS, seen = {} })
 	end
 
 	------------------------------------------------------------ safe places
@@ -609,9 +609,8 @@ return function(kit)
 	Anywhere.scent(kit)
 
 	kit:everyTick(function()
-		local now = os.clock()
+		local now, c = os.clock(), Actors.cryptid()
 		for _, s in Actors.survivors() do
-			local c = Actors.cryptid(s.root.Position)
 			if s.frozen then
 				continue
 			end
@@ -621,8 +620,8 @@ return function(kit)
 			for _, l in lures do
 				if now < l.over and not l.seen[s] and away(l.at, s.root.Position) < NEAR then
 					l.seen[s] = true
-					if l.by and l.by.player then
-						Effect:FireClient(l.by.player, "Ripple", l.at)
+					if c and c.player then
+						Effect:FireClient(c.player, "Ripple", l.at)
 					end
 				end
 				if l.seen[s] and s.hurt and not s.fooled and now < l.over + 5 then

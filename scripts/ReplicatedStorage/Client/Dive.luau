@@ -100,11 +100,7 @@ local function root0(char)
 	return char.PrimaryPart.CFrame.LookVector
 end
 function Dive.step(dt)
-	local falls = View.cryptid()
-	for _, m in View.actors("Cryptid") do
-		falls = m:GetAttribute("DiveAt") and m or falls
-	end
-	circle(falls, dt)
+	circle(View.cryptid(), dt)
 	local char = me()
 	local state = char and char:GetAttribute("Flight")
 	if state == "Dive" and target and target.PrimaryPart then -- he looks at them, or at the place he falls to

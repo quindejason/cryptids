@@ -155,7 +155,7 @@ function Bots.survivor(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
 	local function danger()
-		local c = Actors.cryptid(actor.root.Position)
+		local c = Actors.cryptid()
 		if not (c and Combat.live) or c.mask or os.clock() < c.stunnedUntil then -- they fall for a borrowed face too
 			return nil
 		end
@@ -334,20 +334,13 @@ function Bots.cryptid(actor, kit)
 		if second and second.bot and second.bot(actor) then
 			continue
 		end
-		local target, d, score
+		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			local cost = away
-			for _, m in Actors.monsters() do -- two of them: Config.Pack.Bots = 1 share the people out, -1 both go for the same one
-				if m ~= actor and m.target == s and away > 25 then
-					cost += 60 * Config.Pack.Bots
-				end
-			end
-			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or cost < score) then
-				target, d, score = s, away, cost
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+				target, d = s, away
 			end
 		end
-		actor.target = target
 		if not target or d > 20 or target ~= at then
 			at, since = target, os.clock()
 		elseif os.clock() - since > 9 then
@@ -409,8 +402,8 @@ function Bots.cryptid(actor, kit)
 		else
 			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
 			local haunts = kit.haunts and kit.haunts() or {}
-			local goal = actor.smelled or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
-			actor.smelled, kit.smelled = nil, nil
+			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			kit.smelled = nil
 			if counts then
 				Combat.ability(actor)
 			end

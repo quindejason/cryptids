@@ -94,7 +94,6 @@ local Choices = {
 	TestSurvivors = function(v)
 		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers
 	end,
-	TestMonsters = among(1, 2),
 	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes, TestPlaytest = yes, TestHits = yes,
 }
 
@@ -227,8 +226,8 @@ function Commands.Set(player, name, v)
 	if type(name) == "string" and Choices[name] and (v == nil or Choices[name](v)) then
 		values[name] = v
 		Dev.who = player
-		for _, c in name == "TestPeace" and Combat.live and Actors.monsters() or {} do
-			c.frozen = v == true
+		if name == "TestPeace" and Actors.cryptid() and Combat.live then
+			Actors.cryptid().frozen = v == true
 		end
 		if name == "TestHits" then
 			hits(v == true)
@@ -498,8 +497,7 @@ function Commands.Kill(player, me)
 end
 
 function Commands.Ability(player, second) -- second = its other one
-	local c = Actors.byPlayer(player)
-	c = c and c.role == "Cryptid" and c or Actors.cryptid()
+	local c = Actors.cryptid()
 	if hunting(player) and c then
 		local held = c.frozen
 		c.frozen, c.abilityAt = false, 0

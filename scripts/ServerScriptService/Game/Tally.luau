@@ -28,8 +28,8 @@ if not RunService:IsStudio() then
 	local ok, got = pcall(DataStoreService.GetDataStore, DataStoreService, "Rounds")
 	store = ok and got or nil
 end
-local function key(id, monsters) -- rounds with two monsters are counted by themselves: they would blur what a normal round tells
-	return id .. (monsters and monsters > 1 and "_x" .. monsters or "") .. "_v" .. game.PlaceVersion
+local function key(id)
+	return id .. "_v" .. game.PlaceVersion
 end
 
 local Key = Enum.AnalyticsCustomFieldKeys
@@ -39,7 +39,7 @@ local function log(player, name, value, ...)
 		return
 	end
 	local a, b = ...
-	local fields = { [Key.CustomField01.Name] = "Monster - " .. tostring(cryptid) .. (now and now.monsters > 1 and " x" .. now.monsters or "") }
+	local fields = { [Key.CustomField01.Name] = "Monster - " .. tostring(cryptid) }
 	if a then
 		fields[Key.CustomField02.Name] = a
 	end
@@ -54,10 +54,11 @@ function Tally.begin()
 	for _, a in Actors.list do
 		Tally.real = Tally.real and a.player ~= nil
 	end
-	now = { id = State:GetAttribute("Cryptid"), from = os.clock(), survivors = #Actors.survivors(), monsters = #Actors.monsters(), caught = 0, away = 0, hit = 0, chase = 0, blows = 0, struck = 0 }
+	now = { id = State:GetAttribute("Cryptid"), from = os.clock(), survivors = #Actors.survivors(), caught = 0, away = 0, hit = 0, chase = 0, blows = 0, struck = 0 }
 end
 function Tally.over(winner)
 	local r, c = now, Actors.cryptid()
+	now = nil
 	if r and c then
 		r.seconds, r.winner = math.round(os.clock() - r.from), winner
 		r.how = not Tally.real and "bots" or Tally.touched and "helped" or r.seconds < LEAST and "short" or "real"
@@ -69,7 +70,7 @@ function Tally.over(winner)
 			log(c.player, "RoundCaught", r.caught, "Winner - " .. winner, "Survivors - " .. r.survivors)
 			if store then
 				r.won = winner == "Cryptid" and 1 or 0
-				task.spawn(pcall, store.UpdateAsync, store, key(r.id, r.monsters), function(old)
+				task.spawn(pcall, store.UpdateAsync, store, key(r.id), function(old)
 					old = type(old) == "table" and old or { rounds = 0 }
 					old.rounds += 1
 					for _, name in Sums do
@@ -80,7 +81,7 @@ function Tally.over(winner)
 			end
 		end
 	end
-	Tally.real, now = false, nil
+	Tally.real = false
 end
 function Tally.chase(s, how, seconds)
 	if now then
@@ -111,15 +112,13 @@ function Tally.report()
 		readAt = os.clock()
 		local got = {}
 		for _, id in Config.Order do
-			for monsters = 1, 2 do
-				local ok, t = pcall(store.GetAsync, store, key(id, monsters))
-				if ok and type(t) == "table" and (t.rounds or 0) > 0 then
-					t.id, t.monsters = id, monsters
-					for _, name in Sums do
-						t[name] = t[name] or 0
-					end
-					table.insert(got, t)
+			local ok, t = pcall(store.GetAsync, store, key(id))
+			if ok and type(t) == "table" and (t.rounds or 0) > 0 then
+				t.id = id
+				for _, name in Sums do
+					t[name] = t[name] or 0
 				end
+				table.insert(got, t)
 			end
 		end
 		all = got

@@ -23,7 +23,7 @@ local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Scent = {}
 local ways = {} -- actor -> { first, last, [n] = print }, a ring: the old ones fall out at the front
-local seeing = {} -- [him] = while he sees them: { ends, sent = { [print] = true }, at = when the next few go out }
+local on = nil -- while he sees them: { ends, sent = { [print] = true }, at = when the next few go out }
 local round = nil
 
 local floor, water = RaycastParams.new(), RaycastParams.new()
@@ -127,7 +127,7 @@ local function pack(list, now)
 end
 
 local function send(c, now)
-	local S, list, on = second(), {}, seeing[c]
+	local S, list = second(), {}
 	each(c, now, function(p)
 		if not on.sent[p] then
 			table.insert(list, p)
@@ -190,9 +190,9 @@ function Scent.use(c)
 			ready(c, "SecondReadyAt", "secondAt", now + Config.Cancel)
 			return
 		end
-		seeing[c] = { ends = now + S.Seconds, sent = {}, at = now + 0.3 }
+		on = { ends = now + S.Seconds, sent = {}, at = now + 0.3 }
 		if send(c, now) == 0 then -- nobody was here: that is worth something too, and it doesn't cost the whole wait
-			seeing[c] = nil
+			on = nil
 			ready(c, "SecondReadyAt", "secondAt", now + S.Nothing)
 			if c.player then
 				Effect:FireClient(c.player, "Hint", "Nobody came through here")
@@ -230,7 +230,7 @@ local function follow(c, bot, now)
 			Scent.use(c)
 		end
 	end
-	if not seeing[c] then
+	if not on then
 		bot.way = nil
 		return
 	end
@@ -260,19 +260,18 @@ local function follow(c, bot, now)
 		elseif goal and now - w.since < 6 then
 			c.aside = { (goal.at - c.root.Position) * FLAT / 20, now + 0.3 } -- Game/Bots walks there
 		end
-		c.smelled = last and last.at or c.smelled -- and that is where it goes on looking
+		round.smelled = last and last.at or round.smelled -- and that is where it goes on looking
 	end
 end
 
 function Scent.new(kit)
 	table.clear(ways)
-	table.clear(seeing)
-	round = kit
-	local bots = {} -- [him] = what a bot remembers
+	on, round = nil, kit
+	local bot = {}
 	floor.FilterDescendantsInstances = Actors.chars()
 	local bodies = #Actors.list
 	kit:everyTick(function()
-		local now = os.clock()
+		local now, c = os.clock(), Actors.cryptid()
 		if #Actors.list ~= bodies then
 			floor.FilterDescendantsInstances, bodies = Actors.chars(), #Actors.list
 		end
@@ -286,21 +285,18 @@ function Scent.new(kit)
 				ways[s] = nil
 			end
 		end
-		for c, on in seeing do
-			if now > on.ends or not c.alive or kit.finished then
-				seeing[c] = nil
-			elseif now > on.at then
-				on.at = now + 0.3
-				send(c, now)
-			end
+		if not c then
+			return
 		end
-		for _, c in Actors.monsters() do -- two of them in a bought round (Game/Pack)
-			local bot = bots[c] or {}
-			bots[c] = bot
-			if not c.player and not c.frozen and now > (bot.think or 0) then
-				bot.think = now + 0.1
-				follow(c, bot, now)
-			end
+		if on and (now > on.ends or not c.alive or kit.finished) then
+			on = nil
+		elseif on and now > on.at then
+			on.at = now + 0.3
+			send(c, now)
+		end
+		if not c.player and c.alive and not c.frozen and now > (bot.think or 0) then
+			bot.think = now + 0.1
+			follow(c, bot, now)
 		end
 	end)
 end

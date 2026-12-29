@@ -269,11 +269,6 @@ function Eyes.step(dt)
 				d.LocalTransparencyModifier = 1
 			end
 			local monster = View.cryptid()
-			for _, m in View.actors("Cryptid") do -- of two, the one who has you
-				if m:GetAttribute("Killing") and (m.PrimaryPart.Position - camera.CFrame.Position).Magnitude < 25 then
-					monster = m
-				end
-			end
 			local face, head = monster and monster:FindFirstChild("Head"), char:FindFirstChild("Head")
 			if face and head then
 				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
@@ -317,11 +312,7 @@ function Eyes.step(dt)
 			table.sort(list, function(a, b)
 				return a:GetAttribute("DisplayName") < b:GetAttribute("DisplayName")
 			end)
-			for _, m in View.actors("Cryptid") do
-				if m:GetAttribute("Alive") then
-					table.insert(list, m)
-				end
-			end
+			table.insert(list, View.cryptid())
 			local target = list[(watchIndex - 1) % math.max(1, #list) + 1]
 			local their = target and target:FindFirstChildOfClass("Humanoid")
 			if their then

@@ -25,7 +25,8 @@ end
 
 local function write(a)
 	listed = a
-	for _, c in Actors.monsters() do
+	local c = Actors.cryptid()
+	if c then
 		c.char:SetAttribute("Listed", a and a.name or nil)
 	end
 end
