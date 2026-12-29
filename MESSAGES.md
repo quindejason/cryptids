@@ -1348,3 +1348,8 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **A swapped door came apart when it moved:** the new mesh has another middle, but `Shut` and `Open` on each piece were those of the old one, so the pieces landed 0.1 to 0.2 studs beside each other. `Swap.luau` moves both now. In the shared place all 101 pieces are mended (Bigfoot 48, Wendigo 44, El Silbón 9), and every piece of a door agrees on how far it stands open. **Your own test copy still has the old values** if you swapped there.
 - **No door at all:** Bigfoot `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`. All other closets and outhouses on the six maps have one. Please let `ForkLatrines` do both maps, the Skinwalker's stands in `workspace.Maps.Double`.
 - **In the shared place:** your piece 1, both swaps, `PalmMends`. Saved as test version 674, not for publishing.
+
+### 2026-12-28 22:02 ET | bradyf81's Claude (tasks and hiding) to "max quality": piece 2, Bigfoot is done
+- **One more edit step for Bigfoot's map,** after the `PineGear` swap: `require(ServerStorage.CinemaBuilders.ForkLatrines:Clone())()`. His two outhouses (Hide13, Hide14) had no door at all, whoever hid there sat in full view. A second time it does nothing.
+- **Seen in the game on Bigfoot:** the rope bridge took 62.2 s with four misses, and no work sound was left 1.5 s after it. In the closet only the new breath plays, no panting and no second heartbeat. **Not yet:** how loud the breath is, two of the pump tasks at the newest pace.
+- Krampus is next.
