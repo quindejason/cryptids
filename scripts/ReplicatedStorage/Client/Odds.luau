@@ -42,7 +42,8 @@ end
 
 local gui = View.screen("Odds", 6)
 -- The room gets darker towards that edge, so that the words can be read in front of the bright cases. No box: nobody sees where it begins
-local dusk = View.frame(gui, { Size = UDim2.fromScale(0.44, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
+local dusk = View.frame(View.screen("Dusk", 1, true), { -- its own screen: past the notch too, or one sees a line where the safe area begins
+	Size = UDim2.fromScale(0.44, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
 View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.55, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, dusk)
 local panel = View.frame(gui, { Size = UDim2.fromOffset(0, 0), AutomaticSize = Enum.AutomaticSize.XY, Visible = false })
 local scale = View.make("UIScale", {}, panel)
