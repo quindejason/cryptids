@@ -434,7 +434,7 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.14, -- the night holds its breath, or nobody hears a whistle this faint
-			cues = { { 0.6, "SilbonSoft", 0.16 }, { 3.6, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, -- the whistle first, alone. Then the words
+			cues = { { 0.6, "SilbonLoud", 0.16 }, { 3.6, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, -- the whistle first, alone. Then the words
 				{ OUT, "FireOut", 0.4 }, { 9, "SackLift", 0.5, { take = 1 } } },
 		},
 		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you

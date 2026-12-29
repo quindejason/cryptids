@@ -128,6 +128,9 @@ end
 -- breath out, a gap that is never the same, a short pull in. The first ones after they got in follow each other sooner and are a little louder, then it gets small. A new breath ends the one before
 local VOICE = { Out = "HideOut", Go = "HideGo", Gasp = "HideGasp" }
 local LOUD = { Out = 1, Go = 1.1, Gasp = 1.15 } -- whoever hides breathes quietly, also when they have to (Brady, 29 Dec 2026: "more soft ... like real breathing rather than animal breathing")
+-- How loud. OWN: about 36 on the scale of method/sound-levels.md, the night round it is 10 to 18 (it was 0.5: 73). HIS, HISGASP: what the monster hears of a hider, nearly what it was with the
+-- recording before (1.3 and 0.9), which was louder in itself: that is his chance. Worked out from the two recordings, 29 Dec 2026
+local OWN, HIS, HISGASP = 0.28, 1.65, 1.7
 local since = setmetatable({}, { __mode = "k" }) -- how many breaths since they got in
 local now = setmetatable({}, { __mode = "k" }) -- the one that is heard at the moment
 local turn = setmetatable({}, { __mode = "k" })
@@ -145,7 +148,7 @@ end
 
 function Breath.own(char) -- the lips close
 	turn[char] = (turn[char] or 0) + 1
-	breathe(char, "HideHold", 0.5, nil, nil, math.random(97, 104) / 100)
+	breathe(char, "HideHold", OWN, nil, nil, math.random(97, 104) / 100)
 end
 
 -- kind: Out, Go (let go after holding it), Gasp (out of air). heard: the monster hears this one (Game/Breath). range: from how far that is
@@ -161,13 +164,13 @@ function Breath.out(char, kind, heard, range)
 	local speed = (char:GetAttribute("Sprinting") and 1.1 or 1 + 0.04 * fresh) * math.random(97, 103) / 100 -- hardly: played faster it is a small animal, not a scared person
 	local loud = (LOUD[kind] or 1) * (0.85 + 0.25 * fresh) * math.random(88, 108) / 100
 	local mine = char == View.char()
-	local where, volume, far = nil, 0.5, nil
+	local where, volume, far = nil, OWN, nil
 	if not mine and View.role() == "Cryptid" then
 		if not heard then
 			return
 		end
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
-		where, volume, far = at, gasp and 0.9 or 1.3, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
+		where, volume, far = at, gasp and HISGASP or HIS, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
 		puff(at, hungry and 3.4 or 1.6)
 		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5 })
 	elseif not mine then

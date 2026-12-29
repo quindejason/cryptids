@@ -152,7 +152,6 @@ local Library = {
 	ElSilbonIdle = { { 72841077933873, 0.79, 21.90, 0.03, 0.93 }, { 72841077933873, 0.81, 23.10, 0.03, 0.93 }, { 72841077933873, 0.67, 24.30, 0.03, 0.93 }, { 72841077933873, 0.65, 25.50, 0.02, 0.93 } }, -- the same as SackMid, until the new sack plays its own knocks
 	ElSilbonRoar = { { 124929011892946, 1.00, 0.06 } },
 	SilbonLoud = { { 124929011892946, 1.00, 0.06 } },
-	SilbonSoft = { { 138473431701871, 1.00, 0.05 } },
 	-- The Wendigo's siding. Made by us (art/source/wendigo/sounds.py)
 	DinnerBell = { { 124102984443337, 1.00, 0.02 } },
 	Harmonica = { { 122677266401798, 1.00, 0.10 } },

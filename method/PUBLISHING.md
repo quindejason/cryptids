@@ -23,7 +23,7 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 6. Put the new text below, with the date, and add a line to `CHANGELOG.md`.
 7. **Home pictures:** Roblox picks from the active set by itself. Add a picture only for something big, and leave at least 7 days between changes. Name, price and age questionnaire are not part of this step.
 
-## The text that is on the page (28 Dec 2026, 21:17 ET, version 669)
+## The text that is on the page (29 Dec 2026, 00:23 ET, version 682)
 Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it clear YOU PLAY AS THE MONSTER"*, and *"it's very important in our advertising it's clear that U CAN BE THE MONSTER"*. So the first line always says that. Short text under the game's name (its own field): "You can be the monster".
 > 👹 YOU CAN BE THE MONSTER.
 >
@@ -34,7 +34,7 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 > 🎟 Not picked? Your chance to be the monster goes up every round you play.
 > 🗺 Every monster has its own map, story and ending.
 >
-> 🫁 NEW: six monsters with two abilities each, more to do on every map, and hold your breath when you hide.
+> 🫁 NEW: quicker, clearer jobs with skill checks, hiding doors you peek through, and a whistle that gets louder the farther away he is.
 >
 > 3 to 8 players. Grab your friends, use headphones, and don't trust every voice you hear.
 >
