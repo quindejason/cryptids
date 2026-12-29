@@ -114,7 +114,7 @@ local function solid(c, on) -- its own shape bumps into walls, or the copy's
 	for _, name in { "Hull", "Shins", "Space" } do
 		local p = c.char:FindFirstChild(name)
 		if p then
-			p.CanCollide = on
+			p.CanCollide = on and name ~= "Hull" -- the hull only says how big it is (Game/Actors)
 		end
 	end
 end

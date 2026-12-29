@@ -2,8 +2,11 @@
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Climb = require(ReplicatedStorage.Shared.Climb)
 local Actors = require(script.Parent.Actors)
+local Apart = require(script.Parent.Apart)
 local Calls = require(script.Parent.Calls)
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local Combat = require(script.Parent.Combat)
@@ -65,6 +68,56 @@ local function go(actor, at)
 	actor.hum:MoveTo(at)
 end
 
+-- Over what is in front of it, the way a player goes (Shared/Climb). false: there is nothing to climb
+local function climb(actor, to)
+	local root, hum, char = actor.root, actor.hum, actor.char
+	local way = flat(to - root.Position)
+	if way.Magnitude < 0.1 or root.Anchored then
+		return false
+	end
+	local ignore = {}
+	for _, a in Actors.list do
+		table.insert(ignore, a.char)
+	end
+	local at = Climb.find(root, hum, way.Unit, ignore)
+	actor.used = actor.used or {}
+	if not at or Climb.shut(actor.used, at.key) then -- the same rule as for a player: three times, then it is closed for a while
+		return false
+	end
+	Climb.use(actor.used, at.key)
+	local speed = flat(root.AssemblyLinearVelocity).Magnitude
+	local kind = actor.puffed and "Tired" or char:GetAttribute("Sprinting") and (speed > Config.Survivor.Sprint * 0.7 and "Fast" or "Medium") or "Slow"
+	local t0, from = os.clock(), root.Position
+	local seconds = Climb.time(at, from, kind, speed, char:GetAttribute("Carrying"))
+	local groups = {}
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") then
+			groups[d] = d.CollisionGroup
+			d.CollisionGroup = "Vault"
+		end
+	end
+	Bots.vaulted(actor, kind, seconds)
+	local k = 0
+	while k < 1 and actor.alive and root.Parent and not root.Anchored and not actor.beingKilled do
+		k = math.min(1, (os.clock() - t0) / seconds)
+		root.CFrame = Climb.at(at, from, kind, k)
+		root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+		RunService.Heartbeat:Wait()
+	end
+	for d, group in groups do
+		d.CollisionGroup = group
+	end
+	Apart.set(char) -- it may have been hit meanwhile
+	if k >= 1 then
+		local rest = Climb.rest(at, from)
+		if rest ~= at.land then
+			root.CFrame = CFrame.lookAlong(rest, at.into)
+		end
+		root.AssemblyLinearVelocity = at.into * (kind == "Fast" and speed or 3)
+	end
+	return true
+end
+
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
@@ -104,8 +157,10 @@ local function walk(actor, goal, close, keep)
 	local stuck, last = 0, actor.root.Position
 	for i = first, #points do
 		local w = points[i]
-		if w.Action == Enum.PathWaypointAction.Jump and os.clock() > (actor.slowUntil or 0) then
-			actor.climbs = os.clock() + 0.8 -- a bot can't climb as Client/Vault does it: it jumps as high as everybody used to, and is slower for as long
+		if w.Action == Enum.PathWaypointAction.Jump and actor.role ~= "Cryptid" and climb(actor, w.Position) then
+			return walk(actor, goal, close, keep) -- the points that led over the top of it are behind it now
+		elseif w.Action == Enum.PathWaypointAction.Jump and os.clock() > (actor.slowUntil or 0) then
+			actor.climbs = os.clock() + 0.8 -- nothing Shared/Climb knows: then it jumps as high as everybody used to, and is slower for as long
 			actor.slowUntil = math.max(actor.slowUntil, actor.climbs)
 			actor.hum.JumpHeight = 5
 			actor.hum.Jump = true

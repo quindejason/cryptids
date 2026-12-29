@@ -23,6 +23,9 @@ local function stoops(char) -- it gets through every door a person gets through 
 	if not weld or not tall or char:GetAttribute("CryptidId") == "LochNess" then
 		return
 	end
+	char:SetAttribute("Slim", math.min(hull.Size.X, hull.Size.Z)) -- as wide as it was built (shins)
+	local girth = Config.Girth[char:GetAttribute("CryptidId")] or Config.Girth.Any
+	hull.Size = Vector3.new(math.max(hull.Size.X, girth), hull.Size.Y, math.max(hull.Size.Z, girth))
 	local over = weld.C0.Y + hull.Size.Y / 2 + tall - Config.Stoop
 	if over > 0 and over < hull.Size.Y - 1 then
 		hull.Size -= Vector3.new(0, over, 0)
@@ -35,13 +38,16 @@ local function shins(char)
 	if not hull or not tall or char:FindFirstChild("Shins") then
 		return
 	end
-	local wide = math.min(hull.Size.X, hull.Size.Z)
+	local wide, slim = math.min(hull.Size.X, hull.Size.Z), char:GetAttribute("Slim") or 2
 	local p = Instance.new("Part")
 	local under = root.CFrame:PointToObjectSpace(hull.Position).Y + tall - hull.Size.Y / 2 -- where the hull begins, above the ground
-	local high = math.max(wide, under - STEP + 0.4)
+	-- One roller from its shins to where the hull ends. The hull itself was a box: wide enough for the body, its corners would catch on every doorpost
+	local high = under + hull.Size.Y - STEP
+	hull.CanCollide = false
+	local weighs = 0.7 * (slim / wide) ^ 2 * math.max(slim, under - STEP + 0.4) / high -- as heavy as before
 	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Cylinder, Vector3.new(high, wide, wide)
 	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, false, false, false -- Massless: Bigfoot and the Yeti went straight through 3.5 studs of fence
-	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(0.7, 0, 0, 100, 1), hull.CollisionGroup
+	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(math.max(weighs, 0.05), 0, 0, 100, 1), hull.CollisionGroup
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = root, p
 	weld.C0 = CFrame.new(0, STEP + high / 2 - tall, 0) * CFrame.Angles(0, 0, math.pi / 2)
@@ -360,6 +366,11 @@ function Actors.step(dt)
 		if not a.alive then
 			continue
 		end
+		if a.overAt and now > a.overAt then -- the climb is over (Round, Actions.Vault)
+			a.overAt = nil
+			a.char:SetAttribute("VaultFor", nil)
+		end
+		Apart.step(a, now)
 		local held = a.frozen or a.beingKilled or a.killing or a.windup or now < a.stunnedUntil
 		local speed
 		if a.role == "Survivor" or a.mask then -- mask: the Skinwalker as somebody else (Game/Disguise)
