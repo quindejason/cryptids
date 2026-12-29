@@ -29,6 +29,8 @@ FILMS = {
     # 28 Dec, the five that were only text in Bigfoot's, Krampus's and the Yeti's films, and all ten of the Skinwalker's (Brady: "jason doesnt have elevenlabs he cant record them")
     "missing": {"BigfootFlood": 2.1, "BigfootPumps": 1.5, "BigfootBridge": 2.0, "KrampusShrines": 1.6, "YetiWires": 1.3},
     "crowd": {"DoublePlaceTwo": 3.5, "DoubleTaking": 2.4, "DoubleRan": 2.4, "DoubleLeft": 1.5, "DoubleArrived": 1.4, "DoubleCounted": 1.0, "DoubleBoard": 2.6, "DoubleGraves": 3.5, "DoubleAnyone": 2.2, "DoubleHandTwo": 2.7},
+    # 29 Dec, how you get out (Brady: "it should say lik eget out with the rope bridge or the truck"): ways-1.mp3 and ways-2.mp3, 202 credits
+    "ways": {"BigfootOutBridge": 2.1, "BigfootOutTruck": 1.0, "WendigoTrain": 1.6, "WendigoCart": 1.0, "DoubleTruck": 2.2},
 }
 # Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
 LATER = {
