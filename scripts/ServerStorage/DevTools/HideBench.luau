@@ -3,7 +3,7 @@
      Server:    require(game.ServerStorage.DevTools.RoundBench:Clone()).server()
      Client:    local T = require(game.ReplicatedStorage:WaitForChild("HideBench"))
                 T.map("Wendigo")          into one extra place and out again as a survivor, errors
-                T.rules("Wendigo", { "Closet", "Latrine", "Snow" })     you are the monster: holding breath, too long and forced out (no hiding until 25 s have gone back), seen going in and pulled out, heard, gone again
+                T.rules("Wendigo", { "Closet", "Latrine", "Snow" })     you are the monster: holding breath, too long and forced out (no hiding until Long / Fades seconds have gone by), seen going in and pulled out, heard, gone again
                 T.pose("Closet", 10)      for a picture of somebody who shows
                 T.monster("Wendigo")      a blow, both abilities, do the bots begin to work
                 T.solid("Wendigo")        you are the monster and walk against one place of every kind, from the front, the back and both sides

@@ -45,6 +45,7 @@ key:WaitForChild("Touch").UIButton = thumb
 
 ---------------------------------------------------------------- the key
 local told, spent, was, counted = false, false, false, nil
+local pressing, triedUntil = false, 0
 
 -- How much air there is on this very frame: the server only says when something changes
 local function air(char)
@@ -61,6 +62,7 @@ function Breath.step(dt)
 	end
 	counted = counts and char or nil
 	local down = counts and not View.tapping and not Breath.over and key:GetState() == true
+	local now = os.clock()
 	if not key:GetState() then
 		spent = false
 	end
@@ -91,8 +93,15 @@ function Breath.step(dt)
 		-- In a hiding place it stays out of the gap you look through. On a phone "Get out" is a plate down there: the bar stands right over it, and the round button says the words already
 		local touch = View.touch()
 		group.Position = touch and View.leave and View.promptTop and UDim2.new(0.5, 0, 0, View.promptTop - 24) or UDim2.fromScale(0.5, View.leave and 0.895 or 0.665)
-		words.Visible = not touch or holding or rest and much < 0.6
-		words.Text = holding and "Don't let go" or rest and much < 0.6 and "Catching your breath" or "Hold your breath"
+		-- That it doesn't work yet is only said when they try, for a moment (Brady, 29 Dec 2026, 18:51 ET). Until then the bar alone fills up again
+		local tired = rest and much < 0.6
+		if tired and down and not pressing then
+			triedUntil = now + 2
+		end
+		pressing = down
+		local tried = tired and now < triedUntil
+		words.Visible = holding or tried or not tired and not touch
+		words.Text = holding and "Don't let go" or tried and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
 		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)

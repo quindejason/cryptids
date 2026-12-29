@@ -248,7 +248,6 @@ local function gauge(icon, y, color)
 	return box, fill, back
 end
 local breath, breathFill = gauge("Run", 36, View.Bone)
-local noHide = View.tag(body, 19, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 22), Text = "", TextWrapped = false, Visible = false }) -- they stayed too long in there (Game/Hides)
 
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
@@ -425,7 +424,6 @@ local function promptFits()
 	end
 	promptPlate.Visible = touch
 	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
-	promptBar.Position = UDim2.new(0.5, -110, 0, touch and 74 or 64)
 	local scale = sizes.Scale
 	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
 	local x, y = room.X / 2, 0.79
@@ -435,6 +433,11 @@ local function promptFits()
 	end
 	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
 	View.promptTop = promptBox.AbsolutePosition.Y - gui.AbsolutePosition.Y -- Client/Breath
+end
+-- Seconds until they can hide again, 0 = now (Game/Hides: whoever stayed too long)
+local function noHiding()
+	local char = View.char()
+	return math.max(0, math.ceil((char and char:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()))
 end
 local function showPrompt()
 	Cues.busy = false
@@ -477,7 +480,7 @@ local function showPrompt()
 	if begun > 0 then
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
-	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, 64)
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
 	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
@@ -761,11 +764,6 @@ function Hud.step(dt)
 		breath.Visible = stamina < 0.995
 		breathFill.Size = UDim2.fromScale(stamina, 1)
 		breathFill.BackgroundColor3 = stamina < 0.25 and View.Red or View.Bone
-		local rest = (char:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()
-		noHide.Visible = rest > 0 and not (View.touch() and promptButton.Visible) -- on a phone the button lies there, and says why it can't be done
-		if rest > 0 then
-			noHide.Text = "No hiding for " .. math.ceil(rest) .. " s"
-		end
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
@@ -833,6 +831,16 @@ function Hud.step(dt)
 		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
 	end
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
+	-- How long until something works again is only said when they try it, for a moment (Brady, 29 Dec 2026, 18:51 ET: "Don't clutter the screen with countdowns like that normally tho, only let them
+	-- see it when they try to hide and apply that to anythign else similar"). While it stands there it counts on
+	if hint.Text:find("^You can't hide again for") then
+		local wait = noHiding()
+		if wait > 0 then
+			hint.Text = "You can't hide again for " .. wait .. (wait == 1 and " second" or " seconds")
+		else
+			hintUntil = 0
+		end
+	end
 	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it.
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it

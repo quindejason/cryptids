@@ -60,7 +60,7 @@ local Signs = {
 	Heard = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "YOU WERE HEARD", line = "Hold your breath, or get out and run", sound = { "Spotted", 0.35 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
 	Soon = { icon = "Eye", high = true, color = View.Ember, edge = 0.16, head = "GET OUT SOON", line = "In a moment you have to come out", sound = { "LowHit", 0.2 } },
-	Late = { icon = "Run", high = true, color = View.Ember, edge = 0.16, head = "YOU HAD TO GET OUT", line = "You can't hide again for " .. math.round(View.Config.Hide.Long / View.Config.Hide.Fades) .. " seconds", sound = { "LowHit", 0.3 } },
+	Late = { icon = "Run", high = true, color = View.Ember, edge = 0.16, head = "YOU HAD TO GET OUT", line = "You stayed in there too long", sound = { "LowHit", 0.3 } },
 	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
 	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get out of the way" } },
