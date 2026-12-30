@@ -28,7 +28,7 @@ return function(h, lazy)
 		end
 		local goal = w.World.State:GetAttribute("Mark")
 		if l == "Hide" then
-			legs:go(goal)
+			legs:go(h.school.out)
 			if legs:near(6) then
 				for _, hide in h.kit.hides.all do
 					if (hide.part:GetAttribute("Out").Position - h.school.out).Magnitude < 1 then

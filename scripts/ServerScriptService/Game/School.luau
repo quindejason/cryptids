@@ -159,7 +159,7 @@ end
 
 local LESSONS = {
 	{ "Hide", enter = function(h)
-		mark(h, h.school.out + V3(0, 3, 0), "Hide")
+		mark(h, h.school.door or h.school.out + V3(0, 3, 0), "Hide") -- on the thing itself: whoever stood on the sign had it behind them, and E did nothing
 	end, done = function(h)
 		return h.me.hidden ~= nil
 	end },
@@ -260,7 +260,7 @@ function School.start(h, t)
 		return spare(h, c)
 	end
 	-- The hiding place with a job and a fence near it. They wake a short run away from it
-	local best, score
+	local best, score, door
 	for _, hide in h.kit.hides.all do
 		local out = hide.part:GetAttribute("Out")
 		if out and inside(h, out.Position, 20) then
@@ -270,11 +270,11 @@ function School.start(h, t)
 			end
 			local s = -math.abs(near - 30) - flat(out.Position, h.arena.at) * 0.3
 			if not score or s > score then
-				best, score = out.Position, s
+				best, score, door = out.Position, s, hide.part.Position
 			end
 		end
 	end
-	h.school.out = best or h.arena.at
+	h.school.out, h.school.door = best or h.arena.at, door
 	h.school.fence = fence(h, h.school.out)
 	h.place(h.me, CFrame.lookAt(h.spot(h, h.school.out, 22, 32).Position, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
 end

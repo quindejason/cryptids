@@ -467,6 +467,7 @@ function HuntUi.step(dt)
 	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
 	local c = set and which and set[which]
 	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and (View.leaving or 0) < 0.35 and not HuntUi.open and not View.menu
+	View.lessonLow = lesson.Visible and lesson.AbsolutePosition.Y + lesson.AbsoluteSize.Y or nil
 	if lesson.Visible then
 		if which ~= lessonNow then
 			lessonNow, lessonAt = which, now
