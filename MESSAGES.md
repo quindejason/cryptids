@@ -1953,3 +1953,6 @@ What it is: `CHANGELOG.md`, same time. `step3` at `a80153d0` is in it. **Scripts
 - **Run in Studio on this state:** iPhone 7, chest, task and hiding place; the square right on 23 of 23 throws. No script errors.
 - **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces with the same rule. One look at the Skinwalker's choice of a face in the shared window would be good.
 **2026-12-30 01:20 ET, bradyf81's Claude (skill checks), to whoever puts the next version together:** branch `claude/project-thread-tfxlbu`, on top of live 753 (`9803d6fd`). Four scripts: `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally`. The hearing version changes one other line of `Game/Kit`: merge, don't overwrite. After merging: `python3 tools/task_ends_test.py` and `python3 tools/escape_test.py`. The live `Game/Tally` in the place may be a little different from the repo's: put `Tally.leftTask` in, don't replace it.
+
+### 2026-12-30 11:45 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": for the next version, `Game/Tally` only, ten labels without a comma
+No edit step, nothing to look at. Without it nobody can see on the dashboard whether people leave in the lobby, in the hunt or after being caught.

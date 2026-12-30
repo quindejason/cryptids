@@ -2939,3 +2939,8 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
 - **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
 - **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+
+### 2026-12-30 11:45 ET | bradyf81's Claude (numbers) | `step3`: first look at the numbers, and where people leave can be read
+- **First look:** `plan/NUMBERS.md`, end of the page. 91 people joined, 44 reached their first round. The largest loss is before the first round, most of all for whoever joins in the middle of one or is alone.
+- **Fixed:** `LeftAt` said "N/A" for most, because Roblox empties a field with a comma in it. The commas are gone from those ten labels (`Game/Tally`), nothing else changed. `tools/tally_test.py` checks every field now. "Monster round" arrives since its apostrophe is gone.
+- **Not seen:** the new labels live. They count after the next publish.

@@ -31,17 +31,17 @@ Creator Hub > the game > Analytics.
 "Played before" is rounds in this visit. Phone or computer needs no field, Roblox splits by it itself.
 
 - The first three say where people **leave**. The next three say how a round **goes**: whoever is caught drops out there and may still be in the game.
-- **Second round starts** counts only two rounds in one visit. If nobody else is there, no round starts, and that looks like leaving too. Compare with `LeftAt`, "Lobby, too few people".
+- **Second round starts** counts only two rounds in one visit. If nobody else is there, no round starts, and that looks like leaving too. Compare with `LeftAt`, "Lobby too few people".
 
 ## The single events
-- **`LeftAt`**: one for everybody who leaves. Break down by field 1, *Where*: Loading screen; Lobby, too few people; Lobby, countdown; Monster is drawn; Film; Skipped the film, waiting; Hunt, as a survivor; Hunt, as the monster; Being caught; Caught, watching; Got away, watching; Closing film; Results; Joined late, watching; Joined late, in the lobby. Count = how many, average = how many seconds they had been there. Field 2 the monster, field 3 rounds played before. A server that is shut down counts nobody.
+- **`LeftAt`**: one for everybody who leaves. Break down by field 1, *Where*: Loading screen; Lobby too few people; Lobby countdown; Monster is drawn; Film; Skipped the film waiting; Hunt as a survivor; Hunt as the monster; Being caught; Caught watching; Got away watching; Closing film; Results; Joined late watching; Joined late in the lobby. Count = how many, average = how many seconds they had been there. Field 2 the monster, field 3 rounds played before. A server that is shut down counts nobody.
 - **`ShopItem`**: each thing by *Item*, *Step* (Looked, Pressed buy, Bought) and *Pays*. The four odds boosts and passes outside the shop too.
-- **`TakenOut`**: somebody was away from the screen and put back into the lobby (`Game/Idle`). Role, monster, rounds before; value = second of the hunt. They haven't left. If they leave later in that round, `LeftAt` says "Taken out, was away from the screen".
+- **`TakenOut`**: somebody was away from the screen and put back into the lobby (`Game/Idle`). Role, monster, rounds before; value = second of the hunt. They haven't left. If they leave later in that round, `LeftAt` says "Taken out was away from the screen".
 - The older ones for balance (`RoundSeconds`, `CaughtAt`, `ChaseSeconds` ..): the head of `Game/Tally`.
 
 ## Rules for changing it
 - **A step has to come after the one before it for everybody.** Roblox counts a step that was jumped over as done. So "caught" can't be a step of "Round", it has a funnel of its own, and so does "First task": somebody can stay to the end without ever doing one.
-- **Names of letters, digits and spaces only.** "Monster's round" was the only funnel that never arrived live, most likely for its apostrophe (Roblox's page doesn't say).
+- **Names and fields of letters, digits, spaces and the dash only.** Live, "Monster's round" never arrived, and without the apostrophe it did. A field with a comma came in empty (N/A): in `LeftAt` that was most of *Where* until 30 Dec.
 - **Fields count from the first step only.** What is known later goes into a single event.
 - Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (7 used), 100 event names (8 used), 3 fields, 120 events a minute and 20 more for each player on.
 - **Changed or renamed a step?** Write the date here. In the dashboard choose a range from that date on, or old and new are mixed.
@@ -53,5 +53,13 @@ Creator Hub > the game > Analytics.
 - [x] Studio, 29 Dec, one person and three bots on El Silbón: joining, the shop with a purchase for Evidence, three rounds (caught, away, as the monster), and `LeftAt` on leaving in the hunt
 - [ ] Not tried: two real people, a phone
 - [x] Live, version 744, 29 Dec, 23:15 ET, five people, under View Events: Onboarding 1 to 6, Round, After being caught, First task, Getting away, Shop, `ShopItem` with a purchase for Evidence, and the older balance events
-- [ ] Live: Monster round (renamed 23:20 ET, arrives only after the next publish), `LeftAt`, `TakenOut` (nobody had left or been taken out yet)
-- [ ] The links and charts: Roblox needs up to a day
+- [x] Live, 30 Dec: Monster round, `TakenOut`, `LeftAt`; the charts and links open
+- [ ] Live: *Where* of `LeftAt` complete (commas taken out on 30 Dec, counts only after the next publish)
+
+## First look, 30 Dec 2026, data up to 10:00 ET, versions 744 to 759
+91 people joined for the first time since 744, Brady's friends among them.
+- **Onboarding:** 91 joined, 78 loaded, 44 first film, 41 first hunt, 26 stayed to the end, 20 second round, 12 third.
+- **Came in the middle of a round:** 33 joined, 30 loaded, 12 first film. **Came into the lobby:** 58, 48, 32. **Alone on the server:** 14, 9, 3.
+- **Left from the lobby before a first round** (19 times): after 144 s on average. At the loading screen (10): after 17.5 s.
+- **After being caught** (people, not rounds): 25 caught, 22 still there after 30 s, 18 at the end, 13 in the next round.
+- **First task:** 25 of 38 survivors. **Monster:** 14 of 14 hit somebody, 8 caught one, 3 all.

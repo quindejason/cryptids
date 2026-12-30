@@ -72,6 +72,11 @@ local function server(o)
 				error("Roblox is down")
 			end
 			table.insert(S.log, { player = player, method = method, ... })
+			for _, arg in { ... } do
+				for _, v in type(arg) == "table" and arg or {} do
+					check("a plain field", not string.find(v, "[^%w %-]"), v) -- live, a field with a comma came in empty
+				end
+			end
 		end
 	end })
 	local guid = 0
@@ -255,7 +260,7 @@ do -- an evening
 	pass(60)
 	S.leave(alone)
 	where, since = S.where(alone)
-	check("nobody came", where == "Where - Lobby, too few people" and since == 65, since)
+	check("nobody came", where == "Where - Lobby too few people" and since == 65, since)
 	local m, a, b, c = S.join(3), S.join(4), S.join(5), S.join(6)
 	S.phase("Countdown")
 	pass(40)
@@ -268,7 +273,7 @@ do -- an evening
 	check("came in the middle", S.log[#S.log - 1][3].CustomField01 == "Came - Middle of a round", S.log[#S.log - 1][3].CustomField01)
 	pass(10)
 	S.leave(l)
-	check("and went again", S.where(l) == "Where - Joined late, watching")
+	check("and went again", S.where(l) == "Where - Joined late watching")
 	local actor = S.Actors.byPlayer(a)
 	S.Tally.did(actor, "hits")
 	check("being hit is no task", S.reached(a, "First task") == 1)
@@ -285,7 +290,7 @@ do -- an evening
 	check("half a minute", S.reached(b, "After being caught") == 2)
 	S.leave(b)
 	where, since = S.where(b)
-	check("left while watching", where == "Where - Caught, watching" and since == 31 and S.reached(b, "Round") == 2, where)
+	check("left while watching", where == "Where - Caught watching" and since == 31 and S.reached(b, "Round") == 2, where)
 	S.Tally.last()
 	S.Tally.last()
 	check("the last work", S.reached(a, "Getting away") == 2)
@@ -308,7 +313,7 @@ do -- an evening
 	pass(7)
 	S.leave(m)
 	local w, s2, monster, played = S.where(m)
-	check("home again", w == "Where - Lobby, too few people" and s2 == 7 and monster == "Monster - none" and played == "Played before - 2", s2)
+	check("home again", w == "Where - Lobby too few people" and s2 == 7 and monster == "Monster - none" and played == "Played before - 2", s2)
 	S.close()
 	S.leave(a)
 	check("the server went down: nobody left", #S.events("LeftAt", a) == 0)
@@ -323,11 +328,11 @@ do -- somebody who gets away early, and one the monster takes the round from
 	pass(12)
 	S.leave(a)
 	local where, since = S.where(a)
-	check("away and gone", where == "Where - Got away, watching" and since == 12, where)
+	check("away and gone", where == "Where - Got away watching" and since == 12, where)
 	S.leave(b)
-	check("out of the hunt", S.where(b) == "Where - Hunt, as a survivor" and S.reached(b, "After being caught") == 0)
+	check("out of the hunt", S.where(b) == "Where - Hunt as a survivor" and S.reached(b, "After being caught") == 0)
 	S.leave(m)
-	check("the monster", S.where(m) == "Where - Hunt, as the monster")
+	check("the monster", S.where(m) == "Where - Hunt as the monster")
 	S.Actors.byPlayer(c).char.at.LeftBehind = true
 	S.over("Survivors")
 	check("won because the monster left is not away", S.reached(a, "Getting away") == 1)
