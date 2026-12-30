@@ -32,8 +32,8 @@ local gui = View.screen("Cards", 7) -- under the pages of the lobby (MenuPage, 8
 gui.Enabled = false
 
 -- Two shapes: the film over the words, or beside them where the screen is low. All places in the card's own pixels, UIScale does the rest
-local TALL = { Size = Vector2.new(480, 470), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 404, 448, 26 }, Foot = 432 }
-local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 160, 258, 64 }, Foot = 232, From = 402 }
+local TALL = { Size = Vector2.new(480, 470), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 399, 448, 26 }, Foot = 432 }
+local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 156, 258, 72 }, Foot = 232, From = 402 }
 
 View.frame(gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4 }) -- the lobby steps back: the waiting card and the columns are not read through the cards
 local card = View.frame(gui, { Name = "Card", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 470) })
@@ -55,7 +55,7 @@ local film = View.frame(card, { Name = "Film" })
 local head = View.text(card, 26, { TextColor3 = View.Ink, TextXAlignment = Left, TextYAlignment = Top })
 local line = View.text(card, 18, { TextColor3 = View.Ink, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.08 })
 local keys = View.frame(card, { Name = "Keys" })
-View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 7), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, keys)
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 16), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, keys)
 
 local function button(name, words, wide)
 	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(wide, 34) }, card)
@@ -197,15 +197,20 @@ end
 local function pad()
 	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 end
+local pair -- a key and its word: they stay together when the row wraps
+local function together(order)
+	pair = View.frame(keys, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X })
+	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 7), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, pair)
+end
 local function chip(order, words) -- a thumb button of the phone: round, with its word
-	local c = View.frame(keys, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 })
+	local c = View.frame(pair, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 })
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, c)
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.2 }, c)
 	View.make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, c)
 	View.tag(c, 14, { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, Text = words })
 end
 local function label(order, words)
-	return View.text(keys, 16, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextColor3 = View.Ink, TextTransparency = 0.1, Text = words })
+	return View.text(pair, 16, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextColor3 = View.Ink, TextTransparency = 0.1, Text = words })
 end
 local shownFor -- the keys are drawn for this card and this kind of input
 local function drawKeys(info)
@@ -222,9 +227,7 @@ local function drawKeys(info)
 	end
 	for i, key in info.Keys or {} do
 		local word, context, action, thumb = key[1], key[2], key[3], key[4]
-		if i > 1 then
-			View.frame(keys, { LayoutOrder = i * 3 - 1, Size = UDim2.fromOffset(6, 1) }) -- room between one key and the next
-		end
+		together(i)
 		if touch then
 			if thumb then
 				chip(i * 3, thumb)
@@ -246,7 +249,7 @@ local function drawKeys(info)
 				code = kind == "Gamepad" and Enum.KeyCode.ButtonX or context -- what is used with E is used with X there (View.quit)
 			end
 			if code and code ~= Enum.KeyCode.Unknown then
-				local dark = View.frame(keys, { LayoutOrder = i * 3, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 }) -- the cap is made for the dark of the hunt: on paper it gets its own ink
+				local dark = View.frame(pair, { LayoutOrder = i * 3, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 }) -- the cap is made for the dark of the hunt: on paper it gets its own ink
 				View.make("UICorner", { CornerRadius = UDim.new(0, 5) }, dark)
 				local _, set = View.key(dark, 24, {})
 				set(code)
@@ -387,12 +390,12 @@ local lobbyFor = 0
 function Cards.step(dt, busy)
 	local phase = View.phase()
 	local lobby = (phase == "Waiting" or phase == "Countdown" or View.hall == true) and not View.skipped() and Eyes.shot == nil
-	lobbyFor = lobby and not busy and lobbyFor + dt or 0
+	lobbyFor = lobby and not busy and View.player:GetAttribute("Loaded") and lobbyFor + dt or 0 -- Loaded: the loading screen is away (ReplicatedFirst/Loading)
 	if Cards.open and not lobby then
 		close(false) -- a round begins: nothing of this may be in its way. Not seen to the end, so they come again
 	end
 	known = known or (View.player:GetAttribute("Taught_Cards") or 0) > 0
-	if not Cards.open and not known and lobbyFor > WAIT and phase ~= "Countdown" and not View.hall and View.player:GetAttribute("TaughtKnown") then
+	if not Cards.open and not known and lobbyFor > WAIT and (phase ~= "Countdown" or View.left() > 15) and not View.hall and View.player:GetAttribute("TaughtKnown") then
 		open()
 	end
 	if not Cards.open then

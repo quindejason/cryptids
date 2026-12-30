@@ -145,7 +145,7 @@ end
 Art.Clips = {
 	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 20, Rate = 8, "rbxassetid://112062202027243" },
 	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 22, Rate = 8, "rbxassetid://90181819616271" },
-	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 19, Rate = 8, "rbxassetid://91694369887504" },
+	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 15, Rate = 8, "rbxassetid://128115147646362" },
 	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
 	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
 	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
