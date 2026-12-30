@@ -477,6 +477,7 @@ function HuntUi.step(dt)
 	clock.TextColor3 = left and left < 15 and View.Ember or View.Bone
 	local touch = View.touch()
 	goCap.Visible, barCap.Visible = not touch, not touch
+	goWords.TextXAlignment, goWords.Size = touch and Enum.TextXAlignment.Center or Left, UDim2.new(1, touch and -28 or -56, 1, 0)
 	-- into it and out of it through the dark
 	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
 	if which == "Again" or which == "Strike" then

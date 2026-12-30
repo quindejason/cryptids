@@ -6,6 +6,8 @@ local Sight = require(game:GetService("ReplicatedStorage").Shared.Sight)
 
 local Prompts = {}
 local all = {} -- prompt -> how far it reaches
+Prompts.all = all
+Prompts.only = nil -- for a moment nothing but this one reaches anywhere: a finger lies on it (Client/Taps)
 local EVERY, AHEAD = 0.1, 6 -- AHEAD: studs before it could show, so that it never flashes up first
 local askAt = 0
 
@@ -27,6 +29,11 @@ for _, d in workspace:GetDescendants() do
 	add(d)
 end
 
+function Prompts.alone(prompt)
+	Prompts.only = prompt
+	askAt = 0
+end
+
 function Prompts.step()
 	if os.clock() < askAt then
 		return
@@ -41,7 +48,7 @@ function Prompts.step()
 		local at = d.Parent
 		local spot = at and (at:IsA("Attachment") and at.WorldPosition or at:IsA("BasePart") and at.Position)
 		if spot and d.Enabled and (spot - root.Position).Magnitude < far + AHEAD then
-			local reach = Sight.clear(root, d) and far or 0
+			local reach = (not Prompts.only or Prompts.only == d) and Sight.clear(root, d) and far or 0
 			if d.MaxActivationDistance ~= reach then
 				d.MaxActivationDistance = reach
 			end

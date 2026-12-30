@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Usable = require(script.Parent.Usable)
+local Prompts = require(script.Parent.Prompts)
+local Sight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sight"))
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
 local Taps = { TAP = 0.32, WANDER = 16 } -- seconds, pixels: a blow, and the skill checks
@@ -94,37 +96,17 @@ local function place(prompt)
 	return at and (at:IsA("Attachment") and at.Parent or at)
 end
 
--- Every prompt there is: the one on the screen is only the nearest, and a finger may mean the chest beside it
-local prompts = {}
-local function add(d)
-	if d:IsA("ProximityPrompt") then
-		prompts[d] = true
-	end
-end
-workspace.DescendantAdded:Connect(add)
-workspace.DescendantRemoving:Connect(function(d)
-	prompts[d] = nil
-end)
-for _, d in workspace:GetDescendants() do
-	add(d)
-end
-local sight = RaycastParams.new()
-sight.FilterType = Enum.RaycastFilterType.Exclude
-local function under(at, char) -- the thing under the finger: its prompt, and whether it is in reach
-	local head = char:FindFirstChild("Head") or char.PrimaryPart
-	local root = char.PrimaryPart
+-- The prompt on the screen is only the nearest, and a finger may mean the chest beside it: what lies under the finger, and whether it is in reach
+local function under(at, root)
 	local best, least, reach
-	sight.FilterDescendantsInstances = View.actors()
-	for prompt in prompts do
+	for prompt, range in Prompts.all do
 		local part = prompt.Enabled and prompt:GetAttribute("ForRole") == View.role() and place(prompt)
 		if part and part:IsA("BasePart") then
 			local d = (part.Position - root.Position).Magnitude
-			local far = covers(part, at)
-			if d <= SEEN and far then
-				local near = d <= prompt.MaxActivationDistance
-				local hit = workspace:Raycast(head.Position, part.Position - head.Position, sight)
-				local open = not hit or (hit.Position - part.Position).Magnitude < part.Size.Magnitude / 2 + 2
-				if open and (not best or near and not reach or near == reach and far < least) then
+			local far = d <= SEEN and covers(part, at)
+			if far then
+				local near = d <= range
+				if (not best or near and not reach or near == reach and far < least) and Sight.clear(root, prompt) then
 					best, least, reach = prompt, far, near
 				end
 			end
@@ -151,19 +133,13 @@ local function use(prompt)
 	end)
 end
 
--- One that is in reach but not on the screen, because something else is nearer. Roblox holds only a prompt that is shown (tried 30 Dec 2026), so for a moment the others reach nowhere
--- on this screen, and it comes up by itself
-local busy = false
-local function useOther(prompt, root)
-	local quiet = {}
-	busy = true
-	for p in prompts do
-		local part = p ~= prompt and p.Enabled and place(p)
-		if part and part:IsA("BasePart") and (part.Position - root.Position).Magnitude <= p.MaxActivationDistance + 4 then
-			quiet[p] = p.MaxActivationDistance
-			p.MaxActivationDistance = 0
-		end
+-- One that is in reach but not on the screen, because something else is nearer. Roblox holds only a prompt that is shown (tried 30 Dec 2026), so for a moment it is the only one
+-- with a reach on this screen (Client/Prompts), and comes up by itself
+local function useOther(prompt)
+	if Prompts.only then
+		return
 	end
+	Prompts.alone(prompt)
 	task.spawn(function()
 		local since = os.clock()
 		while current ~= prompt and os.clock() - since < 0.6 do
@@ -173,10 +149,7 @@ local function useOther(prompt, root)
 			use(prompt)
 			task.wait(prompt.HoldDuration + 0.3)
 		end
-		for p, reach in quiet do
-			p.MaxActivationDistance = reach
-		end
-		busy = false
+		Prompts.alone(nil)
 	end)
 end
 
@@ -217,11 +190,9 @@ local function tap(at, quick)
 		elseif on then
 			use(prompt)
 		elseif char.PrimaryPart and ProximityPromptService.Enabled and not char:GetAttribute("Hiding") then
-			local other, reach = under(at, char)
+			local other, reach = under(at, char.PrimaryPart)
 			if other and reach then
-				if not busy then
-					useOther(other, char.PrimaryPart)
-				end
+				useOther(other)
 			elseif other and not Taps.stick(at) and Taps.far then
 				Taps.far()
 			end
