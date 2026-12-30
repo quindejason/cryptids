@@ -3002,3 +3002,48 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **`Config.Noise.Hide` 36** (was 40). With a sprint of 19 a decent player, chased from 30 studs, gets 38 studs or more away from all six, also with seven survivors, so the chance to hide unheard stays what it was. The sprint in Config stays 19.5: 19 is Brady's saved number.
 - **F2:** a "Going into hiding is heard from" saved before this no longer counts.
 - **Checked outside Studio:** `hearing_test`, now with a sprint of 19, `balance_test`. Not played.
+## 30 Dec 2026, 02:25 ET: El Silbón's map: doors, windows and gaps (Brady's Claude, "Make monsters easier to lose")
+- **Brady, 02:13 ET:** "make sure none of these props get in the way of a window or door, and that they dont block the player or monster from running between two thigns that look runnable too. Dont just fix teh school btw check all buildings for clutter."
+- **`ClearRooms` is called `ClearSilbon` now,** because the clearing of the other five maps has a file of the same name. It also works on a map where the version of 02:15 has already run.
+- **All 15 buildings gone through, every door and window on both sides** (Widow, Baker, Harpist, Midwife, RanchHand, RadioShop, School, Ferryman, Ranch, FieldHouse, Chapel, CheeseHouse, Caney, Vault, FisherHut). In the way were: two school desks and the school's map (now two desks and the map between the windows, the third desk is out), the ranch hand's table (moved), a table in the chapel (out). What still stands near a barred window is a hiding place or a chest.
+- **Gaps between 0.9 and 3.4 studs, indoors and out, that join two open places: 34, now 11,** and those are corners behind an open door leaf, a sill or 3.4 wide. Moved a little or shut: pews, font, teacher's desks with their chests, trunk, chairs on the stage, jars, baskets, a log stack, oven, sacks, a grave cross, a tomb, two yard walls, trough, canoe.
+- **Six invisible walls out:** the Solid boxes of three stacks at the dance hall and beside it whose pictures were gone. These are LIVE today. Found by: a `Unit` with Solids and nothing drawn (leave out `SightBreaks`, it numbers its own).
+- **Tools:** `tools/chase/openings.py`, `slits.py`. **Checked** in the copy in Edit, with pictures; nobody is shut in anywhere new. **Not played.**
+
+### 2026-12-30 02:26 ET, Brady's Claude (thread "tasks and hiding"): the cold whistle played, and it goes where he looks
+**Played in a copy at 02:19 ET** (his map, PC, bots, no script errors; the scripts of 01e6b818 with hiding at 36): hit at 20, 45 and 65 studs straight ahead, missed at 75, 8 studs to the side and behind him, a wall stops it, a flare ends it. The lines show for the whole whistle and are gone with it. The sign CHILLED fits. Hiding is heard at 33 studs and not at 39. His steps run with 0.7 and 50 studs.
+- **Found:** whoever keeps turning to follow somebody had the cold go out about 8 degrees behind the lines, so leading a runner by the right amount missed (6 of 6 at 30 studs).
+- **Fixed:** while he whistles his screen tells the server where he looks (the same way as Krampus's chain, `Point`), and the cold goes there. The lines follow the camera too.
+- **The lines** lie closer to rough ground (a piece every 2.5 studs instead of 5) and get fainter further away.
+- **Files:** `Game/Chill`, `Game/Round` (Actions.Point), `Client/Chill`.
+- **Not tested:** this fix in Studio, the lines on a phone.
+
+### 2026-12-30 02:28 ET | bradyf81's Claude (max quality) | The walls taken out as invisible on El Silbón's map are back
+`ClearSilbon` took 14 Solid boxes out of the shared place, not six: three stacks of soda crates (Caney, Yards) and the front and back wall of the tomb `Vault`. In the shared place all of them have a picture, only without the `Unit` number; the local copy didn't show it. All 14 are back, that step is out of the script. The school's map hung at another place here (z -17.4 instead of -9.4) and lay over a window: moved between the windows, and in the list. **For everybody who works in a local copy:** look in the shared place before you call something invisible or missing.
+
+## 30 Dec 2026, 02:36 ET: Correction to 02:25: there were no invisible walls (Brady's Claude, "Make monsters easier to lose")
+- **The "six invisible walls" were my mistake.** They belong to three stacks of soda crates, which the shared place shows and a local copy does not load. "Perfect Cryptids" put them back and took the step out. They were never a fault of the live game.
+- **`ClearSilbon`:** the two stacks at the bar of the dance hall now stand against the counter, by name; between them and the counter was 1.8 studs. Only in the shared place, a local copy says "not there".
+- **Rule for everybody:** what a local copy doesn't draw is not empty. Name what goes, by house, thing and position.
+
+### 2026-12-30 02:38 ET | bradyf81's Claude (max quality) | Steps and work are told again every 2.5 seconds
+Brady, 02:34 ET: "okay lets do 2.5 then lowk". `Config.Noise.Every` 3 > 2.5, the slider "Steps and work are told again after" in F2 changes it. Not played with the new number yet.
+
+### 2026-12-30 02:50 ET | bradyf81's Claude (tasks to the edges) | Tasks reach every side and corner of the map
+Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to like every edge and corner of the map". Only `Anywhere.choose` in `Game/Anywhere` changed: which of the standing places it is tonight. Number of tasks, one spare of each kind, `Config` and the scenarios are as before.
+**Worked out, 500 rounds before and 2000 after for each map with 2, 4 and 7 survivors** (`tools/spread_test.py`, straight ways times 1.2). From the four corners and four sides to the nearest task, on average, in studs, 2 / 4 / 7 survivors:
+| Map | Before | Now | Walked by each, before | Now |
+|---|---|---|---|---|
+| Krampus | 117 / 91 / 76 | 100 / 80 / 70 | 337 / 385 / 411 | 392 / 413 / 409 |
+| El Silbón | 109 / 99 / 92 | 100 / 94 / 88 | 382 / 319 / 320 | 465 / 426 / 395 |
+| Skinwalker | 159 / 113 / 94 | 116 / 99 / 91 | 366 / 395 / 446 | 435 / 453 / 470 |
+| Yeti | 73 / 53 / 43 | 70 / 49 / 42 | 261 / 297 / 287 | 307 / 279 / 277 |
+| Bigfoot (2: small map) | 117 / 125 / 100 | 102 / 116 / 86 | 363 / 458 / 399 | 325 / 457 / 430 |
+
+- **The gain is largest with 2 survivors and small with 7:** then nearly every place is used already. What limits it now is where places stand, not which are chosen.
+- **Time:** nobody in the way, 28 to 46 s a task, 13 studs a second: 2.5 to 3.0 minutes with 2, 3.0 to 3.6 with 4, 3.6 to 4.1 with 7, at the most 0.3 more than before. The limits (10, 11, 12) hold. Hiding and being chased are not in it.
+- **Under 140 studs from the start:** never without need on Bigfoot's map; on El Silbón's (start in the middle) 4 of 13 with seven, as before, and on the Yeti's 3.8 instead of 4.3. Krampus with seven 0.3 a round instead of 0.02. Never under 96.
+- **Slightly worse:** the two closest of a kind on the Yeti's map with seven are 81 studs apart instead of 94, on Bigfoot's 147 instead of 157.
+- **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
+- **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
+**Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.

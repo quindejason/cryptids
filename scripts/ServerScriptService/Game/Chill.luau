@@ -27,10 +27,12 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		return false
 	end
 
-	-- Which way it goes. His player: where he looks. A bot: at whoever it whistled for, more or less far ahead of them and a few degrees off, like anybody
+	-- Which way it goes. His player: where his own screen says he looks (Combat.point). His body as the server sees it is behind while he turns: 8 degrees when he follows somebody who runs
+	-- across, so the cold went past them although the lines on the ground stood right (played on 30 Dec 2026). A bot: at whoever it whistled for, more or less far ahead of them and a few degrees off, like anybody
 	local function way(c)
 		local look, mark = c.root.CFrame.LookVector * FLAT, not c.player and c.chills
-		c.chills = nil
+		look = c.player and c.sight and c.sight.look * FLAT or look
+		c.chills, c.sight = nil, nil
 		if mark and mark.root.Parent then
 			local to = (mark.root.Position - c.root.Position) * FLAT
 			to += mark.root.AssemblyLinearVelocity * FLAT * (to.Magnitude / A.Wave * (0.3 + math.random() * 0.7))
@@ -67,6 +69,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 	function Chill.start(c)
 		local o = T.begins(c)
 		local now = os.clock()
+		o.aims, c.sight = true, nil
 		c.mods.chill = { add = (A.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = now + A.Windup + A.Stand }
 		c.attackAt = math.max(c.attackAt, now + A.Windup + A.Stand)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
