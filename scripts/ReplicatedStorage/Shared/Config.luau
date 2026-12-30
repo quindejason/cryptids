@@ -70,7 +70,7 @@ Config.Survivor = {
 	Jog = 13.5, -- whoever holds sprint without any breath left still runs, slower than every monster but not much
 	SecondWind = 0.35, -- so much breath has to come back before they can sprint again
 	Crouch = 6.5,
-	Low = 1.5, -- breath comes back so many times as fast while they crouch (Brady, 29 Dec 2026, 18:06 ET). Not in a hiding place, not on the way over something
+	Low = 1, -- breath comes back so many times as fast while they crouch. 1 = no faster than standing (Brady, 30 Dec 2026, 00:39 ET: "turn off crouchign regens stamina faster"; it was 1.5 for a day). Not in a hiding place, not on the way over something
 	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Keep (Brady, 29 Dec 2026, 14:17 ET: "vaulting at sprinting speed should barely be slower than sprinting by like maybe 10%",
@@ -80,7 +80,7 @@ Config.Survivor = {
 	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
 	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
 	Vault = { Low = 1.5, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.16, Keep = 0.9, Tired = 2.7,
-		Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Carry = 1.25 },
+		Heard = { Fast = 140, Medium = 94, Slow = 10, Tired = 70 }, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
@@ -173,16 +173,30 @@ Config.Breath = { First = 2.5, Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest 
 -- running, breathing, any noise when it's out in the open ... multiple large objects in between makes it even fainter". Not for what the whole map hears (Loud).
 -- So running carries 38, 23, 15 studs, work 50, 30, 20, a slip 110, 66, 44 (before, always: 29, 45, 90)
 Config.Noise = {
-	Ear = 0.8, Past = { 1, 0.6, 0.4 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
-	Run = { "Running", 48 },
+	-- Brady, 30 Dec 2026, 00:34 ET, after playing 753: "buff monster hearing across the board serioulsy i dont get visual indicators for anything". In the open (times Ear), before > now: running
+	-- 38 > 75, work 50 > 110, a miss 90 to 170 by job > 200, a fast climb 72 > 112. Past one large thing 0.6 > 0.8, past two 0.4 > 0.65. Stay 2.4 > 3.5. Ear, Past and Stay are sliders (Shared/Balance):
+	-- read them each time. Ear stays 0.8, or a number that Brady saved in the menu no longer counts.
+	Ear = 0.8, Past = { 1, 0.8, 0.65 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 3.5, Creep = 10, -- Creep: real studs, Ear has no part in it, and past a large thing nothing is left (Brady, 00:54 ET: crouch walking "should be close to silent unless very close to the monster"). A slow climb too
+	-- Whoever moves and can be heard has an orange circle on the ground, again and again as they go, in view or not (Brady, 30 Dec 2026, 00:39 ET: "my hearing for running and tracking players is so bad",
+	-- 00:48 ET: "if they are moving and making noise while they move thats audible it does the orange circle thing that follows them frequently"). One for every foot, at most every Again seconds (01:03 ET: "a pulsing circle
+	-- happens every time there is a noise"). Rough: how far beside the spot if he can't see them, as below but little, or the trail runs the wrong way. Tired: so much of the range for whoever runs without breath (Survivor.Jog).
+	-- One sign with an arrow for each person, which goes along. Creeping makes none of it
+	Run = { "Running", 94, Tired = 0.75, Rough = 0.08, Again = 0.2 },
+	Walk = { "Walking", 56, Rough = 0.08, Again = 0.2 },
 	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
 	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
-	Breath = { "Breathing", 14 },
-	Go = { "Breathing out", 17, 24 },
-	Gasp = { "A gasp", 30 },
+	Breath = { "Breathing", 16 },
+	Go = { "Breathing out", 19, 27 },
+	Gasp = { "A gasp", 34 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
-	Slip = { "Somebody slips up", 110 },
-	Work = { "Somebody works", 62.5 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	-- Going into a hiding place (Brady, 30 Dec 2026, 00:47 ET: "if you hear someone hide it gives you an indicator for a sound that they just hid"; 00:53 ET: "loud but not TOO loud so that if they get
+	-- far enough away they can hide and successfully escape ... a distance that good and decent players will be able to get away from a monster whos player is on the same level as them").
+	-- 40 studs in the open, 32 and 26 past one and two large things. Why 40: chased from 30 studs, a whole sprint (8 s) against the fastest of them, El Silbon with seven survivors, makes 50, and going in
+	-- costs 5: 45. Whoever wastes a fifth of the sprint has 41, whoever wastes half of it 35 and is heard. Worked out for all six in tools/hearing_test.py: look there after changing speeds.
+	-- These are real studs: Ear has no part in it, or hiding would stop working when "Hears" is turned up. Low: so much of it for whoever creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
+	Hide = { "Somebody hides", 40, Low = 0.38, Off = 6 },
+	Slip = { "Somebody slips up", 250 }, -- a missed check, at every job alike
+	Work = { "Somebody works", 138 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
 	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
