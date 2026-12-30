@@ -339,7 +339,7 @@ function HuntUi.step(dt)
 	wasPhase = phase
 	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
 	local list = POWERS[View.State:GetAttribute("Cryptid") or ""]
-	powers.Visible = inside and phase == "Hunt" and now - bornAt < 11 and list ~= nil and not HuntUi.open and View.State:GetAttribute("Side") == "Cryptid"
+	powers.Visible = inside and phase == "Hunt" and now - called > 15 and now - bornAt < 11 and list ~= nil and not HuntUi.open and View.State:GetAttribute("Side") == "Cryptid"
 	if powers.Visible then
 		for i, l in lines do
 			l.Text = (View.touch() and "" or "[" .. named(list[i][1]) .. "]  ") .. list[i][2]
@@ -393,7 +393,7 @@ function HuntUi.step(dt)
 	black.BackgroundTransparency = 1 - dark
 	loads.TextTransparency = 1 - dark
 	loads.Text = pulled and "A real round is starting. You're in it!" or inside and phase == "HuntLoads" and "Getting the hunt ready" or ""
-	local t = now - newsAt
+	local t = now - called < 15 and inside and 0 or now - newsAt -- that a real round starts stays there until it takes them out
 	news.TextTransparency = t < 2.2 and 0 or math.min(1, (t - 2.2) * 2)
 	local stroke = news:FindFirstChildOfClass("UIStroke")
 	if stroke then
