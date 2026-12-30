@@ -180,16 +180,18 @@ function View.screen(name, order, full)
 	}, View.player:WaitForChild("PlayerGui"))
 end
 
--- A group that grows and shrinks with the screen, around its anchor. least: never smaller than that, for what has to be read on a phone.
+-- A group that grows and shrinks with the screen, around its anchor. least: never smaller than that. thumb: the same on a phone or tablet, where it is held further
+-- away and hit with a thumb (players, 29 Dec 2026: "the mobile ui in game is too small"). On every phone it is this number that counts.
 local scales = {}
 local function rescale()
 	local size = workspace.CurrentCamera.ViewportSize
 	local s = math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)
 	for _, scale in scales do
-		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
+		scale.Scale = math.max(s, View.touch() and scale:GetAttribute("Thumb") or scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rescale)
 View.rescale = rescale
 
 function View.frame(parent, props)
@@ -201,10 +203,11 @@ function View.frame(parent, props)
 	return f
 end
 
-function View.group(parent, anchor, position, size, least)
+function View.group(parent, anchor, position, size, least, thumb)
 	local f = View.frame(parent, { AnchorPoint = anchor, Position = position, Size = size })
 	local scale = View.make("UIScale", {}, f)
 	scale:SetAttribute("Least", least)
+	scale:SetAttribute("Thumb", thumb)
 	table.insert(scales, scale)
 	rescale()
 	return f

@@ -2740,3 +2740,11 @@ Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `ste
 - **The shop sells nothing for a monster that isn't in the draw** (`Client/Purse`, `out` in `Purse.draw`). Looked at on a computer: both of Bigfoot's coats and the pack "All six monsters" are gone, nothing left empty, no script errors. Not looked at on a phone, and not his glass case in the hall.
 - **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
 - **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.
+
+### 2026-12-29 22:18 ET | bradyf81's Claude (phones)
+**Bigger on phones, second part, and a square that says whether Krampus's chain would hit (phones only).** Brady, 29 Dec: players found "the mobile ui in game too small", and "add the square hit box thing with chain throw ONLY for mobile players ... give them an indicator of when the chain will hit and when it would miss".
+- **Measured on an iPhone 7 (667 x 375 points).** Live since 744: every round button is 54 to 80 points, the prompt in the middle 84 high. Still far too small: the wheel of call-outs (buttons 118 x 24, letters 9), the tray of gift boxes (letters 7, closing 25 x 23), "WATCHING" (7), "PART 1 OF 2" and "TIME LEFT" (9), what an item does (10), "Stop" at a task (10).
+- **`View.group` has a sixth value, `thumb`:** the smallest size on a phone or tablet. Goal and list 0.78 (was 0.62), clock 0.85, items 0.88, wheel 0.8 with buttons 43 high, box tray 0.8, watching 0.8, warning 0.7, signs of a noise 0.88. Computers and controllers are unchanged.
+- **The square (`Client/Chain`, `Shared/Chain`: `leave`, `would`):** on a phone, whenever the chain can be thrown. Full and orange with "Hit": it would catch them if he let go now. Thin and pale with "Miss" or "Too far": it would not. It works out the same flight as the server. Nobody he can't see all of, and nobody in a hiding place, ever gets one.
+- `Game/Combat` uses `Chain.leave` too, with the same numbers as before.
+- **Untested:** not run in Studio yet. `DevTools/ChainBench`, `B.aim(24, { touch = true, way = "across", off = 6 })` counts how often the square was right.

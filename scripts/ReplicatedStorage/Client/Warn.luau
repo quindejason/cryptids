@@ -23,7 +23,7 @@ local Calm = Color3.fromRGB(150, 214, 186)
 
 local edge = View.image(View.screen("WarnEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageTransparency = 1 })
 local gui = View.screen("Warn", 6)
-local sign = View.group(gui, Middle, UDim2.fromScale(0.5, 0.33), UDim2.fromOffset(600, 196))
+local sign = View.group(gui, Middle, UDim2.fromScale(0.5, 0.33), UDim2.fromOffset(600, 196), nil, 0.7)
 local all = View.make("CanvasGroup", { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, sign)
 local whole = View.make("UIScale", {}, all)
 View.shade(View.frame(all, { Position = UDim2.fromOffset(0, 50), Size = UDim2.new(1, 0, 0, 132) }), "Both")

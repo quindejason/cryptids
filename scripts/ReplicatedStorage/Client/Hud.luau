@@ -29,7 +29,7 @@ end
 -- Top right: what to do, and who is left. It stood top left until 29 Dec 2026, under Roblox's chat and under Discord's list of voices (Brady: "UI elements r
 -- placed poorly ex. covered by discord overlay and roblox chat"). The rule since then, for every screen: nothing that has to be read stands in the
 -- upper left, that is left of a third of the width and above two thirds of the height. Everything here ends at the line on the right.
-local case = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(500, 0), 0.62)
+local case = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(500, 0), 0.62, 0.78)
 -- The darkness behind the words has no edge (polish pass, 27 Dec: a band that ends in a straight line reads as a box; ART_DIRECTION: no boxes).
 local SOFT, FAINT = 20, 0.12
 local card = View.frame(case, { Size = UDim2.fromScale(1, 1) }) -- as high as what is in it (snug)
@@ -134,7 +134,7 @@ local missing = View.tag(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(4
 local goalAt, goalShown = 0, 0
 
 -- Top middle: the time. Small, in the row of Roblox's own buttons, so that an open chat stays clear of it
-local clock = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(170, 58), 0.7)
+local clock = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(170, 58), 0.7, 0.85)
 local clockShade = View.frame(clock, { Size = UDim2.fromScale(1, 1) })
 View.shade(clockShade, "Both", SOFT, FAINT)
 local time = View.say(clock, 34, { Position = UDim2.fromOffset(0, 2), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
@@ -239,7 +239,7 @@ local lobbyStamp = View.image(note, Art.Clip, { Position = UDim2.fromOffset(430,
 lobbyStamp.ZIndex = 3
 
 -- Bottom middle: stamina and warmth, drawn in from both ends
-local body = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -28), UDim2.fromOffset(300, 60))
+local body = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -28), UDim2.fromOffset(300, 60), nil, 0.7)
 local function gauge(icon, y, color)
 	local box = View.frame(body, { Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(300, 22) })
 	View.icon(box, icon, 19, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5) })
@@ -297,7 +297,7 @@ local T = {
 }
 
 -- Watching someone else
-local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 92))
+local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 92), nil, 0.8)
 View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
 local watchHead = View.frame(watch, { Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 18) })
 list(watchHead, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)

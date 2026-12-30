@@ -10,7 +10,8 @@
                        friend: another bot hangs on the chain and I stand beside it
        4. His aim: a round as Krampus with one bot, then  return B.aim(24, { times = 8, way = "across", off = 3, lead = 0.5, pad = true })
                        way: "still", "away", "across" or "turn" (the other way 0.12 s after it left his hand). off: up to so many degrees wrong, to every side.
-                       lead: 0 he looks at them, 1 where they will be. Needs endless abilities (F2). Says how many were caught ]]
+                       lead: 0 he looks at them, 1 where they will be. Needs endless abilities (F2). Says how many were caught.
+                       touch = true: as on a phone, and how often the square round them was right ]]
 local Bench = {}
 
 function Bench.server()
@@ -239,8 +240,11 @@ function Bench.aim(far, o)
 	local camera, key = workspace.CurrentCamera, game.ReplicatedStorage.Inputs.Cryptid.Ability
 	local walk, A = game.ReplicatedStorage.ChainBenchWalk, require(game.ReplicatedStorage.Shared.Config).Cryptids.Krampus.Ability
 	local caught, out = 0, {}
+	local said, square = nil, { HitHit = 0, HitMiss = 0, MissHit = 0, MissMiss = 0 }
+	player:SetAttribute("AsTouch", o.touch == true or nil)
 	for try = 1, o.times or 8 do
-		local name = game.ReplicatedStorage.ChainBenchPut:InvokeServer(far, false)
+		said = nil
+		local name = game.ReplicatedStorage.ChainBenchPut:InvokeServer(far, o.wall or false)
 		if not name then
 			return "nobody left"
 		end
@@ -252,6 +256,7 @@ function Bench.aim(far, o)
 		local c = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(what, _, victim)
 			if what == "Chain" then
 				flown = os.clock()
+				said = require(game.ReplicatedStorage.Client.Chain).said
 				hit = victim ~= nil -- did it help?
 				if o.way == "turn" then
 					task.delay(0.12, function()
@@ -289,6 +294,10 @@ function Bench.aim(far, o)
 		run:UnbindFromRenderStep("ChainEyes")
 		c:Disconnect()
 		caught += ended == "caught" and 1 or 0
+		if o.touch and said and ended then
+			local k = (said == "Hit" and "Hit" or "Miss") .. (ended == "caught" and "Hit" or "Miss")
+			square[k] += 1
+		end
 		table.insert(out, (ended or "nothing") .. (hit and "+" or ""))
 		walk:FireServer()
 		if ended == "caught" then -- the same key lets go
@@ -299,7 +308,9 @@ function Bench.aim(far, o)
 		end
 		task.wait(1.4)
 	end
-	return string.format("%d studs, %s, off %s, lead %s: %d of %d caught (%s)", far, o.way or "still", tostring(o.off or 0), tostring(o.lead or 0), caught, o.times or 8, table.concat(out, " "))
+	player:SetAttribute("AsTouch", nil)
+	return string.format("%d studs, %s, off %s, lead %s: %d of %d caught (%s)%s", far, o.way or "still", tostring(o.off or 0), tostring(o.lead or 0), caught, o.times or 8, table.concat(out, " "),
+		o.touch and string.format(" | the square said hit and it was one %d, said hit and it missed %d, said miss and it hit %d, said miss and it missed %d", square.HitHit, square.HitMiss, square.MissHit, square.MissMiss) or "")
 end
 
 return Bench

@@ -5,7 +5,7 @@
      goes tight, or it hits something or its end, bounces off, falls and lies there. Then he hauls it in hand over hand, and it is always the hand
      that pulls which has it, until the loops hang on his belt again. It goes through nothing: not through walls, not through the ground, and with
      somebody on it it bends round the corners in between.
-     For him: a point in the middle of the picture, and nothing that says who is in reach (Brady, 29 Dec 2026). On a phone brackets around whom it goes for: there it helps a lot more.
+     For him: a point in the middle of the picture, and nothing that says who is in reach (Brady, 29 Dec 2026). On a phone a square around them says whether it would hit (Flight.would). Around whom it goes for: there it helps a lot more.
      Chain.prey() = is there anybody he could catch now, more or less in front of him (Client/Cues). He tells the server where he looks while he whirls it.
      Only once somebody is on it he sees how much of the chain is left.
      The moves are Chain, Brace, Reel, Gather and Topple (art/source/krampus/moves.py). The hook is art/source/krampus/hook.py, ReplicatedStorage.Cinema.ChainHook;
@@ -1012,6 +1012,10 @@ for i = 0, 3 do
 end
 local word = View.tag(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
 local tight, held = 0, nil
+-- On a phone the brackets are a whole square: full and orange is a hit if he lets go now, thin and grey is a miss (Brady, 29 Dec 2026: "add the square hit box thing with chain
+-- throw ONLY for mobile players ... give them an indicator of when the chain will hit and when it would miss")
+local square = View.frame(box, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = View.Ember, Visible = false })
+local squareLine = View.make("UIStroke", { Color = View.Ember, Thickness = 3 }, square)
 local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
 gauge.Visible = false
 
@@ -1073,12 +1077,58 @@ local function frame(who, name, color, held, dt) -- the brackets or the line und
 		return
 	end
 	tight = View.ease(tight, held and 1 or 0, 9, dt)
-	local size = clamp(6.4 * camera.ViewportSize.Y / (2 * p.Z * math.tan(rad(camera.FieldOfView / 2))), 34, 420) * (1.12 - 0.22 * tight)
+	local size = clamp(6.4 * camera.ViewportSize.Y / (2 * p.Z * math.tan(rad(camera.FieldOfView / 2))), 34, min(420, 0.72 * camera.ViewportSize.Y)) * (1.12 - 0.22 * tight)
 	box.Visible, box.Position, box.Size = true, UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(size * 0.66, size)
 	word.Text, word.TextColor3 = name, color
 end
 
 local told, pickedAt = 0, 0
+local judged, hits = nil, false -- whom the square stands around, and whether it would hit
+local BEYOND = 22 -- studs past its reach: so far away the square still says "Too far"
+local SLIM = 0.35 -- the server is a moment ahead of this screen, so a near thing counts as a miss here
+local function judge(char)
+	local cf, at = workspace.CurrentCamera.CFrame, (char.PrimaryPart.CFrame * CF(-1.2, 1.2, -1.4)).Position
+	local eye, look, help = cf.Position, cf.LookVector, A.Touch
+	local people, sees = catchable(char)
+	local target, along = Flight.near(eye, look, at, people, A, help.Lock, sees, help.Least, Chain.target)
+	local function cast(from, way)
+		return workspace:Raycast(from, way, sight)
+	end
+	local reach = math.max(0, (at - eye):Dot(look))
+	if not target then
+		local wall = cast(eye + look * reach, look * A.Range)
+		along = wall and (wall.Position - eye):Dot(look) or (at - eye):Dot(look) + A.Range
+	end
+	local aim = nil
+	for _, p in people do
+		aim = p[1] == target and p or aim
+	end
+	local dir, bend = Flight.leave(eye, look, at, aim and { aim[2], aim[3] }, along, help, true, A)
+	local hit = Flight.would(at, dir, bend, aim, people, A, cast, SLIM)
+	Chain.target = target
+	if hit and hit ~= target then -- somebody the chain would happen to meet: said only if he sees all of them, the square never gives anybody away
+		for _, p in people do
+			if p[1] == hit and not sees(p) then
+				return target, false
+			end
+		end
+	end
+	if hit then
+		return hit, true
+	elseif target then
+		return target, false
+	end
+	-- nobody it would go for: whoever he looks at and sees all of, too far away or a little beside the point
+	local best, least
+	for _, p in people do
+		local way = p[2] - eye
+		local off = math.deg(math.acos(clamp(way.Unit:Dot(look), -1, 1)))
+		if off < 14 and way.Magnitude < A.Range + BEYOND and (not least or off < least) and sees(p) then
+			best, least = p[1], off
+		end
+	end
+	return best, false
+end
 local function aims(char, dt) -- Krampus
 	local now = os.clock()
 	local whirls = char:GetAttribute("Casting") and not char:GetAttribute("CastSecond")
@@ -1097,17 +1147,19 @@ local function aims(char, dt) -- Krampus
 		Chain.target = nil
 	elseif now > pickedAt then -- a phone: whom it goes for, asked the same way as the server does when he lets go
 		pickedAt = now + 0.05
-		local cf = workspace.CurrentCamera.CFrame
-		local people, sees = catchable(char)
-		Chain.target = Flight.near(cf.Position, cf.LookVector, (char.PrimaryPart.CFrame * CF(-1.2, 1.2, -1.4)).Position, people, A, A.Touch.Lock, sees, A.Touch.Least, Chain.target)
+		judged, hits = judge(char)
+		Chain.said = judged and (hits and "Hit" or "Miss") or "Nobody" -- for DevTools/ChainBench
 	end
-	local who = Chain.target
+	local shows = not on and View.touch() and (whirls or ready)
+	local who = shows and judged
 	if who and who.Parent and who.PrimaryPart then
-		local color = whirls and View.Ember or View.Bone
-		for _, f in corners do
-			f.Visible, f.BackgroundColor3 = true, color
-		end
-		frame(who, "", color, whirls, dt)
+		local far = (who.PrimaryPart.Position - char.PrimaryPart.Position).Magnitude > A.Range
+		square.Visible = true
+		square.BackgroundTransparency, squareLine.Thickness, squareLine.Transparency = hits and 0.82 or 1, hits and 4 or 1.5, hits and 0 or 0.35
+		squareLine.Color = hits and View.Ember or View.Bone
+		frame(who, hits and "Hit" or far and "Too far" or "Miss", hits and View.Ember or View.Bone, whirls and hits, dt)
+	elseif not shows then
+		judged = nil
 	end
 	dot.Visible = not on and (whirls or ready) and true or false
 	if dot.Visible then
@@ -1176,7 +1228,7 @@ function Chain.step(dt)
 	Beat.step(dt)
 	local char = wants()
 	local flies = moth(char)
-	box.Visible, dot.Visible = false, false
+	box.Visible, dot.Visible, square.Visible = false, false, false
 	for _, f in corners do
 		f.Visible = flies == true
 	end

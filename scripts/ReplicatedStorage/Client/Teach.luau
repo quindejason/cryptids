@@ -263,7 +263,7 @@ local function stepCue(dt)
 end
 
 ---------------------------------------------------------------- the tip
-local tip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -134), UDim2.fromOffset(640, 58), 0.72)
+local tip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -134), UDim2.fromOffset(640, 58), 0.72, 0.85)
 local tipAll = View.make("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, tip)
 View.shade(View.frame(tipAll, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 40) }), "Both", 9, 0.12)
 local tipRow = View.frame(tipAll, { Size = UDim2.fromScale(1, 1) })

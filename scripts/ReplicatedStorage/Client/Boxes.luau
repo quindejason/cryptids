@@ -18,14 +18,14 @@ local Boxes = {}
 local gui = View.screen("Boxes", 8)
 gui.Enabled = false
 local wide = 4 * SIZE + 5 * GAP
-local tray = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), UDim2.fromOffset(wide, 2 * SIZE + 3 * GAP + 62))
+local tray = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), UDim2.fromOffset(wide, 2 * SIZE + 3 * GAP + 62), nil, 0.8)
 local board = View.frame(tray, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(16, 14, 12), BackgroundTransparency = 0.16 })
 View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, board)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1.5 }, board)
 local title = View.tag(board, 20, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 0, 36), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 local foot = View.tag(board, 15, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), TextTransparency = 0.25, TextWrapped = false })
 local quit = View.quit(View.frame(board, { Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0.5, 1) }), "Close", 2 * SIZE + 3 * GAP + 33)
-local close = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -4), Size = UDim2.fromOffset(48, 44), BackgroundTransparency = 1, Text = "" }, board)
+local close = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -4), Size = UDim2.fromOffset(56, 56), BackgroundTransparency = 1, Text = "" }, board)
 View.icon(close, "Cross", 18, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 
 local slots = {}
