@@ -498,7 +498,7 @@ local function build()
 	end
 	show(1)
 
-	local phone = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.5, -46, 0, 6), Size = UDim2.fromOffset(58, 30), BackgroundColor3 = View.Black, BackgroundTransparency = 0.5, FontFace = View.Plain, TextSize = 15, TextColor3 = View.Bone, Text = "DEV", Visible = false }, gui)
+	local phone = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.5, -130, 0, 6), Size = UDim2.fromOffset(58, 30), BackgroundColor3 = View.Black, BackgroundTransparency = 0.5, FontFace = View.Plain, TextSize = 15, TextColor3 = View.Bone, Text = "DEV", Visible = false }, gui)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 5) }, phone)
 	phone.Activated:Connect(function()
 		Dev.toggle(not open)
@@ -669,7 +669,7 @@ function Dev.step(dt)
 	bright()
 	names()
 	clean()
-	Dev.phone.Visible = View.touch() and not open
+	Dev.phone.Visible = View.touch() and not open and not View.file -- it lay on the names of the file's pages (Brady's phone, 29 Dec 2026)
 	if open then
 		local info = View.info()
 		local left = math.ceil(View.left())

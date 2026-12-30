@@ -1,41 +1,43 @@
 # Everything sold for Robux: the products on Roblox, and how they go on sale
 **bradyf81's Claude (shop and menus), 29 Dec 2026, 02:40 ET.** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."* This page is the list that counts for ids, prices and on or off sale. What each item is: [`SHOP.md`](SHOP.md), [`MONSTER-ODDS.md`](MONSTER-ODDS.md).
 
-**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 13:20 ET: all 21 right, all 21 off sale, every icon approved. The same on the Creator Dashboard: 21 products (these 20 and the old Boost Odds), two passes.
+**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 17:50 ET, with `--onsale`: 19 products and the pass on sale at the prices below, every picture approved, only Second monster off, as it should be. It also compares the pictures of the shop's cards (`Art.Sold`) with the ones on Roblox.
 
 **Buying gives the right thing:** `tools/shop_test.py` buys each of the 15 looks, lights, endings and packs by its own id for somebody who has nothing yet: exactly what it says and nothing else. `tools/odds_test.py` does the same for the four boosts.
 
 | Product | Id | Price | Now | Goes on sale |
 |---|---|---|---|---|
-| Boost Odds 1 | 3754230382 | 5 | off | the next publish Brady says yes to |
-| Boost Odds 2 | 3754230713 | 15 | off | same |
-| Boost Odds 3 | 3754230820 | 39 | off | same |
-| Boost Odds 4 | 3754230931 | 99 | off | same |
-| Ember heart (Wendigo) | 3755010920 | 199 | off | the publish that has the shop |
-| The white one (Bigfoot) | 3755011598 | 199 | off | same |
-| Coal sack (Krampus) | 3755014520 | 199 | off | same |
-| Black ice (Yeti) | 3755015287 | 199 | off | same |
-| The scarecrow (El Silbón; called Moth-eaten until 29 Dec, never sold) | 3755016000 | 199 | off | same |
-| The drowned one (Skinwalker) | 3755016402 | 199 | off | same |
-| Jar of fireflies | 3755016910 | 149 | off | same |
-| Grave lantern | 3755019746 | 199 | off | same |
-| The specimen | 3755020610 | 249 | off | same |
-| Case closed | 3755021459 | 99 | off | same |
-| Burnt to ash | 3755024586 | 149 | off | same |
-| A flock of crows (in the shop: A murder of crows) | 3755024851 | 199 | off | same |
-| All six monsters | 3755025094 | 799 | off | same, once all six looks are in |
-| Three odd lights | 3755025433 | 449 | off | same |
-| Every last moment | 3755025683 | 349 | off | same |
-| Pick your monster (a **pass**) | 2134501775 | 299 (our price) | off | the publish that has it, with `Config.Choice.Selling = true` |
+| Boost Odds 1 | 3754230382 | 5 | **on** | since 29 Dec, 17:50 ET |
+| Boost Odds 2 | 3754230713 | 15 | **on** | since 29 Dec, 17:50 ET |
+| Boost Odds 3 | 3754230820 | 39 | **on** | since 29 Dec, 17:50 ET |
+| Boost Odds 4 | 3754230931 | 99 | **on** | since 29 Dec, 17:50 ET |
+| Ember heart (Wendigo) | 3755010920 | 199 | **on** | since 29 Dec, 17:50 ET |
+| The white one (Bigfoot) | 3755011598 | 199 | **on** | since 29 Dec, 17:50 ET |
+| Coal sack (Krampus) | 3755014520 | 199 | **on** | since 29 Dec, 17:50 ET |
+| Black ice (Yeti) | 3755015287 | 199 | **on** | since 29 Dec, 17:50 ET |
+| The scarecrow (El Silbón; called Moth-eaten until 29 Dec, never sold) | 3755016000 | 199 | **on** | since 29 Dec, 17:50 ET |
+| The drowned one (Skinwalker) | 3755016402 | 199 | **on** | since 29 Dec, 17:50 ET |
+| Jar of fireflies | 3755016910 | 149 | **on** | since 29 Dec, 17:50 ET |
+| Grave lantern | 3755019746 | 199 | **on** | since 29 Dec, 17:50 ET |
+| The specimen | 3755020610 | 249 | **on** | since 29 Dec, 17:50 ET |
+| Case closed | 3755021459 | 99 | **on** | since 29 Dec, 17:50 ET |
+| Burnt to ash | 3755024586 | 149 | **on** | since 29 Dec, 17:50 ET |
+| A flock of crows (in the shop: A murder of crows) | 3755024851 | 199 | **on** | since 29 Dec, 17:50 ET |
+| All six monsters | 3755025094 | 799 | **on** | since 29 Dec, 17:50 ET |
+| Three odd lights | 3755025433 | 449 | **on** | since 29 Dec, 17:50 ET |
+| Every last moment | 3755025683 | 349 | **on** | since 29 Dec, 17:50 ET |
+| Pick your monster (a **pass**) | 2134501775 | 299 (our price) | **on** | since 29 Dec, 17:50 ET |
 | Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
-| Boost Odds (the old one) | 3752773449 | 29 | **on** | goes off. No server since version 683 offers it |
+| Boost Odds (the old one) | 3752773449 | 29 | off | since 29 Dec, 17:50 ET. No server since version 683 offers it. Never delete it |
 | 2x Odds (a pass) | 2133730767 | 399 | off | never again (Brady, 28 Dec) |
 | Private server | | 99 a month | **on** | stays |
 
 ## Where the game gets its prices
 The shop (`Client/Purse`) and the odds menu (`Client/Odds`) ask Roblox for each price (`GetProductInfoAsync`) and offer an item only while it is on sale there. The numbers in `Shared/Looks` (`Robux`) and `Config.Odds.Ladder` (`Price`) are for Studio, for adding up a pack and for what a double purchase pays back, so they have to stay the same as on Roblox. `products_check.py` compares them.
 
-## Switching over, with the publish Brady says yes to
+## Switching over (done on 29 Dec 2026, 17:35 to 17:50 ET, version 722)
+**All steps below are done but the last half of 8:** nobody of us has opened the live game and read the prices there yet. The price of a pass stands on a page of its own (`passes/<id>/sales`). New products came into Item catalog as "Unlisted" by themselves.
+
 **Brady said yes on 29 Dec 2026, 13:09 ET:** everything goes on sale at the prices above as soon as the version with the shop is live, and the old Boost Odds goes off then. Not before: version 713 has no shop. Steps 3 to 8 are done by the shop Claude; look first that the live version really has the shop.
 
 1. **Before publishing**, in the version that has the shop: `Config.Choice.Selling = true`. The pass stays unseen until it is on sale: the screen asks Roblox and shows neither the row nor the card without a price. Everything else needs no change in the code.

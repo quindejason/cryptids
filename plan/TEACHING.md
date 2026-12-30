@@ -1,6 +1,6 @@
 # How players learn to fight back
 
-**Status 29 Dec 2026, 03:20 ET: written and tested outside the game, not run in Studio, not in the place, not released.** Brady has seen pictures and hasn't said yes or no to the look yet.
+**Status 29 Dec 2026, 17:35 ET: merged into `main` with step 3 (PR 51).** What was tried in Studio and what wasn't: `CHANGELOG.md`, 15:55 ET.
 
 **Asked for by Brady, 29 Dec 2026:** *"Somewhere players need to be explained how they fight back and the mechanics of the game."* First what is the same for every monster: *"mechanics liek flares, vaulting, and other core mechanics for survivors"*, *"not necessarily thru cinematics"*. Then *"Monster specific counterplay should be explained more as well in each mission either via cutscene or smth else"*. And: *"however u teach players the mechancis and counterplay and stuff make sure all the new things r in there"*.
 
@@ -43,8 +43,8 @@ Brady, 18:15 ET: *"little cards that u can click thru when u join for the first 
 Three hooks in files of others: `Hud.lobbyHint` in `Client/Hud`, `Teach.step(dt)` after `Hud.step(dt)` in `Client/Start`, `Teach.start()` after `Calls.start()` in `Game/Round`.
 
 ## Switches for what isn't in the game yet
-- `Lessons.Live = { Bandage = false, Cans = false }`: set to true in the same push that brings the thing into the game. A lesson about something nobody can find is worse than none.
-- **One step left for the pictures:** Brady sent all six (29 Dec, 03:46 ET). Upload `art/ui/symbols3.png` as an Image of the group and write its id into `Art.Third` in `Shared/Art`. While that is empty the stand-ins show.
+- **Things that come and go:** `Lessons.Live` follows `Config.Topples.On`, `Config.Helpers.On` and `.Strings`. A lesson about something nobody can find is worse than none.
+- **Pictures:** Brady's six symbols are uploaded (`Art.Third` in `Shared/Art`).
 - **Pictures turn up by themselves:** as soon as `Shared/Art` knows `Chest`, `Climb`, `Hide`, `Pull`, `Bandage` or `Cans`, that picture replaces its stand-in. Until `Climb` is there, running and climbing share one picture, because the same picture twice side by side says nothing. Prompt: `plan/ART-PROMPTS.md`, part 9.
 
 ## Still to try in Studio

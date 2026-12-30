@@ -143,7 +143,7 @@ function Helpers.fall(a, b) -- cut or torn: it lies on the ground for a moment
 		end
 		return false
 	end)
-	clatter((a + b) / 2, 3, 0.35, 26)
+	clatter((a + b) / 2, 3, 0.35, View.ear(26, (a + b) / 2))
 end
 
 function Helpers.ring(at, monster) -- he is in it: the whole map hears that

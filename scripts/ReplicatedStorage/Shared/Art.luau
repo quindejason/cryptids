@@ -47,6 +47,23 @@ Art.Shop = {
 	Second = "rbxassetid://99107674782006",
 	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
+Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
+	Fireflies = "rbxassetid://117357178269883",
+	Grave = "rbxassetid://80826963935086",
+	Specimen = "rbxassetid://138055514914688",
+	Ember = "rbxassetid://136670682277212",
+	Ghost = "rbxassetid://76272361627472",
+	Coal = "rbxassetid://87680270537376",
+	BlackIce = "rbxassetid://107147762915730",
+	Straw = "rbxassetid://136959449902615",
+	Drowned = "rbxassetid://104903863068095",
+	Closed = "rbxassetid://126525404247658",
+	Burnt = "rbxassetid://91019544840113",
+	Crows = "rbxassetid://108473181523183",
+	Cast = "rbxassetid://125139164166374",
+	Lamps = "rbxassetid://86361676995230",
+	Ends = "rbxassetid://88001343728120",
+}
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
 Art.SignSize = Vector2.new(256, 256)
@@ -126,18 +143,18 @@ end
 -- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
 -- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
 Art.Clips = {
-	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 24, Rate = 8, "rbxassetid://78217295132847" },
-	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 26, Rate = 8, "rbxassetid://74940843432629" },
-	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 24, Rate = 8, "rbxassetid://128287065634371" },
+	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 20, Rate = 8, "rbxassetid://112062202027243" },
+	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 22, Rate = 8, "rbxassetid://90181819616271" },
+	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 19, Rate = 8, "rbxassetid://91694369887504" },
 	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
 	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
 	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
 	VaultSlow = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://105444279005941" },
-	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 7, "rbxassetid://110795735439587" },
-	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://119513535588418" },
-	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://133622900972121" },
+	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 7, "rbxassetid://93776768045469" },
+	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://78144264042512" },
+	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://135828424332633" },
 	Power = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 8, "rbxassetid://101571243892265" },
-	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://95789643637893" },
+	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 24, Rate = 8, "rbxassetid://128946906424524" },
 }
 
 return Art

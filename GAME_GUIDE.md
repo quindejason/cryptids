@@ -102,6 +102,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
 - **Survivors** (28 Dec): walk 10.5, sprint 19.5 for 8 seconds, winded 13.5. A fresh sprint beats every monster, a walk beats none. Monsters have one steady speed (15.1 to 16.7, Brady, 29 Dec) and no sprint; with every bonus together never more than 18.5 on foot (`Config.Fastest`). Nobody jumps, low things are vaulted, much slower when winded. Items are carried one at a time.
+- **Hiding, vaulting, breath** (Brady, 29 Dec 2026): 25 s in one place, a warning, then pushed out and 16 s without hiding (`Config.Hide`). The first breath is heard after about 2.6 s, getting in included. Holding it lasts about 7 s. No limit on vaulting the same thing, no stamina comes back during a vault. Stamina comes back 1.5 times as fast while crouching (`Config.Survivor.Low`).
 - **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 3 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
 - **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. Flares on the map: 7, 9, 11, 13, 15, 17 for 2 to 7 survivors (Brady, 29 Dec 18:24 ET), a third of them in the open, the rest in chests and closets; with two or three everybody also begins with one.

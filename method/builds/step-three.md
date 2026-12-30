@@ -6,6 +6,16 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
+## CARRY ON HERE: the next update, state of 29 Dec 2026, 19:15 ET
+**Goal (Brady): everything of tonight in one update, tested, with pictures of everything new on phone and computer looked at, then saved and published. What doesn't work is fixed first, the update waits.**
+1. **In the shared place, not published:** `step3` up to `bedbf02e` (phones, hiding with 16 s, shop, large lobby signs, flares 7, 9, 11 ..., Yeti "Longest"). Pack for the next join: `push.py bedbf02e` as the base. Only a comment in `Shared/Config` is newer.
+2. **Still missing:** the tutorial cards with clips and the Help button, branch `claude/project-thread-fmh9gj`. Check the authors before merging, take the shop only by squash. Then Luau check, pack, install, look at them on a phone and a computer.
+3. **Yeti:** bot rounds on the new numbers: 2 survivors 2 of 2 away in 290 s (one round). Still to run: 3 survivors, and 2 once more. Goal a third to half away. If both rounds with 2 end with everybody away, take `Few` from 1.9 to 1.7.
+4. **Still to look at on a phone:** candle and boot skill checks, view of Bigfoot and the Skinwalker while walking, round buttons as the disguised Skinwalker.
+5. **Final check:** all six maps in both roles without script errors, one round with 7, clean state (`method/PUBLISHING.md`; no Test attributes on `ServerScriptService.Game`, `Config.Wait.People` in Studio is 6), save as "Good to publish: 20".
+6. **Publish** needs one press on Allow at the PC for the whole screen (asked at 18:53 ET, no answer, Brady was away). Or Brady: File > Publish to Roblox in the open window, after step 5.
+7. Then: version number to the coordinator, `STATE.md`, date line in `method/PUBLISHING.md`, `step3` into `main`.
+
 ## How to put a change after 722 into the place
 1. The place has the scripts of `a9e8270e` (722). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py a9e8270e packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
 2. In Edit: `require(game.ServerStorage.CinemaBuilders.Sync:Clone())(<the model>, "<date>_step3x")`. It makes the backup itself.
