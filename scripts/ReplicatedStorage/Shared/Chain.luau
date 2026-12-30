@@ -97,6 +97,52 @@ function Chain.step(at, dir, target, dt, A)
 	return at + dir * A.Speed * dt, dir
 end
 
+-- The moment it leaves his hand: which way it goes and how fast it may bend. at: his hand. target: { position, speed } of whom it goes for, or nil. along: how far
+-- along his look the two lines meet (Chain.near, or the wall behind the point). help: A, A.Pad or A.Touch.
+function Chain.leave(eye, look, at, target, along, help, touch, A)
+	local way = eye + look * along - at
+	local dir = way:Dot(look) > 4 and way.Unit or look
+	local bend = target and help.Turn * math.max(help.Least or 0, Chain.share((target[1] - at).Magnitude, A)) or 0
+	if target and touch then -- nearer to them than the thumb pointed
+		way = target[1]:Lerp(Chain.soon(at, target[1], target[2], A), help.Lead) - at
+		dir = way.Magnitude > 1 and dir:Lerp(way.Unit, help.Pull).Unit or dir
+	end
+	return dir, bend
+end
+
+-- Would it catch somebody if he let go now, and everybody went on as they do? The same flight as on the server (Game/Combat), worked out in one go for the square on
+-- a phone. people = { { what, position, speed } }, target one of them or nil, cast(from, way): what solid thing is in between. slim: so much closer than needed it has
+-- to pass, so that a hit he is promised is one.
+function Chain.would(at, dir, bend, target, people, A, cast, slim)
+	local flight, gone, time = { Speed = A.Speed, Turn = bend }, 0, 0
+	local function where(p)
+		return p[2] + p[3] * Vector3.new(1, 0, 1) * time
+	end
+	while gone < A.Range + A.Far do
+		local dt = math.min(1 / 60, (A.Range + A.Far - gone) / A.Speed + 1e-3)
+		time += dt
+		local to
+		to, dir = Chain.step(at, dir, target and Chain.soon(at, where(target), target[3], A), dt, flight)
+		local block = cast(at, to - at)
+		if block then
+			to = block.Position
+		end
+		local best, least
+		for _, p in people do
+			local near, by = Chain.passes(at, to, where(p))
+			if near < Chain.Near - slim and (not least or near < least) and not cast(by, where(p) - by) then
+				best, least = p[1], near
+			end
+		end
+		if best or block then
+			return best
+		end
+		gone += (to - at).Magnitude
+		at = to
+	end
+	return nil
+end
+
 -- How close somebody comes to the piece of the way from a to b, and where on it.
 function Chain.passes(a, b, p)
 	local d = b - a

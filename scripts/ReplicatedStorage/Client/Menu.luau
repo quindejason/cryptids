@@ -20,9 +20,8 @@ local sheets = {}
 
 local pages = View.screen("MenuPage", 8, true)
 local function fit()
-	local size = workspace.CurrentCamera.ViewportSize
 	for _, sheet in sheets do
-		sheet.scale.Scale = math.clamp(math.min(size.X / (WIDE + 60), size.Y / (HIGH + 20)), 0.4, 2.6)
+		sheet.scale.Scale = math.clamp(View.grow(WIDE + 60, nil, HIGH + 20), 0.4, 2.6)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)

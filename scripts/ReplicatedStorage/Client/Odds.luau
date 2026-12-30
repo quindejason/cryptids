@@ -26,7 +26,7 @@ local Odds = {}
 local ROBUX = utf8.char(0xE002)
 local Left = Enum.TextXAlignment.Left
 local WIDE, ROW = 300, 92 -- a row. On a phone:
-local LOW = { Wide = 236, Row = 58 }
+local LOW = { Wide = 236, Row = 61 }
 local looks = {} -- how each row is laid out: called with true on a phone
 local now -- what the server said last
 local price = {} -- each boost: what this player would pay, or nil
@@ -69,10 +69,10 @@ local function fit()
 	end
 	if touch then
 		local stick = math.min(size.X, size.Y) > 500 and 260 or 140 -- what Roblox's thumbstick takes at the bottom
-		scale.Scale = math.clamp((size.Y - 58 - stick) / (92 + 6 + LOW.Row * 2 + 4), 0.6, 1.2)
+		scale.Scale = math.clamp((size.Y - 58 - stick) / (92 + 6 + LOW.Row * 2 + 4), 0.6, math.min(size.X, size.Y) > 500 and 1 or 0.72) -- 0.81 on a small phone and 0.9 on a common one until 29 Dec 2026: "on mobile it's p big too at least in the lobby"
 		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(14, 58) -- under Roblox's own buttons, over the thumbstick
 	else
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.8, 2.6) -- no limit a 4K screen would reach
+		scale.Scale = math.clamp(View.grow(1180), 0.8, 2.6)
 		-- at the bottom: Roblox's chat and Discord's list of voices lie on the upper left (Brady, 29 Dec 2026)
 		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(20 * scale.Scale), 1, -math.round(26 * scale.Scale))
 	end

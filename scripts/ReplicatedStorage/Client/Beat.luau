@@ -56,7 +56,7 @@ local trigger = View.make("InputBinding", { Name = "Trigger", KeyCode = Enum.Key
 
 local gui = View.screen("Beat", 7)
 gui.Enabled = false
-local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.7), UDim2.fromOffset(460, 130))
+local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.7), UDim2.fromOffset(460, 130), nil, 0.64)
 local back = View.frame(group, { Size = UDim2.fromScale(1, 1) })
 View.shade(back, "Both")
 local word = View.tag(group, 34, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), TextWrapped = false })
@@ -82,7 +82,7 @@ local exit = View.make("TextButton", { AnchorPoint = Middle, Position = View.at(
 View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, exit)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, exit)
 View.icon(exit, "Cross", 24, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.4) })
-View.tag(exit, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = "Stop", TextWrapped = false })
+View.tag(exit, 16, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 17), Text = "Stop", TextWrapped = false })
 
 -- The small round ones. The game itself, and beside it the word, the line and how far it is
 local DIAL, FROM, MEETS, TO = 150, 290, 100, 44 -- units: the dark disc. strike: how wide the ring is at first, where it meets the other one, and at the end

@@ -447,7 +447,7 @@ function Cards.step(dt, busy)
 	local S = shape.Size
 	local fits = math.min((size.X - 16) / S.X, (size.Y - 16) / S.Y)
 	local clear = math.max((size.Y - 124) / S.Y, (size.X - 232) / S.X)
-	scale.Scale = math.max(0.4, math.min(fits, clear, math.max(1, size.Y / 640)))
+	scale.Scale = math.max(0.4, math.min(fits, clear, View.touch() and (size.Y < 520 and 0.72 or 1.15) or math.max(0.92, View.grow(1000, size.Y, 640))))
 	local left = phase == "Countdown" and View.left() or nil
 	starts.Text = left and string.format("Starts in %d", math.ceil(left)) or ""
 	drawKeys(list[at])

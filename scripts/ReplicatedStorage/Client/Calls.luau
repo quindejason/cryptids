@@ -50,7 +50,7 @@ function Calls.hear(sound, position, wrong, range, who)
 	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(WIDE, tall) })
 	local dark = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) }) -- as wide as the words (stepHeard). Without it nobody could read them on snow
 	local _, cloud = View.shade(dark, nil, 30, 1)
-	local scaled = View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
+	local scaled = View.make("UIScale", { Scale = math.clamp(View.grow(), 0.6, 1.8) }, box)
 	local mark = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(4, 4), BackgroundTransparency = 1 }) -- its middle is the tip, and it points down
 	local scale = View.make("UIScale", {}, mark)
 	local function line(side)
@@ -96,7 +96,7 @@ local function stepHeard(dt)
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	local now = os.clock()
-	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line over the other
+	local taken, unit = {}, View.grow() -- two people calling from the same side: one line over the other
 	local wide = math.atan(math.tan(math.rad(camera.FieldOfView / 2)) * size.X / size.Y) -- half of what one sees from left to right
 	for i = #heard, 1, -1 do
 		local h = heard[i]
@@ -186,7 +186,7 @@ local function stepHeard(dt)
 end
 
 ---------------------------------------------------------------- the wheel
-local wheel = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(780, 460))
+local wheel = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(780, 460), nil, 0.8)
 wheel.Visible = false
 View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Modal = true, ZIndex = 0, Selectable = false }, wheel) -- sets the mouse free
 local middle = View.frame(wheel, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(280, 118), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.25 })
@@ -318,13 +318,20 @@ local function start(role)
 	end
 	local list = options(role)
 	count = #list
+	-- a thumb: 43 pixels high on the smallest phone. They were 24, with letters of 9 (players, 29 Dec 2026: "the mobile ui in game is too small")
+	local thumb = View.touch()
+	local tall, down = thumb and 54 or 46, thumb and 196 or 178
+	middle.Size, middle.Position = UDim2.fromOffset(280, thumb and 146 or 118), UDim2.fromScale(0.5, thumb and 0.535 or 0.52)
+	own.Size, own.Position = UDim2.fromOffset(thumb and 220 or 190, thumb and 48 or 28), UDim2.fromScale(0.5, thumb and 0.6 or 0.58)
+	ownWords.TextSize = thumb and 17 or 14
+	middle.BackgroundTransparency = thumb and 0.08 or 0.25 -- on a phone it lies over the round buttons and the list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
 	if role == "Cryptid" then
 		open = { look = workspace.CurrentCamera.CFrame.LookVector }
 	end
 	for i, chip in chips do
 		local a = (i - 1) / math.max(1, #list) * math.pi * 2
-		chip.button.Position = UDim2.new(0.5, math.sin(a) * 265, 0.5, -math.cos(a) * 178)
+		chip.button.Position, chip.button.Size = UDim2.new(0.5, math.sin(a) * 265, 0.5, -math.cos(a) * down), UDim2.fromOffset(226, tall)
 		chip.option = list[i]
 		chip.button.Visible = list[i] ~= nil
 		chip.words.Text = list[i] and list[i].words or ""
@@ -401,7 +408,7 @@ function Calls.step(dt)
 		for i, chip in chips do
 			local on = over == i
 			chip.button.BackgroundColor3 = on and View.Bone or Color3.fromRGB(12, 11, 10)
-			chip.button.BackgroundTransparency = on and 0.05 or 0.25
+			chip.button.BackgroundTransparency = on and 0.05 or View.touch() and 0.1 or 0.25
 			chip.words.TextColor3, chip.number.TextColor3 = on and View.Ink or View.Bone, on and View.Ink or View.Bone
 			chip.number.Visible = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 			chip.edge.Transparency = on and 0 or 0.7

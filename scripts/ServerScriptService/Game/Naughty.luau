@@ -85,7 +85,7 @@ function List.start(c)
 	named = onList()
 	local seconds = #named > 0 and S.Seconds or 2.2 -- nobody on it: he only looks at the paper (act "List")
 	reads = os.clock() + seconds
-	c.secondAt = os.clock() + S.Cooldown + (#named > 0 and seconds or 0)
+	c.secondAt = os.clock() + Config.rest("Krampus", S.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors")) + (#named > 0 and seconds or 0)
 	local ends, names = workspace:GetServerTimeNow() + seconds, {}
 	for i, a in named do
 		a.char:SetAttribute("SeenUntil", math.max(ends, a.char:GetAttribute("SeenUntil") or 0)) -- Client/Senses
