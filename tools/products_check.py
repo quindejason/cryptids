@@ -20,7 +20,7 @@ def wanted():
     names = dict(re.findall(r'^\t(\w+) = \{ Name = "([^"]+)".*Of = \{', looks, re.M))
     for pack, less in re.findall(r"^Looks\.Packs\.(\w+)\.Less = (.+)$", looks, re.M):  # the packs for whoever has some of it already
         for many, price, i in re.findall(r"\[(\d)\] = \{ Robux = (\d+), Id = (\d+) \}", less):
-            yield f"{names[pack]}, {many} left", int(price), int(i)
+            yield f"{names[pack]}, the other {many}", int(price), int(i)
     config = open(os.path.join(SHARED, "Config.luau"), encoding="utf-8").read()
     steps = re.findall(r"\{ Id = (\d+), Price = (\d+), Times", config)
     for n, (i, price) in enumerate(steps, 1):

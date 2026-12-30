@@ -361,7 +361,9 @@ local Asks = {}
 function Asks.Hello(player)
 	mine(player)
 end
-function Asks.Robux(player, key) -- a look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way
+-- A look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way. shown: the product whose price stood on their screen,
+-- so that Roblox's window never says another one. Only that screen has asked Roblox whether the cheaper pack is on sale
+function Asks.Robux(player, key, shown)
 	local r = Save.get(player)
 	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
 	local owns = r and owned(player, r)
@@ -369,7 +371,9 @@ function Asks.Robux(player, key) -- a look or a pack. Never for something that i
 		Tally.shop(player, "Press", key, "Robux")
 		asksRobux(player, look.Id, sold(look))
 	elseif r and pack then
-		local offer = Looks.offer(pack, owns, onSale)
+		local offer = Looks.offer(pack, owns, function(less)
+			return onSale(less) and less.Id == shown
+		end)
 		if offer then
 			Tally.shop(player, "Press", key, "Robux")
 			asksRobux(player, offer.Id, soldPack(pack, #Looks.missing(pack, owns), offer.Robux))

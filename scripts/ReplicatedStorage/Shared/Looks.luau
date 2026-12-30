@@ -7,7 +7,7 @@
        Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys }, Less }     several at once. Only offered while it is the cheaper way. Less[so many are
                                   missing] = { Robux, Id }: what it costs whoever has some of it (Brady, 29 Dec 2026: "a pack gets cheaper if they already
                                   own one of the skins in it"). A product on Roblox has one price for everybody, so each is a product of its own.
-                                  Id 0: not on sale yet, then the whole pack's price counts as long as that is cheaper than one by one
+                                  While that isn't on sale, the whole pack's price counts as long as it is cheaper than one by one
        Looks.missing(pack, owns)  the keys they don't have, the cheapest first
        Looks.offer(pack, owns, sells)     { Robux, Id } of what this player can buy, or nil. sells(one of Less) = is it on sale
        Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
@@ -95,9 +95,9 @@ Looks.Packs = {
 }
 
 -- Always less than the missing ones cost one by one, also if those are the cheapest (tools/shop_test.py)
-Looks.Packs.Cast.Less = { [5] = { Robux = 669, Id = 0 }, [4] = { Robux = 535, Id = 0 }, [3] = { Robux = 399, Id = 0 }, [2] = { Robux = 269, Id = 0 } }
-Looks.Packs.Lamps.Less = { [2] = { Robux = 299, Id = 0 } }
-Looks.Packs.Ends.Less = { [2] = { Robux = 235, Id = 0 } }
+Looks.Packs.Cast.Less = { [5] = { Robux = 669, Id = 3755890409 }, [4] = { Robux = 535, Id = 3755891338 }, [3] = { Robux = 399, Id = 3755891538 }, [2] = { Robux = 269, Id = 3755891869 } }
+Looks.Packs.Lamps.Less = { [2] = { Robux = 299, Id = 3755892119 } }
+Looks.Packs.Ends.Less = { [2] = { Robux = 235, Id = 3755892354 } }
 
 Looks.list = {}
 for _, kind in { "Lights", "Monsters", "Catches", "Titles" } do

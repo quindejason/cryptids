@@ -141,7 +141,7 @@ local function server(o)
 					id += 1
 					pack.Id = id
 					for many, less in pack.Less do
-						less.Id = o.less and pack.Id * 10 + many or 0
+						less.Id = pack.Id * 10 + many
 					end
 				end
 			end
@@ -280,12 +280,12 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 		for key in L.Packs do
 			for _, owns in sets(L.Packs[key].Of) do
 				local d = { User_3 = { purse = 0, owns = table.clone(owns) } }
-				local T = server({ disk = d, less = live })
+				local T = server({ disk = d })
 				local q = T.join(3)
 				pass(20)
 				local pack = T.Looks.Packs[key]
 				local gone, worth = T.Looks.missing(pack, owns), T.Looks.worth(pack, owns)
-				T.press(q, "Robux", key)
+				T.press(q, "Robux", key, live and pack.Less[#gone] and pack.Less[#gone].Id or pack.Id)
 				local got = T.prompts[1]
 				local what = key .. " missing " .. #gone .. (live and "" or ", cheaper ones not on sale")
 				if #gone < 2 then
@@ -304,13 +304,14 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 					for _, k in pack.Of do
 						all = all and r.owns[k]
 					end
-					check("then all of it is theirs, and no Evidence for it", all and r.purse == 0, what)
+					local less = not live and pack.Less[#gone] -- paid the whole price while the cheaper one isn't on sale: the difference comes back as Evidence
+					check("then all of it is theirs, and Evidence only for what was paid too much", all and r.purse == (less and (pack.Robux - less.Robux) * 5 or 0), what)
 				end
 			end
 		end
 	end
 	local function buyer(owns)
-		local T = server({ disk = { User_3 = { purse = 0, owns = owns or {} } }, less = true })
+		local T = server({ disk = { User_3 = { purse = 0, owns = owns or {} } } })
 		local q = T.join(3)
 		pass(20)
 		return T, q, T.Looks.Packs.Cast, function()
@@ -322,6 +323,8 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 		end
 	end
 	local T, q, cast, now = buyer()
+	T.press(q, "Robux", "Cast", cast.Less[2].Id)
+	check("nor does the shop open it for somebody who misses more", T.prompts[1].id == cast.Id)
 	T.pay(q, cast.Less[2].Id, "cheat")
 	check("the product for two gives two, whoever opened its window", now() == 2, now())
 	T, q, cast, now = buyer()
@@ -343,7 +346,7 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 	T.finished(q, T.Looks.get("Ember").Id)
 	T.press(q, "Robux", "Ember")
 	check("no second window for what was just paid", #T.prompts == 0)
-	T.press(q, "Robux", "Cast")
+	T.press(q, "Robux", "Cast", cast.Less[5].Id)
 	check("and the pack already counts it", #T.prompts == 1 and T.prompts[1].id == cast.Less[5].Id)
 	pass(30)
 	T.press(q, "Robux", "Ember")

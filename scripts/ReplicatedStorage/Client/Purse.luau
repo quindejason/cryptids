@@ -1064,6 +1064,11 @@ local function emptyCards() -- a round needs the memory
 	end
 end
 
+function laid.offer(pack) -- the product for what they don't have yet, if it is on sale
+	return Looks.offer(pack, mine.owns, function(less)
+		return prices[less] ~= nil
+	end)
+end
 -- What a look is to this player: whether it is theirs, whether they wear it, what it costs, whether they can have it
 local function facts(look)
 	if look.Kind == "Pass" then
@@ -1075,9 +1080,7 @@ local function facts(look)
 	local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
 	local robux = not own and prices[look.Key] or nil
 	if look.Kind == "Packs" then -- only while it is the cheaper way, and cheaper for whoever has some of it
-		local offer = Looks.offer(look, mine.owns, function(less)
-			return prices[less] ~= nil
-		end)
+		local offer = laid.offer(look)
 		robux = offer and prices[offer.Key]
 	end
 	return slot, own, on, robux, own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
@@ -1371,7 +1374,7 @@ dBuy.Activated:Connect(function()
 		remote:FireServer("Wear", on and "" or look.Key, slot)
 	elseif robux then -- Roblox's own window asks, so nothing here asks a second time
 		Sounds.play("Type", 0.5)
-		remote:FireServer("Robux", look.Key)
+		remote:FireServer("Robux", look.Key, look.Kind == "Packs" and laid.offer(look).Id or nil)
 	elseif asking ~= look.Key then -- asks once: it can't be given back
 		asking = look.Key
 		Sounds.play("Type", 0.5)
