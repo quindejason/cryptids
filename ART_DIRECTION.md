@@ -244,3 +244,4 @@ For the lobby of [fnaf-company](https://github.com/quindejason/fnaf-company/blob
 
 ### Lobby centrepiece (26 Dec 2026, Brady)
 Brady settled it, told to me by the project's coordinator: **Mothman is the centrepiece of the lobby.** How: his own body at 1.25 of his size, hung on chains at (0, 28.5, -2) under the glass roof, the moon (image 73319876272069) right behind him, the other six in glass cases in a half circle below. The warm look of the hall is my own default, not Brady's word.
+- **Crouching has to look like somebody sneaking, not like a heap** (Brady, 30 Dec 2026: "it looks dumb when ppl r crouching"). How (Claude's, waits for Brady's opinion): hips 0.46 studs above the lowered root and 0.42 behind it, back leaning 47 degrees, head up, elbows in, level head, 3.9 studs a stride (`Creep` in `gaits.py`, `Low` in `clips.py`). Whoever moves fast is seen upright.

@@ -10,14 +10,16 @@ class Mod:  # script.Parent.Parent.Shared.Acts
     def __init__(s, path): s.__dict__['path'] = path
     def __getattr__(s, k):
         if k == 'Parent': return Mod(s.path.rsplit('/', 1)[0])
+        if k in ('WaitForChild', 'FindFirstChild'): return lambda name, *_: Mod(s.path + '/' + name)
         return Mod(s.path + '/' + k)
     def GetChildren(s): return Tab(enumerate((Mod(s.path + '/' + f[:-5]) for f in sorted(os.listdir(s.path)) if f.endswith('.luau')), 1))
 class Game:
     def __init__(s):
         s.world = World(); s.cam = Inst('Camera', 'CurrentCamera', None, CFrame=CF(V3(0, 5, 0))); s.world.CurrentCamera = s.cam
         s.state = Inst('Folder', 'State'); rs = Inst('RS', 'ReplicatedStorage'); s.state.Parent = rs; rs.kids.append(s.state)
-        s.G = base(s.world, {'ReplicatedStorage': rs, 'RunService': NS(IsStudio=lambda *_: False, IsServer=lambda *_: False, IsClient=lambda *_: True)}); s.mods = {}
+        s.G = base(s.world, {'ReplicatedStorage': rs, 'Players': NS(LocalPlayer=NS(Character=None)), 'RunService': NS(IsStudio=lambda *_: False, IsServer=lambda *_: False, IsClient=lambda *_: True)}); s.mods = {}
     def require(s, m, *_):
+        if m.path.endswith('/Client/View'): return Tab({'State': s.state})  # screens and buttons: all Gait wants of it is what kind of round it is
         if m.path not in s.mods:
             G = dict(s.G); G['script'] = m; G['require'] = s.require; s.mods[m.path] = load(m.path + '.luau', G)
         return s.mods[m.path]
@@ -58,6 +60,9 @@ def scenes():
     'idle': [(20, 0)],
     'work1': [(.6, 0)] + [x for w in ('Dig', 'Turn', 'Pull', 'Hands') for x in ((3, 0, 0, 0, a(Working=w)), (.8, 0))],
     'work2': [(.6, 0)] + [x for w in ('Push', 'Paint', 'Strike', 'Shovel') for x in ((3, 0, 0, 0, a(Working=w)), (.8, 0))],
+    'low': [(.8, 0), (1.6, 0, 0, 0, a(Crouch=True, LightOn=True)), (2, 6.5, 0, 0, a(Crouch=True, LightOn=True)), (1.4, 6.5, 90, 0, a(Crouch=True, LightOn=True)), (1.4, 6.5, 180, 0, a(Crouch=True)), (1.4, 6.5, 0, 0, a(Crouch=True, Carrying='Wood')), (.8, 0, 0, 0, a(Crouch=True)), (1, 10.5)],
+    'lowstairs': [(.8, 0, 0, 0, a(Crouch=True)), (4.5, 6.5, 0, 0, a(Crouch=True)), (1, 0, 0, 0, a(Crouch=True))],
+    'lowslope': [(.8, 0, 0, 0, a(Crouch=True)), (4.5, 6.5, 0, 0, a(Crouch=True)), (1, 0, 0, 0, a(Crouch=True))],
     'hide': [(.6, 0), (2.4, 0, 0, 0, a(Hiding='Closet', At=(3, 0, -2))), (.8, 0, 0, 0, a(At=(-3, 0, 2))), (2.4, 0, 0, 0, a(Hiding='Tent', Crouch=True, At=(2, 0, -3))), (.8, 0), (2.4, 0, 0, 0, a(Hiding='Log', Lies=True)), (1, 0)],
     'slope': [(.8, 0), (5.5, 10.5), (1.2, 0)], 'stairs': [(.8, 0), (3.6, 10.5), (1.2, 0)], 'drop': [(.5, 0), (3, 10.5), (1.2, 0)],
     'slow': [(.8, 0), (.7, 4), (1.5, 0, 0, 0, a(Vault='Slow')), (1.4, 0)], 'medium': [(.5, 0), (.6, 13), (.9, 0, 0, 0, a(Vault='Medium')), (1, 10.5), (.8, 0)],
@@ -65,8 +70,8 @@ def scenes():
 smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(min(max(k, 0), 1))
 def run(name, G=None, dt=1 / FPS):
     way = scenes()[name]; g = Game(); w = g.world; f = V3
-    if name == 'slope': w.boxes += [Box(V3(16, 4, 20), V3(0, -2, 5)), Box(V3(16, 2, 90), CF(V3(0, 0, -5)) * angles(math.radians(18)) * CF(V3(0, -1, -45)))]
-    elif name == 'stairs': w.boxes += [Box(V3(16, 4, 60), V3(0, -2, 0))] + [Box(V3(16, .7 * (i + 1), 1.4), V3(0, .35 * (i + 1), -8 - 1.4 * i)) for i in range(20)] + [Box(V3(16, 14, 60), V3(0, 7, -65.3))]
+    if name in ('slope', 'lowslope'): w.boxes += [Box(V3(16, 4, 20), V3(0, -2, 5)), Box(V3(16, 2, 90), CF(V3(0, 0, -5)) * angles(math.radians(18)) * CF(V3(0, -1, -45)))]
+    elif name in ('stairs', 'lowstairs'): w.boxes += [Box(V3(16, 4, 60), V3(0, -2, 0))] + [Box(V3(16, .7 * (i + 1), 1.4), V3(0, .35 * (i + 1), -8 - 1.4 * i)) for i in range(20)] + [Box(V3(16, 14, 60), V3(0, 7, -65.3))]
     elif name == 'drop': w.boxes += [Box(V3(16, 6, 24), V3(0, 3, 4)), Box(V3(60, 4, 200), V3(0, -2, 0))]
     else: w.boxes += [Box(V3(400, 4, 400), V3(0, -2, 0))]
     vault = name in ('slow', 'medium', 'fast')

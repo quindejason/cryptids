@@ -6,6 +6,8 @@
 
 **Bots: the hunt while you wait (branch `hunt`, in version 784) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
 
+**Crouch (branch `crouch`, merged into `botwalls` 30 Dec, not live):** new pose and sneaking walk, and no more low and fast. What was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
+
 **Live: version 784, "Good to publish: 35, bot hunt and invite friends"** (published by Brady 30 Dec, before 14:02 ET; version list: `published: true`; `main` has its scripts). Way back: 779. It adds to 779: the first hunt as a tutorial for new players, "Hunt while you wait", the invite button, F2 > This round > "Play the first hunt", outer lobby spawns clear of the signs. Tested and not tested: `CHANGELOG.md`, 30 Dec, 13:50 ET. **In work since:** the bot runs into walls (branch `botwalls`, bot hunt thread); pulling hiders out, a hop over a fence while attacking, dark spots (another thread).
 
 **Before that: version 779, live 30 Dec 2026, 12:55 ET until 784, scripts `65bbc242`.** Before it: **version 759 was live since 30 Dec, between 01:27 and 01:45 ET. Scripts: `dd6f03f8`, `main` has them too. All six monsters are in the draw.** What comes next and how to install a change: "CARRY ON HERE" in [`method/builds/step-three.md`](method/builds/step-three.md).
