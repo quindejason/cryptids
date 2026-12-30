@@ -31,8 +31,8 @@ if RunService:IsStudio() then
 end
 
 -- Away from the screen (Game/Idle; Brady, 29 Dec 2026, 20:15 ET: out of the round after more than a minute, "For the monster thats a minute AFTER they wake up"). After: seconds without any
--- input. Warn: the sign is up for the last so many of them. On = 0: nobody is taken out, nobody sits out
-Config.Idle = { On = 1, After = 60, Warn = 15 }
+-- input. Lobby: the same there, twice the longest countdown: sitting still until it starts is what everybody does. Again: so many of those are left at the least for whoever comes back from watching. Warn: the sign is up for the last so many of them. On = 0: nobody is taken out, nobody sits out
+Config.Idle = { On = 1, After = 60, Lobby = 150, Again = 45, Warn = 15 }
 
 -- Seconds that are left, when there were was people a moment ago and are is now. was = 0: it only begins (Game/Round)
 function Config.waits(left, was, is)

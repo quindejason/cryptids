@@ -304,12 +304,11 @@ function Round.playOne()
 	Vote.open()
 	while os.clock() < shown and not Dev.cut do
 		task.wait(0.25)
-		local is = #readyPlayers()
-		if is < need or test("TestHold") and not Dev.cut then
+		local is, all = #readyPlayers(), #readyPlayers(true)
+		if all < need or test("TestHold") and not Dev.cut then -- all: nobody's pause stops a clock the others look at. Who sits out is settled when it is over
 			Vote.close()
 			return
 		end
-		local all = #readyPlayers(true)
 		if is > here and all > known then
 			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
 		end
@@ -325,6 +324,9 @@ function Round.playOne()
 
 	-- 2. Pick the monster
 	local players = readyPlayers()
+	if #players < need then -- too many are away from the screen: wait for people again
+		return
+	end
 	while #players > Config.MaxPlayers do
 		table.remove(players)
 	end

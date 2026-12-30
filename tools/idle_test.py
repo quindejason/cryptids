@@ -38,7 +38,7 @@ local function round() -- 1 is the monster
 end
 local function wakes() live = true State:SetAttribute("Phase", "Hunt") actors[people[1]].frozen = false end
 local function over() live = false actors = {{}} State:SetAttribute("Phase", "Waiting") end
-local A, W = Config.Idle.After, Config.Idle.Warn
+local G = Config.Idle.Again local A, L, W = Config.Idle.After, Config.Idle.Lobby, Config.Idle.Warn
 
 room(4) round() run(40) ok(not sign(1) and not sign(2), "nothing before it wakes")
 wakes() run(A - W - 1, {{ 3, 4 }}) ok(not sign(1) and not sign(2), "no sign yet")
@@ -58,9 +58,10 @@ for _, what in {{ "work", "beingKilled", "killing", "aboard", "taken", "frozen" 
 end
 room(3) round() wakes() actors[people[2]].alive = false actors[people[3]].char:SetAttribute("Out", true)
 run(400, {{ 1 }}) ok(not sign(2) and not sign(3) and next(out) == nil, "caught or got away: they may watch as long as they like")
-over() run(1, {{ 1 }}) ok(sign(2) and sign(3) and not sign(1), "back in the lobby they are asked") run(W + 1, {{ 1 }}) ok(away(2) == "Lobby" and next(out) == nil, "and sit out if nobody answers")
+over() run(G - W - 1, {{ 1 }}) ok(not sign(2) and not sign(3), "back in the lobby they have a moment") run(2, {{ 1 }}) ok(sign(2) and sign(3) and not sign(1), "then they are asked") run(W + 1, {{ 1 }}) ok(away(2) == "Lobby" and next(out) == nil, "and sit out if nobody answers")
+room(3) over() State:SetAttribute("Phase", "Countdown") run(L - W - 1) ok(not sign(1) and not away(1), "whoever only waits through a whole countdown is not even asked") run(W + 2, {{ 2, 3 }}) ok(away(1) == "Lobby", "but not for ever")
 room(2) over() run(900) ok(not sign(1) and not away(1), "two who wait for a third are left alone")
-people[3] = thing() ready[people[3]] = true run(1) ok(sign(1) and not sign(3), "a third comes: now they are asked") Idle.input(people[1]) run(W) ok(not away(1) and away(2) == "Lobby", "who answers is in")
+people[3] = thing() ready[people[3]] = true run(G - W + 1) ok(sign(1) and not sign(3), "a third comes: now they are asked") Idle.input(people[1]) run(W) ok(not away(1) and away(2) == "Lobby", "who answers is in")
 room(3) over() ready[people[3]] = nil run(400) ok(not away(1) and not away(3), "somebody still loading is nobody yet, and not away")
 Config.Idle.On = 0 room(4) round() wakes() run(400) ok(next(out) == nil and not sign(1), "switched off")
 print(n .. " checks passed")
