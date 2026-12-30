@@ -27,6 +27,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Balance = require(ReplicatedStorage.Shared.Balance)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local State = ReplicatedStorage.State
@@ -409,7 +410,7 @@ function Tally.over(winner)
 	now = nil
 	if r and c then
 		r.seconds, r.winner = math.round(os.clock() - r.from), winner
-		r.how = not Tally.real and "bots" or Tally.touched and "helped" or r.seconds < LEAST and "short" or "real"
+		r.how = not Tally.real and "bots" or (Tally.touched or Balance.tried()) and "helped" or r.seconds < LEAST and "short" or "real"
 		r.from = nil
 		table.insert(here, 1, r)
 		here[7] = nil
