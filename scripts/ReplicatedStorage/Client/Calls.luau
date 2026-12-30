@@ -302,6 +302,7 @@ function close()
 	end
 end
 
+local hid -- were they in a hiding place when it opened
 function Calls.on() -- in every monster's round, with the same lines (Shared/Voices)
 	return View.info() ~= nil
 end
@@ -313,7 +314,7 @@ local function start(role)
 		close()
 		return
 	end
-	if not View.playing() or View.menu or (View.char():GetAttribute(role == "Cryptid" and "AbilityReadyAt" or "CallReadyAt") or 0) > workspace:GetServerTimeNow() then
+	if not View.playing() or View.covered() or (View.char():GetAttribute(role == "Cryptid" and "AbilityReadyAt" or "CallReadyAt") or 0) > workspace:GetServerTimeNow() then
 		return
 	end
 	local list = options(role)
@@ -325,6 +326,7 @@ local function start(role)
 	ownWords.TextSize = thumb and 17 or 14
 	middle.BackgroundTransparency = thumb and 0.08 or 0.25 -- on a phone it lies over the round buttons and the list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
+	hid = View.char():GetAttribute("Hiding")
 	if role == "Cryptid" then
 		open = { look = workspace.CurrentCamera.CFrame.LookVector }
 	end
@@ -399,7 +401,7 @@ function Calls.step(dt)
 	stepHeard(dt or 1 / 60)
 	Faces.step()
 	if open then
-		if not View.playing() or View.menu then
+		if not View.playing() or View.covered() or View.char():GetAttribute("Hiding") ~= hid then -- into a hiding place or out of it: the picture is another one
 			close()
 			return
 		end

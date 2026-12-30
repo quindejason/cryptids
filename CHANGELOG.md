@@ -2825,3 +2825,9 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Found, not fixed:** on a phone the call wheel stays open when a chest is opened, the tray lies over it.
 - **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
 - **Not in it:** the chain's square for phones, the admins' private servers.
+
+### 2026-12-30 23:57 ET | bradyf81's Claude (phones)
+**The call-outs close as soon as something else has the screen.** On a small phone the wheel stayed on top of an open chest (found when 749 was checked).
+- **One question for all of it, `View.covered()`:** a chest, a task, the volume, a menu, Roblox's own menu, being caught, the ending. The wheel closes, and it doesn't open while one of them is there. It also closes when somebody goes into or out of a hiding place; calling from inside still works.
+- **The Wendigo's borrowed voices and the Skinwalker's choice of a face** ask the same.
+- Merged with `main` bb866af5 (version 749). **Not run in Studio yet.**
