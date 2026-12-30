@@ -24,6 +24,7 @@ function Legs.new(actor, o)
 			AgentCanJump = not beast, WaypointSpacing = 4,
 		}),
 	}, Legs)
+	self.level = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 })
 	char:SetAttribute("Minded", not beast or nil) -- its head follows HeadYaw (Client/Gait)
 	actor.hum.AutoRotate = false -- it turns itself, below
 	pcall(function()
@@ -44,9 +45,15 @@ function Legs:plan(goal)
 	end
 	self.busy, self.at = true, os.clock()
 	task.spawn(function()
-		local ok = false
-		for _, off in BESIDE do
-			ok = pcall(self.path.ComputeAsync, self.path, self:feet(), goal + off) and self.path.Status == Enum.PathStatus.Success
+		local ok, path = false, nil
+		for _, p in os.clock() < (self.noJump or 0) and { self.level, self.path } or { self.path } do
+			for _, off in BESIDE do
+				ok = pcall(p.ComputeAsync, p, self:feet(), goal + off) and p.Status == Enum.PathStatus.Success
+				if ok then
+					break
+				end
+			end
+			path = p
 			if ok then
 				break
 			end
@@ -57,7 +64,7 @@ function Legs:plan(goal)
 		end
 		self.lost, self.planned = not ok, goal
 		if ok then
-			local points, here, first = self.path:GetWaypoints(), self.a.root.Position, 1
+			local points, here, first = path:GetWaypoints(), self.a.root.Position, 1
 			for i, w in points do -- it kept walking meanwhile
 				if ((w.Position - here) * FLAT).Magnitude < ((points[first].Position - here) * FLAT).Magnitude then
 					first = i
@@ -114,7 +121,9 @@ function Legs:step(dt)
 			self.climbing = true
 			task.spawn(function()
 				local ok, over = pcall(Bots.climb, a, w.Position)
-				if ok and not over then -- nothing the game lets anybody climb
+				if ok and not over and now > (self.noJump or 0) then -- nothing the game lets anybody climb: a way without a jump. It used to hop on the spot there, again and again
+					self.noJump = now + 8
+				elseif ok and not over then -- there is none
 					a.climbs = os.clock() + 0.8
 					hum.JumpHeight = 5
 					hum.Jump = true

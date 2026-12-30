@@ -268,7 +268,7 @@ end
 
 function bot(h, at) -- another one, somewhere else. at: it sits there, and nothing begins before h.wake()
 	local w, gone = h.w, nil
-	local o = { mood = at and "sneak" or nil, skill = h.first and 0 or skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
+	local o = { mood = at and "sneak" or nil, skill = h.first and 0 or skill(h), hides = not h.first, at = h.arena.at, r = h.arena.r, inside = function(p)
 		return ((p - h.arena.at) * Vector3.new(1, 0, 1)).Magnitude < h.arena.r - 6
 	end, gone = function()
 		return h.over or gone ~= h.bot
@@ -289,7 +289,7 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 	gone = h.bot
 	h.bot.frozen, h.bot.root.Anchored = false, false
 	if h.side == "Cryptid" then
-		h.bot.flares = rng:NextNumber() < 0.5 and 1 or 0
+		h.bot.flares = not h.first and rng:NextNumber() < 0.5 and 1 or 0 -- nobody learns with a flare in their eyes
 		h.bot.char:SetAttribute("Flares", h.bot.flares)
 		if at then
 			h.bot.char:SetAttribute("Minded", true) -- its head is turned by the scene
