@@ -101,6 +101,7 @@ end
 -- The nearest pair that matters: whoever I am or watch, and what they fear.
 local seenAt, checkAt, spottedAt, voiceAt = -99, 0, -99, 0
 local whistled = 0
+local call -- the last one, as long as it may still sound
 local function danger()
 	local me = Eyes.watching or View.char()
 	local root = me and me.PrimaryPart
@@ -175,10 +176,15 @@ local function tension(eye)
 	-- He himself always hears the same one (Cinema/Whistle). Until you see him nothing else may tell you.
 	local info = View.info()
 	local every = info and info.Whistle
+	local leaves = (View.leaving or 0) > 0 or View.apart and View.phase() ~= "Hunt" -- the picture goes black: he falls silent with it, and stays so (Brady, 30 Dec 2026, 18:40 ET)
+	if leaves and call then
+		Sounds.fade(call, 0.8)
+		call = nil
+	end
 	if every then
 		local beat = workspace:GetServerTimeNow() // every
-		if beat == whistled + 1 then -- when a hunt has only just begun, wait for the next beat
-			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and me.PrimaryPart or nil)
+		if beat == whistled + 1 and not leaves then -- when a hunt has only just begun, wait for the next beat
+			call = require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and me.PrimaryPart or nil)
 		end
 		whistled = beat
 		local t = workspace:GetServerTimeNow() % every
