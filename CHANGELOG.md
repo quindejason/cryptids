@@ -3057,3 +3057,4 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Tested in a Studio copy with one player:** first visit, PC and small phone picture, entering while a round runs and after dying, leaving at three moments, being taken out and playing the round, two hunts beside a running round (the second with a stand-in), 60 frames a second, no script errors.
 - **Not tested:** two real people, a real phone, a controller, sound by ear.
 - **Next:** `plan/HANDOFF-BOTS.md`, also for the bots that fill real rounds.
+- **Second cut the same day (13:10 ET):** the sack was invisible in the first one, because the filming copy had El Silbón's old body. The live game was never wrong and nothing in it changed. All local El Silbón copies have that old body: `method/film-videos.md` says how to repair one. The new text for the page is in `method/PUBLISHING.md`, not on the page yet.

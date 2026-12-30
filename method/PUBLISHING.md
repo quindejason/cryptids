@@ -61,8 +61,8 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 **Next change:** read on 30 Dec, 00:30 ET, right after version 753; 759 (about 01:30 ET) changes nothing the page speaks of. Every line fits what is live, and the page has the time limit now ("before they're caught or the time runs out"). Not changed by the Claude who puts the versions together. The game's name read "[EL SILBÓN] Who's Hunting You" then, without "Tonight?"; passed on, not touched. The text is Brady's: leave it alone. Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.
 
 ## A new description is ready, NOT on the page yet (30 Dec 2026)
-Brady, 30 Dec, 12:54 ET: *"If u think a new description helps make it and put it on the page with the video"*. Why: only about 1 in 5 of the people who clicked the ad pressed Play. It goes on together with the video, after Brady's yes to the video. Only the description changes, not the title, the short text or the pictures. 629 characters.
-> One of you is the monster. Everyone else has to get out alive.
+Brady, 30 Dec, 12:54 ET: *"If u think a new description helps make it and put it on the page with the video"*. Why: only about 1 in 5 of the people who clicked the ad pressed Play. It goes on together with the video, after Brady's yes to the video. Only the description changes, not the title, the short text or the pictures. 650 characters.
+> One of you is the monster. It could be YOU. Everyone else has to get out alive.
 >
 > 🔦 Hide, hold your breath and don't make a sound
 > 🔧 Finish the tasks and escape before time runs out

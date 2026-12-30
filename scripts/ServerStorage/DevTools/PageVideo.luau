@@ -25,7 +25,7 @@ P.Spots = {
 	flare = { me = V(-76.5, -2), face = V(-78, -30), it = V(-65, 3), itFace = V(-77, -6),
 		way = { V(-78, -20), V(-80, -34), V(-86, -50), V(-89, -60), V(-99, -61), V(-112, -51), V(-124, -50) }, wall = -54.8, -- the wall runs along this z
 		itWay = { V(-73, -6), V(-77, -18), V(-79, -34), V(-81, -46) } },
-	sack = { me = V(-56.5, 53), it = V(-48, 53.4), way = { V(-34, 54.5), V(-16, 52), V(0, 48), V(18, 46), V(48, 49) }, myWay = { V(-34, 54), V(-16, 52), V(0, 48), V(18, 46), V(40, 48) } },
+	sack = { me = V(-55.6, 53), it = V(-48, 53.4), way = { V(-34, 54.5), V(-16, 52), V(0, 48), V(18, 46), V(48, 49) }, myWay = { V(-34, 54), V(-16, 52), V(0, 48), V(18, 46), V(40, 48) } },
 }
 
 local function spline(list) -- one point for every stud of a soft curve through them (Catmull-Rom)
@@ -247,7 +247,7 @@ function Takes.sack()
 			local to = os.clock() + 4
 			repeat
 				task.wait()
-			until gap() < 10.5 or os.clock() > to
+			until gap() < 9 or os.clock() > to
 			note("strikes")
 			R.key("Attack", "Cryptid")
 		end },
