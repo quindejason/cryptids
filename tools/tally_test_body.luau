@@ -217,9 +217,10 @@ local function server(o)
 			if e.player == p and (name == "Onboarding" and e.method == "LogOnboardingFunnelStepEvent" or e.method == "LogFunnelStepEvent" and e[1] == name) then
 				local step = name == "Onboarding" and e[1] or e[3]
 				local key = name == "Onboarding" and step or e[2] .. step
+				check("a plain name", name == "Onboarding" or not string.find(e[1] .. e[4], "[^%w ]"), tostring(e[1]) .. " " .. tostring(e[4])) -- live, a name with an apostrophe never arrived
 				check("no step twice", not seen[key], name .. " " .. key)
 				-- Roblox counts a step that was jumped over as done, so there must be none (caught in the last half minute: they did stay)
-				check("no step jumped over", step == 1 or name == "Shop" or name == "After being caught" or name == "Monster's round" or seen[name == "Onboarding" and step - 1 or e[2] .. step - 1], name .. " " .. key)
+				check("no step jumped over", step == 1 or name == "Shop" or name == "After being caught" or name == "Monster round" or seen[name == "Onboarding" and step - 1 or e[2] .. step - 1], name .. " " .. key)
 				seen[key] = true
 				best = math.max(best, step)
 			end
@@ -262,7 +263,7 @@ do -- an evening
 	S.leave(c)
 	check("left in the film", S.where(c) == "Where - Film" and S.reached(c, "Round") == 1 and S.reached(c, "Onboarding") == 3)
 	S.hunt()
-	check("the hunt", S.reached(a, "Round") == 2 and S.reached(a, "Getting away") == 1 and S.reached(m, "Monster's round") == 1 and S.reached(c, "Getting away") == 0)
+	check("the hunt", S.reached(a, "Round") == 2 and S.reached(a, "Getting away") == 1 and S.reached(m, "Monster round") == 1 and S.reached(c, "Getting away") == 0)
 	local l = S.join(7)
 	check("came in the middle", S.log[#S.log - 1][3].CustomField01 == "Came - Middle of a round", S.log[#S.log - 1][3].CustomField01)
 	pass(10)
@@ -276,10 +277,10 @@ do -- an evening
 	check("a task", S.reached(a, "First task") == 2 and S.reached(a, "Getting away") == 1 and S.reached(b, "First task") == 1)
 	S.Tally.did(S.Actors.cryptid(), "hits")
 	S.Tally.did(S.Actors.cryptid(), "hits")
-	check("a hit", S.reached(m, "Monster's round") == 2)
+	check("a hit", S.reached(m, "Monster round") == 2)
 	pass(100)
 	S.catch(b)
-	check("caught", S.reached(b, "After being caught") == 1 and S.reached(m, "Monster's round") == 3)
+	check("caught", S.reached(b, "After being caught") == 1 and S.reached(m, "Monster round") == 3)
 	pass(31)
 	check("half a minute", S.reached(b, "After being caught") == 2)
 	S.leave(b)
@@ -290,7 +291,7 @@ do -- an evening
 	check("the last work", S.reached(a, "Getting away") == 2)
 	S.over("Survivors")
 	check("away", S.reached(a, "Getting away") == 3 and S.reached(a, "Round") == 3 and S.reached(a, "Onboarding") == 5 and S.reached(m, "Round") == 3)
-	check("not all of them", S.reached(m, "Monster's round") == 3)
+	check("not all of them", S.reached(m, "Monster round") == 3)
 	S.home()
 	local d = S.join(8)
 	S.film("Krampus", a, { m, d })
@@ -298,7 +299,7 @@ do -- an evening
 	S.hunt()
 	S.catch(m)
 	S.catch(d)
-	check("everybody caught", S.reached(a, "Monster's round") == 4)
+	check("everybody caught", S.reached(a, "Monster round") == 4)
 	S.over("Cryptid")
 	check("caught and stayed", S.reached(d, "After being caught") == 3)
 	S.leave(d)

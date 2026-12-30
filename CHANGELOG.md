@@ -2803,3 +2803,8 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **The snap was in the game, not only in the film:** a flash bent a monster double in 0.1 s. Now 0.38 s (`STAGGER` in `Client/Motion`), for every monster except Nessie and the Serpent. How long the stun lasts is the same.
 - **Files:** `Shared/Art` (Clips), `Client/Cards`, `Client/Motion`.
 - **Seen:** every picture of the four new films, the softer reaction on Krampus in Studio. The three scripts compile, `tools/lessons_test.py` 273 passed. **Not seen yet:** the reaction on the other monsters, a real phone, the memory in use with the new sheets.
+
+### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) | `step3`: the numbers arrive from the live game, one funnel didn't and is renamed
+- **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
+- **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
+- **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
