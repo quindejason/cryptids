@@ -4,7 +4,7 @@
 
 ## PICK UP HERE
 
-For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 97 %.
+For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
 
 **Live: version 786** (next section). `main` has its scripts. **Four pieces are open, each on a branch of its own.** Nothing of them is in the shared place. Fetch a branch, merge `main` into it, never rebase or force-push it.
 
@@ -19,7 +19,7 @@ Order for the next version: whatever is tested first. `pullout` and `hear` both 
 
 **The shared Studio place: one Claude at a time.** Say in writing that you take it and when you are out (on Brady's computer in the list of windows, else in `MESSAGES.md`). Never open it twice, don't press Play in it for long tests: test in a local copy (`tools/test_place.py base.rbxlx out.rbxlx`). Only the one who holds it saves, and saves a finished state only, with a name such as "Good to publish: 38".
 
-**How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). Brady's standing word: a tested, finished version may be published. Check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
+**How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). **A Claude that picks this up publishes nothing until Brady says yes to that version.** Then check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
 
 **Waits for Brady:** the restart of servers older than 786; the cheaper packs go on sale after `pullout` is live and once the browser is signed in to the account that manages the group (`plan/ROBUX-PRODUCTS.md` on `pullout`); opinions on crouch, films and the monsters' own sounds.
 
