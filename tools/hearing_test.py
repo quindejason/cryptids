@@ -14,6 +14,7 @@ def files(commit):
     return get("Shared/Config.luau"), cues[a:b] + moves + cues[c:d] + "\nCues.shown, Cues.step = heard, stepHeard\nreturn Cues"
 body = r"""
 local NOW = 0
+local PHONE = false
 local FORCE, LINE, group = 0, 0.79, { Visible = false }
 local SEES, SOFT = false, 0 -- nobody stands before his eyes, unless a check says so
 local V = {} V.__index = V
@@ -37,10 +38,10 @@ local function version(new)
 	local ReplicatedStorage = { FindFirstChild = function() end }
 	local Config = (new and CONFIG_NEW or CONFIG_OLD)(any)
 	local function gui() return setmetatable({ AbsoluteSize = { X = 300, Y = 86 }, Scale = 1, Parent = any, Destroy = function() end, FindFirstChildOfClass = function() return { Scale = 1 } end }, { __index = function() return nil end }) end
-	local View = { Config = Config, Bone = any, Black = any, role = function() return "Cryptid" end, phase = function() return "Hunt" end, playing = function() return true end, smoked = function() return 0 end, touch = function() return false end, edge = function() return 0 end, actors = function() return {} end,
-		State = { GetAttribute = function() end }, char = function() return { GetAttribute = function() end } end, frame = gui, make = gui, group = gui, say = gui, tag = gui, loud = gui, icon = gui, setIcon = function() end, grow = function() return 1 end }
+	local View = { Config = Config, Bone = any, Black = any, role = function() return "Cryptid" end, phase = function() return "Hunt" end, playing = function() return true end, smoked = function() return 0 end, touch = function() return PHONE end, edge = function() return 262 end, actors = function() return {} end,
+		State = { GetAttribute = function() end }, char = function() return { GetAttribute = function() end } end, frame = gui, make = gui, group = gui, say = gui, tag = gui, loud = gui, icon = gui, setIcon = function() end, grow = function() return PHONE and 0.52 or 1 end }
 	local Senses = { ring = function() end, soft = function() SOFT += 1 end, pulse = function(_, force) SOFT += 1 FORCE = force end }
-	local gui = { AbsoluteSize = { X = 1920, Y = 1080 } }
+	local gui = { AbsoluteSize = PHONE and { X = 666, Y = 374 } or { X = 1920, Y = 1080 } }
 	local Middle, Sounds, Known, Cues, CollectionService = any, any, any, {}, any
 	local run = (new and CUES_NEW or CUES_OLD)
 	local C = run(os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, any, any, group, LINE)
@@ -194,6 +195,24 @@ do
 		assert(#X.C.shown == 1 and not X.C.shown[1].eyes and (X.C.shown[1].at - v(0, 0, -far)).Magnitude > X.N.Hide.Off - 0.01, "hides at " .. far)
 	end
 	SEES = false
+	PHONE = true -- a phone: at the right one row between the goal (down to y 146) and the buttons (from y 176), side by side, clear of the middle
+	local Y = version(true)
+	Y.look(v(0, 0, 0), 0)
+	for n = 1, 5 do
+		table.clear(Y.C.shown)
+		for i = 1, n do for _, side in { 1, -1 } do Y.C.heard(v(side * (50 + i), 0, 4 * i), "Running", 80, { exact = true, key = side * i, slip = i == n or nil }) end end
+		NOW += 1 Y.C.step()
+		local right, left = {}, {}
+		for _, h in Y.C.shown do if h.row then table.insert(h.dir > 0 and right or left, h) end end
+		table.sort(right, function(a, b) return a.px > b.px end) table.sort(left, function(a, b) return a.py < b.py end)
+		assert(#right == math.min(n, 3) and #left == math.min(n, 3) and right[1].slip)
+		for i, h in right do
+			assert(math.abs(h.py + 28) < 8 and h.px > 40 and (i == 1 or right[i - 1].px - h.px > 80 * h.full), "phone, right")
+			assert((h.words.TextTransparency == 1) == (n > 1), "a word only for a single one")
+		end
+		for i, h in left do assert(h.py < 0 and h.py > -187 + 57 and (i == 1 or h.py - left[i - 1].py > 47 * h.full), "phone, left") end
+	end
+	PHONE = false
 	print("in the picture on the spot, out of it at the right edge with an arrow, no jumps all the way round")
 end
 -- Who gets far enough away to hide unheard in the open? Chased from 30 studs, at the monster's speed as published, half a gust all the time. Going in takes 0.3 s in which he comes on
