@@ -295,7 +295,7 @@ local function corn(h) -- the opening scene (Client/Opening): a place between th
 	local rows, params = {}, OverlapParams.new()
 	params.FilterType, params.FilterDescendantsInstances, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, { workspace.Terrain, table.unpack(h.w.Actors.chars()) }, true
 	for _, d in h.arena.map:GetDescendants() do
-		if d.Name == "MaizeRow" and d:IsA("PVInstance") then
+		if d.Name == "MaizeRow" and d:IsA("PVInstance") and not d:GetAttribute("Edge") then
 			table.insert(rows, d:GetPivot().Position)
 		end
 	end

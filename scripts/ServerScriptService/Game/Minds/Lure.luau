@@ -60,11 +60,11 @@ function Lure.run(a, c, o)
 		else
 			local v = c.root.AssemblyLinearVelocity * FLAT
 			local after = gap > 0.1 and math.max(0, v:Dot(((here - him) * FLAT).Unit)) or 0
-			local want = gap > GAP + 13 and 0 or math.clamp(after + (GAP - gap) * 1.1, 0, S.Sprint)
+			local want = gap > GAP + 13 and 0 or math.clamp(after + (GAP - gap) * 1.3, 0, S.Sprint * 1.35) -- fear: for this one lesson faster than anybody, or he has it at the first bend
 			speed += math.clamp(want - speed, -dt * 26, dt * 40)
 		end
 		if speed > 2 then
-			if (not goal or ((goal - here) * FLAT).Magnitude < 7 or legs.lost and now - asked > 0.6) and now - asked > 0.15 then
+			if (not goal or ((goal - here) * FLAT).Magnitude < 13 or legs.lost and now - asked > 0.6) and now - asked > 0.15 then
 				asked = now
 				goal = lane(a, legs:feet(), him, o.inside) or goal
 			end

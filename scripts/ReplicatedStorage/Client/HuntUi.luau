@@ -52,11 +52,13 @@ local note -- the card with who is still missing (Client/Hud)
 local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = false, BackgroundTransparency = 1 }, start)
 local goNear = View.make("UIScale", {}, go)
 local goPaper = scrap(go, 0.9) -- pinned to the card below it (its lower edge lies on that one), with his picture
-local goPhoto = View.photo(goPaper, H.Monsters[1], UDim2.fromOffset(20, 8), 104)
-goPhoto.Rotation = -4
+local goPhoto = View.frame(goPaper, { Position = UDim2.fromOffset(24, 9), Size = UDim2.fromOffset(96, 72), Rotation = -4, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0 }) -- a photograph with nobody else in it than him
+View.make("UIStroke", { Color = View.Ink, Transparency = 0.6 }, goPhoto)
+local goNight = View.frame(goPhoto, { Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(26, 23, 20), BackgroundTransparency = 0 })
+View.icon(goNight, H.Monsters[1], 58, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52) })
 View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
 View.small(goPaper, 15, { Position = UDim2.fromOffset(142, 18), Size = UDim2.fromOffset(240, 16), TextXAlignment = Left, TextColor3 = View.InkRed, Text = "OPEN CASE" })
-View.text(goPaper, 26, { Position = UDim2.fromOffset(142, 37), Size = UDim2.fromOffset(262, 34), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
+View.text(goPaper, 24, { Position = UDim2.fromOffset(142, 38), Size = UDim2.fromOffset(262, 32), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
 for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
 	go[name]:Connect(function()
 		TweenService:Create(goNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()

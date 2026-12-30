@@ -40,7 +40,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		end
 		look = look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
 		local easy = c.easy and c.easy.root.Parent and (c.easy.root.Position + c.easy.root.AssemblyLinearVelocity * 0.3 - c.root.Position) * FLAT
-		if easy and easy.Magnitude > 0.1 and look:Dot(easy.Unit) > 0.35 then -- the lesson of the first hunt (Game/Hunt): roughly towards them is good enough
+		if easy and easy.Magnitude > 0.1 and look:Dot(easy.Unit) > 0 then -- the lesson of the first hunt (Game/Hunt): roughly towards them is good enough
 			look = easy.Unit
 		end
 		return look
