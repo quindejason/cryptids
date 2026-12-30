@@ -327,7 +327,7 @@ function HuntUi.step(dt)
 	local text, left = nextRound()
 	local inside = View.apart == true
 	local watching = not inside and (round == "Hunt" or round == "HeadStart") and (View.role() == nil or View.alive() == false or View.out())
-	local lobby = not inside and (round == "Waiting" or round == "Countdown" or watching)
+	local lobby = #H.Sides > 0 and not inside and (round == "Waiting" or round == "Countdown" or watching)
 	if inside and not wasInside then
 		show(false)
 	end
@@ -348,7 +348,7 @@ function HuntUi.step(dt)
 	end
 	wasInside = inside
 	local soon = left ~= nil and left < H.Least
-	local firstTime = View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
+	local firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	played = played or not View.apart and View.role() ~= nil
 	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
