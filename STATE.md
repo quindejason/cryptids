@@ -1,6 +1,27 @@
 # Current state
 
-**As of 2026-12-30 04:27 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-30 15:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+
+## PICK UP HERE
+
+For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 97 %.
+
+**Live: version 786** (next section). `main` has its scripts. **Four pieces are open, each on a branch of its own.** Nothing of them is in the shared place. Fetch a branch, merge `main` into it, never rebase or force-push it.
+
+| Branch | What is written | Tested | Next step |
+|---|---|---|---|
+| `pullout` (db5b3e97) | Pulling hiders out from every side (`Game/Pull`), survivor staggers 1.5 s and the monster strikes again after 1 s, no hop over a fence while attacking, whoever hides unseen is never marked, no names of the missing on the Skinwalker's map, F2 > Cosmetics, cheaper packs. Rules: its `method/shared-rules.md` | Plays were still going on at 15:00 ET. Its commit 46bb8862 (stagger, missing names) says "not run yet"; look at the newest entries on the branch | `DevTools/PullCheck` on all six maps, a normal round with real key presses, then the shared place |
+| `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
+| `gaps` (8a52281b) | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Written as "Not run yet"; a test copy was open at 15:00 ET | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
+| `survivor-hunt` | Survivor tutorial, better bots, later bots that fill real rounds. Being built now | See there | [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7 |
+
+Order for the next version: whatever is tested first. `pullout` and `hear` both touch `Shared/Config`; `hear` and `survivor-hunt` both touch `Game/Hunt`. Older things still open: "Open, for the version after it" below, `phone` (1c0431b1), `step3` (counterplay, off).
+
+**The shared Studio place: one Claude at a time.** Say in writing that you take it and when you are out (on Brady's computer in the list of windows, else in `MESSAGES.md`). Never open it twice, don't press Play in it for long tests: test in a local copy (`tools/test_place.py base.rbxlx out.rbxlx`). Only the one who holds it saves, and saves a finished state only, with a name such as "Good to publish: 38".
+
+**How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). Brady's standing word: a tested, finished version may be published. Check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
+
+**Waits for Brady:** the restart of servers older than 786; the cheaper packs go on sale after `pullout` is live and once the browser is signed in to the account that manages the group (`plan/ROBUX-PRODUCTS.md` on `pullout`); opinions on crouch, films and the monsters' own sounds.
 
 ## Read this first
 
