@@ -3023,3 +3023,24 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Unchanged:** last jobs (whole map), finished tasks, missed checks, hiding, breathing, creeping. No number of F2.
 - **Files:** `Shared/Config`, `Shared/Jobs`, `Game/Kit`, `Scenarios/Bigfoot`, `Scenarios/ElSilbon`.
 - **Checked outside Studio:** `hearing_test`, `task_ends_test`, `lessons_test`, `escape_test`. Not tested in Studio.
+
+### 2026-12-30 04:27 ET | bradyf81's Claude (max quality) | Version 778, "Good to publish: 33, cover and hearing": saved in the shared place, NOT published yet
+Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 and 03:36 ET: everything except the big update, out tonight, published by me. The version is ready; only the click is missing: the approval to control the screen had run out and nobody was at the computer. Brady was told. **759 stays live. Until 778 is live nobody touches the shared window, not in Edit either: Publish takes what is open there.**
+- **What it adds to 759, each with its own entry above:** steps and work told in turns every 2.5 s, two at most, also for people the monster sees; running heard from 58 studs, out of breath 38, walking 29, hiding 36; one quiet and one loud kind of task per map (76 and 114); El Silbón's quiet steps and aimed whistle; Brady's speeds (El Silbón, Krampus, Bigfoot 16.4, Wendigo 16, Skinwalker 15.9, Yeti 15.75); the view out of every hiding place; blows at a window only from one's own side; tasks out to the edges; the Yeti's burrow stopped only by solid things and roofs; small fixes for phones.
+- **On the maps (Edit steps, done in the shared place):** `SightBreaks` on Krampus's (45 large, 12 rows), the Skinwalker's (61, 28), the Wendigo's (40, 13) and the Yeti's map (18, 6), El Silbón's before that; `ClearHouses` on Krampus's (10 out), the Skinwalker's (20 out, 7 moved), the Yeti's (38 out, 4 moved), the Wendigo's (24 out), Bigfoot's (13 out, 2 moved); `Pipes` on all six (175, 178, 22, 83, 41, 34 bodies in that order, El Silbón's last). Windows lost: 0 everywhere. **Bigfoot's map has no new cover:** his list isn't finished, don't run `SightBreaks` there.
+- **Checked in the shared place:** `CoverVault` 196 of 196 on the four new maps. Out of sight within 3 s, of 100 runs: Krampus 63 to 81, Skinwalker 27 to 65, Yeti 65 to 79. One whole round with three bots on each map with its houses and props done, no script error on either side:
+
+| Map | Seconds | Got away | Scripts of |
+|---|---|---|---|
+| Krampus | 238 | 0 of 3 | 8fed18f0 |
+| Wendigo | 366 | 0 of 3 | 8fed18f0 |
+| Skinwalker | 253 | 1 of 3 | 8fed18f0 |
+| Yeti | 272 | 2 of 3 | 9ea9bf52 |
+| Bigfoot | 314 | 0 of 3 | ddf85e04 |
+| El Silbón | 217 | 2 of 3 | ddf85e04 |
+
+- **By hand:** the burrow, 4 dives through posts and thin trees 96 to 102 studs, along 4 houses and at 7 doorways held, came up free every time. The sign on a runner in view, and "Running" at the edge with its arrow for about 2 s after looking away. The climbable window beside the stove in the Wendigo's tank house, in and out. View out of a chest, an ore cart, a costume, a latrine and a stall. The school as the Skinwalker. Lobby loading picture, a round and a hiding place on a simulated small phone.
+- **`Balance.List` against 759:** only the six speeds, `RunFar` 72 (94), `WalkFar` 36 (56), `HideFar` 36 (40). All of them Brady's wishes. A number saved in F2 for one of these no longer counts.
+- **Bots mostly lose these rounds.** It proves nothing about people, but tasks further apart mean more running: worth watching in the first real rounds.
+- **Not tested:** real people, a real phone, a controller, sound by ear, "It heard you hide" (needs a real monster player), whole rounds with the last three commits on the first four maps.
+- **Trap:** every `require` of a fresh copy of `Shared/Climb` in Edit leaves an invisible part named `Probe` in the workspace (`CoverVault`, `VaultRoom`, `WallCheck`). 27 of them were there; removed before saving. Look at the children of the workspace before each save: Maps, Terrain, Lobby, Camera.
