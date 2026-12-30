@@ -1,6 +1,6 @@
 # Handover: the bots (30 Dec 2026)
 
-**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (built, branch `hunt`, not live) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
+**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (live since version 784) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
 
 ## 1. What Brady wants
 **The hunt while you wait.** Whoever has to wait (in the lobby, came late, dead) hunts a bot in a small piece of map.
@@ -55,16 +55,32 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
+**Now (30 Dec, 15:05 ET). Version 786 is live: 785 plus `7e64f08d`** (players could not act in normal rounds in 779, 784 and 785; the hunts were not affected, so the tests of a hunt did not show it. After a change to `Game/`, also press attack once by hand in a normal round). `main` has its scripts, `botwalls` is in `main`. Next to build, after the usage reset of Mon 4 Jan, 04:00 ET: **part 7, the survivor tutorial**.
+- **A. In 785 and so in 786, tested in Studio with one player on El Silbón's map:**
+  - The bot and walls (`Legs`, `CHANGELOG.md` 14:15).
+  - F2 > Cosmetics: a coat ("Dry season"), a light ("Jar of fireflies") and a kill effect ("Burnt to ash") worn in rounds; what the player owns stayed empty; the shop opens.
+  - **The first hunt in Brady's order:** count, walk up, she runs just ahead (`Minds/Lure`, gap 7 to 21 studs), whistle, first hit, then the normal gentle hunt. What he can't do yet is locked (`LOCKED`, `lock` in `Game/Hunt`, attribute `Locked`, `Client/Hud` hides the button). Made easy only there: the whistle goes to her if he looks roughly her way (`c.easy`, `Game/Chill`), a blow beside her counts within 11 studs (`c.near`, `finish` in `Game/Combat`). Last run: whistle and first hit both on the first try, 47 s from waking to the lobby.
+  - **The ending** (`Client/Ending`, 7.6 s, Skip): his whistle in the dark, Wendigo, Krampus, Bigfoot, Skinwalker, the title, down into the lobby. It is built right under the lobby on purpose: after a jump of the camera to somewhere far away Studio showed no light for about two seconds. `View.ending` hides the lobby's column meanwhile.
+  - **Hunt while you wait on paper** (`scrap`, `inked` in `Client/HuntUi`), computer and iPhone 17 Pro.
+  - **The edge you can see** (`hedge` in `Game/Arena`): maize all round; tasks, hiding places and chests beyond 76 studs are left out. Only El Silbón's map has it, the only one a hunt uses.
+  - `crouch` (5d1af420). Brady, 30 Dec, 14:31 ET: "Crouch is better".
+- **B. Written since the last run, not looked at again:** the monsters closer and one at a time in the ending (played through without an error, the pictures not looked at); on a phone the hunt button 16 pixels higher, so it doesn't cover the line of the waiting card.
+- **C. Not tested in 786:** real people, a real phone, a controller; the bot on the other five maps (no hunt is there); a real round that begins during the ending.
+- **D. Next version, each one when its thread says it has passed:** `pullout` (pulling out from any side, marks, fence hop, dark spots), `hear` (silent chime), `gaps`. Waiting for Brady: what they think of the first hunt, the ending and the paper card (picture sent 14:55 ET).
+- **Driving a test by script:** the whistle goes where the player looks, so send `Action "Point"` { eye, look } while `Casting`; a blow is judged by the player's own screen, which a script leaves out. Without both it looks as if they missed.
+- Bench for the bots: `DevTools/WallBench` (its head says how), attribute `HuntPack`.
+
 1. **Brady's opinion of the second clip** (sent 30 Dec, 13:19 ET). His notes on the first one are built, commit `33769227`:
    - **The first hunt is a tutorial, hunts while waiting are a sandbox.** `Hunt.begin(..., first)` with State `First`; `LESSONS` in `Game/Hunt`, `CARDS` in `Client/HuntUi`: one card for each ability, the next one once it was tried. She sits (`Curled`) until the abilities are done, he is within 13 studs, or she is hit. No hiding places, no flare, skill 0, out of breath after 16 s of a chase. "That's how you hunt!", then the lobby. A sandbox hunt has no scene and no lessons and is there after 2 s.
    - **Scene:** no breathing, 7.4 s, clips `Curled` and `Heard` (`art/source/survivor/clips.py`).
    - **Eyes:** the fringe hung through them. `Lift` in `Bots.Builds`, applied by `Bots.hair` after `Avatars.fit`. This place holds hair with a RigidConstraint, not with an AccessoryWeld.
    - **Frame by frame:** she hopped on the spot where a path wanted a jump that nobody can climb; `Legs` now looks for a way without a jump first (`noJump`).
    - **Tested in Studio with one player:** the whole tutorial from the scene to the lobby cards, played by `HuntSelf`; the abilities were triggered by a script. A sandbox hunt starting. The cards on Studio's iPhone 7.
-   - **Not run yet:** the last commit (cards name the button on phones: "Tap Count."). **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
+   - **Also in the branch since 13:45 ET (`1670e7c3`):** branch `invite` (4c511cd2), the friend invite button. The hunt button sits right above the waiting card on every screen. Seen in Studio on the computer and on the iPhone 7: first card, leaving, tutorial cards, lobby with both buttons, no script errors.
+   - **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
 2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
 3. A controller: the card, the button and Skip.
-4. Then into the shared place, on top of version 779 or whatever is live by then; the branch already holds 779. Agree on the window with the thread that repairs El Silbón's sack.
+4. **Done, 30 Dec, 13:47 ET: in the shared place as version 784, saved, waits for Brady's click on Publish** (`CHANGELOG.md`, 13:50 ET). Then: see in the version list that 784 is live, `hunt` into `main`, `STATE.md`, the description on the page if needed, release the claim. Brady sees the tutorial with F2 > This round > "Play the first hunt". Test copies from h1.rbxlx have an old lobby with four signs in front: no pictures of the lobby from them.
 5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
 
 ## 6. Next: bots that fill real rounds (Brady, 30 Dec 2026). Not begun
@@ -79,3 +95,22 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 - Bots get no Evidence, statistics, leaderboard places or badges, and don't count as players in `Game/Tally` (our addition).
 - Three bots are modelled on people of the team; details with Brady.
 - **Where to begin:** today's round bots are `Game/Bots` (`Bots.survivor`, `Bots.cryptid`), started in `Game/Round`. The new minds take an actor, a kit and the other body, and know nothing of the hunt. Missing for a real round: a survivor mind that does tasks over a whole map with others beside it, a monster mind that chooses between several people and knows all six monsters' abilities, both sides of the mission's end. Known weakness: `Stalker` stands still too long while it searches.
+
+## 7. The survivor tutorial, and no more tutorial cards (Brady, 30 Dec 2026, 14:59 ET). Not begun, after Monday's reset
+**Brady's words:** "scrap tutorial cards all togehter. After the monster tutorial, there's a pop up that says like, learn how to play as a survivor next? Or smth, and you can click play, or you can click lobby to js go straight to the lobby. And if you click play then u do another similar tutorial bot round where you get hunted and you are taught how to hide, sprint, vault, crouch, do tasks, and flare. And clicking the help menu instead of popping up cards gives u the option to replay the survivor tutorial or monster tutorial."
+
+**Proposed by us, Brady may change it:** they can't lose it (caught: the flare saves them); it ends with them getting away; what the cards say about each monster's counterplay stays readable in Help.
+
+**What exists** (written before the first release, switched off, **never run in Studio with a player**):
+- `LESSONS.Survivor` in `Game/Hunt`: Work, Run, Climb (vault), Hide, Breath, Away, Flare, each done when they did it. The bot monster comes only at "Away". Their sentences: `LINES` in `Client/HuntUi`.
+- `Minds/Stalker`: the monster that hunts them, by eyes and ears only; skill 0 is the gentlest.
+- `Config.HuntWait.Sides`: add "Survivor" to switch the side on. It then also shows up in the menu of "Hunt while you wait": decide whether both go live together.
+- From the monster's tutorial, to be used again: scene (`Client/Opening`), paper cards (`CARDS`, `scrap`), locked powers (`LOCKED`), the ending (`Client/Ending`).
+
+**What is missing:**
+1. A crouch lesson, and Brady's order (hide, sprint, vault, crouch, tasks, flare); paper cards instead of lines; the place to go marked for each lesson.
+2. The question after the monster's tutorial, "Learn how to survive next?", Play or Lobby, on paper, for a mouse, a finger and a controller. Where: after the kill, before `Client/Ending`; the ending then comes after whichever tutorial is the last one.
+3. Can't lose: today being caught starts the hunt again (`next_` in `Game/Hunt`). Instead the monster takes hold of them, the flare frees them. Then the way out opens and they get away; today the survivor's side has no exit.
+4. The Help entry (`Client/Purse`, `Cards.toggle`) opens a page: replay the monster's tutorial, replay the survivor's tutorial, and each monster's counterplay to read (words in `Shared/Lessons`). Replaying needs `Begin` with "first" for somebody who isn't new, only from the lobby, and it ends when a round begins.
+5. Then `Client/Cards` no longer comes by itself. Somebody who is taken out of a tutorial by a real round gets the offer again in the next lobby (`Game/Teach`: count both tutorials).
+6. Test: `Minds/Stalker` against a real player's body, both tutorials in a row, phone, a round that begins in each of them. The arena is El Silbón's map; it needs a hiding place, a fence and a task inside the piece (`Game/Arena` leaves out what is near the edge).

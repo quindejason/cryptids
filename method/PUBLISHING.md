@@ -36,9 +36,29 @@ Brady, 30 Dec 2026, 12:04 ET: "I wanna give them a notification whenever we upda
 6. Put the new text below, with the date, and add a line to `CHANGELOG.md`.
 7. **Home pictures:** Roblox picks from the active set by itself. Add a picture only for something big, and leave at least 7 days between changes. Name, price and age questionnaire are not part of this step.
 
-## The text that is on the page (29 Dec 2026, 00:49 ET, put there by Brady)
-**The title is Brady's:** "[EL SILBÓN] Who's Hunting You Tonight?", with him as the first picture (Brady, 00:48 ET). Leave the title and the order of the pictures alone. If another monster takes off, Brady swaps the name in the brackets. The description goes with it: El Silbón first, then the other five.
+## The text that is on the page (30 Dec 2026, 13:18 ET)
+Put there by Claude together with the gameplay video, after Brady: *"If u think a new description helps make it and put it on the page with the video"* and *"Video looks good!"*. Read back on the public page: nothing filtered. Why a new one: only about 1 in 5 of the people who clicked the ad pressed Play.
+**Title, icon and pictures are Brady's: leave them alone.** The title and icon were changed around 13:16 ET on 30 Dec; the page then read "Who's Hunting You? [HORROR]" (before: "[EL SILBÓN] Who's Hunting You").
 Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it clear YOU PLAY AS THE MONSTER"*, and *"it's very important in our advertising it's clear that U CAN BE THE MONSTER"*. So the first line always says that. Short text under the game's name (its own field): "You can be the monster".
+> One of you is the monster. It could be YOU. Everyone else has to get out alive.
+>
+> 🔦 Hide, hold your breath and don't make a sound
+> 🔧 Finish the tasks and escape before time runs out
+> 🩸 Or get picked as the monster and hunt everyone down
+>
+> 👁️ WHO'S HUNTING YOU TONIGHT?
+> 🦴 EL SILBÓN - if his whistle sounds far away, he's right behind you
+> 🔔 KRAMPUS - he knows who's been naughty
+> ❄️ WENDIGO - that voice isn't your friend
+> 🎭 SKINWALKER - it can look like any of you
+> 🌨️ YETI - it hunts inside the blizzard
+> 🌲 BIGFOOT - the woods are his
+>
+> 👥 3 to 8 players. Bring friends, and don't trust them.
+> 🎧 Headphones recommended
+> 👍 Like and favorite for more monsters!
+
+**The way back** (word for word what was there until 13:18 ET):
 > YOU CAN BE THE MONSTER.
 >
 > If his whistle sounds far away... he's right behind you.
@@ -54,13 +74,15 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 > 🌲 BIGFOOT - the woods are his
 >
 > 🔦 Hide, hold your breath and don't make a sound
-> 🔧 Finish the tasks and get out before the time runs out
+> 🔧 Finish the tasks and get out alive
 > 🩸 Or be the monster and catch them all
 >
 > 👥 3 to 8 players. Bring friends, and don't trust them.
 > 🎧 Headphones recommended
 >
 > 👍 Like and favorite for more monsters!
+
+**The video:** uploaded 30 Dec, 13:17 ET, asset 120566313557293, "under review, up to 48 hours", slower than usual. It shows once Roblox approves it. 2 of 3 uploads left until 29 Jan 2027; a rejected one counts. Place > Videos on the Creator Dashboard. The browser tool takes at most 10 MB for a file and the page 100 MB: make a two-pass copy under 10 MB, and keep the page's tab open until it says "Video uploaded successfully" (about two minutes).
 
 **Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
 

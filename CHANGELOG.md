@@ -2809,6 +2809,13 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
 
+### 2026-12-29 23:58 ET | bradyf81's Claude (shop) | Developer menu: every cosmetic to try on. Packs get cheaper with what you own
+Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in game", and 20:30 ET: "make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money". For the update after version 749, on `claude/shop-try-6fky0n`, from `step3` at `a23dae23`.
+- **F2, new page "Cosmetics":** all 12 coats, 12 lights, 5 endings and 6 titles, for whoever `Game/Dev` lets in. Borrowed (`Purse.try`, in memory only): the saved record isn't touched, the shop goes by the record alone, no Evidence, no Robux, no sale in `Game/Tally`. The look falls away as soon as something of one's own is bought or put on in the same place, and on leaving. Lights and endings change at once, a coat with the next round. A button starts that round, another shows a kill.
+- **Packs** (`Looks.Packs.<name>.Less`, `Looks.offer`): a price for each number of missing pieces, table in `plan/SHOP.md`. Brady said yes to the prices (23:53 ET). The six products are made, off sale: until they are on sale players see what they saw before, only "2 of 6 yours" is new on the card. **They go on sale only once this version is live.** The sheet says why it costs less.
+- **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
+- **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
+- **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
 ### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
 **"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
 - **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
@@ -3006,6 +3013,8 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
 
+## 2026-12-30 03:20 ET, bradyf81's Claude (page video)
+The video for the game's page is planned and its film script written: new `DevTools/PageVideo`, `art/source/page-video/patch.py`, one optional step (`EXTRA`) in `art/source/tools/stage_copy.sh`, notes in `method/film-videos.md`. Only for a copy to film in, nothing for the shared place. The Luau check is clean, nothing has run in Studio, nothing is filmed.
 ### 2026-12-30 03:45 ET | bradyf81's Claude (yeti burrow) | Under the snow only solid things and roofs stop the Yeti
 Brady, 30 Dec, 02:07 and 02:08 ET. On `claude/project-thread-kbj4ds`, joined with `next32`. No number in `Config` changed, no map step, no upload.
 - **What and how, and what was seen:** `method/builds/yeti.md`, "What stops him under the snow".
@@ -3045,6 +3054,18 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Files:** `Shared/Config`, `Shared/Jobs`, `Game/Kit`, `Scenarios/Bigfoot`, `Scenarios/ElSilbon`.
 - **Checked outside Studio:** `hearing_test`, `task_ends_test`, `lessons_test`, `escape_test`. Not tested in Studio.
 
+**The gameplay video for the game's page is filmed and cut (26.5 seconds), not on the page yet** (Brady, 30 Dec 03:14 ET). The roll landing on El Silbón, him counting and seeing somebody through the wall, flare and vault from the player's eyes, whistle and sack. Real takes from a copy of the game, no narrator, no "Bot", no account name. It goes on the page once this night's version is live.
+- **For the next film:** `DevTools/PageVideo` holds the finished places and times, and gives a staged Cryptid's body to the server so that he walks. `FilmRecord`, `R.clean(true)`, silences the roll's narrator too. `method/film-videos.md`, "The video for the game's page".
+- **Checked:** the finished file, picture by picture at the cuts, the vault, the blow and the sack, and its sound by measuring. After that the times were copied from the takes into `PageVideo`; that file itself was not run again. Nothing here is in the shared place.
+
+### 2026-12-30 02:50 ET | bradyf81's Claude (hiding view) | What a hider sees and is told: handed over for the next version, not live yet
+**Commit `a6ffe02a`** (branch `claude/project-thread-jiyk5g`; `git log 87e87440..a6ffe02a` is all of it, on top of `next32`). Brady, 02:01 ET: "add a lil icon thats on when ur pull outable and he can see u in the hiding spot. also when hiding in smth like a pot make it so u can look 360, and when hding in anything u can look in any direction ur hiding spot allows."
+- **Looking round** (`Client/HideEye`, new, and `Client/Hides`): each kind of place has its own limits, measured on the real triangles with the new `DevTools/HideLook`. All the way round in jar, well, ore cart, sleigh, boat, bushes, maize, hay, under things, latrine and others; else to the edge of the last gap. Eyes moved: over the rim in jar, well and ore cart; among the seats in the bus's hold; in the tomb close behind the gap, because the camera cut through the lid there. The tomb's lid stands open 0.4 instead of 0.22 (`Config.Hide.Cracks`), for the hider and for whoever knows of them.
+- **The eye above "Get out"** (`Client/Hides`, `stepKnown`): on exactly while `Shown` is set, no words.
+- **"It heard you hide, but not exactly where"** (`hearsIn` in `Game/Hides`): one line, by the same range as the sign on the monster's screen, 2 studs less.
+- **Not touched:** who is found and when, F2 numbers, maps.
+- **Played, El Silbón's map, no script errors:** closet, bed, jar, well, confessional, latrine, canoe, boat, truck and tomb looked round to their limits; the icon came and went within a frame of `Shown`, on a computer and on a simulated iPhone 17 Pro; the server's line at 25 and 19 studs and not at 50 and 65 (at 35 the monster had its sign and the hider no line: that is the 2 studs).
+- **Not played:** the places of the other five maps (measured, and looked at from the eyes in Edit), a real phone, a controller, two real people, the line itself on a real player's screen.
 ### 2026-12-30 04:27 ET | bradyf81's Claude (max quality) | Version 778, "Good to publish: 33, cover and hearing": saved in the shared place, NOT published yet
 Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 and 03:36 ET: everything except the big update, out tonight, published by me. The version is ready; only the click is missing: the approval to control the screen had run out and nobody was at the computer. Brady was told. **759 stays live. Until 778 is live nobody touches the shared window, not in Edit either: Publish takes what is open there.**
 - **What it adds to 759, each with its own entry above:** steps and work told in turns every 2.5 s, two at most, also for people the monster sees; running heard from 58 studs, out of breath 38, walking 29, hiding 36; one quiet and one loud kind of task per map (76 and 114); El Silbón's quiet steps and aimed whistle; Brady's speeds (El Silbón, Krampus, Bigfoot 16.4, Wendigo 16, Skinwalker 15.9, Yeti 15.75); the view out of every hiding place; blows at a window only from one's own side; tasks out to the edges; the Yeti's burrow stopped only by solid things and roofs; small fixes for phones.
@@ -3075,6 +3096,7 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** first visit, PC and small phone picture, entering while a round runs and after dying, leaving at three moments, being taken out and playing the round, two hunts beside a running round (the second with a stand-in), 60 frames a second, no script errors.
 - **Not tested:** two real people, a real phone, a controller, sound by ear.
 - **Next:** `plan/HANDOFF-BOTS.md`, also for the bots that fill real rounds.
+- **Second cut the same day (13:10 ET):** the sack was invisible in the first one, because the filming copy had El Silbón's old body. The live game was never wrong and nothing in it changed. All local El Silbón copies have that old body: `method/film-videos.md` says how to repair one. The new text for the page is in `method/PUBLISHING.md`, not on the page yet.
 
 ## 2026-12-30 13:25 ET | bradyf81's Claude (bot hunt): the first hunt is a tutorial, on branch `hunt` (33769227), not in the shared place, not live
 - **Why:** Brady, 30 Dec, 12:52 ET: the first hunt has to act like a tutorial that explains each ability, no breathing noise, she sits curled up when the whistle comes, "her eyes r clipping", and frame by frame checks at the end.
@@ -3082,3 +3104,65 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
 - **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
 - **Next:** `plan/HANDOFF-BOTS.md`, part 5.
+
+### 2026-12-30 13:35 ET | bradyf81's Claude
+**Invite friends, built, on branch `invite`, not live.** Where, how and what is untested: `STATE.md`.
+- **On the page (13:18 ET, after Brady's yes):** the new description is live and read back. The video is uploaded and under review by Roblox, up to 48 hours. Title, icon and pictures not touched.
+
+## 2026-12-30 13:45 ET | bradyf81's Claude (bot hunt): `hunt` holds the invite button too (1670e7c3), not in the shared place, not live
+- **What:** branch `invite` merged without a conflict. The "Hunt while you wait" button sits right above the waiting card; on small phones it hung across the player's own body. The lesson cards name the button on phones.
+- **Tested in a Studio copy, computer and iPhone 7:** first card, leaving, tutorial cards, lobby with both buttons, no script errors. **Not tested:** a real invitation, a real phone, a controller, real people.
+
+## 2026-12-30 13:50 ET | bradyf81's Claude (bot hunt): version 784 saved, "Good to publish: 35, bot hunt and invite friends" (`d688f155`), NOT live yet
+- **Why now:** Brady wants to try the bot hunt and publishes this version by hand.
+- **What:** branch `hunt` with `invite` on top of 779's scripts (`65bbc242`), 76 scripts, backups `Backup_2026-12-30_version35`, `35b`, `35c`. New since the last entry: F2 > This round > "Play the first hunt" (for accounts with the F2 menu, also when they know the hunt already); the opening scene takes the camera side with maize behind her; the lobby's Spawn1, 5, 6 and 10 moved 3 studs forward, because behind Spawn6 and 10 the camera stood inside the chess and the like sign (also in 779).
+- **Tested in the shared place, one player in Studio:** the first hunt from the scene to the lobby cards (played by `HuntSelf`, abilities triggered by a script); being taken out of it by a round (told 6 s before, in the lobby at 3 s, then in the draw); a sandbox hunt with a hit, a catch and the next survivor; the F2 button pressed with the mouse; a normal round on El Silbon's map up to the hunt; the signs from the spawn. No script errors. All 263 scripts of ReplicatedStorage and ServerScriptService have the repo's checksum. Config: only `HuntWait` is new. Test attributes removed.
+- **Not tested:** several real players, a real phone, a controller, a real invitation, the other five maps in this version, a picture of the new camera side (Studio was minimized; measured: 3 rows of maize behind her in the run after the change).
+- **Known:** the mind that plays the monster in tests (`Minds/Stalker`) stands still when it has lost somebody. Players never meet it.
+
+## 2026-12-30 14:05 ET | bradyf81's Claude (bot hunt): version 784 is LIVE, `hunt` is in `main`
+- Published by Brady. Brady on the hunt while waiting: "actually pretty fun and works well", but "it js runs into walls sometimes". In work on branch `botwalls`.
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) | Cosmetics page and cheaper packs seen in Studio, joined with the speed menu
+Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the speed menu (`claude/project-thread-yw78w0`, `ea6d1629`) merged in.
+- **Seen in a test copy, computer:** F2, "Cosmetics": wearing and taking off, "PLAY EL SILBÓN NOW" starts a round as the borrowed scarecrow, the ending changes at once in the round, "Show me a kill" plays a kill, "Jar of fireflies" and then "Miner's brass" in the hand as a survivor, "Back to my own" clears everything, the shop still says nothing is owned. The "Balance" page of the speed menu opens beside it and shows its numbers.
+- **Seen, computer and iPhone 7 in the simulator:** the packs with 2 of 6 and 1 of 3 owned cost 535, 299 and 235, the opened sheet says why; with one piece left the pack goes and only the piece is sold.
+- **Fixed:** "2 of 6 yours" stood beside the price and ran into the next card as soon as two packs had it. It is a small tag on the photograph now (`part` in `Client/Purse`). The button said "SILBóN".
+- **Tests:** shop_test 1161, balance_test 274, tally_test 286, all passed. No script errors.
+- **Not seen:** a coat of the other five monsters borrowed in a round, titles over the head, several real people, a real phone, a real purchase of a cheaper pack (not on sale yet).
+
+## 2026-12-30 14:15 ET | bradyf81's Claude (bot hunt): the bots no longer run into walls (branch `botwalls`)
+- Brady: "it js runs into walls sometimes". **Measured** on El Silbón's map in Studio, 10 bots at once, chased one after the other for 100 s, same test before and after (one run each; `DevTools/WallBench`): caught on something 49 times before, 9 after; 59.9 s in all before, 2.8 s after; 8.16 % of the time they walk before, 0.36 % after; longer than a second 12 times before, never after. They also got further: 8,767 studs instead of 7,366.
+- **Why:** they looked for obstacles 2.5 studs over the ground, and the yard walls are 2.4 high; they walked past the point where the way said "climb"; stepping aside for the monster could go straight into a wall; and once caught they waited 0.7 s and turned at random.
+- **Now** (`Game/Minds/Legs`, survivors only, the monster's legs are as before): a ball as wide as the body at the shins and the chest; no climb is skipped; a step aside only where there is room; caught for 0.22 s: a step to the free side and a new way, at the second time over it.
+- **Not tested:** the other five maps, a hunt with a real player since the change. `HuntPack` is for tests in Studio only.
+- `claude/shop-try-6fky0n` merged in: the F2 page "Cosmetics". Not run in Studio in this mix yet.
+### 2026-12-30 14:40 ET | bradyf81's Claude (crouch) | branch `crouch`: a crouch that reads as sneaking, and nobody is low and fast at once
+- **Why:** Brady, 30 Dec, 14:03 and 14:04 ET: "the crouch animation needs to be fixed", "i mean the position", "it looks dumb when ppl r crouching"; 14:06: "this guy looked like he was crouching and moving so fast".
+- **What was wrong:** hips almost on the ground and both legs folded up completely, so it was a heap; elbows out and arms in front of the chest; ankles that the legs couldn't reach (off by up to 0.36 studs) and heels 0.14 in the ground.
+- **What:** `Creep` (`gaits.py`) and `Low` (`clips.py`) drawn new, `Cinema/Acts/Ways` and `Still` exported. The root is lowered as before (1.16), box and speeds are the same. The head is at 4.2 to 4.3 studs, it was 3.9 to 4.1.
+- **Low and fast:** the bursts of speed (hurt +8, rescued +6, `a.mods`) were added to the crouching speed too: 14.5 studs a second while low. Now a burst gets them up once, and whoever crouches again meanwhile creeps at 6.5. `Game/Actors`, the loop over `a.mods`.
+- **Tested in Studio** on flat ground without a map, four figures, old beside new, the real `Game/Actors` and `Client/Gait`: creeping 6.5; sprint gets them up within 0.25 s; crouching out of a sprint 6.5 after 0.15 s; hurt while crouching: up, 18.5; crouching again in the burst: 6.5. **Outside Studio** (`survivor/test`, works again with today's `Gait`; new scenes `low`, `lowstairs`, `lowslope`): no sliding feet and none in the ground on the flat, four body types.
+- **Not tested:** the last change (steps 3.9 studs a stride instead of 3.3, so they don't patter) only outside Studio; a whole round, real players, the lamp in the hand on a map, own first person view. Stairs: a leg can miss its step by up to 0.24 studs, before it was 0.54.
+
+### 2026-12-30 14:55 ET | bradyf81's Claude (bot hunt) | version 785 saved, "Good to publish: 36", not live
+- **In the shared place** on top of 784 (checked first that its 21 scripts were still those of 784, and afterwards that they are those of `botwalls`). Brady publishes. No Balance number and no map changed.
+- **What it adds:** the bot and walls (entry of 14:15); F2 > Cosmetics; `crouch`; and for the hunt while you wait:
+  - **First hunt in Brady's order** (30 Dec, 14:12 ET: "have them count, and then when they go over to the bot the bot starts running in a straight line ... js barely outrunning you so you're prompted to use chilling whistle"; "super easy"): attack and whistle only when it is their turn; she runs ahead at his pace; whistle and first hits are forgiving in this hunt only.
+  - **Ending:** whistle in the dark, four monsters, "Who's Hunting You Tonight?", a glide into the lobby. Can be skipped, stops when a round begins.
+  - **"Hunt while you wait" on paper** (Brady, 14:07 ET: "integrated better into the ui"), the lesson cards too.
+  - **A maize field as the edge** (Brady ran into the unseen one beside a grave and took it for a bug). Tasks, hiding places and chests at the edge or beyond are left out.
+- **Fixed on the way:** `Client/HuntUi` gave an error in every frame for a moment after a hunt ended, in 784 too.
+- **Tested in Studio, one player driven by a script:** the whole first hunt with the ending into the lobby, no script error; whistle and first hit on the first try; coat, light and kill effect in bot rounds, nothing owned afterwards, the shop opens; paper on the computer and Studio's iPhone 17 Pro.
+- **Not tested:** real people, a real phone, a controller, a round that begins during the ending. Changed after the last look: the monsters stand closer in the ending, and the button sits 16 pixels higher on phones.
+
+## 2026-12-30 14:55 ET | bradyf81's Claude (pull out): version 786 saved, NOT published: players can act again in normal rounds
+- **What was wrong:** since 779 (`4b850892`) `a.home = true` means "went back to the lobby", and `Actors.byPlayer` leaves those out. `Game/Stuck` has long kept the starting place in the same `a.home`, for everybody, when the hunt begins. So every request of a player in a normal round went nowhere.
+- **What:** `Game/Stuck` uses `a.start`. 786 is 785 (branch `botwalls` with `crouch`) plus this.
+- **Tested in Studio:** a real click as El Silbon does nothing without the fix and strikes with it; in the shared place the click and the ability, no script errors. **Not tested:** survivors' keys, the other five monsters in this version, several real players.
+
+## 2026-12-30 14:58 ET | bradyf81's Claude (pull out): version 786 is LIVE
+- Published by computer use on Brady's word, checked in the version list. The restart of old servers waits for Brady's yes: the cloud tool lacks `universe:write`.
+
+### 2026-12-30 15:05 ET | bradyf81's Claude (bot hunt) | `botwalls` into `main`, the survivor tutorial written down
+- `main` has the scripts of 786, the live version. No script changed with this.
+- New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.

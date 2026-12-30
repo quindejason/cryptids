@@ -7,6 +7,7 @@
        Purse.job(task, actor)     Kit: a job is finished. task.did = who did how much of it, so two people share it
        Purse.over(winner)         Round, when the results come up
        Purse.dress(actor, id)     Round, for every new body: the light or the monster's look they chose
+       Purse.try(player, key)     Dev: a developer wears any look without owning it, until they leave. nil: back to their own
        Purse.start()              Round, once
      Whoever was caught and went home still gets what they earned until then. Whoever walks out of a round gets nothing.
      Remotes.Purse: to the screen "Mine" (what they have), "Earned" (tonight's report). From the screen "Hello", "Buy" (Evidence), "Robux", "Wear". ]]
@@ -101,6 +102,21 @@ local function log(player, way, amount, left, kind, what)
 	end
 end
 
+-- Borrowed by a developer (Game/Dev): player -> { [slot] = { key, what their own record said there then } }. It is only here, in memory: nothing is
+-- owned, saved, paid or counted because of it, and the shop goes by the record alone. Whoever buys or puts on something of their own wears that
+local lent = {}
+local function worn(player, r, slot) -- the key of what they wear there, or nil
+	local own = slot == "Light" and r.light or slot ~= "Light" and r.skins[slot] or nil
+	local all = lent[player]
+	local l = all and all[slot]
+	if l and l[2] == own then
+		return l[1]
+	elseif l then
+		all[slot] = nil
+	end
+	return own and r.owns[own] and own or nil
+end
+
 -- What their own screen shows
 local function mine(player)
 	local r = Save.get(player)
@@ -109,8 +125,16 @@ local function mine(player)
 	end
 	local level, into, need = Pay.level(P, r.xp)
 	player:SetAttribute("Level", level) -- everybody sees it by the name
-	local title = r.skins.Title
-	player:SetAttribute("Title", title and r.owns[title] and Looks.Titles[title] and Looks.Titles[title].Name or nil)
+	local title = worn(player, r, "Title")
+	player:SetAttribute("Title", title and Looks.Titles[title] and Looks.Titles[title].Name or nil)
+	if lent[player] then -- Client/Dev marks them
+		local keys = {}
+		for slot in table.clone(lent[player]) do
+			worn(player, r, slot) -- lets go of it if it is over
+			table.insert(keys, lent[player][slot] and lent[player][slot][1])
+		end
+		player:SetAttribute("DevLooks", table.concat(keys, " "))
+	end
 	remote:FireClient(player, "Mine", {
 		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
 		prefs = r.prefs,
@@ -205,8 +229,8 @@ end
 -- What this player wears as this monster, or nil
 function Purse.look(player, id)
 	local r = player and Save.get(player)
-	local key = r and r.skins[id]
-	return key and r.owns[key] and Looks.Monsters[key] and Looks.Monsters[key].For == id and key or nil
+	local key = r and worn(player, r, id)
+	return key and Looks.Monsters[key] and Looks.Monsters[key].For == id and key or nil
 end
 
 -- The light in their hand is drawn by the screens (Client/Night), so for a survivor only the name goes on the body
@@ -215,15 +239,42 @@ function Purse.dress(actor, id)
 	if not r then
 		return
 	elseif actor.role == "Survivor" then
-		actor.char:SetAttribute("Lamp", r.light and r.owns[r.light] and Looks.Lights[r.light] and r.light or nil)
+		local light = worn(actor.player, r, "Light")
+		actor.char:SetAttribute("Lamp", light and Looks.Lights[light] and light or nil)
 	else
-		local ends = r.skins.Catch -- what happens when they catch somebody (Client/Catches)
-		actor.char:SetAttribute("Catch", ends and r.owns[ends] and Looks.Catches[ends] and ends or nil)
+		local ends = worn(actor.player, r, "Catch") -- what happens when they catch somebody (Client/Catches)
+		actor.char:SetAttribute("Catch", ends and Looks.Catches[ends] and ends or nil)
 		local key = Purse.look(actor.player, id)
 		if key then
 			Looks.wear(actor.char, key)
 		end
 	end
+end
+
+-- For developers only, and Game/Dev has checked that. The same key again takes it off. A light and what happens at a catch change at once, also in the
+-- middle of a round. A monster's coat comes with its next body
+function Purse.try(player, key)
+	local r = Save.get(player)
+	local look = type(key) == "string" and table.find(Looks.list, Looks.get(key)) and Looks.get(key)
+	if not r or key ~= nil and not look then
+		return false
+	end
+	lent[player] = lent[player] or {}
+	if look then
+		local slot = Looks.slot(look)
+		local own = slot == "Light" and r.light or slot ~= "Light" and r.skins[slot] or nil
+		local l = lent[player][slot]
+		lent[player][slot] = not (l and l[1] == key) and { key, own } or nil
+	else
+		table.clear(lent[player])
+	end
+	mine(player)
+	local a = Actors.byPlayer(player)
+	if a and a.char and not (look and look.For) then
+		local slot = a.role == "Survivor" and "Light" or "Catch"
+		a.char:SetAttribute(slot == "Light" and "Lamp" or slot, worn(player, r, slot))
+	end
+	return true
 end
 
 -- Evidence that is given once ever, for something Roblox lets a game check (Game/Odds: joining the group). The key is the id of the
@@ -259,29 +310,54 @@ local function wear(r, look)
 	end
 end
 
--- What is bought with Robux: looks and packs, for good. fn runs once per purchase (Shop). Something they already have can only be paid for twice
+-- One look that is bought with Robux, for good. fn runs once per purchase (Shop). Something they already have can only be paid for twice
 -- when two windows were open at once: then it is worth BACK Evidence a Robux, so that nobody pays for nothing.
 local BACK = 5
-local function sold(keys, price)
+local function sold(look)
 	return function(r)
-		local new = false
-		for _, key in keys do
-			if not r.owns[key] then
-				r.owns[key], new = true, true
-				if #keys == 1 then
-					wear(r, Looks.get(key)) -- one look is put on at once. A pack is for them to choose from
-				end
-			end
-		end
-		if not new then
-			r.purse += price * BACK
+		if r.owns[look.Key] then
+			r.purse += look.Robux * BACK
+		else
+			r.owns[look.Key] = true
+			wear(r, look) -- put on at once. A pack is for them to choose from
 		end
 	end
 end
-local function asksRobux(player, id, keys, price)
+local function onSale(one)
+	return studio or one.Id > 0
+end
+-- A pack, whole or what is left of it (many = how many looks this product is for). Everything they don't have yet, and never more looks than were
+-- paid for: a cheat can open Roblox's window for a cheaper product than the one the shop offers. If they got one of them in the meantime, on another
+-- device or in the same second, what they paid too much comes back as Evidence
+local function soldPack(pack, many, price)
+	return function(r)
+		local gone = Looks.missing(pack, r.owns)
+		local offer = Looks.offer(pack, r.owns, onSale)
+		local fair = offer and offer.Robux or Looks.worth(pack, r.owns)
+		for i = 1, math.min(many, #gone) do
+			r.owns[gone[i]] = true
+		end
+		if #gone < many then
+			r.purse += math.max(0, price - fair) * BACK
+		end
+	end
+end
+-- Just paid for, and not written down yet: for these seconds it counts as theirs, so that nobody pays for it a second time
+local paid = {} -- player -> { [key] = until when }
+local function owned(player, r)
+	local now, all = os.clock(), nil
+	for key, till in paid[player] or {} do
+		if till > now and not r.owns[key] then
+			all = all or table.clone(r.owns)
+			all[key] = true
+		end
+	end
+	return all or r.owns
+end
+local function asksRobux(player, id, fn)
 	if studio then -- theirs at once, and nothing is charged: a product that is off sale could not be tried otherwise
 		task.spawn(function()
-			Save.receipt(player.UserId, HttpService:GenerateGUID(false), sold(keys, price))
+			Save.receipt(player.UserId, HttpService:GenerateGUID(false), fn)
 			mine(player)
 		end)
 	elseif id > 0 then
@@ -293,15 +369,23 @@ local Asks = {}
 function Asks.Hello(player)
 	mine(player)
 end
-function Asks.Robux(player, key) -- a look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way
+-- A look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way. shown: the product whose price stood on their screen,
+-- so that Roblox's window never says another one. Only that screen has asked Roblox whether the cheaper pack is on sale
+function Asks.Robux(player, key, shown)
 	local r = Save.get(player)
 	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
-	if r and look and look.Robux and not r.owns[key] then
+	local owns = r and owned(player, r)
+	if r and look and look.Robux and not owns[key] then
 		Tally.shop(player, "Press", key, "Robux")
-		asksRobux(player, look.Id, { key }, look.Robux)
-	elseif r and pack and Looks.worth(pack, r.owns) > pack.Robux then
-		Tally.shop(player, "Press", key, "Robux")
-		asksRobux(player, pack.Id, pack.Of, pack.Robux)
+		asksRobux(player, look.Id, sold(look))
+	elseif r and pack then
+		local offer = Looks.offer(pack, owns, function(less)
+			return onSale(less) and less.Id == shown
+		end)
+		if offer then
+			Tally.shop(player, "Press", key, "Robux")
+			asksRobux(player, offer.Id, soldPack(pack, #Looks.missing(pack, owns), offer.Robux))
+		end
 	end
 end
 function Asks.Buy(player, key)
@@ -384,16 +468,29 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
+	local holds = {} -- product -> the looks in it
 	for _, look in Looks.list do
 		if look.Robux then
-			Shop.on(look.Id, sold({ look.Key }, look.Robux))
+			Shop.on(look.Id, sold(look))
+			holds[look.Id] = { look.Key }
 		end
 	end
 	for _, pack in Looks.Packs do
-		Shop.on(pack.Id, sold(pack.Of, pack.Robux))
+		Shop.on(pack.Id, soldPack(pack, #pack.Of, pack.Robux))
+		holds[pack.Id] = pack.Of
+		for many, less in pack.Less do
+			Shop.on(less.Id, soldPack(pack, many, less.Robux))
+			holds[less.Id] = pack.Of
+		end
 	end
-	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, _, bought) -- their page follows once it is written down
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, product, bought) -- their page follows once it is written down
 		local player = bought and Players:GetPlayerByUserId(userId)
+		if player and product ~= 0 and holds[product] then
+			paid[player] = paid[player] or {}
+			for _, key in holds[product] do
+				paid[player][key] = os.clock() + 25
+			end
+		end
 		for _ = 1, player and 12 or 0 do
 			task.wait(0.5)
 			mine(player)
@@ -432,7 +529,7 @@ function Purse.start()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player] = nil
+		asked[player], lent[player], paid[player] = nil, nil, nil
 	end)
 	local function join(player) -- the record takes a moment
 		while player.Parent and not Save.get(player) do

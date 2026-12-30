@@ -20,7 +20,7 @@ for i in range(n):
     def put(size, p, m, material, bevel=.06):
         q = R @ Vector((p[0] - tx, p[1] - base, p[2] - tz)); M = R @ Matrix((m[0:3], m[3:6], m[6:9])); q.x += i * gap
         box(size, q, [M[r][c] for r in range(3) for c in range(3)], material, bevel)
-    base = min(P['LeftFoot'][1], P['RightFoot'][1]) if scene in ('stairs', 'slope') else 0
+    base = min(P['LeftFoot'][1], P['RightFoot'][1]) if scene in ('stairs', 'slope', 'lowstairs', 'lowslope') else 0
     for k, v in P.items():
         put(D['sizes'][k], v[:3], v[3:], C['Left'] if 'Left' in k else C['Right'] if 'Right' in k else C['head'] if k == 'Head' else C['body'])
         if k == 'Head':

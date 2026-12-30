@@ -53,4 +53,5 @@ if m == 'Double': # the house named in workspace.FilmHouse gets a door to paint,
 if m == 'Wendigo': # nobody else calls or waves in the picture
     fix('/ServerScriptService/Game/Scenarios/Wendigo.luau',('local LONELY, WAVES = 75,','local LONELY, WAVES = 7500,'),('\t\tp.said = os.clock()\n','\t\tp.said = os.clock()\n\t\tif not p.out then\n\t\t\treturn\n\t\tend\n'))
 P
+[ -z "$EXTRA" ] || $PY "$(win "$EXTRA")" "$(win "$T")" # one film's own changes, such as art/source/page-video/patch.py
 cp "$1" "$3.tmp"; $PY "$(win "$HERE/put_scripts.py")" "$(win "$3.tmp")" "$(win "$T")"; mv "$3.tmp" "$3"; rm -rf "$T"

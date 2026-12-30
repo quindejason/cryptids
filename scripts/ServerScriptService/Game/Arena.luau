@@ -83,6 +83,9 @@ local function copy(from, to, at, by)
 	for _, d in from:GetChildren() do
 		breathe()
 		local away, wide = far(d, at)
+		if from.Name == "Props" and d:IsA("BasePart") and string.match(d.Name, "^%a+%d+$") and ((d.Position - at) * FLAT).Magnitude > R - 8 then
+			continue -- a task, a hiding place or a chest at the edge or beyond: one saw it and could not get there (30 Dec 2026)
+		end
 		if not away then
 			if d:IsA("Folder") or d:IsA("Configuration") then
 				local f = Instance.new(d.ClassName)
@@ -133,8 +136,39 @@ local function ground(at, by)
 	end
 end
 
--- Nobody gets out, and what one sees there is the night: the same banks that close a small map, where there are some
-local function close(map, at, id)
+-- Nobody gets out, and everybody sees where it ends (Brady, 30 Dec 2026, ran into the unseen edge beside a grave and took it for a bug): on El Silbón's map a thick field of maize all round, the
+-- same that stands in the gardens. Where a house or a tree stands at the edge that is the edge. The other maps have only the walls so far: no hunt is there yet (Config.HuntWait.Monsters)
+local function hedge(map, folder, at)
+	local gardens = map:FindFirstChild("Scenery") and map.Scenery:FindFirstChild("Gardens", true) or map
+	local row = gardens:FindFirstChild("MaizeRow", true) or map:FindFirstChild("MaizeRow", true)
+	if not (row and row:IsA("BasePart")) then
+		return
+	end
+	local solid = OverlapParams.new()
+	solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, { workspace.Terrain, folder }, true
+	local ray = RaycastParams.new()
+	ray.FilterType, ray.FilterDescendantsInstances, ray.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, false
+	local upright = row.CFrame.Rotation
+	local base = select(2, upright:ToOrientation())
+	for line = 0, 1 do
+		local r = R + 1.5 + line * 5
+		local n = math.ceil(2 * math.pi * r / (row.Size.X * 0.86))
+		for i = 1, n do
+			breathe()
+			local turn = (i + line * 0.5) / n * math.pi * 2
+			local p = at + CFrame.Angles(0, turn, 0):VectorToWorldSpace(V3(0, 0, -r))
+			local down = workspace:Raycast(p + V3(0, 40, 0), V3(0, -90, 0), ray)
+			if down and down.Material ~= Enum.Material.Water and #workspace:GetPartBoundsInBox(CFrame.new(down.Position + V3(0, 4, 0)) * CFrame.Angles(0, turn, 0), V3(6, 5, 3), solid) == 0 then
+				local c = row:Clone()
+				c.Size = row.Size * (1.2 + 0.12 * math.noise(i * 0.7, line * 5))
+				c.CFrame = CFrame.new(down.Position + V3(0, c.Size.Y / 2 - 0.35, 0)) * CFrame.Angles(0, turn + (i % 2) * math.pi - base, 0) * upright
+				c:SetAttribute("Edge", true) -- Game/Hunt: nobody is put in there
+				c.Parent = folder
+			end
+		end
+	end
+end
+local function close(map, at)
 	local folder = Instance.new("Folder")
 	folder.Name = "Rim"
 	local n = 28
@@ -146,6 +180,7 @@ local function close(map, at, id)
 		w.Parent = folder
 	end
 	folder.Parent = map
+	hedge(map, folder, at)
 end
 
 local function build(id, slot)
@@ -194,8 +229,8 @@ local function build(id, slot)
 		e[3]:SetAttribute("Was", e[2])
 		e[3].Name = e[1] .. count[e[1]]
 	end
-	close(map, at + by, id)
 	map.Parent = workspace
+	close(map, at + by)
 	breathe()
 	pcall(Crags.raise, map)
 	breathe()
