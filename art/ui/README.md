@@ -56,6 +56,7 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
   - Page order: 96929951005331 (`game/thumbnail5_el_silbon_steps_out.jpg`), 105883338988422 (HUNT / HIDE), 100688393630231 (THAT'S YOU?), 72922357574745 (WHO WILL YOU BE), 133892139639679 (`game/thumbnail10_who_did_you_get.jpg`), 111689030546526 (YOU, Wendigo). The page takes more than five.
   - Off the page: 125433277354040 (IT'S YOUR FRIEND). **Brady doesn't like it: not on the page, not in ads.**
   - Roblox home: the first five of that list, all active (5 is Roblox's most), 0 impressions so far. The 7 days without changes start when the game opens to everybody.
+- **Not for the page:** the four thumbnails of 29 Dec 2026 (YOU'RE THE MONSTER, YOU VS 7, YOU'RE BEHIND HIM, NOBODY KNOWS IT'S YOU) are for ads only (Brady). `../ads/README.md`.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 
