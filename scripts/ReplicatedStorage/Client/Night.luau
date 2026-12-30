@@ -345,9 +345,10 @@ end
 -- What stands around you in the shadows can be made out as well: fences, walls, crates, trunks (Brady, 30 Dec 2026: "it js gets rlly hard to see obstacles and players in darker areas when ur
 -- running" and "Make sure that u can rlly actually see things around u even in the shadowed dark areas"). The own light of a monster reaches 14 studs ahead, that is less than a second at a run, and
 -- beside it there was nothing. So where no lamp and no moon comes, the light from everywhere counts for more (that shows shadows without making lit places brighter) and a wide soft light hangs over you, a
--- little to one side, so that things have a bright and a dark face. It follows quickly: whoever runs is somewhere else in a second. In plants nothing changes, there people hide.
+-- little to one side, so that things have a bright and a dark face and still throw a shadow; it ends 44 studs away. The picture itself stays as dark and as hard as it was: the first try
+-- opened the shadows everywhere, and sky and black turned grey (Brady, 30 Dec 2026: "the map still needs to feel shadowy and dark while still allowing u to see"). It follows quickly: whoever runs is somewhere else in a second. In plants nothing changes, there people hide.
 -- Off for a comparison: attribute NoAround on Lighting. Numbers: Config.Sight.Around
-local around = View.make("PointLight", { Range = 60, Brightness = 0, Color = rgb(150, 166, 200), Shadows = false, Enabled = false },
+local around = View.make("PointLight", { Range = 44, Brightness = 0, Color = rgb(150, 166, 200), Shadows = true, Enabled = false },
 	View.make("Part", { Name = "Around", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
 local shade = { at = 0, want = 0, much = 0 }
 local SPOTS = { Vector3.zero, Vector3.new(0, 0, -16), Vector3.new(0, 0, -34), Vector3.new(13, 0, -10), Vector3.new(-13, 0, -10) }
@@ -373,6 +374,7 @@ local function shaded(eye) -- how dark it is here and where I look: 0 in the lig
 	end
 	return sum / #SPOTS
 end
+local eyes = { at = 0, wall = 22, far = 1, close = 1, ahead = 14, a = 1, b = 1 } -- how much room a monster's own lights have: monsterEyes, below
 local function aroundMe(eye, role, dt) -- returns how much, 0 to 1
 	local on = role and View.playing() and not Eyes.shot and not look.indoors and not Lighting:GetAttribute("NoAround")
 	if not on then
@@ -384,7 +386,7 @@ local function aroundMe(eye, role, dt) -- returns how much, 0 to 1
 	shade.much = View.ease(shade.much, shade.want, 3, dt)
 	local way = eye.RightVector * Vector3.new(1, 0, 1)
 	around.Parent.CFrame = CFrame.new(eye.Position + Vector3.new(0, 9, 0) + eye.LookVector * Vector3.new(1, 0, 1) * 10 + way * 7)
-	around.Brightness = Config.Sight.Around.Light * shade.much * (look.near or 1)
+	around.Brightness = Config.Sight.Around.Light * shade.much * (look.near or 1) * (role == "Cryptid" and eyes.a or 1) -- weaker right before a wall or a face
 	around.Enabled = around.Brightness > 0.01
 	return shade.much
 end
@@ -511,7 +513,6 @@ local nightNear = View.make("PointLight", { Color = rgb(150, 156, 176), Range = 
 -- Right beside such a light a white shirt or a wall is nothing but white: whoever ran 14 studs ahead of El Silbón was a glowing blob without a
 -- shape (Brady's recording of 28 Dec 2026). So the one ahead hangs above people's heads and short of a wall, and both get weaker the closer
 -- anything is to them.
-local eyes = { at = 0, wall = 22, far = 1, close = 1, ahead = 14, a = 1, b = 1 }
 local function free(from, way, long) -- how much room there is that way, 0 to 1
 	local hit = workspace:Raycast(from, way * long, wallCheck)
 	return hit and hit.Distance / long or 1
