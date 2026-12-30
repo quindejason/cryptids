@@ -372,7 +372,11 @@ local function leave(char, dt, prey)
 		-- round to its face first, then away from it (Brady, 30 Dec 2026, 17:16 ET: "Make the third person zoom out in front of the monster instead of behind")
 		shot.turn0 = shot.turn0 or turned
 		local tilt, yaw = shot.turn0:ToOrientation()
-		local face = root.CFrame.LookVector
+		if not shot.stands then -- his body turns to wherever the camera looks, so the camera went round and round after his face
+			shot.stands, shot.face = char:FindFirstChildOfClass("Humanoid"), root.CFrame.LookVector
+			shot.stands.AutoRotate = false -- the body is done with after this, nobody plays on in it
+		end
+		local face = shot.face
 		local by = math.atan2(face.X, face.Z) - yaw
 		local before = shot.by or shot.side * 0.01 -- the same way round all the time, also when it stands with its back right to us
 		by += math.round((before - by) / (2 * math.pi)) * 2 * math.pi
