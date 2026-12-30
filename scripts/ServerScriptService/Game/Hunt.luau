@@ -230,6 +230,7 @@ local function corn(h) -- the opening scene (Client/Opening): a place between th
 			for _, r in rows do -- stalks all round
 				s += ((r - at) * Vector3.new(1, 0, 1)).Magnitude < 7 and 4 or 0
 			end
+			s = math.min(s, 14 - math.abs(far - 55))
 			if not score or s > score then
 				best, score = hit.Position, s
 			end
@@ -408,6 +409,10 @@ local function begin(player, side, id)
 	h.first = (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
 	local stalks = h.first and side == "Cryptid" and corn(h) or nil
 	if not (h.first and side == "Survivor") then
+		if stalks then -- it looks to where it has to go
+			local near = spot(h, stalks.Position, 42, 58).Position
+			round.place(h.me, CFrame.lookAt(near, Vector3.new(stalks.X, near.Y, stalks.Z)))
+		end
 		bot(h, stalks)
 	end
 	if side == "Survivor" then

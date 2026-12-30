@@ -12,6 +12,7 @@ local Whistle = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("W
 local Opening = { skip = false }
 local LONG, HEARS, OUT = 8.2, 3.3, 7.2 -- seconds; when he whistles; when it goes dark
 local V3 = Vector3.new
+local lamp -- the moon on its face: the night of the map alone is too dark to read a face in
 local t, shot, breath, whistled, gasped, done = nil, nil, nil, false, false, false
 local waited = 0
 
@@ -30,17 +31,17 @@ end
 -- From low between the stalks, a little to the side of its face, where nothing solid is in the way
 local function set(body, head)
 	local look, params = body.PrimaryPart.CFrame.LookVector * V3(1, 0, 1), RaycastParams.new()
-	params.FilterType, params.FilterDescendantsInstances, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, { body, View.char() }, true
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { body, View.char() }
 	local best, score
 	for _, a in { 35, -35, 20, -20, 55, -55, 75, -75, 100, -100 } do
 		local way = CFrame.Angles(0, math.rad(a), 0):VectorToWorldSpace(look)
-		local hit = workspace:Raycast(head.Position, way * 10, params)
-		local room = hit and hit.Distance or 10
+		local hit = workspace:Spherecast(head.Position + way * 0.9, 0.35, way * 8, params) -- leaves as well: the face has to be seen
+		local room = (hit and hit.Distance or 8) + 0.9 - math.abs(a) / 60
 		if not score or room > score + 0.5 then
 			best, score = way, room
 		end
 	end
-	return { way = best, far = math.clamp(score - 1, 3.5, 8.5) }
+	return { way = best, far = math.clamp(score - 0.4, 3.2, 6.5) }
 end
 
 local function stop(skipped)
@@ -55,6 +56,10 @@ function Opening.step(dt)
 	if View.State:GetAttribute("Phase") ~= "Opening" then
 		if t then
 			t, shot, breath, Eyes.shot, waited, done = nil, nil, nil, nil, 0, false
+			if lamp then
+				lamp:Destroy()
+				lamp = nil
+			end
 		end
 		return nil
 	end
@@ -69,6 +74,8 @@ function Opening.step(dt)
 				stop(true)
 				return 1
 			end
+			lamp = View.make("Part", { Name = "Moon", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.new(head.Position + shot.way * 3 + shot.way:Cross(V3(0, 1, 0)) * 3.5 + V3(0, 3.5, 0)) }, workspace)
+			View.make("PointLight", { Color = Color3.fromRGB(176, 196, 232), Brightness = 1.5, Range = 15, Shadows = false }, lamp)
 			breath = Sounds.at("Pant", head, 0.5, 60, 1.05)
 		end
 		return 1

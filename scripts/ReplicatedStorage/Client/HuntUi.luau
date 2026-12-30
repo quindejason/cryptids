@@ -4,6 +4,7 @@
        in the hunt     one line at the top: what one has done, and when the next real round comes. N (or the line itself) opens the card again
      The first hunts say what to do, one line at a time, and each line goes as soon as it was done. ]]
 local GuiService = game:GetService("GuiService")
+local PromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -115,7 +116,8 @@ local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = 
 local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
 
 local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
-local count, newsAt, offered, waited, asked, askedAt = 0, -9, false, 0, false, -9
+local tries = 0
+local count, newsAt, offered, waited, askedAt = 0, -9, false, 0, -9
 local SAID = { Catch = "Got one!", Away = "You got away!", Work = "Done!", Caught = "Caught! Try again" }
 
 local function show(on)
@@ -144,7 +146,7 @@ press(later, function()
 end)
 press(begin, function()
 	if remote and os.clock() - askedAt > 1 then
-		askedAt = os.clock()
+		askedAt, tries = os.clock(), 4
 		show(false)
 		count = 0
 		remote:FireServer("Begin", side, monster)
@@ -236,6 +238,8 @@ task.spawn(function()
 		elseif what == "Over" then
 			View.hunted = true
 			endedAt, ended = os.clock(), o
+		elseif what == "No" and tries < 4 and not View.hunted and os.clock() - askedAt < 1.5 and tries > 0 then
+			return -- it asks again by itself
 		elseif what == "No" then
 			say(o or "Not right now")
 		end
@@ -313,6 +317,10 @@ function HuntUi.step(dt)
 		show(false)
 	end
 	local film = Opening.step(dt)
+	local prompts = not (inside and phase ~= "Hunt") -- in the scene and in the dark nothing may be offered, least of all by the lobby
+	if PromptService.Enabled ~= prompts then
+		PromptService.Enabled = prompts
+	end
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
 	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
 		bornAt = now
@@ -345,14 +353,14 @@ function HuntUi.step(dt)
 				offered = false
 			end
 		end
-		if not asked and firstTime and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
+		if tries < 4 and waited > 0.4 and now - askedAt > 2.5 and not View.hunted and firstTime and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
 			-- (Brady, 30 Dec 2026, 12:10 ET: "as soon as they join the game and all the stuff is loaded .. they are greeted with a cutscene"): nobody has to find a button. Back to the lobby is one press
-			asked, askedAt = true, now
+			tries, askedAt = tries + 1, now -- the server may still be a moment behind with "loaded"
 			remote:FireServer("Begin", H.Sides[1], H.Monsters[1])
 		end
 	end
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
-	View.huntFirst = firstTime and not inside and not View.hunted and lobby and not soon and (not asked or HuntUi.open or now - askedAt < 3) or nil
+	View.huntFirst = firstTime and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
 	when.Text = text
 	title.Text = firstTime and (#H.Sides == 1 and "Try being the monster" or "Learn it in a small hunt") or "Hunt while you wait"
 	beginText.Text = inside and "Start again" or "Start"
