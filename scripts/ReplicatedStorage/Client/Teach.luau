@@ -343,7 +343,7 @@ local function stepLobby()
 	local notes = lobby and Lessons.notes(View.fresh) or {}
 	local n = lobby and math.floor((os.clock() - since) / SAY) % (#notes + 1) or 0
 	local on = n > 0 -- the first turn belongs to what the card says by itself
-	pic.Visible = on
+	pic.Visible = on and hint.Visible -- a phone has no room for these words (Client/Hud)
 	hint.Position, hint.Size = on and place + UDim2.fromOffset(44, 0) or place, on and room - UDim2.fromOffset(44, 0) or room
 	if on then
 		local info = notes[n]

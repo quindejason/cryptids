@@ -37,3 +37,7 @@ Untested: a real phone, a gamepad.
 - Nothing to read under about 11 points, nothing to tap under 43. Look at it on an iPhone 7 (667 x 375, `iphone_7` in the device simulator): what fits there fits everywhere.
 - The wheel of call-outs is taller on a phone (`Client/Calls`, `start`): eight buttons of 54 on a ring of 265 x 196 just fit into 375 points.
 - `tools/thumbs.py` checks the round buttons only. Groups have to be looked at.
+
+## How large on a computer (29 Dec 2026)
+- `View.grow(wide, high, tall)` is the only place that turns a screen into a size. Never write the lines / 720 again: at 1080p that is 1.5 times, and players said it covers the whole screen.
+- What a script outside Studio's own requires is a separate copy of the module. To switch something during a test, use an attribute of the player.

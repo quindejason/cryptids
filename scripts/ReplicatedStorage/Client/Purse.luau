@@ -195,7 +195,7 @@ local function stack() -- where the column stands and how large it is, every fra
 	end
 	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
 		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
-		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, 1.2)
+		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, math.min(size.X, size.Y) > 500 and 1 or 0.85)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
 	else
 		panelScale.Scale = math.clamp(View.grow(1180), 0.72, 2.6)

@@ -2769,3 +2769,12 @@ Brady, 29 Dec, 22:11 ET: "The ending task is too long with like one person ... M
 - **The same as before:** five checks and what each is worth, all normal tasks, the last survivor's rules, the 150 s the clock leaves for the last part (a single person who presses nothing needs 99 s with seven alive).
 - **`Config.Clock.Out` 60 to 75 s:** whoever has just begun when the time is up can still finish the longest one.
 - **Checked outside Studio only,** with the real scripts (`tools/escape_test.py`, new): every number above, all seven escape tasks, one person, everybody at once, a bot, three deaths in the middle, the clock at zero. **Not run in Studio** (Brady was playing), not played by a person.
+
+### 2026-12-29 22:46 ET | bradyf81's Claude (phones)
+**Everything flat is smaller on computers, and the lobby is smaller on phones.** Brady, 29 Dec 22:28: "The UI is too big on pc ... it covers whole screen", "on mobile it's p big too atleast in the lobby".
+- **Cause:** not the phone changes. Every scale was the screen's lines / 720, in ten places, each with its own limit: 1.5 at 1080p, up to 2.6 above. The shop filled 86 % of a 1080p screen, a how-to card 32 %.
+- **Now `View.grow(wide, high, tall)` is the one place that says how large things are.** On a computer 0.92 up to 768 lines, 1.11 at 1080, 1.32 at 1440, 1.7 at 2160. Phones, tablets and televisions (`ViewportDisplaySize` Large) get the full size. New screens must use it, never the lines / 720.
+- **Covered at 1080p, before and now:** shop 86 % (worked out) and 44 %, how-to card 32 and 16 %, waiting card 8.5 and 4.6 %.
+- **Phones, lobby:** left column at most 0.72 (was 0.81 to 0.9), right column at most 0.85, how-to cards at most 0.72, waiting card without the third line (its letters were 8 high), the prompt 59 high instead of 84. In the hunt it stays 84.
+- **The chain's square is in the code but OFF** (`Config`, Krampus, `Touch.Square = false`): in the first runs of `DevTools/ChainBench` it said Hit twice and the chain missed. The bench aimed at the sky too, so it has to be repaired first.
+- **Seen in Studio:** 1080p lobby, how-to card, shop, survivor, skill check (22.4 s for the candles, as before) and monster; iPhone 7 lobby, how-to card, call-out wheel, hunt; iPhone 17 Pro lobby. No script errors. **Not seen:** 1440p and 4K (worked out), a television with a controller, the left column of chances (nothing is for sale in a test copy), the tray of gift boxes.

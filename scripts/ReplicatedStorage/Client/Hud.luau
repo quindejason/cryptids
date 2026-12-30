@@ -418,8 +418,9 @@ end)
 local function promptFits()
 	local touch, room = View.touch(), gui.AbsoluteSize
 	local sizes = promptBox.UIScale
-	if sizes:GetAttribute("Least") ~= (touch and 1 or 0.7) then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
-		sizes:SetAttribute("Least", touch and 1 or 0.7)
+	local least = touch and (View.hunting() and 1 or 0.7) or 0.7 -- in the lobby there is nothing to panic about, and it stood across a third of a phone
+	if sizes:GetAttribute("Least") ~= least then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
+		sizes:SetAttribute("Least", least)
 		View.rescale()
 	end
 	promptPlate.Visible = touch
@@ -643,7 +644,7 @@ function Hud.step(dt)
 	local canWatch = purse.canWatch()
 	lobby.Visible, title.Visible = (inLobby or canWatch) and not purse.open, inLobby and titleMark.ImageTransparency < 1
 	stepVote(phase == "Countdown" and inLobby and not View.skipped())
-	eye.Visible, hereWord.Visible = canWatch, not canWatch and not go.Visible
+	eye.Visible, hereWord.Visible = canWatch, not canWatch and not go.Visible and not (View.touch() and workspace.CurrentCamera.ViewportSize.Y < 520)
 	if canWatch then
 		eyeCap.Visible = not View.touch()
 		setEyeKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)

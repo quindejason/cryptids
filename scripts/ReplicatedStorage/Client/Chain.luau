@@ -1154,8 +1154,14 @@ local function aims(char, dt) -- Krampus
 		end
 	end
 	local shows = not on and View.touch() and (whirls or ready)
-	local who = shows and judged
-	if who and who.Parent and who.PrimaryPart then
+	local who = shows and (A.Touch.Square and judged or Chain.target)
+	if who and not A.Touch.Square and who.Parent and who.PrimaryPart then -- the brackets alone: whom it goes for, and nothing about hitting
+		local color = whirls and View.Ember or View.Bone
+		for _, f in corners do
+			f.Visible, f.BackgroundColor3 = true, color
+		end
+		frame(who, "", color, whirls, dt)
+	elseif who and who.Parent and who.PrimaryPart then
 		local far = (who.PrimaryPart.Position - char.PrimaryPart.Position).Magnitude > A.Range
 		square.Visible = true
 		square.BackgroundTransparency, squareLine.Thickness, squareLine.Transparency = hits and 0.82 or 1, hits and 4 or 1.5, hits and 0 or 0.35

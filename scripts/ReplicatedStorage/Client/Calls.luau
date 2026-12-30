@@ -324,6 +324,7 @@ local function start(role)
 	middle.Size, middle.Position = UDim2.fromOffset(280, thumb and 146 or 118), UDim2.fromScale(0.5, thumb and 0.535 or 0.52)
 	own.Size, own.Position = UDim2.fromOffset(thumb and 220 or 190, thumb and 48 or 28), UDim2.fromScale(0.5, thumb and 0.6 or 0.58)
 	ownWords.TextSize = thumb and 17 or 14
+	middle.BackgroundTransparency = thumb and 0.08 or 0.25 -- on a phone it lies over the round buttons and the list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
 	if role == "Cryptid" then
 		open = { look = workspace.CurrentCamera.CFrame.LookVector }
@@ -407,7 +408,7 @@ function Calls.step(dt)
 		for i, chip in chips do
 			local on = over == i
 			chip.button.BackgroundColor3 = on and View.Bone or Color3.fromRGB(12, 11, 10)
-			chip.button.BackgroundTransparency = on and 0.05 or 0.25
+			chip.button.BackgroundTransparency = on and 0.05 or View.touch() and 0.1 or 0.25
 			chip.words.TextColor3, chip.number.TextColor3 = on and View.Ink or View.Bone, on and View.Ink or View.Bone
 			chip.number.Visible = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 			chip.edge.Transparency = on and 0 or 0.7
