@@ -56,10 +56,17 @@ function Bots.person(name, which)
 end
 function Bots.hair(char) -- after Avatars.fit, which puts everything on them anew
 	local lift, hair = char:GetAttribute("HairLift"), char:FindFirstChildWhichIsA("Accessory")
-	local weld = lift and hair and hair:FindFirstChild("AccessoryWeld", true)
-	if weld and not weld:GetAttribute("Lifted") then
-		weld:SetAttribute("Lifted", true)
+	local handle = lift and hair and hair:FindFirstChild("Handle")
+	if not handle or handle:GetAttribute("Lifted") then
+		return
+	end
+	handle:SetAttribute("Lifted", true)
+	local weld = handle:FindFirstChild("AccessoryWeld")
+	local on = handle:FindFirstChildWhichIsA("Attachment")
+	if weld then
 		weld.C1 = CFrame.new(0, lift, 0) * weld.C1
+	elseif on then -- this place holds hair with a RigidConstraint: its point on the hair goes down, so the hair goes up
+		on.CFrame = CFrame.new(0, -lift, 0) * on.CFrame
 	end
 end
 
