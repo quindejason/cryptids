@@ -40,6 +40,7 @@ end
 
 ---------------------------------------------------------------- the button
 local start = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -132), UDim2.fromOffset(330, 58), 0.8)
+local note -- the card with who is still missing (Client/Hud)
 local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(126, 28, 22), BackgroundTransparency = 0.08 }, start)
 plate(go)
 View.image(go, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(36, 36) })
@@ -395,6 +396,8 @@ function HuntUi.step(dt)
 		show(false)
 	end
 	if start.Visible then
+		note = note or View.player.PlayerGui:FindFirstChild("Waiting", true)
+		start.Position = UDim2.new(0.5, 0, 1, note and -36 - math.round(note.AbsoluteSize.Y) or -132) -- the card is much lower on a phone; the button hung across your own body there
 		waited += dt
 		if not offered and (played or not firstTime) then -- a first visit begins by itself, right below
 			offered = true
