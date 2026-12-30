@@ -59,3 +59,47 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 **Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
 
 **Next change:** read on 30 Dec, 00:30 ET, right after version 753; 759 (about 01:30 ET) changes nothing the page speaks of. Every line fits what is live, and the page has the time limit now ("before they're caught or the time runs out"). Not changed by the Claude who puts the versions together. The game's name read "[EL SILBÓN] Who's Hunting You" then, without "Tonight?"; passed on, not touched. The text is Brady's: leave it alone. Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.
+
+## A new description is ready, NOT on the page yet (30 Dec 2026)
+Brady, 30 Dec, 12:54 ET: *"If u think a new description helps make it and put it on the page with the video"*. Why: only about 1 in 5 of the people who clicked the ad pressed Play. It goes on together with the video, after Brady's yes to the video. Only the description changes, not the title, the short text or the pictures. 629 characters.
+> One of you is the monster. Everyone else has to get out alive.
+>
+> 🔦 Hide, hold your breath and don't make a sound
+> 🔧 Finish the tasks and escape before time runs out
+> 🩸 Or get picked as the monster and hunt everyone down
+>
+> 👁️ WHO'S HUNTING YOU TONIGHT?
+> 🦴 EL SILBÓN - if his whistle sounds far away, he's right behind you
+> 🔔 KRAMPUS - he knows who's been naughty
+> ❄️ WENDIGO - that voice isn't your friend
+> 🎭 SKINWALKER - it can look like any of you
+> 🌨️ YETI - it hunts inside the blizzard
+> 🌲 BIGFOOT - the woods are his
+>
+> 👥 3 to 8 players. Bring friends, and don't trust them.
+> 🎧 Headphones recommended
+> 👍 Like and favorite for more monsters!
+
+**The way back:** this is word for word what was on the page on 30 Dec, 13:00 ET (read from Roblox):
+> YOU CAN BE THE MONSTER.
+>
+> If his whistle sounds far away... he's right behind you.
+>
+> Every round, one monster is chosen and one of YOU becomes it. Everyone else has to hide, finish the tasks and escape before they're caught or the time runs out.
+>
+> 👁️ WHO'S HUNTING YOU TONIGHT?
+> 🦴 EL SILBÓN - the fainter the whistle, the closer he is
+> 🔔 KRAMPUS - he knows who's been naughty
+> ❄️ WENDIGO - that voice isn't your friend
+> 🎭 SKINWALKER - it can look like any of you
+> 🌨️ YETI - it hunts inside the blizzard
+> 🌲 BIGFOOT - the woods are his
+>
+> 🔦 Hide, hold your breath and don't make a sound
+> 🔧 Finish the tasks and get out alive
+> 🩸 Or be the monster and catch them all
+>
+> 👥 3 to 8 players. Bring friends, and don't trust them.
+> 🎧 Headphones recommended
+>
+> 👍 Like and favorite for more monsters!
