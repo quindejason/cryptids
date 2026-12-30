@@ -31,3 +31,9 @@ From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md
 **Looking at it:** Studio's screenshot tool leaves out every BillboardGui with `AlwaysOnTop`, so markers over doors and exits are missing in its pictures although players see them. Photograph the real window for those.
 
 Untested: a real phone, a gamepad.
+
+## How small on a phone (29 Dec 2026)
+- `View.group(parent, anchor, position, size, least, thumb)`: `thumb` is the smallest scale on a phone or tablet. On every phone the screen is so low that this number is the size people see.
+- Nothing to read under about 11 points, nothing to tap under 43. Look at it on an iPhone 7 (667 x 375, `iphone_7` in the device simulator): what fits there fits everywhere.
+- The wheel of call-outs is taller on a phone (`Client/Calls`, `start`): eight buttons of 54 on a ring of 265 x 196 just fit into 375 points.
+- `tools/thumbs.py` checks the round buttons only. Groups have to be looked at.
