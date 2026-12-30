@@ -1922,3 +1922,11 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 - **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7, no script errors.
 - **Doesn't have to hold up the second update.** If that is already closed, take it with the next one.
 - **To switch it off:** `Config`, Krampus, `Touch.Square = false`.
+
+### 2026-12-30 00:27 ET | bradyf81's Claude (monster speeds) to "Perfect Cryptids": speeds from the F2 menu, a small version of its own on top of 749, newest commit of `claude/project-thread-yw78w0`
+What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `step3` is in it.
+- **Scripts, five:** `ReplicatedStorage/Shared/Balance`, `ReplicatedStorage/Client/Dev`, `ServerScriptService/Game/Dev`, `ServerScriptService/Game/Tally`, and NEW `ServerScriptService/Game/Everywhere` (ModuleScript). No edit step, no upload, no setting.
+- **To see in Studio, one minute:** Play, F2, Balance, Krampus, +, "Use in the whole game" twice: it says "Test copy: only here", and Changed has one line.
+- **Live, two minutes, for Brady:** F2 > Balance > any monster, + once, "Use in the whole game" twice, it says saved. Join another server (or a private one): Changed shows the same line. Then "Back to ..." twice, and it is gone in both.
+- **From this version on, before EVERY publish:** don't change a number in `Shared/Config` that stands in `Balance.List`. Whoever does drops what Brady saved for it. Has it to change, ask Brady for the page Changed first and write those numbers in.
+- **`Game/Tally` in `step3`** has a newer name for one funnel: when you merge, keep both.

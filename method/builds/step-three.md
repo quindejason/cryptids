@@ -6,10 +6,11 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: state of 2026-12-29 23:54 ET
-**Version 749 ("Good to publish: 24") is live, scripts of `step3` at `a80153d0`. The shared place is exactly that, saved, nothing half-built.** Way back: 744.
+## CARRY ON HERE: state of 2026-12-30 00:13 ET
+**Version 749 ("Good to publish: 24") is live, scripts of `step3` at `a80153d0`. The shared place is exactly that (all 248 scripts compared), saved as 752, "Good to publish: 27, same as 749", nothing half-built.** Way back: 744.
+0. **Next into the place: the speed menu** (F2, "Use in the whole game", built elsewhere for Brady), alone, as a small version of its own, on top of `a80153d0`. No Claude changes a speed any more (Brady, 30 Dec, 00:10 ET: "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments"). **Trap:** the balance branch (`825a795e`) still holds the speeds of 23:43 ET, Gust 0.6 and Hunger 1.5: put those eight numbers back to `a80153d0`'s before it is merged, `git merge` takes them without a conflict.
 1. **What it adds to 744 and what was checked:** `CHANGELOG.md`, the entry of this publish, and the top of `STATE.md`.
-2. **Next, Brady's wishes of 23:43 ET** (built elsewhere, ask the coordinator who has what): helping on every task has to speed it up, so tasks get longer with more people; a finished task is highlighted in yellow at the top right; the slower monsters a little faster, cooldowns down, the Wendigo and the faster ones as slow as now or slower; everybody starts with a flare; after the escape task everybody still has to go there to get out.
+2. **Next, Brady's wishes of 23:43 ET** (built elsewhere, ask the coordinator who has what): helping on every task has to speed it up, so tasks get longer with more people; a finished task is highlighted in yellow at the top right; (speeds: see 0); everybody starts with a flare; after the escape task everybody still has to go there to get out.
 3. **Also waiting:** Krampus's chain square for phones (branch `phone`, `df0256b3`), the admins' free private servers (`claude/project-thread-e6tvw7`), unique skill checks per map, cheaper packs when part of them is owned.
 4. **Publishing:** on 29 Dec, 23:40 ET the computer's own safety check stopped my click on Publish, although Brady had allowed the screen. It wants Brady's yes in the thread itself. Don't go around it: ask there, or Brady clicks File > Publish (not "Publish As").
 5. **No Play in Studio while Brady plays on that computer** (RobloxPlayerBeta over about 400 MB).
@@ -20,7 +21,7 @@ What was seen before 744 and what wasn't: `CHANGELOG.md`, 29 Dec, 21:40 ET and t
 2. In Edit: `require(game.ServerStorage.CinemaBuilders.Sync:Clone())(<the model>, "<date>_step3x")`. It makes the backup itself.
 3. Only when a map changed: `CinemaBuilders/StepThree` (or `SightBreaks` for that map), then `SmallMaps` for the Wendigo and Bigfoot. Right is "Missing models: none".
 4. Clean state as in `method/PUBLISHING.md`, save as "TEST, not ready to publish", start both roles on all six maps, no script errors.
-5. Save as "Good to publish: 25" (or the next free number) and publish (`method/PUBLISHING.md`, "How a Claude publishes it"). Tested versions may be published without asking again (Brady, 13:09 ET). Then tell the coordinator the version number: the shop thread switches the products on.
+5. Save as "Good to publish: 28" (or the next free number) and publish (`method/PUBLISHING.md`, "How a Claude publishes it"). Tested versions may be published without asking again (Brady, 13:09 ET). Then tell the coordinator the version number: the shop thread switches the products on.
 
 ## Open before strangers and ads
 - Found 29 Dec, 23:14 ET, on a small phone: the call wheel stays open when a chest is opened, so the tray lies over it. Opening a tray should close the wheel (`Client/Boxes`, `Client/Calls`).

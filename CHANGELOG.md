@@ -2831,3 +2831,22 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **One question for all of it, `View.covered()`:** a chest, a task, the volume, a menu, Roblox's own menu, being caught, the ending. The wheel closes, and it doesn't open while one of them is there. It also closes when somebody goes into or out of a hiding place; calling from inside still works.
 - **The Wendigo's borrowed voices and the Skinwalker's choice of a face** ask the same.
 - Merged with `main` bb866af5 (version 749). **Not run in Studio yet.**
+## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
+- **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
+- The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
+
+### 2026-12-30 00:13 ET | bradyf81's Claude (max quality) | New speeds tried on paper twice, and taken back: 749 stays as it is
+**Nothing changed for players. Live: 749. The newest save, 752 ("Good to publish: 27, same as 749"), has the same 248 scripts, compared one by one.**
+- **750** had the speeds of 29 Dec, 23:43 ET (El Silbón 16.3, Krampus and Bigfoot 16, Wendigo and Yeti 15.6, Skinwalker 15.4, Gust 0.6, Hunger 1.5). **751** had Brady's rule of 30 Dec, 00:07 ET (El Silbón 17.1, the others 16.5, the burrow 19). Neither was published and neither was played: Roblox was open on that computer, so only the numbers were read back.
+- **Then Brady, 00:10 ET:** "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". They get a menu for it (F2, built elsewhere). So `Shared/Config` is back to `a80153d0`.
+- **The rule stays as a guide** for that menu: `GAME_GUIDE.md`, Survivors.
+- **Careful:** the balance branch `claude/project-thread-id1r0r` still has the eight numbers of 750. Set them back before merging.
+### 2026-12-30 00:27 ET | bradyf81's Claude (monster speeds) | F2 > Balance changes speeds and abilities for the whole game, without publishing
+Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base speeds and theri ability speeds for the entire game without needing to publisha neew version every time"*. 00:10 ET: Brady sets the speeds personally, Claude leaves them as they are. On `claude/project-thread-yw78w0`, made from the live version 749 (`a80153d0`). **No number of the game is changed.**
+- **How it is used and how it works:** `method/DEV-MENU.md`, "Balance". Try on this server, "Use in the whole game" with two presses, Changed takes it back. All running servers within seconds, new ones when they start.
+- **Safe:** only the admin rank, asked again on the server; limits for every number; if the store is down the game plays as published; a test copy never touches the real numbers.
+- **Files:** `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`, `tools/balance_test.py`.
+- **Seen in Studio (Krampus's map, 3 bots):** every page of Balance opens, at PC size and with the phone's buttons; - and +, slider, saving with two presses, Changed. Krampus's real speed followed at once: 16.4 tried = 15.99 with three survivors, 18 = 17.55, 25 = 18.5 (the limit), back = 15.80. No script errors. **Fixed on the way:** the page stopped at Bigfoot's `Creep = false`, which is no number.
+- **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
+- **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
+- **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
