@@ -977,8 +977,7 @@ end
 
 -- What Robux costs this player: only what is really on sale on the dashboard. In Studio always the price it is meant to have
 local prices = {}
-for _, c in cards do
-	local look = c.look
+local function ask(look)
 	if look.Robux and RunService:IsStudio() then
 		prices[look.Key] = look.Robux
 	elseif look.Robux and look.Id > 0 then
@@ -993,6 +992,13 @@ for _, c in cards do
 				task.wait(try * 3)
 			end
 		end)
+	end
+end
+for _, c in cards do
+	ask(c.look)
+	for _, less in c.look.Less or {} do -- the same pack for whoever has some of it
+		less.Key = less
+		ask(less)
 	end
 end
 
@@ -1068,6 +1074,12 @@ local function facts(look)
 	local own = mine.owns[look.Key] == true
 	local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
 	local robux = not own and prices[look.Key] or nil
+	if look.Kind == "Packs" then -- only while it is the cheaper way, and cheaper for whoever has some of it
+		local offer = Looks.offer(look, mine.owns, function(less)
+			return prices[less] ~= nil
+		end)
+		robux = offer and prices[offer.Key]
+	end
 	return slot, own, on, robux, own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
 end
 
@@ -1221,7 +1233,11 @@ local function write() -- what stands on the sheet, from what the player has now
 	dName.Text, dLine.Text = look.Name, look.Line
 	dAbout.Text = look.About or ""
 	dAbout.Visible = dAbout.Text ~= ""
-	dFair.Text = FAIR[look.Kind] or "Costs less than what is in it, one by one."
+	local gone = look.Kind == "Packs" and #Looks.missing(look, mine.owns) or 0
+	dFair.Text = FAIR[look.Kind] or gone < 2 and "" or gone == #look.Of and "Costs less than what is in it, one by one."
+		or robux and robux < look.Robux and "You own " .. #look.Of - gone .. " of " .. #look.Of .. ", so it costs less: you only pay for the other " .. gone .. "."
+		or robux and "You own " .. #look.Of - gone .. " of " .. #look.Of .. ". The other " .. gone .. " cost less like this than one by one."
+		or "One by one they cost less now."
 	dParts.Visible = look.Of ~= nil
 	for i, r in partRows do
 		local key = look.Of and look.Of[i]
@@ -1245,6 +1261,9 @@ local function write() -- what stands on the sheet, from what the player has now
 		words = "You are level " .. mine.level
 	elseif look.Cost then
 		words = not can and look.Cost - mine.purse .. " more needed" or asking == look.Key and "Sure? Press again" or "Buy it"
+	elseif look.Kind == "Packs" and gone < #look.Of then
+		words = gone == 0 and "All yours" or gone == 1 and "Buy the last one alone" or "Buy them one by one"
+		dCost.Text = ""
 	else
 		words = "Not on sale yet"
 	end
@@ -1431,7 +1450,7 @@ function Purse.draw()
 		local look = c.look
 		local slot, own, on, robux, can = facts(look)
 		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
-		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (look.Kind ~= "Packs" or Looks.worth(look, mine.owns) > look.Robux)
+		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil
 		sold = sold and (own or not out(look))
 		c.button.Visible = (look.Drawer or look.Kind) == drawer and (page == "Shop" and sold or page == "Looks" and own and look.Kind ~= "Pass")
 		count += c.button.Visible and 1 or 0
@@ -1447,6 +1466,10 @@ function Purse.draw()
 		c.can = can
 		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
 		c.text.Text = (robux or on) and "" or own and "Yours" or look.Level and "Level " .. look.Level or look.Cost and tostring(look.Cost) or ""
+		local has = look.Kind == "Packs" and #look.Of - #Looks.missing(look, mine.owns) or 0
+		if has > 0 then -- why it costs less
+			c.robux.Text ..= "   (" .. has .. " of " .. #look.Of .. " yours)"
+		end
 		c.text.TextColor3 = (own or not can) and INK or INKRED -- what costs is in red ink, as every sum in the file
 		c.text.TextTransparency = can and 0 or 0.45
 		local priced = not own and look.Cost ~= nil

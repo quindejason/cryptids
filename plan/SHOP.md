@@ -25,6 +25,18 @@ Nothing here gives more light, speed, odds or information. What you buy for Robu
 
 A pack is offered only while it is cheaper than the pieces you still miss.
 
+**A pack costs less for whoever has some of it** (Brady, 29 Dec 2026, 20:30 ET: *"make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money"*). Roblox products have one price for everybody, so every step is a product of its own (`Looks.Packs.<name>.Less`). **The prices are Claude's proposal, not agreed yet:**
+
+| Pack | whole | 5 missing | 4 | 3 | 2 | 1 |
+|---|---|---|---|---|---|---|
+| All six monsters | 799 | 669 | 535 | 399 | 269 | no pack, the look alone (199) |
+| Three odd lights | 449 | | | | 299 | no pack |
+| Every last moment | 349 | | | | 235 | no pack |
+
+- Always less than the missing ones one by one, also if those are the cheapest. `tools/shop_test.py` goes through every combination.
+- While a step has no product (`Id = 0`) nothing changes for players: the whole pack is offered as long as it is the cheaper way.
+- **Nobody pays twice:** what is owned isn't offered, what was just paid counts as owned for 25 s until it is written down, and if two devices buy at the same moment, what was paid too much comes back as Evidence (5 for each Robux). A cheat who opens the window of a cheaper step gets only as many looks as that step is for.
+
 | For Evidence | Items | Price |
 |---|---|---|
 | Lights | Ranger green 60, Signal red 90, North face 160, Service light 220, Watchman's lantern 300 (three more come with levels 5, 10, 15, 20) | |

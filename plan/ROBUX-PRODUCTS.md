@@ -26,6 +26,12 @@
 | All six monsters | 3755025094 | 799 | **on** | since 29 Dec, 17:50 ET |
 | Three odd lights | 3755025433 | 449 | **on** | since 29 Dec, 17:50 ET |
 | Every last moment | 3755025683 | 349 | **on** | since 29 Dec, 17:50 ET |
+| All six monsters, 5 left | not made yet | 669 | | once Brady has agreed to the prices |
+| All six monsters, 4 left | not made yet | 535 | | once Brady has agreed to the prices |
+| All six monsters, 3 left | not made yet | 399 | | once Brady has agreed to the prices |
+| All six monsters, 2 left | not made yet | 269 | | once Brady has agreed to the prices |
+| Three odd lights, 2 left | not made yet | 299 | | once Brady has agreed to the prices |
+| Every last moment, 2 left | not made yet | 235 | | once Brady has agreed to the prices |
 | Pick your monster (a **pass**) | 2134501775 | 299 (our price) | **on** | since 29 Dec, 17:50 ET |
 | Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
 | Boost Odds (the old one) | 3752773449 | 29 | off | since 29 Dec, 17:50 ET. No server since version 683 offers it. Never delete it |

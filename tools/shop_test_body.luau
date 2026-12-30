@@ -140,6 +140,9 @@ local function server(o)
 				for _, pack in loaded.Looks.Packs do
 					id += 1
 					pack.Id = id
+					for many, less in pack.Less do
+						less.Id = o.less and pack.Id * 10 + many or 0
+					end
 				end
 			end
 		end
@@ -169,6 +172,10 @@ local function server(o)
 		pass(1)
 		remote.OnServerEvent.fire(p, ...)
 		pass(3)
+	end
+	function S.finished(p, id)
+		Market.PromptProductPurchaseFinished.fire(p.UserId, id, true)
+		pass(1)
 	end
 	function S.pay(p, id, purchase) -- what Roblox does
 		local is
@@ -256,6 +263,91 @@ do -- Robux
 	S.press(p, "Wear", "Ember")
 	S.press(p, "Wear", "Ghost")
 	check("one look for each monster", S.sent[p].skins.Wendigo == "Ember" and S.sent[p].skins.Bigfoot == "Ghost")
+end
+do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
+	local function sets(of) -- every way to have some of it
+		local out = {}
+		for bits = 0, 2 ^ #of - 1 do
+			local owns = {}
+			for i, k in of do
+				owns[k] = bit32.btest(bits, 2 ^ (i - 1)) or nil
+			end
+			table.insert(out, owns)
+		end
+		return out
+	end
+	for _, live in { true, false } do
+		for key in L.Packs do
+			for _, owns in sets(L.Packs[key].Of) do
+				local d = { User_3 = { purse = 0, owns = table.clone(owns) } }
+				local T = server({ disk = d, less = live })
+				local q = T.join(3)
+				pass(20)
+				local pack = T.Looks.Packs[key]
+				local gone, worth = T.Looks.missing(pack, owns), T.Looks.worth(pack, owns)
+				T.press(q, "Robux", key)
+				local got = T.prompts[1]
+				local what = key .. " missing " .. #gone .. (live and "" or ", cheaper ones not on sale")
+				if #gone < 2 then
+					check("the last one, or nothing, isn't sold as a pack", got == nil, what)
+				elseif live then
+					local one = #gone == #pack.Of and pack or pack.Less[#gone]
+					check("the product for what is missing", got and got.id == one.Id, what)
+					check("cheaper than one by one, and than having less of it", one.Robux < worth and (one == pack or one.Robux < (pack.Less[#gone + 1] or pack).Robux), what)
+				else
+					check("before the switch-over: the whole pack, only while it is cheaper", (got ~= nil) == (worth > pack.Robux) and (not got or got.id == pack.Id), what)
+				end
+				if got then
+					T.pay(q, got.id, "pack")
+					pass(3)
+					local r, all = T.Save.get(q), true
+					for _, k in pack.Of do
+						all = all and r.owns[k]
+					end
+					check("then all of it is theirs, and no Evidence for it", all and r.purse == 0, what)
+				end
+			end
+		end
+	end
+	local function buyer(owns)
+		local T = server({ disk = { User_3 = { purse = 0, owns = owns or {} } }, less = true })
+		local q = T.join(3)
+		pass(20)
+		return T, q, T.Looks.Packs.Cast, function()
+			local r, n = T.Save.get(q), 0
+			for _, k in T.Looks.Packs.Cast.Of do
+				n += r.owns[k] and 1 or 0
+			end
+			return n, r.purse
+		end
+	end
+	local T, q, cast, now = buyer()
+	T.pay(q, cast.Less[2].Id, "cheat")
+	check("the product for two gives two, whoever opened its window", now() == 2, now())
+	T, q, cast, now = buyer()
+	T.press(q, "Robux", "Cast")
+	T.pay(q, T.Looks.get("Ember").Id, "single")
+	T.pay(q, cast.Id, "whole")
+	local n, back = now()
+	check("one bought in between: all six, and the difference back", n == 6 and back == (799 - 669) * 5, back)
+	T.pay(q, cast.Id, "again")
+	n, back = now()
+	check("the whole pack twice: everything back", back == (799 - 669) * 5 + 799 * 5, back)
+	T, q, cast, now = buyer({ Ember = true, Ghost = true, Coal = true, BlackIce = true })
+	T.pay(q, T.Looks.get("Straw").Id, "s")
+	T.pay(q, cast.Less[2].Id, "two")
+	n, back = now()
+	check("two paid, one was missing", n == 6 and back == (269 - 199) * 5, back)
+	-- Paid, and Roblox's word is still on its way: a second press opens nothing for the same thing
+	T, q, cast = buyer()
+	T.finished(q, T.Looks.get("Ember").Id)
+	T.press(q, "Robux", "Ember")
+	check("no second window for what was just paid", #T.prompts == 0)
+	T.press(q, "Robux", "Cast")
+	check("and the pack already counts it", #T.prompts == 1 and T.prompts[1].id == cast.Less[5].Id)
+	pass(30)
+	T.press(q, "Robux", "Ember")
+	check("if nothing came of it, it can be bought again", #T.prompts == 2)
 end
 do -- the next server
 	local T = server({ disk = disk })

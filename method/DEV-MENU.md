@@ -8,6 +8,7 @@ Brady, 25 Dec 2026: *"Make sure cryptids has a dev menu that admins of zesty bac
 |---|---|
 | Next round | Any map and monster, play as survivor, monster or watcher, 1 to 9 survivors, bots (also on a live server), without the film, quick start, monster stands still, wait in the lobby. **Start it now** drops what is running, for everybody on that server |
 | This round | **Do this part for us**, survivors or monster win, time left, can't be caught, everything ready, back to life, a flare, the next thing in your hands, stop the monster, use its ability, show a kill, get caught, go to goals, things, people, the monster |
+| Cosmetics | (29 Dec 2026, Brady: *"can i get all cosmetics for free so i can test them in game"*) Every monster coat, light, ending and title to wear, bought or not. **Borrowed:** only in the server's memory (`Purse.try`), nothing is owned, saved, paid or counted, and it is gone when you leave. The shop doesn't know about it, so buying can be tried at the same time; what is really bought or put on there wins. Lights and endings change at once, a coat with the next round. The big button starts a round as the monster of the coat you pressed last, or as a survivor after a light. **Show me a kill** plays the ending |
 | Look around | Free camera, put me there, bright, names through walls, no words for pictures |
 
 At the bottom: frames a second and the slowest one, ping, memory, draws, triangles, and how long the server works.
@@ -17,6 +18,7 @@ At the bottom: frames a second and the slowest one, ping, memory, draws, triangl
 local dev = game.ReplicatedStorage.Remotes.Dev
 dev:FireServer("Set", "TestCryptid", "Yeti") -- also TestRole, TestSurvivors, TestBots, TestSkipCutscene, TestQuick, TestPeace, TestWatch, TestHold
 dev:FireServer("Start")                      -- 13 seconds later the hunt runs
+dev:FireServer("Look", "Ember")             -- wear any look (the keys of Shared/Looks). Again: off. Without a key: back to your own
 dev:FireServer("Part")                       -- plays one part of the mission
 ```
 In Studio, attributes with the same names on `ServerScriptService.Game` still work. The menu wins over them.

@@ -302,29 +302,54 @@ local function wear(r, look)
 	end
 end
 
--- What is bought with Robux: looks and packs, for good. fn runs once per purchase (Shop). Something they already have can only be paid for twice
+-- One look that is bought with Robux, for good. fn runs once per purchase (Shop). Something they already have can only be paid for twice
 -- when two windows were open at once: then it is worth BACK Evidence a Robux, so that nobody pays for nothing.
 local BACK = 5
-local function sold(keys, price)
+local function sold(look)
 	return function(r)
-		local new = false
-		for _, key in keys do
-			if not r.owns[key] then
-				r.owns[key], new = true, true
-				if #keys == 1 then
-					wear(r, Looks.get(key)) -- one look is put on at once. A pack is for them to choose from
-				end
-			end
-		end
-		if not new then
-			r.purse += price * BACK
+		if r.owns[look.Key] then
+			r.purse += look.Robux * BACK
+		else
+			r.owns[look.Key] = true
+			wear(r, look) -- put on at once. A pack is for them to choose from
 		end
 	end
 end
-local function asksRobux(player, id, keys, price)
+local function onSale(one)
+	return studio or one.Id > 0
+end
+-- A pack, whole or what is left of it (many = how many looks this product is for). Everything they don't have yet, and never more looks than were
+-- paid for: a cheat can open Roblox's window for a cheaper product than the one the shop offers. If they got one of them in the meantime, on another
+-- device or in the same second, what they paid too much comes back as Evidence
+local function soldPack(pack, many, price)
+	return function(r)
+		local gone = Looks.missing(pack, r.owns)
+		local offer = Looks.offer(pack, r.owns, onSale)
+		local fair = offer and offer.Robux or Looks.worth(pack, r.owns)
+		for i = 1, math.min(many, #gone) do
+			r.owns[gone[i]] = true
+		end
+		if #gone < many then
+			r.purse += math.max(0, price - fair) * BACK
+		end
+	end
+end
+-- Just paid for, and not written down yet: for these seconds it counts as theirs, so that nobody pays for it a second time
+local paid = {} -- player -> { [key] = until when }
+local function owned(player, r)
+	local now, all = os.clock(), nil
+	for key, till in paid[player] or {} do
+		if till > now and not r.owns[key] then
+			all = all or table.clone(r.owns)
+			all[key] = true
+		end
+	end
+	return all or r.owns
+end
+local function asksRobux(player, id, fn)
 	if studio then -- theirs at once, and nothing is charged: a product that is off sale could not be tried otherwise
 		task.spawn(function()
-			Save.receipt(player.UserId, HttpService:GenerateGUID(false), sold(keys, price))
+			Save.receipt(player.UserId, HttpService:GenerateGUID(false), fn)
 			mine(player)
 		end)
 	elseif id > 0 then
@@ -339,12 +364,16 @@ end
 function Asks.Robux(player, key) -- a look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way
 	local r = Save.get(player)
 	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
-	if r and look and look.Robux and not r.owns[key] then
+	local owns = r and owned(player, r)
+	if r and look and look.Robux and not owns[key] then
 		Tally.shop(player, "Press", key, "Robux")
-		asksRobux(player, look.Id, { key }, look.Robux)
-	elseif r and pack and Looks.worth(pack, r.owns) > pack.Robux then
-		Tally.shop(player, "Press", key, "Robux")
-		asksRobux(player, pack.Id, pack.Of, pack.Robux)
+		asksRobux(player, look.Id, sold(look))
+	elseif r and pack then
+		local offer = Looks.offer(pack, owns, onSale)
+		if offer then
+			Tally.shop(player, "Press", key, "Robux")
+			asksRobux(player, offer.Id, soldPack(pack, #Looks.missing(pack, owns), offer.Robux))
+		end
 	end
 end
 function Asks.Buy(player, key)
@@ -427,16 +456,29 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
+	local holds = {} -- product -> the looks in it
 	for _, look in Looks.list do
 		if look.Robux then
-			Shop.on(look.Id, sold({ look.Key }, look.Robux))
+			Shop.on(look.Id, sold(look))
+			holds[look.Id] = { look.Key }
 		end
 	end
 	for _, pack in Looks.Packs do
-		Shop.on(pack.Id, sold(pack.Of, pack.Robux))
+		Shop.on(pack.Id, soldPack(pack, #pack.Of, pack.Robux))
+		holds[pack.Id] = pack.Of
+		for many, less in pack.Less do
+			Shop.on(less.Id, soldPack(pack, many, less.Robux))
+			holds[less.Id] = pack.Of
+		end
 	end
-	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, _, bought) -- their page follows once it is written down
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, product, bought) -- their page follows once it is written down
 		local player = bought and Players:GetPlayerByUserId(userId)
+		if player and product ~= 0 and holds[product] then
+			paid[player] = paid[player] or {}
+			for _, key in holds[product] do
+				paid[player][key] = os.clock() + 25
+			end
+		end
 		for _ = 1, player and 12 or 0 do
 			task.wait(0.5)
 			mine(player)
@@ -475,7 +517,7 @@ function Purse.start()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player], lent[player] = nil, nil
+		asked[player], lent[player], paid[player] = nil, nil, nil
 	end)
 	local function join(player) -- the record takes a moment
 		while player.Parent and not Save.get(player) do
