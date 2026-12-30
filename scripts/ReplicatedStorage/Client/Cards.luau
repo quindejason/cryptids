@@ -101,16 +101,13 @@ local function show(s)
 	local clip, each = f.clip, sheetOf(f.clip)
 	local n = math.min(clip.Frames - 1, math.floor(s.t * clip.Rate))
 	local on, i = n // each + 1, n % each
+	-- Every sheet stays visible, the one that plays lies on top: a picture that was never visible is only unpacked when it appears, and the window was black for half a second
 	for k, image in f.sheets do
-		image.Visible = k == on
+		image.ZIndex = k == on and 2 or 1
 	end
 	f.sheets[on].ImageRectOffset = Vector2.new(i % clip.Across * clip.Cell.X, i // clip.Across * clip.Cell.Y)
 	for k, other in s.films do
-		if k ~= s.at then
-			for _, image in other.sheets do
-				image.Visible = false
-			end
-		end
+		other.fit.ZIndex = k == s.at and 2 or 1
 	end
 	if s.word then
 		s.word.Text = f.word or ""
@@ -153,10 +150,10 @@ local function play(info, box)
 		for _, one in films do
 			local clip = Art.Clips[one[1]]
 			local f = { clip = clip, sheets = {}, word = one[2] }
-			local fit = View.frame(glass, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
-			View.make("UIAspectRatioConstraint", { AspectRatio = clip.Cell.X / clip.Cell.Y }, fit)
+			f.fit = View.frame(glass, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
+			View.make("UIAspectRatioConstraint", { AspectRatio = clip.Cell.X / clip.Cell.Y }, f.fit)
 			for k, id in ipairs(clip) do
-				f.sheets[k] = View.image(fit, id, { Size = UDim2.fromScale(1, 1), ImageRectSize = clip.Cell, Visible = false })
+				f.sheets[k] = View.image(f.fit, id, { Size = UDim2.fromScale(1, 1), ImageRectSize = clip.Cell })
 			end
 			table.insert(s.films, f)
 		end
@@ -167,9 +164,12 @@ end
 local function roll(dt)
 	for _, s in screens do
 		local f = s.films[s.at]
-		s.t += dt
+		s.wait = (s.wait or 0) + dt
+		if s.t > 0 or f.sheets[1].IsLoaded or s.wait > 4 then -- it begins with its first picture, however long that takes to come
+			s.t += dt
+		end
 		if s.t * f.clip.Rate >= f.clip.Frames + (#s.films > 1 and f.clip.Rate * 0.5 or 0) then -- the last picture stays half a second before the next film
-			s.at, s.t = s.at % #s.films + 1, 0
+			s.at, s.t, s.wait = s.at % #s.films + 1, 0, 0
 		end
 		show(s)
 		if s.marks then
@@ -179,12 +179,15 @@ local function roll(dt)
 		end
 	end
 end
-local function fetch(info) -- the next card's sheets come while this one is read
+local ahead = View.frame(gui, { Name = "Ahead", Size = UDim2.fromOffset(2, 2) })
+local function fetch(info) -- the next card's sheets come while this one is read, and lie ready, too small and pale to be seen
 	local ids = {}
+	ahead:ClearAllChildren()
 	for _, films in info and info.Screens or {} do
 		for _, one in films do
 			for _, id in ipairs(Art.Clips[one[1]]) do
 				table.insert(ids, id)
+				View.image(ahead, id, { Size = UDim2.fromScale(1, 1), ImageTransparency = 0.98 })
 			end
 		end
 	end
@@ -317,6 +320,7 @@ local function close(byHand)
 	if Cards.open then
 		Cards.open, View.cardsUp, gui.Enabled, context.Enabled = false, false, false, false
 		GuiService.TouchControlsEnabled = true
+		ahead:ClearAllChildren()
 		film:ClearAllChildren() -- the sheets leave the memory with their labels
 		screens = {}
 		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gui) then

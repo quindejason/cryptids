@@ -190,9 +190,9 @@ Lessons.Clips = {
 	{ Id = "Items", Head = "Flares and bandages", Line = "A flare blinds the monster and frees a friend. A bandage heals a hit.",
 		Screens = { { { "Flare", "Throw a flare" } } }, -- no film of a bandage yet: none could be had in the test copy on 29 Dec
 		Keys = { { "Flare", "Survivor", "Stun", "Flare" }, { "Bandage", "Survivor", "Help", "Bandage" } } },
-	{ Id = "Monster", Head = "When you are the monster", Line = "Catch them before they escape. Use your ability, and follow the noise they make.",
+	{ Id = "Monster", Head = "When you are the monster", Line = "Catch them before they escape. You have two abilities. Follow the noise they make.",
 		Screens = { { { "Hunt", "Attack" }, { "Power", "Your ability" } } }, -- no film of the noise yet
-		Keys = { { "Attack", "Cryptid", "Attack", "Attack" }, { "Ability", "Cryptid", "Ability", "Ability" } } },
+		Keys = { { "Attack", "Cryptid", "Attack", "Attack" }, { "Ability 1", "Cryptid", "Ability", "Ability 1" }, { "Ability 2", "Cryptid", "Second", "Ability 2" } } }, -- all six have two: Config, Ability and Second
 }
 
 -- The cards there are films for. clips: Art.Clips
