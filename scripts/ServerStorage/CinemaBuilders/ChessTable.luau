@@ -62,6 +62,11 @@ return function(cf, lobby, name)
 	local light = Instance.new("PointLight")
 	light.Brightness, light.Range, light.Color, light.Shadows = 0.55, 10, Color3.fromRGB(255, 214, 170), false
 	light.Parent = glow
+	for _, d in model:GetDescendants() do
+		if d:IsA("MeshPart") and d.Name == "ChessTable" then
+			d.DoubleSided = true -- the rim's upper faces look down in the mesh: from the chair only a thin black frame was left of it (seen 29 Dec 2026)
+		end
+	end
 	model.WorldPivot = cf
 	model.Parent = home
 	local missing = {}

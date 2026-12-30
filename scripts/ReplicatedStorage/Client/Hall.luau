@@ -619,7 +619,7 @@ end
 local function wanted(kind) -- has that sign something left to ask or to give?
 	return kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer) or kind == "Chess" and remote ~= nil and chairFree()
 end
-local FAR = 32 -- studs from which a sign can be pressed: from where people come in. It was 18
+local FAR = 36 -- studs from which a sign can be pressed: from every place people come in at (31.4 from the last one to the farther sign). It was 18, then 32
 local pulses = {} -- the button's face -> the tween that makes it breathe
 local function hit(card, kind) -- the sign is pressed: by a click, a finger or the key
 	if View.role() then
