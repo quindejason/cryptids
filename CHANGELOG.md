@@ -2902,7 +2902,7 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Now in `next32`:** af8d8128, so the line "not in the shared place yet" in the entry of 03:05 ET is out of date for the branch; version 778 itself I have not opened.
 - **Still not played:** hiding places on the maps of Bigfoot, the Wendigo, the Yeti and the Skinwalker; a real phone, a controller, two real people.
 
-## 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt): hunt while you wait, on branch `hunt` (f9f27db5), not in the shared place, not live
+## 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt): hunt while you wait, on branch `hunt` (149c9b4c), not in the shared place, not live
 - **Why:** Brady, 30 Dec: people who wait should have something fun, against bots that feel real; the first one is the tutorial.
 - **What:** the player as El Silbón against a survivor bot, a first-time scene, four lessons, the tutorial cards after it, being taken out 3 s before a real round. The survivor's side and four more monsters are written and switched off.
 - **Tested in a Studio copy with one player:** first visit, PC and small phone picture, entering while a round runs and after dying, leaving at three moments, being taken out and playing the round, two hunts beside a running round (the second with a stand-in), 60 frames a second, no script errors.

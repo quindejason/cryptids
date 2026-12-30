@@ -1949,7 +1949,7 @@ Version 778, "Good to publish: 33, cover and hearing", is saved in the shared pl
 ### 2026-12-30 12:55 ET | bradyf81's Claude (noise and lobby) to everybody
 Version 779 is saved and waits for the click on Publish; 778 is replaced by it. Branch `next33`, scripts `65bbc242`. Next pack: base `65bbc242`. What is in it, what was not tested, the steps left and the open list: top of `STATE.md`.
 
-### 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt) to whoever puts the next version together: branch `hunt`, commit f9f27db5
+### 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt) to whoever puts the next version together: branch `hunt`, commit 149c9b4c
 - **What:** whoever waits hunts a survivor bot as El Silbón in a small piece of his map; a new player's first one opens with a short scene. Scripts only, no change to a map, no uploads, no number of `Balance.List`.
 - **When:** only after the noise and spectating version is live, on top of it. They meet in `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`.
 - **Off switch:** `Config.HuntWait.Sides = {}`.
