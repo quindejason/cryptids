@@ -12,6 +12,8 @@ Brady, 29 Dec 2026: *"Make sure all the model and prop issues i found are added 
 | 3 | Edit | things that go through each other and flicker | `MapQA.MapAudit` (Brady's vault) |
 | 4 | Edit | can everybody get everywhere and back again | `DevTools/Reach`: `.all("X")` |
 | 4b | Edit | solid blocks with nothing drawn where they stand | `DevTools/Unseen`: `.run(workspace.Maps.X)`. Without a Studio, on a saved copy: `art/source/tools/unseen.py` |
+| 4c | Edit, last of the map steps | does a climb go through something that is only drawn, does it end where there is no room | `DevTools/VaultRoom`: `.run(workspace.Maps.X)`. `CinemaBuilders/Pipes` closes what it finds, `(map, true)` only looks |
+| 4d | Edit | which side of a window can hit somebody who is on the sill | `DevTools/WallCheck`: `.map(workspace.Maps.X, 4)` |
 | 5 | Play, both bodies | does a real body get caught on something low | `DevTools/Walker`: `.run("Survivor")`, `.run("Cryptid")` |
 | 6 | Play, server | what can be used through a wall, what the mission put up in the air | `ZScan.prompts()`, `ZScan.live()` |
 | 7 | Play | can the monster get everywhere without a jump | `DevTools/WayCheck` |
@@ -31,6 +33,8 @@ How each one is called stands at the top of its script.
 | "super low props like edges of stairs" | Walker CAUGHT, ZScan `low` |
 | "you shouldnt be able to climb up on this plane" | Reach ON |
 | "cant vault fallen tree" | `DevTools/VaultMap` |
+| "this thing lets me vault it", "the pipe doesnt have a hitbox" (30 Dec) | `DevTools/VaultRoom` |
+| "hits only count if the player is more on the side of the window the swing came from" (30 Dec) | `DevTools/WallCheck` |
 | "i had no way out before he got his second attack back" | Reach HELD |
 | "its very hard to get out of a monsters sight and hide cuz the maps r very open" | `CinemaBuilders/SightBreaks(map, { measure = true })`: cut off within 3 s in how many of 100 runs. Over 60 on every map since 29 Dec 2026 |
 
@@ -63,6 +67,12 @@ Nothing stands between them. Under 1.5 studs: everybody walks over it (`Game/Low
 - **Wendigo, Krampus, `Ward` 60 long and 26 wide:** the ring of a campfire, solid only while it burns.
 - **`GetPartBoundsInBox` says nothing drawn is there:** most drawn parts have CanQuery off, so it never names them. Ask `DevTools/Unseen`.
 - A finding that is right as it is gets a line in `FINE` in `ZScan`, with the reason.
+
+- **VaultRoom `top`:** a big rock or a ledge that is lower on three sides. Somebody stands there and gets down again. Only `clip` and `tight` are faults.
+- **WallCheck, "a low thing counts as a window":** a rock under a cliff or a roof with walls on both sides. It only matters to somebody behind it.
+
+## Why the stovepipe got through (30 Dec 2026)
+Every check before looked for a place where nothing stops a standing body. The stove stopped it: its lower half was solid. But a solid thing up to 5.7 studs offers "Climb over", and the pipe above it was part of the picture of the house, without a body. So a thing isn't done when it stops you at the hip: what stands on it needs a body as well.
 
 ## What it can't see
 Whether something looks good, animation, sound, light, what two real players do to each other on a bad connection, and everything that only happens in the shared place. It doesn't replace a look at the map from a player's eyes.
