@@ -27,7 +27,7 @@ Brady made this note from a [Reel of another Roblox El Silbon game](https://www.
 ## Rules that win over the rest of this page
 - **The monster player stays in first person** (Brady, 26 Dec: leave out anything that puts the player in third person, at least for now). No shoulder camera, no camera that pulls back. Executes stay in third person.
 - For the monster player that means: hands and sack in view, the brim dips into the top of the picture when he bends, the view sinks when he kneels. **The brim never covers the aim point.** Low angles are for films, for the execute, and for what survivors see when they look up at him.
-- The kill: knock down, open the sack on the ground, drag in, close, shoulder. Quick. Any ability stops when its button is pressed again. He can walk slowly while he counts. His whistle comes from where he really is. His footsteps are only heard very close.
+- The kill: knock down, open the sack on the ground, drag in, close, shoulder. Quick. Any ability stops when its button is pressed again. He can walk slowly while he counts. His whistle comes from where he really is. His footsteps are quiet, and heard when he comes near (30 Dec 2026).
 - He kneels to begin the count. If he moves, he goes on slowly with the sack held low.
 - **A noise sign stays where the noise was and fades.** It never follows anybody: a quiet survivor can still slip away.
 - The HUD style is for **every** monster; ability and performance stay their own. It has to work with touch and controller and be readable on snow and in fog.
