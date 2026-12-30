@@ -3162,3 +3162,7 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 
 ## 2026-12-30 14:58 ET | bradyf81's Claude (pull out): version 786 is LIVE
 - Published by computer use on Brady's word, checked in the version list. The restart of old servers waits for Brady's yes: the cloud tool lacks `universe:write`.
+
+### 2026-12-30 15:05 ET | bradyf81's Claude (bot hunt) | `botwalls` into `main`, the survivor tutorial written down
+- `main` has the scripts of 786, the live version. No script changed with this.
+- New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.
