@@ -57,9 +57,9 @@ local function smooth(x)
 end
 
 local ray = RaycastParams.new()
-ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+ray.FilterType, ray.RespectCanCollide, ray.CollisionGroup = Enum.RaycastFilterType.Exclude, true, "Snow" -- the ground, not the top of a post or a thin tree he goes through (Game/Loose)
 local across = RaycastParams.new() -- feels what he feels: a doorway he can't dig through is shut (Game/Rooms), so no snow breaks up on the floor behind it
-across.FilterType, across.RespectCanCollide, across.CollisionGroup = Enum.RaycastFilterType.Exclude, true, "Monster"
+across.FilterType, across.RespectCanCollide, across.CollisionGroup = Enum.RaycastFilterType.Exclude, true, "Below"
 
 local function ground(at)
 	ray.FilterDescendantsInstances = View.actors()
@@ -299,6 +299,49 @@ local function crust(dt, at, along, swell, high)
 	end
 end
 
+-- His eyes are 1.7 studs over the snow, and he goes right through a post or a thin tree. For him alone it fades before they are inside of it
+local FADES, GONE = 3.4, 1.5 -- studs from its middle
+local drawn, faded = {}, {} -- drawn[post] = what one sees of it
+local near = OverlapParams.new()
+near.CollisionGroup = "Default"
+local function looks(post)
+	if not drawn[post] then
+		local own = { post }
+		for _, d in post.Parent and post.Parent:GetChildren() or {} do -- a trunk stands right where its solid post does
+			if d ~= post and d:IsA("BasePart") and d.Transparency < 1 and ((d.Position - post.Position) * FLAT).Magnitude < 1.3 then
+				table.insert(own, d)
+			end
+		end
+		drawn[post] = own
+	end
+	return drawn[post]
+end
+local function fades(on)
+	local now = {}
+	if on then
+		local eye = workspace.CurrentCamera.CFrame.Position
+		for _, post in workspace:GetPartBoundsInRadius(eye, FADES, near) do
+			if post.CollisionGroup == "Thin" then
+				local at = post.CFrame:PointToObjectSpace(eye)
+				local h = post.Size / 2
+				local d = V3(math.max(math.abs(at.X) - h.X, 0), math.max(math.abs(at.Y) - h.Y, 0), math.max(math.abs(at.Z) - h.Z, 0)).Magnitude + math.min(h.X, h.Z)
+				local much = smooth((FADES - d) / (FADES - GONE))
+				for _, p in looks(post) do
+					now[p] = math.max(now[p] or 0, much)
+				end
+			end
+		end
+	end
+	for p in faded do
+		if not now[p] then
+			p.LocalTransparencyModifier, faded[p] = 0, nil
+		end
+	end
+	for p, much in now do
+		p.LocalTransparencyModifier, faded[p] = much, true
+	end
+end
+
 local function sprays(mine) -- loose snow thrown up on either side, like off a plough
 	local out = {}
 	for side = -1, 1, 2 do
@@ -336,6 +379,7 @@ local function rides(char, dt, now)
 		end
 	end
 	head = at
+	fades(mine)
 	crust(dt, at, way, mine and swell * 0.4 or swell, HIGH * smooth(headAt) * (mine and MINE or 1))
 	local right = way:Cross(UP)
 	if now > clodAt and (v.Magnitude > 6 or swell > 0) then
@@ -362,6 +406,8 @@ end
 
 local function ends()
 	headAt, way, swollen = 0, nil, false
+	fades(false)
+	table.clear(drawn)
 	for key, b in cells do -- where nothing could be, something may stand another time, seen from another side
 		if not b then
 			cells[key] = nil

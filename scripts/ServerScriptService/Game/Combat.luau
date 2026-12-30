@@ -67,7 +67,9 @@ end
 Combat.clearView = clearView
 -- To see somebody is not to get at them. No blow and no catch goes through a wall, through a slit in it, or over the sill of a window: whoever is over it is
 -- on the other side (Shared/Between, Brady 29 Dec 2026). from, to: where the monster stood and saw them, on its own screen. Both have to be true,
--- there and here: they may have come through the window since.
+-- there and here: they may have come through the window since. Somebody on the sill of a window (Brady, 30 Dec 2026): in the picture he struck at, the middle of their body
+-- has to be on his side of the wall. Here, a moment later, it is enough that they haven't left the sill. A tenth of a second at a sprint is nearly two studs: with the middle
+-- asked in both places he would miss somebody he saw in front of the window, and without the second question somebody who has landed would still be struck.
 function Combat.inReach(c, s, from, to)
 	if c.char:GetAttribute("Swims") then -- its neck comes over a railing
 		return clearView(c, s)
@@ -76,7 +78,7 @@ function Combat.inReach(c, s, from, to)
 		return false
 	end
 	local params = solid()
-	return not Between.wall(c.root.Position, s.root.Position, params) and not (from and Between.wall(from, to, params))
+	return not Between.wall(c.root.Position, s.root.Position, params, from ~= nil) and not (from and Between.wall(from, to, params))
 end
 -- Seeing somebody over a fence is not the same as getting to them: nothing in the way at the height of its knees, at either shoulder. Without it the
 -- bot ran straight against every fence it could look over, now that it can't jump (Config.Hop).

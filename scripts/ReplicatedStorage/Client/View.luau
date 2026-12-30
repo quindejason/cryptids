@@ -95,6 +95,10 @@ end
 -- every noise of somebody has to say where it is. 0: not to be heard at all. sharp: without Ear, for what has a range of its own (a slip, a call)
 function View.ear(range, where, sharp)
 	local N = View.Config.Noise
+	if range == N.Final and View.role() == "Cryptid" and View.phase() == "Hunt" then -- one of the last jobs: from two sprints away, the same through everything
+		local me = View.char() and View.char().PrimaryPart
+		return (not (where and me) or ((typeof(where) == "Vector3" and where or where.Position) - me.Position).Magnitude < View.Config.final()) and range or 0
+	end
 	if not range or range >= N.Loud or View.role() ~= "Cryptid" or View.phase() ~= "Hunt" then
 		return range
 	end

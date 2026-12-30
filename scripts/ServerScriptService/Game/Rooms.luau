@@ -4,6 +4,8 @@
        Rooms.shut(on)          solid while he is under, open the rest of the time: on foot he walks in as always
        Rooms.off(at)           how far that spot is outside the nearest room, in studs along the ground. Below 0: inside. math.huge on a map without rooms
      Houses are found by what their builder writes on them (attributes At and Model). A new kind of house needs a line in WALLS, a new cave one in CAVES.
+     Every other roof is found by its shape (30 Dec 2026, Brady: "burrowing is only blocked by things unde roofs"): igloos, hollow trunks, latrines, the blast posts. roofs(), below.
+     A branch, a cable, a beam and eaves are too narrow for it, and what has something solid under it stops him by itself.
      DevTools/BurrowBench, doors(): dives at every doorway. ]]
 local Ward = require(script.Parent.Ward)
 
@@ -61,6 +63,51 @@ local function porch(map, house, mouth, half, y)
 	end
 end
 
+-- Every solid piece that lies flat over open ground, wide enough to stand under, and every floor that has a name: the space under it is full, too
+local WIDE, AREA, HEAD = 1.4, 12, 3 -- HEAD: so high over the ground it begins, or higher
+local function roofs(map, scenery)
+	local earth, all = RaycastParams.new(), RaycastParams.new()
+	earth.FilterType, earth.FilterDescendantsInstances, earth.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
+	all.FilterType, all.FilterDescendantsInstances, all.RespectCanCollide = Enum.RaycastFilterType.Include, { workspace.Terrain, scenery }, true
+	local found = {}
+	for _, d in scenery:GetDescendants() do
+		if not (d:IsA("Part") and d.CanCollide and d.Anchored) or math.max(d.Size.X, d.Size.Y, d.Size.Z) < 3 then
+			continue
+		end
+		local cf, s = d.CFrame, d.Size
+		local ahead = cf.LookVector * Vector3.new(1, 0, 1)
+		ahead = (ahead.Magnitude > 0.5 and ahead or cf.RightVector * Vector3.new(1, 0, 1)).Unit
+		local side = ahead:Cross(Vector3.yAxis)
+		local function spans(way)
+			return math.abs(cf.RightVector:Dot(way)) * s.X + math.abs(cf.UpVector:Dot(way)) * s.Y + math.abs(cf.LookVector:Dot(way)) * s.Z
+		end
+		local x, y, z = spans(side), spans(Vector3.yAxis), spans(ahead)
+		if d.Name ~= "Floor" and (math.min(x, z) < WIDE or x * z < AREA or y > math.min(x, z) * 1.5) then
+			continue
+		end
+		local g = workspace:Raycast(d.Position + Vector3.yAxis * y, Vector3.yAxis * -60, earth)
+		if not g then
+			continue
+		end
+		local over = d.Position.Y - y / 2 - g.Position.Y
+		if d.Name ~= "Floor" then
+			local below = over >= HEAD and over < HIGH and workspace:Raycast(d.Position - Vector3.yAxis * (y / 2 + 0.05), Vector3.yAxis * -(over + 2), all)
+			if not below or below.Position.Y - g.Position.Y > 1.6 then
+				continue
+			end
+		elseif over > 2.5 or over < -1 then -- a deck, not the ground floor
+			continue
+		end
+		if Rooms.off(g.Position + Vector3.yAxis * 2) > 0 then
+			table.insert(found, { CFrame.lookAlong(g.Position + Vector3.yAxis * (LOW + HIGH) / 2, ahead), Vector3.new(x + 2 * OUT, HIGH - LOW, z + 2 * OUT) })
+		end
+	end
+	for _, f in found do
+		block(map, f[1], f[2])
+	end
+	return #found
+end
+
 function Rooms.raise(map)
 	list = {}
 	local mid = (LOW + HIGH) / 2
@@ -94,6 +141,7 @@ function Rooms.raise(map)
 			block(map, tunnel.CFrame * CFrame.new(0, mid - 8, DEEP / 2 - 2), Vector3.new(22, HIGH - LOW, DEEP))
 		end
 	end
+	roofs(map, scenery)
 	return #list
 end
 

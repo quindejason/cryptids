@@ -53,6 +53,9 @@ return function(said, only)
 			step(id .. " rocks", function() -- before the pull-downs, they look for room beside them
 				return require(builders.RockSeats:Clone())(map)
 			end)
+			step(id .. " rooms", function() -- before the view: washing and logs look for room outside, and nothing it moves may stand in the way
+				return require(builders.ClearSilbon:Clone())(map)
+			end)
 			step(id .. " view", function() -- large things that block the view, rows to climb over. 1 to 2 minutes a map; its numbers before and after are in the answer
 				return require(builders.SightBreaks:Clone())(map)
 			end)

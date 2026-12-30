@@ -931,6 +931,8 @@ function Dev.step(dt)
 	bright()
 	names()
 	clean()
+	local row, size = game:GetService("GuiService").TopbarInset, workspace.CurrentCamera.ViewportSize -- right beside Roblox's own buttons: held upright it lay under them. In a round the time stands there: one row lower
+	Dev.phone.AnchorPoint, Dev.phone.Position = Vector2.zero, UDim2.fromOffset(row.Min.X + 8 - Dev.phone.Parent.AbsolutePosition.X, size.Y > size.X and View.round() and 50 or 6)
 	Dev.phone.Visible = View.touch() and not open and not View.file -- it lay on the names of the file's pages (Brady's phone, 29 Dec 2026)
 	if open then
 		local info = View.info()

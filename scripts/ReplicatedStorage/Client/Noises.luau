@@ -1,30 +1,35 @@
---[[ What the monster hears of people who make a noise all the time: whoever runs. One rule for every monster and every map (Brady, 28 Dec 2026: "Noise tracking should
-     be CLEAN", 29 Dec: "any noise indicator u get is smth u can ACTUALLY hear in game"): the word, the ring and the sound belong together and reach equally far
-     (Config.Noise). Everything that makes one noise at one moment goes to Cues.noise, which makes both: work, a slip, somebody climbing, the sounds of the map (Client/Effects).
-       Somebody runs or walks: an orange circle on the ground where they are at that moment, again and again as they go, so it seems to follow them, in view or not (Brady, 30 Dec 2026, 00:48 ET),
-       and only if a foot has just been heard (Client/Steps, also of somebody who runs without any breath left). Creeping: nothing. Client/Cues.moves draws it.
-     Until 29 Dec 2026 a machine somebody worked at also had a sign of its own ("A machine"), every 2.4 seconds and with nothing to be heard. The work itself is heard and says what it is. ]]
+--[[ What the monster hears of people who walk and run. One rule for every monster and every map (Brady, 28 Dec 2026: "Noise tracking should be CLEAN", 29 Dec: "any noise indicator u get is
+     smth u can ACTUALLY hear in game"): the word, the circle and the sound belong together and reach equally far (Config.Noise). Everything that makes one noise at one moment goes to Cues.noise.
+     Feet go on and on, so they come in turns (Brady, 30 Dec 2026, 01:44 ET, see Cues.due): every Noise.Every seconds he hears a few steps of somebody and sees where that was. In between, nothing: neither
+     sign nor sound. Whoever stops in between gets no new one. Only the Noise.Most nearest have turns.
+     Whom he sees has the same turns and the same sign, the clock runs on when he looks away (Brady, 30 Dec 2026, 03:53 ET: "if he sees someone and then looks away like the icon still shows so he can
+     look back and be like oh there was a dude there or even if he js sees a glimpse of the person"; for two hours before that there was none within 40 studs before his eyes). In between those he
+     sees, or who are right beside him, sound as people sound to anybody (Noise.Feet). ]]
 local View = require(script.Parent.View)
 local Cues = require(script.Parent.Cues)
-local Steps = require(script.Parent.Steps)
 local Noise = View.Config.Noise
+local BURST = 0.8 -- so long his turn sounds: two or three steps
+local BESIDE = 15 -- studs
 
 local Noises = {}
-local at = {}
+local since = setmetatable({}, { __mode = "k" }) -- who: when their turn began
 
-function Noises.step()
-	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() then
-		table.clear(at)
-		return
-	end
-	local now = os.clock()
-	for _, s in View.actors("Survivor") do
-		local o = Steps.how[s] == "Step" and Noise.Walk or Noise.Run
-		if s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and s.PrimaryPart and (Steps.ran[s] or 0) > (at[s] or 0) and now - (at[s] or 0) > o.Again then -- a new foot
-			at[s] = now
-			Cues.moves(s, o, Steps.reach[s] or 0) -- as far as that very foot was heard
+-- A foot of somebody else is down. o: Noise.Run or .Walk, reach: how far it carries. "Told": he hears it as far as its sign is seen. "Near": as anybody would. nil: not at all
+function Noises.foot(char, o, reach)
+	local at, now = char.PrimaryPart.Position, os.clock()
+	local far = (at - workspace.CurrentCamera.CFrame.Position).Magnitude
+	local sees = Cues.sees(at)
+	local told = sees and far < BESIDE and "Near" or "Told" -- close before his eyes his steps stay as loud as they are
+	if far < reach then
+		if now - (since[char] or -9) < BURST then
+			return told
+		elseif Cues.due("Feet", char, far / reach) then
+			since[char] = now
+			Cues.moves(char, o, reach)
+			return told
 		end
 	end
+	return (sees or far < BESIDE) and "Near" or nil
 end
 
 return Noises

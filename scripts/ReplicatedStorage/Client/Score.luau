@@ -67,7 +67,8 @@ local Behind = {
 	LochNess = { "Drip", "Rustle", "Drip", "HouseCreak" }, -- never its breath
 }
 
-local Heard = { ElSilbon = 0, Double = 45, Wendigo = 45, Krampus = 60, LochNess = 60, Bigfoot = 45 } -- from how far you hear it breathe. The others: 90
+local Heard = { ElSilbon = 0, Double = 45, Wendigo = 80, Krampus = 90, LochNess = 60, Bigfoot = 100 } -- from how far you hear it breathe. The others: 90
+local VOICE = { [0] = 1, [0.08] = 1, [0.3] = 0.68, [0.6] = 0.37, [1] = 0.16, [1.1] = 0 } -- for survivors: as far as its feet, not gone halfway (Brady, 30 Dec 2026, about Bigfoot)
 local Hush = { Bigfoot = true, Double = true } -- near him the crickets stop: quieter from 95 studs, silent at 55. His film says so
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
@@ -206,10 +207,10 @@ local function tension(eye)
 	if now > voiceAt then
 		local monster = View.cryptid()
 		if monster then
-			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
+			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 4 or 3)
 			local id = State:GetAttribute("Cryptid")
 			if monster:GetAttribute("Pose") ~= "Still" and not masked and Heard[id] ~= 0 then -- Krampus, standing like a costume, makes no sound at all
-				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and (winded and 1.5 or 1) or winded and 0.9 or 0.35, winded and 110 or Heard[id] or 90)
+				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and (winded and 1.5 or 1) or winded and 0.9 or 0.35, winded and 110 or Heard[id] or 90, nil, survivor and VOICE or nil)
 			end
 		end
 	end
