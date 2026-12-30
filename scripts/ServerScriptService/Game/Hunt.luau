@@ -154,13 +154,11 @@ end
 -- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
 -- on one. The survivor's tutorial: Game/School. The words: Client/HuntUi, by the name in State "Lesson"
 local LONG = 40
-local TIRES = 16 -- seconds a first chase lasts before the survivor can't sprint any more
-local function tried(h, name, now, after) -- done once, and so many seconds to see what it did
-	h.tried = h.tried or {}
-	if now and not h.tried[name] then
-		h.tried[name] = os.clock()
-	end
-	return h.tried[name] ~= nil and os.clock() - h.tried[name] > after
+local CLOSE = 26 -- studs: from there on she has heard him and runs, whatever the card said until now
+-- The lesson follows the player, never a clock (Brady, 30 Dec 2026, 17:16 ET: "have the tutorial lace itself with the player rather than forcing the player into a specific pace"): each one is over the
+-- moment it was done, broken off, or left behind by what they do. That holds for the survivor's tutorial too
+local function hit(h)
+	return h.caughtOne or h.bot and h.bot.char:GetAttribute("Hurt") == true
 end
 local LESSONS = {
 	-- Brady, 30 Dec 2026, 12:52 ET: "on ur screen when u spawn as el silbon each ability should be explained". First the three things he can do, each until it was tried and its effect was seen.
@@ -169,23 +167,23 @@ local LESSONS = {
 	-- the first hit, and from there on it is the hunt itself, without a clock
 	Cryptid = {
 		{ "Ability", function(h)
-			return tried(h, "count", h.me.char:GetAttribute("Counting"), 6.4)
+			local counts = h.me.char:GetAttribute("Counting")
+			h.counted = h.counted or counts
+			return h.close or h.counted and not counts -- to its end, or broken off
 		end },
 		{ "Find", function(h)
-			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 21
+			return h.close
 		end, "Stays" },
 		{ "Second", function(h)
-			return h.cold
+			return h.cold or hit(h)
 		end, "Stays" },
-		{ "Strike", function(h)
-			return h.bot and h.bot.char:GetAttribute("Hurt") == true or h.caughtOne
-		end, "Stays" },
+		{ "Strike", hit, "Stays" },
 		{ "Again", function(h)
 			return h.caughtOne
 		end, "Stays" },
 	},
 }
-local LOCKED = { Ability = "Second Attack", Find = "Second Attack", Second = "Attack" } -- what he can't do yet, by lesson. Client/Hud doesn't show it either (attribute Locked)
+local LOCKED = { Ability = "Second Attack", Find = "Second Attack" } -- what he can't do yet, by lesson. Client/Hud doesn't show it either (attribute Locked)
 local function lock(h, lesson)
 	local me, now = h.me, os.clock()
 	local what = LOCKED[lesson or ""] or ""
@@ -244,19 +242,19 @@ local function teach(h, dt)
 	h.step = h.step or 1
 	local l = list[h.step]
 	h.stepFor = (h.stepFor or 0) + dt
-	if h.first and h.side == "Cryptid" and h.step > 4 and h.stepFor > TIRES and h.bot then -- out of breath: whoever plays for the first time gets them in the end
-		h.bot.stamina = 0
-	end
+	h.close = h.close or h.bot ~= nil and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < CLOSE
 	if h.wake and h.bot then
-		local near = (h.bot.root.Position - h.me.root.Position).Magnitude
 		if h.step > 2 or h.bot.char:GetAttribute("Hurt") then -- now she runs
 			h.wake()
-		elseif h.tried and h.tried.count and not h.crept then
+		elseif h.counted and not h.crept then
 			h.crept = true
 			h.creep()
 		end
 	end
-	if l and (l[2](h) and h.stepFor > 1.5 or h.stepFor > LONG and l[3] ~= "Stays") then
+	while l and (l[2](h) or h.stepFor > LONG and l[3] ~= "Stays") do
+		if l[1] == "Ability" and h.me.char:GetAttribute("Counting") then -- she is already running: he is on his feet for it
+			h.w.Combat.cancel(h.me)
+		end
 		h.step, h.stepFor = h.step + 1, 0
 		l = list[h.step]
 		if (h.side == "Cryptid" and h.step == 4 or not l) and not h.taught then -- his powers were shown: that is not needed twice, even if a round takes him out now
@@ -341,11 +339,11 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 				local from = b.root.Position
 				local away = ((from - h.me.root.Position) * Vector3.new(1, 0, 1)).Unit
 				task.spawn(function()
-					for i = 1, 40 do
+					for _ = 1, 40 do
 						if not h.wake or h.over or not b.alive then
 							return
 						end
-						b.hum:MoveTo(from + CFrame.Angles(0, math.sin(i / 6) * 0.9, 0):VectorToWorldSpace(away) * 13)
+						b.hum:MoveTo(from + away * 13)
 						task.wait(0.15)
 					end
 					b.hum:MoveTo(b.root.Position)
@@ -356,10 +354,9 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 				up()
 				task.spawn(function()
 					w.Actors.crouch(b, false)
-					w.Lure.run(b, h.me, { inside = o.inside, gone = o.gone, slowed = function()
+					w.Lure.run(b, h.me, { inside = o.inside, gone = o.gone, at = o.at, r = o.r, slowed = function()
 						return h.cold == true
 					end })
-					w.Prey.run(b, h.kit, h.me, o)
 				end)
 			end
 		else

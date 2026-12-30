@@ -103,8 +103,8 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 **Brady's words:** "Make the third person zoom out in front of the monster instead of behind. Also make a note for all tutorials and make the change for this one that the prompts need to update as the player does stuff. Like when u first mark her I canceled the ability and ran over before waiting for the ability to end, and by the time I got to her the dam prompt hadn't updated and it was buggy. Have the prompt update when u cancel the ability or like when I get over to the bot and as soon as you get close to the bot she starts running and the prompt updates to use chilling whistle and stuff Ykwim? Like have the tutorial lace itself with the player rather than forcing the player into a specific pace. Also the map needs more props and stuff still. Also the bot still moves like a damn idiot and idk why just make her run liek the bots in hunt while u wait those move pretty well, but js make her like easier to catch and more simple so she doesn't like run around she js runs in an easy path"
 
 **RULE FOR ALL TUTORIALS, also the survivor's: the tutorial follows the player.** A lesson is over the moment what it teaches is done, cancelled or overtaken by what the player does. No lesson waits for a time to pass or for an ability to end.
-1. **Prompts** (`Game/Teach`, words in `Client/HuntUi`): NOT DONE
-2. **She runs** with the movement of the hunt while you wait, one easy path, easier to catch (`Game/Teach`, `Minds/Prey`, `Minds/Legs`): NOT DONE
+1. **Prompts** (`Game/Hunt`, words in `Client/HuntUi`): NOT DONE
+2. **She runs** with the movement of the hunt while you wait, one easy path, easier to catch (`Game/Hunt`, `Minds/Prey`, `Minds/Legs`): NOT DONE
 3. **Zoom out at the end** from the front of the monster (`Client/KillCam`, `leave`): NOT DONE
 4. **More props** (`Game/Arena`, `field`): NOT DONE
 

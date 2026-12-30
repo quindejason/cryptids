@@ -1,84 +1,118 @@
---[[ The lesson with the chilling whistle, in the first hunt (Brady, 30 Dec 2026, 14:12 ET: "when they go over to the bot the bot starts running in a straight line and you follow in a straight
-     line, but the bot is just barely outrunning you so you're prompted to use chilling whistle to slow them").
-       Lure.run(actor, him, { inside = function(place), gone = function(), slowed = function() })
-     It runs away from him, straight on over open ground, and stays Gap studs ahead whatever he does: he hurries, it hurries; he stands, it stands and looks back. So nobody loses it here.
-     slowed(): the cold has it. Then it only drags itself on. It ends as soon as it was hit (attribute Hurt); after that Game/Hunt gives it its own mind (Minds/Prey). ]]
+--[[ She in the first hunt, from the moment he is close until he has her (Brady, 30 Dec 2026, 14:12 ET: "the bot starts running in a straight line and you follow in a straight line, but the bot is just
+     barely outrunning you so you're prompted to use chilling whistle"; 17:16 ET, after playing it: "make her like easier to catch and more simple so she doesn't like run around she just runs in an easy path").
+       Lure.run(actor, him, { inside = function(place), gone = function(), slowed = function(), at = middle of the field, r = how far it goes })
+     She walks with the same legs as in the hunts while waiting (Minds/Legs) and at one steady speed. One way: straight on, and in a wide bend along the edge. No hiding, no tricks, no turning back.
+     Before the whistle a little faster than he is; in the cold she drags herself on; after his first blow a short dash, and then slower than he is. If he is far away she stands and looks back. ]]
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local S = require(ReplicatedStorage.Shared.Config).Survivor
+local Config = require(ReplicatedStorage.Shared.Config)
+local S = Config.Survivor
 local Actors = require(script.Parent.Parent.Actors)
 local Legs = require(script.Parent.Legs)
 
 local Lure = {}
 local FLAT = Vector3.new(1, 0, 1)
-local GAP = 19 -- studs ahead of him: well inside the reach of the whistle, out of the reach of his arm
-local STEP = 6
+local LEG, STEP = 30, 6 -- studs: how far ahead she makes up her mind, and how finely the ground is looked at
+local FAR, BACK = 36, 26 -- studs: she stands when he is that far away, and runs again when he is that near
+local AHEAD, DASH, TIRED = 1.07, 2, 0.76 -- before the whistle, as part of his speed; seconds she dashes after his first blow; then
+local BENDS = { 0, 12, -12, 25, -25, 40, -40, 60, -60, 85, -85, 115, -115, 150, -150 }
 
--- The longest open way from here: flat, dry, nothing in it as wide as the body. Straight away from him counts most
-local function lane(a, feet, him, inside)
+local function open(feet, dir, params, inside) -- how far it is flat, dry and wide enough that way, and where that ends
+	local at, far = feet, 0
+	while far < LEG do
+		local down = workspace:Raycast(at + dir * STEP + Vector3.new(0, 7, 0), Vector3.new(0, -14, 0), params)
+		if not down or down.Material == Enum.Material.Water or down.Normal.Y < 0.85 or math.abs(down.Position.Y - at.Y) > 2.5 or not inside(down.Position) then
+			break
+		end
+		local way = down.Position - at
+		if workspace:Spherecast(at + Vector3.new(0, 1.9, 0), 1.2, way, params) or workspace:Spherecast(at + Vector3.new(0, 4, 0), 1.2, way, params) then
+			break
+		end
+		at, far = down.Position, far + STEP
+	end
+	return far, at
+end
+
+-- The next stretch: on as before, bending along the edge, round what stands there on the nearer side
+local function stretch(feet, dir, him, o)
 	local params = RaycastParams.new()
 	params.FilterType, params.RespectCanCollide, params.IgnoreWater = Enum.RaycastFilterType.Exclude, true, false
 	params.FilterDescendantsInstances = Actors.chars()
-	local away = (feet - him) * FLAT
-	away = away.Magnitude > 0.5 and away.Unit or a.root.CFrame.LookVector * FLAT
-	local best, most
-	for i = 0, 35 do
-		local dir = CFrame.Angles(0, i * math.pi / 18, 0):VectorToWorldSpace(away.Unit)
-		local at, far = feet, 0
-		while far < 130 do
-			local down = workspace:Raycast(at + dir * STEP + Vector3.new(0, 7, 0), Vector3.new(0, -14, 0), params)
-			if not down or down.Material == Enum.Material.Water or down.Normal.Y < 0.85 or math.abs(down.Position.Y - at.Y) > 2.5 or not inside(down.Position) then
-				break
-			end
-			local way = down.Position - at
-			if workspace:Spherecast(at + Vector3.new(0, 1.9, 0), 1.1, way, params) or workspace:Spherecast(at + Vector3.new(0, 4, 0), 1.1, way, params) then
-				break
-			end
-			at, far = down.Position, far + STEP
+	local out, to = (feet - o.at) * FLAT, (him - feet) * FLAT
+	if out.Magnitude > o.r * 0.5 then
+		local along = out.Unit:Cross(Vector3.yAxis)
+		along = along:Dot(dir) < 0 and -along or along
+		local k = math.clamp((out.Magnitude / o.r - 0.5) / 0.3, 0, 1)
+		dir = dir:Lerp((along - out.Unit * 0.4 * k).Unit, k).Unit
+	end
+	local best, bestDir, most
+	for _, deg in BENDS do
+		local d = CFrame.Angles(0, math.rad(deg), 0):VectorToWorldSpace(dir)
+		local far, at = open(feet, d, params, o.inside)
+		local score = far - math.abs(deg) * 0.13 - (to.Magnitude > 0.1 and to.Magnitude < 34 and d:Dot(to.Unit) > 0.35 and 40 or 0) -- never into his arms
+		if far >= STEP and (not best or score > most) then
+			best, bestDir, most = at, d, score
 		end
-		local turn = dir:Dot(away.Unit)
-		local score = far * (0.55 + 0.45 * turn) - (turn < -0.2 and 60 or 0) -- never past him
-		if far >= STEP * 2 and (not best or score > most) then
-			best, most = at, score
+		if deg == 0 and score >= LEG then
+			break
 		end
 	end
-	return best
+	return best, bestDir
 end
 
 function Lure.run(a, c, o)
 	local legs = Legs.new(a, { turn = 420 })
-	local goal, asked, looks = nil, 0, 0
-	local speed = 0
-	while a.alive and a.char.Parent and not o.gone() and not a.char:GetAttribute("Hurt") do
+	local his = Config.Cryptids[c.char:GetAttribute("CryptidId") or "ElSilbon"].Speed
+	local away = (a.root.Position - c.root.Position) * FLAT
+	local dir = away.Magnitude > 0.5 and away.Unit or (a.root.CFrame.LookVector * FLAT).Unit
+	local goal, asked, looks = nil, 0, os.clock()
+	local speed, stands, hurtAt = 0, false, nil
+	while a.alive and a.char.Parent and not o.gone() do
 		local dt = RunService.Heartbeat:Wait()
 		local now = os.clock()
 		local him, here = c.root.Position, a.root.Position
-		local gap = ((him - here) * FLAT).Magnitude
+		local to = (him - here) * FLAT
+		local gap = to.Magnitude
 		a.stamina = 1
-		if o.slowed() then
-			speed = S.Jog * 0.95 -- and the cold leaves 55 % of it
-		else
-			local v = c.root.AssemblyLinearVelocity * FLAT
-			local after = gap > 0.1 and math.max(0, v:Dot(((here - him) * FLAT).Unit)) or 0
-			local want = gap > GAP + 13 and 0 or math.clamp(after + (GAP - gap) * 1.3, 0, S.Sprint * 1.35) -- fear: for this one lesson faster than anybody, or he has it at the first bend
-			speed += math.clamp(want - speed, -dt * 26, dt * 40)
+		if a.char:GetAttribute("Hurt") then
+			hurtAt = hurtAt or now
 		end
+		if stands then
+			stands = gap > BACK
+		else
+			stands = gap > FAR
+		end
+		local want
+		if stands then
+			want = 0
+		elseif hurtAt then
+			want = now - hurtAt < DASH and S.Sprint or his * TIRED
+		elseif o.slowed() then
+			want = S.Jog * 0.95 -- and the cold leaves 55 % of it
+		else
+			want = gap < 11 and S.Sprint * 1.05 or his * AHEAD
+		end
+		speed += math.clamp(want - speed, -dt * 22, dt * 34)
 		if speed > 2 then
-			if (not goal or ((goal - here) * FLAT).Magnitude < 13 or legs.lost and now - asked > 0.6) and now - asked > 0.15 then
+			if not goal or ((goal - here) * FLAT).Magnitude < 12 and now - asked > 0.25 or legs.lost and now - asked > 0.6 then
 				asked = now
-				goal = lane(a, legs:feet(), him, o.inside) or goal
+				if gap < 18 and gap > 0.1 and dir:Dot(to.Unit) > 0.35 then -- he stands in her way
+					dir = -to.Unit
+				end
+				local at, d = stretch(legs:feet(), dir, him, o)
+				goal, dir = at or goal, d or dir
 			end
 			local fast = speed > S.Jog * 0.9
 			a.pace = speed / (fast and S.Sprint or S.Walk)
 			if goal then
 				legs:go(goal + Vector3.new(0, 1, 0), fast)
 			end
-			looks = looks < now - 3.2 and now or looks
-			legs:look(now - looks < 0.55 and him or nil) -- over the shoulder
+			looks = looks < now - 5 and now or looks
+			legs:look(now - looks < 0.6 and him or nil) -- over the shoulder
 		else
-			a.pace = 1
+			a.pace, goal = 1, nil
 			legs:halt()
-			legs:look(him) -- it stands, out of breath, and sees whether he comes
+			legs:look(him) -- she stands, out of breath, and sees whether he comes
 		end
 		legs:step(dt)
 	end
