@@ -330,6 +330,15 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 			end
 		else
 			task.spawn(w.Prey.run, h.bot, h.kit, h.me, o)
+			for i = 1, studio and Game:GetAttribute("HuntPack") or 0 do -- tests: more of them at once, DevTools/WallBench counts where they get caught
+				local more = w.Bots.person("Pack" .. i)
+				more.Parent = workspace
+				local b = addSurvivor(h, more, nil, spot(h, h.me.root.Position, 25, 95))
+				b.frozen, b.root.Anchored, b.flares = false, false, 0
+				task.spawn(w.Prey.run, b, h.kit, h.me, { skill = i % 3 * 0.25, hides = false, at = o.at, r = o.r, inside = o.inside, gone = function()
+					return h.over
+				end })
+			end
 		end
 	else
 		task.spawn(w.Stalker.run, h.bot, h.kit, h.me, o)
