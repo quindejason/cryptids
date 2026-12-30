@@ -609,7 +609,7 @@ local function next_(h)
 				h.w.Combat.live = false
 				h.me.frozen = true
 				h.w.World.State:SetAttribute("Phase", "Ask")
-				local by = os.clock() + 25
+				local by = os.clock() + (H.School and 25 or 0) -- no question while there is nothing to ask
 				while not h.over and not h.home and os.clock() < by do
 					task.wait(0.1)
 				end
@@ -696,7 +696,7 @@ function Hunt.start(r)
 			require(Game.Tally).hunt(player, 1)
 		elseif what == "Leave" and of[player] then
 			finish(of[player], "Left")
-		elseif what == "Begin" and (table.find(H.Sides, side) or first == true and (side == "Survivor" or side == "Cryptid")) and table.find(H.Monsters, id) then
+		elseif what == "Begin" and (table.find(H.Sides, side) or first == true and (side == "Survivor" and (H.School or game:GetService("RunService"):IsStudio()) or side == "Cryptid")) and table.find(H.Monsters, id) then
 			if of[player] and of[player].me then -- another monster, or the other side
 				finish(of[player], "Again")
 				task.wait(0.3)

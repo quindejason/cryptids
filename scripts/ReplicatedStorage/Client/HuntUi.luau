@@ -480,7 +480,7 @@ function HuntUi.step(dt)
 	else
 		lessonNow = nil
 	end
-	local asks = inside and phase == "Ask"
+	local asks = inside and phase == "Ask" and H.School
 	if asks ~= ask.Visible then
 		ask.Visible, View.free = asks, asks or nil
 		if asks and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then

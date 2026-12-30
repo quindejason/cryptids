@@ -46,6 +46,9 @@ for i, o in { { "Survivor", "Play as a survivor", "Hide, run, get away", "Run" }
 	end)
 	play[i] = b
 end
+if not Config.HuntWait.School then -- only the monster's so far
+	play[1].Visible, play[2].Position = false, UDim2.fromOffset(180, 56)
+end
 
 View.small(card, 16, { Position = UDim2.fromOffset(20, 162), Size = UDim2.fromOffset(400, 20), TextXAlignment = Left, TextColor3 = View.InkRed, TextWrapped = false, Text = "WHAT HELPS AGAINST" })
 local tabs, rows, chosen = {}, {}, nil

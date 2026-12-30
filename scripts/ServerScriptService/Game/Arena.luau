@@ -169,7 +169,7 @@ local function hedge(map, folder, at)
 		end
 	end
 end
-local function close(map, at)
+local function close(map, at, open) -- open: the place has its own edge (field)
 	local folder = Instance.new("Folder")
 	folder.Name = "Rim"
 	local n = 28
@@ -181,7 +181,9 @@ local function close(map, at)
 		w.Parent = folder
 	end
 	folder.Parent = map
-	hedge(map, folder, at)
+	if not open then
+		hedge(map, folder, at)
+	end
 end
 
 -- The first hunt's place (Brady, 30 Dec 2026, 15:12 ET: "make the area u do it in more open, with like a pretty open map and a corn field the bot is hiding in that she runs out of once u mark her and start
@@ -211,10 +213,29 @@ local function field(source, map, at)
 	breathe()
 	for i = 1, 14 do -- low rises far out, so that the land doesn't end like a table
 		local p = at + CFrame.Angles(0, i / 14 * math.pi * 2, 0).LookVector * (R + MORE + 24)
-		T:FillBall(p - V3(0, 58 - rng:NextNumber(5, 11), 0), 58, Enum.Material.Grass)
+		T:FillBall(p - V3(0, 58 - rng:NextNumber(4, 15), 0), 58, Enum.Material.Grass)
 		breathe()
 	end
-	T:FillBlock(CFrame.new(at + V3(START + 14, -1.9, 0)), V3(34, 4, 7), Enum.Material.Ground) -- a trodden way to the maize
+	-- a real place and no arena (Brady, 30 Dec, 16:28 ET: "make the area look less like a tutorial arena and more like a real scenery"): the grass isn't flat, nothing one could trip over
+	for _, b in { { 30, -38, 1.5 }, { -46, 44, 1.7 }, { 52, 26, 1.3 }, { -52, -46, 1.4 }, { 6, 58, 1.6 } } do
+		T:FillBall(at + V3(b[1], b[3] - 150, b[2]), 150, Enum.Material.Grass)
+	end
+	local ray = RaycastParams.new()
+	ray.FilterType, ray.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { T }
+	local function high(x, z) -- the ground there, over the middle
+		local hit = workspace:Raycast(at + V3(x, 40, z), V3(0, -90, 0), ray)
+		return hit and hit.Position.Y - at.Y or 0
+	end
+	-- the farm track: from where he comes, past the maize and across the grass to the yard in the east
+	local track = { { -150, -34 }, { -112, -20 }, { START - 8, -6 }, { START + 18, -4 }, { -44, 31 }, { -14, 36 }, { 22, 28 }, { 58, 12 }, { 92, 6 }, { 126, 14 } }
+	for i = 1, #track - 1 do
+		local a, b = V3(track[i][1], 0, track[i][2]), V3(track[i + 1][1], 0, track[i + 1][2])
+		for k = 0, 1, 3 / (b - a).Magnitude do
+			local p = a:Lerp(b, k)
+			T:FillBall(at + V3(p.X + math.noise(p.X / 9, 3) * 2, high(p.X, p.Z) - 2.7, p.Z + math.noise(p.Z / 9, 7) * 2), 3.4, Enum.Material.Ground)
+		end
+		breathe()
+	end
 	local scenery = Instance.new("Folder")
 	scenery.Name = "Scenery"
 	for _, name in { "Props", "Points" } do -- there, and empty
@@ -238,7 +259,7 @@ local function field(source, map, at)
 		end
 		local cf, box = m:GetBoundingBox()
 		m.WorldPivot = CFrame.new(cf.Position - V3(0, box.Y / 2, 0))
-		m:PivotTo(CFrame.new(at + V3(x, -0.3, z)) * CFrame.Angles(0, math.rad(turn), 0))
+		m:PivotTo(CFrame.new(at + V3(x, high(x, z) - 0.3, z)) * CFrame.Angles(0, math.rad(turn), 0))
 		m.Parent = scenery
 		breathe()
 	end
@@ -246,14 +267,34 @@ local function field(source, map, at)
 	if row then
 		local upright = row.CFrame.Rotation
 		local base = select(2, upright:ToOrientation())
-		for x = CORN.x0, CORN.x1, 5.9 do
+		local function maize(x, z, turn, edge)
+			local c = row:Clone()
+			c.Size = row.Size * rng:NextNumber(0.94, 1.2)
+			c.CFrame = CFrame.new(at + V3(x, high(x, z) + c.Size.Y / 2 - 0.35, z)) * CFrame.Angles(0, turn + rng:NextInteger(0, 1) * math.pi + rng:NextNumber(-0.08, 0.08) - base, 0) * upright
+			c:SetAttribute("Edge", edge)
+			c.Parent = scenery
+		end
+		for x = CORN.x0, CORN.x1, 5.9 do -- hers. Its sides are ragged, as somebody has mown it
 			for z = -CORN.z, CORN.z, 7.4 do
-				local c = row:Clone()
-				c.Size = row.Size * rng:NextNumber(0.98, 1.16)
-				c.CFrame = CFrame.new(at + V3(x + rng:NextNumber(-0.7, 0.7), c.Size.Y / 2 - 0.35, z + rng:NextNumber(-0.8, 0.8))) * CFrame.Angles(0, math.pi / 2 + rng:NextInteger(0, 1) * math.pi + rng:NextNumber(-0.08, 0.08) - base, 0) * upright
-				c.Parent = scenery
+				if math.abs(z) < CORN.z - 9 or math.noise(x / 11, z / 13, 4) > -0.12 then
+					maize(x + rng:NextNumber(-0.7, 0.7), z + math.noise(x / 14, 9) * 5 + rng:NextNumber(-0.8, 0.8), math.pi / 2, nil)
+				end
 			end
 			breathe()
+		end
+		-- the neighbours' fields: straight rows as a farmer sows them, cut off where the grass begins. { degrees from, to, how the rows run, how deep }
+		for _, f in { { 58, 126, 0.12, 24 }, { 206, 262, -0.3, 26 }, { 276, 304, 0.5, 20 } } do
+			local dir = CFrame.Angles(0, f[3], 0)
+			for u = -132, 132, 6 do
+				for v = -132, 132, 6.4 do
+					local p = dir:VectorToWorldSpace(V3(u, 0, v))
+					local r, way = math.sqrt(p.X * p.X + p.Z * p.Z), math.deg(math.atan2(p.Z, p.X)) % 360
+					if r > R - 1 and r < R + f[4] + math.noise(way / 9, 2) * 8 and way > f[1] and way < f[2] then
+						maize(p.X, p.Z, f[3], true)
+					end
+				end
+				breathe()
+			end
 		end
 	end
 	local grass = source.Scenery:FindFirstChild("Grass")
@@ -270,29 +311,43 @@ local function field(source, map, at)
 		local c = g:Clone()
 		c.Size = g.Size * rng:NextNumber(0.8, 1.35)
 		c.CanCollide = false
-		c.CFrame = CFrame.new(at + V3(math.cos(way) * r, c.Size.Y / 2 - 0.3, math.sin(way) * r)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * g.CFrame.Rotation
+		c.CFrame = CFrame.new(at + V3(math.cos(way) * r, high(math.cos(way) * r, math.sin(way) * r) + c.Size.Y / 2 - 0.3, math.sin(way) * r)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * g.CFrame.Rotation
 		c.Parent = scenery
 		breathe()
 	end
-	stand(thing(source, "RanchYard", "WindPump"), 74, -78, 30)
-	stand(thing(source, "RanchYard", "RainTree"), 20, -106, 0)
-	stand(thing(source, "RanchYard", "RainTree"), 104, 34, 130, 1.15)
-	stand(thing(source, "RanchYard", "RainTree"), -64, 88, 250)
-	stand(thing(source, "Causeway", "Ceiba"), -96, -58, 40)
-	-- Round the edge, only to look at (Brady, 30 Dec): folder, name, degrees from the east, studs from the middle, turn. What stands between 84 and 92 makes its own gap in the hedge
+	-- What stands there stands together, as on a farm: folder, name, x, z, turn, size. Beyond the fence, only to look at (Brady, 30 Dec: "not that u actually interact with")
 	for _, p in {
-		{ "RanchYard", "OxCart", 118, 88, 40 }, { "Street", "Well", 62, 88, 0 }, { "Lorry", "Truck", -52, 91, 65 }, { "Field", "Crib", -18, 97, 70 }, { "RanchYard", "Tank", 78, 99, 0 },
-		{ "RanchYard", "Trough", 71, 89, 20 }, { "Graveyard", "GraveCross", 152, 90, 0 }, { "Graveyard", "TombArch", 143, 92, 210 }, { "Field", "LogStack", 214, 88, 30 }, { "Yards", "Crate", 221, 88, 0 },
-		{ "Field", "Scarecrow", 10, 89, 200 }, { "Field", "Scarecrow", 246, 89, 330 }, { "RanchYard", "WireFence", 34, 88, 0 }, { "RanchYard", "WireFence", -74, 88, 0 }, { "RanchYard", "Mango", 25, 112, 0 },
-		{ "Street", "LightPole", 48, 106, 0 }, { "Street", "LightPole", 100, 106, 0 }, { "Street", "LightPole", -6, 108, 0 }, { "Street", "LightPole", 172, 108, 0 },
+		-- the yard in the east, where the track goes: he sees it over her the whole way
+		{ "RanchYard", "WindPump", 112, -20, 30 }, { "RanchYard", "Tank", 104, -27, 0 }, { "RanchYard", "Trough", 95, -20, 20 }, { "RanchYard", "OxCart", 97, 24, 40 }, { "Lorry", "Truck", 107, 1, 100 },
+		{ "Street", "Well", 96, 36, 0 }, { "Street", "LightPole", 91, 13, 0 }, { "Street", "LightPole", 122, 20, 0 }, { "Yards", "Crate", 101, 29, 25 }, { "RanchYard", "RainTree", 134, -6, 130, 1.15 }, { "RanchYard", "Mango", 122, 48, 0 },
+		-- the old graves under the big tree in the north-west, beside the way he comes
+		{ "Causeway", "Ceiba", -108, -52, 40 }, { "Graveyard", "TombArch", -93, -34, 70 }, { "Graveyard", "GraveCross", -88, -26, 0 }, { "Graveyard", "GraveCross", -96, -24, 15 }, { "Graveyard", "GraveCross", -90, -16, -10 },
+		-- a crib and wood at the maize in the south-west
+		{ "Field", "Crib", -72, 72, 70 }, { "Field", "LogStack", -84, 56, 30 }, { "RanchYard", "RainTree", -100, 74, 250 },
+		-- trees by themselves, and the poles go on beside the track
+		{ "RanchYard", "RainTree", 60, -112, 0 }, { "RanchYard", "Mango", 40, -96, 80 }, { "Street", "LightPole", -118, -14, 0 }, { "Field", "Scarecrow", 66, -78, 200 }, { "Field", "Scarecrow", 20, 97, 330 },
 	} do
-		local a = math.rad(p[3])
-		stand(thing(source, p[1], p[2]), math.cos(a) * p[4], math.sin(a) * p[4], p[5])
+		stand(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6])
 	end
 	local other = source.Scenery:FindFirstChild("RanchHand")
-	stand(other and other:IsA("Model") and other:Clone(), -92, -86, 130)
+	stand(other and other:IsA("Model") and other:Clone(), 118, -52, 250)
 	local house = source.Scenery:FindFirstChild("FieldHouse")
-	stand(house and house:IsA("Model") and house:Clone(), 58, 96, 215)
+	stand(house and house:IsA("Model") and house:Clone(), 128, 34, 250)
+	-- wire where no maize stands: there one sees out over the land, and why it ends there
+	for _, f in { { -56, 58 }, { 126, 206 } } do
+		local a = math.rad(f[1])
+		while a < math.rad(f[2]) do
+			local w = thing(source, "RanchYard", "WireFence")
+			if not w then
+				break
+			end
+			local e = w:GetExtentsSize()
+			local long = math.max(e.X, e.Z, 4)
+			local mid = a + long / 2 / (R - 0.5)
+			stand(w, math.cos(mid) * (R - 0.5), math.sin(mid) * (R - 0.5), math.deg(math.atan2(-math.cos(mid), -math.sin(mid))) + (e.X >= e.Z and 0 or 90))
+			a += long * 0.97 / (R - 0.5)
+		end
+	end
 	for i = 1, 9 do -- glow-worms over the grass
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "Glowworms", true, false, false, false, 1, V3(34, 4, 34)
@@ -342,7 +397,7 @@ local function build(id, slot, kind)
 		field(source, map, goal)
 		map.WorldPivot = CFrame.new(goal)
 		map.Parent = workspace
-		close(map, goal)
+		close(map, goal, true)
 		breathe()
 		pcall(Low.sort, map)
 		breathe()

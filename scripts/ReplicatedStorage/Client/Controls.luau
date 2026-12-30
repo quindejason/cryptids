@@ -47,6 +47,10 @@ local function throw(char, id, them, S)
 			end
 		end
 		Action:FireServer("Struck", root.CFrame, list)
+		local lesson = View.State:GetAttribute("First") and View.State:GetAttribute("Lesson")
+		if (lesson == "Strike" or lesson == "Again") and list[1] then
+			Effects.touched(char, list[1][1])
+		end
 	end)
 end
 -- The second blow follows by itself when the first hit nobody (the Wendigo). The server says so.
