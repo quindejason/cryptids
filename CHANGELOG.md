@@ -2669,6 +2669,20 @@ Brady, 29 Dec, 18:30 ET: "I changed my mind abt the buttons, for join group and 
 - **Seen in Studio, shared place:** hiding rules as the Yeti, El Silbón, Skinwalker (all pass); 16 s and the line at a closet on Bigfoot's map, computer and iPhone SE size; shop and close look on iPhone 7, iPhone 17 Pro and computer; "SEE PLUS" pressed at phone size. No script errors.
 - **Not seen:** a real phone, a controller, two real players, the group's JOIN at phone size (the account is a member), sound by ear.
 
+## 2026-12-29 20:32 ET, bradyf81's Claude (speed): speed on older devices and a code review, paused
+Branch `claude/project-thread-9c9ezr`, on top of `step3` 75a48cfe. **Not in tonight's update. None of it has been run in Studio, and no real phone was tested.**
+- `Client/Parked` (new) and `Client/Sounds`: only recordings that can be heard stay loaded. Expected 195 MB to about 87 MB, not measured.
+- `Game/Round` `Actions.Vault`: at most one every 0.15 s. `Game/Purse` `Asks.Prefs`: at most one every 1.5 s.
+- `Game/Shop` `owns`: asks Roblox every 30 s (owners 5 min) and asks at once when a pass is bought in the game.
+- `Game/Hides` `hears`: works for a place without `In` (Loch Ness). `Cinema/Roll`: preloads only monsters that can be drawn.
+- `tools/speed/` (new) and `method/speed.md` (new): how to measure, what is known, what waits for a decision, what comes next.
+### 2026-12-29 20:40 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`, commit `632e9e74`: the shop's second look, three small fixes in `Client/Purse`
+Seen in Studio in a test copy (`step3` at `bedbf02e` and this commit; computer 2047x904, and iPhone 7, iPhone 17 Pro, iPad in the simulator). No script error in the output.
+- **Found and fixed: the title cards broke their words** ("Believe / r", "Folklori / st") at a fixed 34. Now `TextScaled` between 10 and 34: whole words on every device.
+- **Found and fixed: names were about 9 pixels high on the smallest phones** (667 wide), because three photographs per half left 130 units for a name. A low sheet now shows two per half when three would be under 160 (`rowsFit`), and a name may be 22 there (`laid.nameSize`). iPhone 17 Pro keeps three, tablet and computer are as before.
+- **Seen right:** names whole and in one line on Monsters, Lights, Catches, Titles, Packs; the footer on tablet and computer, also after a change of device, away on phones; the clip clear of "Settings"; a title opened large (your own figure with the title over its head); "Ember heart" opened on a phone; the cards emptied in a round (0 filled) and filled again in the lobby (15 after 6 s).
+- **Still seen by nobody:** an inventory with things in it, the pass's card, a gamepad, a real phone, a slow connection.
+- Outside Studio: shop 723, choice 13, no undefined name.
 ### 2026-12-29 20:40 ET | bradyf81's Claude (lobby) | "PLAY CHESS" has a button that seats you at a free table; the game tables have a light edge
 Brady, 29 Dec, 20:13 ET: "Let ppl click on the play chess button and it teleports them to the chess tanle, also give the chess and four in a row tables their own lik highlights like intractable do in game". Branch `claude/project-thread-54mlgb`.
 - **`Shared/Files`, `CinemaBuilders/HallSigns`:** the games' sign has a button "TAKE A SEAT" and stays the small size (`Size = 1`). A small board with a button: two lines over a taller button.
@@ -2687,6 +2701,34 @@ Brady, 29 Dec, 18:15 ET: cards to click through in the lobby, each with short re
 - **Seen in Studio at 21:00 ET, computer:** no black moment in any film, first showing included. All sheets lie ready under the one that plays, and the first card's sheets are fetched before the cards open (they wait up to 4 s longer for them).
 - **Not seen:** a controller, a real phone, a tablet, opening during a real countdown, the lesson being remembered after a rejoin, the head start cards' new place on a phone.
 - **Missing films:** bandage, hearing people, the second ability. The texts stand without them.
+### 2026-12-29 20:55 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`: every monster's card is a finished picture, and the earned coats are the colour of their name
+Brady, 20:25 ET, about a screenshot: *"“The red one” doesn’t look all that red in ur screenshot. Make sure all previews load properly and consistently in the shop."*
+- **The cards:** the six earned monsters were live models in a `ViewportFrame`, which draws their fur pale and full of dots. Now they are rendered like the ones for Robux (`art/ui/products/RedYeti` and so on, `tools/free.sh`), uploaded, ids in `Art.Sold`. So nothing on the Monsters page has to be built any more, and an opened monster shows its picture until it stands there.
+- **The coats themselves were wrong too:** `SurfaceAppearance.Color` ends at 1, so "Postcard red" was brown and "The red one" had lost part of its red, in the game as well. "The red one", "Postcard red" and "Heart of ice" have a deep coat now (`rich` in `Shared/Looks`): for its player, for whoever stands within 5 studs (fading to 14), in films and in the shop. Everybody else in the hunt sees the coat they saw before, as bright as the plain one, so nobody is harder to spot (tag `TwoCoats`, `Client/Living`). "Old grey" and "Old hide" are tinted further at the same brightness.
+- **Lights:** the flashlights were cut off at the right edge, two lanterns at the bottom. Their cameras stand further away.
+- **Seen in Studio** (test copy, computer): all twelve monster cards; the red one, Postcard red, Heart of ice, Old hide and Old grey opened large; the picture that covers an opened one; the change of the coat measured on a Yeti dressed by the server at 40, 30, 12, 9 and 4 studs and without a role; the nine lamps with the new cameras. No script error. **Not seen:** a whole round in one of these coats; the lights' page with the final cameras in the real cards (seen on copies of them).
+- Outside Studio: shop 767 (new: every monster's card has a picture).
+### 2026-12-29 21:12 ET | bradyf81's Claude (away) | branch `claude/project-thread-8i69cc`: whoever is away from the screen for a minute goes back to the lobby
+Brady, 20:15 ET: *"can u also add smth that kicks ppl either out of the game entirely or back to the lobby if they are afk for more than a minute. For the monster thats a minute AFTER they wake up."*
+- **In a round:** 60 s without any input, counted for both sides from the moment the monster wakes, and they stand in the lobby. "ARE YOU THERE?" for the last 15 s; any key, click, tap, stick or move of the mouse takes it away. Never at a task, while being caught, waiting to be found, watching, or on the way out.
+- **A survivor taken out** is treated like one who left: their carried thing drops, one task less where that rule holds. **The monster taken out:** the round ends at once, the survivors win ("The monster was away for too long."), no closing film. A hunt under 90 s pays nothing for winning or getting away (`Config.Pay.Short`), and its numbers don't go into the balance. It counts as that player's turn.
+- **In the lobby:** away after 150 s (`Lobby`), at least 45 s after watching (`Again`), or at once for whoever was taken out of a round. They are not drawn and have no vote until they do something. A countdown that runs never stops for that: who sits out is settled when it is over, and with fewer than three left the wait begins again.
+- **How:** new `Game/Idle` (the clock, all rules at its top) and `Client/Idle` (says "there was an input", every 5 s at the most). `Game/Round`: `sendHome`, `readyPlayers(all)`. Numbers: `Config.Idle`, `On = 0` switches it off. **In Studio it is off** unless `ServerScriptService.Game` has the attribute `TestIdle` (true, or a number of seconds). New number in Explore: `TakenOut`.
+- **Seen in Studio** (test copy, one player and bots, Krampus's map, scripts of 75e61084): out at 60 s on both sides, sign at 45 s; no sign with W held for 40 s, a phone's stick held for 45 s, 25 s in a hiding place, 56 s at the last bell without a check (limit shortened to 25 s for these); caught and watching for 65 s; sitting out in the lobby and coming back with one tap; the next round after a monster was taken out, no body left; switched off: nothing for 80 s; no script errors. Sign on a computer for survivor, monster and lobby, on a simulated iPhone 7, the survivor's also on an iPhone 17 Pro.
+- **Fixed on the way:** the pointer that is let go when somebody gets a new body was reported as a move of the mouse, and they counted as back at once.
+- **Outside Studio:** `tools/idle_test.py` 40, `tools/vote_test.py` 66.
+- **Not tested:** a controller, typing in the chat for long, three real players with one away, the other five maps, together with the tutorial cards. **Known:** the ring of the sign lies on the small words "TIME LEFT" for the monster on a computer; the time itself is free.
+
+### 2026-12-29 21:40 ET | bradyf81's Claude (max quality) | Tonight's update is whole in the shared place: version 740, "Good to publish: 20", not published yet
+Scripts of `step3` at `64205777`. Only sharper clips for the tutorial cards may still come before the publish.
+- **Joined since 19:07:** the tutorial cards (e4528ee8), the shop's last pictures and coats (f5e1fe3e, taken by file), the chess sign, the AFK rule (64205777).
+- **Doing a task is heard over 50 studs in the open, 30 behind one large thing, 20 behind two** (Brady, 20:52 ET: "Seems good but drop doing a task in the open down to 50"). `Config.Noise.Work` 62.5, times `Ear` 0.8. Missed checks, final tasks and running stay.
+- **Fixed: "Climb over" lay under the green DONE** for about a second after a task beside something low. `Client/Beat` says until when DONE stands (`View.flashing`), `Client/Vault` waits for it. Measured: DONE from 22.15 to 23.08 s, "Climb over" from 23.13 s.
+- **Fixed: the Skinwalker's row of faces lay across his own buttons on a phone.**
+- **Yeti against 2 and 3:** 5 more bot rounds, 5 of 12 got away (before: nobody). **7 on his new map:** 3 of 7, 376 s.
+- **Seen in the shared place with everything in, no script errors on client or server:** all six as the monster (walk, both abilities, hit, kill), one task on every map; AFK as a survivor on Bigfoot's map and as the Wendigo; somebody with the cards open gets into the round; Postcard red on Krampus from both sides.
+- **Not seen:** a real phone, a controller, two real players, a live server, sound by ear.
+- **Known, small:** the lobby's outlined chairs shine faintly through the results page of a monster who was taken out for being away.
 
 ### 2026-12-29 21:48 ET | bradyf81's Claude (cards) | The films on the tutorial cards: sharper, smoother, and the vault is a vault
 Brady, 29 Dec, 21:20 ET: "the card videos look low fps and low quality and the vaulting one doesn't even show a vault". Branch `claude/project-thread-fmh9gj`.
@@ -2696,3 +2738,27 @@ Brady, 29 Dec, 21:20 ET: "the card videos look low fps and low quality and the v
 - **Seen in a Studio test copy, computer 2047 x 904:** opened by itself, all six cards, every film once, no empty window, no error. 260 MB of textures for the whole client with the cards open.
 - **Not seen:** a phone with the larger sheets, a slow connection, a controller. One card holds at most 11 sheets, they leave with the card.
 - **Still missing:** films of the bandage, hearing people and the second ability; the chain film shows a throw that hits nobody.
+
+### 2026-12-29 22:11 ET | bradyf81's Claude (max quality) | Version 744 is live, without Bigfoot
+Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `step3` at `556b662a`. Roblox's version list shows it as published. Nobody was playing, no old servers. What is new for players: `STATE.md`, first lines.
+- **The sharper films of the tutorial cards joined** (branch `claude/project-thread-fmh9gj`), looked at on a computer and a simulated iPhone 7: sharp, a real vault, no black picture. Texture memory on that iPhone 7 went from 366 to 557 MB after all six cards (Studio's number).
+- **The flare film was wrong in its first second:** Krampus hung in the air, and an old line of text stood at its lower edge. `Art.Clips.Flare` leaves out the first four pictures (`From`) and 14 pixels at the bottom (`Cut`); `Client/Cards` knows both. Looked at again on a computer.
+- **Bigfoot is out of `Config.Ready` for tonight** (the coordinator's decision, Brady knows). In a test copy Studio stood still for one to two minutes after his map was taken away, 5 of 5 survivors' wins. In the shared place 3 of 3 without it (F2 "survivors win", watched for up to 2 minutes), and none after the Yeti's. **Not tried there:** the truck's closing film. Cause unknown.
+- **The shop sells nothing for a monster that isn't in the draw** (`Client/Purse`, `out` in `Purse.draw`). Looked at on a computer: both of Bigfoot's coats and the pack "All six monsters" are gone, nothing left empty, no script errors. Not looked at on a phone, and not his glass case in the hall.
+- **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
+- **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.
+
+### 2026-12-29 22:19 ET | bradyf81's Claude (speed) | About 85 MB less sound on every device, and limits on what a client may ask, seen in Studio
+Branch `claude/project-thread-9c9ezr`, on top of what is live (744, `step3` 08563666). For the second update of tonight. It continues the entry of 20:32 ET.
+- **Sound in memory: 190 MB in the lobby before, 104 MB now.** The Wendigo's night 153 to 165 MB instead of about 199. Back to 104 MB after each of five rounds.
+- **Played on all six maps** (bots, one player, peace): opening film, hunt, ending. No sound missing, none late because of the change.
+- **Vault requests:** 100 at once count as one, real ones all count.
+- **Outside Studio:** which recordings are loaded in every phase of every film, and that a pass bought in the game counts at once while a faked signal gives nothing (`tools/speed/parked_test.py`, `tools/shop_owns_test.py`).
+- **Not seen:** a real purchase, the settings page after its new limit, a real phone, a slow connection, real people, sound by ear.
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) | The escape task follows how many survivors are alive
+Brady, 29 Dec, 22:11 ET: "The ending task is too long with like one person ... Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer". For the second update tonight, on `claude/project-thread-1ib6oo`, from `step3` at `08563666`.
+- **Length:** 45 s for an ordinary player with one survivor alive, 5 s more for each of the others: 50, 55, 60, 65, 70, 75 with two to seven. Until now 60 for everybody. `Config.Tasks.Escape = { 45, 5 }` (Claude's numbers). Several at it are faster on top, as before: all seven together 26 s, both of two 34 s.
+- **Somebody dies or leaves in the middle:** what is done stays, only the rest goes quicker. `Shared/Jobs` listens to State's `Alive`, on the server and on every screen. It goes by what is known: a victim the Skinwalker hides still counts until everybody is told, so the bar gives nothing away.
+- **The same as before:** five checks and what each is worth, all normal tasks, the last survivor's rules, the 150 s the clock leaves for the last part (a single person who presses nothing needs 99 s with seven alive).
+- **`Config.Clock.Out` 60 to 75 s:** whoever has just begun when the time is up can still finish the longest one.
+- **Checked outside Studio only,** with the real scripts (`tools/escape_test.py`, new): every number above, all seven escape tasks, one person, everybody at once, a bot, three deaths in the middle, the clock at zero. **Not run in Studio** (Brady was playing), not played by a person.

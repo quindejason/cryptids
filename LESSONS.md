@@ -298,6 +298,16 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **`execute_luau` answers:** only the first value comes back, and a table with numbers and names loses the names. Give back a plain list. A call that waits longer than about 240 s breaks the connection, the game goes on: wait in pieces of 200 s.
 - **Publishing from Studio with computer use:** `method/PUBLISHING.md`. Stop every other playtest first, they grab the pointer. Studio's app has to be named by its full path in the versions folder, the plain name isn't found.
 
+## From the shop on a phone (29 Dec 2026, each one seen in the simulator)
+- **Where Roblox's top bar ends, inside a ScreenGui:** `GuiService.TopbarInset.Max.Y - GuiService:GetGuiInset().Y - gui.AbsolutePosition.Y`. It was 58 on a computer, two iPhones and an iPad. A gui with `ScreenInsets = DeviceSafeInsets` has `AbsolutePosition` (0, -58), so the three have to be taken together.
+- **`TextScaled` breaks a name into two lines** as soon as that fits better, also with a `UITextSizeConstraint`, and cuts the second. One line at any size: measure with `TextService:GetTextBoundsAsync` at one size, and set `TextSize` from the width there is.
+- **What depends on the sheet's size is worked out where the size is** (`rowsFit`), never only where the page is drawn: after a change of device the footer was gone.
+- **A model in a `ViewportFrame` pops in piece by piece.** Keep the frame unseen (`ImageTransparency = 1`) until `ContentProvider:PreloadAsync({ model })` is through, then fade it.
+- **A `ViewportFrame` draws fur wrongly:** cards with `AlphaMode.Transparency` come out pale, with white dots, whatever its light; dimming it only makes them brown, and `Overlay` turns the cards into white slabs (all tried, 29 Dec 2026). A card of something furry has to be a finished picture (`Art.Sold`, `art/ui/products/tools/free.sh`).
+- **`SurfaceAppearance.Color` stops at 1 in each channel.** A tint made as bright as the plain coat (`even` in `Shared/Looks`) wants more than that on a coat whose own colour is white, so it lost most of its red without a word: "Postcard red" was brown. Read the colour back from the part. Deep colours only come from taking the other channels away, so they are darker: show those to the owner, close by, in films and in the shop, and the fair one in the hunt (`rich`, tag `TwoCoats`).
+- **Luau gives the top of a script 200 registers.** `Client/Purse` had 38 left, then 19. Outside Studio: add `local zzN = Instance.new("Frame")` lines before the last `return` until `luau -O1` says "Out of local registers". New state goes into a table.
+- **Studio's device simulator:** changed from Edit during Play with `StudioDeviceSimulatorService:SetDeviceAsync("iphone_17_pro")` (also `iphone_7`, `ipad_10th_generation`, `default`). There a click by instance path lands beside the button: click by x and y, the button's centre plus (62, 20) on the iPhone 17 Pro. Nothing in the top 58 pixels can be tapped, use the key.
+
 ## From the signs with a button (29 Dec 2026, each one seen)
 - **`screen_capture` does not show Roblox's own windows** (the group's window, the Roblox Plus sheet, any purchase prompt). They were open for ten minutes while every picture showed a free hall, and their unseen backdrop swallowed every click on the world. Look for them in `CoreGui`: a `FoundationOverlay` with an `OverlayPortal` (sheets), `RobloxGui.FocusNavigationCoreScriptsWrapper` (dialogs). `UserInputService.InputBegan` saying "processed" for a click on the open world is the sign. **The Plus sheet has a "Subscribe" button in its middle: close it by its x or a click beside it, never click blindly where it lies.**
 - **A hidden collision block in front of a board takes its clicks.** A `ClickDetector` answers for the first part the mouse finds. Put a see-through plate with `CanQuery` on in front and give the detector to that.
@@ -306,3 +316,15 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A staged copy of the place has none of the uploaded kits in `ServerStorage.ForgeKit`.** Fetch the one you need with `game:GetObjects("rbxassetid://...")` and `Forge.sort` it before a builder runs.
 - **Tapping the world in the phone simulator:** `mouseButtonClick` is a tap for a `ClickDetector` there; a separate down and up is not (`InputBegan` comes, no `TouchTap`). On a computer it is the other way round. Position: `WorldToScreenPoint` + (62, 20) on an iPhone 17 Pro.
 - **A `Highlight` that is clear at night in a round can't be seen in the bright hall.** Judge it in the light it is used in; an outline at 0.5 transparency was nothing there.
+
+## From the clock for people who are away (29 Dec 2026, seen in Studio)
+- **Letting the pointer go counts as moving the mouse.** When the camera leaves first person because of a new body, `InputChanged` reports a `MouseMovement` nobody made. Whoever asks "is somebody there?" ignores the mouse for a second around `CharacterAdded` and `CharacterRemoving`.
+- **What is only held down sends no events:** a key, a finger, a stick. Ask for it (`GetKeysPressed`, `GetGamepadState`, `Humanoid.MoveDirection`), or a player who runs straight on looks away.
+
+## From putting tonight's update together (29 Dec 2026, each one seen)
+- **`TestPeace` freezes the monster, also when you are it.** A test of hits as the monster needs it off (`H.round(id, "Cryptid", 3, false)`).
+- **Survivor bots carry a flare and use it when you put them in front of you.** The first blow of a test is therefore often no hit: strike again, the second one lands.
+- **After `H.stand` wait 0.3 s before `H.ask("victim")`,** or the server still has the monster at the old place and the blow misses.
+- **In Edit `require` returns the version from earlier in the session,** also after a new script was installed. Clone the ModuleScript and require the clone, or copy its fields into the old table, before a builder or a film preview runs.
+- **A bot monster never wears a coat from the shop** (`Purse.dress` is for players). To see one: `require(game.ReplicatedStorage.Shared.Looks).wear(body, "Postcard")` on the server during Play.
+- **Someone taken out for being away stays away until an input,** so a test that starts a round by script alone waits for ever. Press a key first.

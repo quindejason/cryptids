@@ -1,5 +1,5 @@
 # Where players leave: the numbers and how to read them
-From: bradyf81's Claude, 29 Dec 2026. Brady, 17:42 ET: *"can u set up funnels to see when ppl leave and stuff"*. For whoever changes a round, the lobby or the shop, and for reading the dashboard. **Untested on a live server until the box at the end is ticked.**
+From: bradyf81's Claude, 29 Dec 2026. Brady, 17:42 ET: *"can u set up funnels to see when ppl leave and stuff"*. For whoever changes a round, the lobby or the shop, and for reading the dashboard. **Live since version 744, 29 Dec 2026, 22:09 ET: choose a range from then on.** Friends played that evening, so real players only show from the next day on. Untested on a live server until the box at the end is ticked.
 
 Everything goes through `Game/Tally` to Roblox's own analytics. No other service, nothing about a person. Studio sends nothing: there the events land in `Tally.sent`.
 
@@ -36,12 +36,13 @@ Creator Hub > the game > Analytics.
 ## The single events
 - **`LeftAt`**: one for everybody who leaves. Break down by field 1, *Where*: Loading screen; Lobby, too few people; Lobby, countdown; Monster is drawn; Film; Skipped the film, waiting; Hunt, as a survivor; Hunt, as the monster; Being caught; Caught, watching; Got away, watching; Closing film; Results; Joined late, watching; Joined late, in the lobby. Count = how many, average = how many seconds they had been there. Field 2 the monster, field 3 rounds played before. A server that is shut down counts nobody.
 - **`ShopItem`**: each thing by *Item*, *Step* (Looked, Pressed buy, Bought) and *Pays*. The four odds boosts and passes outside the shop too.
+- **`TakenOut`**: somebody was away from the screen and put back into the lobby (`Game/Idle`). Role, monster, rounds before; value = second of the hunt. They haven't left. If they leave later in that round, `LeftAt` says "Taken out, was away from the screen".
 - The older ones for balance (`RoundSeconds`, `CaughtAt`, `ChaseSeconds` ..): the head of `Game/Tally`.
 
 ## Rules for changing it
 - **A step has to come after the one before it for everybody.** Roblox counts a step that was jumped over as done. So "caught" can't be a step of "Round", it has a funnel of its own, and so does "First task": somebody can stay to the end without ever doing one.
 - **Fields count from the first step only.** What is known later goes into a single event.
-- Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (7 used), 100 event names (7 used), 3 fields, 120 events a minute and 20 more for each player on.
+- Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (7 used), 100 event names (8 used), 3 fields, 120 events a minute and 20 more for each player on.
 - **Changed or renamed a step?** Write the date here. In the dashboard choose a range from that date on, or old and new are mixed.
 - A new phase or a new way to be out of a round: add it to `place` in `Game/Tally`. A new thing for sale: `Tally.shop(player, "Press", name, "Robux")` where Roblox's window is opened.
 - `python3 tools/tally_test.py` plays an evening with 12 people who come and go.

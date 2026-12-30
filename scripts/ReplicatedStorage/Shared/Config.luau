@@ -30,6 +30,10 @@ if RunService:IsStudio() then
 	Config.Times.Results = 8
 end
 
+-- Away from the screen (Game/Idle; Brady, 29 Dec 2026, 20:15 ET: out of the round after more than a minute, "For the monster thats a minute AFTER they wake up"). After: seconds without any
+-- input. Lobby: the same there, twice the longest countdown: sitting still until it starts is what everybody does. Again: so many of those are left at the least for whoever comes back from watching. Warn: the sign is up for the last so many of them. On = 0: nobody is taken out, nobody sits out
+Config.Idle = { On = 1, After = 60, Lobby = 150, Again = 45, Warn = 15 }
+
 -- Seconds that are left, when there were was people a moment ago and are is now. was = 0: it only begins (Game/Round)
 function Config.waits(left, was, is)
 	local all = Config.Wait.People[math.clamp(is, 1, #Config.Wait.People)]
@@ -138,8 +142,11 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- space it out so there's 3 skill checks per normal task and 5 for an escape task". So Checks instead of one every 4 to 5 seconds, spread over the bar (Client/Work), and three quarters of
 -- it come by themselves (it was half: 2 % a second, which nobody saw move). Takes: an ordinary player, a task and a last one. Alone, worked out below: with no check at all.
 -- Final: a check of a last one is worth so much of one of a task. Gap: seconds between two checks at the least.
--- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one: 60, 44, 79 s.
-Config.Tasks = { Takes = { 24, 60 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
+-- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one with four alive: 60, 44, 79 s.
+-- Escape: a last one takes the first number of seconds with one survivor alive, and the second one more for each of the others: 45 s, 60 with four, 75 with seven (Brady, 29 Dec 2026, 22:11 ET:
+-- "the ending task takes too long if u js have one person. Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer ... since hella ppl can all work on it
+-- together"). Whoever does it is faster together by Hands on top of that. When somebody dies or leaves, what is done stays and the rest goes quicker (Shared/Jobs). The checks stay five.
+Config.Tasks = { Takes = { 24, 60 }, Escape = { 45, 5 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
 	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7, Ring = { Perfect = 0.14, Good = 0.52 } }
 do
 	local T, mean = Config.Tasks, 0 -- what a check gives an ordinary player
@@ -157,14 +164,14 @@ Config.Breath = { First = 2.5, Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
 -- Ear: in the open a monster hears everything from only so much of its range, sound and sign alike (0.6 until 29 Dec 2026, 17:25 ET, see Past; Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good", and at 02:10
--- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 38 studs, work 60, climbing 72, 48, 36, 11, walking 34, creeping 6. Not a slip (110), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 38 studs, work 50 (60 until 20:52 ET, Brady: "drop doing a task in the open down to 50"), climbing 72, 48, 36, 11, walking 34, creeping 6. Not a slip (110), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
 -- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
 -- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
 -- Past: what a LARGE thing in between does to that: so much of the range is left with none, one, and two or more of them (Shared/Large, with the list for each map). The same number for the sound
 -- and for its sign. Least: what would carry less far than this through one isn't heard at all, so nobody hears somebody breathe through the wall of a house. Brady, 29 Dec 2026: "sounds
 -- should be muffled by walls ... if someone is hiding inside a building, a monster the same amount of studs away inside can hear it, but one outside can't ... it's easier to hear
 -- running, breathing, any noise when it's out in the open ... multiple large objects in between makes it even fainter". Not for what the whole map hears (Loud).
--- So running carries 38, 23, 15 studs, work 60, 36, 24, a slip 110, 66, 44 (before, always: 29, 45, 90)
+-- So running carries 38, 23, 15 studs, work 50, 30, 20, a slip 110, 66, 44 (before, always: 29, 45, 90)
 Config.Noise = {
 	Ear = 0.8, Past = { 1, 0.6, 0.4 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
@@ -175,7 +182,7 @@ Config.Noise = {
 	Gasp = { "A gasp", 30 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 110 },
-	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	Work = { "Somebody works", 62.5 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
 	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
@@ -353,9 +360,9 @@ Config.Carries = {
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
 Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Burst = 3 }
 
--- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
--- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
-Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
+-- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes one ordinary player 45 to 75 s (Config.Tasks.Escape), and somebody has to get there.
+-- Out: so long may whoever is getting away at zero still take: the longest final job, so nobody who has just begun it runs out (60 until 29 Dec 2026, when each of them took 60). Tell: what everybody hears, and with how many seconds left
+Config.Clock = { Try = 150, Out = 75, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -457,7 +464,8 @@ Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
+-- Bigfoot is out for one evening (29 Dec 2026): in a test copy Studio stood still for one to two minutes after his map was taken away. Put him back at the front once that is found.
+Config.Ready = { "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
 -- For a playtest of only a few (Brady, 27 Dec 2026: "making as many fully max quality playable missions as u can for us to test"). OnlyPlaytest = true
 -- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
 Config.Playtest = { "Wendigo", "ElSilbon" }

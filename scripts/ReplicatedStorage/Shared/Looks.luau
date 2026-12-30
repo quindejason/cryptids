@@ -7,6 +7,9 @@
        Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys } }     several at once. Only offered while it is the cheaper way (Looks.worth)
        Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
        Looks.wear(body, name)     puts a monster's look on a body (the server on the real one, the screens on their pictures)
+                                  A skin's Color can't go above 1, so a pale coat can only be made red by taking the other colours away, and then it is darker.
+                                  Looks with such a coat have it as `rich`: its owner, everybody within arm's reach, the films and the shop see that one,
+                                  the others in the hunt the one that is as bright as the plain one (tag TwoCoats, Client/Living)
        Looks.body(id, name)       the body to copy for this monster in this look: one of its own (ReplicatedStorage.LookBodies, tag LivingLook, alive in
                                   Client/Living), or the plain one, on which Looks.wear lays the colours
        Looks.beam(name)           colour and how strong, so that every colour is as bright to the eye as the plain one
@@ -43,12 +46,12 @@ Looks.Lights = {
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
 Looks.Monsters = {
-	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "There are two kinds. This is the one that eats yaks.", About = "Rust red fur and dark skin for the Yeti.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } } },
-	OldGrey = { Order = 2, For = "Bigfoot", Name = "Old grey", Line = "Older than the road, and he remembers the trees.", About = "Bigfoot with a coat gone grey and a grey face.", Cost = 250, tint = { Fur = { 1.0, 1.12, 1.24 }, Skin = { 1.02, 1.1, 1.2 }, Head = { 1.02, 1.08, 1.16 } } },
-	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", About = "The Wendigo in icy blue, down to the antlers.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } } },
-	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", About = "Krampus in the bright red of the old Christmas cards.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },
+	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "There are two kinds. This is the one that eats yaks.", About = "Rust red fur and dark skin for the Yeti.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } }, rich = { Fur = { 1, 0.58, 0.38 }, Skin = { 1, 0.7, 0.54 }, Head = { 1, 0.74, 0.6 } } },
+	OldGrey = { Order = 2, For = "Bigfoot", Name = "Old grey", Line = "Older than the road, and he remembers the trees.", About = "Bigfoot with a coat gone grey and a grey face.", Cost = 250, tint = { Fur = { 0.8, 1.06, 1.42 }, Skin = { 0.88, 1.06, 1.3 }, Head = { 0.88, 1.06, 1.3 } } },
+	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", About = "The Wendigo in icy blue, down to the antlers.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } }, rich = { Fur = { 0.62, 0.84, 1 }, Skin = { 0.56, 0.8, 1 }, Head = { 0.68, 0.87, 1 } } },
+	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", About = "Krampus in the bright red of the old Christmas cards.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } }, rich = { Fur = { 1, 0.42, 0.34 }, Skin = { 1, 0.68, 0.58 }, Head = { 1, 0.7, 0.6 } } },
 	Dust = { Order = 5, For = "ElSilbon", Name = "Dry season", Line = "The dust of the plains, and nobody left to brush it off.", About = "El Silbón covered in yellow dust, hat to boots.", Cost = 250, tint = { Fur = { 1.12, 0.98, 0.8 }, Skin = { 1.15, 1.0, 0.8 }, Head = { 1.06, 0.98, 0.86 } } },
-	OldHide = { Order = 5.5, For = "Double", Name = "Old hide", Line = "Worn too long, and left out in the sun.", About = "The Skinwalker in dried out, yellowed skin.", Cost = 250, tint = { Fur = { 1.2, 1.02, 0.78 }, Skin = { 1.18, 0.98, 0.76 }, Head = { 1.12, 0.98, 0.8 } } },
+	OldHide = { Order = 5.5, For = "Double", Name = "Old hide", Line = "Worn too long, and left out in the sun.", About = "The Skinwalker in dried out, yellowed skin.", Cost = 250, tint = { Fur = { 1.2, 1.02, 0.78 }, Skin = { 1.25, 0.95, 0.54 }, Head = { 1.22, 0.96, 0.6 } } },
 }
 -- The ones for Robux don't only change the colour: something hangs in the air around them (air, see Looks.breathe). Small and dim on purpose: it is
 -- no light, and it is no help and no harm to anybody who looks for them.
@@ -201,6 +204,7 @@ function Looks.wear(body, key)
 	end
 	Looks.breathe(body, key and Looks.Monsters[key] and Looks.Monsters[key].air)
 	local look = key and Looks.Monsters[key]
+	local rich, picture = look and look.rich, game:GetService("RunService"):IsClient() -- the screens dress only pictures and films
 	for _, skin in body:GetDescendants() do
 		if skin:IsA("SurfaceAppearance") then
 			local made = skin:GetAttribute("Made")
@@ -210,8 +214,18 @@ function Looks.wear(body, key)
 			end
 			local t = look and look.tint[group(skin.Parent.Name)] or { 1, 1, 1 }
 			local k = even(t)
-			skin.Color = Color3.new(made.R * t[1] * k, made.G * t[2] * k, made.B * t[3] * k)
+			local fair = Color3.new(math.min(1, made.R * t[1] * k), math.min(1, made.G * t[2] * k), math.min(1, made.B * t[3] * k))
+			local r = rich and rich[group(skin.Parent.Name)]
+			local whole = r and Color3.new(made.R * r[1], made.G * r[2], made.B * r[3])
+			skin.Color = picture and whole or fair
+			skin:SetAttribute("Rich", whole)
+			skin:SetAttribute("Fair", whole and fair)
 		end
+	end
+	if rich and not picture then
+		body:AddTag("TwoCoats")
+	else
+		body:RemoveTag("TwoCoats")
 	end
 end
 

@@ -831,7 +831,7 @@ local function thing(look)
 		end
 		local _, size = model:GetBoundingBox()
 		if size.Y > 0.1 then
-			return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
+			return model, CFrame.lookAt(Vector3.new(size.Y * 0.85, size.Y * 0.43, -size.Y * 1.52), Vector3.zero)
 		end
 		look = Looks.Plain
 	end
@@ -839,7 +839,7 @@ local function thing(look)
 	if pieces then
 		HandLamp.wear(pieces, look)
 		lens.Color = look.beam
-		return model, CFrame.lookAt(Vector3.new(1.45, 0.75, -1.6), Vector3.new(0, 0, 0))
+		return model, CFrame.lookAt(Vector3.new(1.75, 0.9, -2.3), Vector3.new(0, 0, -0.22)) -- all of it in the picture, with air around it: the lens is nearer and looks larger
 	end
 	cylinder(model, 1.15, 0.25, 0.2, look.body, look.metal)
 	for _, z in { -0.08, 0.12, 0.32, 0.72 } do
@@ -902,7 +902,7 @@ local function card(look, i)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
+	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox, an earned monster one made the same way (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
 	if own then
 		View.image(picture, own, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
 	elseif look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
@@ -1411,6 +1411,18 @@ function Purse.draw()
 		drawer = "Lights"
 	end
 	local count, full = 0, { false, false }
+	local pool = View.Config.pool()
+	local function out(look) -- it's for a monster nobody can be right now (Config.Ready), or a pack with such a thing in it: not for sale
+		if look.For then
+			return not table.find(pool, look.For)
+		end
+		for _, key in look.Kind == "Packs" and look.Of or {} do
+			if out(Looks.get(key)) then
+				return true
+			end
+		end
+		return false
+	end
 	sheetMoney.Text = tostring(mine.purse)
 	record.Text = "Caught " .. mine.caught .. "     Work done " .. mine.jobs .. "     Got out " .. mine.lived
 	for _, c in cards do
@@ -1418,6 +1430,7 @@ function Purse.draw()
 		local slot, own, on, robux, can = facts(look)
 		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
 		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (look.Kind ~= "Packs" or Looks.worth(look, mine.owns) > look.Robux)
+		sold = sold and (own or not out(look))
 		c.button.Visible = (look.Drawer or look.Kind) == drawer and (page == "Shop" and sold or page == "Looks" and own and look.Kind ~= "Pass")
 		count += c.button.Visible and 1 or 0
 		c.button.LayoutOrder = c.order + (page == "Shop" and ((look.Robux or look.Drawer) and -5000 or 0) + (own and 1000 or look.Drawer and -1000 or 0) or 0) -- the left half before the right one (the arrows go through both), what is yours already at the end of its half
@@ -1704,6 +1717,10 @@ function Purse.step()
 	lateFor = late and lateFor + dt or 0
 	if not late then
 		chosen, View.hall = false, false
+	elseif not chosen and Players.LocalPlayer:GetAttribute("InHall") then -- away from the screen and taken out, or never drawn (Game/Idle): they are in the hall and aren't asked
+		if View.char() and View.char():FindFirstChildOfClass("Humanoid") then
+			choose(true)
+		end
 	elseif (Players.LocalPlayer:GetAttribute("InHall") == true) ~= (View.hall == true) and now - toldAt > 0.5 then -- the server loads the world round their body, or round the map (Game/Round)
 		toldAt = now
 		local hall = ReplicatedStorage.Remotes:FindFirstChild("Hall")
@@ -1726,7 +1743,7 @@ function Purse.step()
 	tag(lobby)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	Hall.step(dt, open) -- sitting down and the chess table
-	local lateAsk = late and not chosen and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
+	local lateAsk = late and not chosen and not Players.LocalPlayer:GetAttribute("InHall") and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
 	if lateAsk and not lateCard.Visible and pad then
 		GuiService.SelectedObject = cardWatch.button
 	end

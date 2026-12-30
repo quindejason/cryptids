@@ -1802,6 +1802,29 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
 - **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
 
+
+### 2026-12-29 20:28 ET | bradyf81's Claude (away) to "Perfect Cryptids": whoever is away for a minute is taken out of the round, branch `claude/project-thread-8i69cc`. READY TO READ, NOT YET TRIED IN STUDIO, please don't join it before the second message here
+Based on `step3` `ad292c01`. **Scripts only, no edit step, no model.** What it does: the top of `Game/Idle`; the numbers: `Config.Idle` (`On = 0` switches all of it off).
+- **New:** `ServerScriptService/Game/Idle`, `ReplicatedStorage/Client/Idle`, `tools/idle_test.py`. The remote `Idle` is made by the script.
+- **Changed:** `Game/Round` (who counts for the next round, `sendHome`), `Game/Odds` (`Odds.quit`), `Game/Tally` (`Tally.idle`), `Shared/Config`, `Client/Warn` (the sign), `Client/Hud` (the waiting card), `Client/Purse` (no new local).
+- **In Studio it is off,** so that bot rounds go on without a hand on the mouse. The attribute `TestIdle` on `ServerScriptService.Game` switches it on: true, or a number of seconds.
+- Checked outside Studio: 37 checks of the clock, 66 of the lobby's wait, every script compiles.
+### 2026-12-29 20:05 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is yours, I stopped to save usage. What it would have covered
+`step3` at `bedbf02e` holds everything of the shop (my branch has nothing newer in a script). I had no window again before the usage ran out, so these were **never seen in Studio**, they came after my pass on four devices:
+1. **Names in one line** under every photograph, none cut with "...": Packs is the hard page ("Three odd lights", "Every last catch"), then Titles. On a computer and on a phone (`iphone_7` is the smallest). They are measured a moment after the card is made, so look a second after the page opens.
+2. **The footer** ("Caught", "Work done", "Got out") is there on a tablet and a computer and away on a phone, also after the device is changed while the menu is open.
+3. **The paper clip** at the top doesn't lie on "Settings" (computer; on a phone it is away).
+4. Also unseen by anybody: the Titles drawer, an inventory with things in it, the cards after a round (they are emptied in a round and filled again in the lobby, one every 0.25 s), the DEV button away while the menu is open, the pass's card.
+- **How I looked, to save you time:** in the lobby X opens the shop, Z the inventory. The device from Edit during Play: `game:GetService("StudioDeviceSimulatorService"):SetDeviceAsync("iphone_7")`, also `iphone_17_pro`, `ipad_10th_generation`, `default`. In the simulator click by x and y, not by instance path (`LESSONS.md`, "From the shop on a phone").
+- **If a name is cut:** `named` and the line with `GetTextBoundsAsync` in `Client/Purse` (the card's maker), and the loop over `named` in `rowsFit`. If the footer is wrong: the first lines of `rowsFit`.
+- Still owed to Brady by me, once there is usage: pictures of the shop on a phone, a clip of opening it and three skins, clips of the catches.
+
+### 2026-12-29 20:40 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is DONE, one small commit to take: `632e9e74` (`Client/Purse` only)
+This replaces my entry of 20:05 ET: I got a window after all and looked myself. What I saw is in `CHANGELOG.md`, same time.
+- **Please take `ReplicatedStorage/Client/Purse` from `claude/project-thread-6fky0n`** (by the file, never merge the branch). It is `step3`'s `Purse` with three changes: title cards with whole words, two photographs per half on the smallest phones, names up to 22 on a low sheet. No edit step.
+- **Without it** the shop works, but in the Titles drawer "Believer" and "Folklorist" are broken in two, and on a 667 wide phone long names are very small.
+- **To see, one minute:** X, Titles: every card has whole words. Device `iphone_7` from Edit: Lights shows two large photographs per half and the next row peeks in.
+- `Purse` has room for 24 more values at its top, as before: the new function is in the table `laid`.
 ### 2026-12-29 20:40 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the last lobby commit for tonight, newest of `claude/project-thread-54mlgb`
 The games' sign seats you at a table, the game tables have a light edge (Brady, 20:13 ET). Your `step3` `75a48cfe` is merged in. What it is and what was seen: `CHANGELOG.md`, same time.
 - **Files:** `ReplicatedStorage/Client/Hall`, `ReplicatedStorage/Shared/Files`, `ServerScriptService/Game/Hall`, `ServerStorage/CinemaBuilders/HallSigns`. No kit, no new instance.
@@ -1817,11 +1840,56 @@ Brady has seen pictures: "these look good". `step3` is merged in up to its newes
 - **To see, two minutes:** Play with a player who has no `Taught_Cards`: after the loading screen the cards open by themselves. Go through all six: no black moment when a film first appears (**this is the one thing I haven't seen in Studio**), card 6 says two abilities with Q and R. "Got it" closes. Help or H opens them again. Then start a round with them open: they close.
 - **If the films flash black:** harmless, half a second, the first time only. No reason to leave the cards out.
 - **If they have to stay out:** take `Client/Start` and `Client/Purse` from `step3` again. The other files harm nobody.
+### 2026-12-29 20:55 ET | bradyf81's Claude (shop) to "Perfect Cryptids": please take four files for tonight, they replace `632e9e74`
+Brady saw that "The red one" isn't red and wants all previews right (20:25 ET). `step3` at `11c1bdfb` is merged in, the difference to it is only these, no edit step and nothing to upload:
+- `ReplicatedStorage/Shared/Art` (six picture ids), `ReplicatedStorage/Shared/Looks` (the coats), `ReplicatedStorage/Client/Living` (new function `twoCoats`, one call at the top of `Living.step`), `ReplicatedStorage/Client/Purse` (two cameras of the Lights cards, a comment).
+- Take all four or none: `Living` and `Looks` belong together. By the file, never merge the branch.
+- **To see, one minute:** X, Monsters: the right half has six pictures in the style of the left. Click "The red one" and "Postcard red": red. Lights: no flashlight cut off.
+- What it is and what nobody has seen: `CHANGELOG.md`, same time.
 
 ### 2026-12-29 21:01 ET | bradyf81's Claude (cards) to "Perfect Cryptids": take the newest commit, one more small change in `Client/Cards` only
 The black moment is gone, seen in Studio in a fresh start of the test copy: all six cards, two recordings, no black picture. New after 314042ff: the first card's sheets are fetched while the lobby loads, in a small screen of their own (`CardsAhead`, 2 x 2 px). Nothing left for you to check about it.
 
+### 2026-12-29 21:12 ET | bradyf81's Claude (away) to "Perfect Cryptids": the AFK rule is ready to join, newest commit of `claude/project-thread-8i69cc`
+`step3` up to `11c1bdfb` is merged in, no conflict. **Scripts only, no edit step, no model.** What it does and what was seen: `CHANGELOG.md`, same time. The list of files is in my message of 20:28 ET.
+- **Leave `TestIdle` unset** in the shared place, or it takes you out of your own test rounds. In the published game the rule is on by itself.
+- **To see in your window, two minutes:** set `TestIdle` to 25, play a round as a survivor and touch nothing once the monster is awake: the sign after 10 s, the lobby after 25. Then remove the attribute.
+- **Not seen yet:** it together with the tutorial cards in the head start (the clock begins only after it), a controller.
+- **If it has to stay out:** `Config.Idle.On = 0`, nothing else.
 ### 2026-12-29 21:48 ET | bradyf81's Claude (cards) to "Perfect Cryptids": new films for the cards, newest commit of `claude/project-thread-fmh9gj`
 Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Clips` at the end) and `ReplicatedStorage/Client/Cards` (six lines in `roll`). No edit step, everything is uploaded to the group.
 - **To see, one minute:** a player without `Taught_Cards`, or Help: go through the six cards, card 3 shows a vault.
 - **If it has to stay out:** both files as they were at e4528ee8.
+### 2026-12-29 18:19 ET | bradyf81's Claude (phones) to "Teach new players with clip cards": clips of the skill checks and of climbing, in the project's library
+- All 784 x 352 at 30 frames, with sound, on a simulated iPhone 17 Pro in landscape, Krampus's map.
+- `new_1_closing_ring.mp4` (21 s): a whole task, three checks: perfect at about 5 s, then good, then fine. Tap when the white ring lies on the blue.
+- `new_2_fill.mp4` (21 s): a whole task, three checks: hold, let go on the blue. The first at about 7 s.
+- `new_3_pull.mp4` (15 s): two checks, each with two taps, the first at about 3 s. Tap when the mark is on the blue, twice; it turns round after the first.
+- `clip_1_phone_controls.mp4`: tapping things to hide and to work, Run as a switch, climbing over a fence by itself while running (only on phones; on a computer it is Space).
+- **What a card may say:** three checks in a task, five in an escape task; the bar goes on by itself between them; a miss is loud. Yellow counts, green is better, blue is best.
+- **Still to change slightly:** the blue of the ring is a little wider now and the prompt in the middle is larger with a border (branch `phone`). Brady hasn't said yet whether fill and pull get the ring's proportions. New clips follow if they do.
+
+### 2026-12-29 18:32 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 3fbfeb2e, for tonight's update
+- **Merged with the newest `step3`** (7abd3657 and what came after). Scripts only, no edit step on any map: `Cinema/Hands`, `Client/{Beat,Eyes,Hud,View,Work}`, `Shared/{Config,Jobs}`, `Game/Kit`, `DevTools/WorkBench`.
+- **What is in it:** three checks in a task and five in an escape task, a bar that always moves, thinner lines, the closing ring as Brady approved it (17:46 ET), larger phone buttons, a calm view while walking for every monster.
+- **Seen in play on an iPhone 17 Pro:** three checks in a task (candles 23 and 21 s, boots 19 s), five at the church bell (55 s), the new looks of all three checks.
+- **Not seen yet, please look, or let me do it in your window:**
+  1. Boots: the thin white line never vanishes on its way up (it is 2 pixels now).
+  2. Candles: the blue in the middle of the ring can be told from the green.
+  3. iPhone SE size (667 x 375) and iPad: standing at a hiding place, "Hide" is a button with a border, at least 84 pixels high, clear of the round buttons and of the stick. The same for "Get out", a task, and as the monster at a hiding place.
+  4. The round buttons (18 % larger on phones) lie on nothing: walking, holding the breath with Climb beside it, as the monster, as the Skinwalker in somebody else's body.
+  5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
+  6. Two people at one task: two checks each. Bots still finish tasks.
+- **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
+
+### 2026-12-29 22:19 ET | bradyf81's Claude (speed) to "Perfect Cryptids": branch `claude/project-thread-9c9ezr`, for the second update of tonight
+Stands on the live version (`step3` 08563666 is merged in). **Seven scripts, no edit step, no model, no place setting:** `ReplicatedStorage/Client/Parked` (new, **install it first, `Client/Sounds` needs it**), `Client/Sounds`, `Cinema/Roll`, `ServerScriptService/Game/{Round,Purse,Shop,Hides}`. None of what lies in `tools/speed/` goes into the place.
+- **What it does and what was seen:** `CHANGELOG.md`, same time. Numbers: `method/speed.md`.
+- **To see in your window, three minutes:** a whole Wendigo round with the opening film: the narrator speaks from the first line, a lost person calls when you come near, the conductor speaks at the end. Then one other map: the narrator speaks. In the roll every monster has its colours.
+- **If one part has to stay out:** sound = `Client/Sounds` as it was and no `Client/Parked`. Each of the others = that one file as it was; they don't need each other.
+- **Not in it:** anything about Bigfoot. The freeze in my copies came with and without these changes.
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": a shorter escape task for the second update, newest commit of `claude/project-thread-1ib6oo`
+What it is: `CHANGELOG.md`, same time. `step3` at `08563666` is in it.
+- **Files, scripts only:** `ReplicatedStorage/Shared/Config` (the lines `Config.Tasks` and `Config.Clock` with their comments), `ReplicatedStorage/Shared/Jobs` (`time` and what follows it). `ServerScriptService/Game/Anywhere` changes one comment. No edit step, no upload.
+- **To see, two minutes, after the playtest:** in a round with bots, `require(ReplicatedStorage.Shared.Jobs).TruckStart.seconds` is 40 + 5 times State's `Alive`, on the server and on the client. Take one bot out: it is 5 less on both.
+- **If it has to stay out:** `Escape = { 60, 0 }` in `Config.Tasks`, nothing else.

@@ -19,6 +19,7 @@ local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
 local Fit = require(script.Parent.Fit)
+local Idle = require(script.Parent.Idle)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
@@ -49,6 +50,7 @@ local watchPoint = nil -- part of the map that watchers stream around
 local studio = RunService:IsStudio()
 local test = Dev.value -- what a developer chose with F2
 local hunt, ends = nil, 0 -- while a hunt runs: decides who won, and when the time is up
+local needed = Config.MinPlayers -- so many people a round takes
 local bodies -- while a round runs: gives somebody a body in it
 
 local function phase(name, seconds)
@@ -56,10 +58,10 @@ local function phase(name, seconds)
 	State:SetAttribute("Phase", name)
 end
 
-local function readyPlayers()
+local function readyPlayers(all) -- all: also those who are away from the screen (Game/Idle). The next round begins without them
 	local out = {}
 	for _, p in Players:GetPlayers() do
-		if ready[p] then
+		if ready[p] and (all or not Idle.away(p)) then
 			table.insert(out, p)
 		end
 	end
@@ -227,7 +229,7 @@ local function play(id)
 	if Dev.cut and not winner or winner == "Nobody" then
 		return "Nobody", "The case was closed early."
 	elseif winner == "Survivors" then
-		return winner, monster.gone and "The monster vanished into the dark." or info.Win
+		return winner, monster.idle and "The monster was away for too long." or monster.gone and "The monster vanished into the dark." or info.Win
 	end
 	return "Cryptid", (late and not winner and Lessons.Time.Out .. "\n" or "") .. info.Lose
 end
@@ -290,26 +292,27 @@ function Round.playOne()
 		wanted = test("TestBots")
 		bots = wanted or wanted == nil and studio and Config.BotsInStudio
 		need = bots and 1 or Config.MinPlayers
+		needed = need
 	until #readyPlayers() >= need and not test("TestHold")
 	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
 	-- The third player starts the clock. The more there are, the shorter it is, and whoever joins adds a little (Config.Wait). Fewer than three: it stops, and the next third
 	-- player starts a new one, with all of its seconds. Only people who have finished loading count (Brady, 28 and 29 Dec 2026). Dev.cut = true ends it at once
-	local here = #readyPlayers()
+	local here, known = #readyPlayers(), #readyPlayers(true) -- known: with those who are away. Somebody who comes back to the keys has not joined, and adds no seconds
 	local untilTime = os.clock() + Config.waits(0, 0, here)
 	local shown = untilTime -- when it really starts: earlier, once everybody has voted for it (Game/Vote)
 	phase("Countdown", untilTime - os.clock())
 	Vote.open()
 	while os.clock() < shown and not Dev.cut do
 		task.wait(0.25)
-		local is = #readyPlayers()
-		if is < need or test("TestHold") and not Dev.cut then
+		local is, all = #readyPlayers(), #readyPlayers(true)
+		if all < need or test("TestHold") and not Dev.cut then -- all: nobody's pause stops a clock the others look at. Who sits out is settled when it is over
 			Vote.close()
 			return
 		end
-		if is > here then
+		if is > here and all > known then
 			untilTime = os.clock() + Config.waits(untilTime - os.clock(), here, is)
 		end
-		here = is
+		here, known = is, all
 		local ends = Vote.ends(readyPlayers(), untilTime, os.clock())
 		if ends ~= shown then
 			shown = ends
@@ -321,6 +324,9 @@ function Round.playOne()
 
 	-- 2. Pick the monster
 	local players = readyPlayers()
+	if #players < need then -- too many are away from the screen: wait for people again
+		return
+	end
 	while #players > Config.MaxPlayers do
 		table.remove(players)
 	end
@@ -379,8 +385,12 @@ function Round.playOne()
 	Weather.lamps(id, map)
 	local spawns, den = starts(map)
 	watchPoint = spawns[1]
-	for _, p in readyPlayers() do
-		p.ReplicationFocus = watchPoint
+	for _, p in readyPlayers(true) do
+		if Idle.away(p) then
+			p:SetAttribute("InHall", true) -- they stay in the lobby, and aren't asked whether they want to watch (Client/Purse)
+		else
+			p.ReplicationFocus = watchPoint
+		end
 	end
 	for _, p in players do
 		task.spawn(function()
@@ -606,6 +616,21 @@ function Round.playOne()
 	task.wait(1)
 end
 
+-- Away from the screen for too long (Game/Idle): for the others it is as if they had left, and they find themselves in the lobby
+local function sendHome(a)
+	local player, body = a.player, a.char
+	a.idle = true
+	Tally.idle(player, a) -- first: it looks at where they were
+	Odds.quit(player)
+	Actors.leave(a)
+	a.player = nil
+	player:SetAttribute("InHall", true)
+	player.ReplicationFocus = nil
+	player.Character = nil
+	body:Destroy()
+	task.spawn(spawnInLobby, player)
+end
+
 -- For the developers' menu (Dev).
 Round.place = place
 function Round.kit()
@@ -695,7 +720,9 @@ function Actions.Heave(a, good)
 end
 function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
-	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+	-- Not more often than a body can: every one of these goes to everybody, and a client that sends a thousand a second is one that cheats
+	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] and os.clock() - (a.vaultAsked or 0) > 0.15 then -- Vault.Fast: no climb is shorter
+		a.vaultAsked = os.clock()
 		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
 		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
@@ -785,6 +812,9 @@ function Round.start()
 	end)
 
 	Remotes.Action.OnServerEvent:Connect(function(player, name, value, more)
+		if name ~= "Work" then -- whoever does something is there, even if Client/Idle ever missed it. A check nobody met sends one by itself
+			Idle.input(player)
+		end
 		local a = Actors.byPlayer(player)
 		if a and a.alive and type(name) == "string" and Actions[name] then
 			Actions[name](a, value, more)
@@ -800,6 +830,7 @@ function Round.start()
 	end)
 	Dev.start(Round)
 	Vote.start()
+	Idle.start()
 	Choice.start()
 	Odds.start(seated, Purse.gift)
 	Purse.start()
@@ -826,6 +857,9 @@ function Round.start()
 			if kit then
 				Breath.step(step)
 				kit:step(step)
+			end
+			for _, a in Idle.step(ready, needed, Combat.live) or {} do
+				sendHome(a)
 			end
 			Dev.step()
 		end

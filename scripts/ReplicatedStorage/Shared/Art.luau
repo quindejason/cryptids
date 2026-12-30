@@ -47,7 +47,7 @@ Art.Shop = {
 	Second = "rbxassetid://99107674782006",
 	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
-Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
+Art.Sold = { -- the finished picture of a card. What is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
 	Fireflies = "rbxassetid://117357178269883",
 	Grave = "rbxassetid://80826963935086",
 	Specimen = "rbxassetid://138055514914688",
@@ -63,6 +63,13 @@ Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures
 	Cast = "rbxassetid://125139164166374",
 	Lamps = "rbxassetid://86361676995230",
 	Ends = "rbxassetid://88001343728120",
+	-- and the earned coats, so that every monster's card is a finished picture (a ViewportFrame draws fur pale and full of dots)
+	RedYeti = "rbxassetid://128993572107538",
+	OldGrey = "rbxassetid://136322633967053",
+	Frozen = "rbxassetid://132103404604678",
+	Postcard = "rbxassetid://139527874421450",
+	Dust = "rbxassetid://139130511820291",
+	OldHide = "rbxassetid://106036716467394",
 }
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
@@ -152,7 +159,7 @@ Art.Clips = {
 	VaultSlow = { Cell = Vector2.new(448, 252), Across = 2, Frames = 48, Rate = 15, "rbxassetid://130910424328415", "rbxassetid://81591260592959", "rbxassetid://108776606034699", "rbxassetid://80512739164678", "rbxassetid://139313110275212", "rbxassetid://97451545538933" },
 	HideIn = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://86419730191479", "rbxassetid://117187281309552", "rbxassetid://80899386677355", "rbxassetid://76721132927775", "rbxassetid://99369519189481" },
 	HideBreath = { Cell = Vector2.new(448, 252), Across = 2, Frames = 48, Rate = 15, "rbxassetid://76740900662795", "rbxassetid://92271649267121", "rbxassetid://74584233163875", "rbxassetid://135908238394741", "rbxassetid://80349087817031", "rbxassetid://138247733851872" },
-	Flare = { Cell = Vector2.new(448, 252), Across = 2, Frames = 48, Rate = 15, "rbxassetid://126950819789578", "rbxassetid://129158968167261", "rbxassetid://130458895492971", "rbxassetid://98632405345639", "rbxassetid://76675022162660", "rbxassetid://82184533100161" },
+	Flare = { Cell = Vector2.new(448, 252), Across = 2, Frames = 28, Rate = 12, From = 4, Cut = 14, "rbxassetid://130458895492971", "rbxassetid://98632405345639", "rbxassetid://76675022162660", "rbxassetid://82184533100161" },
 	Power = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://80632986052911", "rbxassetid://139979599377608", "rbxassetid://103268121989653", "rbxassetid://96191946484323", "rbxassetid://139277177841444" },
 	Hunt = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://124865903898440", "rbxassetid://117455672740113", "rbxassetid://137199008209116", "rbxassetid://89400440798048", "rbxassetid://128265313996214" },
 }

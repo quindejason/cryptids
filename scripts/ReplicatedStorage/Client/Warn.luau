@@ -9,10 +9,12 @@
 --                    OutAt, HideAt        I have to come out of my hiding place then, and can hide again then
 --                    ChainAs, ChainUntil  Krampus and his chain: "Aimed" (he whirls it and looks about my way), "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
+-- And, for everybody and in the lobby too: that they are taken out in a moment because they press nothing (Client/Idle)
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Idle = require(script.Parent.Idle)
 
 local Warn = { shown = false }
 local Middle = Vector2.new(0.5, 0.5)
@@ -42,6 +44,7 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UINotifica
 -- So no sign may say "safe" or "he can't see you".
 -- icon, slash (a line through it: don't), color, edge (how strong the picture's edge is), sound, high (at the top from the start: what he does right now has to be seen)
 local Signs = {
+	Idle = { icon = "Person", color = View.Ember, edge = 0.3, head = "ARE YOU THERE?", sound = { "Spotted", 0.4 } }, -- its line: show()
 	Freeze = { icon = "Run", slash = true, color = View.Ember, edge = 0.42, head = "DON'T MOVE", line = "Stay still and you won't be marked", sound = { "LowHit", 0.22 } },
 	Still = { icon = "Run", slash = true, high = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "Stay still and you won't be marked" },
 	Caught = { icon = "Eye", color = Marked, edge = 0.5, head = "MARKED", line = "You moved. He sees you through walls", sound = { "Spotted", 0.5 } },
@@ -87,7 +90,8 @@ local function show(name)
 	icon.ImageColor3 = s.color
 	slash.Visible, slash.BackgroundColor3 = s.slash == true, s.color
 	ringLine.Color, head.TextColor3, fill.BackgroundColor3 = s.color, s.color, s.color
-	head.Text, line.Text = s.head, s.own and s.own[View.State:GetAttribute("Cryptid")] or s.line
+	local idle = name == "Idle" and (View.touch() and "Tap the screen" or "Press anything") .. (View.playing() and ", or you go back to the lobby" or ", or the round starts without you")
+	head.Text, line.Text = s.head, idle or s.own and s.own[View.State:GetAttribute("Cryptid")] or s.line
 	if before ~= "Freeze" and not (before == "Caught" and name == "Marked") then
 		size.Scale = 1.35
 		TweenService:Create(size, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -104,6 +108,10 @@ end
 
 -- Which sign, and how much of its time is left (1 to 0).
 local function pick(t)
+	local idle = Idle.left()
+	if idle then
+		return "Idle", idle / View.Config.Idle.Warn
+	end
 	local me, monster = View.char(), View.cryptid()
 	if not (View.playing() and View.role() == "Survivor") or me:GetAttribute("BeingKilled") or me:GetAttribute("Pulled") then
 		counted = false
