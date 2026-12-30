@@ -2899,3 +2899,7 @@ Brady, 29 Dec: "can you make it so all animatronic co admin get a free private s
 - **Joined:** `claude/shop-try-6fky0n` (db5afa7b: a pack costs less for whoever has some of it, F2 > Cosmetics), `claude/project-thread-67rmey` (8a37cd0e: the flare is thrown; Brady: "flare throw looks good"), `claude/project-thread-e6tvw7` (fac5c483: private servers for admins). The only clash was the table in `tools/README.md`, all rows are kept.
 - **Checked:** 18 scripts differ from the live version, all 18 compile, the Luau check finds nothing new. `Shared/Config` holds every line of the live version and one new block, `Config.Staff`, so nothing Brady saves in F2 > Balance is dropped. Read once more: who gets in by an invitation, and what a purchase of a cheaper pack gives.
 - **Not checked:** the three together in Studio, a round, a phone. The tests in `tools/` were run by their own threads, not again after joining.
+
+### 2026-12-30 00:35 ET | bradyf81's Claude (max quality) | Phones joined on `step3` for the next update
+**In the repo only, the live game and the shared place stay 753.** Branch `phone` at 7922dbf9: on phones a square says whether Krampus's chain will hit, and the call-outs and the choice of a face close when a chest, a task or a menu opens (that was open since 749). No clash with the shop, the flare throw or the admins' servers. In `Shared/Config` one switch differs, `Touch.Square = true`; no number of F2 > Balance does. The Luau check finds nothing new.
+- **Not checked:** all of it together in Studio.
