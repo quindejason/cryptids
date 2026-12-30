@@ -164,9 +164,11 @@ end
 local function roll(dt)
 	for _, s in screens do
 		local f = s.films[s.at]
-		s.wait = (s.wait or 0) + dt
-		if s.t > 0 or f.sheets[1].IsLoaded or s.wait > 4 then -- it begins with its first picture, however long that takes to come
+		local on = math.min(f.clip.Frames - 1, math.floor((s.t + dt) * f.clip.Rate)) // sheetOf(f.clip) + 1
+		if f.sheets[on].IsLoaded or (s.wait or 0) > 4 then
 			s.t += dt
+		else -- it waits on the picture it has until the next sheet is here, so a slow connection never shows an empty window
+			s.wait = (s.wait or 0) + dt
 		end
 		if s.t * f.clip.Rate >= f.clip.Frames + (#s.films > 1 and f.clip.Rate * 0.5 or 0) then -- the last picture stays half a second before the next film
 			s.at, s.t, s.wait = s.at % #s.films + 1, 0, 0

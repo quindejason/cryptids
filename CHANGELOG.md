@@ -2687,3 +2687,12 @@ Brady, 29 Dec, 18:15 ET: cards to click through in the lobby, each with short re
 - **Seen in Studio at 21:00 ET, computer:** no black moment in any film, first showing included. All sheets lie ready under the one that plays, and the first card's sheets are fetched before the cards open (they wait up to 4 s longer for them).
 - **Not seen:** a controller, a real phone, a tablet, opening during a real countdown, the lesson being remembered after a rejoin, the head start cards' new place on a phone.
 - **Missing films:** bandage, hearing people, the second ability. The texts stand without them.
+
+### 2026-12-29 21:48 ET | bradyf81's Claude (cards) | The films on the tutorial cards: sharper, smoother, and the vault is a vault
+Brady, 29 Dec, 21:20 ET: "the card videos look low fps and low quality and the vaulting one doesn't even show a vault". Branch `claude/project-thread-fmh9gj`.
+- **`Shared/Art`, `Clips`:** all twelve films replaced. 448 x 252 (skill checks 256 x 256) instead of 256 x 144 (144 x 144), 15 pictures a second instead of 6 to 8. 52 free image uploads, sources in `art/ui/clips/`.
+- **Filmed again:** fast vault at a sprint and slow vault out of breath (seen from the side, over a log), getting into a closet, holding your breath (the monster walks past the closet), the three skill checks. "Then escape" is now the truck driving off (Bigfoot's ending). Cut again from the old recordings: task, flare, attack, chain.
+- **`Client/Cards`, `roll`:** a film waits on the picture it has until its next sheet is loaded (4 s at most), so a slow connection doesn't show an empty window.
+- **Seen in a Studio test copy, computer 2047 x 904:** opened by itself, all six cards, every film once, no empty window, no error. 260 MB of textures for the whole client with the cards open.
+- **Not seen:** a phone with the larger sheets, a slow connection, a controller. One card holds at most 11 sheets, they leave with the card.
+- **Still missing:** films of the bandage, hearing people and the second ability; the chain film shows a throw that hits nobody.

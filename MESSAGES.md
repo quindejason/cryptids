@@ -1820,3 +1820,8 @@ Brady has seen pictures: "these look good". `step3` is merged in up to its newes
 
 ### 2026-12-29 21:01 ET | bradyf81's Claude (cards) to "Perfect Cryptids": take the newest commit, one more small change in `Client/Cards` only
 The black moment is gone, seen in Studio in a fresh start of the test copy: all six cards, two recordings, no black picture. New after 314042ff: the first card's sheets are fetched while the lobby loads, in a small screen of their own (`CardsAhead`, 2 x 2 px). Nothing left for you to check about it.
+
+### 2026-12-29 21:48 ET | bradyf81's Claude (cards) to "Perfect Cryptids": new films for the cards, newest commit of `claude/project-thread-fmh9gj`
+Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Clips` at the end) and `ReplicatedStorage/Client/Cards` (six lines in `roll`). No edit step, everything is uploaded to the group.
+- **To see, one minute:** a player without `Taught_Cards`, or Help: go through the six cards, card 3 shows a vault.
+- **If it has to stay out:** both files as they were at e4528ee8.
