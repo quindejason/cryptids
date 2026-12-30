@@ -2803,3 +2803,12 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **The snap was in the game, not only in the film:** a flash bent a monster double in 0.1 s. Now 0.38 s (`STAGGER` in `Client/Motion`), for every monster except Nessie and the Serpent. How long the stun lasts is the same.
 - **Files:** `Shared/Art` (Clips), `Client/Cards`, `Client/Motion`.
 - **Seen:** every picture of the four new films, the softer reaction on Krampus in Studio. The three scripts compile, `tools/lessons_test.py` 273 passed. **Not seen yet:** the reaction on the other monsters, a real phone, the memory in use with the new sheets.
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (phones)
+**The chain's square on phones is on, and the call-outs are clean.** Brady, 29 Dec 22:11: "give them an indicator of when the chain will hit and when it would miss", phones only.
+- **The first test was wrong, not only the square:** `WorkBench.still()` sends every loose bot 150 studs up. Never use it with `DevTools/ChainBench`.
+- **It says Hit only if the chain hits now and 0.14 s later** (`AHEAD` in `Client/Chain`): the server is a little ahead of the screen. Before that, people running sideways were promised hits that missed.
+- **Measured, `B.aim(.., { touch = true, steady = true, lead = 0.5 })`, 50 throws at bots, 49 counted:** right 44 times. "Hit" 36 times, 32 hit. "Miss" 13 times, 11 missed. All five wrong ones ran sideways; standing or running away it was always right. A stricter margin (`SLIM` 0.55) made "Hit" right 25 of 26 times, but called 11 of 29 hits and misses wrongly a miss, so it stays at 0.35.
+- **The throw itself is as before.** `Config`, Krampus, `Touch.Square = false` brings back the brackets alone.
+- **Call-outs on a phone:** the round buttons and the item line go away while they are open, only Call stays, which closes them.
+- **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7. No script errors. **Not tested:** a real phone with a real connection, real players who turn.
