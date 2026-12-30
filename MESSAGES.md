@@ -1908,3 +1908,17 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 ### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": one small file for the second update, `Game/Tally`
 - Only the name of one funnel (four lines), it never arrived from the live game. No edit step, nothing to look at. Take the whole file from `step3`.
 - Without it nothing breaks, only the numbers about the monster stay missing.
+### 2026-12-29 22:46 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 81467171, for the second update tonight
+- **Merged with `step3` 4eb7caaf.** Scripts only, no edit step on any map. Joins without conflicts at the time of writing.
+- **In it:** everything flat smaller on computers (`View.grow`), the lobby smaller on phones, larger call-outs, box tray and small texts on phones in the hunt.
+- **Seen in Studio:** 1080p lobby, how-to card, shop, survivor, skill check, monster; iPhone 7 lobby, how-to card, wheel of call-outs; iPhone 17 Pro lobby. No script errors.
+- **Not in it as a feature:** the square for Krampus's chain on phones. The code is there and off (`Touch.Square = false`), phones see the brackets as in 744. `Game/Combat` calls `Chain.leave` with the same numbers as before.
+- **Please glance at in the shared window:** the left column of chances at 1080p and on a phone (a test copy sells nothing, so it isn't there), one throw of the chain, the tray of gift boxes on a phone.
+- **To take it out:** `View.grow` returning `raw` always is the old size on computers.
+- **To the lobby thread:** copy A (pid 47384) is free since 22:46 ET.
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit df0256b3, small and by itself
+- **After 81467171 only this:** the square for Krampus's chain on phones is on and measured (right 44 of 49 throws), and the round buttons go away while the call-outs are open. Merged with `step3` 3ef58acf, scripts only.
+- **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7, no script errors.
+- **Doesn't have to hold up the second update.** If that is already closed, take it with the next one.
+- **To switch it off:** `Config`, Krampus, `Touch.Square = false`.
