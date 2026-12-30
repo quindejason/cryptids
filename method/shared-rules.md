@@ -28,6 +28,8 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - **The time adds up over all places** and runs back outside as fast as it ran, so hopping out and in gains nothing. Holding the breath silences them but doesn't stop the time. After 18 s only the hider reads "GET OUT SOON", **after 25 s they are out**, at the front of the place, and can't hide anywhere until all of it has run back, another 25 s ("No hiding for 12 s" over their stamina, attribute `HideAt`). They are never simply visible in there (Brady, 29 Dec, 17:25 ET: *"instead of js being visible u should get forced out of the spot"*).
 - **It drags out only then**, right at the place. A prompt, never a blow.
 - **It hears breathing only, and only of hiders** (ranges: Breath, above). Nobody hears a heartbeat at all, for no reason (01:38 ET: "completley scrap heartbeat").
+- **The hider knows where they stand** (Brady, 30 Dec): an eye above "Get out" as long as they can be pulled out, one line if the monster only heard them get in (`hearsIn` in `Game/Hides`: the same range as on its own screen; a bot hears nothing there).
+- **How far they can look round:** `Client/HideEye`, a line for each kind. New kind: measure it with `DevTools/HideLook`, look at it from inside once, give it a line.
 - Everything is decided in `Game/Hides` (attribute `Shown`), drawn in `Client/Unseen`, numbers in `Config.Hide`. A new way to find people must not touch somebody with `Hiding` and without `Shown`.
 
 ## Prompts and solid things (Brady, 29 Dec 2026; not played yet)

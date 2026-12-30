@@ -18,7 +18,7 @@ local Peek = {
 	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Costume = { 1.45 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
 	Chest = { top = -0.18, back = -0.55 }, -- right behind the rim, or you see the lining
-	Tomb = { top = 0.05 },
+	Tomb = { top = -0.02, back = -0.5 }, -- close behind the gap and a hand below the lid. Nearer to it (until 30 Dec 2026) the camera cut through the stone and one saw right through it
 	-- Eyes over the rim, or there is nothing but clay and iron all round (30 Dec 2026: from the jar one saw half of the picture, from the ore cart and the bus's hold nothing at all)
 	Jar = { top = 0.5, back = 0 }, OreCart = { top = 0.3, back = 0 },
 	Well = { top = 1.15, back = 0.5, side = 0.8 }, -- beside the bucket. In the middle the eyes were inside of it
