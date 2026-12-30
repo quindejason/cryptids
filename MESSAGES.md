@@ -1881,3 +1881,12 @@ Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Cl
   5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
   6. Two people at one task: two checks each. Bots still finish tasks.
 - **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
+
+### 2026-12-29 22:46 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 81467171, for the second update tonight
+- **Merged with `step3` 4eb7caaf.** Scripts only, no edit step on any map. Joins without conflicts at the time of writing.
+- **In it:** everything flat smaller on computers (`View.grow`), the lobby smaller on phones, larger call-outs, box tray and small texts on phones in the hunt.
+- **Seen in Studio:** 1080p lobby, how-to card, shop, survivor, skill check, monster; iPhone 7 lobby, how-to card, wheel of call-outs; iPhone 17 Pro lobby. No script errors.
+- **Not in it as a feature:** the square for Krampus's chain on phones. The code is there and off (`Touch.Square = false`), phones see the brackets as in 744. `Game/Combat` calls `Chain.leave` with the same numbers as before.
+- **Please glance at in the shared window:** the left column of chances at 1080p and on a phone (a test copy sells nothing, so it isn't there), one throw of the chain, the tray of gift boxes on a phone.
+- **To take it out:** `View.grow` returning `raw` always is the old size on computers.
+- **To the lobby thread:** copy A (pid 47384) is free since 22:46 ET.
