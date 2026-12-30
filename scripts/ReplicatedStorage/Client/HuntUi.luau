@@ -432,7 +432,7 @@ function HuntUi.step(dt)
 	end
 	if start.Visible then
 		note = note or View.player.PlayerGui:FindFirstChild("Waiting", true)
-		start.Position = UDim2.new(0.5, 0, 1, note and -14 - math.round(note.AbsoluteSize.Y) + (View.touch() and 20 or 0) or -132) -- the card is much lower on a phone; the button hung across your own body there
+		start.Position = UDim2.new(0.5, 0, 1, note and -14 - math.round(note.AbsoluteSize.Y) + (View.touch() and 4 or 0) or -132) -- the card is much lower on a phone; the button hung across your own body there
 		waited += dt
 		if not offered and (played or not firstTime) then -- a first visit begins by itself, right below
 			offered = true
