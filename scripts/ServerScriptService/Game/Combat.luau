@@ -264,7 +264,8 @@ local function startKill(c, s)
 	end)
 end
 
--- The Skinwalker's round: the others hear of it after a while, or as soon as it drops that face. If nobody is left, there is nobody to keep it from.
+-- The Skinwalker's round: the others hear that somebody is missing after a while, or as soon as it drops that face, and never who (Brady, 30 Dec 2026, 15:23 ET: "remember in skinwalker mission
+-- to not tell you who went missing so the skinwalker can impersonate them"). The names come with the results. If nobody is left, there is nobody to keep it from.
 function Combat.tell(c, s, late)
 	s.late = true
 	for _, a in { c, s } do
@@ -281,7 +282,7 @@ function Combat.tell(c, s, late)
 		if Combat.live then
 			for _, a in Actors.list do
 				if a.player and a ~= c and a ~= s then
-					Effect:FireClient(a.player, "Killed", nil, s.name)
+					Effect:FireClient(a.player, "Killed", nil)
 				end
 			end
 		end

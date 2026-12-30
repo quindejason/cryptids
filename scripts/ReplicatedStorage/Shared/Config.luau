@@ -110,14 +110,16 @@ Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
 -- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), or it heard them (Knows seconds).
--- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+-- Dragging out does no harm, but whoever reacts gets the hit: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor staggers, at Pace of their speed,
+-- and can't climb, hide or throw anything. (Brady, 30 Dec 2026, 14:17 ET: "its a good way to escape the monster by hiding when its right behind u and then letting it drag u out and running away, so it
+-- should be way harder to get away after getting dragged out". And 14:21 ET: "make the player stagger 1.5 but make the monster be able to hit again after 1s". All from the moment it lets go of them, Drag.Hit. Until then 1.4, 1.2 and 0.4.)
 -- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
 -- see a hider at all, in no place (Client/Unseen). Long: after so many seconds they have to come out. Warn: so many before that they are told. Fades: outside, the time runs
 -- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it. Whoever had to come out can't hide anywhere until all of it has run back
 -- (Brady, 29 Dec 2026, 17:25 ET: "after 7 seconds ur forced out of the hiding spot and u can't hide again until it resets like before, but instead of js being visible u should get forced out").
 -- 25 / 16: all of it is back after 16 s (Brady, 29 Dec 2026, 18:50 ET: "Lower the can't hide Time to 16s"; 25 s before)
 -- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 25 / 16, Far = 30, Front = 0.5,
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1, Slow = 0, Stumble = 1.5, Pace = 0.12, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 25 / 16, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides

@@ -203,7 +203,7 @@ function Vault.step(dt)
 	local root = char and char.PrimaryPart
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local can = root and hum and not going and not Eyes.shot and View.playing() and View.role() == "Survivor" and not View.menu and not View.tapping and not root.Anchored
-		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
+		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled") or (char:GetAttribute("Staggers") or 0) > workspace:GetServerTimeNow())
 	if not can then
 		seen, front, gui.Enabled, rail.CanCollide, View.aside = nil, nil, false, false, nil
 		pushed = 0

@@ -69,7 +69,7 @@ function Hides.new(kit)
 				action = "Hide", object = h.name, hold = 0.2, range = range, off = off, extra = true,
 				why = why,
 				can = function(a)
-					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
+					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained and not Actors.staggers(a)
 				end,
 				done = function(a)
 					self:enter(h, a)
@@ -568,7 +568,8 @@ function Hides:rip(h, c)
 		end
 		c.root.CFrame = o.back
 		self:leave(a, o.out)
-		a.slowUntil = math.max(a.slowUntil or 0, os.clock() + H.Stumble)
+		a.staggers = os.clock() + H.Stumble
+		a.char:SetAttribute("Staggers", workspace:GetServerTimeNow() + H.Stumble) -- no climbing (Client/Vault)
 		c.slowMissUntil = math.max(c.slowMissUntil or 0, os.clock() + H.Slow)
 	end)
 	return true
