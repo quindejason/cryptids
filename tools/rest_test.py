@@ -1,6 +1,6 @@
 """Speeds, pauses and cooldowns of the six monsters by survivors, from Shared/Config as it is in scripts/ and as it was in another commit, without Studio:
-python3 tools/rest_test.py [old commit, 556b662a = version 744]   (needs `luau` in the PATH). a9e8270e is version 722, whose speeds and pauses have to be the ones of today."""
-import subprocess, sys, tempfile, pathlib, json
+python3 tools/rest_test.py [old commit, 556b662a = version 744]   (needs `luau` in the PATH). a9e8270e is version 722, whose pauses have to be the ones of today."""
+import subprocess, sys, tempfile, pathlib, json, re
 R = pathlib.Path(__file__).resolve().parent.parent
 P = "scripts/ReplicatedStorage/Shared/Config.luau"
 STUB = """
@@ -34,7 +34,21 @@ print("speed, slow after a hit, next hit after, first ability, second ability: o
 for (id, n), r in new.items():
     o, was = old[id, n], v722[id, n]
     print(f"{id:9}{n}  " + "   ".join(f"{a:5.2f} > {b:5.2f}" for a, b in zip(o[:5], r[:5])) + f"   {r[5]}, {r[6]}")
-    assert r[:3] == was[:3], (id, n, "not the speeds and pauses of 722", was)
+    assert r[1:3] == was[1:3], (id, n, "not the pauses of 722", was)
     assert r[3] <= o[3] + 1e-6 and r[4] <= o[4] + 1e-6, (id, n, "a cooldown got longer")
     assert n < 3 or r[3] < new[id, n - 1][3] and r[4] < new[id, n - 1][4], (id, n, "not shorter with one more")
-print("speeds and pauses are those of 722, no cooldown is longer than before, every further survivor makes them shorter")
+# Brady, 30 Dec 2026: everybody's average is El Silbon's speed, 80 % on foot and 20 % with what makes them faster
+text = (R / P).read_text()
+def of(id, pattern):
+    at = [m.start() for m in re.finditer(rf"\n(\t|Config\.Cryptids\.){id} = {{", text)][-1]
+    return float(re.search(pattern, text[at:], re.S)[1])
+SPEED = r"\n\t+Speed = ([\d.]+)"
+foot = {id: of(id, SPEED) for id in ("Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "Double")}
+mean = {id: v for id, v in foot.items()}
+mean["Wendigo"] += 0.2 * of("Wendigo", r'Name = "Hunger".*?Add = ([\d.]+)')
+mean["Yeti"] = 0.8 * foot["Yeti"] + 0.2 * of("Yeti", r'Name = "Snow Burrow".*?Speed = ([\d.]+)')
+lunge = [of("Double", rf'Name = "Lunge".*?\b{k} = ([\d.]+)') for k in ("Far", "Air", "Windup", "Cooldown")]
+mean["Double"] += (lunge[0] - foot["Double"] * (lunge[1] + lunge[2] / 2)) / lunge[3] # half of the wind-up counts as lost
+print("on foot:", foot, " average:", {id: round(v, 2) for id, v in mean.items()})
+assert all(abs(v - foot["ElSilbon"]) < 0.06 for v in mean.values()), mean
+print("everybody's average is El Silbon's speed, pauses are those of 722, no cooldown is longer than before, every further survivor makes them shorter")
