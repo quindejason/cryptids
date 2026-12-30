@@ -478,6 +478,129 @@ Row 2: person pulling over a tall wooden shelf that is tipping; rolled bandage w
 DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
 ```
 
+## 10. Four new thumbnails: YOU are the hunter (29 Dec 2026, **waiting for Brady's pictures**)
+Brady, 29 Dec 2026: *"research the most effective Roblox thumbnails, especially games like ours, and then give me like 4 more prompts for ChatGPT"*. For ads and for the page. All four are clearly different from the five on the page: no tubes, no mirror, no split picture, no question.
+
+### What the research says (looked up 29 Dec 2026, 20:45 to 21:00 ET)
+**Measured or written down by Roblox**
+- Several active thumbnails beat one: on average 8.5 % more qualified plays from the home page, for some games 50 %. 2 to 5 can be active. Keep several on, don't pick one winner, change them with an update ([Roblox: Thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails)).
+- Nothing important at the bottom, the player count can cover it (same page).
+- Ads: up to 25 thumbnails in one campaign, shown evenly, with numbers for each picture. The goal "All plays" is the one Roblox names for testing a thumbnail. It aims to review an ad within 24 hours; uploads to the asset library usually take up to 48 ([Roblox: Ads Manager](https://create.roblox.com/docs/production/promotion/ads-manager)).
+- Not allowed in thumbnails: heavy bloodshed, violent contact, guns pointed at anybody, "horrifying characters" (disfigured, exposed organs, bleeding eyes, open wounds), gambling in use, a roulette wheel with a ball too. The picture has to show the game as it is (Thumbnails page). Ads: no deceptive claims, no extreme violence, no button-like icons that don't work, English only ([Advertising Standards](https://en.help.roblox.com/hc/en-us/articles/13722260778260-Advertising-Standards)).
+- From YouTube, not Roblox, read second hand: over 300,000 successful videos of 2025, thumbnails with and without a face did about equally well, several faces did better than one ([Search Engine Journal](https://www.searchenginejournal.com/do-faces-help-youtube-thumbnails-heres-what-the-data-says/563944/)).
+
+**Seen, not proof** (up to three pictures each of 31 games on Roblox, players at that moment; players don't come from the picture alone)
+- **The closest and strongest: THE BLEAK** (73,659 playing, one player hunts up to nine others). Two of its three pictures are seen through the **monster's own hands** in a corridor, people in bright orange run from them. That is the reason why 10a comes first. Its "CLICK TO GRAB" labels are not for our ads: button-like icons that don't work are against the ad rules.
+- **Our own experience:** Brady's FNAF Company pictures "did very well on ads": dark, first person with a flashlight, one huge tilted face, one color mood. So the dark El Silbón in the corn (`game/thumbnail3_el_silbon_corn.jpg`) belongs into the same test.
+- The big old names can afford mood and a logo: Forsaken (63,274), DOORS (11,712), The Mimic (3,202), Pressure (1,635). People know them already. We are not known, so our picture has to explain the game.
+- Smaller or newer games of our kind explain it in one look, and many are bright: untitled monkey game (38,829) shows the **monster's own hands** reaching for a screaming player; Mouse Hide & Seek (39,144) shows one huge hunter and one tiny prey and changes only the prey between its pictures; MM2 of The Monsters (13,978) a giant monster over a crowd of scared Roblox faces; Fatal Baboons (11,565) says BE THE MONSTER; Who is the killer? (8,649) says YOU ARE KILLER with a red arrow.
+- THATS NOT AUNTIE (39,841) and Horror Stories (57,437): one realistic, close face in the dark works too. That is what our corn picture does.
+- Survive the Monster Roulette (425) shows Krampus in a tube room with "WHO IS NEXT?". It looks like our tube pictures. One more reason for something else than tubes.
+- Brightness, measured: the middle of 30 first pictures (without THE BLEAK) is 24 of 100, 13 of our 15 ad pictures are between 10 and 18. Dark is no mistake (99 Nights, 186,896 players: 11), but all of ours look alike in a row, so a test between them teaches little. Two of the new ones are bright on purpose.
+
+**Opinion, found everywhere and without numbers:** few words, one idea, strong contrast, faces. Blogs that promise "what the data shows" had no data in them.
+
+### How to use
+A **new ChatGPT chat for each prompt**, with its one reference picture attached. The four are in the project's library, folder `cryptids-ads/prompts-2026-12-29/`: `ref-1-hands.jpg`, `ref-2-you-vs-7.jpg`, `ref-3-behind-him.jpg`, `ref-4-nobody-knows.jpg`. On top our monster and its map, below the Roblox players of our earlier pictures.
+
+**Test:** all four next to today's five and the corn picture in one campaign with the goal "All plays", judged by cost per play and play time, not by clicks alone. If only one can be made first: number 1.
+
+### 10a. YOU'RE THE MONSTER (test this first)
+Why: the only one where nobody can miss who the viewer is, and pulling somebody out of a closet is a real move in the game. El Silbón.
+```
+Make a wide 16:9 thumbnail, 1920x1080, for my Roblox horror game. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+Use the attached picture as reference. Top row: my monster El Silbón, his bony hand, his face. Bottom row: how my players look, blocky Roblox characters with square heads and simple drawn faces. Copy the design of the hands, sleeves, straw hat and players exactly. Do not copy the red tubes or the backgrounds.
+
+ONE IDEA: the viewer IS the monster and has just found a player who was hiding.
+
+SCENE, seen through El Silbón's own eyes: he has just pulled open the two doors of an old wooden closet. His two huge, long, bony hands with torn, dirty linen sleeves come in from the lower left and lower right corners, very close to the camera, fingers curled around the edges of the open doors. The ragged brim of his straw hat hangs into the picture as a dark curved edge along the very top. Inside the closet, exactly in the middle, a blocky Roblox player with a red beanie and a dark jacket is pressed against the back wall between hanging clothes. Huge scared eyes, mouth wide open, hands up in front of the chest. The player looks straight at us. A dropped flashlight on the closet floor lights the player from below.
+
+TEXT: one line across the top, over the dark hat brim, very large, bold condensed capitals: YOU'RE THE MONSTER. The word YOU'RE is red, the rest white, thin black outline. Exactly this spelling, no other text.
+
+COMPOSITION: the player's face is the brightest thing and about a third of the picture's height. The hands are the largest thing and frame the picture left and right. They do not touch the player. Nothing important in the lowest sixth. It must be understood at 200 pixels wide: two monster hands, one scared face.
+
+LIGHT AND COLOR: inside of the closet bright, warm orange and yellow. Doors and hands darker, with a cold blue rim of moonlight. The middle of the picture must be bright, not gloomy.
+
+STYLE: realistic, film-like materials and light, very sharp. The player stays a simple blocky Roblox figure.
+
+DO NOT include: the monster's face, blood, wounds, bones, weapons, other people, a game interface, buttons, arrows, logos, watermarks.
+```
+
+### 10b. YOU VS 7
+Why: "one against all" with many scared faces, and the brightest and most colorful of the set. True to the game: up to 8 players, one is the monster. Krampus, still in season.
+```
+Make a wide 16:9 thumbnail, 1920x1080, for my Roblox horror game. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+Use the attached picture as reference. Top left: my monster Krampus from the front, side and back. Top right: his snowy Alpine village. Bottom row: how my players look, blocky Roblox characters with square heads and simple drawn faces. Copy Krampus and the player style exactly. Do not copy the red tubes.
+
+ONE IDEA: the viewer is the monster, alone against seven players.
+
+SCENE: the camera stands low behind Krampus and looks over his shoulder. We see him from behind, huge, from the waist up, on the left third of the picture: big curved ram horns, shaggy dark fur, the woven basket on his back, one clawed hand hanging at his side with a loose iron chain. In front of him, in the village square, exactly seven blocky Roblox players stand crowded together in the snow and stare up at him. Every face can be seen. Each reacts differently: one screams, one covers the eyes, one grabs the neighbor, one points at him, one is about to run, one hides behind another, one holds a flashlight with a shaking hand. Hair and jackets all different and strong in color: red beanie, yellow jacket, blue hoodie, green coat, orange scarf, purple jacket, pink hat. Behind them a big Christmas tree full of warm lights, snowy wooden houses with glowing windows, strings of lamps.
+
+TEXT: at the top right, very large, bold condensed capitals in one line: YOU VS 7. The word YOU is red, the rest white, thin black outline. Exactly this spelling, no other text.
+
+COMPOSITION: Krampus is a dark shape three times as tall as the players, his horns stay under the top edge. The seven faces form a bright, colorful group in the middle and on the right, as large as possible. Nothing important in the lowest sixth. It must be understood at 200 pixels wide: one giant dark back with horns, a crowd of scared faces.
+
+LIGHT AND COLOR: a bright snowy evening, deep blue sky, warm golden light from the tree and the windows on the players' faces, clean white snow. This is a BRIGHT picture, only Krampus is dark, with a warm golden rim of light.
+
+STYLE: realistic, film-like materials and light, very sharp. The players stay simple blocky Roblox figures.
+
+DO NOT include: blood, wounds, weapons, anybody being touched or caught, Santa Claus, a game interface, arrows, logos, watermarks. Not more and not fewer than seven players.
+```
+
+### 10c. YOU'RE BEHIND HIM
+Why: the viewer knows something the player doesn't, that makes you want to know what happens next. The big bright face of our best picture, now with a story and with you as the hunter. El Silbón.
+```
+Make a wide 16:9 thumbnail, 1920x1080, for my Roblox horror game. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+Use the attached picture as reference. Top row: my monster El Silbón, whole body, his face, the man in motion with his sack. Bottom row: how my players look, blocky Roblox characters with square heads and simple drawn faces. Copy the monster's face, hat, clothes and the player style exactly. Do not copy the red tubes or the yellow arrow.
+
+ONE IDEA: the monster shares a secret with the viewer: he is right behind a player who has no idea.
+
+SCENE: a corn field at night under an enormous full moon. On the left, close to the camera, a blocky Roblox player with short blond hair and a bright blue hoodie walks toward the left edge. He is seen from the side, relieved, with a small smile, and shines his flashlight into the corn on the left, the wrong way. Right behind him, on the right, El Silbón bends down out of the corn, enormous. His face is turned to US, not to the player: wide straw hat pushed up so that both glowing yellow eyes can be seen, crooked grin with few teeth. He holds one long bony finger upright in front of his lips, as if asking us to be quiet. The sack hangs over his shoulder.
+
+TEXT: at the top, one line, very large, bold condensed capitals: YOU'RE BEHIND HIM. The word YOU'RE is red, the rest white, thin black outline. Exactly this spelling, no other text. The text must not cover the hat or the eyes.
+
+COMPOSITION: El Silbón's face with the finger is the largest and brightest thing, right of the center, about half of the picture's height. The player's head is about half as large. There is a small clear gap between them, they do not touch. Nothing important in the lowest sixth. It must be understood at 200 pixels wide: a grinning giant with a finger on his lips, a small player who doesn't see him.
+
+LIGHT AND COLOR: strong golden moonlight, the moon as a huge pale yellow disc directly behind the straw hat, golden edges on hat and corn, the sky a clear deep teal, the blue hoodie as the only other strong color. The face is clearly lit from the front, never lost in the shadow of the hat.
+
+STYLE: realistic, film-like materials and light, very sharp. The player stays a simple blocky Roblox figure.
+
+DO NOT include: blood, wounds, weapons, bones, a third person, a game interface, arrows, logos, watermarks.
+```
+
+### 10d. NOBODY KNOWS IT'S YOU
+Why: a picture to search, people stop to find the one who is wrong. Shows the disguise, which none of our pictures shows. The Skinwalker, warm colors. The riskiest one: the detail must be big enough on a phone.
+```
+Make a wide 16:9 thumbnail, 1920x1080, for my Roblox horror game. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+Use the attached picture as reference. Top left: my monster the Skinwalker, look at his long grey arms and thin fingers. Top right: the small-town fair where the game takes place. Bottom row: how my players look, blocky Roblox characters with square heads and simple drawn faces. Copy the arm and the player style exactly. Do not copy the red tubes.
+
+ONE IDEA: five people pose together, one of them is the monster in disguise, and it is the viewer.
+
+SCENE: an autumn fair at dusk, wooden stalls with red and white striped awnings, strings of colorful lamps. Five blocky Roblox characters stand side by side facing the camera like in a group photo, shoulder to shoulder, seen from the knees up. The two on the left and the two on the right laugh happily and hold up small glowing lanterns. The one exactly in the middle wears a red beanie and a dark jacket and has the same simple drawn smile, but a little too wide, and both eyes are plain glowing white circles. From the middle one's right sleeve hangs a much too long, thin, grey, bony arm with very long fingers, reaching down in front of the jacket to the knees. The other four have not noticed anything.
+
+TEXT: at the top, one line, very large, bold condensed capitals: NOBODY KNOWS IT'S YOU. The word YOU is red, the rest white, thin black outline. Exactly this spelling, no other text.
+
+COMPOSITION: five large heads in one row across the whole width, all equally tall, faces in the middle of the picture's height. The middle one stands half a step in front. The long grey arm is clearly lit against the dark jacket. Nothing important in the lowest sixth. It must be understood at 200 pixels wide: four happy friends and one with white eyes and a monster arm.
+
+LIGHT AND COLOR: a BRIGHT, warm, cheerful picture, golden and orange lamp light on all faces, purple and orange evening sky, strong clothes: blue hoodie, yellow jacket, green coat, pink sweater. Only the middle one is lit a little colder and paler.
+
+STYLE: realistic, film-like materials and light, very sharp. All five stay simple blocky Roblox figures, only the arm is realistic.
+
+DO NOT include: the monster's real face, a second monster, a scary shadow on a wall, blood, wounds, torn skin, weapons, a game interface, arrows, logos, watermarks. Exactly five characters.
+```
+
+### If a picture isn't right, paste one of these
+- `Same picture, but much brighter: raise the light on the faces, keep only the monster dark.`
+- `Same picture, the text must read exactly: ... and nothing may cover it.`
+- `The monster no longer looks like my reference. Same scene, go back to its exact design.`
+- `The players look like real people. Make them blocky Roblox characters with square heads and simple drawn faces.`
+
+**Before it goes up:** look at it 200 pixels wide, read the spelling, count the players, and check that nobody is touched or bleeding.
+
 ## Old drawings for the legends (optional, 29 Dec 2026)
 For the first leaf of the case files ([`CASE-FILE-LEGENDS.md`](CASE-FILE-LEGENDS.md)): how people pictured each one, as an old print. One picture gives all six. Attach nothing.
 ```

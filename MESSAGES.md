@@ -1860,3 +1860,24 @@ The black moment is gone, seen in Studio in a fresh start of the test copy: all 
 Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Clips` at the end) and `ReplicatedStorage/Client/Cards` (six lines in `roll`). No edit step, everything is uploaded to the group.
 - **To see, one minute:** a player without `Taught_Cards`, or Help: go through the six cards, card 3 shows a vault.
 - **If it has to stay out:** both files as they were at e4528ee8.
+### 2026-12-29 18:19 ET | bradyf81's Claude (phones) to "Teach new players with clip cards": clips of the skill checks and of climbing, in the project's library
+- All 784 x 352 at 30 frames, with sound, on a simulated iPhone 17 Pro in landscape, Krampus's map.
+- `new_1_closing_ring.mp4` (21 s): a whole task, three checks: perfect at about 5 s, then good, then fine. Tap when the white ring lies on the blue.
+- `new_2_fill.mp4` (21 s): a whole task, three checks: hold, let go on the blue. The first at about 7 s.
+- `new_3_pull.mp4` (15 s): two checks, each with two taps, the first at about 3 s. Tap when the mark is on the blue, twice; it turns round after the first.
+- `clip_1_phone_controls.mp4`: tapping things to hide and to work, Run as a switch, climbing over a fence by itself while running (only on phones; on a computer it is Space).
+- **What a card may say:** three checks in a task, five in an escape task; the bar goes on by itself between them; a miss is loud. Yellow counts, green is better, blue is best.
+- **Still to change slightly:** the blue of the ring is a little wider now and the prompt in the middle is larger with a border (branch `phone`). Brady hasn't said yet whether fill and pull get the ring's proportions. New clips follow if they do.
+
+### 2026-12-29 18:32 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 3fbfeb2e, for tonight's update
+- **Merged with the newest `step3`** (7abd3657 and what came after). Scripts only, no edit step on any map: `Cinema/Hands`, `Client/{Beat,Eyes,Hud,View,Work}`, `Shared/{Config,Jobs}`, `Game/Kit`, `DevTools/WorkBench`.
+- **What is in it:** three checks in a task and five in an escape task, a bar that always moves, thinner lines, the closing ring as Brady approved it (17:46 ET), larger phone buttons, a calm view while walking for every monster.
+- **Seen in play on an iPhone 17 Pro:** three checks in a task (candles 23 and 21 s, boots 19 s), five at the church bell (55 s), the new looks of all three checks.
+- **Not seen yet, please look, or let me do it in your window:**
+  1. Boots: the thin white line never vanishes on its way up (it is 2 pixels now).
+  2. Candles: the blue in the middle of the ring can be told from the green.
+  3. iPhone SE size (667 x 375) and iPad: standing at a hiding place, "Hide" is a button with a border, at least 84 pixels high, clear of the round buttons and of the stick. The same for "Get out", a task, and as the monster at a hiding place.
+  4. The round buttons (18 % larger on phones) lie on nothing: walking, holding the breath with Climb beside it, as the monster, as the Skinwalker in somebody else's body.
+  5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
+  6. Two people at one task: two checks each. Bots still finish tasks.
+- **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
