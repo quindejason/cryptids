@@ -3143,3 +3143,14 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 - **Low and fast:** the bursts of speed (hurt +8, rescued +6, `a.mods`) were added to the crouching speed too: 14.5 studs a second while low. Now a burst gets them up once, and whoever crouches again meanwhile creeps at 6.5. `Game/Actors`, the loop over `a.mods`.
 - **Tested in Studio** on flat ground without a map, four figures, old beside new, the real `Game/Actors` and `Client/Gait`: creeping 6.5; sprint gets them up within 0.25 s; crouching out of a sprint 6.5 after 0.15 s; hurt while crouching: up, 18.5; crouching again in the burst: 6.5. **Outside Studio** (`survivor/test`, works again with today's `Gait`; new scenes `low`, `lowstairs`, `lowslope`): no sliding feet and none in the ground on the flat, four body types.
 - **Not tested:** the last change (steps 3.9 studs a stride instead of 3.3, so they don't patter) only outside Studio; a whole round, real players, the lamp in the hand on a map, own first person view. Stairs: a leg can miss its step by up to 0.24 studs, before it was 0.54.
+
+### 2026-12-30 14:55 ET | bradyf81's Claude (bot hunt) | version 785 saved, "Good to publish: 36", not live
+- **In the shared place** on top of 784 (checked first that its 21 scripts were still those of 784, and afterwards that they are those of `botwalls`). Brady publishes. No Balance number and no map changed.
+- **What it adds:** the bot and walls (entry of 14:15); F2 > Cosmetics; `crouch`; and for the hunt while you wait:
+  - **First hunt in Brady's order** (30 Dec, 14:12 ET: "have them count, and then when they go over to the bot the bot starts running in a straight line ... js barely outrunning you so you're prompted to use chilling whistle"; "super easy"): attack and whistle only when it is their turn; she runs ahead at his pace; whistle and first hits are forgiving in this hunt only.
+  - **Ending:** whistle in the dark, four monsters, "Who's Hunting You Tonight?", a glide into the lobby. Can be skipped, stops when a round begins.
+  - **"Hunt while you wait" on paper** (Brady, 14:07 ET: "integrated better into the ui"), the lesson cards too.
+  - **A maize field as the edge** (Brady ran into the unseen one beside a grave and took it for a bug). Tasks, hiding places and chests at the edge or beyond are left out.
+- **Fixed on the way:** `Client/HuntUi` gave an error in every frame for a moment after a hunt ended, in 784 too.
+- **Tested in Studio, one player driven by a script:** the whole first hunt with the ending into the lobby, no script error; whistle and first hit on the first try; coat, light and kill effect in bot rounds, nothing owned afterwards, the shop opens; paper on the computer and Studio's iPhone 17 Pro.
+- **Not tested:** real people, a real phone, a controller, a round that begins during the ending. Changed after the last look: the monsters stand closer in the ending, and the button sits 16 pixels higher on phones.

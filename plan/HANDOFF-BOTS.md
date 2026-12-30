@@ -1,6 +1,6 @@
 # Handover: the bots (30 Dec 2026)
 
-**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (built, branch `hunt`, not live) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
+**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (live since version 784) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
 
 ## 1. What Brady wants
 **The hunt while you wait.** Whoever has to wait (in the lobby, came late, dead) hunts a bot in a small piece of map.
@@ -55,16 +55,19 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
-**Now (30 Dec, 14:15 ET). 784 is live. Branch `botwalls`, from `main`. Commit and push after each step:**
-- **A. The next version** (36): the bot and walls (done and measured, `CHANGELOG.md` 14:15), branch `claude/shop-try-6fky0n` (F2 page "Cosmetics", Brady wants to try the looks; the cheaper packs' products stay off sale until it is live, then tell the shop thread), and what is finished by then of `crouch` (8ca0b2ae) and of the thread "Fix pulling hiders out and dark spots".
-- **B. The first hunt in another order** (Brady, 30 Dec: "i used my counting, and then i went and attacked the bot before even using chilling whistle"). Only the first hunt; no number of the normal game changes:
-  1. Count the bones. No attack possible yet. She moves and lights up.
-  2. Walk to her. Close by she runs: in a straight line, on a lane that was checked to be open, always just ahead of him, whatever his speed. If he waits she waits too, she must not get away.
-  3. "Use the chilling whistle to slow her down". Super easy: forgiving aim in this lesson only, ready again at once after a miss.
-  4. She is slowed: "Now hit her". The first hit is easy.
-  5. Then the hunt as it is now until the second hit, still gentle.
-- **C. The ending of the first hunt** ("some sort of cutscene that makes u hype to play the game", "Who's hunting you tonight??"): 5 to 7 s, can be skipped. After the kill black on his whistle, flashes of the other monsters made of what exists (tubes of the monster roll, silhouettes, sounds), the title, and the camera glides into the lobby without a hard cut, then the lobby cards. Never into a real round that is starting.
-- **D. The look of "Hunt while you wait"** ("too like its p bad ... needs to be integrated better while still being clear to players who are waiting"): no red button of its own. Part of the paper card WAITING FOR PLAYERS: same paper, typewriter, clip, stamp, one line with its key and a small picture of El Silbón. The same family for what shows during the hunt, for "a real round is starting", for the tutorial's cards and the invite button. Use what is in `Client/View`, follow `ART_DIRECTION.md`. Look at PC and phone. **One before/after picture to Brady before it is built in everywhere.**
+**Now (30 Dec, 14:55 ET). 784 is live. Version 785, "Good to publish: 36", is saved in the shared place and waits for Brady's click on Publish. Its scripts: branch `botwalls`, `33651145` or later (only notes since).** Once the version list says it is live: `botwalls` into `main`, `STATE.md`, tell the coordinator, so the shop thread can put the cheaper packs' products on sale.
+- **A. In 785, tested in Studio with one player on El Silbón's map:**
+  - The bot and walls (`Legs`, `CHANGELOG.md` 14:15).
+  - F2 > Cosmetics: a coat ("Dry season"), a light ("Jar of fireflies") and a kill effect ("Burnt to ash") worn in rounds; what the player owns stayed empty; the shop opens.
+  - **The first hunt in Brady's order:** count, walk up, she runs just ahead (`Minds/Lure`, gap 7 to 21 studs), whistle, first hit, then the normal gentle hunt. What he can't do yet is locked (`LOCKED`, `lock` in `Game/Hunt`, attribute `Locked`, `Client/Hud` hides the button). Made easy only there: the whistle goes to her if he looks roughly her way (`c.easy`, `Game/Chill`), a blow beside her counts within 11 studs (`c.near`, `finish` in `Game/Combat`). Last run: whistle and first hit both on the first try, 47 s from waking to the lobby.
+  - **The ending** (`Client/Ending`, 7.6 s, Skip): his whistle in the dark, Wendigo, Krampus, Bigfoot, Skinwalker, the title, down into the lobby. It is built right under the lobby on purpose: after a jump of the camera to somewhere far away Studio showed no light for about two seconds. `View.ending` hides the lobby's column meanwhile.
+  - **Hunt while you wait on paper** (`scrap`, `inked` in `Client/HuntUi`), computer and iPhone 17 Pro.
+  - **The edge you can see** (`hedge` in `Game/Arena`): maize all round; tasks, hiding places and chests beyond 76 studs are left out. Only El Silbón's map has it, the only one a hunt uses.
+  - `crouch` (5d1af420). Brady, 30 Dec, 14:31 ET: "Crouch is better".
+- **B. Written since the last run, not looked at again:** the monsters closer and one at a time in the ending (played through without an error, the pictures not looked at); on a phone the hunt button 16 pixels higher, so it doesn't cover the line of the waiting card.
+- **C. Not tested in 785:** real people, a real phone, a controller; the bot on the other five maps (no hunt is there); a real round that begins during the ending.
+- **D. Next version, each one when its thread says it has passed:** `pullout` (pulling out from any side, marks, fence hop, dark spots), `hear` (silent chime), `gaps`. Waiting for Brady: what they think of the first hunt, the ending and the paper card (picture sent 14:55 ET).
+- **Driving a test by script:** the whistle goes where the player looks, so send `Action "Point"` { eye, look } while `Casting`; a blow is judged by the player's own screen, which a script leaves out. Without both it looks as if they missed.
 - Bench for the bots: `DevTools/WallBench` (its head says how), attribute `HuntPack`.
 
 1. **Brady's opinion of the second clip** (sent 30 Dec, 13:19 ET). His notes on the first one are built, commit `33769227`:
