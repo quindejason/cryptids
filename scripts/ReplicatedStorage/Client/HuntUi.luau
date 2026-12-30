@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Opening = require(script.Parent.Opening)
+local Ending = require(script.Parent.Ending)
 local Config = View.Config
 local H = Config.HuntWait
 
@@ -115,6 +116,7 @@ setBarKey(Enum.KeyCode.N)
 local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0), Size = UDim2.fromOffset(700, 60), Text = "", TextTransparency = 1 })
 local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
 
+local toldEnd = false
 local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
 local tries = 0
 local firstTime = false -- has never played: their first hunt is the tutorial
@@ -169,12 +171,16 @@ local skip = View.make("TextButton", { Name = "Skip", Text = "", AutoButtonColor
 local skipCap, setSkipKey = View.key(skip, 24, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0) })
 setSkipKey(Enum.KeyCode.E)
 View.say(skip, 19, { Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -34, 1, 0), Text = "Skip", TextTransparency = 0.2 })
-skip.Activated:Connect(Opening.pressed)
+local function skipped()
+	Opening.pressed()
+	Ending.pressed()
+end
+skip.Activated:Connect(skipped)
 local skipKeys = View.make("InputContext", { Name = "OpeningKeys", Priority = 2200, Sink = true, Enabled = false }, gui)
 local skipKey = View.make("InputAction", { Name = "Skip" }, skipKeys)
 View.make("InputBinding", { KeyCode = Enum.KeyCode.E }, skipKey)
 View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonA }, skipKey)
-skipKey.Pressed:Connect(Opening.pressed)
+skipKey.Pressed:Connect(skipped)
 
 -- Who is hunted: a mark over them, through walls, until they are in sight. Later only for somebody who can't find anybody
 local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Size = UDim2.fromOffset(150, 60), StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0), LightInfluence = 0, MaxDistance = 400, Enabled = false, ResetOnSpawn = false }, View.player:WaitForChild("PlayerGui"))
@@ -275,7 +281,7 @@ task.spawn(function()
 			say("A real round is starting. You're in it!", View.Ember)
 		elseif what == "Over" then
 			View.hunted = true
-			endedAt, ended = os.clock(), o
+			endedAt, ended, toldEnd = os.clock(), o, false
 		elseif what == "No" and tries < 4 and not View.hunted and os.clock() - askedAt < 1.5 and tries > 0 then
 			return -- it asks again by itself
 		elseif what == "No" then
@@ -354,6 +360,17 @@ function HuntUi.step(dt)
 		show(false)
 	end
 	local film = Opening.step(dt)
+	if ended == "Taught" and now - endedAt < 3 and not inside and not Ending.on and not toldEnd and round ~= nil and View.char() then -- the first hunt is over: what waits for them (Client/Ending)
+		local sooner = round == "Countdown" and left ~= nil and left < 11 or round ~= "Waiting" and round ~= "Countdown" and not watching
+		toldEnd = true
+		if not sooner then
+			Ending.start()
+		end
+	end
+	if Ending.on and (round == "Countdown" and left ~= nil and left < 2 or round == "Pick" or round == "Roll" or inside) then -- never into a real round
+		Ending.stop()
+	end
+	film = Ending.step(dt) or film
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
 	if inside and phase == "Hunt" and wasPhase ~= "Hunt" then
 		bornAt = now
@@ -361,6 +378,7 @@ function HuntUi.step(dt)
 	wasPhase = phase
 	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
 	local set = View.State:GetAttribute("First") and CARDS[View.State:GetAttribute("Cryptid") or ""]
+	local toEnd = ended == "Taught" and now - endedAt < 3 and not toldEnd -- the lobby isn't there yet
 	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
 	local c = set and which and set[which]
 	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and not HuntUi.open and not View.menu
@@ -391,7 +409,7 @@ function HuntUi.step(dt)
 	local soon = left ~= nil and left < H.Least
 	firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	played = played or not View.apart and View.role() ~= nil
-	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
+	start.Visible = lobby and not Ending.on and not toEnd and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
 	if HuntUi.open and not inside and (not lobby or soon) then
 		show(false)
@@ -415,7 +433,7 @@ function HuntUi.step(dt)
 		end
 	end
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
-	View.huntFirst = firstTime and not played and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
+	View.huntFirst = (Ending.on or toEnd) and true or firstTime and not played and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
 	when.Text = text
 	title.Text = firstTime and (#H.Sides == 1 and "Try being the monster" or "Learn it in a small hunt") or "Hunt while you wait"
 	beginText.Text = inside and "Start again" or "Start"
@@ -428,7 +446,10 @@ function HuntUi.step(dt)
 	goCap.Visible, barCap.Visible = not touch, not touch
 	-- into it and out of it through the dark
 	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
-	local want = film or (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled) and 1 or 0
+	if which == "Again" or which == "Strike" then
+		Ending.ready()
+	end
+	local want = film or (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled or toEnd) and 1 or 0
 	dark += math.clamp(want - dark, -dt * 2.2, dt * 5)
 	if film then
 		dark = film
