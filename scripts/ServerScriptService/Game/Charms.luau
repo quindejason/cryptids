@@ -94,6 +94,9 @@ function Charms:hits(c, by, at)
 end
 
 function Charms:use(a)
+	if Actors.staggers(a) then
+		return false
+	end
 	if not a.charm then
 		return Combat.stun(a)
 	end

@@ -212,6 +212,11 @@ local function goLimp(char)
 	end
 end
 
+-- Dragged out of a hiding place a moment ago (Game/Hides.rip): barely moves, and neither climbs, hides nor throws anything
+function Actors.staggers(a)
+	return os.clock() < (a.staggers or 0)
+end
+
 function Actors.kill(actor)
 	if not actor.alive then
 		return
@@ -452,6 +457,9 @@ function Actors.step(dt)
 		end
 		if now < a.slowUntil then
 			speed *= 0.55
+		end
+		if Actors.staggers(a) then
+			speed *= Config.Hide.Pace
 		end
 		if a.turning then -- the Skinwalker unfolds
 			if now < a.turning then

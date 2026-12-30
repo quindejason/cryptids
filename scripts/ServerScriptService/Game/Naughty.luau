@@ -23,7 +23,7 @@ local lonely = false -- a bot: nobody near for a while
 local FAR, ALONE = 95, 8 -- a bot reads when nobody has been that near for so many seconds
 
 local function there(a) -- somebody he could still find
-	return a and a.alive and not a.beingKilled and not a.safe and a.char and a.char.Parent and not a.char:GetAttribute("Out")
+	return a and a.alive and not a.beingKilled and not a.safe and not (a.hidden and not a.found) and a.char and a.char.Parent and not a.char:GetAttribute("Out")
 end
 
 local function onList()

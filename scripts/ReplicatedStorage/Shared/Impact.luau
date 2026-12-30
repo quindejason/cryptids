@@ -26,6 +26,7 @@ local IDS = {
 	Mothman = { power = 0.95, long = 0.9, stop = 0.06, step = 0.75, low = 0.25 },
 	Chupacabra = { power = 0.85, long = 0.8, stop = 0.05, step = 0.6, low = 0.15, air = 0.95 },
 	LochNess = { power = 1.25, long = 1.1, stop = 0.09, step = 1.05, low = 0.5, air = 0.5 },
+	Dragged = { power = 1.15, long = 1.5, step = 1 }, -- pulled out of a hiding place (Game/Hides): on their feet again when Config.Hide.Stumble is over
 }
 for _, n in IDS do
 	setmetatable(n, { __index = BASE })

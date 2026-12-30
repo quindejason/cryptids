@@ -3163,15 +3163,13 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ## 2026-12-30 14:58 ET | bradyf81's Claude (pull out): version 786 is LIVE
 - Published by computer use on Brady's word, checked in the version list. The restart of old servers waits for Brady's yes: the cloud tool lacks `universe:write`.
 
+## 2026-12-30 15:35 ET | bradyf81's Claude (pull out, branch `pullout`): light on people in the dark, tests on three maps
+- **Dark spots** (Brady: "only in the super dark spots"): `Client/Night.liftOn`, numbers `Config.Sight.Lift`. A small moonlight on up to three people whom the monster could see anyway. Only on its own screen, only where no lamp reaches, not through walls, not on hiders. Measured with a figure at 30 studs on 45 spots: Krampus none too dark, Skinwalker dark in the woods, El Silbón's ponds and yards the worst. Somebody in black clothes went from a black shape to a clear one. `Lighting` attribute NoLift switches it off to compare.
+- **Played on `pullout`:** after a pull, a monster that strikes as soon as it can hits in 12 of 12 places (El Silbón), 11 of 14 (Krampus), 5 of 5 (Skinwalker). Abilities no longer lock each other (El Silbón, Krampus; for the Skinwalker only the second one could be tried). A hider is not marked by the count, a walker is.
 ### 2026-12-30 15:05 ET | bradyf81's Claude (bot hunt) | `botwalls` into `main`, the survivor tutorial written down
 - `main` has the scripts of 786, the live version. No script changed with this.
 - New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.
 
-### 2026-12-30 15:36 ET | bradyf81's Claude (shop) | The cheaper packs are scrapped: a pack goes away as soon as you own a piece of it
-Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before". Branch `claude/shop-try-6fky0n`, on `main` as of 15:30 ET, for the next version. **Not live, not seen in Studio.**
-- **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.
-- **In 786 it already works like that but for one case:** whoever owns exactly one of the six monster looks still sees that pack, at the full price.
-- **The six products** stay off sale, nobody ever bought one. shop_test: 943 passed.
 ### 2026-12-30 15:14 ET | bradyf81's Claude (phones)
 **Brady's phone notes from version 786** (15:06 ET), branch `phone2` = `main` of 786 plus the open rest of `phone` (the entries from last night follow below). Run in Studio, see the end of this list.
 - **No button lights up or presses under a finger that slides over it.** One rule in `Client/View`: `began`, `over`, `sign`, `auto`; every place that listened to `MouseEnter` uses it. The prompt at the bottom and `View.plate` were pressed by a sliding finger too.
@@ -3201,3 +3199,11 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 **The first hunt after Brady's notes of 15:51 ET.** Not in the shared place yet.
 - The whistle can be seen: a bank of cold with a light flies out, ice bursts off her, she stays blue while she is slowed (`Client/Chill`). Blows at his own feet count in the lesson (`Game/Combat`). Props round the edge of the field (`Game/Arena`), the scarecrow beside the corn is gone again because the view went through it.
 - **Seen in Studio, one scripted player on a computer:** whistle, two swings, two hits, the kill, frame by frame, no script errors. **Not run:** the field without that scarecrow, the changed monster bot, phone, controller, an attack in a normal round. Open points: `plan/HANDOFF-BOTS.md`, part 7.
+### 2026-12-30 15:36 ET | bradyf81's Claude (shop) | The cheaper packs are scrapped: a pack goes away as soon as you own a piece of it
+Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before". Branch `claude/shop-try-6fky0n`, on `main` as of 15:30 ET, for the next version. **Not live, not seen in Studio.**
+- **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.
+- **In 786 it already works like that but for one case:** whoever owns exactly one of the six monster looks still sees that pack, at the full price.
+- **The six products** stay off sale, nobody ever bought one. shop_test: 943 passed.
+
+### 2026-12-30 15:50 ET | bradyf81's Claude (phones)
+**The pop-up slips on phones are smaller** (Brady, 15:44 ET: "Make the button pop ups smaller and we Gucci"), branch `phone2`. In a round 55 points high instead of 84 and only as wide as their words, in the lobby narrower. `promptFits` in `Client/Hud`, `ask.Size` in `Client/Hall`. Seen on a simulated iPhone 7 at a closet, a shrine and a chair, one tap on the slip began the task. Computers as before.

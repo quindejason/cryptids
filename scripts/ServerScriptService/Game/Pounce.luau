@@ -125,8 +125,6 @@ function Pounce.burst(c)
 		Disguise.drop(c, "burst")
 		c.turning = nil -- it doesn't have to unfold
 		local now = os.clock()
-		c.secondAt = math.max(c.secondAt or 0, now + Config.Apart)
-		c.char:SetAttribute("SecondReadyAt", workspace:GetServerTimeNow() + c.secondAt - now)
 		leap(c, o, "Burst")
 	end)
 	return true

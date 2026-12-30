@@ -169,16 +169,6 @@ local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
 end
 
--- Two abilities are never used right after each other: call it when the first one happens (Second.Apart). The second one does the same to the first in its own file
-local function apart(c)
-	local second = Config.Cryptids[c.char:GetAttribute("CryptidId")].Second
-	local at = os.clock() + (second and second.Apart or 0)
-	if second and second.Apart and (c.secondAt or 0) < at then
-		c.secondAt = at
-		setReady(c, "SecondReadyAt", at)
-	end
-end
-
 -- He can neither attack nor use his ability until then. onlyAbility: he can still attack
 function Combat.still(c, untilTime, onlyAbility)
 	c.attackAt, c.abilityAt = onlyAbility and c.attackAt or math.max(c.attackAt, untilTime), math.max(c.abilityAt, untilTime)
@@ -284,7 +274,8 @@ local function startKill(c, s)
 	end)
 end
 
--- The Skinwalker's round: the others hear of it after a while, or as soon as it drops that face. If nobody is left, there is nobody to keep it from.
+-- The Skinwalker's round: the others hear that somebody is missing after a while, or as soon as it drops that face, and never who (Brady, 30 Dec 2026, 14:23 ET: "remember in skinwalker mission
+-- to not tell you who went missing so the skinwalker can impersonate them"). The names come with the results. If nobody is left, there is nobody to keep it from.
 function Combat.tell(c, s, late)
 	s.late = true
 	for _, a in { c, s } do
@@ -301,7 +292,7 @@ function Combat.tell(c, s, late)
 		if Combat.live then
 			for _, a in Actors.list do
 				if a.player and a ~= c and a ~= s then
-					Effect:FireClient(a.player, "Killed", nil, s.name)
+					Effect:FireClient(a.player, "Killed", nil)
 				end
 			end
 		end
@@ -328,6 +319,8 @@ local function hurt(c, s, w)
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
 	s.slowUntil = 0
+	s.staggers = 0 -- dragged out and hit at once: from here on it is the same as after every first hit
+	s.char:SetAttribute("Staggers", nil)
 	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
 	c.mods.pounce = nil
 	c.slowMissUntil = now + H.Slow * after(c)
@@ -699,17 +692,12 @@ function Combat.cancel(c)
 	o.stopped = true
 	lands(c, o)
 	c.windup = nil
-	if o.second then -- the second ability. The other one waits no longer than it would have
-		c.secondAt, c.abilityAt = now + Config.Cancel, math.max(o.other, now + Config.Cancel)
+	if o.second then -- the second ability. The other one has nothing to do with it
+		c.secondAt = now + Config.Cancel
 		setReady(c, "SecondReadyAt", c.secondAt)
-		setReady(c, "AbilityReadyAt", c.abilityAt)
 	elseif o.short then
 		c.abilityAt = now + Config.Cancel
 		setReady(c, "AbilityReadyAt", c.abilityAt)
-		if o.other then
-			c.secondAt = math.max(o.other, now + Config.Cancel)
-			setReady(c, "SecondReadyAt", c.secondAt)
-		end
 	end
 	Effect:FireAllClients("Cancel", c.char)
 end
@@ -898,11 +886,6 @@ function Abilities.Bigfoot(c)
 			far[i] = math.round(stopped and -d * 10 or d * 10) / 10
 		end
 		Effect:FireAllClients("Slam", at, slam.Range, far)
-		local wait = Config.Cryptids.Bigfoot.Second.Apart -- never right after each other: his scent (Game/Scent) does the same to this one
-		if (c.secondAt or 0) < os.clock() + wait then
-			c.secondAt = os.clock() + wait
-			setReady(c, "SecondReadyAt", c.secondAt)
-		end
 		local start, reached = os.clock(), {}
 		repeat
 			local now = os.clock()
@@ -976,7 +959,8 @@ function Abilities.ElSilbon(c)
 		while not o.stopped and os.clock() < over and Combat.live and c.alive and os.clock() >= c.stunnedUntil do
 			for _, s in Actors.survivors() do
 				local v = s.root.AssemblyLinearVelocity
-				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
+				-- never in a hiding place, found or not (Brady, 30 Dec 2026: "they were in a hiding place so they shouldnt have even gotten marked"): the body keeps its speed for a while when it is put in there
+				if s.alive and not s.aboard and not s.hidden and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
 					s.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
 				end
 			end
@@ -988,10 +972,6 @@ function Abilities.ElSilbon(c)
 		end
 		lands(c, o)
 		c.mods.count = nil
-		if c.alive then -- never right after each other: from the last bone on
-			c.secondAt = math.max(c.secondAt or 0, os.clock() + (o.stopped and Config.Cancel or Config.Apart))
-			setReady(c, "SecondReadyAt", c.secondAt)
-		end
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
@@ -1110,7 +1090,6 @@ local function link(c, s, A)
 	lands(c, o)
 	c.abilityAt = math.max(c.abilityAt, now + L.Rest)
 	setReady(c, "AbilityReadyAt", c.abilityAt)
-	apart(c)
 	if how == "snap" then
 		c.stunnedUntil = math.max(c.stunnedUntil, now + L.Stun)
 		c.immuneUntil = math.max(c.immuneUntil, c.stunnedUntil + 1)
@@ -1246,7 +1225,6 @@ function Abilities.Krampus(c, value)
 			task.wait()
 		end
 		lands(c, o)
-		apart(c)
 		-- He lets go: at what is under the point in the middle of his screen. The hand is beside his eye, so the two lines meet there
 		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
 		local eye, look, pad, touch = sight()
@@ -1342,7 +1320,7 @@ function Combat.ability(c, value)
 	if c.flight then -- in the air the same key picks somebody
 		return Dive.at(c, value)
 	end
-	if not canAct(c, now) or now < c.abilityAt or c.linked then -- one chain, one catch
+	if not canAct(c, now) or now < c.abilityAt or c.linked or c.hunger or c.burrow then -- one chain, one catch. Not both abilities at the same moment
 		return false
 	end
 	if Combat.ask and not Combat.ask(c, value) then -- Game/Disguise: it needs a face first, or it turns back
@@ -1354,17 +1332,9 @@ function Combat.ability(c, value)
 	end
 	c.abilityAt = now + Config.rest(id, Config.Cryptids[id].Ability.Cooldown, State:GetAttribute("Survivors"))
 	setReady(c, "AbilityReadyAt", c.abilityAt)
-	local other = c.secondAt or 0
-	if Config.Cryptids[id].Second then
-		c.secondAt = math.max(other, now + Config.Apart)
-		setReady(c, "SecondReadyAt", c.secondAt)
-	end
 	c.char:SetAttribute("CastSecond", nil)
 	Effect:FireAllClients("Ability", c.char, id)
 	Abilities[id](c, value)
-	if c.cast then
-		c.cast.other = other
-	end
 	return true
 end
 
@@ -1375,7 +1345,7 @@ end
        can(c)      nil or a function: may it now
        bot(c)      for Game/Bots, every tenth of a second: true if it used it
        use(c, a, b)  instead of all that: it does its waits by itself (Game/Scent)
-     Ready from the moment the hunt begins. The two of a monster are never used right after each other (Config.Apart), whichever was first. A module that ends later
+     Ready from the moment the hunt begins. Using one never makes the other wait (Brady, 30 Dec 2026), only two at the same moment don't go. A module that ends later
      sets c.secondAt and the attribute SecondReadyAt itself, further out. The button: Client/Hud. ]]
 Combat.Second = {}
 do
@@ -1407,18 +1377,16 @@ function Combat.second(c, a, b) -- a, b: what his player looks at. Only use(c, a
 	if not canAct(c, now) or c.cast or c.linked or c.flight or now < (c.secondAt or 0) or S.can and not S.can(c) then
 		return false
 	end
-	local other, before = c.abilityAt, c.secondAt
+	local before = c.secondAt
 	c.secondAt = now + Config.rest(id, info.Cooldown, State:GetAttribute("Survivors"))
 	if not S.start(c) then
 		c.secondAt = before
 		return false
 	end
 	setReady(c, "SecondReadyAt", c.secondAt)
-	c.abilityAt = math.max(other, now + Config.Apart)
-	setReady(c, "AbilityReadyAt", c.abilityAt)
 	c.char:SetAttribute("CastSecond", true)
 	if c.cast then
-		c.cast.second, c.cast.other = true, other
+		c.cast.second = true
 	end
 	Effect:FireAllClients("Second", c.char, id)
 	return true

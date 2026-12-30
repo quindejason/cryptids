@@ -450,7 +450,7 @@ function On.Killed(victim, name)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) and not View.State:GetAttribute("First") then -- in the tutorial it stood right over him while the camera drew back
-		Hud.announce(name .. " is missing")
+		Hud.announce((name or "Someone") .. " is missing") -- no name: the Skinwalker may be walking about as them (Combat.tell)
 	end
 end
 
@@ -913,7 +913,7 @@ function On.Ripped(monster, victim, part, o)
 		Sounds.at("BodyFall", rootOf(victim), 0.5, 60, 1.3)
 		burst(o.out.Position - Vector3.new(0, 2.6, 0), 0.25)
 		if way.Magnitude > 0.2 then
-			Bodies.hit(victim, nil, way.Unit)
+			Bodies.hit(victim, "Dragged", way.Unit)
 		end
 	end
 end

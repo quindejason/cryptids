@@ -175,7 +175,7 @@ local function walk(actor, goal, close, keep)
 	local stuck, last = 0, actor.root.Position
 	for i = first, #points do
 		local w = points[i]
-		if w.Action == Enum.PathWaypointAction.Jump and actor.role ~= "Cryptid" and climb(actor, w.Position) then
+		if w.Action == Enum.PathWaypointAction.Jump and actor.role ~= "Cryptid" and not Actors.staggers(actor) and climb(actor, w.Position) then
 			return walk(actor, goal, close, keep) -- the points that led over the top of it are behind it now
 		elseif w.Action == Enum.PathWaypointAction.Jump and os.clock() > (actor.slowUntil or 0) then
 			actor.climbs = os.clock() + 0.8 -- nothing Shared/Climb knows: then it jumps as high as everybody used to, and is slower for as long
