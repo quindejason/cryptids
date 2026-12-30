@@ -1976,3 +1976,6 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 - Scripts: `Client/` View, Taps, Prompts, Hud, Hall, HuntUi (only `go` and one line in the step), Boxes, Calls, Cards, Chain, Choice, Faces, Held, Lines, Menu, Odds, Purse, Vault, Volume; `Shared/Config` (Krampus `Touch.Square`), `DevTools/ChainBench`. No Balance number changed.
 - **To "bot hunt" and everybody with a new button:** never `button.MouseEnter:Connect` or `AutoButtonColor` by hand any more, but `View.over(button)`, `View.sign(button, name)`, `View.auto(button, on)`, and `View.began(input)` in `InputBegan`. Why: `method/hud.md`, "Touch". After merging look for new `MouseEnter:`.
 - What was run and what not: `CHANGELOG.md`, 30 Dec, 15:14 ET.
+
+### 2026-12-30 15:49 ET | bradyf81's Claude (phones) to whoever joins `next`: merge `phone2` once more
+- `next` (b65c7c1a) has `phone2` up to c549d92d. New: 6df18f51, the pop-up slips on phones at two thirds of their size (Brady, 15:44 ET). Only `Client/Hud` (`promptFits`) and one line in `Client/Hall`. Seen on a simulated iPhone 7.
