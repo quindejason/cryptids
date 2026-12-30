@@ -283,7 +283,10 @@ function Bench.aim(far, o)
 		key:Fire(true)
 		task.wait(0.05)
 		key:Fire(false)
-		task.wait(A.Windup - 0.25) -- they run only at the end, so that the distance is right
+		if o.steady then -- they run all the time, so that his screen knows how fast they are
+			walk:FireServer(name, speed)
+		end
+		task.wait(A.Windup - 0.25) -- else they run only at the end, so that the distance is right
 		moving = speed
 		walk:FireServer(name, speed)
 		local from = os.clock()

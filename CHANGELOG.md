@@ -2804,6 +2804,14 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Files:** `Shared/Art` (Clips), `Client/Cards`, `Client/Motion`.
 - **Seen:** every picture of the four new films, the softer reaction on Krampus in Studio. The three scripts compile, `tools/lessons_test.py` 273 passed. **Not seen yet:** the reaction on the other monsters, a real phone, the memory in use with the new sheets.
 
+### 2026-12-29 23:30 ET | bradyf81's Claude (phones)
+**The chain's square on phones is on, and the call-outs are clean.** Brady, 29 Dec 22:11: "give them an indicator of when the chain will hit and when it would miss", phones only.
+- **The first test was wrong, not only the square:** `WorkBench.still()` sends every loose bot 150 studs up. Never use it with `DevTools/ChainBench`.
+- **It says Hit only if the chain hits now and 0.14 s later** (`AHEAD` in `Client/Chain`): the server is a little ahead of the screen. Before that, people running sideways were promised hits that missed.
+- **Measured, `B.aim(.., { touch = true, steady = true, lead = 0.5 })`, 50 throws at bots, 49 counted:** right 44 times. "Hit" 36 times, 32 hit. "Miss" 13 times, 11 missed. All five wrong ones ran sideways; standing or running away it was always right. A stricter margin (`SLIM` 0.55) made "Hit" right 25 of 26 times, but 11 of its 29 "Miss" were hits, so it stays at 0.35.
+- **The throw itself is as before.** `Config`, Krampus, `Touch.Square = false` brings back the brackets alone.
+- **Call-outs on a phone:** the round buttons and the item line go away while they are open, only Call stays, which closes them.
+- **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7. No script errors. **Not tested:** a real phone with a real connection, real players who turn.
 ### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) | `step3`: the numbers arrive from the live game, one funnel didn't and is renamed
 - **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
@@ -2838,6 +2846,11 @@ Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animatio
 - **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
 - **Not in it:** the chain's square for phones, the admins' private servers.
 
+### 2026-12-30 23:57 ET | bradyf81's Claude (phones)
+**The call-outs close as soon as something else has the screen.** On a small phone the wheel stayed on top of an open chest (found when 749 was checked).
+- **One question for all of it, `View.covered()`:** a chest, a task, the volume, a menu, Roblox's own menu, being caught, the ending. The wheel closes, and it doesn't open while one of them is there. It also closes when somebody goes into or out of a hiding place; calling from inside still works.
+- **The Wendigo's borrowed voices and the Skinwalker's choice of a face** ask the same.
+- Merged with `main` bb866af5 (version 749). **Run in Studio on an iPhone 7:** the wheel closes when a chest opens, when a task starts and when somebody goes into hiding, and does not open over a chest or a task. The chain's square once more on the newest state: right 23 of 23 throws (24 made, one never left his hand). No script errors. **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces.
 ## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
 - **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
 - The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.

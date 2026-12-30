@@ -302,6 +302,7 @@ function close()
 	end
 end
 
+local hid -- were they in a hiding place when it opened
 function Calls.on() -- in every monster's round, with the same lines (Shared/Voices)
 	return View.info() ~= nil
 end
@@ -313,7 +314,7 @@ local function start(role)
 		close()
 		return
 	end
-	if not View.playing() or View.menu or (View.char():GetAttribute(role == "Cryptid" and "AbilityReadyAt" or "CallReadyAt") or 0) > workspace:GetServerTimeNow() then
+	if not View.playing() or View.covered() or (View.char():GetAttribute(role == "Cryptid" and "AbilityReadyAt" or "CallReadyAt") or 0) > workspace:GetServerTimeNow() then
 		return
 	end
 	local list = options(role)
@@ -321,11 +322,11 @@ local function start(role)
 	-- a thumb: 43 pixels high on the smallest phone. They were 24, with letters of 9 (players, 29 Dec 2026: "the mobile ui in game is too small")
 	local thumb = View.touch()
 	local tall, down = thumb and 54 or 46, thumb and 196 or 178
-	middle.Size, middle.Position = UDim2.fromOffset(280, thumb and 146 or 118), UDim2.fromScale(0.5, thumb and 0.535 or 0.52)
 	own.Size, own.Position = UDim2.fromOffset(thumb and 220 or 190, thumb and 48 or 28), UDim2.fromScale(0.5, thumb and 0.6 or 0.58)
 	ownWords.TextSize = thumb and 17 or 14
 	middle.BackgroundTransparency = thumb and 0.08 or 0.25 -- on a phone it lies over the round buttons and the list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
+	hid = View.char():GetAttribute("Hiding")
 	if role == "Cryptid" then
 		open = { look = workspace.CurrentCamera.CFrame.LookVector }
 	end
@@ -339,8 +340,8 @@ local function start(role)
 	heading.Text = role == "Survivor" and "CALL OUT" or "BORROW A VOICE"
 	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked"
 	own.Visible = role == "Survivor"
-	middle.Size = UDim2.fromOffset(280, role == "Survivor" and 118 or 74)
-	middle.Position = UDim2.fromScale(0.5, role == "Survivor" and 0.52 or 0.49)
+	middle.Size = UDim2.fromOffset(280, role ~= "Survivor" and 74 or thumb and 146 or 118)
+	middle.Position = UDim2.fromScale(0.5, role ~= "Survivor" and 0.49 or thumb and 0.535 or 0.52)
 	wheel.Visible = true
 	Sounds.play("Paper", 0.25)
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
@@ -400,7 +401,7 @@ function Calls.step(dt)
 	stepHeard(dt or 1 / 60)
 	Faces.step()
 	if open then
-		if not View.playing() or View.menu then
+		if not View.playing() or View.covered() or View.char():GetAttribute("Hiding") ~= hid then -- into a hiding place or out of it: the picture is another one
 			close()
 			return
 		end
