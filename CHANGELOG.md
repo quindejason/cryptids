@@ -3005,3 +3005,19 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **Gaps between 0.9 and 3.4 studs, indoors and out, that join two open places: 34, now 11,** and those are corners behind an open door leaf, a sill or 3.4 wide. Moved a little or shut: pews, font, teacher's desks with their chests, trunk, chairs on the stage, jars, baskets, a log stack, oven, sacks, a grave cross, a tomb, two yard walls, trough, canoe.
 - **Six invisible walls out:** the Solid boxes of three stacks at the dance hall and beside it whose pictures were gone. These are LIVE today. Found by: a `Unit` with Solids and nothing drawn (leave out `SightBreaks`, it numbers its own).
 - **Tools:** `tools/chase/openings.py`, `slits.py`. **Checked** in the copy in Edit, with pictures; nobody is shut in anywhere new. **Not played.**
+
+### 2026-12-30 02:26 ET, Brady's Claude (thread "tasks and hiding"): the cold whistle played, and it goes where he looks
+**Played in a copy at 02:19 ET** (his map, PC, bots, no script errors; the scripts of 01e6b818 with hiding at 36): hit at 20, 45 and 65 studs straight ahead, missed at 75, 8 studs to the side and behind him, a wall stops it, a flare ends it. The lines show for the whole whistle and are gone with it. The sign CHILLED fits. Hiding is heard at 33 studs and not at 39. His steps run with 0.7 and 50 studs.
+- **Found:** whoever keeps turning to follow somebody had the cold go out about 8 degrees behind the lines, so leading a runner by the right amount missed (6 of 6 at 30 studs).
+- **Fixed:** while he whistles his screen tells the server where he looks (the same way as Krampus's chain, `Point`), and the cold goes there. The lines follow the camera too.
+- **The lines** lie closer to rough ground (a piece every 2.5 studs instead of 5) and get fainter further away.
+- **Files:** `Game/Chill`, `Game/Round` (Actions.Point), `Client/Chill`.
+- **Not tested:** this fix in Studio, the lines on a phone.
+
+### 2026-12-30 02:28 ET | bradyf81's Claude (max quality) | The walls taken out as invisible on El Silbón's map are back
+`ClearSilbon` took 14 Solid boxes out of the shared place, not six: three stacks of soda crates (Caney, Yards) and the front and back wall of the tomb `Vault`. In the shared place all of them have a picture, only without the `Unit` number; the local copy didn't show it. All 14 are back, that step is out of the script. The school's map hung at another place here (z -17.4 instead of -9.4) and lay over a window: moved between the windows, and in the list. **For everybody who works in a local copy:** look in the shared place before you call something invisible or missing.
+
+## 30 Dec 2026, 02:36 ET: Correction to 02:25: there were no invisible walls (Brady's Claude, "Make monsters easier to lose")
+- **The "six invisible walls" were my mistake.** They belong to three stacks of soda crates, which the shared place shows and a local copy does not load. "Perfect Cryptids" put them back and took the step out. They were never a fault of the live game.
+- **`ClearSilbon`:** the two stacks at the bar of the dance hall now stand against the counter, by name; between them and the counter was 1.8 studs. Only in the shared place, a local copy says "not there".
+- **Rule for everybody:** what a local copy doesn't draw is not empty. Name what goes, by house, thing and position.
