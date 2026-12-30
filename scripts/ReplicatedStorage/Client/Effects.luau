@@ -82,7 +82,7 @@ function On.Sound(name, position, volume, range, speed, says, done) -- says: fal
 	if says == nil then
 		words = Cues.word(name)
 	end
-	local everywhere = range >= View.Config.Noise.Loud -- the last jobs of a map: everybody knows where that is
+	local everywhere = range >= View.Config.Noise.Loud -- the last jobs of a map: he sees exactly where that is
 	local work = says ~= nil and says ~= false
 	for _, part in work and {} or CollectionService:GetTagged("Worked") do -- a winch, a bell: what turns or rings while somebody works at it
 		work = work or part:IsA("BasePart") and (part.Position - position).Magnitude < 3
@@ -338,6 +338,14 @@ local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if it is one of the last jobs
 	local far = View.ear(loud or Slip[2], position)
 	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, slip = true, stay = View.Config.Noise.Stay + 1 })
+end
+
+-- Somebody only hides and never works (Game/Stall): the ravens croak over them. Where is about, and he hears it wherever he is
+function On.Stall(position)
+	if View.role() == "Survivor" then -- their own ravens
+		return Sounds.at("Raven", position + Vector3.new(0, 12, 0), 0.5, 60)
+	end
+	Cues.noise("Raven", position, "Somebody is stalling", 1e4, { volume = 1, least = View.Config.Stall.Rough, stay = View.Config.Noise.Stay + 1.5 })
 end
 
 function On.Box(part, name, list)
@@ -1069,7 +1077,7 @@ end
 
 function On.Bell(rope, far) -- far: how far it carries (Game/Kit, hands)
 	Sounds.at("Lever", rope, 0.6, 50, 0.8)
-	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, View.ear(far or 800), { volume = 1.3, speed = 0.8, exact = true, work = true })
+	Cues.noise("Bell", rope, require(View.State.Parent.Shared.Jobs).BigBell.says, View.ear(far or 800, rope), { volume = 1.3, speed = 0.8, exact = true, work = true })
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then

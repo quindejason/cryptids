@@ -297,7 +297,7 @@ local T = {
 }
 
 -- Watching someone else
-local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 92), nil, 0.8)
+local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 134), nil, 0.8)
 View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
 local watchHead = View.frame(watch, { Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 18) })
 list(watchHead, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
@@ -308,6 +308,17 @@ local watchFoot = View.frame(watch, { Position = UDim2.fromOffset(0, 62), Size =
 list(watchFoot, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setWatchKey = View.key(watchFoot, 20, {})
 View.tag(watchFoot, 15, { Size = UDim2.fromOffset(116, 18), Text = "Someone else", TextXAlignment = Left, LayoutOrder = 1 })
+-- The way back to the lobby, right under it: the one thing here that looks like a button, on every device (Purse.leave)
+local home = View.make("TextButton", { Name = "Home", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(212, 40), Text = "", AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.35 }, watch)
+View.make("UICorner", { CornerRadius = UDim.new(0, 9) }, home)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, home)
+local homeRow = View.frame(home, { Size = UDim2.fromScale(1, 1) })
+list(homeRow, Enum.FillDirection.Horizontal, 10, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+View.say(homeRow, 20, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, Text = "Back to lobby" })
+local homeCap, setHomeKey = View.key(homeRow, 22, { LayoutOrder = 1 })
+home.Activated:Connect(function()
+	require(script.Parent.Purse).leave()
+end)
 
 -- Thumb buttons for phones, above and left of the jump button
 local thumbs = View.thumbs(gui) -- where each one is: View.Spot
@@ -824,7 +835,8 @@ function Hud.step(dt)
 	if watching then
 		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and (info.Called or "The " .. info.Name) or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")
 		local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-		watchFoot.Visible = not View.touch()
+		watchFoot.Visible, homeCap.Visible = not View.touch(), not View.touch()
+		setHomeKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.X)
 		setWatchKey(Inputs.Spectate.Next[pad and "Gamepad" or "Keyboard"].KeyCode)
 	end
 

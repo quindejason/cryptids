@@ -197,7 +197,7 @@ function Sounds.told(name, where, volume, range, speed)
 	local level = (LEVEL[name] or 0.1) * EAR
 	local least = L.Edge * (1 + L.Wind * Sounds.wind)
 	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
-	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
+	local far = range == View.Config.Noise.Final and View.Config.final() or range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
 	local air = away(where, far)
 	dip(air, 1.2)
 	local me = View.char() and View.char().PrimaryPart

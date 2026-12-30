@@ -20,6 +20,7 @@ local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
 local Fit = require(script.Parent.Fit)
 local Idle = require(script.Parent.Idle)
+local Stall = require(script.Parent.Stall)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
@@ -631,6 +632,21 @@ local function sendHome(a)
 	task.spawn(spawnInLobby, player)
 end
 
+-- Whoever is caught or has got away goes back to the lobby whenever they like, and the round goes on without them (Brady, 30 Dec 2026, 11:22 ET: "make sure u can go back to the lobby when u
+-- spectate"). They stay in the list, so they are counted and paid at the end like everybody (home: Actors.byPlayer and Actors.clear). Their old body stays where it lies. From the lobby they can watch
+-- again, and the next draw has them in it. Never the monster, nor somebody who still waits to be found.
+local function goHome(a)
+	local player, body = a.player, a.char
+	if not kit or a.role ~= "Survivor" or a.home or a.beingKilled or a.taken or not (a.alive == false or body:GetAttribute("Out")) then
+		return
+	end
+	a.home = true
+	player:SetAttribute("InHall", true)
+	player.ReplicationFocus = nil
+	player.Character = nil
+	task.spawn(spawnInLobby, player)
+end
+
 -- For the developers' menu (Dev).
 Round.place = place
 function Round.kit()
@@ -816,7 +832,9 @@ function Round.start()
 			Idle.input(player)
 		end
 		local a = Actors.byPlayer(player)
-		if a and a.alive and type(name) == "string" and Actions[name] then
+		if a and name == "Home" then
+			goHome(a)
+		elseif a and a.alive and type(name) == "string" and Actions[name] then
 			Actions[name](a, value, more)
 		end
 	end)
@@ -857,6 +875,9 @@ function Round.start()
 			if kit then
 				Breath.step(step)
 				kit:step(step)
+				if Combat.live then
+					Stall.step(kit, step)
+				end
 			end
 			for _, a in Idle.step(ready, needed, Combat.live) or {} do
 				sendHome(a)

@@ -2,9 +2,7 @@
      smth u can ACTUALLY hear in game"): the word, the circle and the sound belong together and reach equally far (Config.Noise). Everything that makes one noise at one moment goes to Cues.noise.
      Feet go on and on, so they come in turns (Brady, 30 Dec 2026, 01:44 ET, see Cues.due): every Noise.Every seconds he hears a few steps of somebody and sees where that was. In between, nothing: neither
      sign nor sound. Whoever stops in between gets no new one. Only the Noise.Most nearest have turns.
-     Whom he sees has the same turns and the same sign, the clock runs on when he looks away (Brady, 30 Dec 2026, 03:53 ET: "if he sees someone and then looks away like the icon still shows so he can
-     look back and be like oh there was a dude there or even if he js sees a glimpse of the person"; for two hours before that there was none within 40 studs before his eyes). In between those he
-     sees, or who are right beside him, sound as people sound to anybody (Noise.Feet). ]]
+     Whom he sees, or who is right beside him, sounds as people sound to anybody (Noise.Feet) and has no sign. When he loses sight of them it takes Every seconds until the first turn: time to get away. ]]
 local View = require(script.Parent.View)
 local Cues = require(script.Parent.Cues)
 local Noise = View.Config.Noise
@@ -18,18 +16,20 @@ local since = setmetatable({}, { __mode = "k" }) -- who: when their turn began
 function Noises.foot(char, o, reach)
 	local at, now = char.PrimaryPart.Position, os.clock()
 	local far = (at - workspace.CurrentCamera.CFrame.Position).Magnitude
-	local sees = Cues.sees(at)
-	local told = sees and far < BESIDE and "Near" or "Told" -- close before his eyes his steps stay as loud as they are
-	if far < reach then
+	if Cues.sees(at) then
+		Cues.plain(char)
+		since[char] = nil
+		return "Near"
+	elseif far < reach then
 		if now - (since[char] or -9) < BURST then
-			return told
+			return "Told"
 		elseif Cues.due("Feet", char, far / reach) then
 			since[char] = now
 			Cues.moves(char, o, reach)
-			return told
+			return "Told"
 		end
 	end
-	return (sees or far < BESIDE) and "Near" or nil
+	return far < BESIDE and "Near" or nil
 end
 
 return Noises

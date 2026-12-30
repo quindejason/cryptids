@@ -209,7 +209,6 @@ View.frame(peek, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, B
 local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
 -- Whoever came while a round ran is not in it. They choose, at once and whenever they like: watch it, or walk the hall (Brady, 28 Dec:
 -- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
-local toHall = way(peek, { "Hall", "Back to the lobby", "X", "Run" }, 37) -- while they watch
 -- While they walk the hall, the way to the round is a large eye on the waiting card (Client/Hud asks Purse.canWatch and calls Purse.watch): as a small
 -- line under the entries nobody saw it (Brady, 29 Dec 2026: "make sure it's clear u can spectate while in the lobby and waiting")
 local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 262), Visible = false }))
@@ -233,7 +232,7 @@ local function choose(hall)
 		GuiService.SelectedObject = nil
 	end
 end
-for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true } } do
+for _, c in { { cardWatch, false }, { cardHall, true } } do
 	c[1].button.Activated:Connect(function()
 		choose(c[2])
 	end)
@@ -243,6 +242,22 @@ end
 function Purse.nextIn()
 	local left = View.phase() == "Hunt" and View.left() + 25 -- the results and the way back
 	return left and left <= 300 and "It starts in " .. math.ceil(left / 60) .. " min at most." or "It starts when this round ends."
+end
+-- Whoever watches goes back to the lobby: late, caught or away already (Brady, 30 Dec 2026, 11:22 ET: "make sure u can go back to the lobby when u spectate and it's clear how"). The button is under
+-- the name of whoever they watch (Client/Hud). Caught or away: the server gives them a body in the lobby (Game/Round, goHome), and Purse.step does the rest once it is there
+local watching = false -- only watching a round: then the file has one page, the cases
+local homeAt = -9
+function Purse.leave()
+	if not watching or os.clock() - homeAt < 1.5 then
+		return
+	end
+	homeAt = os.clock()
+	if View.role() == nil then
+		choose(true)
+	else
+		Sounds.play("Type", 0.4)
+		ReplicatedStorage.Remotes.Action:FireServer("Home")
+	end
 end
 function Purse.canWatch() -- they walk the hall while a round runs
 	return View.hall == true and View.round()
@@ -757,7 +772,6 @@ local tabsWide = tabAt - 24
 turn("Shop")
 -- The page lies below Roblox's own buttons (sheetFit). Should its top row ever reach into theirs all the same, the names and the cross keep to the
 -- part of it that is free (GuiService.TopbarInset).
-local watching = false -- only watching a round: then the file has one page, the cases
 local function header()
 	local free, top = GuiService.TopbarInset, GuiService:GetGuiInset().Y
 	local at, size, k = sheet.AbsolutePosition, sheet.AbsoluteSize, math.max(sheetScale.Scale, 0.01)
@@ -1567,8 +1581,10 @@ for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the
 		if UserInputService:GetFocusedTextBox() then
 			return
 		end
-		if lateCard.Visible or (toHall.button.Visible and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
-			if e[3] == "Z" or e[3] == "X" then
+		if lateCard.Visible or (watching and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
+			if not lateCard.Visible then
+				Purse.leave()
+			elseif e[3] == "Z" or e[3] == "X" then
 				choose(e[3] == "X")
 			end
 			return
@@ -1583,6 +1599,13 @@ backAction.Pressed:Connect(function()
 	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
 		Purse.watch()
 		require(script.Parent.Hud).vote() -- the same key for the button in the same place: "Start now", only while it is there
+	end
+end)
+local homeAction = View.make("InputAction", { Name = "Home" }, context) -- the same as X on a gamepad, while they watch
+View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonX }, homeAction)
+homeAction.Pressed:Connect(function()
+	if watching and not open and not lateCard.Visible then
+		Purse.leave()
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it
@@ -1751,11 +1774,10 @@ function Purse.step()
 	end
 	lateCard.Visible = lateAsk
 	lateWhen.Text = "You're in the next one. " .. Purse.nextIn()
-	toHall.button.Visible = late and chosen
-	local each, step = View.touch() and 60 or 33, View.touch() and 66 or 33 -- as high as a thumb on a phone: they were 24 pixels there
-	peekWay.button.Size, toHall.button.Size, toHall.button.Position = UDim2.fromOffset(250, each), UDim2.fromOffset(250, each), UDim2.fromOffset(0, 4 + step)
-	peek.Size = UDim2.fromOffset(250, 8 + each + (toHall.button.Visible and step or 0))
-	for _, w in { toHall, cardWatch, cardHall } do
+	local each = View.touch() and 60 or 33 -- as high as a thumb on a phone: they were 24 pixels there
+	peekWay.button.Size = UDim2.fromOffset(250, each)
+	peek.Size = UDim2.fromOffset(250, 8 + each)
+	for _, w in { cardWatch, cardHall } do
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
