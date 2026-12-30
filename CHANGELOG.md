@@ -2747,3 +2747,11 @@ Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `ste
 - **The shop sells nothing for a monster that isn't in the draw** (`Client/Purse`, `out` in `Purse.draw`). Looked at on a computer: both of Bigfoot's coats and the pack "All six monsters" are gone, nothing left empty, no script errors. Not looked at on a phone, and not his glass case in the hall.
 - **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
 - **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.
+
+### 2026-12-29 22:19 ET | bradyf81's Claude (speed) | About 85 MB less sound on every device, and limits on what a client may ask, seen in Studio
+Branch `claude/project-thread-9c9ezr`, on top of what is live (744, `step3` 08563666). For the second update of tonight. It continues the entry of 20:32 ET.
+- **Sound in memory: 190 MB in the lobby before, 104 MB now.** The Wendigo's night 153 to 165 MB instead of about 199. Back to 104 MB after each of five rounds.
+- **Played on all six maps** (bots, one player, peace): opening film, hunt, ending. No sound missing, none late because of the change.
+- **Vault requests:** 100 at once count as one, real ones all count.
+- **Outside Studio:** which recordings are loaded in every phase of every film, and that a pass bought in the game counts at once while a faked signal gives nothing (`tools/speed/parked_test.py`, `tools/shop_owns_test.py`).
+- **Not seen:** a real purchase, the settings page after its new limit, a real phone, a slow connection, real people, sound by ear.

@@ -7,14 +7,24 @@ Started 29 Dec 2026 (Brady: "optimization for older slower devices"). Rule for a
 ## How to measure
 1. Make test copies that time every module: copy `scripts/`, run `python3 tools/speed/bench_patch.py <copy>`, build with `tools/test_place.py`. Never put the patched Start into the game.
 2. A copy opened from a file has streaming off: set `workspace.StreamingEnabled = true` in Edit before Play, as the real place has it.
-3. In Play, paste `tools/speed/measure.luau` into the Client. It returns frame times, memory, triangles and draw calls of the view, sound memory and the slowest modules.
-4. `SceneAnalysisService` only answers in Play. Its numbers sit in `.Sizes` of each node.
-5. A Studio window that is not in front draws slowly (about 4 steps a frame): frame times from it are worth nothing, the measure script prints the steps per frame so you see it.
+3. `tools/speed/late_sounds.luau`, pasted into the Client before a round, lists every sound that started late or never.
+4. In Play, paste `tools/speed/measure.luau` into the Client. It returns frame times, memory, triangles and draw calls of the view, sound memory and the slowest modules.
+5. `SceneAnalysisService` only answers in Play. Its numbers sit in `.Sizes` of each node, those of `GetAudioMemoryAsync` in `.Size` of the lowest nodes: add them up.
+6. A Studio window that is not in front draws slowly (about 4 steps a frame): frame times from it are worth nothing, the measure script prints the steps per frame so you see it.
 
 ## What is known (29 Dec 2026)
 - A client holds the lobby and one map, never all nine: the server keeps maps in ServerStorage and puts tonight's into workspace as `ActiveMap`.
 - **Sound: 199 MB loaded on every map,** 195 MB of it parked in `SoundService.SoundRack` (137 recordings: the twelve lost people of the Wendigo 5.8 MB each, the conductor, the film narrators 33 MB). Long sheets are streamed and cost about 0.1 MB.
-  - `Client/Parked` now parks only what can be heard: film recordings during the roll and the film of tonight's monster, the lost only in a Wendigo round and only the ones the server named. Expected: about 87 MB outside Wendigo rounds. **Not run in Studio yet.** To prove: sound memory before and after, that a destroyed AudioPlayer gives its memory back, that no first line comes late.
+  - `Client/Parked` parks only what can be heard: film recordings during the roll and the film of tonight's monster, the lost only in a Wendigo round and only the ones the server named. **Measured in Studio, 29 Dec 2026** (sum of `GetAudioMemoryAsync`, everything that makes a sound):
+
+    | | before | after |
+    |---|---|---|
+    | lobby | 190 MB (15 recordings still loading) | 104 MB |
+    | roll and film | about 199 MB | 111 to 116 MB, Wendigo 184 MB |
+    | hunt | 199 MB (El Silbon) | 104 MB, Wendigo 153 to 165 MB |
+    | lobby after each of 5 Wendigo rounds | not measured | 104 MB every time |
+
+  - **No first line came late because of it.** All six maps, each with the opening film, the hunt and an ending, 336 to 721 sounds a round, bots: none missing; everything over 80 ms was a recording that is always loaded (`Pickup`, `Spotted`, `Clank`, `StepDirt`, the lobby's piano), at a moment when the picture stood still for a blink. The PC had the recordings in its cache: a phone that hears them for the first time has the 9 s of the roll for the film.
 - One view of El Silbón's map on the PC at full quality: 764,000 triangles, 626 draw calls. Script memory 15 MB. 96 instances without a parent after one round.
 - Parts per map: Wendigo 14,061, Krampus 9,580, Bigfoot 8,856, Double 8,138, Mothman 6,875, El Silbón 6,621, Yeti 5,881, Chupacabra 4,404, Loch Ness 3,943, lobby 1,838.
 - The client runs about 57 module steps a frame (`Client/Start`). Which are slow is what the bench copies tell: not measured yet.
@@ -22,15 +32,16 @@ Started 29 Dec 2026 (Brady: "optimization for older slower devices"). Rule for a
 
 ## Open, in order
 1. Run the bench copies on all six maps, the lobby and a film, at quality 1 and 10. Fix what is largest.
-2. Several rounds in a row: does memory grow?
+2. Several rounds in a row: sound goes back to 104 MB, about 33 more instances after each of five rounds, the total stayed within 15 MB. Longer: open.
 3. Joining and loading time, network traffic.
 4. A real phone.
+5. **Bigfoot's freeze in test copies.** Client and server stood still for 45 to 85 s and then again for 50 to 60 s, 0 to 26 s after his map was taken away, in every round that then stayed in the lobby (survivors' or monster's win, with or without the closing film, with and without the speed changes, with and without a measuring script). Not after Krampus, the Skinwalker, El Silbon or the Wendigo. Not in the shared place. The client stands between `PreRender` and `PreAnimation`: in the engine, not in our code. Writing the flood's water away and back takes 3 ms and freezes nothing. All these copies came from an older `t-Bigfoot.rbxlx`, and after a Play Studio asks to save them, which it doesn't for the other maps. Next: the same in a fresh copy of the shared place.
 
 ## Code review, 29 Dec 2026 (read, not played)
 Read in full: `Game/` Round, Combat, Save, Shop, Kit (checks), Purse (asks), Choice, Hall, Odds, Calls, Teach, Skip, Vote, Tally, Hides, Breath, Leave, Dev (who may), and everything that changed between version 722 and the update of 29 Dec. The server checks what clients send (types, NaN, how often), a purchase is granted only once it is written down, and a record is never written back whole. Nothing found that crashes, loses a save or a purchase, or breaks a round.
 
-Fixed on this branch (none run in Studio yet):
-- `Actions.Vault` told everybody about every request, as often as a client sent it. Now at most one every 0.15 s.
+Fixed on this branch:
+- `Actions.Vault` told everybody about every request, as often as a client sent it. Now at most one every 0.15 s. Seen in Play: 100 at once count as one, five real ones 0.35 s apart all count.
 - `Hides:hears` threw for a hiding place without `In` (only Loch Ness has such), ten times a second, and that stopped `kit:step`.
 - The roll preloaded every monster body, also the ones that can't be drawn. Now only tonight's pool.
 
