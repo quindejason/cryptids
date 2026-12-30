@@ -283,7 +283,7 @@ function Cues.heard(position, text, range, o)
 	if not o.seen then
 		Senses.ring(position, o.ring or 16) -- with the word, never without it
 	end
-	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74)
+	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74, 0.88)
 	box.Visible = false -- until stepHeard has put it in its place: for one picture it flashed in the corner of the screen, cut off
 	local arcs = {}
 	for i = 1, 2 do

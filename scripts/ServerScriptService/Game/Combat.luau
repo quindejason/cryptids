@@ -1245,14 +1245,7 @@ function Abilities.Krampus(c, value)
 			local wall = cast(eye + look * math.max(0, (at - eye):Dot(look)), look * A.Range)
 			along = wall and (wall.Position - eye):Dot(look) or long
 		end
-		local way = eye + look * along - at
-		local dir = way:Dot(look) > 4 and way.Unit or look
-		local bend = target and help.Turn * math.max(help.Least or 0, Chain.share((target.root.Position - at).Magnitude, A)) or 0
-		if target and touch then -- nearer to them than the thumb pointed
-			local pos = target.root.Position
-			way = pos:Lerp(Chain.soon(at, pos, target.root.AssemblyLinearVelocity, A), help.Lead) - at
-			dir = way.Magnitude > 1 and dir:Lerp(way.Unit, help.Pull).Unit or dir
-		end
+		local dir, bend = Chain.leave(eye, look, at, target and { target.root.Position, target.root.AssemblyLinearVelocity }, along, help, touch, A)
 		local flight = { Speed = A.Speed, Turn = bend }
 		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir, bend)
 		local gone, hit, wall, last = 0, nil, false, os.clock()

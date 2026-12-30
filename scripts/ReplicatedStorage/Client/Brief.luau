@@ -71,7 +71,7 @@ function Brief.new(gui)
 				s.setKey(key.KeyCode)
 			end
 		end
-		local k = math.clamp(math.min(screen.Y / 720, screen.X / 1000), 0.74, 1.8) * small -- 14 pixels are the least anybody can read on a phone
+		local k = math.clamp(View.grow(), 0.74, 1.8) * small -- 14 pixels are the least anybody can read on a phone
 		scale.Scale = k
 		box.Position = UDim2.new(0.5, 0, 0, top)
 		box.Size = UDim2.fromOffset(math.min(WIDE, (screen.X - EDGE * 2) / k), 0)

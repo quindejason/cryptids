@@ -2748,6 +2748,13 @@ Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `ste
 - **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
 - **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.
 
+### 2026-12-29 22:18 ET | bradyf81's Claude (phones)
+**Bigger on phones, second part, and a square that says whether Krampus's chain would hit (phones only).** Brady, 29 Dec: players found "the mobile ui in game too small", and "add the square hit box thing with chain throw ONLY for mobile players ... give them an indicator of when the chain will hit and when it would miss".
+- **Measured on an iPhone 7 (667 x 375 points).** Live since 744: every round button is 54 to 80 points, the prompt in the middle 84 high. Still far too small: the wheel of call-outs (buttons 118 x 24, letters 9), the tray of gift boxes (letters 7, closing 25 x 23), "WATCHING" (7), "PART 1 OF 2" and "TIME LEFT" (9), what an item does (10), "Stop" at a task (10).
+- **`View.group` has a sixth value, `thumb`:** the smallest size on a phone or tablet. Goal and list 0.78 (was 0.62), clock 0.85, items 0.88, wheel 0.8 with buttons 43 high, box tray 0.8, watching 0.8, warning 0.7, signs of a noise 0.88. Computers and controllers are unchanged.
+- **The square (`Client/Chain`, `Shared/Chain`: `leave`, `would`):** on a phone, whenever the chain can be thrown. Full and orange with "Hit": it would catch them if he let go now. Thin and pale with "Miss" or "Too far": it would not. It works out the same flight as the server. Nobody he can't see all of, and nobody in a hiding place, ever gets one.
+- `Game/Combat` uses `Chain.leave` too, with the same numbers as before.
+- **Untested:** not run in Studio yet. `DevTools/ChainBench`, `B.aim(24, { touch = true, way = "across", off = 6 })` counts how often the square was right.
 ### 2026-12-29 22:19 ET | bradyf81's Claude (speed) | About 85 MB less sound on every device, and limits on what a client may ask, seen in Studio
 Branch `claude/project-thread-9c9ezr`, on top of what is live (744, `step3` 08563666). For the second update of tonight. It continues the entry of 20:32 ET.
 - **Sound in memory: 190 MB in the lobby before, 104 MB now.** The Wendigo's night 153 to 165 MB instead of about 199. Back to 104 MB after each of five rounds.
@@ -2762,3 +2769,12 @@ Brady, 29 Dec, 22:11 ET: "The ending task is too long with like one person ... M
 - **The same as before:** five checks and what each is worth, all normal tasks, the last survivor's rules, the 150 s the clock leaves for the last part (a single person who presses nothing needs 99 s with seven alive).
 - **`Config.Clock.Out` 60 to 75 s:** whoever has just begun when the time is up can still finish the longest one.
 - **Checked outside Studio only,** with the real scripts (`tools/escape_test.py`, new): every number above, all seven escape tasks, one person, everybody at once, a bot, three deaths in the middle, the clock at zero. **Not run in Studio** (Brady was playing), not played by a person.
+
+### 2026-12-29 22:46 ET | bradyf81's Claude (phones)
+**Everything flat is smaller on computers, and the lobby is smaller on phones.** Brady, 29 Dec 22:28: "The UI is too big on pc ... it covers whole screen", "on mobile it's p big too atleast in the lobby".
+- **Cause:** not the phone changes. Every scale was the screen's lines / 720, in ten places, each with its own limit: 1.5 at 1080p, up to 2.6 above. The shop filled 86 % of a 1080p screen, a how-to card 32 %.
+- **Now `View.grow(wide, high, tall)` is the one place that says how large things are.** On a computer 0.92 up to 768 lines, 1.11 at 1080, 1.32 at 1440, 1.7 at 2160. Phones, tablets and televisions (`ViewportDisplaySize` Large) get the full size. New screens must use it, never the lines / 720.
+- **Covered at 1080p, before and now:** shop 86 % (worked out) and 44 %, how-to card 32 and 16 %, waiting card 8.5 and 4.6 %.
+- **Phones, lobby:** left column at most 0.72 (was 0.81 to 0.9), right column at most 0.85, how-to cards at most 0.72, waiting card without the third line (its letters were 8 high), the prompt 59 high instead of 84. In the hunt it stays 84.
+- **The chain's square is in the code but OFF** (`Config`, Krampus, `Touch.Square = false`): in the first runs of `DevTools/ChainBench` it said Hit twice and the chain missed. The bench aimed at the sky too, so it has to be repaired first.
+- **Seen in Studio:** 1080p lobby, how-to card, shop, survivor, skill check (22.4 s for the candles, as before) and monster; iPhone 7 lobby, how-to card, call-out wheel, hunt; iPhone 17 Pro lobby. No script errors. **Not seen:** 1440p and 4K (worked out), a television with a controller, the left column of chances (nothing is for sale in a test copy), the tray of gift boxes.
