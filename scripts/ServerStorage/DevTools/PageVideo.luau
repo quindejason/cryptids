@@ -30,12 +30,12 @@ P.Spots = {
 	-- the second video: the house at x 5..24, z 70..88. Front door (10.4, 70), back window (11.3, 88) without a pane, the closet Hide5 at (22, 84) looks west
 	-- one chase for both views (Brady, 30 Dec, 17:03 ET): out by the front door, round the west side, along the back lane and over the fence, on past the cut
 	spot = { inside = { V(-53, 74), V(-55, 73.5) }, out = { V(-62, 72.5), V(-68.5, 69.5), V(-72, 66.7), V(-77.5, 68.2), V(-79.3, 73), V(-79.3, 87), V(-76, 92.3), V(-69, 93.3), V(-62, 93.6),
-			V(-57.6, 97), V(-52, 99.7), V(-44, 99.4), V(-36, 97), V(-28, 98.6), V(-16, 100), V(-9.6, 100) },
+			V(-57.6, 97), V(-52, 99.7), V(-44, 98.6), V(-36, 95.6), V(-27, 95.4), V(-19, 96.6), V(-9.6, 100) },
 		chase = { V(-49, 57), V(-60, 56.5), V(-69, 58.5), V(-73, 65.5), V(-78.3, 69), V(-79.3, 75), V(-79.3, 87), V(-76, 92.3), V(-69, 93.3), V(-62, 93.6), V(-57.6, 97), V(-52, 99.7),
-			V(-44, 99.4), V(-36, 97), V(-28, 98.6), V(-16, 100), V(-11, 100) } },
-	hide = { me = V(-46, 99.6), face = V(-36, 97), it = V(-57.6, 97), itWay = { V(-52, 99.7), V(-44, 99.4), V(-36, 97), V(-28, 98.6), V(-16.5, 99.6) }, i = 5, run = 1.6,
-		way = { V(-36, 97), V(-28, 98.6), V(-16, 100), V(-9, 100), V(-5, 98.5), V(1, 94.5), V(11.3, 94.5), V(11.3, 84.5), V(20.2, 84) }, fence = -8, window = 88,
-		from = V(8.6, 62.5), comes = { V(9.5, 66), V(10.4, 70), V(11, 75), V(11.3, 80), V(14.6, 83.4) },
+			V(-44, 98.6), V(-36, 95.6), V(-27, 95.4), V(-19, 96.6), V(-9.6, 100) } },
+	hide = { me = V(-46, 99.2), face = V(-36, 95.6), it = V(-55, 98.6), itWay = { V(-44, 98.6), V(-36, 95.6), V(-27, 95.4), V(-19, 96.6), V(-16.5, 97.5) }, i = 5, run = 1.75,
+		way = { V(-36, 95.6), V(-27, 95.4), V(-19, 96.2), V(-9, 97), V(-5, 96), V(1, 94.3), V(11.3, 94.5), V(11.3, 84.5), V(20.2, 84) }, fence = -8, window = 88,
+		from = V(6.5, 56.5), comes = { V(8.8, 63), V(9.6, 66.5), V(10.4, 70), V(11, 75), V(11.3, 80), V(14.6, 83.4) },
 		leaves = { V(11.3, 80), V(10.6, 72), V(9.6, 66), V(8, 60), V(20, 54) } },
 	hear = { me = V(4.6, 54), i = 5, out = V(18, 84), way = { V(20, 54.5), V(40, 55.5), V(56, 54) }, -- me: 2 and he runs into her, 5 and she gets away
 		runs = { V(18.5, 83.8), V(15.5, 81.8), V(13.4, 78.5), V(12.4, 74), V(11.7, 69), V(10, 63), V(3, 57), V(-12, 53), V(-28, 51), V(-42, 54), V(-56, 50.5), V(-70, 50), V(-110, 50), V(-160, 48) },
@@ -281,12 +281,12 @@ function Takes.spot()
 	return {
 		{ at = 0, look = a.face, late = 0, calm = 0.9 },
 		{ at = 0.2, call = function() R.key("Ability", "Cryptid") end },
-		{ at = 1.6, call = function() P.trail(OTHER, b.inside, false) end },
-		{ at = 2.1, look = chest, late = 0.25, calm = 0.5 },
-		{ at = 2.8, call = function() P.trail(OTHER, b.out, true) end },
-		{ at = 3.1, call = function() R.key("Ability", "Cryptid") end },
-		{ at = 3.3, go = b.chase },
-		{ at = 3.35, look = chest, late = 0.1, calm = 0.35 },
+		{ at = 1.4, call = function() P.trail(OTHER, b.inside, false) end },
+		{ at = 1.8, look = chest, late = 0.25, calm = 0.5 },
+		{ at = 3.3, call = function() P.trail(OTHER, b.out, true) end },
+		{ at = 2.75, call = function() R.key("Ability", "Cryptid") end },
+		{ at = 2.95, go = b.chase },
+		{ at = 3, look = chest, late = 0.1, calm = 0.35 }, -- upright: late 0.03, calm 0.14, or she runs out of the narrow picture,
 		{ at = 4, call = function() -- where both are, for the take that carries on
 			for _ = 1, 45 do
 				local r, m = workspace[OTHER].PrimaryPart.Position, lp.Character.PrimaryPart.Position
@@ -333,7 +333,14 @@ function Takes.hide()
 		{ at = s.run + 0.85, look = false, late = 0.03, calm = 0.35 },
 		{ at = s.run + 0.4, call = press(function(p) return p.X > 10000 + s.fence - 4.5 end) },
 		{ at = s.run + 1.2, call = press(function(p) return p.X > 10008.5 and p.Z < s.window + 4.5 end) },
-		{ at = s.run + 3.2, look = V(21.6, 83.8, 5), late = 0.03, calm = 0.4 }, -- the closet's door: in a tall picture its button is out of sight otherwise
+		{ at = s.run + 3.2, look = function() -- the closet's door until she is in, then what the slats show
+			if not lp.Character:GetAttribute("Hiding") then
+				return V(21.6, 83.8, 5)
+			end
+			local c = workspace:FindFirstChild("Cryptid")
+			local p = c and c.PrimaryPart.Position
+			return p and p.Z > 70 and p.X > 10005 and p + Vector3.new(0, 0.6, 0) or V(11, 79, 5.6)
+		end, late = 0.05, calm = 0.5 },
 		{ at = s.run + 3.4, call = function() -- a lamp behind the slats blinds
 			local to = os.clock() + 3
 			repeat
@@ -342,18 +349,22 @@ function Takes.hide()
 			task.wait(0.35)
 			lamp(false)
 		end },
-		{ at = s.run + 4.8, look = function()
-			local p = it()
-			return p and p.Z > 70 and p - Vector3.new(0, 1.5, 0) or V(11, 79, 5.6)
-		end, late = 0.15, calm = 0.8 },
 		{ at = s.run + 2.6, call = function()
 			local h, to = workspace.ActiveMap.Props["Hide" .. s.i], os.clock() + 5
 			repeat
 				task.wait()
 			until ((lp.Character.PrimaryPart.Position - h.Position) * FLAT).Magnitude < 5.5 or os.clock() > to
 			note("closet")
-			M.ask("put", "Cryptid", s.from, s.comes[1]) -- nobody sees him now: the way round the fence isn't in the film
-			H.press(h, 0.8)
+			task.wait(0.1)
+			for _ = 1, 3 do
+				H.press(h, 0.75)
+				task.wait(0.05)
+				if lp.Character:GetAttribute("Hiding") then
+					break
+				end
+			end
+			M.ask("put", "Cryptid", s.from, s.comes[1]) -- only now: from there he sees her go in, and it says FOUND
+			task.wait(0.1)
 			note("in")
 			P.trail("Cryptid", s.comes, false)
 			task.wait(1)

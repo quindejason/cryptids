@@ -93,3 +93,11 @@ Brady: *"make the vid longer ... show more chasing from the monsters perspective
 4. The rest as it was: in by the window, the closet, he comes and goes, then `hear`.
 5. Look at every cut and at the last second of every scene frame by frame. The same for the upright and the wide one.
 Not a second is spare: page video 30 s = count and chase 11, her view 9, `hear` with the kill 10.
+
+**State, 30 Dec 2026, 17:25 ET: filmed again and cut, posted in the video thread. Nothing uploaded, waits for Brady's yes.** Everything is on the PC in `cryptids-pagevideo/`.
+- `cryptids-page-video-v3.mp4` (29.97 s, 9.4 MB, this is the one to upload), `cryptids-tiktok-v3.mp4` (38 s, upright), `cryptids-widescreen-v3.mp4` (38 s). Full quality: `page3`, `tiktok2`, `clean2`. Older ones with `-new`, `-long` and `cryptids-tiktok.mp4` are turned down.
+- After the yes: as written above (remove the first video, upload, keep the tab in front, 1 of 3 uploads left then).
+- Page, file and seconds: roll2 6.55-10.55, run3 2.55-12.0, her6 3.05-11.95, hear8 10.85-20.95, then all of it 8.5 % faster to fit 30 s. TikTok: rollT1 1.9-9.4, runT2 2.3-11.9, herT2 3.05-12.05, hearT1 8.3-20.08. Wide: roll2 3.65-11.4, run3 2.3-12.0, her6 3.05-12.05, hear8 9.3-20.85.
+- One chase from two views: both takes run along the same line, the cut is where she is at x -25, about 1 s before the fence, so she never stops in the picture.
+- Learned: a new closet refuses "so soon" after the last time, take a new round for it (`P.start`). Under a porch `put` sets him on the roof. Whoever sees her go in makes the game say FOUND.
+- The final values are written into `DevTools/PageVideo` afterwards and only went through the Luau check, they were filmed with the same values typed in by hand.
