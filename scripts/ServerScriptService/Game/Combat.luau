@@ -306,6 +306,8 @@ local function hurt(c, s, w)
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
 	s.slowUntil = 0
+	s.staggers = 0 -- dragged out and hit at once: from here on it is the same as after every first hit
+	s.char:SetAttribute("Staggers", nil)
 	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
 	c.mods.pounce = nil
 	c.slowMissUntil = now + H.Slow * after(c)
