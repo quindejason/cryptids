@@ -433,7 +433,15 @@ function Actors.step(dt)
 		end
 		for name, mod in a.mods do
 			if now < mod.untilTime then
-				speed += mod.add
+				-- A burst of speed (hurt, got away) gets them up once. Whoever goes down again after that creeps: nobody is low and fast at the same time (Brady, 30 Dec 2026)
+				local rush = mod.add > 0 and a.crouch and not a.hidden and (a.role == "Survivor" or a.mask ~= nil)
+				if rush and not mod.up then
+					mod.up, a.wantLow = true, false
+					Actors.crouch(a, false)
+				end
+				if not rush then
+					speed += mod.add
+				end
 			else
 				a.mods[name] = nil
 			end

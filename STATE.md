@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**Crouch (branch `crouch`, on top of `hunt`, not live):** new pose and sneaking walk, and no more low and fast. Ready to be merged into the next version; what was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
+
 **Bots: the hunt while you wait (branch `hunt`, in version 784) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
 
 **Live: version 784, "Good to publish: 35, bot hunt and invite friends"** (published by Brady 30 Dec, before 14:02 ET; version list: `published: true`; `main` has its scripts). Way back: 779. It adds to 779: the first hunt as a tutorial for new players, "Hunt while you wait", the invite button, F2 > This round > "Play the first hunt", outer lobby spawns clear of the signs. Tested and not tested: `CHANGELOG.md`, 30 Dec, 13:50 ET. **In work since:** the bot runs into walls (branch `botwalls`, bot hunt thread); pulling hiders out, a hop over a fence while attacking, dark spots (another thread).

@@ -146,6 +146,7 @@ def base(world, services):
     G['table'] = NS(create=lambda n=0, v=None, *_: Tab({i: v for i in range(1, int(n) + 1)}) if v is not None else Tab(), clone=lambda t, *_: Tab(t), clear=lambda t, *_: t.clear(), freeze=lambda t, *_: t,
         insert=lambda t, a, b=None, *_: t.__setitem__(len(t) + 1, a), concat=lambda t, s='', *_: s.join(fmt(v) for _, v in it(t)), find=lambda t, v, *_: next((k for k, x in it(t) if x == v), None))
     G['string'] = STR
+    G['setmetatable'] = lambda t, *_: t
     G['buffer'] = NS(fromstring=lambda s, *_: s, readi16=lambda b, at, *_: struct.unpack_from('<h', b, int(at))[0], len=len)
     G['os'] = NS(clock=lambda *_: Clock.now); G['task'] = Stub('task'); G['workspace'] = world
     G['Random'] = NS(new=lambda *a: Rng()); G['RaycastParams'] = NS(new=lambda *_: Tab()); G['next'] = lambda t, k=None, *_: next(iter(t), None)

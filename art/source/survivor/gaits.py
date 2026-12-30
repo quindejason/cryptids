@@ -89,16 +89,17 @@ Walk.update({
     "larm": add(wave((1, 16, 2.5), (-23, -9, -.5), .02)), "rarm": add(wave((1, 16, 2.5), (23, 9, .5), .02)),
     "lelbow": add(wave((22,), (-11,), .08)), "relbow": add(wave((22,), (11,), .08)),
 })
-# low, on the balls of their feet, every step placed. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root
+# sneaking. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root. The drawn hips stay .46 above it, or the legs fold up completely and
+# it looks like a heap on the ground (Brady, 30 Dec 2026: "it looks dumb when ppl r crouching"). Hips behind the feet, a flat back leaning over them, eyes ahead, elbows in, short steps, level head
 CROUCH = 1.16
-Creep = dict(long=1, loop=True, low=CROUCH, **legs(.52, 12, -1.18, 1.12, .52, (4, -40), [(.22, .95, .36, -48, .08), (.52, -.20, .30, -18, .30), (.82, -1.06, .18, 2, .10)]))
+Creep = dict(long=1, loop=True, low=CROUCH, **legs(.50, 9, -1.12, 1.00, .54, (6, -30), [(.25, .52, .32, -28, .02), (.55, -.24, .36, -14, .05), (.82, -1.02, .20, 6, .02)]))
 Creep.update({
-    "hips": add(wave((0, .04, .30), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.10, 0, 0), .30)),
-    "turn": add(wave((-24, 0, 0), (0, -8, 0), .98), wave((0, 0, 0), (0, 0, -4), .15)),
-    "chest": add(wave((-22, 0, 0), (0, 13, 0), .02), wave((0, 0, 0), (-1.4, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, 3), .18)),
-    "head": add(wave((-2, 0, 0), (0, 2, 0), .05), wave((0, 0, 0), (-1, 0, 0), .18, 2)),
-    "larm": add(wave((34, 24, 10), (-15, -4, 1), .02)), "rarm": add(wave((34, 24, 10), (15, 4, -1), .02)),
-    "lelbow": add(wave((58,), (-10,), .08)), "relbow": add(wave((58,), (10,), .08)),
-    "lknee": [(0, 14)], "rknee": [(0, 14)],
+    "hips": add(wave((0, .46, .42), (0, .025, 0), .30, 2), wave((0, 0, 0), (-.08, 0, 0), .30)),
+    "turn": add(wave((-23, 0, 0), (0, -6, 0), .98), wave((0, 0, 0), (0, 0, -2.5), .15)),
+    "chest": add(wave((-24, 0, 0), (0, 9, 0), .02), wave((0, 0, 0), (-1, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, 2), .18)),
+    "head": add(wave((-3, 0, 0), (0, 1.5, 0), .05), wave((0, 0, 0), (-.8, 0, 0), .18, 2)),
+    "larm": add(wave((26, 8, 0), (-11, -2, .5), .02)), "rarm": add(wave((26, 8, 0), (11, 2, -.5), .02)),
+    "lelbow": add(wave((66,), (-7,), .08)), "relbow": add(wave((66,), (7,), .08)),
+    "lknee": [(0, 6)], "rknee": [(0, 6)],
 })
 ALL = {"Jog": Jog, "Sprint": Sprint, "Walk": Walk, "Creep": Creep}
