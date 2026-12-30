@@ -126,9 +126,18 @@ end
 -- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
 -- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
 Art.Clips = {
-	Ring = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://105243551503542" },
-	Fill = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://114717203436110" },
-	Mark = { Cell = Vector2.new(204, 204), Across = 5, Frames = 25, Rate = 8, "rbxassetid://103153621790395" },
+	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 24, Rate = 8, "rbxassetid://78217295132847" },
+	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 26, Rate = 8, "rbxassetid://74940843432629" },
+	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 24, Rate = 8, "rbxassetid://128287065634371" },
+	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
+	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
+	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
+	VaultSlow = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://105444279005941" },
+	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 7, "rbxassetid://110795735439587" },
+	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://119513535588418" },
+	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://133622900972121" },
+	Power = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 8, "rbxassetid://101571243892265" },
+	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://95789643637893" },
 }
 
 return Art

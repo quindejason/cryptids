@@ -33,30 +33,35 @@ gui.Enabled = false
 
 -- Two shapes: the film over the words, or beside them where the screen is low. All places in the card's own pixels, UIScale does the rest
 local TALL = { Size = Vector2.new(480, 470), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 404, 448, 26 }, Foot = 432 }
-local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 182, 258, 44 }, Foot = 232, From = 402 }
+local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 160, 258, 64 }, Foot = 232, From = 402 }
 
 View.frame(gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4 }) -- the lobby steps back: the waiting card and the columns are not read through the cards
 local card = View.frame(gui, { Name = "Card", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 470) })
 local scale = View.make("UIScale", {}, card)
-local ground = View.frame(card, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 12, 11), BackgroundTransparency = 0.02 })
-View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, ground)
-View.make("UIStroke", { Color = View.Bone, Transparency = 0.72, Thickness = 1 }, ground)
-local title = View.tag(card, 15, { Position = UDim2.fromOffset(16, 10), Size = UDim2.fromOffset(200, 22), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false, Text = "HOW TO PLAY" })
-local count = View.tag(card, 15, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(80, 22), TextTransparency = 0.25, TextWrapped = false })
-local starts = View.tag(card, 15, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -50, 0, 10), Size = UDim2.fromOffset(160, 22), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = View.Ember, TextWrapped = false })
+-- A sheet of the case file (Brady, 29 Dec 2026: "Put the tutorial cards in our style like the evidence paper style"): aged paper under a paper clip, typewriter
+-- letters in dark ink, the red stamp of the file, the films as photographs that lie on it. As the waiting card of the lobby (Client/Hud) and the file (Client/Purse).
+View.frame(card, { Name = "Shadow", Position = UDim2.fromOffset(7, 9), Size = UDim2.fromScale(1, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0.5 })
+local hold = View.frame(card, { Name = "Paper", Size = UDim2.fromScale(1, 1), ClipsDescendants = true })
+local paper = View.image(hold, Art.Paper, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) }) -- the picture is upright, 3 to 4: on the low card it lies on its side (Client/Purse)
+local clipOn = View.image(card, Art.Clip, { Name = "Clip", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 70, 0, -26), Size = UDim2.fromOffset(30, 75), Rotation = 5, ZIndex = 3 })
+local stamp = View.frame(card, { Name = "Stamp", Position = UDim2.fromOffset(14, 9), Size = UDim2.fromOffset(132, 24), Rotation = -2.5 })
+View.make("UIStroke", { Color = View.InkRed, Thickness = 1.6, Transparency = 0.15 }, stamp)
+View.small(stamp, 16, { Size = UDim2.fromScale(1, 1), TextColor3 = View.InkRed, TextTransparency = 0.05, TextWrapped = false, Text = "HOW TO PLAY" })
+local count = View.text(card, 15, { Position = UDim2.fromOffset(160, 10), Size = UDim2.fromOffset(60, 22), TextColor3 = View.Ink, TextTransparency = 0.2, TextXAlignment = Left, TextWrapped = false })
+local starts = View.text(card, 15, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -50, 0, 10), Size = UDim2.fromOffset(130, 22), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = View.InkRed, TextWrapped = false })
 local shut = View.make("TextButton", { Name = "Close", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 0), Size = UDim2.fromOffset(44, 40) }, card)
-local cross = View.say(shut, 24, { Size = UDim2.fromScale(1, 1), Text = "X", TextWrapped = false, TextTransparency = 0.15 })
+local cross = View.text(shut, 24, { Size = UDim2.fromScale(1, 1), Text = "X", TextColor3 = View.Ink, TextWrapped = false, TextTransparency = 0.15 })
 local film = View.frame(card, { Name = "Film" })
-local head = View.say(card, 26, { TextXAlignment = Left, TextYAlignment = Top })
-local line = View.say(card, 18, { TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.06 })
+local head = View.text(card, 26, { TextColor3 = View.Ink, TextXAlignment = Left, TextYAlignment = Top })
+local line = View.text(card, 18, { TextColor3 = View.Ink, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.08 })
 local keys = View.frame(card, { Name = "Keys" })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 7), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, keys)
 
 local function button(name, words, wide)
 	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(wide, 34) }, card)
-	local text = View.say(b, 20, { Size = UDim2.fromScale(1, 1), Text = words, TextWrapped = false })
-	local under = View.frame(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(0.6, 0, 0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.5 })
-	local plate = View.plate(b)
+	local text = View.text(b, 20, { Size = UDim2.fromScale(1, 1), Text = words, TextColor3 = View.Ink, TextWrapped = false })
+	local under = View.frame(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(0.6, 0, 0, 2), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.45 })
+	local plate = View.plate(b, { Color = View.Ink, Fill = PHOTO, See = 0.25 })
 	local function look()
 		under.Visible = not plate.Visible
 	end
@@ -64,7 +69,7 @@ local function button(name, words, wide)
 	look()
 	for sign, on in { MouseEnter = true, MouseLeave = false, SelectionGained = true, SelectionLost = false } do
 		b[sign]:Connect(function()
-			TweenService:Create(under, TweenInfo.new(0.14), { Size = UDim2.new(on and 0.9 or 0.6, 0, 0, 1), BackgroundTransparency = on and 0.1 or 0.5 }):Play()
+			TweenService:Create(under, TweenInfo.new(0.14), { Size = UDim2.new(on and 0.9 or 0.6, 0, 0, 2), BackgroundTransparency = on and 0.1 or 0.45 }):Play()
 		end)
 	end
 	return b, text
@@ -75,7 +80,7 @@ local dots = View.frame(card, { Name = "Dots", AnchorPoint = Vector2.new(0.5, 0.
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center }, dots)
 local dot = {}
 for i in list do
-	dot[i] = View.frame(dots, { Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.7, LayoutOrder = i })
+	dot[i] = View.frame(dots, { Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.7, LayoutOrder = i })
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot[i])
 end
 
@@ -111,7 +116,9 @@ local function show(s)
 	end
 end
 local function window(parent, x, y, w, h) -- a photograph: a pale edge, the picture inside
+	View.frame(parent, { Position = UDim2.fromOffset(x + 3, y + 4), Size = UDim2.fromOffset(w, h), BackgroundColor3 = View.Black, BackgroundTransparency = 0.6 })
 	local edge = View.frame(parent, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = PHOTO, BackgroundTransparency = 0 })
+	View.make("UIStroke", { Color = View.Ink, Transparency = 0.6 }, edge)
 	return View.frame(edge, { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ClipsDescendants = true })
 end
 local function play(info, box)
@@ -139,7 +146,7 @@ local function play(info, box)
 			local from = (box[3] - side * many - gap * (many - 1)) / 2
 			local y = (box[4] - side - 46) / 2
 			glass = window(film, from + (i - 1) * (side + gap), y, side, side)
-			View.tag(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 4), Size = UDim2.fromOffset(side + 8, 40), TextYAlignment = Enum.TextYAlignment.Top, Text = films[1][2] }) -- what to do, in two short lines at most
+			View.text(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 6), Size = UDim2.fromOffset(side + 8, 40), TextColor3 = View.Ink, TextYAlignment = Enum.TextYAlignment.Top, Text = films[1][2] }) -- what to do, in two short lines at most
 		end
 		for _, one in films do
 			local clip = Art.Clips[one[1]]
@@ -191,14 +198,14 @@ local function pad()
 	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 end
 local function chip(order, words) -- a thumb button of the phone: round, with its word
-	local c = View.frame(keys, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Black, BackgroundTransparency = 0.5 })
+	local c = View.frame(keys, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 })
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, c)
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.2 }, c)
 	View.make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, c)
 	View.tag(c, 14, { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, Text = words })
 end
 local function label(order, words)
-	return View.say(keys, 16, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextTransparency = 0.12, Text = words })
+	return View.text(keys, 16, { LayoutOrder = order, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextColor3 = View.Ink, TextTransparency = 0.1, Text = words })
 end
 local shownFor -- the keys are drawn for this card and this kind of input
 local function drawKeys(info)
@@ -215,16 +222,19 @@ local function drawKeys(info)
 	end
 	for i, key in info.Keys or {} do
 		local word, context, action, thumb = key[1], key[2], key[3], key[4]
+		if i > 1 then
+			View.frame(keys, { LayoutOrder = i * 3 - 1, Size = UDim2.fromOffset(6, 1) }) -- room between one key and the next
+		end
 		if touch then
 			if thumb then
 				chip(i * 3, thumb)
 				if thumb ~= word then
-					label(i * 3 + 1, word .. "  ")
+					label(i * 3 + 1, word)
 				end
 			elseif thumb == false then
-				label(i * 3, word .. ": by itself  ")
+				label(i * 3, word .. ": automatic")
 			else
-				label(i * 3, "Tap it to " .. string.lower(word) .. "  ")
+				label(i * 3, "Tap it to " .. string.lower(word))
 			end
 		else
 			local code
@@ -236,9 +246,11 @@ local function drawKeys(info)
 				code = kind == "Gamepad" and Enum.KeyCode.ButtonX or context -- what is used with E is used with X there (View.quit)
 			end
 			if code and code ~= Enum.KeyCode.Unknown then
-				local _, set = View.key(keys, 24, { LayoutOrder = i * 3 })
+				local dark = View.frame(keys, { LayoutOrder = i * 3, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.08 }) -- the cap is made for the dark of the hunt: on paper it gets its own ink
+				View.make("UICorner", { CornerRadius = UDim.new(0, 5) }, dark)
+				local _, set = View.key(dark, 24, {})
 				set(code)
-				label(i * 3 + 1, word .. "  ")
+				label(i * 3 + 1, word)
 			end
 		end
 	end
@@ -250,6 +262,9 @@ local function lay(flat)
 	local L = flat and FLAT or TALL
 	shape = L
 	card.Size = UDim2.fromOffset(L.Size.X, L.Size.Y)
+	clipOn.Position = flat and UDim2.fromOffset(300, -30) or UDim2.new(0.5, 70, 0, -26) -- never over the head
+	paper.Rotation = flat and 90 or 0
+	paper.Size = flat and UDim2.fromOffset(L.Size.Y, L.Size.X) or UDim2.fromOffset(L.Size.X, L.Size.X * 4 / 3) -- upright it keeps its shape and the card shows its middle
 	put(head, L.Head)
 	put(line, L.Line)
 	put(keys, L.Keys)
@@ -268,7 +283,7 @@ local function turn(to, quiet)
 	back.Visible = at > 1
 	nextText.Text = at == #list and "Got it" or "Next"
 	for i, d in dot do
-		d.BackgroundTransparency = i == at and 0.05 or 0.7
+		d.BackgroundTransparency = i == at and 0.1 or 0.7
 	end
 	play(info, shape.Film)
 	shownFor = nil

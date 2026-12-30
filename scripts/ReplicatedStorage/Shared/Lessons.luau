@@ -188,10 +188,10 @@ Lessons.Clips = {
 		Screens = { { { "HideIn", "Go in unseen" }, { "HideBreath", "Hold your breath" } } },
 		Keys = { { "Hide", "E" }, { "Hold your breath", "Survivor", "Breath", "Hold" } } },
 	{ Id = "Items", Head = "Flares and bandages", Line = "A flare blinds the monster and frees a friend. A bandage heals a hit.",
-		Screens = { { { "Flare", "Flare" }, { "Bandage", "Bandage" } } },
+		Screens = { { { "Flare", "Throw a flare" } } }, -- no film of a bandage yet: none could be had in the test copy on 29 Dec
 		Keys = { { "Flare", "Survivor", "Stun", "Flare" }, { "Bandage", "Survivor", "Help", "Bandage" } } },
 	{ Id = "Monster", Head = "When you are the monster", Line = "Catch them before they escape. Use your ability, and follow the noise they make.",
-		Screens = { { { "Hunt", "Attack" }, { "Power", "Your ability" }, { "Heard", "You hear them" } } },
+		Screens = { { { "Hunt", "Attack" }, { "Power", "Your ability" } } }, -- no film of the noise yet
 		Keys = { { "Attack", "Cryptid", "Attack", "Attack" }, { "Ability", "Cryptid", "Ability", "Ability" } } },
 }
 
