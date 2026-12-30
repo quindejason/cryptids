@@ -2,6 +2,7 @@
      a small copy of your avatar's own, with your skin and your sleeve.
        Arms.put(side, at, from, size)   every frame, for as long as it holds something: side = "Right" or "Left", at = where the palm is (world),
                                         from = where the arm comes from (world), size = 1 is as big as your real arm
+                                        bend = how far the elbow is bent, 50 degrees if nothing is said. An arm that is stretched out far has to be straighter, or its end shows
        Arms.step()                      after everything else has moved the camera. An arm nobody asked for in this frame is gone
      Only parts that stand still: no joints, no physics, no shadows. Clothes in layers (jackets as models) are left out, shirts are on. ]]
 local View = require(script.Parent.View)
@@ -64,8 +65,8 @@ local function build(char)
 	built = b
 end
 
-function Arms.put(side, at, from, size)
-	asked[side] = { at = at, from = from, size = size }
+function Arms.put(side, at, from, size, bend)
+	asked[side] = { at = at, from = from, size = size, bend = bend or 50 }
 end
 
 local function set(arm, i, k, cf)
@@ -111,7 +112,7 @@ function Arms.step()
 			local lower = palm * CF((arm.wrist - arm.wrist2) * k)
 			set(arm, 2, k, lower)
 			-- the upper arm bends down out of the picture
-			set(arm, 3, k, lower * CF(arm.elbow * k) * CFrame.Angles(math.rad(-50), 0, 0) * CF(-arm.elbow2 * k))
+			set(arm, 3, k, lower * CF(arm.elbow * k) * CFrame.Angles(math.rad(-a.bend), 0, 0) * CF(-arm.elbow2 * k))
 			arm.gone = false
 		elseif not arm.gone then
 			arm.gone = true
