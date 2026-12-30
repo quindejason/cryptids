@@ -31,7 +31,7 @@
      Roblox's rules allow). Joining the group gives Evidence and a boost of the odds, once ever: Game/Odds looks it up and gives both.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Plus"    "Knock", glass    "Type", typewriter    "Walk", true or false
+     Remotes.Hall, from a screen: "Sit", seat    "Table" (the sign's button: a free chair at a game)    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Plus"    "Knock", glass    "Type", typewriter    "Walk", true or false
                    to a screen:   "Knock", where, is it the answer      "Type", where, the UserId of who types
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
@@ -302,6 +302,35 @@ function asks.Sit(player, s)
 	end
 	if (root.Position - s.Position).Magnitude <= REACH then
 		s:Sit(hum)
+	end
+end
+-- The button on the games' sign (CinemaBuilders/HallSigns; Brady, 29 Dec 2026: "Let ppl click on the play chess button and it teleports them
+-- to the chess tanle"). From anywhere in the hall: to a free chair at a table with a game, and seated at once, so that the board is in front
+-- of them the moment they arrive. A table nobody sits at before a chair across from somebody (sitting down there starts their game anew),
+-- chess before four in a row, white before black.
+function asks.Table(player)
+	if between() or Actors.byPlayer(player) then
+		return
+	end
+	local char = player.Character
+	local hum, root = char and char:FindFirstChildOfClass("Humanoid"), char and char:FindFirstChild("HumanoidRootPart")
+	if not (hum and root) or hum.Health <= 0 or hum.SeatPart then
+		return
+	end
+	local best, least
+	for s, side in seats do
+		local t = bySeat[s]
+		if t and not s.Occupant then
+			local across = t.seats[side == "White" and "Black" or "White"]
+			local n = (across.Occupant and 4 or 0) + (t.kind == "Chess" and 0 or 2) + (side == "White" and 0 or 1)
+			if not least or n < least or n == least and (s.Position - root.Position).Magnitude < (best.Position - root.Position).Magnitude then
+				best, least = s, n
+			end
+		end
+	end
+	if best then
+		char:PivotTo(best.CFrame * CFrame.new(0, 3, 0)) -- over the chair first: a seat far away pulls the body through the hall
+		best:Sit(hum)
 	end
 end
 function asks.Up(player)

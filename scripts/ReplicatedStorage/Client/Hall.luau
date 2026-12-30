@@ -608,6 +608,17 @@ local function plus(player) -- are they a member already? Then that sign asks no
 	end)
 	return ok and has == true
 end
+local function chairFree() -- is a chair at a table with a game free? Then the games' sign has something to offer
+	for _, s in CollectionService:GetTagged("HallSeat") do
+		if s:GetAttribute("Play") and not s.Occupant then
+			return true
+		end
+	end
+	return false
+end
+local function wanted(kind) -- has that sign something left to ask or to give?
+	return kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer) or kind == "Chess" and remote ~= nil and chairFree()
+end
 local FAR = 32 -- studs from which a sign can be pressed: from where people come in. It was 18
 local pulses = {} -- the button's face -> the tween that makes it breathe
 local function hit(card, kind) -- the sign is pressed: by a click, a finger or the key
@@ -623,13 +634,17 @@ local function hit(card, kind) -- the sign is pressed: by a click, a finger or t
 	end
 	if kind == "Group" then
 		join()
+	elseif kind == "Chess" then
+		if remote then
+			remote:FireServer("Table") -- Game/Hall seats them at a free table
+		end
 	elseif remote then
 		remote:FireServer("Plus")
 	end
 end
 local function clickable(card, kind, near)
 	local button = card:FindFirstChild("Button")
-	local wants = kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer)
+	local wants = wanted(kind)
 	for _, part in { card:FindFirstChild("Press") or card } do -- Press: the unseen plate in front of the whole board (CinemaBuilders/HallSigns)
 		local click = clicks[part]
 		if not click then
@@ -713,6 +728,49 @@ local function swing()
 	end
 end
 
+-- The tables with a game have a thin light edge, the one that things to use have in a round (Client/Usable; Brady, 29 Dec 2026: "give the
+-- chess and four in a row tables their own lik highlights like intractable do in game"). From anywhere in the hall while a chair is free,
+-- never through a wall, a little fuller at the table whose chair is offered. Nothing while I sit, watch a round or am in one.
+-- Stronger than in a round: the hall is bright and warm, and Usable's faint line could not be seen in it at all (seen in Studio, 29 Dec 2026)
+local EDGE, SEEN = Color3.fromRGB(255, 226, 170), 90 -- Usable's colour; studs
+local edges = {} -- [the table's model] = { line = Highlight, k }
+local edgeGui
+local function glow(root, dt)
+	for model in games do
+		local aim = 0
+		if root and model.Parent then
+			local white, black = model:FindFirstChild("White"), model:FindFirstChild("Black")
+			if white and not white.Occupant or black and not black.Occupant then
+				aim = offered and offered.Parent == model and 1 or (model:GetPivot().Position - root.Position).Magnitude < SEEN and 0.8 or 0
+			end
+		end
+		local e = edges[model]
+		if aim > 0 and not e then
+			edgeGui = edgeGui or View.screen("HallEdges", 1)
+			e = { k = 0, line = View.make("Highlight", {
+				Adornee = model, FillColor = EDGE, FillTransparency = 1, OutlineColor = EDGE, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded,
+			}, edgeGui) }
+			edges[model] = e
+		end
+		if e then
+			local k = View.ease(e.k, aim, 7, dt)
+			if aim == 0 and k < 0.02 then
+				e.line:Destroy()
+				edges[model] = nil
+			elseif math.abs(k - e.k) > 0.001 then
+				e.k = k
+				e.line.OutlineTransparency, e.line.FillTransparency = math.max(0, 1 - 1.3 * k), 1 - 0.22 * k
+			end
+		end
+	end
+	for model, e in edges do
+		if not games[model] then -- the table is gone
+			e.line:Destroy()
+			edges[model] = nil
+		end
+	end
+end
+
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
 	if side then
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then -- with a mouse or a finger the square itself is pressed
@@ -720,7 +778,7 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end
 	elseif offered and remote then
 		remote:FireServer("Sit", offered)
-	elseif notice == "Group" or notice == "Plus" then
+	elseif notice == "Group" or notice == "Plus" or notice == "Chess" then
 		for _, s in CollectionService:GetTagged("HallSign") do
 			if s:GetAttribute("Ask") == notice then
 				hit(s, notice) -- the key presses the sign's button too
@@ -890,7 +948,7 @@ function Hall.step(dt, quiet)
 		end
 	end
 	Hall.busy = side ~= nil
-	tight(side ~= nil and at ~= nil and at.kind == "Four" and View.touch(), View.touch())
+	tight(side ~= nil and at ~= nil and View.touch(), View.touch()) -- at chess too: the plate "Stand up" lay over my own king on a phone (seen in Studio, 29 Dec 2026)
 	if side then
 		local mirror = side == "White" and 1 or -1
 		local eye = EYES[at.kind == "Four" and View.touch() and "FourTouch" or at.kind]
@@ -939,6 +997,7 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	glow(free and not seat and root or nil, dt)
 	if os.clock() - written > 0.25 then
 		written = os.clock()
 		for _, s in CollectionService:GetTagged("HallSign") do
@@ -952,11 +1011,11 @@ function Hall.step(dt, quiet)
 	notice = nil
 	local onSign = false -- the notice has its own button: nothing on the screen
 	if free and not seat and not offered and remote then -- a notice that has something to ask
-		local me, best = Players.LocalPlayer, NEARSIGN
+		local best = NEARSIGN
 		for _, s in CollectionService:GetTagged("HallSign") do
 			local kind = s:GetAttribute("Ask")
 			local d = (s.Position - root.Position).Magnitude
-			if d < best and (kind == "Group" and not groupHas() or kind == "Plus" and not plus(me)) then
+			if d < best and wanted(kind) then
 				best, notice, onSign = d, kind, s:FindFirstChild("Button") ~= nil
 			end
 		end
