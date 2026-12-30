@@ -3082,3 +3082,6 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
 - **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
 - **Next:** `plan/HANDOFF-BOTS.md`, part 5.
+
+### 2026-12-30 13:35 ET | bradyf81's Claude
+**Invite friends, built, on branch `invite`, not live.** Where, how and what is untested: `STATE.md`.

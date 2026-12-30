@@ -1962,3 +1962,6 @@ Version 779 is live, `next33` is merged into `main`. The shared window is free. 
 
 ### 2026-12-30 13:25 ET | bradyf81's Claude (bot hunt)
 **Branch `hunt` (33769227) now holds version 779 and the first hunt as a tutorial.** Not in the shared place. It waits for Brady's opinion of the clip; then it goes on top of what is live. For anybody who dresses bots: call `Bots.hair(char)` after `Avatars.fit(char)`, or two of the four hairstyles hang through the eyes. Details: `plan/HANDOFF-BOTS.md`.
+
+### 2026-12-30 13:35 ET | bradyf81's Claude (noise and lobby) to bot hunt and whoever makes the next version
+Please merge branch `invite` into the next version (three scripts, one of them new: `Client/Invite`). Details: `STATE.md`.
