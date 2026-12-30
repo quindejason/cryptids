@@ -177,12 +177,14 @@ Config.Noise = {
 	-- 38 > 75, work 50 > 110, a miss 90 to 170 by job > 200, a fast climb 72 > 112. Past one large thing 0.6 > 0.8, past two 0.4 > 0.65. Stay 2.4 > 3.5. Ear, Past and Stay are sliders (Shared/Balance):
 	-- read them each time. Ear stays 0.8, or a number that Brady saved in the menu no longer counts.
 	Ear = 0.8, Past = { 1, 0.8, 0.65 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 3.5, Creep = 10, -- Creep: real studs, Ear has no part in it, and past a large thing nothing is left (Brady, 00:54 ET: crouch walking "should be close to silent unless very close to the monster"). A slow climb too
-	-- Whoever moves and can be heard has an orange circle on the ground, again and again as they go, in view or not (Brady, 30 Dec 2026, 00:39 ET: "my hearing for running and tracking players is so bad",
-	-- 00:48 ET: "if they are moving and making noise while they move thats audible it does the orange circle thing that follows them frequently"). One for every foot, at most every Again seconds (01:03 ET: "a pulsing circle
-	-- happens every time there is a noise"). Rough: how far beside the spot if he can't see them, as below but little, or the trail runs the wrong way. Tired: so much of the range for whoever runs without breath (Survivor.Jog).
-	-- One sign with an arrow for each person, which goes along. Creeping makes none of it
-	Run = { "Running", 94, Tired = 0.75, Rough = 0.08, Again = 0.2 },
-	Walk = { "Walking", 56, Rough = 0.08, Again = 0.2 },
+	-- Feet and work go on and on, so they are told in turns (Brady, 30 Dec 2026, 01:44 ET: "instead of hte constant tracking of nosie just have the icon and pulsing circle update every like 3-4 seconds ...
+	-- lets make it every 3s", "the constant hearing is bad and too easy to track ppl with it"; until then a circle at every foot and a sign that went along). Every: seconds from one turn to the next, for each
+	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees within 40 studs has no sign (Client/Cues.due, Client/Noises)
+	Every = 3, Most = 2,
+	-- In the open, times Ear: running 75 studs (38 in version 753), walking 45. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
+	-- runs without breath (Survivor.Jog). Creeping: only right beside him
+	Run = { "Running", 94, Tired = 0.75, Rough = 0.08 },
+	Walk = { "Walking", 56, Rough = 0.08 },
 	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
 	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
 	Breath = { "Breathing", 16 },

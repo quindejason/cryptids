@@ -49,6 +49,8 @@ Balance.List = {
 	{ id = "HideFar", at = { "Noise", "Hide", 2 }, name = "Going into hiding is heard from (studs)", from = 10, to = 150, step = 2, side = "Monster" },
 	{ id = "PastOne", at = { "Noise", "Past", 2 }, name = "Behind a house or big rock, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },
 	{ id = "PastTwo", at = { "Noise", "Past", 3 }, name = "Behind two of them, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },
+	{ id = "SignEvery", at = { "Noise", "Every" }, name = "Steps and work are told again after", from = 0.5, to = 10, step = 0.5, unit = "s", side = "Monster" },
+	{ id = "SignMost", at = { "Noise", "Most" }, name = "Steps and work, at most so many at once", from = 1, to = 7, step = 1, side = "Monster" },
 	{ id = "SignStay", at = { "Noise", "Stay" }, name = "A noise sign stays for", from = 1, to = 8, step = 0.5, unit = "s", side = "Monster" },
 	{ id = "MissSlow", at = { "Kill", "MissSlow" }, name = "Slow after a miss", from = 0, to = 4, step = 0.1, unit = "s", side = "Monster" },
 	{ id = "HitSlow", at = { "Hurt", "Slow" }, name = "Slow after a hit", from = 0, to = 6, step = 0.25, unit = "s", side = "Monster" },

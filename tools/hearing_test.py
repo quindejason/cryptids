@@ -82,7 +82,10 @@ local function round(seed, many, new)
 		for _, p in people do
 			if p.job > 0 then
 				p.job -= dt
-				if NOW > p.left then p.left = NOW + 1.7 sign(p.at, "work", N.Work[2], {}) end
+				if NOW > p.left then p.left = NOW + 1.7
+					local far = (p.at - M.at).Magnitude / math.max(1, N.Work[2] * N.Ear * N.Past[between(M.at, p.at) + 1])
+					if not new or far < 1 and X.C.due("Work", p.at, far) then sign(p.at, "work", N.Work[2], { stay = N.Every }) end
+				end
 				if rnd() < 0.6 / 24 * dt then sign(p.at, "miss", new and N.Slip[2] or 130 / N.Ear, { slip = new or nil }) end
 				if p.job <= 0 then p.to, p.creeps = spot(), rnd() < 1 / 6 end
 			else
@@ -94,12 +97,13 @@ local function round(seed, many, new)
 					elseif p.breath > 0 and not p.puffed then pace, mode = S.Sprint, "Run" p.breath -= dt / S.SprintSeconds if p.breath <= 0 then p.puffed = true end
 					else pace, mode = S.Jog, "Tired" p.breath += dt / 20 if p.breath > 0.4 then p.puffed = false end end
 					p.at += go * (pace * dt / go.Magnitude)
-					if mode and new and NOW - p.ran > N.Run.Again then
+					if mode and new and NOW - p.ran > 0.3 then
 						p.ran = NOW
 						local reach = N.Run[2] * (mode == "Tired" and N.Run.Tired or 1) * N.Ear * N.Past[between(M.at, p.at) + 1]
 						local had = {} for _, h in X.C.shown do had[h] = true end
 						p.PrimaryPart = { Position = p.at }
-						X.C.moves(p, N.Run, reach)
+						local far = (p.at - M.at).Magnitude
+						if far < reach and X.C.due("Feet", p, far / reach) then X.C.moves(p, N.Run, reach) end
 						for _, h in X.C.shown do if not had[h] then made += 1 table.insert(stamps, NOW) end end
 					elseif mode == "Run" and not new and NOW - p.ran > N.Again and (p.at - M.at).Magnitude < 130 then
 						p.ran = NOW sign(p.at, "run", N.Run[2], { key = p.key })
@@ -153,13 +157,13 @@ do
 	for i = 1, 200 do NOW += 1 / 60 X.look(v(0, 0, 0), (i % 2) * 0.02 + 0.01) X.C.step() if was ~= nil and was ~= h.out then flips += 1 end was = h.out end
 	assert(flips <= 1, "flickers " .. flips)
 	X.look(v(0, 0, 0), 0)
-	-- seven on the right: four rows, none on another, the miss is among them
+	-- six on the right: four rows, none on another, the miss is among them
 	table.clear(X.C.shown)
-	for i = 1, 7 do put(math.rad(80 + 14 * i), "n" .. i, { exact = true, key = i, slip = i == 7 or nil }) end
+	for i = 1, 6 do put(math.rad(80 + 14 * i), "n" .. i, { exact = true, key = i, slip = i == 6 or nil }) end
 	NOW += 1 X.C.step()
 	local rows = {} for _, h in X.C.shown do if h.row then table.insert(rows, h) end end
 	table.sort(rows, function(a, b) return a.ty < b.ty end)
-	assert(#rows == 4 and X.C.shown[7].row and not X.C.shown[1].box.Visible == not X.C.shown[1].row, "rows " .. #rows)
+	assert(#rows == 4 and X.C.shown[6].row and not X.C.shown[1].box.Visible == not X.C.shown[1].row, "rows " .. #rows)
 	for i = 2, 4 do assert(rows[i].ty - rows[i - 1].ty > 47.9, "on each other") end
 	-- before his eyes: the icon without the word. Every noise at the same place says so again and keeps it there
 	SEES = true
@@ -172,18 +176,40 @@ do
 	for _ = 1, 5 do NOW += 3 X.C.heard(v(5, 0, -20), "work", 80, {}) assert(#X.C.shown == 1 and h.beat == NOW) X.C.step() end
 	X.look(v(0, 0, 0), 2) X.C.step() assert(h.out and h.arrow.Visible, "he turns away: the arrow, at once")
 	X.look(v(0, 0, 0), 0) NOW += 9 X.C.step() assert(#X.C.shown == 0, "and it goes")
-	-- somebody runs from the left to the right: a circle for each foot, one icon that goes after them every other second
+	-- in turns: somebody runs for 20 s, a foot every 0.3 s: one circle and one icon every 3 s, which stay where they were. They stop: no new one, the last one fades
 	SEES, SOFT = false, 0
-	local who, moved, at = {}, 0, nil
-	for i = 1, 30 do
+	table.clear(X.C.shown)
+	local function foot(who, x, z, o) who.PrimaryPart = { Position = v(x, 0, z) }
+		local far = math.sqrt(x * x + z * z)
+		if far < 75 and X.C.due("Feet", who, far / 75) then X.C.moves(who, o or X.N.Run, 75) return true end end
+	local who, told, at = {}, {}, nil
+	for i = 1, 66 do
 		NOW += 0.3
-		who.PrimaryPart = { Position = v(-40 + 3 * i, 0, -30) }
-		X.C.moves(who, X.N.Run, 75) X.C.step()
-		assert(#X.C.shown == 1 and SOFT == i, "a circle for each foot, one icon")
-		if at ~= X.C.shown[1].at then moved += 1 at = X.C.shown[1].at end
+		if foot(who, -40 + i, -30) then table.insert(told, NOW) at = X.C.shown[#X.C.shown].at end
+		X.C.step()
+		assert(#X.C.shown <= 1 and (#X.C.shown == 0 or X.C.shown[1].at == at), "it stays where it was")
 	end
-	assert(moved >= 4 and moved <= 6, "the icon moved " .. moved)
-	X.C.moves(who, X.N.Walk, 20) assert(SOFT == 30, "out of hearing: nothing")
+	assert(#told >= 6 and #told <= 7 and SOFT == #told, "turns " .. #told)
+	for i = 2, #told do assert(told[i] - told[i - 1] > 2.99 and told[i] - told[i - 1] < 3.31) end
+	NOW += 3.2 X.C.step() assert(#X.C.shown == 0 and SOFT == #told, "stopped: the last one goes, no new one")
+	-- seven run all around him: never more than two of them at once, and the nearest
+	local seven = {} for i = 1, 7 do seven[i] = {} end
+	local count = {}
+	for _ = 1, 200 do
+		NOW += 0.3
+		for i, w in seven do if foot(w, 0, 10 + 8 * i) then count[i] = (count[i] or 0) + 1 end end
+		X.C.step()
+		assert(#X.C.shown <= 2, "at once " .. #X.C.shown)
+	end
+	assert(count[1] >= 18 and count[2] >= 18 and (count[4] or 0) <= 1, "the nearest two")
+	-- he sees somebody: their sign goes, and once he loses them it takes 3 s
+	NOW += 9 X.C.step()
+	assert(foot(who, 0, -30)) X.C.step() NOW += 0.3 X.C.plain(who) NOW += 0.6 X.C.step() assert(#X.C.shown == 0, "in view: no sign")
+	NOW += 5 X.C.plain(who) NOW += 2.8 assert(not foot(who, 0, -30)) NOW += 0.3 assert(foot(who, 0, -30), "out of sight for 3 s: told again")
+	-- work at one place, likewise. A climb is told at once
+	NOW += 9 local n = 0 for _ = 1, 60 do NOW += 0.5 if X.C.due("Work", v(20, 0, 20), 0.3) then n += 1 end end assert(n >= 9 and n <= 10, "work " .. n)
+	assert(X.C.due("Feet", who, 0.5, true) and not X.C.due("Feet", who, 0.5))
+	NOW += 20
 	-- the louder and the nearer, the stronger
 	local function strong(far, range) X.C.foot(v(0, 0, -far), range) return FORCE end
 	assert(strong(5, 200) > strong(5, 110) and strong(5, 110) > strong(5, 75) and strong(5, 75) > strong(5, 45) and strong(5, 45) > strong(5, 10) and strong(5, 75) > strong(60, 75))
