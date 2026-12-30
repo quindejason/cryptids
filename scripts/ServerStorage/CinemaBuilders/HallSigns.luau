@@ -29,18 +29,19 @@ local PALE, GOLD, QUIET = rgb(240, 230, 206), rgb(255, 196, 92), rgb(176, 172, 1
 local SERIF = "rbxasset://fonts/families/Merriweather.json" -- the hall's own letters (CinemaBuilders/Archive)
 local PER = 120 -- pixels a stud
 -- Where each stands, from the middle of the hall, and the point it is turned to. People come in at x -9 to 9, z 22 to 28, looking at
--- the cases (-Z): the signs stand ahead of them to both sides, clear of the carpet down the middle, and face them.
+-- the cases (-Z). Brady, 29 Dec 2026, 22:28: "reposition the signs that are advertising plus and stuff to like behind there the player
+-- spawns instead of in the way ... the Roblox plus and the group one should replace where the leave a like and play chess are rn and then
+-- put the leave a like and play chess signs behind the player where they spawn". So: the two that give something at the sides, 26 studs
+-- free between them and 5 to the cases of Krampus and the Chupacabra; the other two behind everybody, before the locked doors.
 local BIG = 1.6 -- a sign that gives something: its board is 6.9 by 4.1 studs, the others' 4.3 by 2.6
 local SPOTS = {
-	-- 29 Dec 2026, 18:05 (Brady: "space these signs u put up in the lobby a bit more"): 11.5 studs from one to the next, it was 6.3. The outer two stand
-	-- further back, not further out: there they would be behind the menus at the edges of the screen. 3 studs stay free to the cases of Krampus and the Chupacabra
-	-- 18:30: the two large ones are the inner two, right and left of the way to the middle (8.3 studs stay free between them), where no menu
-	-- lies over them from any place people come in at. The small ones a stud further out: 3.3 studs across and 5.4 back from the large ones
-	Group = { V3(-8.4, 0, 12.2), V3(-1, 0, 29) },
-	Plus = { V3(8.4, 0, 12.2), V3(1, 0, 29) },
-	-- and only 2.7 back: at 5.4 back a large board hid half of the small one behind it from the places at the other side (seen in Studio, 18:41)
-	Like = { V3(18.6, 0, 9.5), V3(3, 0, 29) },
-	Chess = { V3(-18.6, 0, 9.5), V3(-3, 0, 29) },
+	-- a stud further in than the small ones stood: on a computer no menu lies over them from any place people come in at
+	Group = { V3(-17.5, 0, 9.5), V3(-1, 0, 29) },
+	Plus = { V3(17.5, 0, 9.5), V3(1, 0, 29) },
+	-- behind the camera of whoever comes in (it hangs at z 35 to 40). At x 5.8 one's own body hid half of both boards for whoever turned
+	-- round at the middle spawn (seen in Studio, 22:49); here nothing hides them. Clear of the clock and the filing cabinets
+	Chess = { V3(-7.8, 0, 41.5), V3(-2, 0, 20) },
+	Like = { V3(7.8, 0, 41.5), V3(2, 0, 20) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
