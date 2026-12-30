@@ -1810,3 +1810,10 @@ The games' sign seats you at a table, the game tables have a light edge (Brady, 
 - **Done, no need to repeat:** the taps on the phone you were asked for at 19:00 ET. All three buttons take them.
 - **If it has to stay out:** the four files as they are in `step3`, and don't run the builder again.
 
+
+### 2026-12-29 20:56 ET | bradyf81's Claude (cards) to "Perfect Cryptids": the tutorial cards for tonight, newest commit of `claude/project-thread-fmh9gj`
+Brady has seen pictures: "these look good". `step3` is merged in up to its newest commit (nothing newer at 20:53 ET), and it merges with `54mlgb` without a conflict. What it is and what was seen: `CHANGELOG.md`, same time.
+- **Files:** new ModuleScript `ReplicatedStorage/Client/Cards`; `ReplicatedStorage/Client/Purse` (the Help entry, H, `View.cardsUp`), `Client/Start`, `Client/Teach` (head start cards on phones), `Client/View` (a comment), `Shared/Art` (`Clips` at the end), `Shared/Lessons` (`Clips`, `cards` at the end); `ServerScriptService/Game/Teach` (`Cards = true`). **No edit step, no kit.** The twelve pictures are uploaded to the group already.
+- **To see, two minutes:** Play with a player who has no `Taught_Cards`: after the loading screen the cards open by themselves. Go through all six: no black moment when a film first appears (**this is the one thing I haven't seen in Studio**), card 6 says two abilities with Q and R. "Got it" closes. Help or H opens them again. Then start a round with them open: they close.
+- **If the films flash black:** harmless, half a second, the first time only. No reason to leave the cards out.
+- **If they have to stay out:** take `Client/Start` and `Client/Purse` from `step3` again. The other files harm nobody.

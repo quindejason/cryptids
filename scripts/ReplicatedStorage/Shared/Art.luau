@@ -139,4 +139,22 @@ for name, like in { Bandage = "Person", Cans = "HandBell" } do
 	end
 end
 
+-- The films on the cards of the first visit (Client/Cards, Lessons.Clips): small pictures of real play in rows, shown one after the other. A picture costs nothing to upload,
+-- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
+-- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
+Art.Clips = {
+	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 20, Rate = 8, "rbxassetid://112062202027243" },
+	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 22, Rate = 8, "rbxassetid://90181819616271" },
+	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 15, Rate = 8, "rbxassetid://128115147646362" },
+	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
+	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
+	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
+	VaultSlow = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://105444279005941" },
+	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 7, "rbxassetid://93776768045469" },
+	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://78144264042512" },
+	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://135828424332633" },
+	Power = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 8, "rbxassetid://101571243892265" },
+	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 24, Rate = 8, "rbxassetid://128946906424524" },
+}
+
 return Art

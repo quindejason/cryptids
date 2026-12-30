@@ -166,4 +166,50 @@ function Lessons.tip(id, m, charm)
 	return "Look for the red rags. Tap one as you run past", "Logs"
 end
 
+--[[ The cards of the first visit (Client/Cards; Brady, 29 Dec 2026: "little cards that u can click thru when u join for the first time that have little video clips repeating
+     in them and a description below of each mechanic", "make sure they have little vids so they aren't too wordy", and a Help button that brings them back at any time).
+     One thing a card, the same layout for all: its film on top, a name, two short sentences at the most, the keys. Only the basics somebody needs to get away from
+     the monster and to hunt people (Brady, 23:24 UTC: "u dont need to explain every mechanic js the basics ... visually and in an engaging way that isnt hard and confusing").
+       Screens  what plays on top. One screen: its films one after the other, round and round, each with its word in the corner ("vaulting fast and then vaulting slow and
+                the clips js keep repeating in that order"). Several screens: side by side, each its own film ("3 clips each of a different skill check").
+                { film, word }: film is a name in Art.Clips. A CARD WHOSE FILMS ARE NOT ALL THERE IS LEFT OUT: a card with a still picture is no card.
+       Keys     { word, context, action, on a phone }: the key or gamepad button comes from ReplicatedStorage.Inputs, as everywhere. A string in place of the context is the
+                key itself ("E"). On a phone: the word on the thumb button, false if it happens by itself there, nil if there is nothing to press
+     THE RULES CHANGED? Then change the words here and film it again (plan/TEACHING.md, "The cards"). ]]
+Lessons.Clips = {
+	{ Id = "Win", Head = "How you win", Line = "One of you is the monster. The rest do the tasks, then escape before the time runs out.",
+		Screens = { { { "Task", "Do the tasks" }, { "Escape", "Then escape" } } } },
+	{ Id = "Checks", Head = "Skill checks", Line = "A task fills by itself. Hit the checks and it fills faster. A miss is loud.",
+		Screens = { { { "Ring", "Tap when the ring hits blue" } }, { { "Fill", "Hold, let go on blue" } }, { { "Mark", "Tap on blue, twice" } } } },
+	{ Id = "Vault", Head = "Sprint and vault", Line = "At a sprint you vault fast. Out of breath you climb slowly.",
+		Screens = { { { "VaultFast", "At a sprint" }, { "VaultSlow", "Out of breath" } } },
+		Keys = { { "Sprint", "Survivor", "Sprint", "Run" }, { "Vault", "Survivor", "Breath", false } } },
+	{ Id = "Hide", Head = "Hide and hold your breath", Line = "Go in while it can't see you. Hold your breath when it is close.",
+		Screens = { { { "HideIn", "Go in unseen" }, { "HideBreath", "Hold your breath" } } },
+		Keys = { { "Hide", "E" }, { "Hold your breath", "Survivor", "Breath", "Hold" } } },
+	{ Id = "Items", Head = "Flares and bandages", Line = "A flare blinds the monster and frees a friend. A bandage heals a hit.",
+		Screens = { { { "Flare", "Throw a flare" } } }, -- no film of a bandage yet: none could be had in the test copy on 29 Dec
+		Keys = { { "Flare", "Survivor", "Stun", "Flare" }, { "Bandage", "Survivor", "Help", "Bandage" } } },
+	{ Id = "Monster", Head = "When you are the monster", Line = "Catch them before they escape. You have two abilities. Follow the noise they make.",
+		Screens = { { { "Hunt", "Attack" }, { "Power", "Your ability" } } }, -- no film of the noise yet
+		Keys = { { "Attack", "Cryptid", "Attack", "Attack" }, { "Ability 1", "Cryptid", "Ability", "Ability 1" }, { "Ability 2", "Cryptid", "Second", "Ability 2" } } }, -- all six have two: Config, Ability and Second
+}
+
+-- The cards there are films for. clips: Art.Clips
+function Lessons.cards(clips)
+	local out = {}
+	for _, card in Lessons.Clips do
+		local whole = true
+		for _, screen in card.Screens do
+			for _, film in screen do
+				whole = whole and clips[film[1]] ~= nil
+			end
+		end
+		if whole then
+			table.insert(out, card)
+		end
+	end
+	return out
+end
+
 return Lessons
