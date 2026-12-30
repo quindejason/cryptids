@@ -3231,3 +3231,10 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 
 ### 2026-12-30 17:06 ET | bradyf81's Claude (pull-out) | LIVE: version 793 (= 791, "Good to publish: 39")
 Brady, 17:03 ET: "Publish 791". Published from the shared Studio window, the version list says `published: true` for 793. 792 and 793 look like Team Create's own saves while test switches were set and removed after 791; before publishing all 269 scripts the game runs were compared with `survivor-hunt` 066400fe: equal but for a comment in `Game/Stuck` that is only in the repo. `main` has these scripts now. Way back: 786. **Open:** older servers need a restart (Brady), nobody has looked at it in a live server yet.
+
+### 2026-12-30 17:28 ET | bradyf81's Claude (phones)
+**Smaller on phones** (Brady, 17:17 ET, on the live version: "Hunt while u wait is too big rn and the icons on left and right take too much of the screen up"), branch `phone3`, from `survivor-hunt` d990f720.
+- "Hunt while you wait": 216 by 48 pixels instead of 325 by 66, only the red button on a strip of paper (`goFit` in `Client/HuntUi`).
+- The lobby's side: two and two in the upper corner, each 46 by 40 with its word under the picture; level and Evidence share one line (`stack` in `Client/Purse`).
+- In a round: the round buttons at 0.7 instead of 0.8 (`LEAST` in `Client/View`, the smallest is 48 pixels), what you carry at the left 0.7 instead of 0.88 (`Client/Held`).
+- Seen on a simulated iPhone 7 in the lobby and as a survivor, Case files opens by a tap, no new script errors, `tools/thumbs.py` clean. The numbers for computers are the old ones, not looked at again. No real phone.

@@ -148,12 +148,13 @@ end
 local function entry(e) -- one of the four in the column: the whole width of it can be pressed
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, ENTRY) }, panel)
 	local sign = View.icon(b, e[4], 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, ENTRY / 2) })
+	local ask
 	if not View.Art.Cells[e[4]] then -- Help has no picture of its own yet: a question mark in a ring, in the letters of the page
 		sign.ImageTransparency = 1
-		local ring = View.frame(sign, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34) })
+		local ring = View.frame(sign, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.81, 0.81) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
 		View.make("UIStroke", { Color = View.Bone, Thickness = 2.2 }, ring)
-		View.tag(ring, 25, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
+		ask = View.tag(ring, 25, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
 	end
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
@@ -187,6 +188,9 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 		sign.Size, sign.Position = UDim2.fromOffset(touch and 28 or 42, touch and 28 or 42), touch and UDim2.new(0.5, 0, 0, 18) or UDim2.fromOffset(26, ENTRY / 2)
 		text.TextSize, text.Position, text.Size = touch and 12 or 23, touch and UDim2.new(0, 0, 1, -19) or UDim2.fromOffset(WORDS, 0), touch and UDim2.new(1, 0, 0, 13) or UDim2.new(1, -WORDS, 1, 0)
 		text.TextXAlignment = touch and Enum.TextXAlignment.Center or Left
+		if ask then
+			ask.TextSize = touch and 17 or 25
+		end
 	end }
 end
 for i, e in ENTRIES do
