@@ -2830,7 +2830,7 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 **The call-outs close as soon as something else has the screen.** On a small phone the wheel stayed on top of an open chest (found when 749 was checked).
 - **One question for all of it, `View.covered()`:** a chest, a task, the volume, a menu, Roblox's own menu, being caught, the ending. The wheel closes, and it doesn't open while one of them is there. It also closes when somebody goes into or out of a hiding place; calling from inside still works.
 - **The Wendigo's borrowed voices and the Skinwalker's choice of a face** ask the same.
-- Merged with `main` bb866af5 (version 749). **Not run in Studio yet.**
+- Merged with `main` bb866af5 (version 749). **Run in Studio on an iPhone 7:** the wheel closes when a chest opens, when a task starts and when somebody goes into hiding, and does not open over a chest or a task. The chain's square once more on the newest state: right 23 of 23 throws (24 made, one never left his hand). No script errors. **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces.
 ## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
 - **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
 - The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
