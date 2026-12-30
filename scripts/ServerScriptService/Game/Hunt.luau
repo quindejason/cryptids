@@ -4,6 +4,7 @@
        Hunt.of(player)                 their hunt, or nil      Hunt.actor(player)   their body in it
        Hunt.asked(player, name, ..)    what they press (remote Action)
        Hunt.clear(now)                 the next draw comes: everybody back to the hall. now: wait until they are
+       Hunt.soon()                     a real round is about to start: they are told, so many seconds before (Config.HuntWait.Tell)
        Hunt.left(player)
      Remote Hunt: from the screen "Begin" (side, monster), "Leave". To the screen "No" (why), "Got" ({ what, n, pay }), "Over" (why).
      On the player: Hunting = the name of their hunt while they are in one (Client/Worlds, Game/World). ]]
@@ -144,7 +145,73 @@ local function skill(h) -- rises gently, and never far
 	return math.min(H.Skill[2], H.Skill[1] + H.Skill[3] * done[h.player][h.side])
 end
 
-local function bot(h) -- another one, somewhere else
+-- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
+-- on one. As a survivor nothing hunts them until they can run, climb and hide. The words: Client/HuntUi, by the name in State "Lesson"
+local LONG = 40
+local LESSONS = {
+	Survivor = {
+		{ "Work", function(h)
+			return (h.did or 0) > 0
+		end },
+		{ "Run", function(h)
+			h.ran = (h.ran or 0) + (h.me.char:GetAttribute("Sprinting") and 0.1 or 0)
+			return h.ran > 1.2
+		end },
+		{ "Climb", function(h)
+			return h.me.overAt ~= nil
+		end },
+		{ "Hide", function(h)
+			return h.me.hidden ~= nil
+		end },
+		{ "Breath", function(h)
+			return h.me.holding ~= nil or not h.me.hidden
+		end },
+		{ "Away", function(h)
+			return h.away ~= nil
+		end, "Bot" },
+		{ "Flare", function(h)
+			return h.me.flares == 0
+		end },
+	},
+	Cryptid = {
+		{ "Find", function(h)
+			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 30
+		end },
+		{ "Strike", function(h)
+			return h.bot and h.bot.char:GetAttribute("Hurt") == true
+		end },
+		{ "Again", function(h)
+			return h.caughtOne
+		end },
+		{ "Ability", function(h)
+			return h.me.abilityAt > os.clock()
+		end },
+	},
+}
+local bot
+local function teach(h, dt)
+	local list = h.first and LESSONS[h.side]
+	if not list then
+		return
+	end
+	h.step = h.step or 1
+	local l = list[h.step]
+	h.stepFor = (h.stepFor or 0) + dt
+	if l and h.stepFor > 1.5 and (l[2](h) or h.stepFor > LONG) then
+		h.step, h.stepFor = h.step + 1, 0
+		l = list[h.step]
+		if l and l[3] == "Bot" and not h.bot then
+			bot(h)
+		end
+		if not l and not h.taught then
+			h.taught, h.first = true, false
+			require(Game.Teach).learnt(h.player, "Hunt")
+		end
+	end
+	h.w.World.State:SetAttribute("Lesson", l and l[1] or "")
+end
+
+function bot(h) -- another one, somewhere else
 	local w, gone = h.w, nil
 	local o = { skill = skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
 		return ((p - h.arena.at) * Vector3.new(1, 0, 1)).Magnitude < h.arena.r - 6
@@ -297,7 +364,10 @@ local function begin(player, side, id)
 	player.ReplicationFocus = nil
 	w.Combat.chance = nil
 	work(h)
-	bot(h)
+	h.first = (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
+	if not (h.first and side == "Survivor") then
+		bot(h)
+	end
 	if side == "Survivor" then
 		h.me.flares = 1
 		h.me.char:SetAttribute("Flares", 1)
@@ -344,6 +414,7 @@ local function next_(h)
 			h.w.World.State:SetAttribute("Phase", "Hunt")
 		end
 	else
+		h.caughtOne = true
 		pay(h, "Catch")
 		drop(h, a, 7)
 		task.wait(H.Next)
@@ -372,11 +443,19 @@ end
 
 function Hunt.clear(now)
 	for player in table.clone(of) do
-		tell(player, "Soon")
 		task.spawn(finish, of[player], "Round")
 	end
 	if now then
 		task.wait()
+	end
+end
+
+function Hunt.soon() -- told once, before they are taken out
+	for player, h in of do
+		if not h.told then
+			h.told = true
+			tell(player, "Soon")
+		end
 	end
 end
 
@@ -445,6 +524,7 @@ function Hunt.start(r)
 					w.Breath.step(tick)
 					h.kit:step(tick)
 					lost(h, now)
+					teach(h, tick)
 					if h.fell and not (h.fell.beingKilled or h.me.killing) and not h.going then
 						h.going = true
 						task.spawn(function()

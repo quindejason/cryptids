@@ -109,6 +109,7 @@ setBarKey(Enum.KeyCode.H)
 local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0), Size = UDim2.fromOffset(700, 60), Text = "", TextTransparency = 1 })
 local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
 
+local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
 local count, newsAt, offered, waited, asked, askedAt = 0, -9, false, 0, false, -9
 local SAID = { Catch = "Got one!", Away = "You got away!", Work = "Done!", Caught = "Caught! Try again" }
 
@@ -171,7 +172,13 @@ task.spawn(function()
 				Sounds.play("Type", 0.5, 1.4)
 			end
 		elseif what == "Soon" then
-			say("The next round begins!", View.Ember)
+			called = os.clock()
+			show(false)
+			Sounds.play("Bell", 0.5)
+			say("A real round is starting. You're in it!", View.Ember)
+		elseif what == "Over" then
+			View.hunted = true
+			endedAt, ended = os.clock(), o
 		elseif what == "No" then
 			say(o or "Not right now")
 		end
@@ -193,44 +200,43 @@ local function nextRound()
 end
 HuntUi.nextRound = nextRound
 
--- The first times: one line, gone once it was done
-local learnt = {}
+-- The first hunt teaches (Game/Hunt decides what is next, State "Lesson"). In braces: a key, by what they play with. On a phone: the button with that word on it
 local LINES = {
-	Cryptid = {
-		{ "Find the survivor. Their noises show you where", function(me, other)
-			return other and (other - me.PrimaryPart.Position).Magnitude < 32
-		end },
-		{ "Get close and strike", function()
-			return count > 0
-		end },
-	},
-	Survivor = {
-		{ "Go to the marked place and work there", function(me)
-			return me:GetAttribute("Working") or count > 0
-		end },
-		{ "It comes? Run, climb over things, hide", function(me)
-			return me:GetAttribute("Hiding") or count > 0
-		end },
-	},
+	Work = "Go to the marked place and work there",
+	Run = "Hold {Survivor.Sprint} to run. Your breath runs out",
+	Climb = "Run at a fence or a crate: you climb over it",
+	Hide = "Find a closet or bushes and hide in there",
+	Breath = "Hold {Survivor.Breath}: hold your breath, so it can't hear you",
+	Away = "Something is coming. Run, climb, hide until it loses you",
+	Flare = "When it's close, use your flare: {Survivor.Stun}",
+	Find = "Somebody is out here. Their noises show you where",
+	Strike = "Get close and strike: {Cryptid.Attack}",
+	Again = "One hit hurts, the second one catches",
+	Ability = "Try your power: {Cryptid.Ability}",
 }
-local lineAt, line = 0, nil
-local function teach(me)
-	local s = View.State:GetAttribute("Side")
-	local list, now = LINES[s], os.clock()
-	local other = View.actors(s == "Cryptid" and "Survivor" or "Cryptid")[1]
-	for i, l in list or {} do
-		local id = s .. i
-		if not learnt[id] then
-			if line ~= id then
-				line, lineAt = id, now
+local WORD = { ["Survivor.Sprint"] = "Run", ["Survivor.Breath"] = "Breath", ["Survivor.Stun"] = "Flare", ["Cryptid.Attack"] = "Attack", ["Cryptid.Ability"] = "Ability" }
+local SHORT = { LeftShift = "Shift", MouseLeftButton = "left click", MouseRightButton = "right click", ButtonR2 = "R2", ButtonL2 = "L2", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", ButtonL1 = "L1", ButtonR1 = "R1", ButtonL3 = "L3" }
+local function named(path)
+	if View.touch() then
+		return "the button at the right"
+	end
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local who, what = string.match(path, "(%w+)%.(%w+)")
+	local inputs = ReplicatedStorage:FindFirstChild("Inputs")
+	local action = inputs and inputs:FindFirstChild(who) and inputs[who]:FindFirstChild(what)
+	for _, b in action and action:GetChildren() or {} do
+		if b:IsA("InputBinding") and b.KeyCode ~= Enum.KeyCode.Unknown then
+			local name = b.KeyCode.Name
+			if (string.match(name, "^Button") ~= nil or string.match(name, "^DPad") ~= nil) == pad then
+				return SHORT[name] or name
 			end
-			if now - lineAt > 1.5 and l[2](me, other and other ~= me and other.PrimaryPart.Position) or now - lineAt > 25 then
-				learnt[id] = true
-			end
-			return l[1]
 		end
 	end
-	return ""
+	return WORD[path] or what
+end
+local function teach()
+	local text = LINES[View.State:GetAttribute("Lesson") or ""]
+	return text and string.gsub(text, "{([%w%.]+)}", named) or ""
 end
 
 local dark = 0
@@ -242,6 +248,7 @@ function HuntUi.step(dt)
 	local watching = not inside and (round == "Hunt" or round == "HeadStart") and (View.role() == nil or View.alive() == false or View.out())
 	local lobby = not inside and (round == "Waiting" or round == "Countdown" or watching)
 	local soon = left ~= nil and left < H.Least
+	local firstTime = View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
 	if HuntUi.open and not inside and (not lobby or soon) then
@@ -257,12 +264,16 @@ function HuntUi.step(dt)
 				offered = false
 			end
 		end
-		if not asked and View.fresh == true and waited > 4 then -- never played a round, and has to wait: it is offered once
-			asked = true
+		if not asked and firstTime and waited > 2 then -- never played, and has to wait: it is offered once, before the cards of the first visit
+			asked, side = true, "Survivor" -- that is what they will most often be
+			paint()
 			show(true)
 		end
 	end
+	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
+	View.huntFirst = firstTime and not inside and not View.hunted and lobby and not soon and (not asked or HuntUi.open or now - askedAt < 3) or nil
 	when.Text = text
+	title.Text = firstTime and "Learn it in a small hunt" or "Hunt while you wait"
 	beginText.Text = inside and "Start again" or "Start"
 	laterText.Text = inside and "Back to lobby" or "Not now"
 	bar.Visible = inside and phase == "Hunt" and not View.menu
@@ -272,19 +283,19 @@ function HuntUi.step(dt)
 	local touch = View.touch()
 	goCap.Visible, barCap.Visible = not touch, not touch
 	-- into it and out of it through the dark
-	local want = (inside and phase ~= "Hunt" or now - askedAt < 0.8) and 1 or 0
+	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
+	local want = (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled) and 1 or 0
 	dark += math.clamp(want - dark, -dt * 2.2, dt * 5)
 	black.BackgroundTransparency = 1 - dark
 	loads.TextTransparency = 1 - dark
-	loads.Text = inside and "Getting the hunt ready" or ""
+	loads.Text = pulled and "A real round is starting. You're in it!" or inside and phase == "HuntLoads" and "Getting the hunt ready" or ""
 	local t = now - newsAt
 	news.TextTransparency = t < 2.2 and 0 or math.min(1, (t - 2.2) * 2)
 	local stroke = news:FindFirstChildOfClass("UIStroke")
 	if stroke then
 		stroke.Transparency = math.max(0.1, news.TextTransparency)
 	end
-	local me = View.char()
-	tip.Text = bar.Visible and not HuntUi.open and me and me.PrimaryPart and t > 2.6 and teach(me) or ""
+	tip.Text = bar.Visible and not HuntUi.open and t > 2.6 and teach() or ""
 end
 
 return HuntUi

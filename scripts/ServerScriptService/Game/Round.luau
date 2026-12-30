@@ -307,6 +307,9 @@ function Round.playOne()
 	phase("Countdown", untilTime - os.clock())
 	Vote.open()
 	while os.clock() < shown and not Dev.cut do
+		if shown - os.clock() < Config.HuntWait.Tell then
+			Hunt.soon()
+		end
 		if shown - os.clock() < Config.HuntWait.Back then
 			Hunt.clear()
 		end

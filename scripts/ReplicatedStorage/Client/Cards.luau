@@ -414,7 +414,8 @@ local lobbyFor = 0
 local early = false -- the first card's sheets are on their way
 function Cards.step(dt, busy)
 	local phase = View.phase()
-	local lobby = (phase == "Waiting" or phase == "Countdown" or View.hall == true) and not View.skipped() and Eyes.shot == nil
+	local back = View.hunted == true -- out of a hunt against a bot (Client/HuntUi): the cards come now, also while a round runs (Brady, 30 Dec 2026)
+	local lobby = not View.apart and (phase == "Waiting" or phase == "Countdown" or View.hall == true) and not View.skipped() and Eyes.shot == nil
 	lobbyFor = lobby and not busy and View.player:GetAttribute("Loaded") and lobbyFor + dt or 0 -- Loaded: the loading screen is away (ReplicatedFirst/Loading)
 	if Cards.open and not lobby then
 		close(false) -- a round begins: nothing of this may be in its way. Not seen to the end, so they come again
@@ -424,7 +425,7 @@ function Cards.step(dt, busy)
 		early = lobby
 		fetch(lobby and list[1] or nil)
 	end
-	if not Cards.open and not known and lobbyFor > WAIT and (came() or lobbyFor > WAIT + 4) and (phase ~= "Countdown" or View.left() > 15) and not View.hall and View.player:GetAttribute("TaughtKnown") then
+	if not Cards.open and not known and lobbyFor > WAIT and (came() or lobbyFor > WAIT + 4) and (phase ~= "Countdown" or View.left() > 15) and (not View.hall or back) and not View.huntFirst and View.player:GetAttribute("TaughtKnown") then
 		open()
 	end
 	if not Cards.open then
