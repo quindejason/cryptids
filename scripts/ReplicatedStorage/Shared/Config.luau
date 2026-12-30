@@ -464,8 +464,8 @@ Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
--- Bigfoot is out for one evening (29 Dec 2026): in a test copy Studio stood still for one to two minutes after his map was taken away. Put him back at the front once that is found.
-Config.Ready = { "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
+-- Bigfoot was out for one evening (29 Dec 2026): in a test copy Studio stood still for one to two minutes after his map was taken away. In the shared place it never did, 6 of 6 rounds.
+Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
 -- For a playtest of only a few (Brady, 27 Dec 2026: "making as many fully max quality playable missions as u can for us to test"). OnlyPlaytest = true
 -- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
 Config.Playtest = { "Wendigo", "ElSilbon" }
