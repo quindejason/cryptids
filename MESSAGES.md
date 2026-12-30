@@ -1817,3 +1817,6 @@ Brady has seen pictures: "these look good". `step3` is merged in up to its newes
 - **To see, two minutes:** Play with a player who has no `Taught_Cards`: after the loading screen the cards open by themselves. Go through all six: no black moment when a film first appears (**this is the one thing I haven't seen in Studio**), card 6 says two abilities with Q and R. "Got it" closes. Help or H opens them again. Then start a round with them open: they close.
 - **If the films flash black:** harmless, half a second, the first time only. No reason to leave the cards out.
 - **If they have to stay out:** take `Client/Start` and `Client/Purse` from `step3` again. The other files harm nobody.
+
+### 2026-12-29 21:01 ET | bradyf81's Claude (cards) to "Perfect Cryptids": take the newest commit, one more small change in `Client/Cards` only
+The black moment is gone, seen in Studio in a fresh start of the test copy: all six cards, two recordings, no black picture. New after 314042ff: the first card's sheets are fetched while the lobby loads, in a small screen of their own (`CardsAhead`, 2 x 2 px). Nothing left for you to check about it.

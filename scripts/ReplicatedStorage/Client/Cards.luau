@@ -179,7 +179,8 @@ local function roll(dt)
 		end
 	end
 end
-local ahead = View.frame(gui, { Name = "Ahead", Size = UDim2.fromOffset(2, 2) })
+local aside = View.screen("CardsAhead", 0) -- a screen of its own: the first card's sheets come before the cards are up
+local ahead = View.frame(aside, { Name = "Ahead", Size = UDim2.fromOffset(2, 2) })
 local function fetch(info) -- the next card's sheets come while this one is read, and lie ready, too small and pale to be seen
 	local ids = {}
 	ahead:ClearAllChildren()
@@ -196,6 +197,15 @@ local function fetch(info) -- the next card's sheets come while this one is read
 			pcall(ContentProvider.PreloadAsync, ContentProvider, ids)
 		end)
 	end
+end
+
+local function came() -- all of them are here
+	for _, sheet in ahead:GetChildren() do
+		if sheet:IsA("ImageLabel") and not sheet.IsLoaded then
+			return false
+		end
+	end
+	return true
 end
 
 ---------------------------------------------------------------- the keys
@@ -396,6 +406,7 @@ function Cards.toggle()
 end
 
 local lobbyFor = 0
+local early = false -- the first card's sheets are on their way
 function Cards.step(dt, busy)
 	local phase = View.phase()
 	local lobby = (phase == "Waiting" or phase == "Countdown" or View.hall == true) and not View.skipped() and Eyes.shot == nil
@@ -404,7 +415,11 @@ function Cards.step(dt, busy)
 		close(false) -- a round begins: nothing of this may be in its way. Not seen to the end, so they come again
 	end
 	known = known or (View.player:GetAttribute("Taught_Cards") or 0) > 0
-	if not Cards.open and not known and lobbyFor > WAIT and (phase ~= "Countdown" or View.left() > 15) and not View.hall and View.player:GetAttribute("TaughtKnown") then
+	if not Cards.open and lobby ~= early and (early or not known) then
+		early = lobby
+		fetch(lobby and list[1] or nil)
+	end
+	if not Cards.open and not known and lobbyFor > WAIT and (came() or lobbyFor > WAIT + 4) and (phase ~= "Countdown" or View.left() > 15) and not View.hall and View.player:GetAttribute("TaughtKnown") then
 		open()
 	end
 	if not Cards.open then
