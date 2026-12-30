@@ -3101,3 +3101,7 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 ### 2026-12-30 13:35 ET | bradyf81's Claude
 **Invite friends, built, on branch `invite`, not live.** Where, how and what is untested: `STATE.md`.
 - **On the page (13:18 ET, after Brady's yes):** the new description is live and read back. The video is uploaded and under review by Roblox, up to 48 hours. Title, icon and pictures not touched.
+
+## 2026-12-30 13:45 ET | bradyf81's Claude (bot hunt): `hunt` holds the invite button too (1670e7c3), not in the shared place, not live
+- **What:** branch `invite` merged without a conflict. The "Hunt while you wait" button sits right above the waiting card; on small phones it hung across the player's own body. The lesson cards name the button on phones.
+- **Tested in a Studio copy, computer and iPhone 7:** first card, leaving, tutorial cards, lobby with both buttons, no script errors. **Not tested:** a real invitation, a real phone, a controller, real people.

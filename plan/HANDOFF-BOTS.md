@@ -61,7 +61,8 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
    - **Eyes:** the fringe hung through them. `Lift` in `Bots.Builds`, applied by `Bots.hair` after `Avatars.fit`. This place holds hair with a RigidConstraint, not with an AccessoryWeld.
    - **Frame by frame:** she hopped on the spot where a path wanted a jump that nobody can climb; `Legs` now looks for a way without a jump first (`noJump`).
    - **Tested in Studio with one player:** the whole tutorial from the scene to the lobby cards, played by `HuntSelf`; the abilities were triggered by a script. A sandbox hunt starting. The cards on Studio's iPhone 7.
-   - **Not run yet:** the last commit (cards name the button on phones: "Tap Count."). **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
+   - **Also in the branch since 13:45 ET (`1670e7c3`):** branch `invite` (4c511cd2), the friend invite button. The hunt button sits right above the waiting card on every screen. Seen in Studio on the computer and on the iPhone 7: first card, leaving, tutorial cards, lobby with both buttons, no script errors.
+   - **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
 2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
 3. A controller: the card, the button and Skip.
 4. Then into the shared place, on top of version 779 or whatever is live by then; the branch already holds 779. Agree on the window with the thread that repairs El Silbón's sack.
