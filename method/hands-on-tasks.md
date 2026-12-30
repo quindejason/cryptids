@@ -38,16 +38,16 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 - **The bar** (Brady, 29 Dec 2026, 03:00 ET): "change quick time events to intermittent, so increase the passive increase of the bar and make the skill checks pop up every like 4-5 seconds but keep the other mechancis js change the numbers". This replaces the check every 1.5 s of 00:21 ET and the bar that took four times as long. What stays from 00:37 to 00:40 ET: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s"; "without being too hard or complex or anything or boring". **Since 13:13 ET, after he had played 713:** "if you don't click in time during the quick time event and it goes past the thing or wtv it counts as a miss, but lowk don't make misses kill ur progress js make them make noise and put u on the naughty list for krampus". It replaces "letting one pass costs nothing" and the minus 5 %. Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`). A piece that has come by itself waits up to 2.2 s for a check (`WAITS`). **Changed again at 17:32 ET,** after watching a clip: "I don't see any constant progress. Make sure the bar has constant progress with intermittent skill checks so they aren't constantly doing skill checks, space it out so there's 3 skill checks per normal task and 5 for an escape task". It did move, but only 2 % a second, about two pixels on a phone, and over half came in jumps. Now three quarters come by themselves (3.2 % a second, 1.3 % in an escape task), and the number beside the bar counts up.
 
-| Worked out, not measured yet | A task | A final, four alive |
+| Worked out, not measured yet | A task, one alive | A final, four alive |
 |---|---|---|
-| his mix, no miss | 23 s | 57 s |
-| an ordinary player, one in five missed | 24 s | 60 s |
-| only perfect | 17 s | 44 s |
-| one in three missed | 25 s | 63 s |
-| nothing pressed | 32 s and three misses | 79 s and five misses |
+| his mix, no miss | 27 s | 57 s |
+| an ordinary player, one in five missed | 28 s | 60 s |
+| only perfect | 20 s | 44 s |
+| one in three missed | 29 s | 63 s |
+| nothing pressed | 37 s and three misses | 79 s and five misses |
 
 - **Not to a beat:** the checks are spread over what is left of the bar, each up to 30 % sooner or later than even (`plan` in `Client/Work`): 4.5 to 9 s apart in a task, 7 to 14 s in an escape task with four alive (5 to 10 with one, 9 to 17 with seven). Each mark is a little quicker or slower than the last. Stopping and starting again brings no new ones (`spent`), and the server counts no more than 3 or 5 (`hits` in `Game/Kit`).
-- **Several at one task share its checks,** rounded up: two people have two each, three have one each (an escape task: 3 and 2). So there are about as many as for one person, and nobody has them one after the other because the bar is quicker. In a grave everybody has their own three.
+- **Several at one task share its checks,** rounded up: two people have two each, three have one each (an escape task: 3 and 2). So there are about as many as for one person, and nobody has them one after the other because the bar is quicker. In a grave everybody with a bone has their own three; whoever helps them shares.
 - **Misses:** 0.6 in a task, 1 in an escape task for an ordinary player, that is 1.6 in a minute of work (1.2 in version 722, one in eleven missed but a check every 4.5 s).
 - **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
 
@@ -75,7 +75,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | 4 | 60 s | 44 s | 79 s | 27 s |
 | 7 | 75 s | 54 s | 99 s | 26 s |
 
-**Times** (Brady, 28 and 29 Dec 2026): 23 s for a job, 45 to 75 s for a final. All of it is `Config.Tasks`; `n` in `Shared/Jobs` only says into how many pieces the work is cut that you see. `WorkBench.all(H)` times every job of a map.
+**Times** (Brady, 28 and 29 Dec 2026): 28 s for a job alone, up to 46 with seven alive (Brady, 29 Dec, 23:50 ET: "make tasks slightly longer, besides escape task"), 45 to 75 s for a final. All of it is `Config.Tasks`; `n` in `Shared/Jobs` only says into how many pieces the work is cut that you see. `WorkBench.all(H)` times every job of a map.
 
 **Measured on 28 Dec 2026, 21:50 to 22:46 ET, with the old, slower checks, played by the test hand:**
 
@@ -141,7 +141,17 @@ A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch",
 - **Nothing hangs in the air and nothing is larger than a hand** where the player looks. Clods and coal are 0.4 to 0.6 studs, and they land or vanish. Big lumps looked like a fault.
 - **One hint at a time.** With a job's prompt on the screen, "Climb over" stays away (`View.prompting`).
 - **Whoever is freed steps back** two studs, turned to the one who did it, not up into their face.
-- **One at a job,** `many = true` lets several help and goes faster, `own = true` (a grave) gives everybody their own and starts from nothing for the next one.
+- **As many as come can work on it, at every job** (Brady, 29 Dec, 23:43 and 23:51 ET: "every task should be helpable i noticed the fire tasks in wendigo werent"). `many` is gone. `own = true` (a grave): everybody with a bone has their own, whoever has none helps the one who is furthest. The later ones go round the thing until nobody stands in anybody (`beside` in `Client/Work`, `WorkSlot`). Lengths: `python3 tools/escape_test.py`.
+
+| Alive | Alone | Two | Three | Four at it |
+|---|---|---|---|---|
+| 1 | 28 s | | | |
+| 2 | 30 | 17 | | |
+| 3 | 33 | 19 | 16 | |
+| 4 | 36 | 21 | 17 | 13 |
+| 5 | 40 | 23 | 19 | 14 |
+| 6 | 43 | 25 | 21 | 16 |
+| 7 | 46 | 27 | 22 | 17 |
 - **The server counts.** It never trusts a screen that says "done".
 
 ## Traps

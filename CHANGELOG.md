@@ -2817,3 +2817,23 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Found, not fixed:** on a phone the call wheel stays open when a chest is opened, the tray lies over it.
 - **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
 - **Not in it:** the chain's square for phones, the admins' private servers.
+
+### 2026-12-29 23:59 ET | bradyf81's Claude (tasks and hiding) | Everybody helps at every task, longer tasks with more players, speeds, hearing, breath at a task
+Brady, 29 Dec, 23:43 to 23:54 ET, eight messages after 744 and 749. Branch `claude/project-thread-id1r0r`, for the version after 749. No upload, no edit step on a map, scripts only.
+- **Speeds** (with five survivors; 744, 749, now). Cooldowns stay as in 749. With two against 744: Bigfoot 14.9 > 15, Yeti 13.9 > 15, El Silbón 15.7 > 15.7, Wendigo 15.2 > 14.7, Krampus 14.7 > 15.4, Skinwalker 14.2 > 14.8 (749 had taken the milder small lobbies out again).
+
+| | 744 and 749 | Now |
+|---|---|---|
+| El Silbón | 16.7 | 16.3 |
+| Krampus | 16.2 | 16 |
+| Bigfoot | 15.8 | 16 |
+| Wendigo | 16.2, at most 18.5 with gust and Hunger | 15.6, at most 17.7 |
+| Yeti | 15.3 | 15.6 |
+| Skinwalker | 15.1 | 15.4 |
+
+- **Tasks:** everybody can help at every one, as many as come (`many` is gone; who has no bone or present helps whoever has one). One person: 28, 30, 33, 36, 40, 43, 46 s with 1 to 7 alive (23, 25, 27 and 30 before). Two together 17 to 27 s, three 16 to 22. Escape tasks keep 45 to 75 s. Dead by Daylight for comparison: 90 s alone, two 1.7 times as fast, three 2.1, four 2.2 ([wiki](https://deadbydaylight.wiki.gg/wiki/Generators)); here 1.7, 2.3, 2.8.
+- **List at the top right:** done is yellow, with "DONE" and a marker stripe. **Exits:** Bigfoot, Wendigo, Yeti and Skinwalker already needed everybody to get there; the goal now says so once a way is open ("Get to the ... to escape"). Krampus and El Silbón unchanged. **A flare for everybody at the start:** 9, 12, 15, 18, 21, 24 in all for 2 to 7. **Fade** on the monster's screen: 70 to 125 studs (60 to 105), with a lamp as before.
+- **Hearing in the open** (before > now): running 38 > 42, walking 34 > 37, work 50 > 65, a missed check 90 to 170, by job > 140 everywhere, breath while hiding 14 > 16, letting go 17 to 24 > 19 to 27, a gasp 30 > 34. Muffling is the same. A miss is 1.6 times as loud for the monster, its sign orange, larger, 4 s, in place of the sign of the work.
+- **Breath at a task** (while the Wendigo hungers): Shift, the running button of a controller, or a round button on the phone. What fills by itself runs at half speed, only for whoever holds it. Checks go on.
+- **Checked outside Studio, with the real scripts:** `tools/escape_test.py` (3 million checks: lengths, helpers, breath, ranges of noise, a task makes no more noise with three than with one), `tools/rest_test.py`, `tools/lessons_test.py`, the server's breath at work, the yellow list drawn at three sizes. Everything compiles, no undefined names.
+- **Not tested:** nothing of it has run in Studio yet; where helpers stand, the breath button on a phone, the sound of a miss by ear, real players.
