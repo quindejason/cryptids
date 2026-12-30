@@ -1093,6 +1093,7 @@ function Hall.step(dt, quiet)
 	else
 		askCap.BackgroundColor3 = View.Black
 	end
+	ask.Size = UDim2.fromOffset(View.touch() and math.clamp(askWords.AbsoluteSize.X / ask.UIScale.Scale + 84, 160, 320) or 320, 48) -- on a phone only as wide as its words
 	local go = View.huntButton -- "Hunt while you wait": the slip lay on its upper edge on a phone (seen 30 Dec 2026)
 	local top = go and go.Active and go.AbsolutePosition.Y - gui.AbsolutePosition.Y
 	ask.Position = UDim2.new(0.5, 0, 0, math.min(gui.AbsoluteSize.Y * 0.785 - 36, top and top - 12 or math.huge))
