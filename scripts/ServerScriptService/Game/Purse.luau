@@ -323,23 +323,14 @@ local function sold(look)
 		end
 	end
 end
-local function onSale(one)
-	return studio or one.Id > 0
-end
--- A pack, whole or what is left of it (many = how many looks this product is for). Everything they don't have yet, and never more looks than were
--- paid for: a cheat can open Roblox's window for a cheaper product than the one the shop offers. If they got one of them in the meantime, on another
--- device or in the same second, what they paid too much comes back as Evidence
-local function soldPack(pack, many, price)
+-- A pack: all of its pieces. If they got one of them in the meantime, on another device or in the same second, what they paid too much comes back as Evidence
+local function soldPack(pack)
 	return function(r)
-		local gone = Looks.missing(pack, r.owns)
-		local offer = Looks.offer(pack, r.owns, onSale)
-		local fair = offer and offer.Robux or Looks.worth(pack, r.owns)
-		for i = 1, math.min(many, #gone) do
-			r.owns[gone[i]] = true
+		local fair = math.min(pack.Robux, Looks.worth(pack, r.owns)) -- two devices at once: what was theirs already comes back
+		for _, key in pack.Of do
+			r.owns[key] = true
 		end
-		if #gone < many then
-			r.purse += math.max(0, price - fair) * BACK
-		end
+		r.purse += (pack.Robux - fair) * BACK
 	end
 end
 -- Just paid for, and not written down yet: for these seconds it counts as theirs, so that nobody pays for it a second time
@@ -369,9 +360,8 @@ local Asks = {}
 function Asks.Hello(player)
 	mine(player)
 end
--- A look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way. shown: the product whose price stood on their screen,
--- so that Roblox's window never says another one. Only that screen has asked Roblox whether the cheaper pack is on sale
-function Asks.Robux(player, key, shown)
+-- A look or a pack. Never for something that is theirs, nor a pack of which they have a piece
+function Asks.Robux(player, key)
 	local r = Save.get(player)
 	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
 	local owns = r and owned(player, r)
@@ -379,12 +369,9 @@ function Asks.Robux(player, key, shown)
 		Tally.shop(player, "Press", key, "Robux")
 		asksRobux(player, look.Id, sold(look))
 	elseif r and pack then
-		local offer = Looks.offer(pack, owns, function(less)
-			return onSale(less) and less.Id == shown
-		end)
-		if offer then
+		if Looks.offer(pack, owns) then
 			Tally.shop(player, "Press", key, "Robux")
-			asksRobux(player, offer.Id, soldPack(pack, #Looks.missing(pack, owns), offer.Robux))
+			asksRobux(player, pack.Id, soldPack(pack))
 		end
 	end
 end
@@ -476,12 +463,8 @@ function Purse.start()
 		end
 	end
 	for _, pack in Looks.Packs do
-		Shop.on(pack.Id, soldPack(pack, #pack.Of, pack.Robux))
+		Shop.on(pack.Id, soldPack(pack))
 		holds[pack.Id] = pack.Of
-		for many, less in pack.Less do
-			Shop.on(less.Id, soldPack(pack, many, less.Robux))
-			holds[less.Id] = pack.Of
-		end
 	end
 	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, product, bought) -- their page follows once it is written down
 		local player = bought and Players:GetPlayerByUserId(userId)

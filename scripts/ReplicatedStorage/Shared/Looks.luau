@@ -4,12 +4,10 @@
        Looks.Lights[name], Monsters, Catches, Titles     Looks.list = all of them, in the order they are shown
          { Name, Line (one short sentence), About (what it is, plainly: on the sheet when it is opened), and one of: Cost (Evidence), Level, or Robux (price) with Id (the developer product, 0: not made yet,
            offered in Studio only) }   light things, or For (which monster), tint and air
-       Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys }, Less }     several at once. Only offered while it is the cheaper way. Less[so many are
-                                  missing] = { Robux, Id }: what it costs whoever has some of it (Brady, 29 Dec 2026: "a pack gets cheaper if they already
-                                  own one of the skins in it"). A product on Roblox has one price for everybody, so each is a product of its own.
-                                  While that isn't on sale, the whole pack's price counts as long as it is cheaper than one by one
+       Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys } }     several at once. Whoever has one of its pieces isn't offered it any more
+                                  (Brady, 30 Dec 2026; cheaper packs for them were built and scrapped)
        Looks.missing(pack, owns)  the keys they don't have, the cheapest first
-       Looks.offer(pack, owns, sells)     { Robux, Id } of what this player can buy, or nil. sells(one of Less) = is it on sale
+       Looks.offer(pack, owns)    the pack, or nil
        Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
        Looks.wear(body, name)     puts a monster's look on a body (the server on the real one, the screens on their pictures)
                                   A skin's Color can't go above 1, so a pale coat can only be made red by taking the other colours away, and then it is darker.
@@ -94,10 +92,6 @@ Looks.Packs = {
 	Ends = { Name = "Every last moment", Line = "Case closed, Burnt to ash and A murder of crows.", Robux = 349, Id = 3755025683, Of = { "Closed", "Burnt", "Crows" } },
 }
 
--- Always less than the missing ones cost one by one, also if those are the cheapest (tools/shop_test.py)
-Looks.Packs.Cast.Less = { [5] = { Robux = 669, Id = 3755890409 }, [4] = { Robux = 535, Id = 3755891338 }, [3] = { Robux = 399, Id = 3755891538 }, [2] = { Robux = 269, Id = 3755891869 } }
-Looks.Packs.Lamps.Less = { [2] = { Robux = 299, Id = 3755892119 } }
-Looks.Packs.Ends.Less = { [2] = { Robux = 235, Id = 3755892354 } }
 
 Looks.list = {}
 for _, kind in { "Lights", "Monsters", "Catches", "Titles" } do
@@ -139,7 +133,7 @@ function Looks.missing(pack, owns)
 	end
 	return out
 end
--- What the pieces of a pack that are still missing would cost one by one. The pack is offered while that is more than the pack
+-- What the pieces of a pack that are still missing would cost one by one
 function Looks.worth(pack, owns)
 	local sum = 0
 	for _, key in Looks.missing(pack, owns) do
@@ -147,10 +141,8 @@ function Looks.worth(pack, owns)
 	end
 	return sum
 end
-function Looks.offer(pack, owns, sells)
-	local less = pack.Less[#Looks.missing(pack, owns)]
-	local one = less and sells(less) and less or pack
-	return Looks.worth(pack, owns) > one.Robux and one or nil
+function Looks.offer(pack, owns) -- whoever has one of its pieces isn't offered the pack any more (Brady, 30 Dec 2026)
+	return #Looks.missing(pack, owns) == #pack.Of and pack or nil
 end
 
 function Looks.atLevel(level) -- what this level brings, or nil

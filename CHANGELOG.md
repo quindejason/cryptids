@@ -3195,3 +3195,8 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ### 2026-12-30 07:05 ET | bradyf81's Claude (phones)
 - **Small phones:** the goal and the clock step aside while a chest or the call-outs are open (`Client/Hud`), and the climb button too while the call-outs are (`Client/Vault`). They lay over each other. Seen on an iPhone 7, all of it comes back, no script errors.
 - Merged with `step3` 709a498b (version 759).
+### 2026-12-30 15:36 ET | bradyf81's Claude (shop) | The cheaper packs are scrapped: a pack goes away as soon as you own a piece of it
+Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before". Branch `claude/shop-try-6fky0n`, on `main` as of 15:30 ET, for the next version. **Not live, not seen in Studio.**
+- **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.
+- **In 786 it already works like that but for one case:** whoever owns exactly one of the six monster looks still sees that pack, at the full price.
+- **The six products** stay off sale, nobody ever bought one. shop_test: 943 passed.

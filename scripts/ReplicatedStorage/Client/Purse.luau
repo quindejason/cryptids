@@ -962,13 +962,7 @@ local function card(look, i)
 			name.TextSize = laid.nameSize(bounds.X)
 		end
 	end)
-	local part -- on the photograph of a pack: how much of it is yours already
-	if look.Kind == "Packs" then
-		part = View.frame(photo, { Name = "Part", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -5, 1, -5), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Visible = false })
-		typed(part, 14, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), TextWrapped = false, TextColor3 = INKRED })
-		View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, part)
-	end
-	local c = { flat = own ~= nil, order = i, robux = robux, part = part, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
+	local c = { flat = own ~= nil, order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.05 or 1 }):Play()
 		TweenService:Create(photo, TweenInfo.new(0.12), { Rotation = on and 0 or tilt }):Play()
@@ -1036,10 +1030,6 @@ local function ask(look)
 end
 for _, c in cards do
 	ask(c.look)
-	for _, less in c.look.Less or {} do -- the same pack for whoever has some of it
-		less.Key = less
-		ask(less)
-	end
 end
 
 -- The drawers
@@ -1104,11 +1094,6 @@ local function emptyCards() -- a round needs the memory
 	end
 end
 
-function laid.offer(pack) -- the product for what they don't have yet, if it is on sale
-	return Looks.offer(pack, mine.owns, function(less)
-		return prices[less] ~= nil
-	end)
-end
 -- What a look is to this player: whether it is theirs, whether they wear it, what it costs, whether they can have it
 local function facts(look)
 	if look.Kind == "Pass" then
@@ -1119,9 +1104,8 @@ local function facts(look)
 	local own = mine.owns[look.Key] == true
 	local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
 	local robux = not own and prices[look.Key] or nil
-	if look.Kind == "Packs" then -- only while it is the cheaper way, and cheaper for whoever has some of it
-		local offer = laid.offer(look)
-		robux = offer and prices[offer.Key]
+	if look.Kind == "Packs" then -- only for whoever has none of its pieces (Brady, 30 Dec 2026)
+		robux = Looks.offer(look, mine.owns) and robux
 	end
 	return slot, own, on, robux, own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
 end
@@ -1277,10 +1261,7 @@ local function write() -- what stands on the sheet, from what the player has now
 	dAbout.Text = look.About or ""
 	dAbout.Visible = dAbout.Text ~= ""
 	local gone = look.Kind == "Packs" and #Looks.missing(look, mine.owns) or 0
-	dFair.Text = FAIR[look.Kind] or gone < 2 and "" or gone == #look.Of and "Costs less than what is in it, one by one."
-		or robux and robux < look.Robux and "You own " .. #look.Of - gone .. " of " .. #look.Of .. ", so it costs less: you only pay for the other " .. gone .. "."
-		or robux and "You own " .. #look.Of - gone .. " of " .. #look.Of .. ". The other " .. gone .. " cost less like this than one by one."
-		or "One by one they cost less now."
+	dFair.Text = FAIR[look.Kind] or look.Of and gone == #look.Of and "Costs less than what is in it, one by one." or ""
 	dParts.Visible = look.Of ~= nil
 	for i, r in partRows do
 		local key = look.Of and look.Of[i]
@@ -1414,7 +1395,7 @@ dBuy.Activated:Connect(function()
 		remote:FireServer("Wear", on and "" or look.Key, slot)
 	elseif robux then -- Roblox's own window asks, so nothing here asks a second time
 		Sounds.play("Type", 0.5)
-		remote:FireServer("Robux", look.Key, look.Kind == "Packs" and laid.offer(look).Id or nil)
+		remote:FireServer("Robux", look.Key)
 	elseif asking ~= look.Key then -- asks once: it can't be given back
 		asking = look.Key
 		Sounds.play("Type", 0.5)
@@ -1509,11 +1490,6 @@ function Purse.draw()
 		c.can = can
 		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
 		c.text.Text = (robux or on) and "" or own and "Yours" or look.Level and "Level " .. look.Level or look.Cost and tostring(look.Cost) or ""
-		if c.part then -- why it costs less
-			local has = #look.Of - #Looks.missing(look, mine.owns)
-			c.part.Visible = has > 0
-			c.part:FindFirstChildOfClass("TextLabel").Text = has .. " of " .. #look.Of .. " yours"
-		end
 		c.text.TextColor3 = (own or not can) and INK or INKRED -- what costs is in red ink, as every sum in the file
 		c.text.TextTransparency = can and 0 or 0.45
 		local priced = not own and look.Cost ~= nil
