@@ -24,7 +24,7 @@ function Shop.lucky(player)
 	return allowed[player] == true
 end
 
--- Asked again every half minute, and known at once when it is bought in here: a pass can be tried out for one visit, and be bought in the middle of it.
+-- Asked again every half minute, and at once when it is bought in here: a pass can be tried out for one visit, and be bought in the middle of it.
 function Shop.owns(player, passId)
 	if passId <= 0 then
 		return false
@@ -38,7 +38,8 @@ function Shop.owns(player, passId)
 		known = { yes = false, at = -1e9 }
 		mine[passId] = known
 	end
-	if os.clock() - known.at > (known.yes and 300 or 30) then -- bought in here: told at once (Shop.start). Bought on the website meanwhile: seen half a minute later
+	local now = os.clock()
+	if now - known.at > (known.yes and 300 or now < (known.soon or 0) and 3 or 30) then -- just bought in here (Shop.start): asked at once. Bought on the website meanwhile: seen half a minute later
 		known.at = os.clock()
 		task.spawn(function()
 			local ok, yes = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passId)
@@ -90,7 +91,10 @@ function Shop.start()
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
 		local mine = passes[player]
 		if bought and mine then
-			mine[passId] = { yes = true, at = os.clock() }
+			-- Never believed by itself: a cheat can send this signal without buying. It only means: ask Roblox now, and often for a minute
+			local known = mine[passId] or { yes = false }
+			known.at, known.soon = -1e9, os.clock() + 60
+			mine[passId] = known
 		end
 	end)
 	MarketplaceService.ProcessReceipt = receipt
