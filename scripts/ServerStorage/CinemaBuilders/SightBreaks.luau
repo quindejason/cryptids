@@ -37,7 +37,7 @@ local function rocks(name, sink, tall) -- tall: so much taller than wide, for bo
 	return { "rocks", 27, 15, { { name, -6.6, 0.6, 20, s(1.22), sink }, { name, 7, -0.8, 135, s(1.08), sink } } }, { "rocks", 30, 17, { { name, -8, -1, 100, s(1.1), sink }, { name, 6, 1, 250, s(1.35), sink } } }
 end
 local pineA, pineB = rocks("Boulder3", 0.8, 1.25)
-local snowA, snowB = rocks("RockSnow3", 0.9, 1.12)
+local snowA, snowB = rocks("RockSnow3", 0.8, 1.06)
 local function field(piece, size, cols, rows, dx, dz)
 	local list = {}
 	for r = 1, rows do
@@ -48,12 +48,14 @@ local function field(piece, size, cols, rows, dx, dz)
 	return list
 end
 local young = { "young spruces", 18, 11, { { "BlackYoung", -6.4, -1.4, 10, 1.3, 0.3 }, { "BlackYoung", -2.6, 2.6, 80, 1.15, 0.3 }, { "BlackYoung", 1.4, -2.2, 200, 1.35, 0.3 }, { "BlackYoung", 5, 2.2, 140, 1.2, 0.3 }, { "BlackYoung", 8, -2, 290, 1.1, 0.3 } } } -- close together, their snow down to the ground
+local firs = { "snowy firs", 20, 11, { { "SpruceYoung", -5.6, -0.8, 20, 1, 0.4 }, { "SpruceYoung", -0.2, 1.2, 130, 0.92, 0.4 }, { "SpruceYoung", 5.4, -1, 250, 1.06, 0.4 } } }
+local twofirs = { "two snowy firs", 14, 10, { { "SpruceYoung", -2.4, -0.5, 60, 1, 0.4 }, { "SpruceYoung", 2.6, 0.7, 200, 0.9, 0.4 } } }
 local thicket = { "undergrowth", 30, 12, { { "Thicket", -7, 0, 0, V3(1.12, 1.35, 1.12), 0.3 }, { "Thicket", 7, 0.6, 180, V3(1.18, 1.4, 1.18), 0.3 }, { "Sapling", 0, -1, 40, 0.9, 0.3 } }, soft = true }
 local bushes = { "undergrowth", 18, 12, { { "Thicket", 0, 0, 0, V3(1.15, 1.4, 1.15), 0.3 }, { "Sapling", 4, 1, 70, 0.8, 0.3 } }, soft = true }
 local TALL = {
 	Bigfoot = { pineA, thicket, { "roots of a giant", 19, 33, { { "RootWall", 0, -10, 0, 1, 0.7 } } }, bushes, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } }, max = 4 } },
 	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
-	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.66, 0.66), 0.4 } } } },
+	Krampus = { firs, snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, firs, snowB, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.66, 0.66), 0.4 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.66, 0.66), 0.4 } } }, snowB },
 	Double = { { "corn", 27, 21, field("CornRow", V3(1.08, 1.3, 1.08), 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 19, { { "LogDeck", 0, 0, 0, V3(0.8, 1.15, 1.04), 0.2 } } }, { "corn", 36, 13, field("CornRow", V3(1.08, 1.3, 1.08), 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
 	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, V3(1, 1.3, 1), 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
@@ -61,10 +63,10 @@ local TALL = {
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
 	Bigfoot = { bushes, { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 6 } },
 	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
-	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
-	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } }, { "a chorten", 14, 14, { { "Chorten", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, twofirs, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
+	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } }, { "a chorten", 14, 14, { { "Chorten", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "corn", 18, 12, field("CornRow", V3(1.08, 1.3, 1.08), 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
-	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
+	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 }
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
@@ -72,10 +74,10 @@ end
 local LOW = {
 	Bigfoot = { row("Fence", 12.2, 2), row("SawLog", 26, 1, 0.76, 0.15, 4), row("LumberLow", 16.6, 1, 1, 0.05, 2.5) },
 	ElSilbon = { row("Rails", 8, 3, V3(1, 0.88, 1), 0.1), row("LogStack", 9, 2, 1, 0.1, 2.6), row("WireFence", 8, 3) },
-	Krampus = { row("Fence", 8, 3), row("StoneWall", 8, 3, 1, -0.1), row("LogSnow", 25, 1, 0.96, 0, 5) },
+	Krampus = { row("Fence", 8, 3), row("StoneWall", 8, 3, 1, -0.1), row("LogSnow", 25, 1, V3(0.96, 1.3, 1.2), 0, 5) },
 	Yeti = { row("FieldWall", 12, 2), row("IceLow", 10.2, 2, 1, 0.1, 3.2), row("Mani", 11.8, 2, V3(1, 1, 0.8), 0.1, 3.4) },
 	Double = { row("Fence", 12.2, 2), row("SawLog", 26, 1, 0.76, 0.15, 4), row("WoodPile", 9.8, 2, 1, 0, 2.7) },
-	Wendigo = { row("SnowFence", 12.2, 2), row("LogSnow", 25, 1, 0.96, 0, 5), row("SplitPile", 9.8, 2, V3(1, 0.95, 1), 0.2, 3) },
+	Wendigo = { row("SnowFence", 12.2, 2), row("LogSnow", 25, 1, V3(0.96, 1.3, 1.2), 0, 5), row("SplitPile", 9.8, 2, V3(1, 0.95, 1), 0.2, 3) },
 }
 local KEEP = {} -- where the films and closings happen: x, z, x, z from the middle of the map (written by tools/film_spots.py)
 local ok, spots_ = pcall(function()
