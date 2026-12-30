@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Opening = require(script.Parent.Opening)
 local Config = View.Config
 local H = Config.HuntWait
 
@@ -160,6 +161,58 @@ key.Pressed:Connect(function()
 	end
 end)
 
+local skip = View.make("TextButton", { Name = "Skip", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -8), Size = UDim2.fromOffset(120, 48), Visible = false }, gui)
+local skipCap, setSkipKey = View.key(skip, 24, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0) })
+setSkipKey(Enum.KeyCode.E)
+View.say(skip, 19, { Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -34, 1, 0), Text = "Skip", TextTransparency = 0.2 })
+skip.Activated:Connect(Opening.pressed)
+local skipKeys = View.make("InputContext", { Name = "OpeningKeys", Priority = 2200, Sink = true, Enabled = false }, gui)
+local skipKey = View.make("InputAction", { Name = "Skip" }, skipKeys)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.E }, skipKey)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonA }, skipKey)
+skipKey.Pressed:Connect(Opening.pressed)
+
+-- Who is hunted: a mark over them, through walls, until they are in sight. Later only for somebody who can't find anybody
+local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Size = UDim2.fromOffset(150, 60), StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0), LightInfluence = 0, MaxDistance = 400, Enabled = false, ResetOnSpawn = false }, View.player:WaitForChild("PlayerGui"))
+local eye = View.icon(mark, "Person", 30, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.62, 0), ImageColor3 = View.Ember })
+local named_ = View.loud(mark, 18, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = View.Ember })
+local unseen, markShown = 0, 0
+local sightRay = RaycastParams.new()
+sightRay.FilterType = Enum.RaycastFilterType.Exclude
+local looked = 0
+local function quarry(dt, on)
+	local who = on and View.actors("Survivor")[1]
+	local part = who and who.PrimaryPart
+	local want = 0
+	if part then
+		looked += dt
+		if looked > 0.2 then
+			looked = 0
+			local eyeAt = workspace.CurrentCamera.CFrame
+			local way = part.Position - eyeAt.Position
+			sightRay.FilterDescendantsInstances = { who, View.char() }
+			local sees = way.Magnitude < 45 and eyeAt.LookVector:Dot(way.Unit) > 0.5 and not workspace:Raycast(eyeAt.Position, way, sightRay)
+			unseen = sees and 0 or unseen + 0.2
+		end
+		want = (View.State:GetAttribute("Lesson") == "Find" and unseen > 0.1 or unseen > 25) and 1 or 0
+		mark.Adornee = part
+		named_.Text = who.Name
+	end
+	markShown += math.clamp(want - markShown, -dt * 1.6, dt * 2.5)
+	mark.Enabled = part ~= nil and markShown > 0.02
+	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
+end
+
+-- What his two powers do: once, at the start of the first hunt
+local POWERS = { ElSilbon = { { "Cryptid.Ability", "Count your bones: whoever moves is marked" }, { "Cryptid.Second", "Whistle at them: it slows them down" } } }
+local powers = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 104), UDim2.fromOffset(560, 64), 0.75)
+powers.Visible = false
+local lines = {}
+for i = 1, 2 do
+	lines[i] = View.loud(powers, 21, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.new(1, 0, 0, 28), Text = "", TextWrapped = false })
+end
+local bornAt = -99
+
 local function say(text, color)
 	news.Text, news.TextColor3 = text, color or View.Bone
 	newsAt = os.clock()
@@ -214,6 +267,7 @@ local LINES = {
 	Away = "Something is coming. Run, climb, hide until it loses you",
 	Flare = "When it's close, use your flare: {Survivor.Stun}",
 	Find = "Somebody is out here. Their noises show you where",
+	You = "",
 	Strike = "Get close and strike: {Cryptid.Attack}",
 	Again = "One hit hurts, the second one catches",
 	Ability = "Try your power: {Cryptid.Ability}",
@@ -239,11 +293,15 @@ local function named(path)
 	return WORD[path] or what
 end
 local function teach()
+	local who = View.actors("Survivor")[1]
+	if os.clock() - bornAt < 9 and View.State:GetAttribute("Side") == "Cryptid" and who then
+		return "You are " .. (Config.Cryptids[View.State:GetAttribute("Cryptid")] or { Name = "the monster" }).Name .. ". Hunt " .. who.Name
+	end
 	local text = LINES[View.State:GetAttribute("Lesson") or ""]
 	return text and string.gsub(text, "{([%w%.]+)}", named) or ""
 end
 
-local dark, wasInside = 0, false
+local dark, wasInside, wasPhase = 0, false, nil
 function HuntUi.step(dt)
 	local now = os.clock()
 	local phase, round = View.phase(), View.Round:GetAttribute("Phase")
@@ -253,6 +311,21 @@ function HuntUi.step(dt)
 	local lobby = not inside and (round == "Waiting" or round == "Countdown" or watching)
 	if inside and not wasInside then
 		show(false)
+	end
+	local film = Opening.step(dt)
+	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
+	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
+		bornAt = now
+	end
+	wasPhase = phase
+	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
+	local list = POWERS[View.State:GetAttribute("Cryptid") or ""]
+	powers.Visible = inside and phase == "Hunt" and now - bornAt < 11 and list ~= nil and not HuntUi.open and View.State:GetAttribute("Side") == "Cryptid"
+	if powers.Visible then
+		for i, l in lines do
+			l.Text = (View.touch() and "" or "[" .. named(list[i][1]) .. "]  ") .. list[i][2]
+			l.TextTransparency = math.clamp(now - bornAt - 10, 0, 1)
+		end
 	end
 	wasInside = inside
 	local soon = left ~= nil and left < H.Least
@@ -264,7 +337,7 @@ function HuntUi.step(dt)
 	end
 	if start.Visible then
 		waited += dt
-		if not offered then
+		if not offered and not firstTime then -- a first visit begins by itself, right below
 			offered = true
 			if remote then
 				remote:FireServer("Offered")
@@ -272,10 +345,10 @@ function HuntUi.step(dt)
 				offered = false
 			end
 		end
-		if not asked and firstTime and waited > 2 then -- never played, and has to wait: it is offered once, before the cards of the first visit
-			asked, side = true, #H.Sides > 1 and "Survivor" or side -- that is what they will most often be
-			paint()
-			show(true)
+		if not asked and firstTime and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
+			-- (Brady, 30 Dec 2026, 12:10 ET: "as soon as they join the game and all the stuff is loaded .. they are greeted with a cutscene"): nobody has to find a button. Back to the lobby is one press
+			asked, askedAt = true, now
+			remote:FireServer("Begin", H.Sides[1], H.Monsters[1])
 		end
 	end
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
@@ -292,8 +365,11 @@ function HuntUi.step(dt)
 	goCap.Visible, barCap.Visible = not touch, not touch
 	-- into it and out of it through the dark
 	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
-	local want = (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled) and 1 or 0
+	local want = film or (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled) and 1 or 0
 	dark += math.clamp(want - dark, -dt * 2.2, dt * 5)
+	if film then
+		dark = film
+	end
 	black.BackgroundTransparency = 1 - dark
 	loads.TextTransparency = 1 - dark
 	loads.Text = pulled and "A real round is starting. You're in it!" or inside and phase == "HuntLoads" and "Getting the hunt ready" or ""

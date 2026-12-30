@@ -32,7 +32,8 @@ function Prey.run(a, kit, c, o)
 	local legs = Legs.new(a, { turn = 420 })
 	local senses = Senses.new(a, legs, c, skill)
 	a.legs2, a.senses = legs, senses
-	local mood, since, now = "calm", os.clock(), os.clock()
+	legs.avoid = c.root
+	local mood, since, now = o.mood or "calm", os.clock(), os.clock()
 	local job, goal, glance, pause, nextLook = nil, nil, nil, 0, 0
 	local fright, plan, planned, unseen, visited = 0, nil, 0, 0, {}
 	local flaredAt = 0
@@ -239,6 +240,8 @@ function Prey.run(a, kit, c, o)
 		local d = flat(known, a.root.Position)
 		if senses.seen then
 			unseen, a.quietly = now, nil
+		elseif senses.noise and now - senses.noise < 1.2 and d < 30 then -- not seen, but right behind it
+			unseen = now
 		end
 		-- a flare, face to face, when it's nearly too late. Now and then too early, now and then not at all
 		if senses.seen and d < 13 and a.flares > 0 and now - flaredAt > 8 then
@@ -319,6 +322,17 @@ function Prey.run(a, kit, c, o)
 			become("flee")
 			return
 		end
+		if senses.noise and now - senses.noise < 0.3 and senses.last and now - since > 0.8 then -- steps, near: it looks round, and if they are close it runs
+			local d = flat(senses.last.at, a.root.Position)
+			if d < 20 then
+				fright = now + between(0.05, 0.3)
+				become("flee")
+				unseen = now
+				glance, nextLook = { senses.last.at, now + 0.7 }, now + 1.5
+				return
+			end
+			glance = { senses.last.at, now + 0.8 }
+		end
 		lamp(false)
 		if not goal then
 			local w = ways(senses.last and senses.last.at or c.root.Position)
@@ -342,6 +356,9 @@ function Prey.run(a, kit, c, o)
 	end
 
 	a.mood = mood
+	if studio then
+		a.char:SetAttribute("Mood", mood)
+	end
 	local tick = 0
 	while a.alive and a.char.Parent and not o.gone() do
 		local dt = RunService.Heartbeat:Wait()

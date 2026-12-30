@@ -371,14 +371,14 @@ end
 
 -- Hunt while you wait (Game/Hunt): offered, begun, a first success, and then the thing it is for: they play a real round (begin, below)
 local HUNT = { "Offered", "Begun", "First success", "Plays a round" }
-function Tally.hunt(player, step)
+function Tally.hunt(player, step, scene) -- scene: how the opening of a first hunt went (Client/Opening). Whoever leaves during it never gets to "Begun"
 	local p = people[player]
 	if p and step > (p.hunt or 0) then
 		if step > 1 and (p.hunt or 0) < 1 then
 			Tally.hunt(player, 1)
 		end
 		p.hunt, p.huntId = step, p.huntId or HttpService:GenerateGUID(false)
-		funnel(player, "Hunt while waiting", p.huntId, step, HUNT[step], step == 1 and fields("Came - " .. (hall and "Lobby" or "Middle of a round"), before(p), "People there - " .. #Players:GetPlayers()) or nil)
+		funnel(player, "Hunt while waiting", p.huntId, step, HUNT[step], step == 2 and scene and fields("Scene - " .. scene) or step == 1 and fields("Came - " .. (hall and "Lobby" or "Middle of a round"), before(p), "People there - " .. #Players:GetPlayers()) or nil)
 	end
 end
 

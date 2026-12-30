@@ -212,9 +212,35 @@ local function teach(h, dt)
 	h.w.World.State:SetAttribute("Lesson", l and l[1] or "")
 end
 
-function bot(h) -- another one, somewhere else
+local function corn(h) -- the opening scene (Client/Opening): a place between the stalks, not too near to where he stands
+	local rows, params = {}, OverlapParams.new()
+	params.FilterType, params.FilterDescendantsInstances, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, { workspace.Terrain, table.unpack(h.w.Actors.chars()) }, true
+	for _, d in h.arena.map:GetDescendants() do
+		if d.Name == "MaizeRow" and d:IsA("PVInstance") then
+			table.insert(rows, d:GetPivot().Position)
+		end
+	end
+	local best, score
+	for _ = 1, #rows > 0 and 60 or 0 do
+		local at = rows[rng:NextInteger(1, #rows)] + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+		local far = ((at - h.me.root.Position) * Vector3.new(1, 0, 1)).Magnitude
+		local hit = ((at - h.arena.at) * Vector3.new(1, 0, 1)).Magnitude < h.arena.r - 12 and h.w.Combat.cast(at + Vector3.new(0, 9, 0), Vector3.new(0, -20, 0))
+		if hit and hit.Normal.Y > 0.85 and #workspace:GetPartBoundsInBox(CFrame.new(hit.Position + Vector3.new(0, 3.4, 0)), Vector3.new(3, 5, 3), params) == 0 then
+			local s = -math.abs(far - 55)
+			for _, r in rows do -- stalks all round
+				s += ((r - at) * Vector3.new(1, 0, 1)).Magnitude < 7 and 4 or 0
+			end
+			if not score or s > score then
+				best, score = hit.Position, s
+			end
+		end
+	end
+	return best and CFrame.lookAt(best, Vector3.new(h.me.root.Position.X, best.Y, h.me.root.Position.Z)) * CFrame.Angles(0, math.pi * 0.8, 0) or nil -- its back to where he will be
+end
+
+function bot(h, at) -- another one, somewhere else. at: it sits there, and nothing begins before h.wake()
 	local w, gone = h.w, nil
-	local o = { skill = skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
+	local o = { mood = at and "sneak" or nil, skill = skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
 		return ((p - h.arena.at) * Vector3.new(1, 0, 1)).Magnitude < h.arena.r - 6
 	end, gone = function()
 		return h.over or gone ~= h.bot
@@ -224,7 +250,7 @@ function bot(h) -- another one, somewhere else
 		local char = w.Bots.person(names[rng:NextInteger(1, #names)])
 		char.Parent = workspace
 		w.Avatars.fit(char)
-		h.bot = addSurvivor(h, char, nil, spot(h, h.me.root.Position, 55, 90))
+		h.bot = addSurvivor(h, char, nil, at or spot(h, h.me.root.Position, 55, 90))
 	else
 		h.bot = addMonster(h, nil, spot(h, h.me.root.Position, 75, 120))
 	end
@@ -233,7 +259,18 @@ function bot(h) -- another one, somewhere else
 	if h.side == "Cryptid" then
 		h.bot.flares = rng:NextNumber() < 0.5 and 1 or 0
 		h.bot.char:SetAttribute("Flares", h.bot.flares)
-		task.spawn(w.Prey.run, h.bot, h.kit, h.me, o)
+		if at then
+			h.bot.char:SetAttribute("Minded", true) -- its head is turned by the scene
+			pcall(h.bot.root.SetNetworkOwner, h.bot.root, nil)
+			w.Actors.crouch(h.bot, true)
+			local b = h.bot
+			h.wake = function()
+				h.wake = nil
+				task.spawn(w.Prey.run, b, h.kit, h.me, o)
+			end
+		else
+			task.spawn(w.Prey.run, h.bot, h.kit, h.me, o)
+		end
 	else
 		task.spawn(w.Stalker.run, h.bot, h.kit, h.me, o)
 	end
@@ -369,22 +406,36 @@ local function begin(player, side, id)
 	w.Combat.chance = nil
 	work(h)
 	h.first = (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
+	local stalks = h.first and side == "Cryptid" and corn(h) or nil
 	if not (h.first and side == "Survivor") then
-		bot(h)
+		bot(h, stalks)
 	end
 	if side == "Survivor" then
 		h.me.flares = 1
 		h.me.char:SetAttribute("Flares", 1)
 	end
 	task.wait(0.6) -- the bodies arrive
+	local scene = "None"
+	if stalks and not h.over then -- Brady, 30 Dec 2026, 12:10 ET: the first hunt opens with somebody who hides in the corn, and then you hear the whistle. The screen says when it is over
+		State:SetAttribute("Phase", "Opening")
+		local by = os.clock() + 14
+		while not h.over and not h.opened and os.clock() < by do
+			task.wait(0.05)
+		end
+		scene = h.opened or "Never came"
+		h.opened = nil
+	end
 	if h.over then
 		return
+	end
+	if h.wake then
+		h.wake()
 	end
 	h.me.frozen, h.me.root.Anchored = false, false
 	w.Combat.live = true
 	State:SetAttribute("Phase", "Hunt")
 	State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + 3600)
-	require(Game.Tally).hunt(player, 2)
+	require(Game.Tally).hunt(player, 2, scene)
 end
 
 -- Somebody was caught, bot or player: go on
@@ -476,6 +527,13 @@ function Hunt.start(r)
 	Hunt.remote.Name, Hunt.remote.Parent = "Hunt", ReplicatedStorage.Remotes
 	local askedAt = {}
 	Hunt.remote.OnServerEvent:Connect(function(player, what, side, id)
+		if what == "Opened" then
+			local h = of[player]
+			if h and h.w.World.State:GetAttribute("Phase") == "Opening" then
+				h.opened = side == true and "Skipped" or "Watched"
+			end
+			return
+		end
 		if os.clock() - (askedAt[player] or 0) < 0.8 then
 			return
 		end

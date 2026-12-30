@@ -11,6 +11,7 @@ local Combat = require(script.Parent.Parent.Combat)
 local Legs = {}
 Legs.__index = Legs
 local FLAT = Vector3.new(1, 0, 1)
+local studio = game:GetService("RunService"):IsStudio()
 
 function Legs.new(actor, o)
 	local char = actor.char
@@ -132,10 +133,26 @@ function Legs:step(dt)
 				break
 			end
 			aim = p.Position
+			if ((aim - here) * FLAT).Magnitude < 3 then -- the way came back to where it already is
+				self.i = i
+			end
 		end
 		wish = (aim - here) * FLAT
 		if self.i == #self.points and wish.Magnitude < 1.5 then
 			wish = nil
+		end
+		local him = self.avoid and (self.avoid.Position - here) * FLAT
+		if wish and him and him.Magnitude < 9 and him.Magnitude > 0.1 and wish.Magnitude > 0.1 and wish.Unit:Dot(him.Unit) > 0.35 then -- never into his arms: past him, on the side with more room
+			local side, best = him.Unit:Cross(Vector3.yAxis), nil
+			for _, s in { side, -side } do
+				local to = (s - him.Unit * 0.45).Unit
+				local room = Combat.freeWay(a, here + to * 7) and 1 or 0
+				room += to:Dot(wish.Unit) * 0.5
+				if not best or room > best[2] then
+					best = { to, room }
+				end
+			end
+			wish = best[1] * 8
 		end
 	end
 	local gaze = self.gaze and (self.gaze - here) * FLAT
@@ -174,6 +191,13 @@ function Legs:step(dt)
 	self.pitch += (pitch - self.pitch) * math.min(1, dt * 7)
 	if now > (self.told or 0) then
 		self.told = now + 0.1
+		if a.player and not self.owned then -- only in tests, where a bot plays a player's body
+			self.owned = true
+			pcall(root.SetNetworkOwner, root, nil)
+		end
+		if studio then
+			a.char:SetAttribute("Dbg", string.format("i%d/%d wish %s goal %s lost %s caught %s at %s", self.i, #self.points, wish and string.format("%.1f %.1f", wish.X, wish.Z) or "-", self.goal and tostring(self.goal - here) or "-", tostring(self.lost), tostring(self.caught), tostring(here)))
+		end
 		local char = a.char
 		if self.beast then
 			char:SetAttribute("Gaze", self.gaze or here + self.heading.Unit * 40 + Vector3.new(0, 1, 0))
