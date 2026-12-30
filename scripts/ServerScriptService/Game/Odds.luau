@@ -222,8 +222,9 @@ function Odds.over(winner)
 	end
 end
 
--- Left after being drawn, before the turn counted. When the whole server goes down everybody "leaves": that is nobody's fault.
-local function left(player)
+-- Left after being drawn, before the turn counted. When the whole server goes down everybody "leaves": that is nobody's fault. Whoever is taken out because they are
+-- away from the screen (Round) has had their turn just the same, or the next round would begin with them again
+function Odds.quit(player)
 	local t = turn
 	if t and t.monster == player and not t.counted then
 		task.delay(4, function()
@@ -233,6 +234,9 @@ local function left(player)
 			end
 		end)
 	end
+end
+local function left(player)
+	Odds.quit(player)
 	told[player], asked[player], tryPass[player], walked[player], member[player], looking[player] = nil, nil, nil, nil, nil, nil
 end
 

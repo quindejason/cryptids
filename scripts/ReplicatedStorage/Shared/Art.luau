@@ -150,18 +150,18 @@ end
 -- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
 -- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
 Art.Clips = {
-	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 20, Rate = 8, "rbxassetid://112062202027243" },
-	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 22, Rate = 8, "rbxassetid://90181819616271" },
-	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 15, Rate = 8, "rbxassetid://128115147646362" },
-	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
-	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
-	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
-	VaultSlow = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://105444279005941" },
-	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 7, "rbxassetid://93776768045469" },
-	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://78144264042512" },
-	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://135828424332633" },
-	Power = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 8, "rbxassetid://101571243892265" },
-	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 24, Rate = 8, "rbxassetid://128946906424524" },
+	Ring = { Cell = Vector2.new(256, 256), Across = 4, Frames = 24, Rate = 15, "rbxassetid://86899250534001", "rbxassetid://126575251720332" },
+	Mark = { Cell = Vector2.new(256, 256), Across = 4, Frames = 32, Rate = 15, "rbxassetid://83868615475848", "rbxassetid://127229610529369" },
+	Fill = { Cell = Vector2.new(256, 256), Across = 4, Frames = 24, Rate = 15, "rbxassetid://106407696283559", "rbxassetid://114008357538914" },
+	Task = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://102507454237543", "rbxassetid://116684654872069", "rbxassetid://87783676174211", "rbxassetid://83845427247334", "rbxassetid://132830375593626" },
+	Escape = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://139687275727476", "rbxassetid://117450456523726", "rbxassetid://87323364113100", "rbxassetid://138376255949765", "rbxassetid://134239554374436" },
+	VaultFast = { Cell = Vector2.new(448, 252), Across = 2, Frames = 24, Rate = 15, "rbxassetid://103246504650272", "rbxassetid://125763732574412", "rbxassetid://119622221071031" },
+	VaultSlow = { Cell = Vector2.new(448, 252), Across = 2, Frames = 48, Rate = 15, "rbxassetid://130910424328415", "rbxassetid://81591260592959", "rbxassetid://108776606034699", "rbxassetid://80512739164678", "rbxassetid://139313110275212", "rbxassetid://97451545538933" },
+	HideIn = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://86419730191479", "rbxassetid://117187281309552", "rbxassetid://80899386677355", "rbxassetid://76721132927775", "rbxassetid://99369519189481" },
+	HideBreath = { Cell = Vector2.new(448, 252), Across = 2, Frames = 48, Rate = 15, "rbxassetid://76740900662795", "rbxassetid://92271649267121", "rbxassetid://74584233163875", "rbxassetid://135908238394741", "rbxassetid://80349087817031", "rbxassetid://138247733851872" },
+	Flare = { Cell = Vector2.new(448, 252), Across = 2, Frames = 28, Rate = 12, From = 4, Cut = 14, "rbxassetid://130458895492971", "rbxassetid://98632405345639", "rbxassetid://76675022162660", "rbxassetid://82184533100161" },
+	Power = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://80632986052911", "rbxassetid://139979599377608", "rbxassetid://103268121989653", "rbxassetid://96191946484323", "rbxassetid://139277177841444" },
+	Hunt = { Cell = Vector2.new(448, 252), Across = 2, Frames = 40, Rate = 15, "rbxassetid://124865903898440", "rbxassetid://117455672740113", "rbxassetid://137199008209116", "rbxassetid://89400440798048", "rbxassetid://128265313996214" },
 }
 
 return Art

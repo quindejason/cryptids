@@ -6,7 +6,7 @@ wait = re.search(r"^Config\.Wait = .*$", cfg, re.M).group(0)
 waits = cfg[cfg.index("function Config.waits("):]; waits = waits[:waits.index("\nend\n") + 5]
 vote = (R / "ServerScriptService/Game/Vote.luau").read_text()
 loop = (R / "ServerScriptService/Game/Round.luau").read_text()
-loop = loop[loop.index("\tlocal here = #readyPlayers()"):]; loop = loop[:loop.index("\tDev.cut = false")]  # the very lines of Round.playOne
+loop = loop[loop.index("\tlocal here, known = #readyPlayers()"):]; loop = loop[:loop.index("\tDev.cut = false")]  # the very lines of Round.playOne
 src = f"""
 local clock = 100
 local os = {{ clock = function() return clock end }}

@@ -30,6 +30,10 @@ if RunService:IsStudio() then
 	Config.Times.Results = 8
 end
 
+-- Away from the screen (Game/Idle; Brady, 29 Dec 2026, 20:15 ET: out of the round after more than a minute, "For the monster thats a minute AFTER they wake up"). After: seconds without any
+-- input. Lobby: the same there, twice the longest countdown: sitting still until it starts is what everybody does. Again: so many of those are left at the least for whoever comes back from watching. Warn: the sign is up for the last so many of them. On = 0: nobody is taken out, nobody sits out
+Config.Idle = { On = 1, After = 60, Lobby = 150, Again = 45, Warn = 15 }
+
 -- Seconds that are left, when there were was people a moment ago and are is now. was = 0: it only begins (Game/Round)
 function Config.waits(left, was, is)
 	local all = Config.Wait.People[math.clamp(is, 1, #Config.Wait.People)]
@@ -457,7 +461,8 @@ Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
+-- Bigfoot is out for one evening (29 Dec 2026): in a test copy Studio stood still for one to two minutes after his map was taken away. Put him back at the front once that is found.
+Config.Ready = { "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
 -- For a playtest of only a few (Brady, 27 Dec 2026: "making as many fully max quality playable missions as u can for us to test"). OnlyPlaytest = true
 -- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
 Config.Playtest = { "Wendigo", "ElSilbon" }

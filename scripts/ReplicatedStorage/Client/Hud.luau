@@ -659,11 +659,14 @@ function Hud.step(dt)
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)
 	end
 	if inLobby then
-		local here = #game:GetService("Players"):GetPlayers()
+		local here, away = 0, View.player:GetAttribute("Afk") ~= nil
+		for _, p in game:GetService("Players"):GetPlayers() do
+			here += p:GetAttribute("Afk") == nil and 1 or 0 -- whoever is away from the screen doesn't count (Game/Idle)
+		end
 		local early = View.skipped()
 		local missing = phase == "Waiting" and Config.MinPlayers - here or 0
-		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or missing > 0 and "WAITING FOR PLAYERS" or "NEXT ROUND"
-		lobbyLine.Text = early and "Starts in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Starts in " .. math.ceil(View.left())
+		lobbySmall.Text = away and "YOU SIT THIS ONE OUT" or early and "THE OTHERS ARE STILL WATCHING" or missing > 0 and "WAITING FOR PLAYERS" or "NEXT ROUND"
+		lobbyLine.Text = away and (View.touch() and "Tap to play again" or "Press anything to play") or early and "Starts in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Starts in " .. math.ceil(View.left())
 			or missing > 0 and missing .. " more to start" or "A player is loading in" -- only who has finished loading counts (Game/Round)
 		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
 			or phase == "Waiting" and View.fresh == false and GAMES or Lessons.Rule
