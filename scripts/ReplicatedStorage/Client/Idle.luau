@@ -10,11 +10,13 @@ local View = require(script.Parent.View)
 
 local Idle = {}
 local EVERY, SOON, LOOK = 5, 0.4, 0.25 -- seconds: from one word to the server to the next, the same while it waits for one, and how often it is looked for what is held down
+local HUSH = 1 -- seconds, see quiet
 local STICK = 0.3 -- so far a stick has to be pushed
 local Type = Enum.UserInputType
 local inputAt, sentAt, signFor = os.clock(), -99, nil
 local fingers = {}
 local focused = true -- a key that was down when they went to another window stays "pressed" for ever
+local quiet = 0 -- until then a move of the mouse is the game's own: the pointer is let go or caught when they get another body, and that is reported as if a hand had moved it
 local remote
 
 local function here()
@@ -23,7 +25,9 @@ end
 
 local function counts(input)
 	local kind = input.UserInputType
-	if kind == Type.MouseMovement or kind == Type.MouseWheel or kind == Type.Touch or kind == Type.Keyboard or kind == Type.MouseButton1 or kind == Type.MouseButton2 or kind == Type.MouseButton3 then
+	if kind == Type.MouseMovement then
+		return os.clock() > quiet
+	elseif kind == Type.MouseWheel or kind == Type.Touch or kind == Type.Keyboard or kind == Type.MouseButton1 or kind == Type.MouseButton2 or kind == Type.MouseButton3 then
 		return true
 	elseif kind.Name:find("^Gamepad") then
 		local stick = input.KeyCode == Enum.KeyCode.Thumbstick1 or input.KeyCode == Enum.KeyCode.Thumbstick2 or input.KeyCode == Enum.KeyCode.ButtonL2 or input.KeyCode == Enum.KeyCode.ButtonR2
@@ -52,6 +56,12 @@ UserInputService.InputEnded:Connect(function(input)
 		here()
 	end
 end)
+-- Seen in Studio, 29 Dec 2026: taken out of the round, back at the keys 0.1 s later, with nobody there
+local function hush()
+	quiet = math.max(quiet, os.clock() + HUSH)
+end
+View.player.CharacterAdded:Connect(hush)
+View.player.CharacterRemoving:Connect(hush)
 UserInputService.WindowFocusReleased:Connect(function()
 	focused = false
 end)
@@ -105,6 +115,9 @@ end
 local was -- why they were away
 View.player:GetAttributeChangedSignal("Afk"):Connect(function()
 	local why = View.player:GetAttribute("Afk")
+	if why then -- the word comes before the new body
+		hush()
+	end
 	if was and not why then -- they are back: say what happened, once
 		local phase = View.State:GetAttribute("Phase")
 		if was == "Round" or phase ~= "Waiting" and phase ~= "Countdown" then
