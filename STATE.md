@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**Bots: the hunt while you wait (branch `hunt`, not live) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
+
 **Live: version 759, since 30 Dec, between 01:27 and 01:45 ET. Scripts: `dd6f03f8`, `main` has them too. All six monsters are in the draw.** What comes next and how to install a change: "CARRY ON HERE" in [`method/builds/step-three.md`](method/builds/step-three.md).
 - **Brady's playtest rules of 28 Dec 2026 win over everything older, also on this page: [`plan/PLAYTEST-RULES-2026-12-28.md`](plan/PLAYTEST-RULES-2026-12-28.md).** They are rules, not yet what is in the game: one steady monster speed, no jumping, monsters may wade, no timer for survivors, a second ability for every monster, new shop.
 - **LIVE: version 759, "Good to publish: 31, hearing and tasks"** (30 Dec, published by Brady between 01:27 and 01:45 ET). Way back: 753. **What it adds to 753:** monsters hear further (running 75 studs, walking 45, work 110, a missed check 200, going into a hiding place 40); one circle for every noise, an icon at the spot, or at the edge of the screen with an arrow when it is out of view; creeping is heard only right beside the monster, and crouching no longer brings stamina back faster; a skill check never ends a task, E during a check counts as the press for it. No speed changed. **Checked:** `CHANGELOG.md`, entry of this publish. **Not checked:** a real phone, a controller, two real people at one task, the task fix on other maps than Krampus's. 754 to 758 are older states of it: don't publish them.
