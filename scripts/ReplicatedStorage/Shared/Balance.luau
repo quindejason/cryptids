@@ -40,9 +40,9 @@ Balance.List = {
 	{ id = "LastSeconds", at = { "Last", "Seconds" }, name = "Last one: seconds left at most", from = 60, to = 600, step = 10, unit = "s", side = "Survivor" },
 	{ id = "HideLong", at = { "Hide", "Long" }, name = "Hiding: seen after", from = 8, to = 120, step = 1, unit = "s", side = "Survivor" },
 	{ id = "Stall", at = { "Stall", "On" }, name = "Only hiding gives you away (0 = off)", from = 0, to = 1, step = 1, side = "Survivor" },
-	{ id = "StallAfter", at = { "Stall", "After" }, name = "No work: warned after", from = 20, to = 240, step = 5, unit = "s", side = "Survivor" },
-	{ id = "StallLast", at = { "Stall", "Last" }, name = "No work, last one alive: warned after", from = 10, to = 240, step = 5, unit = "s", side = "Survivor" },
-	{ id = "StallEvery", at = { "Stall", "Every" }, name = "Then given away every", from = 5, to = 60, step = 1, unit = "s", side = "Survivor" },
+	{ id = "StallAfter", at = { "Stall", "After" }, name = "Hiding: seconds without a task", from = 20, to = 240, step = 5, unit = "s", side = "Survivor" },
+	{ id = "StallUnseen", at = { "Stall", "Unseen" }, name = "Hiding: seconds he hasn't seen them", from = 0, to = 120, step = 5, unit = "s", side = "Survivor" },
+	{ id = "StallEvery", at = { "Stall", "Every" }, name = "Hiding: given away again every", from = 5, to = 60, step = 1, unit = "s", side = "Survivor" },
 	{ id = "Lose", at = { "Chase", "Lose" }, name = "Out of sight = lost, after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Survivor" },
 
 	{ id = "Fastest", at = { false, "Fastest" }, name = "No monster on foot is ever faster than", from = 12, to = 26, step = 0.1, side = "Monster" },

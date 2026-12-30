@@ -183,9 +183,10 @@ function List.part(job, much)
 end
 
 -- How far the work on it carries, before Config.Noise.Ear
-local Work = require(script.Parent.Config).Noise.Work
+local Config = require(script.Parent.Config)
+local Work = Config.Noise.Work
 function List.reach(job)
-	return job.noisy and Work.Noisy or Work[2]
+	return (job.noisy and Work.Noisy or Work[2]) * Config.carries()
 end
 
 return List

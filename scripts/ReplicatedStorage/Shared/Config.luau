@@ -179,13 +179,13 @@ Config.Noise = {
 	Ear = 0.8, Past = { 1, 0.8, 0.65 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 3.5, Creep = 10, -- Creep: real studs, Ear has no part in it, and past a large thing nothing is left (Brady, 00:54 ET: crouch walking "should be close to silent unless very close to the monster"). A slow climb too
 	-- Feet and work go on and on, so they are told in turns (Brady, 30 Dec 2026, 01:44 ET: "instead of hte constant tracking of nosie just have the icon and pulsing circle update every like 3-4 seconds ...
 	-- lets make it every 3s", "the constant hearing is bad and too easy to track ppl with it"; until then a circle at every foot and a sign that went along). Every: seconds from one turn to the next, for each
-	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees within 40 studs has no sign (Client/Cues.due, Client/Noises)
-	Every = 3, Most = 2, -- 2.5 for one night, never live (Brady, 30 Dec 2026, 11:22 ET: "undo all noise changes I had u do last night except for the loud and quiet task")
-	-- In the open, times Ear, as in version 759: running 75 studs, without
-	-- breath 56, walking 45. 58, 38 and 29 were tried for one night, never live, and taken back by Brady (30 Dec 2026, 11:22 ET). 38 for running in version 753. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
+	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees has the same turns (Brady, 03:53 ET, Client/Cues.due, Client/Noises)
+	Every = 2.5, Most = 2, -- 3 until 30 Dec 2026, 02:34 ET (Brady: "okay lets do 2.5 then lowk")
+	-- In the open, times Ear, since 30 Dec 2026, 03:55 ET (Brady, in widths of a house of El Silbon's village, 19 studs: "drop running to 3, walking to 1.5 running with no stamina tk 2"): running 58 studs, without
+	-- breath 38, walking 29. Before that 75, 56, 45, and 38 for running in version 753. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
 	-- runs without breath (Survivor.Jog). Creeping: only right beside him
-	Run = { "Running", 94, Tired = 0.75, Rough = 0.08 },
-	Walk = { "Walking", 56, Rough = 0.08 },
+	Run = { "Running", 72, Tired = 0.66, Rough = 0.08 },
+	Walk = { "Walking", 36, Rough = 0.08 },
 	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
 	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
 	Breath = { "Breathing", 16 },
@@ -200,9 +200,13 @@ Config.Noise = {
 	-- These are real studs: Ear has no part in it, or hiding would stop working when "Hears" is turned up. Low: so much of it for whoever creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
 	Hide = { "Somebody hides", 36, Low = 0.38, Off = 6 },
 	Slip = { "Somebody slips up", 250 }, -- a missed check, at every job alike
-	-- Every bit of a job, times Ear: a quiet one 95 studs, a loud one (noisy in Shared/Jobs) 133 (Brady, 30 Dec 2026, 11:22 ET: "make the loud task 7 houses and quiet 5"). On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
-	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", until then 110 for all; 6 and 4 houses for one night).
-	Work = { "Somebody works", 118.75, Noisy = 166.25 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	-- Every bit of a job, times Ear: a quiet one 76 studs, a loud one (noisy in Shared/Jobs) 114. On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
+	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", "make one task on a map be 6 and one task on a map be 4"; until then 110 for all).
+	Work = { "Somebody works", 95, Noisy = 142.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	-- Two maps are large and hard to find one's way on for him: steps and jobs carry so many times further there, jobs about 5 and 7 houses (Brady, 30 Dec 2026, 11:42 ET: "keep hearing same besides the exit
+	-- task ... set task noise back to 4 and 6 for open clear maps like skinwalker or el silbon ... Up hearing a bit for wendigo and bigfoot cuz those maps r huge and hard to navigate as the monsta").
+	-- Not for the last jobs, a miss, or anything about hiding. Config.carries(), read by Client/Steps and Jobs.reach
+	Maps = { Wendigo = 1.2, Bigfoot = 1.2 },
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should ... visually indicate that someone is trying to ring the bell or repair the truck"). It was heard on the whole map until 30 Dec 2026,
 	-- 11:22 ET (Brady: "tone down how far u can hear exit task and make it 2 bars"): now as far as somebody runs with Bars whole sprints, 312 studs (Config.final, it goes along with the sprint in F2), whatever is in between.
 	-- The work, a miss, its sign, the line on his screen and the bots all ask there. Final is only the mark by which a noise is known as one of a last job (View.ear)
@@ -227,11 +231,15 @@ Config.Noise = {
 function Config.final() -- studs from which he hears the last jobs
 	return Config.Survivor.Sprint * Config.Survivor.SprintSeconds * Config.Noise.Bars
 end
+function Config.carries() -- how many times further steps and ordinary jobs carry on tonight's map
+	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+	return state and Config.Noise.Maps[state:GetAttribute("Cryptid")] or 1
+end
 -- Whoever only hides and never works keeps everybody waiting (Brady, 30 Dec 2026, 11:22 ET: "there needs to be more of a penalty for players js hiding cuz everyone has to wait for them"). Game/Stall.
--- After: so many seconds without doing anything for the group, then a line, and Warn seconds later the ravens give them away: he hears and sees roughly where they are (Rough studs beside it), again
--- every Every seconds until they work. Last: the same for the last one alive. Walk: how fast the seconds run while they walk about, or while he is within Near studs: looking for work is no hiding.
--- Works: how fast they run back while somebody works or helps. Rest: so many are left at the least after a chase. On = 0: off. After Dead by Daylight, where crows come to whoever does nothing
-Config.Stall = { On = 1, After = 60, Last = 35, Warn = 10, Every = 15, Rough = 24, Walk = 0.5, Near = 70, Works = 6, Rest = 30 }
+-- Both have to be true (Brady, 11:38 ET: "u should only be penalized for hiding if the monster hasn't seen u in the last 30s and u haven't done a task in the last minute", "they don't have to complete it
+-- just try it"): After seconds without trying a task, and Unseen seconds out of his sight. Warn seconds before that one line says so ("Give them a 20s warning"), and nobody is given away without having had
+-- all of them. Then he hears and sees roughly where they are (Rough studs beside it), again every Every seconds until they try one. On = 0: off. The same for everybody, also for the last one alive
+Config.Stall = { On = 1, After = 60, Unseen = 30, Warn = 20, Every = 15, Rough = 24 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers

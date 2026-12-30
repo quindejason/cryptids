@@ -92,7 +92,7 @@ local function walked(char, root, hum, at, mine)
 	local how = char:GetAttribute("Crouch") and "Creep" or (char:GetAttribute("Sprinting") or his and run) and "Run" or "Step"
 	local own, others, far = table.unpack(Noise.Feet[how])
 	if his then -- how he hears them
-		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) or how == "Step" and Noise.Walk[2] or Noise.Creep
+		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) * View.Config.carries() or how == "Step" and Noise.Walk[2] * View.Config.carries() or Noise.Creep
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
