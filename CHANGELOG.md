@@ -2933,3 +2933,9 @@ Brady, 01:44 to 01:57 ET: too hard to lose him, also on the way to the last task
 - **Checked in a copy, in Edit:** `CoverCheck` for survivors and for him: 0 new places where somebody is shut in or can't get out. No log pile floats. `Blocked`: nothing new before a hiding place, chest or door. Ten of 94 pieces found no room and were left out (the answer names them). Pictures at player height, inside four houses and from above.
 - **Not tested:** nothing has been PLAYED with it (Roblox was open). No real chase, no phone frame rate (951 parts instead of 302 on this map). The local copy doesn't load the bark picture; same model and material as the piles that are live.
 
+
+### 2026-12-30 02:20 ET, Brady's Claude (thread "tasks and hiding"): going into hiding is heard from 36 studs
+Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hiding: "okay set it to 36 then".
+- **`Config.Noise.Hide` 36** (was 40). With a sprint of 19 a decent player, chased from 30 studs, gets 38 studs or more away from all six, also with seven survivors, so the chance to hide unheard stays what it was. The sprint in Config stays 19.5: 19 is Brady's saved number.
+- **F2:** a "Going into hiding is heard from" saved before this no longer counts.
+- **Checked outside Studio:** `hearing_test`, now with a sprint of 19, `balance_test`. Not played.

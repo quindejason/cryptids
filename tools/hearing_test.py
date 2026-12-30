@@ -245,11 +245,12 @@ end
 do
 	local X = version(true)
 	local C, S, far = X.Config, X.Config.Survivor, X.N.Hide[2]
+	local SPRINT = math.min(S.Sprint, 19) -- 19 is what Brady set in F2 on 30 Dec 2026
 	for _, id in { "ElSilbon", "Krampus", "Wendigo", "Bigfoot", "Yeti", "Double" } do
 		local info, line = C.Cryptids[id], id .. ":"
 		for _, n in { 2, 5, 7 } do
 			local pace = info.Speed * C.group("Pace", n, id) + (info.Gust or 0) / 2
-			local function ends(used) return 30 + (S.Sprint - pace) * S.SprintSeconds * used - 0.3 * pace end
+			local function ends(used) return 30 + (SPRINT - pace) * S.SprintSeconds * used - 0.3 * pace end
 			line ..= string.format("   %d survivors %2.0f good, %2.0f decent, %2.0f wasteful", n, ends(1), ends(0.8), ends(0.4))
 			assert(ends(1) > far and ends(0.8) > far, id .. ": a decent player can't get away to hide")
 		end
