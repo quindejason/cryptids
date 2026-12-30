@@ -3,7 +3,7 @@
      r very open. Maybe not more buildings but more vision blocking obstacles that are large enough u cant vault it, as well as more vaultable obstacles that force the monster to go
      around"). While editing, one map at a time, after everything else on that map:
        _G.S = {} task.spawn(function() _G.S.out = require(game.ServerStorage.CinemaBuilders.SightBreaks:Clone())(workspace.Maps.Yeti) end)     30 to 90 seconds
-       A map in CinemaBuilders/SightList gets exactly its list, in the water too. { search = true } searches as for the others
+       A map in CinemaBuilders/SightList gets exactly its list, in the water too. { search = true, list = true } searches as for the others and gives the list
        (map, { measure = true })   changes nothing, only says how open it is.   { tall = 18, low = 16 } = at most so many.   { remove = true } takes them away
      THE NUMBER: somebody was hit and runs. From every 12 studs of open ground, with the monster on each of eight sides: how long until something hides them, if they run for the
      nearest cover ahead (45 degrees either way), at a sprint without the burst after a hit, with a sixth more for the way round it. "in time" = GOAL seconds or less.
@@ -19,21 +19,24 @@ local GRID, FAR = 12, 100
 local EYE, HEAD, CHEST = 7.5, 5, 3
 local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
-local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
+local AIM = 2 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 29, Bigfoot = 31 }, 30 -- from one large thing to the next at least; from one row to the next
-local MOST = { Double = { 54, 30 }, Bigfoot = { 44, 26 } } -- so many large things and rows at most, where 34 and 24 are too few
+local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 28, Bigfoot = 30, Krampus = 31, Yeti = 31 }, 30 -- from one large thing to the next at least; from one row to the next
+local MOST = { Double = { 62, 30 }, Bigfoot = { 58, 28 }, Krampus = { 50, 26 }, Yeti = { 50, 26 }, Wendigo = { 50, 26 } } -- so many large things and rows at most, where 34 and 24 are too few
 
 local PACKS = {
 	Bigfoot = { "PineWood", "PineGear" }, ElSilbon = { "PuebloTrees", "PuebloOutside", "PineWood" }, Krampus = { "TirolTrees", "TirolThings" },
 	Yeti = { "KhangriThings", "TirolTrees" }, Double = { "HollowThings", "PineWood", "PineGear" }, Wendigo = { "SidingTrees", "SidingThings", "TirolTrees", "TirolThings" },
 }
 -- name, long and deep (what it fills), pieces: { piece, x, z, turned, size, how deep in the ground }. soft = one walks through it, but nobody sees through it
-local function rocks(name, sink)
-	return { "rocks", 27, 15, { { name, -6.6, 0.6, 20, 1.22, sink }, { name, 7, -0.8, 135, 1.08, sink } } }, { "rocks", 30, 17, { { name, -8, -1, 100, 1.1, sink }, { name, 6, 1, 250, 1.35, sink } } }
+local function rocks(name, sink, tall) -- tall: so much taller than wide, for boulders the monster's camera looks over
+	local function s(k)
+		return V3(k, k * (tall or 1), k)
+	end
+	return { "rocks", 27, 15, { { name, -6.6, 0.6, 20, s(1.22), sink }, { name, 7, -0.8, 135, s(1.08), sink } } }, { "rocks", 30, 17, { { name, -8, -1, 100, s(1.1), sink }, { name, 6, 1, 250, s(1.35), sink } } }
 end
-local pineA, pineB = rocks("Boulder3", 0.8)
-local snowA, snowB = rocks("RockSnow3", 0.9)
+local pineA, pineB = rocks("Boulder3", 0.8, 1.25)
+local snowA, snowB = rocks("RockSnow3", 0.9, 1.12)
 local function field(piece, size, cols, rows, dx, dz)
 	local list = {}
 	for r = 1, rows do
@@ -44,23 +47,23 @@ local function field(piece, size, cols, rows, dx, dz)
 	return list
 end
 local young = { "young spruces", 18, 11, { { "BlackYoung", -6.4, -1.4, 10, 1.3, 0.3 }, { "BlackYoung", -2.6, 2.6, 80, 1.15, 0.3 }, { "BlackYoung", 1.4, -2.2, 200, 1.35, 0.3 }, { "BlackYoung", 5, 2.2, 140, 1.2, 0.3 }, { "BlackYoung", 8, -2, 290, 1.1, 0.3 } } } -- close together, their snow down to the ground
-local thicket = { "undergrowth", 30, 12, { { "Thicket", -7, 0, 0, 1.12, 0.3 }, { "Thicket", 7, 0.6, 180, 1.18, 0.3 }, { "Sapling", 0, -1, 40, 0.9, 0.3 } }, soft = true }
-local bushes = { "undergrowth", 18, 12, { { "Thicket", 0, 0, 0, 1.15, 0.3 }, { "Sapling", 4, 1, 70, 0.8, 0.3 } }, soft = true }
+local thicket = { "undergrowth", 30, 12, { { "Thicket", -7, 0, 0, V3(1.12, 1.35, 1.12), 0.3 }, { "Thicket", 7, 0.6, 180, V3(1.18, 1.4, 1.18), 0.3 }, { "Sapling", 0, -1, 40, 0.9, 0.3 } }, soft = true }
+local bushes = { "undergrowth", 18, 12, { { "Thicket", 0, 0, 0, V3(1.15, 1.4, 1.15), 0.3 }, { "Sapling", 4, 1, 70, 0.8, 0.3 } }, soft = true }
 local TALL = {
 	Bigfoot = { pineA, thicket, { "roots of a giant", 19, 33, { { "RootWall", 0, -10, 0, 1, 0.7 } } }, bushes, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } }, max = 4 } },
 	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
 	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
-	Double = { { "corn", 27, 21, field("CornRow", 1.08, 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "corn", 36, 13, field("CornRow", 1.08, 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
+	Double = { { "corn", 27, 21, field("CornRow", V3(1.08, 1.3, 1.08), 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 19, { { "LogDeck", 0, 0, 0, V3(0.8, 1.15, 1.04), 0.2 } } }, { "corn", 36, 13, field("CornRow", V3(1.08, 1.3, 1.08), 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
 	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
 }
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
-	Bigfoot = { bushes, { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 6 } },
+	Bigfoot = { bushes, { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 6 } },
 	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
-	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } } },
-	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
-	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, 1.32, 0.9 } } }, { "corn", 18, 12, field("CornRow", 1.08, 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
-	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, 1.3, 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1, 0.84), 0.1 } } } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } } },
+	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
+	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "corn", 18, 12, field("CornRow", V3(1.08, 1.3, 1.08), 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
+	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1, 0.84), 0.1 } } } },
 }
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
@@ -651,9 +654,20 @@ return function(map, o)
 			end
 		end
 	end
+	local made = {} -- what stands, as lines for CinemaBuilders/SightList
 	local function say2(kind, cf)
 		local p = cf.Position - centre
-		table.insert(placed, ("%s %.0f %.0f"):format(kind, p.X, p.Z))
+		local key = "?"
+		for letter, kinds in { T = TALL[id], S = SMALL[id], R = LOW[id] } do
+			for i, k in kinds do
+				if k == kind then
+					key = letter .. i
+				end
+			end
+		end
+		local _, turned = cf:ToEulerAnglesYXZ()
+		table.insert(made, ('{ "%s", %.0f, %.0f, %.0f }'):format(key, p.X, p.Z, math.deg(turned) % 360))
+		table.insert(placed, ("%s %.0f %.0f"):format(kind[1], p.X, p.Z))
 	end
 	local paint = {} -- the colour the maps gave each piece in the end: a new one looks like the ones that stand there
 	for _, d in map.Scenery:GetDescendants() do
@@ -701,7 +715,7 @@ return function(map, o)
 					rowTurn += n
 					layRow(kind, cf)
 					table.insert(low, at)
-					say2("row " .. kind[1], cf)
+					say2(kind, cf)
 					return true
 				end
 			end
@@ -736,22 +750,24 @@ return function(map, o)
 		end
 		for i, e in LISTS[id] do
 			rest()
-			local kind = e[1] == "row" and LOW[id][i % #LOW[id] + 1] or NAMED[id][e[1]]
+			local letter, number = e[1]:match("^([TSR])(%d+)$") -- T2 = the second in TALL and so on
+			local kind = letter and ({ T = TALL, S = SMALL, R = LOW })[letter][id][tonumber(number)] or e[1] == "row" and LOW[id][i % #LOW[id] + 1] or NAMED[id][e[1]]
+			local low_ = letter == "R" or e[1] == "row"
 			local why_, done
 			for _, off in { V3(), V3(3, 0, 0), V3(-3, 0, 0), V3(0, 0, 3), V3(0, 0, -3), V3(5, 0, 5), V3(-5, 0, 5), V3(5, 0, -5), V3(-5, 0, -5), V3(8, 0, 0), V3(-8, 0, 0), V3(0, 0, 8), V3(0, 0, -8) } do
 				local at = centre + V3(e[2], 0, e[3]) + off
 				local g = workspace:Raycast(V3(at.X, 60, at.Z), V3(0, -120, 0), land)
 				local cf = CF(at.X, g and g.Position.Y or 0, at.Z) * CFrame.Angles(0, math.rad(e[4]), 0)
-				local bad = room(cf, kind[2], kind[3], e[1] == "row" and 2 or 1)
+				local bad = room(cf, kind[2], kind[3], low_ and 2 or 1)
 				if not bad then
-					if e[1] == "row" then
+					if low_ then
 						layRow(kind, cf)
 						table.insert(low, cf.Position)
 					else
 						lay(kind, cf)
 						table.insert(tall, cf.Position)
 					end
-					say2(kind[1], cf)
+					say2(kind, cf)
 					done = true
 					break
 				end
@@ -822,7 +838,7 @@ return function(map, o)
 						used[kind[1]] = (used[kind[1]] or 0) + 1
 						local at = cf.Position
 						table.insert(tall, at)
-						say2(kind[1], cf)
+						say2(kind, cf)
 						helps(at)
 						for _, n2 in around(at, goal * 2) do
 							n2[1].old = true
@@ -911,5 +927,8 @@ return function(map, o)
 	table.insert(lines, ("%d large things, %d rows (%d things to climb stood there before), %d parts. Missing models: %s"):format(#tall, #low, had, parts, #gone > 0 and table.concat(gone, ", ") or "none"))
 	table.insert(lines, "Not used: " .. table.concat(reasons, ", "))
 	table.insert(lines, table.concat(placed, "; "))
+	if o.list then
+		table.insert(lines, table.concat(made, ", "))
+	end
 	return table.concat(lines, "\n")
 end
