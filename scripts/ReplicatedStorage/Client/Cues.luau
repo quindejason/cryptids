@@ -487,8 +487,8 @@ local function place(h, camera, size)
 		end
 		return false, 0, x, y, 0
 	elseif round < wide * (h.out == "Tall" and 1 or 0.9) then
-		local down = way.Y < 0
-		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -size.X * 0.3, size.X * 0.3), size.Y * (down and 0.13 or View.touch() and -0.13 or -0.27), down and 90 or -90
+		local down, most = way.Y < 0, size.X * (View.touch() and 0.12 or 0.3) -- on a phone near the middle: further out are the task list and the words at the edges
+		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -most, most), size.Y * (down and 0.13 or View.touch() and -0.13 or -0.27), down and 90 or -90
 	end
 	local dir = side >= 0 and 1 or -1
 	if h.out == "Side" and dir ~= h.dir and math.pi - round < 0.15 then
