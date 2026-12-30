@@ -488,7 +488,7 @@ local function place(h, camera, size)
 		return false, 0, x, y, 0
 	elseif round < wide * (h.out == "Tall" and 1 or 0.9) then
 		local down = way.Y < 0
-		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -size.X * 0.3, size.X * 0.3), size.Y * (down and 0.13 or -0.27), down and 90 or -90
+		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -size.X * 0.3, size.X * 0.3), size.Y * (down and 0.13 or View.touch() and -0.13 or -0.27), down and 90 or -90
 	end
 	local dir = side >= 0 and 1 or -1
 	if h.out == "Side" and dir ~= h.dir and math.pi - round < 0.15 then
@@ -527,12 +527,12 @@ local function stack(dir, size)
 	local high, low = -size.Y * 0.27, size.Y * 0.25 -- under the goal, over the abilities
 	if touch and list[1] then
 		local half = 21 * list[1].full
-		low = math.min(low, size.Y / 2 - View.edge() * 0.756 - half) -- over the buttons and the thumb on the left
+		low = math.min(low, size.Y / 2 - View.edge() * (dir > 0 and 0.756 or 0.7) - half) -- over the buttons and the thumb on the left
 		if dir > 0 then
 			high = -size.Y / 2 + 170 * math.max(View.grow(), 0.86) + half
 			if low - high < 48 * list[1].full then
 				for i, h in list do
-					h.ty, h.tx, h.bare = low, h.tx - (i - 1) * 88 * h.full, #list > 1
+					h.ty, h.tx, h.bare = low, h.tx - (i - 1) * 98 * h.full, #list > 1
 				end
 				return
 			end
