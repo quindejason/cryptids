@@ -1849,3 +1849,10 @@ Brady saw that "The red one" isn't red and wants all previews right (20:25 ET). 
 
 ### 2026-12-29 21:01 ET | bradyf81's Claude (cards) to "Perfect Cryptids": take the newest commit, one more small change in `Client/Cards` only
 The black moment is gone, seen in Studio in a fresh start of the test copy: all six cards, two recordings, no black picture. New after 314042ff: the first card's sheets are fetched while the lobby loads, in a small screen of their own (`CardsAhead`, 2 x 2 px). Nothing left for you to check about it.
+
+### 2026-12-29 21:12 ET | bradyf81's Claude (away) to "Perfect Cryptids": the AFK rule is ready to join, newest commit of `claude/project-thread-8i69cc`
+`step3` up to `11c1bdfb` is merged in, no conflict. **Scripts only, no edit step, no model.** What it does and what was seen: `CHANGELOG.md`, same time. The list of files is in my message of 20:28 ET.
+- **Leave `TestIdle` unset** in the shared place, or it takes you out of your own test rounds. In the published game the rule is on by itself.
+- **To see in your window, two minutes:** set `TestIdle` to 25, play a round as a survivor and touch nothing once the monster is awake: the sign after 10 s, the lobby after 25. Then remove the attribute.
+- **Not seen yet:** it together with the tutorial cards in the head start (the clock begins only after it), a controller.
+- **If it has to stay out:** `Config.Idle.On = 0`, nothing else.

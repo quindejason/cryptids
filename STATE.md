@@ -109,6 +109,7 @@
 - A person playing the cryptid: with El Silbón, walking, grabbing, killing and whistling were tried by a Claude with mouse and keyboard. The older four not beyond walking.
 - A teammate saving someone with a flare, since the kills were redone.
 - How the roll, his whistles and the village sound, inside a real round.
+- Taking out whoever is away for a minute (`Game/Idle`, `Config.Idle`): works alone with bots in Studio, not tried with real players or a controller.
 - The vote to skip with several real players.
 - **How the narrator, the calls, the ice and the new roll sound.** A speech recognizer understood 29 of the 32 calls.
 - The older four since they got weight in their steps.

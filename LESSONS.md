@@ -316,3 +316,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A staged copy of the place has none of the uploaded kits in `ServerStorage.ForgeKit`.** Fetch the one you need with `game:GetObjects("rbxassetid://...")` and `Forge.sort` it before a builder runs.
 - **Tapping the world in the phone simulator:** `mouseButtonClick` is a tap for a `ClickDetector` there; a separate down and up is not (`InputBegan` comes, no `TouchTap`). On a computer it is the other way round. Position: `WorldToScreenPoint` + (62, 20) on an iPhone 17 Pro.
 - **A `Highlight` that is clear at night in a round can't be seen in the bright hall.** Judge it in the light it is used in; an outline at 0.5 transparency was nothing there.
+
+## From the clock for people who are away (29 Dec 2026, seen in Studio)
+- **Letting the pointer go counts as moving the mouse.** When the camera leaves first person because of a new body, `InputChanged` reports a `MouseMovement` nobody made. Whoever asks "is somebody there?" ignores the mouse for a second around `CharacterAdded` and `CharacterRemoving`.
+- **What is only held down sends no events:** a key, a finger, a stick. Ask for it (`GetKeysPressed`, `GetGamepadState`, `Humanoid.MoveDirection`), or a player who runs straight on looks away.
