@@ -161,14 +161,14 @@ Config.Breath = { First = 2.5, Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
 -- Ear: in the open a monster hears everything from only so much of its range, sound and sign alike (0.6 until 29 Dec 2026, 17:25 ET, see Past; Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good", and at 02:10
--- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 38 studs, work 60, climbing 72, 48, 36, 11, walking 34, creeping 6. Not a slip (110), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 38 studs, work 50 (60 until 20:52 ET, Brady: "drop doing a task in the open down to 50"), climbing 72, 48, 36, 11, walking 34, creeping 6. Not a slip (110), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
 -- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
 -- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
 -- Past: what a LARGE thing in between does to that: so much of the range is left with none, one, and two or more of them (Shared/Large, with the list for each map). The same number for the sound
 -- and for its sign. Least: what would carry less far than this through one isn't heard at all, so nobody hears somebody breathe through the wall of a house. Brady, 29 Dec 2026: "sounds
 -- should be muffled by walls ... if someone is hiding inside a building, a monster the same amount of studs away inside can hear it, but one outside can't ... it's easier to hear
 -- running, breathing, any noise when it's out in the open ... multiple large objects in between makes it even fainter". Not for what the whole map hears (Loud).
--- So running carries 38, 23, 15 studs, work 60, 36, 24, a slip 110, 66, 44 (before, always: 29, 45, 90)
+-- So running carries 38, 23, 15 studs, work 50, 30, 20, a slip 110, 66, 44 (before, always: 29, 45, 90)
 Config.Noise = {
 	Ear = 0.8, Past = { 1, 0.6, 0.4 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
@@ -179,7 +179,7 @@ Config.Noise = {
 	Gasp = { "A gasp", 30 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 110 },
-	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	Work = { "Somebody works", 62.5 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
 	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.

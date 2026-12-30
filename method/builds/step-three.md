@@ -6,14 +6,14 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: the next update, state of 29 Dec 2026, 19:15 ET
-**Goal (Brady): everything of tonight in one update, tested, with pictures of everything new on phone and computer looked at, then saved and published. What doesn't work is fixed first, the update waits.**
-1. **In the shared place, not published:** `step3` up to `bedbf02e` (phones, hiding with 16 s, shop, large lobby signs, flares 7, 9, 11 ..., Yeti "Longest"). Pack for the next join: `push.py bedbf02e` as the base. Only a comment in `Shared/Config` is newer.
-2. **Still missing:** the tutorial cards with clips and the Help button, branch `claude/project-thread-fmh9gj`. Check the authors before merging, take the shop only by squash. Then Luau check, pack, install, look at them on a phone and a computer.
-3. **Yeti:** bot rounds on the new numbers: 2 survivors 2 of 2 away in 290 s (one round). Still to run: 3 survivors, and 2 once more. Goal a third to half away. If both rounds with 2 end with everybody away, take `Few` from 1.9 to 1.7.
-4. **Still to look at on a phone:** candle and boot skill checks, view of Bigfoot and the Skinwalker while walking, round buttons as the disguised Skinwalker.
-5. **Final check:** all six maps in both roles without script errors, one round with 7, clean state (`method/PUBLISHING.md`; no Test attributes on `ServerScriptService.Game`, `Config.Wait.People` in Studio is 6), save as "Good to publish: 20".
-6. **Publish** needs one press on Allow at the PC for the whole screen (asked at 18:53 ET, no answer, Brady was away). Or Brady: File > Publish to Roblox in the open window, after step 5.
+## CARRY ON HERE: the next update, state of 29 Dec 2026, 21:10 ET
+**Goal (Brady): everything of tonight in one update, published before the playtest at 22:25 ET, only when all of it is final. What doesn't work is fixed first.**
+1. **In the shared place (scripts of `step3` at `31202d70`, pack 175), not published:** phones, hiding with 16 s, muffled sound, the round's clock, vote, flares, milder monsters against 2 and 3, lobby signs and the chess seat, shop with the last pictures, tutorial cards, a task heard over 50 studs. Last clean save: 738 (before pack 175).
+2. **Newer on `step3`, not in the place yet:** `Client/Cards` of `e4528ee8` (the first film is there before the cards open). Base for the next pack: `31202d70`.
+3. **Still missing:** AFK, branch `claude/project-thread-8i69cc`. Join it only after its second entry in `MESSAGES.md`. `Config.Idle.On = 0` switches it off; Brady's coordinator said it may go in switched off if it isn't tested by 21:30.
+4. **Seen tonight without script errors:** all six maps in both roles (walk, both abilities, hit and kill, one task each), cards and shop on a computer and an iPhone 7 in the simulator, Postcard red on Krampus seen by a survivor at 9 and 26 studs. **Not yet:** the own hands in that coat, a round with 7 on the new Yeti map (running at 21:08), a last short look at all six with everything in.
+5. **Then:** clean state (`method/PUBLISHING.md`; no Test attributes on `ServerScriptService.Game`, `Config.Wait.People` in Studio is 6), save as "Good to publish: 20".
+6. **Publish** needs one press on Allow for the whole screen, which works from Brady's phone. Tell the coordinator first, then ask.
 7. Then: version number to the coordinator, `STATE.md`, date line in `method/PUBLISHING.md`, `step3` into `main`.
 
 ## How to put a change after 722 into the place

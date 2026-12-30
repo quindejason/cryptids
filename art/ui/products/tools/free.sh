@@ -1,0 +1,9 @@
+# The six earned monsters as finished pictures. The tints are the finished SurfaceAppearance.Color of each part (Looks.wear), never above 1
+S=${1:-10}; cd /tmp; mkdir -p ic
+one(){ bash icons.sh "$@"; }
+one RedYeti "{\"blend\":\"/tmp/yf/rigged.blend\",\"samples\":$S,\"at\":[0,-1,6.85],\"h\":5.9,\"yaw\":-14,\"up\":2,\"tint\":{\"Fur\":[1,0.58,0.38],\"Skin\":[1,0.7,0.54],\"Head\":[1,0.74,0.6]}}" .55,.5,.45 .16 .3 &
+one OldGrey "{\"blend\":\"/tmp/bf/rigged.blend\",\"samples\":$S,\"at\":[0,-0.5,7.6],\"h\":4.7,\"yaw\":-16,\"up\":0,\"gain\":{\"Fur\":3.2,\"Skin\":2,\"Head\":1.7},\"rimcol\":[0.75,0.8,0.9],\"tint\":{\"Fur\":[0.53,0.72,0.98],\"Skin\":[0.6,0.72,0.92],\"Head\":[0.6,0.72,0.92]}}" .55,.5,.45 .16 .3 &
+one Frozen "{\"blend\":\"/tmp/wd/rigged.blend\",\"samples\":$S,\"at\":[0.05,-0.6,8.5],\"h\":5.7,\"yaw\":12,\"up\":-3,\"tint\":{\"Fur\":[0.62,0.84,1],\"Skin\":[0.56,0.8,1],\"Head\":[0.68,0.87,1]}}" .55,.5,.45 .16 .3 & wait
+one Postcard "{\"blend\":\"/tmp/kf/rigged.blend\",\"samples\":$S,\"at\":[0,-1.4,7.9],\"h\":5.9,\"yaw\":-16,\"up\":-2,\"gain\":{\"Fur\":6,\"Skin\":1.3,\"Head\":1.3},\"rimcol\":[1,0.5,0.4],\"rim\":0.7,\"tint\":{\"Fur\":[1,0.42,0.34],\"Skin\":[1,0.68,0.58],\"Head\":[1,0.7,0.6]}}" .55,.5,.45 .16 .3 &
+one Dust "{\"blend\":\"/tmp/sf/rigged.blend\",\"samples\":$S,\"at\":[0.12,-0.8,9.35],\"h\":3.9,\"yaw\":14,\"up\":-10,\"gain\":{\"Fur\":1,\"Skin\":1.2,\"Head\":2.5},\"tint\":{\"Fur\":[1,0.98,0.8],\"Skin\":[1,0.98,0.78],\"Head\":[1,0.99,0.87]}}" .55,.5,.45 .16 .3 &
+one OldHide "{\"blend\":\"/tmp/df/rigged.blend\",\"samples\":$S,\"at\":[0,-0.5,6.3],\"h\":4.0,\"yaw\":10,\"up\":-4,\"gain\":{\"Fur\":1,\"Skin\":3.6,\"Head\":2.6},\"rimcol\":[0.7,0.75,0.9],\"rim\":0.7,\"tint\":{\"Fur\":[0.674,0.611,0.532],\"Skin\":[0.66,0.6,0.44],\"Head\":[0.66,0.6,0.46]}}" .55,.5,.45 .16 .3 & wait
