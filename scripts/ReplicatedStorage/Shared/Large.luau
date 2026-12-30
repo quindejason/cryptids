@@ -248,8 +248,18 @@ end
 local known, boxes, list, centre = nil, {}, {}, Vector3.zero
 local ground = RaycastParams.new()
 ground.FilterType, ground.IgnoreWater, ground.FilterDescendantsInstances = Enum.RaycastFilterType.Include, true, { workspace.Terrain }
-local function read() -- the boxes of tonight's map
+local server = game:GetService("RunService"):IsServer()
+local function read(at) -- the boxes of tonight's map. On the server, where a hunt's map stands beside it (Game/Arena): of the one round that place. On a screen Client/Worlds calls the right one ActiveMap
 	local map = workspace:FindFirstChild("ActiveMap")
+	if server and at then
+		for _, m in workspace:GetChildren() do
+			local middle = m.Name == "HuntMap" and m:GetAttribute("At")
+			if middle and (middle - at).Magnitude < 400 then
+				map = m
+				break
+			end
+		end
+	end
 	local text = map and map:GetAttribute("Large")
 	if text ~= known then
 		known, boxes, list = text, {}, map and Large.List[map:GetAttribute("LargeOf")] or {}
@@ -306,7 +316,7 @@ end
 
 function Large.between(a, b)
 	local n = 0
-	for _, box in read() do
+	for _, box in read(a) do
 		local p, q = box.cf:PointToObjectSpace(a), box.cf:PointToObjectSpace(b)
 		local inP, inQ = within(p, box.half), within(q, box.half)
 		local counts

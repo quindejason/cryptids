@@ -87,7 +87,7 @@ function Senses:step(dt)
 		local fast, at = (o.root.AssemblyLinearVelocity * FLAT).Magnitude, o.root.Position
 		local d = (at - self.a.root.Position).Magnitude
 		if o.role == "Survivor" then
-			local range = o.hidden and 0 or o.work and N.Work[2] or fast > 15 and N.Run[2] or fast > 11.5 and N.Run[2] * N.Run.Tired or fast > 8 and N.Walk[2] or fast > 2 and N.Creep / N.Ear or 0
+			local range = o.hidden and 0 or o.work and o.work.far() or fast > 15 and N.Run[2] or fast > 11.5 and N.Run[2] * N.Run.Tired or fast > 8 and N.Walk[2] or fast > 2 and N.Creep / N.Ear or 0
 			if self:carries(range * N.Ear, at) then
 				self:heard(at, d * (o.work and 0.06 or 0.2))
 			end

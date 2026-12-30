@@ -27,12 +27,16 @@ local rng = Random.new()
 local SILENT = { "Purse", "Tally", "Odds", "Dev", "Idle", "Save", "Shop", "Hall", "Choice", "Skip", "Stages", "Vote", "Stall", "Teach", "Pay", "Chance", "Boards", "Everywhere", "Flood" }
 local OUT = { Round = true, Hunt = true, Arena = true }
 
--- The work on each map a survivor can do by themselves: parts called so, and how it is offered
+-- The work on each map a survivor can do by themselves: parts called so, how it is offered, and what is heard when it is done (as DONE in Game/Anywhere)
 local WORK = {
-	ElSilbon = { "Chime", "Chime", "Ring the chime", "Bone and cane" },
-	Krampus = { "Shrine", "Shrine", "Light the candles", "Saint Nicholas" },
-	Wendigo = { "SignalFire", "SignalFire", "Light the signal", "Signal fire" },
+	ElSilbon = { "Chime", "Chime", "Ring the chime", "Bone and cane", { "Bell", 0.4, 1.1, "A chime hangs still" } },
+	Krampus = { "Shrine", "Shrine", "Light the candles", "Saint Nicholas", { "Bell", 0.35, 1.35, "A shrine burns" } },
+	Wendigo = { "SignalFire", "SignalFire", "Light the signal", "Signal fire", { "FireWhoosh", 0.8, 1, "A signal fire burns" } },
 }
+
+-- A job whose own pieces make no sound: in a round the mission rings the chime with every piece (Scenarios/ElSilbon). Without this the chimes of a hunt were silent, and without a sound
+-- there is no sign either (Brady, 30 Dec 2026, 14:21 ET: "i was 15m away and i couldnt hear the chime task being done or see an indicator for it")
+local STEP, NOTES = { Chime = "Bell" }, { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 }
 
 local function world()
 	for _, w in worlds do
@@ -363,7 +367,11 @@ local function work(h) -- something to do, for a survivor
 			h.jobs += 1
 			local clear = kit:marker(part, W[1], nil, W[1], true, { kind = "Task" })
 			local t
-			t = kit:task(part, { action = W[3], object = W[4], job = W[2], range = 9, done = function(a)
+			t = kit:task(part, { action = W[3], object = W[4], job = W[2], range = 9, step = STEP[W[2]] and function(_, _, far)
+				kit:sound(STEP[W[2]], part, 0.55, far, 1.3 * NOTES[h.jobs % #NOTES + 1])
+			end, done = function(a)
+				local e = W[5]
+				kit:sound(e[1], part, e[2], Config.Noise.Done, e[3], e[4], true)
 				clear()
 				t.remove()
 				h.jobs -= 1

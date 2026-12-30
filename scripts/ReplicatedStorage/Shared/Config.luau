@@ -200,9 +200,10 @@ Config.Noise = {
 	-- These are real studs: Ear has no part in it, or hiding would stop working when "Hears" is turned up. Low: so much of it for whoever creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
 	Hide = { "Somebody hides", 36, Low = 0.38, Off = 6 },
 	Slip = { "Somebody slips up", 250 }, -- a missed check, at every job alike
-	-- Every bit of a job, times Ear: a quiet one 76 studs, a loud one (noisy in Shared/Jobs) 114. On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
+	-- Every bit of a job, times Ear: a quiet one 98 studs (27.5 m), a loud one (noisy in Shared/Jobs) 134 (37.5 m) (Brady, 30 Dec 2026, 14:19 ET: "make the distance u can hear a task at minimum 27.5
+	-- meters in the open, and the louder tasks should be 37.5"; until then 76 and 114). On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
 	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", "make one task on a map be 6 and one task on a map be 4"; until then 110 for all).
-	Work = { "Somebody works", 95, Noisy = 142.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	Work = { "Somebody works", 122.8, Noisy = 167.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	-- Two maps are large and hard to find one's way on for him: steps and jobs carry so many times further there, jobs about 5 and 7 houses (Brady, 30 Dec 2026, 11:42 ET: "keep hearing same besides the exit
 	-- task ... set task noise back to 4 and 6 for open clear maps like skinwalker or el silbon ... Up hearing a bit for wendigo and bigfoot cuz those maps r huge and hard to navigate as the monsta").
 	-- Not for the last jobs, a miss, or anything about hiding. Config.carries(), read by Client/Steps and Jobs.reach
@@ -231,8 +232,8 @@ Config.Noise = {
 function Config.final() -- studs from which he hears the last jobs
 	return Config.Survivor.Sprint * Config.Survivor.SprintSeconds * Config.Noise.Bars
 end
-function Config.carries() -- how many times further steps and ordinary jobs carry on tonight's map
-	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+function Config.carries(state) -- how many times further steps and ordinary jobs carry on tonight's map. state: a hunt's own (Game/World), or its bot hears as on the map of the round beside it
+	state = state or game:GetService("ReplicatedStorage"):FindFirstChild("State")
 	return state and Config.Noise.Maps[state:GetAttribute("Cryptid")] or 1
 end
 -- Whoever only hides and never works keeps everybody waiting (Brady, 30 Dec 2026, 11:22 ET: "there needs to be more of a penalty for players js hiding cuz everyone has to wait for them"). Game/Stall.

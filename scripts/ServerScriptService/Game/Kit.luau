@@ -367,7 +367,7 @@ function Kit:hands(t, job)
 	-- A last one is an alarm: after a moment of real work he hears it from two sprints away (Config.final), and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
 	local toil, till = 0, 0
 	function t.far() -- how far the work on it carries now
-		return part:GetAttribute("Alarm") and Config.Noise.Final or Jobs.reach(job)
+		return part:GetAttribute("Alarm") and Config.Noise.Final or Jobs.reach(job, State)
 	end
 	local function alarm(dt, busy)
 		local A, now = Config.Noise.Alarm, os.clock()
@@ -390,8 +390,8 @@ function Kit:hands(t, job)
 		local k = n
 		for _, s in job.stages do
 			if k <= s.n then
-				if s.sound then
-					self:sound(s.sound, part, final and 1.1 or 0.75, final and t.far() or Jobs.reach(job), final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
+				if s.sound or not o.step then -- no job is ever silent: a piece without a sound of its own gets it from step (a chime, a winch), and where nobody gives one it knocks
+					self:sound(s.sound or "Knock", part, final and 1.1 or 0.75, final and t.far() or Jobs.reach(job, State), final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
 				end
 				return
 			end
