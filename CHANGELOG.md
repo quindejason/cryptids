@@ -2817,3 +2817,8 @@ Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animatio
 - **Seen:** pictures in Blender from four sides and from the thrower's eyes, over standing and sprinting legs; `tools/flare_test.py` 13 of 13 (late answer, no answer, miss, two in a row, monster gone, 12 pictures a second). The scripts compile.
 - **NOT seen:** anything in Roblox Studio, a phone, two real players, a hit in the middle of the throw.
 - **Known:** the flare film on the cards shows the old burst without a throw.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) | the throw seen in Studio, two things put right
+- **Seen on Krampus's map in a test copy:** your own throw standing, with a present, and sprinting; bots from the side, walking and standing, with and without a present; hit in the middle (the arm lets go, no error). The use, stun and hint worked as before. No script errors on either side.
+- **Put right:** the tail behind the flare looked like a plank in your own view, now thin; who holds something in both arms now really throws with the right one (`Client/Gait`).
+- **NOT seen:** a phone, two real players, the other maps, R6 (the game uses R15).

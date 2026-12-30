@@ -43,7 +43,7 @@ Change a move: edit `clips.py` or `gaits.py`, run `check.py` (finds flicks, hand
 Last result, four bodies: no flips, nothing that isn't a number. Biggest jerks left are the first step after standing and take-off for a climb (about 35 degrees a picture), and a turn on the spot in a sprint (40).
 
 ## The flare is thrown (2026-12-29 23:34 ET, Brady: "we should add a throwing animation for the flare")
-Not seen in Roblox yet. Clip `Flare` in `clips.py` (0.80 s, 60 pictures a second), `Client/FlareThrow`, the arm layer in `Client/Gait`.
+Seen in Studio on 30 Dec, 00:14 to 00:22 ET (Krampus's map, a computer, bots). Clip `Flare` in `clips.py` (0.80 s, 60 pictures a second), `Client/FlareThrow`, the arm layer in `Client/Gait`.
 - **The rules don't change:** the server decides at the press, as before. Only the picture comes later: flash, roar and hint now come when the flare arrives, about 0.16 s after the server's word (0.24 s at most).
 - **Marks:** lit at 0.04 s, arm drawn back at 0.09, let go at 0.135. From drawn back to let go is 0.045 s, as in a real throw (42 to 58 ms, [measured on throwers](https://pmc.ncbi.nlm.nih.gov/articles/PMC3445080)). The other 0.66 s are the arm swinging across the body and coming down.
 - **The wind-up hides the wait:** your own arm goes back at the press and waits drawn back until the server answers, then it whips. Everybody else sees it from 0.045 s on. No answer: the arm comes down.
@@ -51,6 +51,8 @@ Not seen in Roblox yet. Clip `Flare` in `clips.py` (0.80 s, 60 pictures a second
 - **Something in the left hand:** the others see the right arm throw (mirrored). In your own view the thing dips out of the picture and comes back.
 - **Flight:** 170 studs a second, 0.05 to 0.15 s to the monster. A miss lands, bounces and burns out in 2.4 s.
 - **Your own arm:** the cut end of the upper arm showed as a block in the middle of the picture. An arm stretched far out needs a straight elbow (`bend` in `Arms.put`, 50 to 4 degrees) and has to point down out of the picture.
+- **Only Studio showed it:** (1) a trail starts right before your own eyes, so its old end looked like a white plank. It gets thin at once (`THIN`). (2) With a present in both arms the right arm didn't throw: the hold under the box is laid on last and has to let go of that arm while it throws (`Gait`, "Front").
+- **Known:** somebody whose hands are on a task (`Working`) shows no arm move, the flare still flies.
 - **Look without Studio:** `tools/flare_test.py` runs the real script and writes `rows.json`, `art/source/survivor/flare_view.py` draws it from the thrower's eyes, `test/sim.py flare` puts it over running legs.
 
 ## Not done

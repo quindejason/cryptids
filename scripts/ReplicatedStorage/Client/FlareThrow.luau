@@ -16,6 +16,8 @@ local Acts = require(script.Parent.Parent.Shared.Acts)
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local rgb = Color3.fromRGB
 local Seq = NumberSequence.new
+local KP = NumberSequenceKeypoint.new
+local THIN = Seq({ KP(0, 1), KP(0.2, 0.22), KP(1, 0) }) -- the tail: its old end is right before your own eyes and looked like a plank
 
 local FlareThrow = {}
 local LONG, LIT, COCK, LET = 0.8, 0.04, 0.09, 0.135 -- the marks of the clip, read again in ready()
@@ -207,8 +209,8 @@ local function release(char, s)
 	fly.ignore = ignore
 	f.sparks.Rate, f.sparks.LockedToPart = 130, false
 	f.light.Range, f.light.Brightness = 24, 1.4
-	local a, b = View.make("Attachment", { Position = V3(0, 0.9 * f.scale, 0) }, f.grip), View.make("Attachment", { Position = V3(0, 0.5 * f.scale, 0) }, f.grip)
-	fly.trail = View.make("Trail", { Attachment0 = a, Attachment1 = b, Lifetime = 0.16, Color = ColorSequence.new(rgb(255, 170, 120), rgb(255, 60, 30)), Transparency = Seq(0.15, 1), LightEmission = 1, LightInfluence = 0, FaceCamera = true, MinLength = 0.05 }, f.grip)
+	local a, b = View.make("Attachment", { Position = V3(0, 0.9 * f.scale, 0) }, f.grip), View.make("Attachment", { Position = V3(0, 0.66 * f.scale, 0) }, f.grip)
+	fly.trail = View.make("Trail", { Attachment0 = a, Attachment1 = b, Lifetime = 0.16, Color = ColorSequence.new(rgb(255, 170, 120), rgb(255, 60, 30)), Transparency = Seq(0.15, 1), LightEmission = 1, LightInfluence = 0, WidthScale = THIN, FaceCamera = true, MinLength = 0.05 }, f.grip)
 	table.insert(flying, fly)
 	Sounds.hit("Swing", 0.45, { at = f.grip, range = 50, lead = 0.03, speed = 1.35 })
 end

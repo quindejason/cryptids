@@ -3,7 +3,7 @@ local now, puts, heard, landed, made = 100, {}, {}, {}, {}
 os = setmetatable({ clock = function() return now end }, { __index = os })
 local any
 any = setmetatable({}, { __index = function() return any end, __call = function() return any end })
-Enum, NumberSequence, ColorSequence, NumberRange = any, any, any, any
+Enum, NumberSequence, NumberSequenceKeypoint, ColorSequence, NumberRange = any, any, any, any, any
 RaycastParams = { new = function() return {} end }
 local camera = { CFrame = CFrame.new(0, 5, 0) }
 workspace = { CurrentCamera = camera, Raycast = function(_, from, way)

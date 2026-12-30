@@ -1908,3 +1908,9 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 ### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": one small file for the second update, `Game/Tally`
 - Only the name of one funnel (four lines), it never arrived from the live game. No edit step, nothing to look at. Take the whole file from `step3`.
 - Without it nothing breaks, only the numbers about the monster stay missing.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) to "Perfect Cryptids": the flare is thrown, for the next update, newest commit of `claude/project-thread-67rmey`
+What it is: `CHANGELOG.md`, same time. The newest `step3` is in it. **Seven scripts, no edit step, no upload:** `ReplicatedStorage/Client/FlareThrow` (new, **install it first**), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. Take all seven together.
+- **To see, two minutes:** a round against a bot, press Q in front of the monster, standing and sprinting, then with something in your hands. The arm goes back, the flare flies and bursts at him, he folds.
+- **If it has to stay out:** the six old scripts as they were and no `FlareThrow`.
+- **After it:** the flare film on the cards (`art/ui/clips`) shows the old burst and should be filmed again.

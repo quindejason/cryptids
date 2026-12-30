@@ -1055,6 +1055,9 @@ function Gait.step(g, dt, blow)
 		end
 		if front ~= nil and front and (not busy or vaults) and not blow then -- both arms under what they carry
 			local fl = weigh(g, "Front" .. i, true, 8, 8, dt)
+			if i == 2 and g.overRight then -- this one throws a flare meanwhile, the left one holds on
+				fl *= 1 - ol
+			end
 			local spot = inRoot:PointToObjectSpace(V3(arm.sign * 0.72, -0.85, -1.05) * size)
 			local T, E = reach(arm, C:Inverse() * (spot - (waist + C * arm.shoulder)), rad(20))
 			a[1], a[2], a[3] = a[1]:Lerp(T, fl), a[2] + (E - a[2]) * fl, a[3]:Lerp(ANG(rad(30), 0, 0), fl)

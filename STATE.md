@@ -99,7 +99,7 @@
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
-**The flare is thrown** (Brady, 29 Dec): built on `claude/project-thread-67rmey` for the update after tonight's, not tested in Studio yet (`method/survivor-moves.md`). The flare film on the cards has to be filmed again after it.
+**The flare is thrown** (Brady, 29 Dec): built on `claude/project-thread-67rmey` for the next update, seen in Studio on Krampus's map, not on a phone and not with real players (`method/survivor-moves.md`). The flare film on the cards has to be filmed again after it.
 
 **More for survivors to fight back with** (Brady, 29 Dec): two places for any mix of flares and bandages, the items against single monsters off: in `step3` for the next version, played on the Yeti's map only. **Pull-downs are paused for the update after it** and everything that falls is off (`Config.Topples.On = 0`), the trees too: written, never run in Studio, what is left to do is in `method/builds/counterplay.md`.
 
