@@ -349,6 +349,19 @@ end
 act.Pressed:Connect(function()
 	press()
 end)
+-- E, which began it and ends it (Client/Work), while a check is there: somebody who presses it then means the check, not "stop" (30 Dec 2026). So long after it, it does nothing
+local LATER = 0.5
+function Beat.due()
+	local b = now
+	return b ~= nil and not b.ends and ROUND[b.o.kind] == true and (b.on or b.over ~= nil and os.clock() - b.over < LATER)
+end
+function Beat.key(down)
+	if not down then
+		release()
+	elseif now and now.on then
+		press()
+	end
+end
 act.Released:Connect(release)
 UserInputService.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 and not View.touch() then
@@ -604,7 +617,7 @@ function Beat.step(dt)
 		small.Position = UDim2.fromScale(0.5, 0.82)
 	end
 	View.beatTop = Vector2.new(small.Position.X.Offset, small.Position.Y.Offset - 0.5 * DIAL * scale * (touch and DIALS.Touch or DIALS.Else)) -- where it ends, on a phone (Client/Breath)
-	smallBelow(not b.o.quit)
+	smallBelow(not b.o.quit or Beat.due()) -- E is no way out while a check is there
 	local told = b.told ~= nil and b.frame < b.toldUntil
 	smallLine.Text, smallLine.TextColor3 = told and b.told or line.Text, told and Color3.fromRGB(240, 104, 86) or View.Bone
 	smallLine.TextWrapped, smallLine.TextSize, smallLine.Size = touch, touch and 19 or 18, UDim2.fromOffset(touch and WORDS or 200, touch and 66 or 20)

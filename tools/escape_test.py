@@ -46,6 +46,7 @@ end)()
 local Clock = (function()
 """ + read("ServerScriptService/Game/Clock.luau") + """
 end)()
+local Tally = any
 local WORK, Kit = {}, {} Kit.__index = Kit
 """ + hands + """
 local rang, slipped = {}, {} -- how far each noise of the work and each miss was heard

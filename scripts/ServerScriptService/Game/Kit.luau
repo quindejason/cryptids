@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -137,8 +138,8 @@ function Kit:task(part, o)
 	prompt.Parent = up or part
 
 	local t = { part = part, prompt = prompt, o = o, active = true }
-	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do
-		return job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
+	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do. Asked when they begin: nobody is thrown out of it for that
+		return not (t.workers and t.workers[actor]) and t.ends ~= actor and job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
 	end
 	local function fit(actor) -- has what it takes, or helps somebody who has it and is at it now
 		if not o.can or o.can(actor) then
@@ -238,6 +239,8 @@ end
 local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Gap, and the check itself), and so much sooner one can be met, early in the one and late in the other
 local WAITS = 2.2 -- a piece that has come by itself waits so long for the next check, and goes with it: a check that is met should always be seen to do something
 local FLAWLESS, SURE = 8, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
+-- Why somebody stopped, for the numbers (Tally.leftTask). From a screen only these words are taken
+local WHY = { Key = true, Button = true, Walked = true, Gone = true }
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
 function Kit:hands(t, job)
@@ -314,9 +317,15 @@ function Kit:hands(t, job)
 		t.prompt:SetAttribute("Work", nil)
 		part:SetAttribute("Job", nil)
 	end
-	function t.quit(a, how)
+	function t.quit(a, how, why)
 		if t.workers[a] then
+			if a.player and how ~= "done" then
+				Tally.leftTask(a, o.job, a.beingKilled and "Caught" or os.clock() - (a.hurtAt or -9) < 0.5 and "Hit" or why or "Server", sofar(a) / all)
+			end
 			t.workers[a] = nil
+			if a.player then
+				a.player.DevComputerMovementMode = Enum.DevComputerMovementMode.UserChoice
+			end
 			share()
 			if a.work == t then
 				a.work, a.working = nil, nil
@@ -371,7 +380,10 @@ function Kit:hands(t, job)
 		while taken[slot] do
 			slot += 1
 		end
-		t.workers[a] = { slip = 0, helps = helps, slot = slot }
+		t.workers[a] = { since = os.clock(), slip = 0, helps = helps, slot = slot }
+		if a.player then -- who has Roblox's "Click to Move" on walked away from the task with a click of the right button: "50% SAVED" (seen in Studio, 30 Dec 2026)
+			a.player.DevComputerMovementMode = Enum.DevComputerMovementMode.KeyboardMouse
+		end
 		share()
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
@@ -472,6 +484,7 @@ function Kit:hands(t, job)
 			for other in o.can and not o.can(by) and t.workers or {} do
 				by = o.can(other) and other or by
 			end
+			t.ends = by -- whoever finishes it may stand behind the board by now (behind)
 			for other in table.clone(t.workers) do
 				if not job.own or whose(other) == owner then
 					t.hits[other] = nil
@@ -491,7 +504,7 @@ function Kit:hands(t, job)
 		if not w then
 			return
 		elseif what == "stop" then
-			t.quit(a)
+			t.quit(a, nil, WHY[grade] and grade)
 		elseif what == "slip" then
 			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
@@ -524,7 +537,7 @@ function Kit:hands(t, job)
 			if not t.workers[a] then
 				continue -- somebody before them in this loop has just finished it
 			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
-				t.quit(a)
+				t.quit(a, nil, not t.active and "Over" or not t.allowed(a) and "Not allowed" or "Far")
 			elseif a.player then
 				busy = true
 				advance(a, dt * job.alone * slowed(a), true)
