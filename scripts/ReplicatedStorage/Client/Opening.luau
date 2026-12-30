@@ -23,20 +23,38 @@ local function ease(k)
 	return k * k * (3 - 2 * k)
 end
 
--- From low between the stalks, a little to the side of its face, where nothing solid is in the way
+local function rows(head) -- no query finds the maize (CanQuery is off), so it is looked for by hand
+	local out, map = {}, workspace:FindFirstChild("ActiveMap")
+	for _, p in map and map:GetDescendants() or {} do
+		if p.Name == "MaizeRow" and p:IsA("BasePart") and (p.Position - head).Magnitude < 20 then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+-- From low between the stalks, a little to the side of its face, where nothing solid is in the way and maize stands behind it: in front of the village it does not look hidden
 local function set(body, head)
 	local look, params = body.PrimaryPart.CFrame.LookVector * V3(1, 0, 1), RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { body, View.char() }
-	local best, score
+	local maize = rows(head.Position)
+	local best, score, free
 	for _, a in { 24, -24, 12, -12, 40, -40, 55, -55, 75, -75 } do
 		local way = CFrame.Angles(0, math.rad(a), 0):VectorToWorldSpace(look)
 		local hit = workspace:Spherecast(head.Position + way * 0.9, 0.35, way * 8, params) -- everything but the maize
-		local room = (hit and hit.Distance or 8) + 0.9 - math.abs(a) / 60
-		if not score or room > score + 0.5 then
-			best, score = way, room
+		local room, behind = (hit and hit.Distance or 8) + 0.9, 0
+		for _, p in maize do
+			local to = (p.Position - head.Position) * V3(1, 0, 1)
+			if to.Magnitude > 1.5 and to.Unit:Dot(-way) > 0.8 then
+				behind += 1
+			end
+		end
+		local good = math.min(room, 7) + math.min(behind, 5) * 0.8 - math.abs(a) / 30
+		if not score or good > score + 0.5 then
+			best, score, free = way, good, room
 		end
 	end
-	return { way = best, far = math.clamp(score - 0.4, 3.2, 6.5) }
+	return { way = best, far = math.clamp(free - 0.4, 3.2, 6.5) }
 end
 
 local function part(shut) -- the stalks between the lens and them stay away on this screen, all others stand
@@ -58,16 +76,6 @@ local function part(shut) -- the stalks between the lens and them stay away on t
 			end
 		end
 	end
-end
-
-local function rows(head) -- no query finds the maize (CanQuery is off), so it is looked for by hand
-	local out, map = {}, workspace:FindFirstChild("ActiveMap")
-	for _, p in map and map:GetDescendants() or {} do
-		if p.Name == "MaizeRow" and p:IsA("BasePart") and (p.Position - head).Magnitude < 20 then
-			table.insert(out, p)
-		end
-	end
-	return out
 end
 
 local function stop(skipped)
