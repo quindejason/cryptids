@@ -32,11 +32,11 @@ local gui = View.screen("Cards", 7) -- under the pages of the lobby (MenuPage, 8
 gui.Enabled = false
 
 -- Two shapes: the film over the words, or beside them where the screen is low. All places in the card's own pixels, UIScale does the rest
-local TALL = { Size = Vector2.new(480, 470), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 399, 448, 26 }, Foot = 432 }
+local TALL = { Size = Vector2.new(480, 486), Film = { 14, 40, 452, 256 }, Head = { 16, 302, 448, 34 }, Line = { 16, 338, 448, 64 }, Keys = { 16, 398, 448, 26 }, Foot = 442 }
 local FLAT = { Size = Vector2.new(672, 270), Film = { 12, 40, 376, 214 }, Head = { 402, 38, 258, 56 }, Line = { 402, 96, 258, 84 }, Keys = { 402, 156, 258, 72 }, Foot = 232, From = 402 }
 
 View.frame(gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4 }) -- the lobby steps back: the waiting card and the columns are not read through the cards
-local card = View.frame(gui, { Name = "Card", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 470) })
+local card = View.frame(gui, { Name = "Card", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 486) })
 local scale = View.make("UIScale", {}, card)
 -- A sheet of the case file (Brady, 29 Dec 2026: "Put the tutorial cards in our style like the evidence paper style"): aged paper under a paper clip, typewriter
 -- letters in dark ink, the red stamp of the file, the films as photographs that lie on it. As the waiting card of the lobby (Client/Hud) and the file (Client/Purse).
@@ -91,6 +91,7 @@ end
 ---------------------------------------------------------------- the films
 -- A film: Art.Clips[name] = { Cell = Vector2 (one picture), Across = pictures in a row, Frames = how many in all, Rate = a second, then the sheets in order }.
 -- Every sheet has its own label under the same window, so going from one sheet to the next shows nothing but the next picture.
+local orders = {} -- what to do under the small films: { label, words }. "Tap" is a click with a mouse (drawKeys)
 local screens = {} -- what plays now: { { window, word, films = { { clip, sheets = { ImageLabel }, word } }, at, t } }
 local function sheetOf(clip)
 	return math.max(1, math.floor(1024 / clip.Cell.Y)) * clip.Across -- pictures on one sheet
@@ -123,7 +124,7 @@ local function window(parent, x, y, w, h) -- a photograph: a pale edge, the pict
 end
 local function play(info, box)
 	film:ClearAllChildren()
-	screens = {}
+	screens, orders = {}, {}
 	put(film, box)
 	local many = #info.Screens
 	for i, films in info.Screens do
@@ -146,7 +147,8 @@ local function play(info, box)
 			local from = (box[3] - side * many - gap * (many - 1)) / 2
 			local y = (box[4] - side - 46) / 2
 			glass = window(film, from + (i - 1) * (side + gap), y, side, side)
-			View.text(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 6), Size = UDim2.fromOffset(side + 8, 40), TextColor3 = View.Ink, TextYAlignment = Enum.TextYAlignment.Top, Text = films[1][2] }) -- what to do, in two short lines at most
+			local order = View.text(film, 15, { Position = UDim2.fromOffset(from + (i - 1) * (side + gap) - 4, y + side + 6), Size = UDim2.fromOffset(side + 8, 40), TextColor3 = View.Ink, TextYAlignment = Enum.TextYAlignment.Top, Text = films[1][2] }) -- what to do, in two short lines at most
+			table.insert(orders, { order, films[1][2] })
 		end
 		for _, one in films do
 			local clip = Art.Clips[one[1]]
@@ -220,6 +222,9 @@ local function drawKeys(info)
 		return
 	end
 	shownFor = info.Id .. kind
+	for _, one in orders do
+		one[1].Text = touch and one[2] or (string.gsub(one[2], "^Tap", kind == "Gamepad" and "Press" or "Click"))
+	end
 	for _, child in keys:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
