@@ -2954,3 +2954,6 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **The lines** lie closer to rough ground (a piece every 2.5 studs instead of 5) and get fainter further away.
 - **Files:** `Game/Chill`, `Game/Round` (Actions.Point), `Client/Chill`.
 - **Not tested:** this fix in Studio, the lines on a phone.
+
+### 2026-12-30 02:28 ET | bradyf81's Claude (max quality) | The walls taken out as invisible on El Silbón's map are back
+`ClearSilbon` took 14 Solid boxes out of the shared place, not six: three stacks of soda crates (Caney, Yards) and the front and back wall of the tomb `Vault`. In the shared place all of them have a picture, only without the `Unit` number; the local copy didn't show it. All 14 are back, that step is out of the script. The school's map hung at another place here (z -17.4 instead of -9.4) and lay over a window: moved between the windows, and in the list. **For everybody who works in a local copy:** look in the shared place before you call something invisible or missing.

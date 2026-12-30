@@ -31,7 +31,7 @@ local LIST = {
 		{ "FisherHut", "Stool", -195, -185 }, { "FisherHut", "TableSmall", -204, -185 },
 		-- windows and doors
 		{ "School", "SchoolDesk", 118.2, -27, again = true }, { "School", "SchoolDesk", 118.2, -20.5, 119.7, -21.6, 0, again = true }, { "School", "SchoolDesk", 118.2, -14, 119.7, -12.9, 0, again = true },
-		{ "School", "MapChart", 121.3, -9.4, by = { 0, -12.2 } }, { "RanchHand", "Table", 22.4, 76, 22.4, 74.7, 0, again = true }, { "Chapel", "TableSmall", -131.8, -38 },
+		{ "School", "MapChart", 121.3, -9.4, by = { 0, -12.2 } }, { "School", "MapChart", 121.3, -17.4, by = { 0, -4.2 } }, { "RanchHand", "Table", 22.4, 76, 22.4, 74.7, 0, again = true }, { "Chapel", "TableSmall", -131.8, -38 },
 		-- gaps in the houses: the teacher's desk with its chest away from the board, the pews up to the wall, the trunk away from the desk, a chair away from the bar
 		{ "School", "TeacherDesk", 110, -32.2, by = { 0, 1.2 } }, { "Props", "Box7", by = { 0, 1.2 } }, { "Ranch", "Trunk", -229.4, 31, by = { -1.9, 0 } }, { "Props", "Box11", by = { -1.9, 0 } }, { "Ranch", "TeacherDesk", -224.6, 26.6, by = { 0, -0.7 } }, { "Props", "Box12", by = { 0, -0.7 } },
 		{ "Chapel", "Pew", -115.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -104.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -115.4, -29.5, by = { 0, -0.85 } }, { "Chapel", "Pew", -104.4, -29.5, by = { 0, -0.85 } },
@@ -129,25 +129,7 @@ return function(map)
 		end
 		table.insert(said, ("%s %s: %d parts%s"):format(e[1], e[2], #parts, (e[5] or e.by) and ", moved" or ""))
 	end
-	-- walls nobody sees: the Solid boxes of a thing whose picture is gone (three stacks of crates at the dance hall, found 30 Dec 2026)
-	local seen, blind, walls = {}, {}, 0
-	for _, d in map:GetDescendants() do
-		local n = d:IsA("BasePart") and d:GetAttribute("Unit")
-		if n and not (d.Parent and d.Parent.Name == "SightBreaks") then -- that one counts its own numbers
-			if d.Transparency < 0.95 then
-				seen[n] = true
-			elseif d.CanCollide then
-				table.insert(blind, d)
-			end
-		end
-	end
-	for _, d in blind do
-		if not seen[d:GetAttribute("Unit")] then
-			d:SetAttribute("House", d.Parent.Name)
-			d.Parent = kept
-			walls += 1
-		end
-	end
-	table.insert(said, walls .. " invisible walls out")
+	-- Not in here any more: taking out Solid boxes whose Unit has no picture. In the shared place the pictures are there, only without that number (three stacks of soda crates, the tomb Vault):
+	-- it took 14 walls people see, 30 Dec 2026, 02:26 ET, put back at once. A local copy doesn't load every picture: look in the shared place before calling a wall invisible
 	return ("%s: %d things out, %d moved\n"):format(map.Name, gone, moved) .. table.concat(said, "\n")
 end
