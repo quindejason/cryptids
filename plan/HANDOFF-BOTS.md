@@ -56,6 +56,7 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 
 ## 5. Open, in this order
 **Now (30 Dec, 14:55 ET). 784 is live. Version 785, "Good to publish: 36", is saved in the shared place and waits for Brady's click on Publish. Its scripts: branch `botwalls`, `33651145` or later (only notes since).** Once the version list says it is live: `botwalls` into `main`, `STATE.md`, tell the coordinator, so the shop thread can put the cheaper packs' products on sale.
+- **Don't publish 785 itself, but the version saved after it with `7e64f08d`** (players could not act in normal rounds since 779; the hunts were not affected, so these tests did not show it). After a change to `Game/`, also press attack once by hand in a normal round.
 - **A. In 785, tested in Studio with one player on El Silbón's map:**
   - The bot and walls (`Legs`, `CHANGELOG.md` 14:15).
   - F2 > Cosmetics: a coat ("Dry season"), a light ("Jar of fireflies") and a kill effect ("Burnt to ash") worn in rounds; what the player owns stayed empty; the shop opens.
