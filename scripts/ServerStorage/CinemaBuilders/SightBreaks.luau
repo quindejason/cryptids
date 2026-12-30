@@ -22,7 +22,7 @@ local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local AIM = 2 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 28, Bigfoot = 30, Krampus = 31, Yeti = 31 }, 30 -- from one large thing to the next at least; from one row to the next
+local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 26, Bigfoot = 30, Krampus = 31, Yeti = 31 }, 30 -- from one large thing to the next at least; from one row to the next
 local MOST = { Double = { 62, 30 }, Bigfoot = { 58, 28 }, Krampus = { 50, 26 }, Yeti = { 50, 26 }, Wendigo = { 50, 26 } } -- so many large things and rows at most, where 34 and 24 are too few
 
 local PACKS = {
@@ -48,6 +48,7 @@ local function field(piece, size, cols, rows, dx, dz)
 	return list
 end
 local young = { "young spruces", 18, 11, { { "BlackYoung", -6.4, -1.4, 10, 1.3, 0.3 }, { "BlackYoung", -2.6, 2.6, 80, 1.15, 0.3 }, { "BlackYoung", 1.4, -2.2, 200, 1.35, 0.3 }, { "BlackYoung", 5, 2.2, 140, 1.2, 0.3 }, { "BlackYoung", 8, -2, 290, 1.1, 0.3 } } } -- close together, their snow down to the ground
+local twoyoung = { "two young spruces", 12, 8, { { "BlackYoung", -2.6, -0.6, 10, 1.4, 0.3 }, { "BlackYoung", 2.4, 0.7, 200, 1.3, 0.3 } } }
 local firs = { "snowy firs", 20, 11, { { "SpruceYoung", -5.6, -0.8, 20, 1, 0.4 }, { "SpruceYoung", -0.2, 1.2, 130, 0.92, 0.4 }, { "SpruceYoung", 5.4, -1, 250, 1.06, 0.4 } }, max = 7 }
 local twofirs = { "two snowy firs", 14, 10, { { "SpruceYoung", -2.4, -0.5, 60, 1, 0.4 }, { "SpruceYoung", 2.6, 0.7, 200, 0.9, 0.4 } }, max = 11 }
 local thicket = { "undergrowth", 30, 12, { { "Thicket", -7, 0, 0, V3(1.12, 1.35, 1.12), 0.3 }, { "Thicket", 7, 0.6, 180, V3(1.18, 1.4, 1.18), 0.3 }, { "Sapling", 0, -1, 40, 0.9, 0.3 } }, soft = true }
@@ -66,7 +67,7 @@ local SMALL = { -- where no wide one finds room: one piece that still hides a wh
 	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, twofirs, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 0 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } }, { "a chorten", 14, 14, { { "Chorten", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "corn", 18, 12, field("CornRow", V3(1.08, 1.3, 1.08), 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 8 } },
-	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
+	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } }, twoyoung },
 }
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
@@ -121,6 +122,7 @@ local FREE = {
 }
 local NEAR_ = { Exit = { 20, 16 }, Work = { 8, 7 }, Hide = { 6.5, 5 }, Box = { 6.5, 5 }, Other = { 5, 4 } } -- Brady, 30 Dec 2026: more to hide behind, near the last tasks too. ROOM stays everywhere
 local CLOSER = { Krampus = NEAR_, Yeti = NEAR_, Double = NEAR_, Wendigo = table.clone(NEAR_), Bigfoot = table.clone(NEAR_) }
+CLOSER.Wendigo.Work, CLOSER.Wendigo.Item, CLOSER.Wendigo.Film = { 6.5, 6 }, { 1.6, 1.6 }, { 5, 4 } -- coal, logs and work lie everywhere there
 CLOSER.Wendigo.Bank, CLOSER.Bigfoot.Bank = { 19, 15 }, { 21, 15 }
 local NEVER = { Bigfoot = { { -309, 76 } }, Yeti = { { -104, -180 }, { -80, -180 } } } -- x, z. Pockets DevTools/Reach found (HELD) with something of ours before them; the roof of his cave
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
