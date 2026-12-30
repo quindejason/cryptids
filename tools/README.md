@@ -10,4 +10,5 @@
 | `filepage/run.py` | Draws a page of the case files as a picture, PC or phone size, outside Studio, with the real scripts. Needs `luau`, node with playwright, internet for two fonts |
 | `tally_test.py` | Tests the funnels (`Game/Tally`, `plan/NUMBERS.md`) outside Studio: people who come, play, buy and leave. Needs `luau` |
 | `idle_test.py` | Plays the clock that takes out whoever is away from the screen (`Game/Idle`) outside Studio. Needs `luau` |
+| `task_ends_test.py` | Works through every task of every map and makes sure that no check, met or missed, ends it, and that walking away, `E` and a hit do. Needs `luau` |
 | `balance_test.py` | Saves numbers for the whole game (`Game/Everywhere`, F2 > Balance) on make-believe servers with one data store: lost messages, a store that is down, rubbish in it, a new publish. Needs `luau` |

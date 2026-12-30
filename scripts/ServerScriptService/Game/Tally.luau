@@ -6,6 +6,7 @@
           RoundCaught    how many of them were caught        the same
           CaughtAt       second of the hunt somebody went    by monster, by how many survivors began: how long people sit out
           ChaseSeconds   how long one chase took             by monster, by how it ended (away, hit)
+          TaskLeft       somebody was out of a task before it was done, value = percent    by monster and task, by why: Key (E), Button, Walked, Hit, Caught, Far, Over, ..
           ToolUsed       a flare, or what he can't stand     by monster, by tool: how often "Used", how often "Worked"
      3. Creator Hub > Analytics > Funnels: how far people get, and where they leave. How to read all of it: plan/NUMBERS.md
           Onboarding           once ever: joined, loaded, first round, second round in one visit
@@ -454,6 +455,9 @@ function Tally.caught(s)
 end
 function Tally.tool(s, name, how) -- "Used", and when it hit him also "Worked"
 	log(s.player, "ToolUsed", 1, "Tool - " .. name, how)
+end
+function Tally.leftTask(s, job, why, far)
+	log(s.player, "TaskLeft", math.floor(far * 100), "Task - " .. tostring(job), "Why - " .. why)
 end
 
 -- For F2 > Results

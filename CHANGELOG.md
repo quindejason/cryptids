@@ -2837,3 +2837,13 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
+
+## 2026-12-30 01:20 ET, bradyf81's Claude (skill checks): nobody is thrown out of a task by a check
+**Why:** Brady: "It kicks my friend out of the task every time theres a skill check in yeti and idk if this is the case int he other ones". The friend is on a PC, and it "happens even when he doesnt do the skil check".
+- **What was found.** A check by itself never ended a task in version 753: in Studio four tasks on the Yeti's map went on through checks nobody pressed. Things that did: **a click with the right button with Roblox's "Click to Move" on (seen: "50% SAVED" after 0.2 s)**, and from the code a movement key touched for 0.2 s or a worn stick, `E` pressed for the check (`E` was "Cancel"), somebody else pressing the same prompt after 30 s, the volume key V beside Space. **Which of them it was for the friend is not known.** All of them are closed, on all maps, because all tasks run through the same code.
+- **How:** `method/hands-on-tasks.md`, "What ends a task".
+- **Files:** `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally` (new number `TaskLeft`: why people leave a task). Tools: new `tools/task_ends_test.py`, `tools/task_stage.py` (shared with `escape_test.py`).
+- **Tested outside Studio:** all 30 jobs of all maps, checks perfect, good, fine, missed and let go by; a second person at the prompt; what has to end it still does. `escape_test.py` still passes.
+- **Seen in Studio (Yeti's map, one person, one bot):** a touched key, a right click with Click to Move, and `E` during a check: the task goes on. `E` without a check and walking away for a second: out at once. Joining the wires with nothing pressed: three misses, done after 31 s.
+- **Not tested:** two real people, a real gamepad, a real phone, other maps in Studio.
+- **To merge into `step3`:** there everybody can help at every task, so take its version of `t.join`, and keep the rest.

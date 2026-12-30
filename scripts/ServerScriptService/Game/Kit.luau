@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -137,8 +138,8 @@ function Kit:task(part, o)
 	prompt.Parent = up or part
 
 	local t = { part = part, prompt = prompt, o = o, active = true }
-	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do
-		return job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
+	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do. Asked when they begin: nobody is thrown out of it for that
+		return not (t.workers and t.workers[actor]) and t.ends ~= actor and job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
 	end
 	function t.allowed(actor)
 		return t.active
@@ -227,7 +228,8 @@ end
 local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Gap, and the check itself), and so much sooner one can be met, early in the one and late in the other
 local WAITS = 2.2 -- a piece that has come by itself waits so long for the next check, and goes with it: a check that is met should always be seen to do something
 local FLAWLESS, SURE = 8, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
-local IDLE = 30 -- who presses nothing for so long makes room for the next one. It goes on by itself meanwhile, so nobody blocks a job
+-- Why somebody stopped, for the numbers (Tally.leftTask). From a screen only these words are taken
+local WHY = { Key = true, Button = true, Walked = true, Gone = true }
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
 function Kit:hands(t, job)
@@ -248,12 +250,12 @@ function Kit:hands(t, job)
 	local function share() -- the checks of a task are shared by all who are at it (Client/Work reads it)
 		part:SetAttribute("Crew", not job.own and crew() or nil)
 	end
-	local function slip(a, w, late) -- late: nobody pressed. Whoever is away from the keys still makes room for the next one (IDLE)
+	local function slip(a, w)
 		local now = os.clock()
 		if now - w.slip <= 0.4 then
 			return
 		end
-		w.slip, w.last = now, late and w.last or now
+		w.slip = now
 		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or job.loud)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
@@ -294,9 +296,15 @@ function Kit:hands(t, job)
 		t.prompt:SetAttribute("Work", nil)
 		part:SetAttribute("Job", nil)
 	end
-	function t.quit(a, how)
+	function t.quit(a, how, why)
 		if t.workers[a] then
+			if a.player and how ~= "done" then
+				Tally.leftTask(a, o.job, a.beingKilled and "Caught" or os.clock() - (a.hurtAt or -9) < 0.5 and "Hit" or why or "Server", sofar(a) / all)
+			end
 			t.workers[a] = nil
+			if a.player then
+				a.player.DevComputerMovementMode = Enum.DevComputerMovementMode.UserChoice
+			end
 			share()
 			if a.work == t then
 				a.work, a.working = nil, nil
@@ -323,11 +331,8 @@ function Kit:hands(t, job)
 		elseif not t.allowed(a) then
 			return t.perform(a) -- says why not
 		elseif not job.many and not job.own then
-			for other, w in table.clone(t.workers) do
-				if os.clock() - w.last < IDLE then
-					return self:hint(a, "Somebody is at it already")
-				end
-				t.quit(other)
+			if next(t.workers) then -- nobody is put out of it because somebody else presses too, however long they have pressed nothing: it goes on by itself (30 Dec 2026)
+				return self:hint(a, "Somebody is at it already")
 			end
 		end
 		if job.own and (t.own[a] or 0) == 0 then -- go on where somebody else stopped
@@ -337,7 +342,10 @@ function Kit:hands(t, job)
 				t.top[a], t.top[who] = t.top[who], nil
 			end
 		end
-		t.workers[a] = { since = os.clock(), last = os.clock(), slip = 0 }
+		t.workers[a] = { since = os.clock(), slip = 0 }
+		if a.player then -- who has Roblox's "Click to Move" on walked away from the task with a click of the right button: "50% SAVED" (seen in Studio, 30 Dec 2026)
+			a.player.DevComputerMovementMode = Enum.DevComputerMovementMode.KeyboardMouse
+		end
 		share()
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
@@ -404,9 +412,6 @@ function Kit:hands(t, job)
 			t.sofar = now
 		end
 		local clock = os.clock()
-		if not alone then
-			t.workers[a].last = clock
-		end
 		local whose = job.own and a or t
 		local from, to = t.top[whose] or math.floor(was + 1e-3), math.floor(now + 1e-3)
 		if alone and a.player and now < all and clock - (t.met or 0) < WAITS then
@@ -436,6 +441,7 @@ function Kit:hands(t, job)
 		end
 		drawn(a)
 		if now >= all then
+			t.ends = a
 			t.own[a], t.top[a], t.hits[a] = nil, nil, nil
 			if not job.own then
 				table.clear(t.hits)
@@ -453,9 +459,9 @@ function Kit:hands(t, job)
 		if not w then
 			return
 		elseif what == "stop" then
-			t.quit(a)
+			t.quit(a, nil, WHY[grade] and grade)
 		elseif what == "slip" then
-			slip(a, w, grade == "Late")
+			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
 			if now < (a.checkDue or 0) - EARLY then
 				return -- there can't have been one so soon, whichever job it is and however often they begin again
@@ -483,7 +489,7 @@ function Kit:hands(t, job)
 			if not t.workers[a] then
 				continue -- somebody before them in this loop has just finished it
 			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
-				t.quit(a)
+				t.quit(a, nil, not t.active and "Over" or not t.allowed(a) and "Not allowed" or "Far")
 			elseif a.player then
 				busy = true
 				advance(a, dt * job.alone, true)
