@@ -42,6 +42,28 @@ end
 
 Senses.ring = ring
 
+-- The small form, for whoever he can see anyway: a soft ring flat on the ground under a foot or a piece of work, no word, no arrow (Brady, 30 Dec 2026, 00:44 ET: "it should show visual indicators
+-- even if you can see the person doing it, maybe lesser tho but still show smth"). Client/Cues says when
+function Senses.soft(position, color)
+	local p = View.make("Part", { Name = "SoftRing", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(7, 0.05, 7), Position = position }, workspace)
+	local s = View.make("SurfaceGui", { Adornee = p, Face = Enum.NormalId.Top, AlwaysOnTop = true, LightInfluence = 0, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 24, ResetOnSpawn = false }, gui.Parent)
+	local f = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.25, 0.25), BackgroundTransparency = 1, ZIndex = 2 }, s)
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+	local line = View.make("UIStroke", { Color = color or Color3.fromRGB(255, 190, 110), Thickness = 5, Transparency = 0.2 }, f)
+	local under = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, f)
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, under)
+	local dark = View.make("UIStroke", { Color = View.Black, Thickness = 9, Transparency = 0.6 }, under)
+	local info = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(f, info, { Size = UDim2.fromScale(0.85, 0.85) }):Play()
+	TweenService:Create(dark, info, { Transparency = 1 }):Play()
+	local t = TweenService:Create(line, info, { Transparency = 1 })
+	t.Completed:Once(function()
+		s:Destroy()
+		p:Destroy()
+	end)
+	t:Play()
+end
+
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
 

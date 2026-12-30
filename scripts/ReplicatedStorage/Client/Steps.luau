@@ -93,6 +93,9 @@ local function walked(char, root, hum, at, mine)
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
+	if his and at and not mine and how ~= "Creep" and not char:GetAttribute("CryptidId") and Cues.listens() and Cues.sees(root.Position) then -- whoever walks about before his eyes: a soft ring under the foot. The townspeople too, so it
+		Cues.soft((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.1, 0), char) -- never says who is who
+	end
 	local more = SOFT[name] or 1
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)

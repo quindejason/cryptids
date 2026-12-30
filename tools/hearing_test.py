@@ -12,6 +12,7 @@ def files(commit):
     return get("Shared/Config.luau"), cues[a:b] + cues[c:d] + "\nCues.shown, Cues.step = heard, stepHeard\nreturn Cues"
 body = r"""
 local NOW = 0
+local SEES, SOFT = false, 0 -- nobody stands before his eyes, unless a check says so
 local V = {} V.__index = V
 local function v(x, y, z) return setmetatable({ X = x, Y = y, Z = z }, V) end
 V.Dot = function(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
@@ -23,20 +24,22 @@ local function version(new)
 	local me = v(0, 0, 0)
 	local yaw = 0
 	local camera = { FieldOfView = 70, CFrame = { PointToObjectSpace = function(_, p) local d = p - me local c, s = math.cos(yaw), math.sin(yaw) return v(d.X * c - d.Z * s, d.Y, d.X * s + d.Z * c) end } }
-	local workspace = { CurrentCamera = camera }
+	camera.WorldToViewportPoint = function() return nil, SEES end
+	local workspace = { CurrentCamera = camera, Raycast = function() end }
+	local RaycastParams = { new = function() return {} end }
 	local Vector3 = { new = v }
 	local Vector2, UDim2, UDim, Color3, Enum, TweenInfo, script = any, any, any, any, any, any, any
 	camera.CFrame.UpVector = v(0, 1, 0)
 	local ReplicatedStorage = { FindFirstChild = function() end }
 	local Config = (new and CONFIG_NEW or CONFIG_OLD)(any)
 	local function gui() return setmetatable({ AbsoluteSize = { X = 300, Y = 86 }, Scale = 1, Parent = any, Destroy = function() end, FindFirstChildOfClass = function() return { Scale = 1 } end }, { __index = function() return nil end }) end
-	local View = { Config = Config, Bone = any, Black = any, role = function() return "Cryptid" end, phase = function() return "Hunt" end, playing = function() return true end, smoked = function() return 0 end, touch = function() return false end, edge = function() return 0 end,
+	local View = { Config = Config, Bone = any, Black = any, role = function() return "Cryptid" end, phase = function() return "Hunt" end, playing = function() return true end, smoked = function() return 0 end, touch = function() return false end, edge = function() return 0 end, actors = function() return {} end,
 		State = { GetAttribute = function() end }, char = function() return { GetAttribute = function() end } end, frame = gui, make = gui, group = gui, say = gui, tag = gui, loud = gui }
-	local Senses = { ring = function() end }
+	local Senses = { ring = function() end, soft = function() SOFT += 1 end }
 	local gui = { AbsoluteSize = { X = 1920, Y = 1080 } }
 	local Middle, Sounds, Known, Cues, CollectionService = any, any, any, {}, any
 	local run = (new and CUES_NEW or CUES_OLD)
-	local C = run(os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, any, any)
+	local C = run(os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, any)
 	return { C = C, N = Config.Noise, Config = Config, look = function(p, y) me, yaw = p, y camera.CFrame.Position, camera.CFrame.LookVector, camera.CFrame.RightVector = p, v(math.sin(y), 0, -math.cos(y)), v(math.cos(y), 0, math.sin(y)) end, new = new }
 end
 local R = 260 -- a map is about 520 wide
@@ -116,6 +119,14 @@ do
 			assert(math.abs((X.C.shown[1].arc.Rotation - w[2] + 90 + 180) % 360 - 180) < 0.1, name .. " doesn't turn along")
 		end
 	end
+	-- Before his eyes: only a soft ring. A miss, or further off: the whole sign
+	X.look(v(0, 0, 0), 0) SEES = true
+	for _, t in { { 20, {}, 0, 1 }, { 5, {}, 0, 1 }, { 60, {}, 1, 0 }, { 20, { slip = true }, 1, 0 }, { 5, { slip = true }, 0, 1 }, { 20, { trail = 3, key = {} }, 0, 0 } } do
+		table.clear(X.C.shown) SOFT = 0
+		X.C.heard(v(0, 0, -t[1]), "it", 80, t[2])
+		assert(#X.C.shown == t[3] and SOFT == t[4], "seen at " .. t[1])
+	end
+	SEES = false
 	print("the arrow points to the right side: ahead, right, behind, left, and turns along")
 end
 for _, many in { 2, 4, 7 } do
@@ -132,7 +143,7 @@ out = []
 for tag, commit in (("OLD", before), ("NEW", None)):
     config, cues = files(commit)
     out.append("local CONFIG_%s = (function() return %s end)()" % (tag, fn("local Color3, Vector3, Vector2, CFrame, Enum, UDim2, script, workspace, game = any, any, any, any, any, any, any, any, any\n" + config, "any")))
-    out.append("local CUES_%s = %s" % (tag, fn(cues, "os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, NumberSequence, NumberSequenceKeypoint")))
+    out.append("local CUES_%s = %s" % (tag, fn(cues, "os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, Enum")))
 f = pathlib.Path(tempfile.mkdtemp()) / "all.luau"
 f.write_text("\n".join(out) + body)
 r = subprocess.run(["luau", str(f)], capture_output=True, text=True); print((r.stdout + r.stderr).strip()[-2500:]); raise SystemExit(r.returncode)
