@@ -419,6 +419,10 @@ Config.Odds = {
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
+-- The admins of the group Animatronic Co. have a private server for nothing (Brady, 29 Dec 2026: "every admin of animatronic co gets it"). Everybody else pays
+-- Roblox's price. Rank: a role from this rank on is an admin ("Admin" is 254). Games only see roles that are public: Jason made it so on 29 Dec 2026, and it has to stay that way. Invite: seconds an invitation is good for. Rules: Game/Staff.
+Config.Staff = { Group = 965559933, Rank = 254, Invite = 3 * 24 * 60 * 60 }
+
 -- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
 Config.Choice = {
 	Selling = true, -- offered in the odds menu and in the shop (Brady's yes, 29 Dec 2026). While the pass is off sale on the Creator Dashboard players see nothing of it

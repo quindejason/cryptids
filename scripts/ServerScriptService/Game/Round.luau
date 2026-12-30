@@ -836,6 +836,7 @@ function Round.start()
 	Purse.start()
 	Calls.start()
 	require(script.Parent.Teach).start()
+	require(script.Parent.Staff).start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

@@ -661,12 +661,23 @@ function Gait.step(g, dt, blow)
 		end
 		g.had = load
 	end
+	local flung, right -- a flare: Client/FlareThrow has the time, because the arm can wait drawn back
+	if Gait.flare and not busy and not blow then -- whoever is hit meanwhile lets go of the move
+		flung, right = Gait.flare(char)
+	end
+	if flung then
+		g.over, g.overAt, g.overRight = "Flare", now - flung, right
+	elseif g.over == "Flare" then
+		g.over = nil
+	elseif g.over then
+		g.overRight = nil
+	end
 	local clip = g.over and Acts.of(g.over)
 	local since = clip and now - g.overAt
 	if clip and (since > clip.long or busy) then
 		g.over, clip = nil, nil
 	end
-	local ol = weigh(g, "Over", clip ~= nil and since < clip.long - 0.2, 22, 12, dt)
+	local ol = weigh(g, "Over", clip ~= nil and since < clip.long - 0.2, flung and 38 or 22, 12, dt)
 	if ol > 0 and (clip or g.overClip) then
 		g.overClip = clip or g.overClip
 		if clip then
@@ -675,16 +686,25 @@ function Gait.step(g, dt, blow)
 			for i = 1, 10 do
 				g.overPose[i] = g.b[i]
 			end
+			if flung and right then -- the left hand is full: the same move seen in a mirror
+				local o = g.overPose
+				o[5], o[6], o[7], o[8], o[9], o[10] = o[8], o[9], o[10], o[5], o[6], o[7]
+				for _, i in { 2, 3, 4, 5, 7, 8, 10 } do
+					o[i] = V3(o[i].X, -o[i].Y, -o[i].Z)
+				end
+				o[1] = V3(-o[1].X, o[1].Y, o[1].Z)
+			end
 		end
 		local O = g.overPose
-		local calm = moving and 0.45 or 1
+		local calm = moving and (g.overClip == Acts.of("Flare") and 0.7 or 0.45) or 1
 		C = C:Lerp(tilt * turnOf(O[2]) * turnOf(O[3]), ol * calm)
-		if not moving then
+		if not moving and not (g.overClip == Acts.of("Flare") and char:GetAttribute("Crouch")) then -- crouched they have no room to go further down
 			hips += (O[1] - P[1]) * size * ol
 		end
-		arms[1][1], arms[1][2], arms[1][3] = arms[1][1]:Lerp(turnOf(O[5]), ol), arms[1][2] + (O[6].X - arms[1][2]) * ol, arms[1][3]:Lerp(turnOf(O[7]), ol)
+		local i, q = g.overRight and 2 or 1, g.overRight and 8 or 5
+		arms[i][1], arms[i][2], arms[i][3] = arms[i][1]:Lerp(turnOf(O[q]), ol), arms[i][2] + (O[q + 1].X - arms[i][2]) * ol, arms[i][3]:Lerp(turnOf(O[q + 2]), ol)
 	elseif ol == 0 then
-		g.overClip = nil
+		g.overClip, g.overRight = nil, nil
 	end
 
 	---- a blow (Shared/Impact): the whole body is thrown, the feet step after it
@@ -1035,6 +1055,9 @@ function Gait.step(g, dt, blow)
 		end
 		if front ~= nil and front and (not busy or vaults) and not blow then -- both arms under what they carry
 			local fl = weigh(g, "Front" .. i, true, 8, 8, dt)
+			if i == 2 and g.overRight then -- this one throws a flare meanwhile, the left one holds on
+				fl *= 1 - ol
+			end
 			local spot = inRoot:PointToObjectSpace(V3(arm.sign * 0.72, -0.85, -1.05) * size)
 			local T, E = reach(arm, C:Inverse() * (spot - (waist + C * arm.shoulder)), rad(20))
 			a[1], a[2], a[3] = a[1]:Lerp(T, fl), a[2] + (E - a[2]) * fl, a[3]:Lerp(ANG(rad(30), 0, 0), fl)

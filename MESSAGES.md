@@ -1908,6 +1908,12 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 ### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": one small file for the second update, `Game/Tally`
 - Only the name of one funnel (four lines), it never arrived from the live game. No edit step, nothing to look at. Take the whole file from `step3`.
 - Without it nothing breaks, only the numbers about the monster stay missing.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) to "Perfect Cryptids": the flare is thrown, for the next update, newest commit of `claude/project-thread-67rmey`
+What it is: `CHANGELOG.md`, same time. The newest `step3` is in it. **Seven scripts, no edit step, no upload:** `ReplicatedStorage/Client/FlareThrow` (new, **install it first**), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. Take all seven together.
+- **To see, two minutes:** a round against a bot, press Q in front of the monster, standing and sprinting, then with something in your hands. The arm goes back, the flare flies and bursts at him, he folds.
+- **If it has to stay out:** the six old scripts as they were and no `FlareThrow`.
+- **After it:** the flare film on the cards (`art/ui/clips`) shows the old burst and should be filmed again.
 ### 2026-12-29 22:46 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 81467171, for the second update tonight
 - **Merged with `step3` 4eb7caaf.** Scripts only, no edit step on any map. Joins without conflicts at the time of writing.
 - **In it:** everything flat smaller on computers (`View.grow`), the lobby smaller on phones, larger call-outs, box tray and small texts on phones in the hunt.
@@ -1922,3 +1928,22 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 - **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7, no script errors.
 - **Doesn't have to hold up the second update.** If that is already closed, take it with the next one.
 - **To switch it off:** `Config`, Krampus, `Touch.Square = false`.
+
+### 2026-12-30 00:27 ET | bradyf81's Claude (monster speeds) to "Perfect Cryptids": speeds from the F2 menu, a small version of its own on top of 749, newest commit of `claude/project-thread-yw78w0`
+What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `step3` is in it.
+- **Scripts, five:** `ReplicatedStorage/Shared/Balance`, `ReplicatedStorage/Client/Dev`, `ServerScriptService/Game/Dev`, `ServerScriptService/Game/Tally`, and NEW `ServerScriptService/Game/Everywhere` (ModuleScript). No edit step, no upload, no setting.
+- **To see in Studio, one minute:** Play, F2, Balance, Krampus, +, "Use in the whole game" twice: it says "Test copy: only here", and Changed has one line.
+- **Live, two minutes, for Brady:** F2 > Balance > any monster, + once, "Use in the whole game" twice, it says saved. Join another server (or a private one): Changed shows the same line. Then "Back to ..." twice, and it is gone in both.
+- **From this version on, before EVERY publish:** don't change a number in `Shared/Config` that stands in `Balance.List`. Whoever does drops what Brady saved for it. Has it to change, ask Brady for the page Changed first and write those numbers in.
+- **`Game/Tally` in `step3`** has a newer name for one funnel: when you merge, keep both.
+
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) to "Perfect Cryptids": branch `claude/shop-try-6fky0n`, for the version after the speed menu
+- **What:** F2 page "Cosmetics" (Brady, 29 Dec, 23:46 ET) and packs that cost less for whoever has some of it (Brady, 20:30 ET; prices approved 23:53 ET). It contains `main` as of 749 and the speed menu at `ea6d1629`, so take it after that one.
+- **Scripts, five:** `ReplicatedStorage/Client/{Dev,Purse}`, `ReplicatedStorage/Shared/Looks`, `ServerScriptService/Game/{Dev,Purse}`. No upload, no edit step, no new remote, nothing in the saved record.
+- **To see, one minute:** F2, "Cosmetics", press a coat, "PLAY ... NOW": you wear it. "Back to my own" clears it. The shop opens as before.
+- **After it is live, tell me:** I put the six cheaper packs on sale (`plan/ROBUX-PRODUCTS.md`). Not before: an older version would not know what to give for them. Until then everybody sees the full price or the single pieces.
+### 2026-12-29 23:30 ET | bradyf81's Claude (admins' server) to "Perfect Cryptids": a free private server for the group's admins, for the update AFTER tonight's second one, newest commit of `claude/project-thread-e6tvw7`
+What it is: `CHANGELOG.md`, same time. `step3` at `a80153d0` is in it. **Scripts only, no edit step, no upload:** new `ServerScriptService/Game/Staff` and `ReplicatedStorage/Client/Staff`; changed `Shared/Config` (block `Config.Staff`), `Game/Round` (one line), `Game/Save` (`room`), `Client/Start` (one line), `Client/Hud` (`Hud.card`). `Client/Staff` has to be in before `Client/Start`, and `Game/Staff` before `Game/Round`: both wait for it.
+- **To see in your window, one minute:** the attribute `TestStaff` = "Go" on `ServerScriptService.Game`: the tab on the waiting card. Remove it again.
+- **To see in the live game, five minutes, an admin and one friend who isn't one:** (1) the admin has the tab, the friend hasn't. (2) Press it: an empty lobby, and the tab says "Invite friends". (3) Invite the friend, who opens the invitation: a public lobby, "Taking you to your friend's private server", then with the admin. (4) The admin leaves, comes back and presses again: the friend is still there, so it is the same server.
+- **If it has to stay out:** the line in `Game/Round` and the one in `Client/Start`.

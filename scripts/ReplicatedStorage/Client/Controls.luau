@@ -15,6 +15,7 @@ local Swings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sw
 local Effects = require(script.Parent.Effects)
 local Chain = require(script.Parent.Chain)
 local Taps = require(script.Parent.Taps)
+local FlareThrow = require(script.Parent.FlareThrow)
 local striking = 0
 
 local Controls = {}
@@ -117,6 +118,7 @@ function Controls.start()
 		Action:FireServer("Light")
 	end)
 	s:WaitForChild("Stun").Pressed:Connect(function()
+		FlareThrow.press() -- the arm goes back at once, the server says if it flies
 		Action:FireServer("Stun")
 	end)
 	s:WaitForChild("Help").Pressed:Connect(function()

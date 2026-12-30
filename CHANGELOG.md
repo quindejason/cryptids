@@ -2809,6 +2809,26 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
 
+### 2026-12-29 23:58 ET | bradyf81's Claude (shop) | Developer menu: every cosmetic to try on. Packs get cheaper with what you own
+Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in game", and 20:30 ET: "make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money". For the update after version 749, on `claude/shop-try-6fky0n`, from `step3` at `a23dae23`.
+- **F2, new page "Cosmetics":** all 12 coats, 12 lights, 5 endings and 6 titles, for whoever `Game/Dev` lets in. Borrowed (`Purse.try`, in memory only): the saved record isn't touched, the shop goes by the record alone, no Evidence, no Robux, no sale in `Game/Tally`. The look falls away as soon as something of one's own is bought or put on in the same place, and on leaving. Lights and endings change at once, a coat with the next round. A button starts that round, another shows a kill.
+- **Packs** (`Looks.Packs.<name>.Less`, `Looks.offer`): a price for each number of missing pieces, table in `plan/SHOP.md`. Brady said yes to the prices (23:53 ET). The six products are made, off sale: until they are on sale players see what they saw before, only "2 of 6 yours" is new on the card. **They go on sale only once this version is live.** The sheet says why it costs less.
+- **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
+- **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
+- **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
+### 2026-12-29 23:34 ET | bradyf81's Claude (flare throw) | branch `claude/project-thread-67rmey`: survivors throw the flare
+Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animation for the flare". For the update after tonight's.
+- **Before:** the flare went off at once, nothing left the hand. **Now:** the arm goes back, the flare lights, the arm whips, the flare flies and bursts at the monster. Over running legs too, bots as well, with the right hand if the left one carries something. How: `method/survivor-moves.md`.
+- **No rule changed:** use, range and stun are decided at the press as before. The flash is seen about 0.16 s later than before.
+- **Files:** `Client/FlareThrow` (new), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. No edit step, no upload.
+- **Seen:** pictures in Blender from four sides and from the thrower's eyes, over standing and sprinting legs; `tools/flare_test.py` 13 of 13 (late answer, no answer, miss, two in a row, monster gone, 12 pictures a second). The scripts compile.
+- **NOT seen:** anything in Roblox Studio, a phone, two real players, a hit in the middle of the throw.
+- **Known:** the flare film on the cards shows the old burst without a throw.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) | the throw seen in Studio, two things put right
+- **Seen on Krampus's map in a test copy:** your own throw standing, with a present, and sprinting; bots from the side, walking and standing, with and without a present; hit in the middle (the arm lets go, no error). The use, stun and hint worked as before. No script errors on either side.
+- **Put right:** the tail behind the flare looked like a plank in your own view, now thin; who holds something in both arms now really throws with the right one (`Client/Gait`).
+- **NOT seen:** a phone, two real players, the other maps, R6 (the game uses R15).
 ### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
 **"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
 - **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
@@ -2843,3 +2863,47 @@ Brady, 29 Dec, 23:43 to 23:54 ET, eight messages after 744 and 749. Branch `clau
 
 ### 2026-12-30 00:11 ET | bradyf81's Claude (tasks and hiding) | The speeds of the entry before this one are taken out again
 Brady, 30 Dec, 00:10 ET: "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". On `claude/project-thread-id1r0r` all speeds, the Wendigo's Gust and Hunger and the Yeti's burrow are those of 749, also instead of the numbers of `055dca68` on `step3`. Everything else stays: helping, lengths, list, exits, flare, fade, hearing, breath. New since then: whoever still holds Shift when they leave a task runs at once (`Game/Breath`). Not run in Studio yet.
+### 2026-12-30 00:13 ET | bradyf81's Claude (max quality) | New speeds tried on paper twice, and taken back: 749 stays as it is
+**Nothing changed for players. Live: 749. The newest save, 752 ("Good to publish: 27, same as 749"), has the same 248 scripts, compared one by one.**
+- **750** had the speeds of 29 Dec, 23:43 ET (El Silbón 16.3, Krampus and Bigfoot 16, Wendigo and Yeti 15.6, Skinwalker 15.4, Gust 0.6, Hunger 1.5). **751** had Brady's rule of 30 Dec, 00:07 ET (El Silbón 17.1, the others 16.5, the burrow 19). Neither was published and neither was played: Roblox was open on that computer, so only the numbers were read back.
+- **Then Brady, 00:10 ET:** "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". They get a menu for it (F2, built elsewhere). So `Shared/Config` is back to `a80153d0`.
+- **The rule stays as a guide** for that menu: `GAME_GUIDE.md`, Survivors.
+- **Careful:** the balance branch `claude/project-thread-id1r0r` still has the eight numbers of 750. Set them back before merging.
+### 2026-12-30 00:27 ET | bradyf81's Claude (monster speeds) | F2 > Balance changes speeds and abilities for the whole game, without publishing
+Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base speeds and theri ability speeds for the entire game without needing to publisha neew version every time"*. 00:10 ET: Brady sets the speeds personally, Claude leaves them as they are. On `claude/project-thread-yw78w0`, made from the live version 749 (`a80153d0`). **No number of the game is changed.**
+- **How it is used and how it works:** `method/DEV-MENU.md`, "Balance". Try on this server, "Use in the whole game" with two presses, Changed takes it back. All running servers within seconds, new ones when they start.
+- **Safe:** only the admin rank, asked again on the server; limits for every number; if the store is down the game plays as published; a test copy never touches the real numbers.
+- **Files:** `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`, `tools/balance_test.py`.
+- **Seen in Studio (Krampus's map, 3 bots):** every page of Balance opens, at PC size and with the phone's buttons; - and +, slider, saving with two presses, Changed. Krampus's real speed followed at once: 16.4 tried = 15.99 with three survivors, 18 = 17.55, 25 = 18.5 (the limit), back = 15.80. No script errors. **Fixed on the way:** the page stopped at Bigfoot's `Creep = false`, which is no number.
+- **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
+- **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
+- **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
+
+### 2026-12-30 00:31 ET | bradyf81's Claude (max quality) | Version 753 is live: the speed menu, alone
+**"Good to publish: 28, speed menu", published by Brady, seen as published in Roblox's version list at 00:30 ET.** Way back: 749. Scripts: `step3` at `9803d6fd`. Exactly five scripts differ from 749: `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`. What it does: `method/DEV-MENU.md`.
+- **Read again before it went in:** the server asks for the admin rank itself, only ids of the list, only numbers inside their limits, checked again when they are read back.
+- **Played in the shared place, one round as Krampus with three bots:** F2 opens, 15.80 with the published 16.2, 15.89 with one step more, saved with two presses, listed under Changed, taken back, 15.80 again. Wrong requests sent on purpose (unknown number or monster, not a number, text, a switch for one server only, an outdated number) were all refused, infinity ends at the limit. No script errors on either side. All six monsters have the speeds of 749.
+- **Not tested:** the real store, a second real server, somebody without the rank, a real phone.
+- **From now on, before every publish:** no number that stands in `Balance.List` changes in `Shared/Config` without asking Brady what is listed under Changed.
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) | Cosmetics page and cheaper packs seen in Studio, joined with the speed menu
+Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the speed menu (`claude/project-thread-yw78w0`, `ea6d1629`) merged in.
+- **Seen in a test copy, computer:** F2, "Cosmetics": wearing and taking off, "PLAY EL SILBÓN NOW" starts a round as the borrowed scarecrow, the ending changes at once in the round, "Show me a kill" plays a kill, "Jar of fireflies" and then "Miner's brass" in the hand as a survivor, "Back to my own" clears everything, the shop still says nothing is owned. The "Balance" page of the speed menu opens beside it and shows its numbers.
+- **Seen, computer and iPhone 7 in the simulator:** the packs with 2 of 6 and 1 of 3 owned cost 535, 299 and 235, the opened sheet says why; with one piece left the pack goes and only the piece is sold.
+- **Fixed:** "2 of 6 yours" stood beside the price and ran into the next card as soon as two packs had it. It is a small tag on the photograph now (`part` in `Client/Purse`). The button said "SILBóN".
+- **Tests:** shop_test 1161, balance_test 274, tally_test 286, all passed. No script errors.
+- **Not seen:** a coat of the other five monsters borrowed in a round, titles over the head, several real people, a real phone, a real purchase of a cheaper pack (not on sale yet).
+### 2026-12-29 23:30 ET | bradyf81's Claude (admins' server) | Every admin of Animatronic Co. gets a private server for free
+Brady, 29 Dec: "can you make it so all animatronic co admin get a free private server pls", "every admin of animatronic co gets it". Branch `claude/project-thread-e6tvw7`, not in the shared place yet.
+- **Why not Roblox's own private servers:** they have one price for everybody (99 stays). So this is a reserved server (`TeleportOptions.ReservedServerId`), one for each admin, always the same one, its name kept in their record (`room` in `Game/Save`).
+- **Who:** the group's owner and whoever holds a role of rank 254 or higher ("Admin", 4 people), asked by the server with `GetRolesInGroupAsync` when they come in and at every press. New admins get it by themselves. Jason made that role public at about 23:20 ET; if it goes private again, only the owner still has it.
+- **What they see:** a paper tab on the waiting card, "Your free private server". In their own server it says "Invite friends": Roblox's own invite window. A friend who accepts comes into a public server first and is taken along. The invitation is a random word that only our servers can look up, good for three days, and over at once when its owner is no admin any more.
+- **In there everything is as in a paid private server:** three players for a round, full Evidence from three real players, no boosts.
+- **Files:** new `Game/Staff`, `Client/Staff`, `tools/staff_test.py`; `Config.Staff`; a line or two in `Game/Round`, `Game/Save`, `Client/Start`, `Client/Hud` (`Hud.card`).
+- **Seen in a Studio test copy:** the tab in both states on a computer and an iPhone 7, a click, what it says when Roblox refuses, and Roblox's real answer for Jason and Brady (Admin, 254). `tools/staff_test.py`: 33 passed. After that the tab was made 20 narrower, and 12 higher on phones: not seen again.
+- **Not tested, only possible in the published game:** the way there, coming back to the same server, the invitation and a friend's way in. A controller.
+
+### 2026-12-30 00:33 ET | bradyf81's Claude (max quality) | The next update begins on `step3`: shop, flare throw, admins' servers
+**In the repo only. The shared place and the live game stay 753.**
+- **Joined:** `claude/shop-try-6fky0n` (db5afa7b: a pack costs less for whoever has some of it, F2 > Cosmetics), `claude/project-thread-67rmey` (8a37cd0e: the flare is thrown; Brady: "flare throw looks good"), `claude/project-thread-e6tvw7` (fac5c483: private servers for admins). The only clash was the table in `tools/README.md`, all rows are kept.
+- **Checked:** 18 scripts differ from the live version, all 18 compile, the Luau check finds nothing new. `Shared/Config` holds every line of the live version and one new block, `Config.Staff`, so nothing Brady saves in F2 > Balance is dropped. Read once more: who gets in by an invitation, and what a purchase of a cheaper pack gives.
+- **Not checked:** the three together in Studio, a round, a phone. The tests in `tools/` were run by their own threads, not again after joining.
