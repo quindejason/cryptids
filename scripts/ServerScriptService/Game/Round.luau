@@ -720,7 +720,9 @@ function Actions.Heave(a, good)
 end
 function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
 	local V = Config.Survivor.Vault
-	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+	-- Not more often than a body can: every one of these goes to everybody, and a client that sends a thousand a second is one that cheats
+	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] and os.clock() - (a.vaultAsked or 0) > 0.15 then -- Vault.Fast: no climb is shorter
+		a.vaultAsked = os.clock()
 		a.char:SetAttribute("VaultKind", kind)
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
 		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired

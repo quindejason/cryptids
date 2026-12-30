@@ -2669,6 +2669,13 @@ Brady, 29 Dec, 18:30 ET: "I changed my mind abt the buttons, for join group and 
 - **Seen in Studio, shared place:** hiding rules as the Yeti, El Silbón, Skinwalker (all pass); 16 s and the line at a closet on Bigfoot's map, computer and iPhone SE size; shop and close look on iPhone 7, iPhone 17 Pro and computer; "SEE PLUS" pressed at phone size. No script errors.
 - **Not seen:** a real phone, a controller, two real players, the group's JOIN at phone size (the account is a member), sound by ear.
 
+## 2026-12-29 20:32 ET, bradyf81's Claude (speed): speed on older devices and a code review, paused
+Branch `claude/project-thread-9c9ezr`, on top of `step3` 75a48cfe. **Not in tonight's update. None of it has been run in Studio, and no real phone was tested.**
+- `Client/Parked` (new) and `Client/Sounds`: only recordings that can be heard stay loaded. Expected 195 MB to about 87 MB, not measured.
+- `Game/Round` `Actions.Vault`: at most one every 0.15 s. `Game/Purse` `Asks.Prefs`: at most one every 1.5 s.
+- `Game/Shop` `owns`: asks Roblox every 30 s (owners 5 min) and asks at once when a pass is bought in the game.
+- `Game/Hides` `hears`: works for a place without `In` (Loch Ness). `Cinema/Roll`: preloads only monsters that can be drawn.
+- `tools/speed/` (new) and `method/speed.md` (new): how to measure, what is known, what waits for a decision, what comes next.
 ### 2026-12-29 20:40 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`, commit `632e9e74`: the shop's second look, three small fixes in `Client/Purse`
 Seen in Studio in a test copy (`step3` at `bedbf02e` and this commit; computer 2047x904, and iPhone 7, iPhone 17 Pro, iPad in the simulator). No script error in the output.
 - **Found and fixed: the title cards broke their words** ("Believe / r", "Folklori / st") at a fixed 34. Now `TextScaled` between 10 and 34: whole words on every device.
@@ -2748,3 +2755,17 @@ Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `ste
 - **The square (`Client/Chain`, `Shared/Chain`: `leave`, `would`):** on a phone, whenever the chain can be thrown. Full and orange with "Hit": it would catch them if he let go now. Thin and pale with "Miss" or "Too far": it would not. It works out the same flight as the server. Nobody he can't see all of, and nobody in a hiding place, ever gets one.
 - `Game/Combat` uses `Chain.leave` too, with the same numbers as before.
 - **Untested:** not run in Studio yet. `DevTools/ChainBench`, `B.aim(24, { touch = true, way = "across", off = 6 })` counts how often the square was right.
+### 2026-12-29 22:19 ET | bradyf81's Claude (speed) | About 85 MB less sound on every device, and limits on what a client may ask, seen in Studio
+Branch `claude/project-thread-9c9ezr`, on top of what is live (744, `step3` 08563666). For the second update of tonight. It continues the entry of 20:32 ET.
+- **Sound in memory: 190 MB in the lobby before, 104 MB now.** The Wendigo's night 153 to 165 MB instead of about 199. Back to 104 MB after each of five rounds.
+- **Played on all six maps** (bots, one player, peace): opening film, hunt, ending. No sound missing, none late because of the change.
+- **Vault requests:** 100 at once count as one, real ones all count.
+- **Outside Studio:** which recordings are loaded in every phase of every film, and that a pass bought in the game counts at once while a faked signal gives nothing (`tools/speed/parked_test.py`, `tools/shop_owns_test.py`).
+- **Not seen:** a real purchase, the settings page after its new limit, a real phone, a slow connection, real people, sound by ear.
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) | The escape task follows how many survivors are alive
+Brady, 29 Dec, 22:11 ET: "The ending task is too long with like one person ... Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer". For the second update tonight, on `claude/project-thread-1ib6oo`, from `step3` at `08563666`.
+- **Length:** 45 s for an ordinary player with one survivor alive, 5 s more for each of the others: 50, 55, 60, 65, 70, 75 with two to seven. Until now 60 for everybody. `Config.Tasks.Escape = { 45, 5 }` (Claude's numbers). Several at it are faster on top, as before: all seven together 26 s, both of two 34 s.
+- **Somebody dies or leaves in the middle:** what is done stays, only the rest goes quicker. `Shared/Jobs` listens to State's `Alive`, on the server and on every screen. It goes by what is known: a victim the Skinwalker hides still counts until everybody is told, so the bar gives nothing away.
+- **The same as before:** five checks and what each is worth, all normal tasks, the last survivor's rules, the 150 s the clock leaves for the last part (a single person who presses nothing needs 99 s with seven alive).
+- **`Config.Clock.Out` 60 to 75 s:** whoever has just begun when the time is up can still finish the longest one.
+- **Checked outside Studio only,** with the real scripts (`tools/escape_test.py`, new): every number above, all seven escape tasks, one person, everybody at once, a bot, three deaths in the middle, the clock at zero. **Not run in Studio** (Brady was playing), not played by a person.

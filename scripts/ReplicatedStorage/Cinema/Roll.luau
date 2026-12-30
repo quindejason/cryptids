@@ -44,10 +44,15 @@ end
 
 local reel, clock, chosen
 local function raise()
-	task.spawn(function() -- or they stand there white until their pictures have come in
-		ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("Cryptids"), ReplicatedStorage:WaitForChild("ReelHall") })
-	end)
 	local ids = Config.pool(State:GetAttribute("OnlyPlaytest"))
+	task.spawn(function() -- or they stand there white until their pictures have come in. Only the ones that can be drawn tonight: a body that stands in no tube needs no memory
+		local list = { ReplicatedStorage:WaitForChild("ReelHall") }
+		local all = ReplicatedStorage:WaitForChild("Cryptids")
+		for _, id in ids do
+			table.insert(list, all:FindFirstChild(id))
+		end
+		ContentProvider:PreloadAsync(list)
+	end)
 	return Reel.new({
 		hall = ReplicatedStorage:WaitForChild("ReelHall"),
 		at = Vector3.new(70, -90, 0), -- right under the lobby, where the light is worked out before we get there

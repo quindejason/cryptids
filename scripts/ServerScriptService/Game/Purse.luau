@@ -322,10 +322,13 @@ function Asks.Loaded(player)
 	player:SetAttribute("Loaded", true)
 end
 -- What they set for themself (Client/Prefs). Only these six, only in these ranges, whatever the client sends.
+local prefsAt = setmetatable({}, { __mode = "k" }) -- player -> when their settings were last written
 function Asks.Prefs(player, t)
-	if type(t) ~= "table" or not Save.get(player) then
+	-- A real client sends them once, 2 s after the last change (Client/Prefs). Whatever comes faster is no settings page, and every one of them is a write to the store
+	if type(t) ~= "table" or not Save.get(player) or os.clock() - (prefsAt[player] or -9) < 1.5 then
 		return
 	end
+	prefsAt[player] = os.clock()
 	local function whole(x, low, high, normal)
 		return type(x) == "number" and x == x and math.clamp(math.floor(x), low, high) or normal
 	end

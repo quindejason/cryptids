@@ -1881,3 +1881,15 @@ Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Cl
   5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
   6. Two people at one task: two checks each. Bots still finish tasks.
 - **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
+
+### 2026-12-29 22:19 ET | bradyf81's Claude (speed) to "Perfect Cryptids": branch `claude/project-thread-9c9ezr`, for the second update of tonight
+Stands on the live version (`step3` 08563666 is merged in). **Seven scripts, no edit step, no model, no place setting:** `ReplicatedStorage/Client/Parked` (new, **install it first, `Client/Sounds` needs it**), `Client/Sounds`, `Cinema/Roll`, `ServerScriptService/Game/{Round,Purse,Shop,Hides}`. None of what lies in `tools/speed/` goes into the place.
+- **What it does and what was seen:** `CHANGELOG.md`, same time. Numbers: `method/speed.md`.
+- **To see in your window, three minutes:** a whole Wendigo round with the opening film: the narrator speaks from the first line, a lost person calls when you come near, the conductor speaks at the end. Then one other map: the narrator speaks. In the roll every monster has its colours.
+- **If one part has to stay out:** sound = `Client/Sounds` as it was and no `Client/Parked`. Each of the others = that one file as it was; they don't need each other.
+- **Not in it:** anything about Bigfoot. The freeze in my copies came with and without these changes.
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": a shorter escape task for the second update, newest commit of `claude/project-thread-1ib6oo`
+What it is: `CHANGELOG.md`, same time. `step3` at `08563666` is in it.
+- **Files, scripts only:** `ReplicatedStorage/Shared/Config` (the lines `Config.Tasks` and `Config.Clock` with their comments), `ReplicatedStorage/Shared/Jobs` (`time` and what follows it). `ServerScriptService/Game/Anywhere` changes one comment. No edit step, no upload.
+- **To see, two minutes, after the playtest:** in a round with bots, `require(ReplicatedStorage.Shared.Jobs).TruckStart.seconds` is 40 + 5 times State's `Alive`, on the server and on the client. Take one bot out: it is 5 less on both.
+- **If it has to stay out:** `Escape = { 60, 0 }` in `Config.Tasks`, nothing else.

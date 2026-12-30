@@ -342,7 +342,8 @@ end
 
 -- Would it hear somebody breathe in there? However it is turned. The boards of a closet or a wall between two rooms don't matter, the wall of a house does (Shared/Large)
 function Hides:hears(h, c, far)
-	local at = h.part:GetAttribute("In").Position + Vector3.new(0, 2, 0)
+	local inside = h.part:GetAttribute("In") -- the oldest maps have places without it (Loch Ness): then from the middle of the place, or every breath in there stops the round's step
+	local at = (inside and inside.Position or h.part.Position) + Vector3.new(0, 2, 0)
 	local way, reach = at - c.root.Position, Large.carries(far, c.root.Position, at)
 	return reach > 0 and math.abs(way.Y) < 12 and (way * Vector3.new(1, 0, 1)).Magnitude < reach + math.min(h.part.Size.X, h.part.Size.Z) / 2, reach
 end
