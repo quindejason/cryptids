@@ -75,10 +75,10 @@ local OUT = {
 		MinerHouse3 = { { "KitchenTable", -99, 205 } },
 	},
 }
-local MOVE = { -- the same, and how far: along x, along z. prop = the chest under Props that goes along
+local MOVE = { -- the same, and how far: along x, along z. prop = the chest under Props that goes along. pipe = the piece of stovepipe under the roof, a part of the house, goes along too, and this far towards +z to sit on the pipe of the stove
 	Bigfoot = {
 		Barn = { { "LogCarriage", 17, 40, 1.3, 0 } },
-		Foreman = { { "Stove", 159, 152, 1.6, 0 } },
+		Foreman = { { "Stove", 159, 152, 1.6, 0, pipe = 1 } },
 	},
 	Yeti = {
 		TeaHouse = { { "PlateShelf", -70, 64, 0, -1.5 } },
@@ -90,9 +90,9 @@ local MOVE = { -- the same, and how far: along x, along z. prop = the chest unde
 		Store = { { "KitchenTable", -204, 58, 2, -5 }, { "Chest", -211, 39, 0, 5.3, prop = "Box7" } },
 		Barn = { { "LogCarriage", 209, -99, 1.2, 0 } },
 		Homestead = { { "CardTable", -23, -178, 7.3, 5 } },
-		MinerHouse1 = { { "Stove", -184, 209, -5.6, 0 } },
-		MinerHouse2 = { { "Stove", -144, 215, -5.4, 0 } },
-		MinerHouse3 = { { "Stove", -104, 213, -5.4, 0 } },
+		MinerHouse1 = { { "Stove", -184, 209, -5.6, 0, pipe = 1 } },
+		MinerHouse2 = { { "Stove", -144, 215, -5.4, 0, pipe = 1 } },
+		MinerHouse3 = { { "Stove", -104, 213, -5.4, 0, pipe = 1 } },
 	},
 }
 -- The school of the Skinwalker's map: its seven desks are part of the house. art/source/fair/hollow.py builds it with three, this is that model (uploaded 30 Dec 2026)
@@ -121,6 +121,15 @@ local function box(parts) -- the upright box round what is drawn
 		end
 	end
 	return lo, hi
+end
+
+local function base(parts) -- the middle of the plate a stove stands on
+	for _, p in parts do
+		if p.Size.Y < 0.2 then
+			return p.Position
+		end
+	end
+	return parts[1].Position
 end
 
 local function school(map, centre, dry)
@@ -185,7 +194,7 @@ return function(map, dry)
 		kept = Instance.new("Folder")
 		kept.Name, kept.Parent = "Backup_2026-12-30_Rooms", store
 	end
-	local gone, shifted, along, lowered, missing = {}, {}, {}, 0, {}
+	local gone, shifted, along, lowered, pipes, missing = {}, {}, {}, 0, 0, {}
 	local items = map.Points:FindFirstChild("Items") and map.Points.Items:GetChildren() or {}
 	local houses = {}
 	for _, list in { OUT[map.Name] or {}, MOVE[map.Name] or {} } do
@@ -241,6 +250,11 @@ return function(map, dry)
 					units[n] = nil
 				end
 			end
+			for _, d in house:GetDescendants() do -- the flame of a candle is counted to the house, not to the candle
+				if d:IsA("BasePart") and d.Name == "Flame" and d.Size.X < 0.3 and over(d.Position, 2.5) and not table.find(parts, d) then
+					table.insert(parts, d)
+				end
+			end
 			for _, spot in items do
 				if over(spot.Position, 2.5) then
 					table.insert(spots, spot)
@@ -259,6 +273,19 @@ return function(map, dry)
 			table.insert(shifted, name .. " " .. it[1])
 			if dry then
 				continue
+			end
+			if it.pipe then
+				local mid = base(parts)
+				for _, folder in { house, map.Scenery:FindFirstChild("Limbs") } do -- the pipe, its smoke, and the body that stands in for it
+					for _, d in folder:GetDescendants() do
+						local off = d:IsA("BasePart") and d.Position - mid
+						if off and (off * FLAT).Magnitude < 0.7 and off.Y > 4 and math.max(d.Size.X, d.Size.Z) < 2.2 and not table.find(parts, d) then
+							d.CFrame += Vector3.new(0, 0, it.pipe)
+							table.insert(parts, d)
+							pipes += 1
+						end
+					end
+				end
 			end
 			local prop = it.prop and map.Props:FindFirstChild(it.prop)
 			if prop then
@@ -307,8 +334,8 @@ return function(map, dry)
 		end
 	end
 	return string.format(
-		"ClearHouses %s: %d things %s (%s), %d moved (%s), %d on them went along (%s), %d spots down to the floor, %d not there: %s%s",
+		"ClearHouses %s: %d things %s (%s), %d moved (%s), %d on them went along (%s), %d spots down to the floor, %d pieces of stovepipe and smoke with their stove, %d not there: %s%s",
 		map.Name, #gone, dry and "would go" or "gone", table.concat(gone, ", "), #shifted, table.concat(shifted, ", "),
-		#along, table.concat(along, ", "), lowered, #missing, table.concat(missing, ", "), school(map, centre, dry)
+		#along, table.concat(along, ", "), lowered, pipes, #missing, table.concat(missing, ", "), school(map, centre, dry)
 	)
 end
