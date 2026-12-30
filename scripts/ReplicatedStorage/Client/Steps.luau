@@ -66,16 +66,30 @@ local function crowded(char, at)
 	return nearer >= Noise.Feet.Most
 end
 
+-- Do they run? Also without any breath left (Survivor.Jog): the monster heard that as walking and got no sign, and that is most of a long run (30 Dec 2026). Second: is it that
+local S = View.Config.Survivor
+local function runs(char, root)
+	if char:GetAttribute("Crouch") then
+		return false, false
+	elseif char:GetAttribute("Sprinting") then
+		return true, false
+	end
+	local tired = char:GetAttribute("Puffed") and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > (S.Walk + S.Jog) / 2 or false
+	return tired, tired
+end
+
 local function walked(char, root, hum, at, mine)
+	local his = View.role() == "Cryptid"
+	local run, tired = runs(char, root)
 	local hit, name = under(at or root.Position, at and 1.6 or hum.HipHeight + root.Size.Y / 2 + 1.6)
-	if not hit and hum.RigType == Enum.HumanoidRigType.R15 then
+	if not hit and hum.RigType == Enum.HumanoidRigType.R15 and not (his and run) then -- far from him the ground may not have come yet
 		return
 	end
 	local pitch = math.random(95, 105) / 100
-	local how = char:GetAttribute("Crouch") and "Creep" or char:GetAttribute("Sprinting") and "Run" or "Step"
+	local how = char:GetAttribute("Crouch") and "Creep" or (char:GetAttribute("Sprinting") or his and run) and "Run" or "Step"
 	local own, others, far = table.unpack(Noise.Feet[how])
-	if View.role() == "Cryptid" then -- how he hears them
-		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] or how == "Step" and 42 or Noise.Creep
+	if his then -- how he hears them
+		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) or how == "Step" and 42 or Noise.Creep
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
@@ -154,9 +168,30 @@ function Bodies.onFlap(char)
 	end
 end
 
+-- Whoever runs is heard as far as Config.Noise says, whatever their legs do on this screen: further away than Gait.near nobody works out single feet, so there was no sound and no sign
+local SILENT = 0.45 -- so long without a foot: then one is made here. Near him the feet come more often than that
+local made = setmetatable({}, { __mode = "k" })
+local function further()
+	local now = os.clock()
+	for _, s in View.actors("Survivor") do
+		local root = s.PrimaryPart
+		if root and now - (made[s] or 0) > SILENT and now - (Steps.ran[s] or 0) > SILENT and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and not s:GetAttribute("BeingKilled")
+			and not s:GetAttribute("VaultFor") and root.AssemblyLinearVelocity.Magnitude > 6 and runs(s, root) then
+			made[s] = now
+			local hum = s:FindFirstChildOfClass("Humanoid")
+			if hum then
+				walked(s, root, hum, nil, false)
+			end
+		end
+	end
+end
+
 function Steps.step(dt)
 	if quiet() then
 		return
+	end
+	if Cues.listens() then
+		further()
 	end
 	local me = not View.role() and View.char() -- in the lobby they walk like anywhere on Roblox
 	local root, hum = me and me.PrimaryPart, me and me:FindFirstChildOfClass("Humanoid")

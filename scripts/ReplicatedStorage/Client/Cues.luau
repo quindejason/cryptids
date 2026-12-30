@@ -7,6 +7,8 @@
      Cues.heard(position, words, range, o)  only the sign, for what makes its sound by itself (Client/Steps, Client/Breath) or is seen and not heard. A ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
                                          word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
                                          person never fills the screen. o.near: closer than that no word is needed (9 studs). o.ring: how big, in studs
+                                         o.rough: how far beside the spot (else Config.Noise.Rough). o.trail: so many of the last ones stay behind as small rings
+     Every noise also has a large arrow on a circle round the middle of the picture, on the side it comes from: above = ahead, below = behind him. It turns along with his eyes (arcOf)
      Cues.word(name)                     the word for a sound of the map: see Known
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -225,9 +227,30 @@ end
 
 ---------------------------------------------------------------- where it heard something
 local heard = {}
+local FLAT = Vector3.new(1, 0, 1)
 local Noise = View.Config.Noise
-local STAY = Noise.Stay
+local Amber = Color3.fromRGB(255, 196, 110) -- the rings, as the one in the world (Client/Senses)
+local MOST = 6 -- signs at once: with seven people more of them say nothing any more
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
+--[[ Which way (Brady, 30 Dec 2026, 00:39 ET: "i barely notice the visual indicators they need to point a side of the screen more clearly"): a large double arrow on a circle round the middle of
+     the picture. Above: ahead. Right, left: there. Below: behind him. It turns along with his eyes, larger the closer the noise was, and has the word beside it. An arrow, not an arc: an orange arc
+     without a word was there until 29 Dec 2026, and Brady didn't know what it was for ]]
+local ROUND = 0.35 -- how far from the middle, of the height of the picture. On a phone nearer, or it lay under the buttons
+local function around()
+	return gui.AbsoluteSize.Y * (View.touch() and 0.29 or ROUND)
+end
+local function arcOf(color, near, scale) -- near: 1 beside him .. 0 at the end of the range
+	local arc = View.frame(gui, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Visible = false })
+	local size = (84 + 46 * near) * scale
+	local point = View.loud(arc, size, { AnchorPoint = Middle, Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(size, size), Text = "»", TextWrapped = false, TextColor3 = color })
+	return arc, point
+end
+local function drop(h)
+	h.box:Destroy()
+	if h.arc then
+		h.arc:Destroy()
+	end
+end
 function Cues.listens() -- signs are shown on this screen now
 	return View.role() == "Cryptid" and View.phase() == "Hunt" and View.playing() and not View.State:GetAttribute("Ending") and View.smoked() <= 0.3
 end
@@ -249,11 +272,11 @@ function Cues.heard(position, text, range, o)
 	end
 	local from = position
 	if not (o.seen or o.exact) then -- a direction, no address: it stands beside the spot, the further away the more (Config.Noise.Rough)
-		local off, turn = math.min(far * Noise.Rough, Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
+		local off, turn = math.min(far * (o.rough or Noise.Rough), Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
 		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
 	for _, h in heard do -- one of the last jobs: the sign of the alarm stands there already, and every turn, pull and shovelful that he hears makes it beat (stepAlarm)
-		if h.alarm and not (o.key or o.done) and (h.from - from).Magnitude < 14 then
+		if h.alarm and not (o.key or o.done or o.slip) and (h.from - from).Magnitude < 14 then
 			h.beat = os.clock()
 			return
 		end
@@ -261,50 +284,79 @@ function Cues.heard(position, text, range, o)
 	for i = #heard, 1, -1 do -- a job is done there: that is the one thing the place says now
 		local h = heard[i]
 		if not (o.key or h.key) and (h.from - from).Magnitude < 14 then
-			if o.done then
-				h.box:Destroy()
+			if o.done or o.slip and not h.done then -- a miss takes the place of the work
+				drop(h)
 				table.remove(heard, i)
 			elseif h.done and os.clock() - h.since < 1.5 then
 				return
 			end
 		end
 	end
+	local steps = 0
 	for i = #heard, 1, -1 do
-		if o.key and heard[i].key == o.key then
-			heard[i].box:Destroy()
-			table.remove(heard, i)
+		local h = heard[i]
+		if o.key and h.key == o.key then
+			if o.trail and h.trail then -- somebody runs: where they were stays as a small ring, without a word, so there is a trail to follow
+				h.key, h.old = {}, o.key
+				h.arc:Destroy()
+				h.arc = nil
+			else
+				drop(h)
+				table.remove(heard, i)
+			end
+		end
+		if o.trail and h.old == o.key then
+			steps += 1
+			if steps > o.trail then
+				h.since = -99
+			end
 		end
 	end
 	for _, h in heard do
-		if not o.key and h.text == text and (h.from - from).Magnitude < 14 then -- the same thing goes on: the old sign fades as it is, and the next noise after that makes a new one
+		if h.slip and (h.from - from).Magnitude < 14 and not (o.key or o.done or o.slip) and os.clock() - h.since < 2 then -- somebody has just slipped there: nothing beside that for a moment
+			return
+		elseif not o.key and h.text == text and (h.from - from).Magnitude < 14 then -- the same thing goes on: the old sign fades as it is, and the next noise after that makes a new one
 			return
 		end
 	end
 	if not o.seen then
-		Senses.ring(position, o.ring or 16) -- with the word, never without it
+		Senses.ring(position, (o.ring or 20) * math.max(1, far / 60)) -- with the word, never without it. Far away it is as large in the picture as at 60 studs
 	end
-	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74, 0.88)
+	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(300, 86), 0.86, 0.9)
 	box.Visible = false -- until stepHeard has put it in its place: for one picture it flashed in the corner of the screen, cut off
 	local arcs = {}
+	local plate = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(150, 22), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = View.Black, BackgroundTransparency = 0.45 }) -- dark behind it: on snow and sky the rings were gone
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, plate)
 	for i = 1, 2 do
-		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })
+		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(150, 22), Size = UDim2.fromOffset(i * 13 - 3, i * 13 - 3) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
-		arcs[i] = View.make("UIStroke", { Color = o.seen and Hot or View.Bone, Thickness = 1.5 }, ring)
+		arcs[i] = View.make("UIStroke", { Color = (o.seen or o.slip) and Hot or Amber, Thickness = 2.5 }, ring)
 		if o.seen then -- rings mean a noise. Whom he sees has a dot
 			ring.Visible = i == 1
 			ring.BackgroundColor3, ring.BackgroundTransparency = Hot, 0
 		end
 	end
+	local arc, point
+	if not (o.seen or o.alarm) then
+		arc, point = arcOf(o.slip and Hot or Amber, 1 - math.clamp(far / range, 0, 1), box:FindFirstChildOfClass("UIScale").Scale)
+	end
 	table.insert(heard, {
-		key = o.key, done = o.done, seen = o.seen, alarm = o.alarm, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
-		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
-		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
+		arc = arc, point = point, trail = o.trail, key = o.key, done = o.done, seen = o.seen, alarm = o.alarm, slip = o.slip, part = o.part, stay = o.stay or Noise.Stay, box = box, arcs = arcs, plate = plate, scale = box:FindFirstChildOfClass("UIScale"), at = position, from = from, text = text, since = os.clock(), faint = 0.12 * far / range, -- far away is fainter
+		words = View.loud(box, o.slip and 25 or 22, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 26), Text = text, TextWrapped = false }),
+		arrow = View.loud(box, 44, { AnchorPoint = Middle, Position = UDim2.fromOffset(150, 22), Size = UDim2.fromOffset(44, 44), Text = "›", TextWrapped = false, TextColor3 = (o.seen or o.slip) and Hot or Amber, Visible = false }), -- where to turn, if it is not in the picture
+		far = View.tag(box, 15, { Position = UDim2.fromOffset(0, 68), Size = UDim2.new(1, 0, 0, 17), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
 	})
-	if o.seen then
+	heard[#heard].full = heard[#heard].scale.Scale
+	if o.seen or o.slip then
 		heard[#heard].words.TextColor3 = Hot
 	end
-	if #heard > 7 then
-		heard[1].since = -99
+	local many = 0
+	for i = #heard, 1, -1 do -- the oldest noise gives way, never somebody marked or an alarm
+		local h = heard[i]
+		many += (h.seen or h.alarm or h.old) and 0 or 1
+		if many > MOST and not (h.seen or h.alarm or h.old) then
+			h.since = -99
+		end
 	end
 end
 
@@ -341,7 +393,7 @@ local function stepAlarm()
 			sign = h.key == part and h or sign
 		end
 		if sign and text then
-			sign.stay = os.clock() - sign.since + STAY
+			sign.stay = os.clock() - sign.since + Noise.Stay
 		elseif text then
 			Cues.heard(part.Position, text, 1e4, { key = part, alarm = true, exact = true, near = 0, ring = 44 })
 		end
@@ -370,7 +422,7 @@ local function apart(h, i, x, y)
 	local WIDE, HIGH = h.box.AbsoluteSize.X * 0.72, h.box.AbsoluteSize.Y * 1.04 -- on this screen
 	for j = #heard, 1, -1 do
 		local other = heard[j]
-		if other.seen and not other.box.Visible then
+		if other.old or other.seen and not other.box.Visible then
 			continue
 		end
 		local tall = h.seen and other.seen and HIGH * 3 or HIGH -- "Marked" three times above each other says no more than once
@@ -394,7 +446,7 @@ local function stepHeard()
 		local h = heard[i]
 		local age = os.clock() - h.since
 		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
-			h.box:Destroy()
+			drop(h)
 			table.remove(heard, i)
 			continue
 		end
@@ -410,15 +462,33 @@ local function stepHeard()
 		if way.Z > -1 then
 			x, y = way.X >= 0 and 1e4 or -1e4, 0
 		end
+		local outside = way.Z > -1 or math.abs(x) > size.X / 2 or math.abs(y) > size.Y / 2
 		local mx, my = size.X * 0.36, size.Y * 0.2
 		if h.seen then -- right at the edge: further in it stood on somebody else who is in the picture
 			mx = size.X / 2 - h.box.AbsoluteSize.X * 0.22
 			h.box.Visible = not full and (math.abs(x) > size.X / 2 or math.abs(y) > size.Y / 2)
 		else
-			h.box.Visible = not full and not (h.alarm and (h.at - camera.CFrame.Position).Magnitude < 16) -- he stands before it
+			h.box.Visible = not full and not (h.old and outside) and not (h.alarm and (h.at - camera.CFrame.Position).Magnitude < 16) -- he stands before it
+		end
+		local turn = math.deg(way.Z > -1 and math.atan2(0, way.X) or math.atan2(y, x)) -- where the arrow points: 0 right, 90 down
+		local half, long = h.box.AbsoluteSize.Y / 2, h.box.AbsoluteSize.X / 2
+		local ahead = camera.CFrame.LookVector * FLAT
+		ahead = ahead.Magnitude > 0.05 and ahead.Unit or camera.CFrame.UpVector * FLAT -- straight down on the ground
+		local to = h.at - camera.CFrame.Position
+		local side = math.atan2(to:Dot(camera.CFrame.RightVector), to:Dot(ahead)) -- 0 ahead, a quarter turn to the right, half a turn: behind him
+		if outside and not h.seen then -- the word stands outside the arc, on the side it came from
+			local r = around()
+			x, y = math.sin(side) * (r + 40 + long * 0.6), -math.cos(side) * (r + 26 + half)
+			my = size.Y / 2 - half - 4
+			turn = math.deg(side) - 90
 		end
 		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
-		local half = h.box.AbsoluteSize.Y / 2
+		if View.touch() and x + long * 0.6 > size.X / 2 - View.edge() then -- above the buttons under his thumb
+			y = math.min(y, size.Y / 2 - View.edge() * 0.78 - half)
+		end
+		if not (h.seen or outside) and math.abs(x) < long * 0.5 + 12 and math.abs(y) < half + 12 then -- he looks right at it: above the dot in the middle, never on it
+			y = -half - 12
+		end
 		if View.banner and math.abs(x) < size.X * 0.36 and y + half > size.Y * -0.25 and y - half < size.Y * -0.09 then -- above the announcement, never through it, as in Client/Calls
 			y = size.Y * -0.25 - half
 		end
@@ -426,14 +496,29 @@ local function stepHeard()
 		h.up = h.up and h.up + (up - h.up) * 0.2 or up
 		h.x, h.y = x, y - up
 		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 1.8) / 1.8, 0, 1))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.1, 0, 1), math.clamp((age - h.stay + 0.9) / 0.9, 0, 1)) -- it goes in the last 0.9 seconds only. Until 30 Dec 2026 in the last 1.8 of 2.4: hardly there, it was already going
+		h.scale.Scale = h.full * (1 + 0.45 * math.clamp(1 - age / 0.35, 0, 1) ^ 2) -- it comes large and settles: that is what the eye catches
+		if h.old then
+			hush, clear = true, math.max(clear, 0.35)
+		end
+		if h.arc then
+			local wide, much = around() * 2, math.min(1, clear + (outside and 0 or 0.45)) -- in the picture there is the sign itself
+			h.arc.Visible, h.arc.Size = h.box.Visible, UDim2.fromOffset(wide, wide)
+			h.point.TextTransparency, h.arc.Rotation = much, math.deg(side) - 90
+		end
+		h.arrow.Visible, h.arrow.TextTransparency, h.arrow.Rotation = outside and not h.old and not h.arc, clear, turn
+		h.arrow.Position = UDim2.fromOffset(150 + 36 * math.cos(math.rad(turn)), 22 + 36 * math.sin(math.rad(turn)))
+		h.plate.BackgroundTransparency = 0.45 + 0.55 * clear
 		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
-		local beat = h.alarm and math.clamp(1 - (os.clock() - (h.beat or h.since)) / 0.9, 0, 1) or nil
+		local beat = not h.seen and math.clamp(1 - (os.clock() - (h.beat or h.since)) / 0.9, 0, 1) or nil
+		beat = (h.alarm or beat and beat > 0) and beat or nil
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and (beat and 1 - 0.85 * beat or 0.35) or 0))
 			if beat and n == 2 then -- the outer ring goes out from it
-				local wide = 17 + 20 * (1 - beat)
+				local wide = 23 + 26 * (1 - beat)
 				a.Parent.Size = UDim2.fromOffset(wide, wide)
+			elseif n == 2 then
+				a.Parent.Size = UDim2.fromOffset(23, 23)
 			end
 		end
 	end

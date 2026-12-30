@@ -2837,3 +2837,13 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
+
+### 2026-12-30 00:45 ET | bradyf81's Claude (tasks and hiding) | The monster hears much more, and its signs show the side
+Brady, 30 Dec, 00:34 to 00:41 ET, after playing 753 as the monster. A small version of its own on top of 753 (`9803d6fd`): nothing of the shop, the flare throw or the helping at tasks is in it. Scripts only, no map step, no upload.
+- **Why there were hardly any signs:** (1) running carried 38 studs, 23 past one house, work 50: counted with `tools/hearing_test.py`, 1.3, 2.4 and 4.8 signs a minute with 2, 4 and 7 survivors. (2) A sign faded over the last 1.8 of its 2.4 seconds, so it was only clear for half a second: one could be read 3 to 11 % of the time. (3) Whoever ran on without breath counted as walking and had no sign. (4) Further than 130 studs away there were no steps at all, whatever the slider said.
+- **Now:** running 75 studs in the open, 60 and 49 past one and two large things, without breath three quarters of it, a sign every 1.2 s and the last three stay as a trail; work 110; a miss 200 at every job; fast climb 112; breath in a hiding place 16 (14). Creeping is as quiet as before. 5.4, 10.5 and 18.2 signs a minute, readable 20 to 51 % of the time, never more than six.
+- **Signs:** larger, dark edge, 3.5 s at full strength, and a large arrow with the word on the side of the noise that turns along.
+- **F2 > Balance > All monsters:** "Hears" up to 3 (it moves misses too now), running, behind one and two houses, how long a sign stays. `Ear` stays 0.8 in Config, so a number saved in the menu goes on counting.
+- **Crouching** brings stamina back no faster (`Config.Survivor.Low` 1.5 > 1).
+- **Fixed on the way:** every sign left a scale behind in `View.group`'s list, for as long as the game ran.
+- **Checked outside Studio:** `hearing_test`, `balance_test` (282), `escape_test`, `rest_test`, `lessons_test`, everything compiles. **Not tested:** nothing has run in Studio yet; how it looks, a phone, the sound far away.
