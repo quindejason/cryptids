@@ -14,6 +14,7 @@
      Every map has all three: one for each of its two kinds of task, the third for the last one (Brady, 29 Dec 2026). All jobs of one kind of task have the same one. flame = the picture in the middle of a "strike" is a flame
      pose = how the body works (drawn in Blender, Client/Gait: Dig, Fill, Turn, Pump, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss (how far that carries is the same for every job: Config.Noise.Slip),
      says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
+     noisy = true: the work itself is heard further (Config.Noise.Work, List.reach). On every map one of the two kinds of task is, the other isn't (Brady, 30 Dec 2026).
      Everybody can help at every one of them, and it goes faster (Config.Tasks.Hands; Brady, 29 Dec 2026, 23:43 ET). Where something is needed for it (a bone, a present), one of them has it,
      and the others help with empty hands for as long as that one is there (Game/Kit). own = everybody who has a bone does their own there; what somebody leaves behind the next one goes on with.
      stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = pieces, sound for each of them.
@@ -52,7 +53,7 @@ end
 local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
-	Winch = { says = "A winch", tap = "CRANK", game = "strike", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
+	Winch = { noisy = true, says = "A winch", tap = "CRANK", game = "strike", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
 	-- five things can be wrong with a pump
 	PumpBelt = { tap = "TURN", game = "hold", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
@@ -78,7 +79,7 @@ local List = {
 	-- whoever isn't in the snow walks in circles, out of their mind with cold, or sits curled up on the ground. Until 29 Dec 2026 one press was enough (Brady: "i js had to click E, everyone should have a skill check")
 	Calm = { near = 2.5, says = "Voices", tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Steady", slip = "Gasp", stages = { none(17, "Rustle") } },
 	HelpUp = { near = 2.5, says = "Voices", tap = "BREATHE", why = "Breathe with them", game = "hold", pose = "Comfort", slip = "Gasp", stages = { none(17, "Rustle") } },
-	SignalFire = { tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
+	SignalFire = { noisy = true, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 18, per = 2, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0), V3(0.35, 0.4, 0), V3(-0.4, 0.15, 0) } },
 	} },
 	Coal = { says = "Somebody shovels coal", final = { "Feed the fire", "The steam rises", "Nearly full steam" }, tap = "SHOVEL", game = "bounce", pose = "Shovel", pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 50, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
@@ -97,17 +98,17 @@ local List = {
 		} },
 		none(5, "Rustle"), -- and all of it is pushed down into them
 	} },
-	Shrine = { tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", face = FRONT, stages = { none(18, "FlareLit") } },
+	Shrine = { noisy = true, tap = "STRIKE", game = "strike", flame = true, pose = "Hands", slip = "Snap", face = FRONT, stages = { none(18, "FlareLit") } },
 	Rope = { near = 1.3, tap = "PULL", game = "bounce", pose = "Pull", stages = { none(16) } },
 	BigBell = { near = 1.3, says = "The big bell", final = { "Get it swinging", "It wakes the valley", "Ring him out" }, tap = "PULL", game = "bounce", pose = "Pull", stages = { none(50) } },
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { tap = "DIG", game = "hold", pose = "Fill", own = true, pitch = 58, stages = { { kind = "heap", n = 16, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { says = "Chimes", tap = "STRIKE", game = "bounce", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 17, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Chime = { noisy = true, says = "Chimes", tap = "STRIKE", game = "bounce", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 17, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
 	Tune = { says = "Bells", final = { "His first notes", "He knows this tune", "To the last note" }, tap = "RING", game = "strike", pose = "Strike", stages = { { kind = "swing", n = 50, hangs = "Bell", top = 1, size = 0.5, row = 0.9, bells = 7 } } },
 
 	---------------------------------------------------------------- the Yeti
-	Blast = { tap = "SET", game = "strike", flame = true, slip = "DynamiteBox", pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
+	Blast = { noisy = true, tap = "SET", game = "strike", flame = true, slip = "DynamiteBox", pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
 		{ kind = "fit", n = 3, sound = "DynamiteBox", pieces = {
 			{ model = "HandStick", from = V2(-1.9, -0.75), to = V2(-0.75, 0.15), into = 0.5, turn = deg(70, 0, 14) },
 			{ model = "HandStick", from = V2(1.9, -0.75), to = V2(0.7, 0.3), into = 0.5, turn = deg(70, 0, -10) },
@@ -131,7 +132,7 @@ local List = {
 
 	---------------------------------------------------------------- the Skinwalker
 	-- a plank goes up, five blows, and so three times (CinemaBuilders/SallowTasks has the same heights: HIGH, TILT)
-	Boards = { tap = "NAIL", game = "strike", pose = "Hands", slip = "PlankDrop", face = FRONT, pitch = 0, stages = { board(3.28, 1.6), none(5, "Knock"), board(2.5, -2.4), none(5, "Knock"), board(1.74, 2.2), none(5, "Knock") } },
+	Boards = { noisy = true, tap = "NAIL", game = "strike", pose = "Hands", slip = "PlankDrop", face = FRONT, pitch = 0, stages = { board(3.28, 1.6), none(5, "Knock"), board(2.5, -2.4), none(5, "Knock"), board(1.74, 2.2), none(5, "Knock") } },
 	Unearth = { tap = "DIG", game = "hold", pose = "Dig", pitch = 56, stages = { { kind = "heap", n = 17, heap = Earth, sinks = "Mound", deep = 1.5, sound = "Dig" } } },
 	-- the trucks at the gates: TruckStart, under Bigfoot
 
@@ -177,6 +178,12 @@ end
 -- Which of its parts a job is in when so much of it is done (0 to 1)
 function List.part(job, much)
 	return job.final and math.clamp(math.floor(much * #job.final + 1e-3) + 1, 1, #job.final) or 1
+end
+
+-- How far the work on it carries, before Config.Noise.Ear
+local Work = require(script.Parent.Config).Noise.Work
+function List.reach(job)
+	return job.noisy and Work.Noisy or Work[2]
 end
 
 return List

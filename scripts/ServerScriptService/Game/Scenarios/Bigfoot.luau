@@ -196,8 +196,8 @@ return function(kit)
 		end
 		winch.Lever:SetAttribute("Rest", winch.Lever.CFrame) -- Client/Work turns it
 		work(winch, 1, "Log jam", "Logs", { { part = winch, job = "Winch", action = "Turn the winch",
-			step = function()
-				kit:sound("Crank", winch, 1, 170)
+			step = function(_, _, far)
+				kit:sound("Crank", winch, 1, far)
 			end,
 			mend = function()
 				kit:sound("Splash", jam, 1, 200)
@@ -273,8 +273,8 @@ return function(kit)
 						show(lies, not busy)
 					end
 				end,
-				step = function(n, all)
-					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
+				step = function(n, all, far)
+					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, far)
 					if piece and not fitted then
 						fit()
 					elseif job == "PumpClog" then

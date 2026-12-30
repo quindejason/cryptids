@@ -3062,3 +3062,27 @@ Brady, 03:53 ET: "if he can see them there should stil be an icon so that if he 
 - **On Sallow Fork** only survivors have signs, the townspeople have none, so signs tell the Skinwalker who is a survivor in the crowd, now also while it looks at them.
 - **Files:** `Client/Cues`, `Client/Noises`, a comment in `Shared/Config`. No number changed.
 - **Checked outside Studio:** `hearing_test` (seen, a glimpse, turns, at most two). Not tested in Studio.
+
+### 2026-12-30 03:56 ET, Brady's Claude (thread "tasks and hiding"): running and walking are heard less far
+Brady, 03:55 ET, counted in houses of El Silbón's village (19 studs wide): "drop running to 3, walking to 1.5 running with no stamina tk 2".
+- **In the open, with "Hears" at 0.8:** running 58 studs (was 75), out of breath 38 (56), walking 29 (45). `Config.Noise.Run` 72, `Tired` 0.66, `Walk` 36.
+- **F2:** "Running is heard from" and "Walking is heard from" say 72 and 36 now ("times that" 0.8). A number saved there before no longer counts.
+- **Checked outside Studio:** `hearing_test`, `balance_test`. Not tested in Studio.
+
+### 2026-12-30 03:57 ET, Brady's Claude (thread "tasks and hiding"): on every map one kind of task is quiet and one loud
+Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (houses of 19 studs), digging and wires quieter, lighting a fire and dynamite louder.
+
+| Map | Quiet, 76 studs | Loud, 114 studs |
+|---|---|---|
+| Bigfoot | repairing the pumps | cranking the winches |
+| Wendigo | digging people out, calming them, helping them up | lighting the signal fires |
+| Krampus | filling the boots | lighting the candles at the shrines |
+| El Silbón | burying the bones | ringing the chimes |
+| Yeti | fixing the wires | setting the dynamite |
+| Skinwalker | digging up the graves | nailing the doors shut |
+
+- **Studs** in the open with "Hears" at 0.8. Until now 110 for all. Which is which is Claude's choice, by what it would sound like.
+- **How:** `noisy = true` in `Shared/Jobs`, `Jobs.reach(job)`, `Config.Noise.Work` 95 and `Noisy` 142.5. The bell of a chime, the winch's crank and the pump's ratchet, which the maps play themselves, carry exactly as far as the job (they were 170 and 110 for every task).
+- **Unchanged:** last jobs (whole map), finished tasks, missed checks, hiding, breathing, creeping. No number of F2.
+- **Files:** `Shared/Config`, `Shared/Jobs`, `Game/Kit`, `Scenarios/Bigfoot`, `Scenarios/ElSilbon`.
+- **Checked outside Studio:** `hearing_test`, `task_ends_test`, `lessons_test`, `escape_test`. Not tested in Studio.
