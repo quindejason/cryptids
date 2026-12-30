@@ -507,7 +507,8 @@ end
 local function higher(a, b)
 	return a.ty < b.ty
 end
--- The signs at one edge stand in rows, never on each other: the most important ones, then the nearest, four at most and three on a phone
+-- The signs at one edge stand in rows, never on each other: the most important ones, then the nearest, four at most and three on a phone. At the right edge of a phone there is room for one row only, between
+-- the goal and the buttons under his thumb (seen on a 666 x 374 screen, 30 Dec 2026): there they stand side by side, the most important one outermost, and only a single one has its word
 local function stack(dir, size)
 	local list = {}
 	for _, h in heard do
@@ -516,17 +517,28 @@ local function stack(dir, size)
 		end
 	end
 	table.sort(list, first)
+	local touch = View.touch()
 	for i = #list, 1, -1 do
-		list[i].row = i <= (View.touch() and 3 or 4)
+		list[i].row = i <= (touch and 3 or 4)
 		if not list[i].row then
 			table.remove(list, i)
 		end
 	end
-	table.sort(list, higher)
 	local high, low = -size.Y * 0.27, size.Y * 0.25 -- under the goal, over the abilities
-	if View.touch() then
-		low = math.min(low, size.Y / 2 - View.edge() * 0.78 - 24) -- over the buttons and the thumb on the left
+	if touch and list[1] then
+		local half = 21 * list[1].full
+		low = math.min(low, size.Y / 2 - View.edge() * 0.756 - half) -- over the buttons and the thumb on the left
+		if dir > 0 then
+			high = -size.Y / 2 + 170 * math.max(View.grow(), 0.86) + half
+			if low - high < 48 * list[1].full then
+				for i, h in list do
+					h.ty, h.tx, h.bare = low, h.tx - (i - 1) * 88 * h.full, #list > 1
+				end
+				return
+			end
+		end
 	end
+	table.sort(list, higher)
 	for i, h in list do
 		h.ty = math.max(h.ty, i > 1 and list[i - 1].ty + 48 * h.full or high)
 	end
@@ -555,7 +567,7 @@ local function stepHeard(dt)
 			h.at = h.part.Position
 		end
 		h.away = (h.at - camera.CFrame.Position).Magnitude
-		h.wasOut, h.wasDir, h.wasY = h.out, h.dir, h.ty
+		h.wasOut, h.wasDir, h.wasX, h.wasY, h.bare = h.out, h.dir, h.tx, h.ty, false
 		h.out, h.dir, h.tx, h.ty, h.turn = place(h, camera, size)
 		h.row = h.out == "Side" and h.row
 		table.insert(order, h)
@@ -564,6 +576,12 @@ local function stepHeard(dt)
 	stack(-1, size)
 	table.sort(order, first)
 	table.clear(said)
+	for _, h in order do -- the words at the edges come first
+		if h.out == "Side" and h.row and not h.bare then
+			local half = #h.text * h.big * 0.25 * h.full
+			table.insert(said, { h.tx - h.dir * (30 * h.full + half), h.ty, half })
+		end
+	end
 	for _, h in order do
 		local age, u = os.clock() - h.since, h.full
 		-- From the spot to the edge and back it slides that little way. To the other side of the picture it doesn't fly across
@@ -572,6 +590,7 @@ local function stepHeard(dt)
 			h.dx, h.dy = close and h.px - h.tx or 0, close and h.py - h.ty or 0
 		elseif h.out and h.wasY then
 			h.dy += h.wasY - h.ty -- a row further up or down
+			h.dx += h.out == "Side" and h.wasX - h.tx or 0
 		end
 		local rest = math.exp(-14 * dt)
 		h.dx, h.dy = h.dx * rest, h.dy * rest
@@ -597,7 +616,7 @@ local function stepHeard(dt)
 			h.arrow.TextTransparency, h.arrow.Rotation = clear, h.turn
 			h.arrow.Position = h.out == "Side" and UDim2.fromOffset(150 + 50 * h.dir, 22) or UDim2.fromOffset(150, 22 + 48 * h.dir)
 		end
-		local hush = false
+		local hush = h.bare
 		if h.out == "Side" then
 			h.words.Position = UDim2.fromOffset(h.dir > 0 and -180 or 180, 8)
 			h.words.TextXAlignment = h.dir > 0 and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
