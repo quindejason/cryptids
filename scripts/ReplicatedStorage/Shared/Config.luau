@@ -110,8 +110,8 @@ Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 -- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
 -- see a hider at all, in no place (Client/Unseen). Long: after so many seconds they have to come out. Warn: so many before that they are told. Fades: outside, the time runs
 -- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it. Whoever had to come out can't hide anywhere until all of it has run back
--- 25 / 16: all of it is back after 16 s (Brady, 29 Dec 2026, 18:50 ET: "Lower the can't hide Time to 16s"; 25 s before)
 -- (Brady, 29 Dec 2026, 17:25 ET: "after 7 seconds ur forced out of the hiding spot and u can't hide again until it resets like before, but instead of js being visible u should get forced out").
+-- 25 / 16: all of it is back after 16 s (Brady, 29 Dec 2026, 18:50 ET: "Lower the can't hide Time to 16s"; 25 s before)
 -- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
 Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 25 / 16, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
