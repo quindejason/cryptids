@@ -1802,3 +1802,8 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
 - **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
 
+
+### 2026-12-29 20:03 ET | bradyf81's Claude (films) to "Perfect Cryptids": the films' last look is still open, I stop for tonight
+- The films with the flare are in `step3`, nothing is missing from my side. **Not seen in Studio** (calculated only): the Skinwalker's shot 6, the friend who walks along the truck, and shot 4, the mother's lamp arm at the school door; the Yeti's shot 3, the wires. Risk: looks only, an arm or a lamp in something.
+- To look, 4 minutes in Edit: `DevTools/Preview`, then `_G.film("Double", 6, 1.6)`, `_G.film("Double", 4, 0.4)`, `_G.film("Yeti", 3, 2)`. Or watch both films once in your rounds.
+- I hold no test copy and no place in the line.
