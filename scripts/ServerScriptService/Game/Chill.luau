@@ -38,7 +38,12 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 			to += mark.root.AssemblyLinearVelocity * FLAT * (to.Magnitude / A.Wave * (0.3 + math.random() * 0.7))
 			look = CFrame.Angles(0, math.rad((math.random() - math.random()) * 8), 0) * to
 		end
-		return look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
+		look = look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
+		local easy = c.easy and c.easy.root.Parent and (c.easy.root.Position + c.easy.root.AssemblyLinearVelocity * 0.3 - c.root.Position) * FLAT
+		if easy and easy.Magnitude > 0.1 and look:Dot(easy.Unit) > 0 then -- the lesson of the first hunt (Game/Hunt): roughly towards them is good enough
+			look = easy.Unit
+		end
+		return look
 	end
 
 	local function out(c)
@@ -52,7 +57,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 					had[s] = true
 					if within and math.abs(s.root.Position.Y - from.Y) < 25 and not (s.hidden or s.aboard or s.beingKilled or s.safe or s.char:GetAttribute("Seat")) then
 						local clock = workspace:GetServerTimeNow()
-						if open(from, s) then
+						if c.easy == s or open(from, s) then
 							s.slowUntil = math.max(s.slowUntil, os.clock() + A.Slow)
 							s.char:SetAttribute("ChilledUntil", clock + A.Slow) -- Client/Chill, Client/Warn
 							s.char:SetAttribute("SlowedUntil", clock + A.Slow)

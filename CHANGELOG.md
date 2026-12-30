@@ -2809,6 +2809,13 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
 
+### 2026-12-29 23:58 ET | bradyf81's Claude (shop) | Developer menu: every cosmetic to try on. Packs get cheaper with what you own
+Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in game", and 20:30 ET: "make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money". For the update after version 749, on `claude/shop-try-6fky0n`, from `step3` at `a23dae23`.
+- **F2, new page "Cosmetics":** all 12 coats, 12 lights, 5 endings and 6 titles, for whoever `Game/Dev` lets in. Borrowed (`Purse.try`, in memory only): the saved record isn't touched, the shop goes by the record alone, no Evidence, no Robux, no sale in `Game/Tally`. The look falls away as soon as something of one's own is bought or put on in the same place, and on leaving. Lights and endings change at once, a coat with the next round. A button starts that round, another shows a kill.
+- **Packs** (`Looks.Packs.<name>.Less`, `Looks.offer`): a price for each number of missing pieces, table in `plan/SHOP.md`. Brady said yes to the prices (23:53 ET). The six products are made, off sale: until they are on sale players see what they saw before, only "2 of 6 yours" is new on the card. **They go on sale only once this version is live.** The sheet says why it costs less.
+- **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
+- **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
+- **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
 ### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
 **"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
 - **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
@@ -3115,6 +3122,20 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 
 ## 2026-12-30 14:05 ET | bradyf81's Claude (bot hunt): version 784 is LIVE, `hunt` is in `main`
 - Published by Brady. Brady on the hunt while waiting: "actually pretty fun and works well", but "it js runs into walls sometimes". In work on branch `botwalls`.
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) | Cosmetics page and cheaper packs seen in Studio, joined with the speed menu
+Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the speed menu (`claude/project-thread-yw78w0`, `ea6d1629`) merged in.
+- **Seen in a test copy, computer:** F2, "Cosmetics": wearing and taking off, "PLAY EL SILBÓN NOW" starts a round as the borrowed scarecrow, the ending changes at once in the round, "Show me a kill" plays a kill, "Jar of fireflies" and then "Miner's brass" in the hand as a survivor, "Back to my own" clears everything, the shop still says nothing is owned. The "Balance" page of the speed menu opens beside it and shows its numbers.
+- **Seen, computer and iPhone 7 in the simulator:** the packs with 2 of 6 and 1 of 3 owned cost 535, 299 and 235, the opened sheet says why; with one piece left the pack goes and only the piece is sold.
+- **Fixed:** "2 of 6 yours" stood beside the price and ran into the next card as soon as two packs had it. It is a small tag on the photograph now (`part` in `Client/Purse`). The button said "SILBóN".
+- **Tests:** shop_test 1161, balance_test 274, tally_test 286, all passed. No script errors.
+- **Not seen:** a coat of the other five monsters borrowed in a round, titles over the head, several real people, a real phone, a real purchase of a cheaper pack (not on sale yet).
+
+## 2026-12-30 14:15 ET | bradyf81's Claude (bot hunt): the bots no longer run into walls (branch `botwalls`)
+- Brady: "it js runs into walls sometimes". **Measured** on El Silbón's map in Studio, 10 bots at once, chased one after the other for 100 s, same test before and after (one run each; `DevTools/WallBench`): caught on something 49 times before, 9 after; 59.9 s in all before, 2.8 s after; 8.16 % of the time they walk before, 0.36 % after; longer than a second 12 times before, never after. They also got further: 8,767 studs instead of 7,366.
+- **Why:** they looked for obstacles 2.5 studs over the ground, and the yard walls are 2.4 high; they walked past the point where the way said "climb"; stepping aside for the monster could go straight into a wall; and once caught they waited 0.7 s and turned at random.
+- **Now** (`Game/Minds/Legs`, survivors only, the monster's legs are as before): a ball as wide as the body at the shins and the chest; no climb is skipped; a step aside only where there is room; caught for 0.22 s: a step to the free side and a new way, at the second time over it.
+- **Not tested:** the other five maps, a hunt with a real player since the change. `HuntPack` is for tests in Studio only.
+- `claude/shop-try-6fky0n` merged in: the F2 page "Cosmetics". Not run in Studio in this mix yet.
 ### 2026-12-30 14:40 ET | bradyf81's Claude (crouch) | branch `crouch`: a crouch that reads as sneaking, and nobody is low and fast at once
 - **Why:** Brady, 30 Dec, 14:03 and 14:04 ET: "the crouch animation needs to be fixed", "i mean the position", "it looks dumb when ppl r crouching"; 14:06: "this guy looked like he was crouching and moving so fast".
 - **What was wrong:** hips almost on the ground and both legs folded up completely, so it was a heap; elbows out and arms in front of the chest; ankles that the legs couldn't reach (off by up to 0.36 studs) and heels 0.14 in the ground.
@@ -3122,3 +3143,14 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Low and fast:** the bursts of speed (hurt +8, rescued +6, `a.mods`) were added to the crouching speed too: 14.5 studs a second while low. Now a burst gets them up once, and whoever crouches again meanwhile creeps at 6.5. `Game/Actors`, the loop over `a.mods`.
 - **Tested in Studio** on flat ground without a map, four figures, old beside new, the real `Game/Actors` and `Client/Gait`: creeping 6.5; sprint gets them up within 0.25 s; crouching out of a sprint 6.5 after 0.15 s; hurt while crouching: up, 18.5; crouching again in the burst: 6.5. **Outside Studio** (`survivor/test`, works again with today's `Gait`; new scenes `low`, `lowstairs`, `lowslope`): no sliding feet and none in the ground on the flat, four body types.
 - **Not tested:** the last change (steps 3.9 studs a stride instead of 3.3, so they don't patter) only outside Studio; a whole round, real players, the lamp in the hand on a map, own first person view. Stairs: a leg can miss its step by up to 0.24 studs, before it was 0.54.
+
+### 2026-12-30 14:55 ET | bradyf81's Claude (bot hunt) | version 785 saved, "Good to publish: 36", not live
+- **In the shared place** on top of 784 (checked first that its 21 scripts were still those of 784, and afterwards that they are those of `botwalls`). Brady publishes. No Balance number and no map changed.
+- **What it adds:** the bot and walls (entry of 14:15); F2 > Cosmetics; `crouch`; and for the hunt while you wait:
+  - **First hunt in Brady's order** (30 Dec, 14:12 ET: "have them count, and then when they go over to the bot the bot starts running in a straight line ... js barely outrunning you so you're prompted to use chilling whistle"; "super easy"): attack and whistle only when it is their turn; she runs ahead at his pace; whistle and first hits are forgiving in this hunt only.
+  - **Ending:** whistle in the dark, four monsters, "Who's Hunting You Tonight?", a glide into the lobby. Can be skipped, stops when a round begins.
+  - **"Hunt while you wait" on paper** (Brady, 14:07 ET: "integrated better into the ui"), the lesson cards too.
+  - **A maize field as the edge** (Brady ran into the unseen one beside a grave and took it for a bug). Tasks, hiding places and chests at the edge or beyond are left out.
+- **Fixed on the way:** `Client/HuntUi` gave an error in every frame for a moment after a hunt ended, in 784 too.
+- **Tested in Studio, one player driven by a script:** the whole first hunt with the ending into the lobby, no script error; whistle and first hit on the first try; coat, light and kill effect in bot rounds, nothing owned afterwards, the shop opens; paper on the computer and Studio's iPhone 17 Pro.
+- **Not tested:** real people, a real phone, a controller, a round that begins during the ending. Changed after the last look: the monsters stand closer in the ending, and the button sits 16 pixels higher on phones.

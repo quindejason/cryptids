@@ -1,6 +1,6 @@
 # Handover: the bots (30 Dec 2026)
 
-**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (built, branch `hunt`, not live) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
+**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (live since version 784) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
 
 ## 1. What Brady wants
 **The hunt while you wait.** Whoever has to wait (in the lobby, came late, dead) hunts a bot in a small piece of map.
@@ -55,6 +55,22 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
+**Now (30 Dec, 14:55 ET). 784 is live. Version 785, "Good to publish: 36", is saved in the shared place and waits for Brady's click on Publish. Its scripts: branch `botwalls`, `33651145` or later (only notes since).** Once the version list says it is live: `botwalls` into `main`, `STATE.md`, tell the coordinator, so the shop thread can put the cheaper packs' products on sale.
+- **Don't publish 785 itself, but the version saved after it with `7e64f08d`** (players could not act in normal rounds since 779; the hunts were not affected, so these tests did not show it). After a change to `Game/`, also press attack once by hand in a normal round.
+- **A. In 785, tested in Studio with one player on El Silbón's map:**
+  - The bot and walls (`Legs`, `CHANGELOG.md` 14:15).
+  - F2 > Cosmetics: a coat ("Dry season"), a light ("Jar of fireflies") and a kill effect ("Burnt to ash") worn in rounds; what the player owns stayed empty; the shop opens.
+  - **The first hunt in Brady's order:** count, walk up, she runs just ahead (`Minds/Lure`, gap 7 to 21 studs), whistle, first hit, then the normal gentle hunt. What he can't do yet is locked (`LOCKED`, `lock` in `Game/Hunt`, attribute `Locked`, `Client/Hud` hides the button). Made easy only there: the whistle goes to her if he looks roughly her way (`c.easy`, `Game/Chill`), a blow beside her counts within 11 studs (`c.near`, `finish` in `Game/Combat`). Last run: whistle and first hit both on the first try, 47 s from waking to the lobby.
+  - **The ending** (`Client/Ending`, 7.6 s, Skip): his whistle in the dark, Wendigo, Krampus, Bigfoot, Skinwalker, the title, down into the lobby. It is built right under the lobby on purpose: after a jump of the camera to somewhere far away Studio showed no light for about two seconds. `View.ending` hides the lobby's column meanwhile.
+  - **Hunt while you wait on paper** (`scrap`, `inked` in `Client/HuntUi`), computer and iPhone 17 Pro.
+  - **The edge you can see** (`hedge` in `Game/Arena`): maize all round; tasks, hiding places and chests beyond 76 studs are left out. Only El Silbón's map has it, the only one a hunt uses.
+  - `crouch` (5d1af420). Brady, 30 Dec, 14:31 ET: "Crouch is better".
+- **B. Written since the last run, not looked at again:** the monsters closer and one at a time in the ending (played through without an error, the pictures not looked at); on a phone the hunt button 16 pixels higher, so it doesn't cover the line of the waiting card.
+- **C. Not tested in 785:** real people, a real phone, a controller; the bot on the other five maps (no hunt is there); a real round that begins during the ending.
+- **D. Next version, each one when its thread says it has passed:** `pullout` (pulling out from any side, marks, fence hop, dark spots), `hear` (silent chime), `gaps`. Waiting for Brady: what they think of the first hunt, the ending and the paper card (picture sent 14:55 ET).
+- **Driving a test by script:** the whistle goes where the player looks, so send `Action "Point"` { eye, look } while `Casting`; a blow is judged by the player's own screen, which a script leaves out. Without both it looks as if they missed.
+- Bench for the bots: `DevTools/WallBench` (its head says how), attribute `HuntPack`.
+
 1. **Brady's opinion of the second clip** (sent 30 Dec, 13:19 ET). His notes on the first one are built, commit `33769227`:
    - **The first hunt is a tutorial, hunts while waiting are a sandbox.** `Hunt.begin(..., first)` with State `First`; `LESSONS` in `Game/Hunt`, `CARDS` in `Client/HuntUi`: one card for each ability, the next one once it was tried. She sits (`Curled`) until the abilities are done, he is within 13 studs, or she is hit. No hiding places, no flare, skill 0, out of breath after 16 s of a chase. "That's how you hunt!", then the lobby. A sandbox hunt has no scene and no lessons and is there after 2 s.
    - **Scene:** no breathing, 7.4 s, clips `Curled` and `Heard` (`art/source/survivor/clips.py`).
