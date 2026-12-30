@@ -219,21 +219,52 @@ end
 -- The other way round: people in the darkest corners were nothing but black for the monster, whoever ran into a field was gone (Brady, 30 Dec 2026: "only in the super dark
 -- spots"). So a little moonlight falls on whoever it could see anyway, up to three of them, from the monster's side. Only where no lamp reaches them, only on its own screen,
 -- never through a wall, never on somebody in a hiding place. Measured with a figure at 30 studs. Off for a comparison: attribute NoLift on Lighting. Numbers: Config.Sight.Lift
-local lifts, lamps, bare = {}, { at = 0 }, RaycastParams.new()
+-- Plants keep hiding people (Brady, 30 Dec 2026: "not places intended for hiding like corn stalks or brush"): nobody who stands or crouches in some, or with some between the
+-- two of them, gets any of it. Known by name (PLANTS), because nothing can be asked of them with a ray. Low grass only hides somebody who crouches.
+local PLANTS = {
+	Maize = true, MaizeRow = true, MaizeDown = true, CornRow = true, Reeds = true, ReedsLow = true, ReedWall = true, Scrub = true, ScrubHide = true, Banana = true, PalmA = true, PalmB = true, MoricheB = true,
+	GrassDry = true, GrassLow = true, GrassTuft = true, DryGrass = true, DryStalks = true, Brush1 = true, Brush2 = true, Fern1 = true, Fern2 = true, FernBank = true, Thicket = true, Laurel = true, Alder = true,
+	SpruceYoung = true, SpruceChild = true, BlackYoung = true, Sticks = true, LochReeds = true, LochBracken = true, LochBrackenBank = true, LochHeather = true, LochTussock = true, LochPineYoung = true,
+}
+local PATCH = 16
+local lifts, bare = {}, RaycastParams.new()
+local land = { at = 0, times = 0, lamps = {}, green = {} }
 bare.FilterType, bare.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
-local function lit(p) -- 0: no lamp anywhere near, 1: stands in the light of one
-	if os.clock() > lamps.at then
-		lamps.at, lamps.all = os.clock() + 10, {}
-		local map = workspace:FindFirstChild("ActiveMap")
-		for _, d in map and map:GetDescendants() or {} do
-			if (d:IsA("PointLight") or d:IsA("SpotLight")) and d.Brightness > 0.15 and d.Range > 6 then
-				table.insert(lamps.all, d)
+local function survey() -- what stands on this map: when it is new, and twice more, for what comes late
+	local map = workspace:FindFirstChild("ActiveMap")
+	if map ~= land.map then
+		land.map, land.at, land.times = map, 0, 0
+	end
+	if not map or land.times > 2 or os.clock() < land.at then
+		return
+	end
+	land.times += 1
+	land.at = os.clock() + 8 * land.times
+	local lights, green = {}, {}
+	for _, d in map:GetDescendants() do
+		if d:IsA("PointLight") or d:IsA("SpotLight") then
+			if d.Range > 6 then
+				table.insert(lights, d)
+			end
+		elseif d:IsA("MeshPart") and PLANTS[d.Name] then
+			local half = d.ExtentsSize / 2
+			local wide = math.max(d.Size.X, d.Size.Z) / 2 + 1
+			local it = { cf = d.CFrame, half = d.Size / 2, top = d.Position.Y + half.Y * 0.6 } -- the tips are thin
+			for x = math.floor((d.Position.X - wide) / PATCH), math.floor((d.Position.X + wide) / PATCH) do
+				for z = math.floor((d.Position.Z - wide) / PATCH), math.floor((d.Position.Z + wide) / PATCH) do
+					local k = x * 65536 + z
+					green[k] = green[k] or {}
+					table.insert(green[k], it)
+				end
 			end
 		end
 	end
+	land.lamps, land.green = lights, green
+end
+local function lit(p) -- 0: no lamp anywhere near, 1: stands in the light of one
 	local most = 0
-	for _, d in lamps.all do
-		local on = d.Enabled and d.Parent
+	for _, d in land.lamps do
+		local on = d.Enabled and d.Brightness > 0.15 and d.Parent
 		on = on and (on:IsA("Attachment") and on.WorldPosition or on:IsA("BasePart") and on.Position)
 		if on then
 			most = math.max(most, 1.5 * (1 - (on - p).Magnitude / d.Range))
@@ -241,8 +272,31 @@ local function lit(p) -- 0: no lamp anywhere near, 1: stands in the light of one
 	end
 	return math.min(most, 1)
 end
+local function green(m, p, eye) -- in plants, or behind some, up to 12 studs before them
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	local feet = p.Y - m.PrimaryPart.Size.Y / 2 - (hum and hum.HipHeight or 2)
+	local need = feet + (m:GetAttribute("Crouch") and 1 or 3)
+	local to = (eye - p) * Vector3.new(1, 0, 1)
+	local far = math.min(12, to.Magnitude - 2)
+	to = to.Magnitude > 0.1 and to.Unit or Vector3.xAxis
+	for d = 0, math.max(far, 0), 1.5 do
+		local q = p + to * d
+		for _, it in land.green[math.floor(q.X / PATCH) * 65536 + math.floor(q.Z / PATCH)] or {} do
+			if it.top > need then
+				local at = it.cf:PointToObjectSpace(Vector3.new(q.X, it.cf.Y, q.Z))
+				if math.abs(at.X) < it.half.X * 0.85 + 1 and math.abs(at.Y) < it.half.Y + 1 and math.abs(at.Z) < it.half.Z * 0.85 + 1 then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
 local function liftOn(monster, eye, dt)
 	local L, near = Config.Sight.Lift, {}
+	if monster then
+		survey()
+	end
 	for _, m in monster and not Lighting:GetAttribute("NoLift") and View.actors("Survivor") or {} do
 		local p = m.PrimaryPart.Position
 		local far = (p - eye.Position).Magnitude
@@ -267,13 +321,17 @@ local function liftOn(monster, eye, dt)
 		local who = near[i]
 		if who then
 			if l.m ~= who.m then -- another one: it begins at nothing, or the light jumps
-				l.m, l.at, l.light.Brightness = who.m, 0, 0
+				l.m, l.at, l.green, l.light.Brightness = who.m, 0, nil, 0
 			end
 			if os.clock() > l.at then
 				l.at = os.clock() + 0.15
 				local skip = { who.m, View.char() }
 				bare.FilterDescendantsInstances = skip
 				local seen = not workspace:Raycast(eye.Position, who.p + Vector3.new(0, 1.4, 0) - eye.Position, bare)
+				if seen and green(who.m, who.p, eye.Position) then
+					l.green = os.clock() + 0.8 -- at the edge of a field it doesn't flicker
+				end
+				seen = seen and os.clock() > (l.green or 0)
 				l.much = seen and L.Light * (1 - lit(who.p)) * (1 - math.clamp((who.far - L.Far[1]) / (L.Far[2] - L.Far[1]), 0, 1)) or 0
 			end
 			local to = (eye.Position - who.p) * Vector3.new(1, 0, 1)
