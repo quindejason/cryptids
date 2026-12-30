@@ -55,8 +55,8 @@ local bushes = { "undergrowth", 18, 12, { { "Thicket", 0, 0, 0, V3(1.15, 1.4, 1.
 local TALL = {
 	Bigfoot = { pineA, thicket, { "roots of a giant", 19, 33, { { "RootWall", 0, -10, 0, 1, 0.7 } } }, bushes, pineB, { "a log deck", 30, 15, { { "LogDeck", 0, 0, 0, 0.8, 0.2 } } }, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } }, max = 4 } },
 	ElSilbon = { { "maize", 30, 17, field("MaizeRow", V3(0.86, 1, 0.86), 3, 3, 10, 5.4), soft = true }, { "roots of a fallen tree", 17, 30, { { "RootWall", 0, -9, 0, 0.9, 0.7 } } }, { "maize", 20, 23, field("MaizeRow", V3(0.86, 1.06, 0.86), 2, 4, 10, 5.4), soft = true }, { "a log deck", 27, 14, { { "LogDeck", 0, 0, 0, 0.72, 0.2 } } } }, -- its scrub and reeds are too thin, one looks right through
-	Krampus = { firs, snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, firs, snowB, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.66, 0.66), 0.4 } } } },
-	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.66, 0.66), 0.4 } } }, snowB },
+	Krampus = { firs, snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, firs, snowB, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.72, 0.68), 0.4 } } } },
+	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 27, 14, { { "CliffSnow", 0, 0, 0, V3(0.66, 0.72, 0.68), 0.4 } } }, snowB },
 	Double = { { "corn", 27, 21, field("CornRow", V3(1.08, 1.3, 1.08), 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 19, { { "LogDeck", 0, 0, 0, V3(0.8, 1.15, 1.04), 0.2 } } }, { "corn", 36, 13, field("CornRow", V3(1.08, 1.3, 1.08), 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
 	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, V3(1, 1.3, 1), 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
 }
@@ -679,9 +679,10 @@ return function(map, o)
 		local low_ = key:sub(1, 1) == "R"
 		for _, d in folder:GetDescendants() do -- which piece it is, and whether one is meant to climb it (DevTools/CoverVault asks)
 			if d:IsA("BasePart") and not d:GetAttribute("Piece") then
-				if not low_ and not d:IsA("MeshPart") and d.CanCollide and math.min(d.Size.X, d.Size.Z) < 2 and d.Size.Y < 9 and math.abs(d.CFrame.UpVector.Y) > 0.9 then
-					d.CFrame += UP * (9 - d.Size.Y) / 2 -- a young tree's trunk ends at the hip: nobody climbs through a tree
-					d.Size = V3(d.Size.X, 9, d.Size.Z)
+				local z = d.Size
+				if not low_ and d.CanCollide and z.X < 9 and z.X > 3 and z.Y < 1.6 and z.Z < 1.6 and math.abs(d.CFrame.RightVector.Y) > 0.9 then
+					d.CFrame += UP * (11 - z.X) / 2 -- a young tree's trunk lies along X and ends at the hip: nobody climbs through a tree
+					d.Size = V3(11, z.Y, z.Z)
 				end
 				d:SetAttribute("Piece", #made)
 				d:SetAttribute("Over", low_)
