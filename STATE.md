@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**LIVE: version 786, "Good to publish: 37", since 30 Dec 2026, 14:58 ET** (published on Brady's word, `published: true`). It is 785 (bot hunt with better walking and a visible edge, new crouch) plus the repair of normal rounds. **Versions 779, 784 and 785 are broken: in normal rounds no player could act** (`Game/Stuck` wrote `a.home`, which `Game/Round` reads as "gone back to the lobby"). Way back: 759, nothing between. Servers from before need a restart, asked for by Brady, see `CHANGELOG.md`. **Lesson: play every version with real key presses in a normal round, a round of bots alone doesn't show this.**
+
 **Bots: the hunt while you wait (branch `hunt`, in version 784) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
 
 **Crouch (in version 785, not live):** new pose and sneaking walk, and no more low and fast. What was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
