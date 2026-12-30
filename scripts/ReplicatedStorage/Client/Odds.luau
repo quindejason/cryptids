@@ -141,7 +141,7 @@ function Odds.row(order, picture, icon, pressed)
 		end
 		light()
 	end
-	b.MouseEnter:Connect(function()
+	View.over(b):Connect(function()
 		hover(true)
 	end)
 	b.MouseLeave:Connect(function()

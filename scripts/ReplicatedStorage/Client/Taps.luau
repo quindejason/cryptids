@@ -11,9 +11,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Usable = require(script.Parent.Usable)
+local Prompts = require(script.Parent.Prompts)
+local Sight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sight"))
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
-local Taps = { TAP = 0.32, WANDER = 16 } -- seconds, pixels
+local Taps = { TAP = 0.32, WANDER = 16 } -- seconds, pixels: a blow, and the skill checks
+local SLOW, SLIP = 0.55, 26 -- the same for a tap on a thing: nobody hits a chest as quickly as a button
+local SEEN = 26 -- studs: from so far a tap on a thing says at least "Step closer"
 local ROOM, LEAST = 34, 110 -- pixels: so far beside the thing still counts, and nothing is smaller than this for a finger
 local STILL = 0.6 -- seconds: whoever walked a moment ago has their thumb on the stick, and there it is no blow
 
@@ -70,11 +74,15 @@ local function covers(part, at)
 		end
 	end
 	if x1 < x0 then
-		return false
+		return nil
 	end
 	local wide, high = math.max(ROOM, (LEAST - (x1 - x0)) / 2), math.max(ROOM, (LEAST - (y1 - y0)) / 2)
-	return at.X >= x0 - wide and at.X <= x1 + wide and at.Y >= y0 - high and at.Y <= y1 + high
+	if at.X >= x0 - wide and at.X <= x1 + wide and at.Y >= y0 - high and at.Y <= y1 + high then
+		return (at - Vector2.new((x0 + x1) / 2, (y0 + y1) / 2)).Magnitude -- how far from its middle
+	end
+	return nil
 end
+Taps.covers = covers -- also for the hall (Client/Hall)
 
 local current
 ProximityPromptService.PromptShown:Connect(function(prompt)
@@ -86,6 +94,25 @@ end)
 local function place(prompt)
 	local at = prompt.Parent
 	return at and (at:IsA("Attachment") and at.Parent or at)
+end
+
+-- The prompt on the screen is only the nearest, and a finger may mean the chest beside it: what lies under the finger, and whether it is in reach
+local function under(at, root)
+	local best, least, reach
+	for prompt, range in Prompts.all do
+		local part = prompt.Enabled and prompt:GetAttribute("ForRole") == View.role() and place(prompt)
+		if part and part:IsA("BasePart") then
+			local d = (part.Position - root.Position).Magnitude
+			local far = d <= SEEN and covers(part, at)
+			if far then
+				local near = d <= range
+				if (not best or near and not reach or near == reach and far < least) and Sight.clear(root, prompt) then
+					best, least, reach = prompt, far, near
+				end
+			end
+		end
+	end
+	return best, reach
 end
 
 local holding
@@ -106,13 +133,40 @@ local function use(prompt)
 	end)
 end
 
+-- One that is in reach but not on the screen, because something else is nearer. Roblox holds only a prompt that is shown (tried 30 Dec 2026), so for a moment it is the only one
+-- with a reach on this screen (Client/Prompts), and comes up by itself
+local function useOther(prompt)
+	if Prompts.only then
+		return
+	end
+	Prompts.alone(prompt)
+	task.spawn(function()
+		local since = os.clock()
+		while current ~= prompt and os.clock() - since < 0.6 do
+			task.wait()
+		end
+		if current == prompt then
+			use(prompt)
+			task.wait(prompt.HoldDuration + 0.3)
+		end
+		Prompts.alone(nil)
+	end)
+end
+
 ---------------------------------------------------------------- the tap
 Taps.strike = nil -- Client/Controls
 Taps.near = nil -- Client/Cues: who stands in reach in front of the monster
+Taps.far = nil -- Client/Hud: says that it is too far away
+Taps.hall = nil -- Client/Hall: a tap in the lobby
 local walked = 0
-local function tap(at)
+local function tap(at, quick)
 	local char = View.char()
-	if not char or not View.playing() then
+	if not char then
+		return
+	elseif not View.playing() then
+		if Taps.hall and not View.role() then
+			Taps.hall(at)
+		end
 		return
 	end
 	local prompt = current
@@ -124,7 +178,7 @@ local function tap(at)
 			return
 		elseif on and not (Taps.near and Taps.near(char)) then
 			use(prompt)
-		elseif not (Taps.stick(at) and os.clock() - walked < STILL) then
+		elseif quick and not (Taps.stick(at) and os.clock() - walked < STILL) then
 			letGo()
 			Taps.strike()
 		end
@@ -135,6 +189,13 @@ local function tap(at)
 			end
 		elseif on then
 			use(prompt)
+		elseif char.PrimaryPart and ProximityPromptService.Enabled and not char:GetAttribute("Hiding") then
+			local other, reach = under(at, char.PrimaryPart)
+			if other and reach then
+				useOther(other)
+			elseif other and not Taps.stick(at) and Taps.far then
+				Taps.far()
+			end
 		end
 	end
 end
@@ -158,10 +219,10 @@ end)
 UserInputService.InputEnded:Connect(function(input)
 	local f = fingers[input]
 	fingers[input] = nil
-	if f and input.UserInputState ~= Enum.UserInputState.Cancel and f.far <= Taps.WANDER and os.clock() - f.since <= Taps.TAP and not (View.menu or View.calling or View.tapping) then
+	if f and input.UserInputState ~= Enum.UserInputState.Cancel and f.far <= SLIP and os.clock() - f.since <= SLOW and not (View.menu or View.calling or View.tapping) then
 		f.far = math.max(f.far, (Vector2.new(input.Position.X, input.Position.Y) - f.at).Magnitude)
-		if f.far <= Taps.WANDER then
-			tap(f.at)
+		if f.far <= SLIP then
+			tap(f.at, f.far <= Taps.WANDER and os.clock() - f.since <= Taps.TAP)
 		end
 	end
 end)

@@ -62,7 +62,7 @@ for i = 1, SLOTS do
 			Action:FireServer("Box", i)
 		end
 	end)
-	b.MouseEnter:Connect(function()
+	View.over(b):Connect(function()
 		edge.Transparency = slots[i].name ~= "" and 0.2 or 0.85
 	end)
 	b.MouseLeave:Connect(function()
@@ -113,7 +113,8 @@ function Boxes.show(part, name, list)
 				s.view.ImageTransparency = 0
 			end
 		end
-		s.button.AutoButtonColor, s.button.Selectable = list[i] ~= "", list[i] ~= ""
+		s.button.Selectable = list[i] ~= ""
+		View.auto(s.button, list[i] ~= "")
 		s.button.BackgroundTransparency = list[i] ~= "" and 0.1 or 0.55
 		any = any or list[i] ~= ""
 	end

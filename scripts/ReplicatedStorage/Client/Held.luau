@@ -59,6 +59,7 @@ end
 function Held.step(dt)
 	local char = View.char()
 	local on = View.playing() and View.role() == "Survivor" and View.alive() and not View.menu and not View.searching and not View.tapping and not View.State:GetAttribute("Ending")
+		and not (View.calling and View.touch())
 		and not (char:GetAttribute("BeingKilled") or char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("Taken"))
 	gui.Enabled = on
 	if not on then

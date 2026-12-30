@@ -753,7 +753,7 @@ Config.Cryptids.Krampus = {
 		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
 		-- Worked out for somebody who runs across, aimed 6 to 10 degrees wrong: 100 % at 12 studs, 70 at 24, 60 at 32. A mouse, 3 degrees wrong: 99, 63, 41. Who turns round in time: 44 and 5, mouse 47 and 16
 		Touch = { Lock = 12, Turn = 25, Least = 0.5, Lead = 0.6, Pull = 0.5,
-			Square = false }, -- true: the square that says Hit, Miss or Too far (Client/Chain). Off until DevTools/ChainBench shows that it is right: 29 Dec 2026 it said Hit twice and missed
+			Square = true }, -- the square that says Hit, Miss or Too far (Client/Chain), measured with DevTools/ChainBench. false: only the brackets
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty

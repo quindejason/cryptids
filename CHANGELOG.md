@@ -3169,3 +3169,29 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ### 2026-12-30 15:05 ET | bradyf81's Claude (bot hunt) | `botwalls` into `main`, the survivor tutorial written down
 - `main` has the scripts of 786, the live version. No script changed with this.
 - New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.
+
+### 2026-12-30 15:14 ET | bradyf81's Claude (phones)
+**Brady's phone notes from version 786** (15:06 ET), branch `phone2` = `main` of 786 plus the open rest of `phone` (the entries from last night follow below). Run in Studio, see the end of this list.
+- **No button lights up or presses under a finger that slides over it.** One rule in `Client/View`: `began`, `over`, `sign`, `auto`; every place that listened to `MouseEnter` uses it. The prompt at the bottom and `View.plate` were pressed by a sliding finger too.
+- **"Hunt while you wait" is a red button** with a lip on the paper, with its key on a computer; it goes down when pressed. Only `go` in `Client/HuntUi`.
+- **Tap the thing itself:** a tap may last 0.55 s and wander 26 pixels (a blow and the skill checks stay at 0.32 s and 16). The thing under the finger counts, not only the nearest one with the prompt. In sight but too far: "Step closer to use it". In the lobby: chairs, notices, the glass, the typewriter.
+- **The pop-up button is a torn slip of paper** with ink and a red stamp "Tap" (`View.slip`), in rounds and in the lobby. There it stands clear of the hunt's button.
+- **Run in Studio, simulated iPhone 7 with touches, Krampus' map:** a finger drawn over the lobby's menu and over all round buttons, as survivor and as monster: nothing lit, nothing pressed (Roblox did send `MouseEnter` and `InputBegan` with state Change, that was the cause). Presses still work. A tap on a chair sat down on it, on a haystack hid in it, on the thing that was not the nearest used it, on one 18 studs away said "Step closer to use it"; a tap as the monster struck. No script errors.
+- **Not tested:** a real phone, two fingers at once, a gamepad, the notices, the glass and the typewriter by tap, the hunt itself behind the button (my copy had no `Game/Minds`).
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (phones)
+**The chain's square on phones is on, and the call-outs are clean.** Brady, 29 Dec 22:11: "give them an indicator of when the chain will hit and when it would miss", phones only.
+- **The first test was wrong, not only the square:** `WorkBench.still()` sends every loose bot 150 studs up. Never use it with `DevTools/ChainBench`.
+- **It says Hit only if the chain hits now and 0.14 s later** (`AHEAD` in `Client/Chain`): the server is a little ahead of the screen. Before that, people running sideways were promised hits that missed.
+- **Measured, `B.aim(.., { touch = true, steady = true, lead = 0.5 })`, 50 throws at bots, 49 counted:** right 44 times. "Hit" 36 times, 32 hit. "Miss" 13 times, 11 missed. All five wrong ones ran sideways; standing or running away it was always right. A stricter margin (`SLIM` 0.55) made "Hit" right 25 of 26 times, but 11 of its 29 "Miss" were hits, so it stays at 0.35.
+- **The throw itself is as before.** `Config`, Krampus, `Touch.Square = false` brings back the brackets alone.
+- **Call-outs on a phone:** the round buttons and the item line go away while they are open, only Call stays, which closes them.
+- **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7. No script errors. **Not tested:** a real phone with a real connection, real players who turn.
+### 2026-12-30 23:57 ET | bradyf81's Claude (phones)
+**The call-outs close as soon as something else has the screen.** On a small phone the wheel stayed on top of an open chest (found when 749 was checked).
+- **One question for all of it, `View.covered()`:** a chest, a task, the volume, a menu, Roblox's own menu, being caught, the ending. The wheel closes, and it doesn't open while one of them is there. It also closes when somebody goes into or out of a hiding place; calling from inside still works.
+- **The Wendigo's borrowed voices and the Skinwalker's choice of a face** ask the same.
+- Merged with `main` bb866af5 (version 749). **Run in Studio on an iPhone 7:** the wheel closes when a chest opens, when a task starts and when somebody goes into hiding, and does not open over a chest or a task. The chain's square once more on the newest state: right 23 of 23 throws (24 made, one never left his hand). No script errors. **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces.
+### 2026-12-30 07:05 ET | bradyf81's Claude (phones)
+- **Small phones:** the goal and the clock step aside while a chest or the call-outs are open (`Client/Hud`), and the climb button too while the call-outs are (`Client/Vault`). They lay over each other. Seen on an iPhone 7, all of it comes back, no script errors.
+- Merged with `step3` 709a498b (version 759).

@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Taps = require(script.Parent.Taps)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
@@ -182,7 +183,7 @@ View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 
 View.plate(eye, { Color = View.InkRed, Fill = View.InkRed, See = 0.88, Grow = -1 }) -- on a phone: red on the paper
 local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
 for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
-	eye[name]:Connect(function()
+	View.sign(eye, name):Connect(function()
 		TweenService:Create(eyeNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
 	end)
 end
@@ -366,17 +367,16 @@ local Thumbs = {
 -- Prompts
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
-View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
-local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
-View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
-View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
+local promptShade = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
+View.shade(promptShade, "Soft")
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-local _, setPromptKey = View.key(promptRow, 32, {})
+local promptCap, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
 list(promptWords, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local promptText = View.say(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
 local promptObject = View.tag(promptWords, 16, { Size = UDim2.fromOffset(0, 17), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.3, LayoutOrder = 1 })
+View.slip(promptButton, { promptText, promptObject }, { View.Ink, View.InkRed }, { promptShade })
 local promptBar, promptFill = View.bar(promptButton, UDim2.new(0.5, -110, 0, 64), UDim2.fromOffset(220, 3), View.Bone)
 local current, holdStart
 
@@ -402,6 +402,9 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 end)
 local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
+	if not View.began(input) then -- a finger that walks or looks round came over it
+		return
+	end
 	local own = View.leave or View.pull
 	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
 		own.go()
@@ -435,10 +438,14 @@ local function promptFits()
 		sizes:SetAttribute("Least", least)
 		View.rescale()
 	end
-	promptPlate.Visible = touch
+	if touch then -- a red stamp on the slip
+		promptCap.BackgroundColor3, promptCap.BackgroundTransparency = View.InkRed, 0.05
+	else
+		promptCap.BackgroundColor3 = View.Black
+	end
 	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
 	local scale = sizes.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 116, 230, 520) or 520
 	local x, y = room.X / 2, 0.79
 	if touch then
 		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)
@@ -494,7 +501,7 @@ local function showPrompt()
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
 	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
-	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptFill.BackgroundColor3 = View.touch() and (begun > 0 and Color3.fromRGB(46, 112, 84) or View.InkRed) or begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
 	local fraction = 0
@@ -520,6 +527,9 @@ end
 CollectionService:GetInstanceAddedSignal("Item"):Connect(glint)
 
 local announceUntil, hintUntil = 0, 0
+Taps.far = function() -- a finger on something that is too far away
+	Hud.hint("Step closer to use it")
+end
 function Hud.announce(text)
 	announce.Text = text
 	announceUntil = os.clock() + 4.5
@@ -603,6 +613,7 @@ local function setTool(name, shown, text, o)
 		end
 	end
 	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
+		and not (View.calling and name ~= "Call" and name ~= "Ability") -- the call-outs lie over them. The one that opened it closes it
 	lights(b, o.on == true)
 	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
 	if hint or b.hint then
@@ -707,6 +718,9 @@ function Hud.step(dt)
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
 	showCase = showCase and not View.apart -- a hunt while one waits has neither tasks to count nor a clock (Client/HuntUi)
+	if View.touch() and workspace.CurrentCamera.ViewportSize.Y < 520 and (View.searching or View.calling) then -- a phone: an open chest and the call-outs lay over these words and the clock
+		showCase = false
+	end
 	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
