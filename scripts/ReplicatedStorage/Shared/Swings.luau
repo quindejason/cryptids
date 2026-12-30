@@ -333,13 +333,17 @@ local function past(root, v)
 	front.FilterDescendantsInstances, front.CollisionGroup = { root.Parent }, hull.CollisionGroup
 	local foot = ground(root) + Config.Hop.Step + 0.15 -- what is lower than a step it walks over
 	local high = math.max(1, hull.Position.Y + hull.Size.Y / 2 - foot)
-	local wide = math.min(hull.Size.X, hull.Size.Z) * 0.9
+	-- A blockcast doesn't see what it touches when it begins. The monster is round there (Game/Actors, shins), and a box nearly as wide had its corners inside a fence he ran along: so the fence
+	-- wasn't there, the push went into it, and the only way left was up and over (Brady, 30 Dec 2026: "running alongside a fence an i attack, as el silbon i can hop over"). Now the corners
+	-- of a thin slab go out from his middle
+	local round = math.min(hull.Size.X, hull.Size.Z) / 2
+	local wide = round * 1.3
 	for _ = 1, 2 do -- twice: a corner has two sides
 		if v.Magnitude < 0.1 then
 			return Vector3.zero
 		end
 		local at = Vector3.new(root.Position.X, foot + high / 2, root.Position.Z)
-		local hit = workspace:Blockcast(CFrame.lookAlong(at, v.Unit), Vector3.new(wide, high, wide), v.Unit * (v.Magnitude * 0.06 + 0.5), front)
+		local hit = workspace:Blockcast(CFrame.lookAlong(at, v.Unit), Vector3.new(wide, high, 0.2), v.Unit * (round + v.Magnitude * 0.06 + 0.35), front)
 		local who = hit and hit.Instance:FindFirstAncestorOfClass("Model")
 		local side = hit and flat(hit.Normal)
 		if not hit or hit.Normal.Y > 0.7 or side.Magnitude < 0.01 or who and who:FindFirstChildOfClass("Humanoid") then
@@ -370,8 +374,15 @@ RunService.PostSimulation:Connect(function()
 		local root, v = force.Parent, nil
 		if root then
 			v = root.AssemblyLinearVelocity
-			if v.Y > RISE then
-				root.AssemblyLinearVelocity = Vector3.new(v.X, RISE, v.Z)
+			local most = RISE
+			if v.Y > 0 then -- higher than a step he never gets by it: whatever is under him by then is a fence, not a stair
+				front.FilterDescendantsInstances = { root.Parent }
+				local soles = ground(root)
+				local under = workspace:Raycast(root.Position, Vector3.new(0, soles - root.Position.Y - Config.Hop.Step - 0.3, 0), front)
+				most = under and RISE or 0
+			end
+			if v.Y > most then
+				root.AssemblyLinearVelocity = Vector3.new(v.X, most, v.Z)
 			end
 		end
 		if os.clock() > over then

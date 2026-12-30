@@ -138,7 +138,7 @@ for i, id in list do
 			draw()
 		end
 	end
-	b.MouseEnter:Connect(hover(true))
+	View.over(b):Connect(hover(true))
 	b.MouseLeave:Connect(hover(false))
 	b.SelectionGained:Connect(hover(true))
 	b.SelectionLost:Connect(hover(false))

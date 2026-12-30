@@ -110,14 +110,16 @@ Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
 -- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), or it heard them (Knows seconds).
--- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+-- Dragging out does no harm, but whoever reacts gets the hit: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor staggers, at Pace of their speed,
+-- and can't climb, hide or throw anything. (Brady, 30 Dec 2026, 14:17 ET: "its a good way to escape the monster by hiding when its right behind u and then letting it drag u out and running away, so it
+-- should be way harder to get away after getting dragged out". And 14:21 ET: "make the player stagger 1.5 but make the monster be able to hit again after 1s". All from the moment it lets go of them, Drag.Hit. Until then 1.4, 1.2 and 0.4.)
 -- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
 -- see a hider at all, in no place (Client/Unseen). Long: after so many seconds they have to come out. Warn: so many before that they are told. Fades: outside, the time runs
 -- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it. Whoever had to come out can't hide anywhere until all of it has run back
 -- (Brady, 29 Dec 2026, 17:25 ET: "after 7 seconds ur forced out of the hiding spot and u can't hide again until it resets like before, but instead of js being visible u should get forced out").
 -- 25 / 16: all of it is back after 16 s (Brady, 29 Dec 2026, 18:50 ET: "Lower the can't hide Time to 16s"; 25 s before)
 -- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 25 / 16, Far = 30, Front = 0.5,
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1, Slow = 0, Stumble = 1.5, Pace = 0.12, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 25 / 16, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
@@ -240,8 +242,7 @@ end
 -- just try it"): After seconds without trying a task, and Unseen seconds out of his sight. Warn seconds before that one line says so ("Give them a 20s warning"), and nobody is given away without having had
 -- all of them. Then he hears and sees roughly where they are (Rough studs beside it), again every Every seconds until they try one. On = 0: off. The same for everybody, also for the last one alive
 Config.Stall = { On = 1, After = 60, Unseen = 30, Warn = 20, Every = 15, Rough = 24 }
--- One ability is never used right after the other: so many seconds are always in between
-Config.Apart = 8
+-- Using one ability never makes the other one wait (Brady, 30 Dec 2026, 14:14 ET: "does using one ability start a cooldown for the other? if so scrap that"). Until then 8 seconds in between
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
 -- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
@@ -263,7 +264,7 @@ function Config.group(what, survivors, id)
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
 -- How long his abilities rest, by survivors at the start: Cooldown is the wait with FIVE, Group.Rest does the rest. One list for all monsters, none has its own any more.
--- Server, button and case file all ask here. Two abilities are never closer than Config.Apart.
+-- Server, button and case file all ask here.
 function Config.rest(id, seconds, survivors)
 	local list = Config.Group.Rest
 	return seconds * list[math.clamp(survivors or 5, 1, #list)]
@@ -420,7 +421,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- People whose lamp is off, once their eyes are used to it: Dark = how much the picture opens, Moon = moon and sky times, Near = light around them, Soft = less contrast, and
 -- Shape = a little moonlight on the monster. Far: from the first number on a monster sees somebody only darkly, at the second not at all; people see its shape as far. Lit: with a
 -- lamp that burns they are seen so many times as far (Client/Far)
-Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
+Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4, Lift = { Light = 1, Far = { 45, 75 } } } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 
@@ -519,7 +520,8 @@ Config.OnlyPlaytest = false -- all of Ready since the evening of 28 Dec 2026 (Br
 -- Hunt while you wait (Game/Hunt, plan/BOT-HUNT.md). Monsters: whose maps have a piece for it. As: speeds and waits as against so many survivors. Next: seconds until the next survivor is out there.
 -- Sides, Monsters: what may be chosen. "Survivor" and the other monsters (Wendigo, Krampus, Yeti, Bigfoot) are written but not tested: put them in once they are. Tell: so many seconds before a round is drawn they are told that it starts. Pay: Evidence for each catch, escape or piece of work, Most: in one visit, so nobody hunts bots instead of playing. Back: so many seconds before a round is drawn everybody is back in the hall,
 -- Least: with fewer left none begins. Skill: how good the bot is at first, at the most, and more after each success (0 to 1). Brady, 30 Dec 2026: "a fun sandbox .. not frustrating or too difficult"
-Config.HuntWait = { Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
+-- School: the survivor's tutorial (Game/School). false: nobody is offered it, F2 in Studio still starts it. Back on when crouch, task, flare and the way out have been played (plan/HANDOFF-BOTS.md, part 7)
+Config.HuntWait = { School = false, Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
 
 function Config.pool(here) -- here = the F2 menu's choice on this server
 	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
@@ -615,10 +617,10 @@ Config.Cryptids = {
 		-- Gap (Brady, the same day at 14:31: "his scent ability is broken cuz he sees like every other foot print of ppl so he can js follow those to see the path they took, make the footprints he
 		-- can see more sparse so that he cant track someone unless he uses scent"): two prints together, and then none of theirs for Near and by chance 25 to 80 studs more along their way. And no
 		-- two pairs, whoever left them, lie closer to each other than Near + Clear: from one he never sees the next. Until then a pair stood every 18 studs
-		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
+		-- Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
 		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
-			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",
@@ -752,10 +754,10 @@ Config.Cryptids.Krampus = {
 		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
 		-- Worked out for somebody who runs across, aimed 6 to 10 degrees wrong: 100 % at 12 studs, 70 at 24, 60 at 32. A mouse, 3 degrees wrong: 99, 63, 41. Who turns round in time: 44 and 5, mouse 47 and 16
 		Touch = { Lock = 12, Turn = 25, Least = 0.5, Lead = 0.6, Pull = 0.5,
-			Square = false }, -- true: the square that says Hit, Miss or Too far (Client/Chain). Off until DevTools/ChainBench shows that it is right: 29 Dec 2026 it said Hit twice and missed
+			Square = true }, -- the square that says Hit, Miss or Too far (Client/Chain), measured with DevTools/ChainBench. false: only the brackets
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",

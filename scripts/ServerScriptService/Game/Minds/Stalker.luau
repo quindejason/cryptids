@@ -1,5 +1,5 @@
 --[[ The monster that hunts a waiting player (plan/BOT-HUNT.md). It knows what it sees and hears, nothing else.
-       Stalker.run(actor, kit, survivor, { skill, inside, at, r, gone })
+       Stalker.run(actor, kit, survivor, { skill, inside, at, r, gone, told })   told() = where they are, only for the tutorial (Game/School): there he always comes
      Moods (actor.mood):
        roam    from one place where somebody might be to the next, looks about when it gets there
        check   heard something: goes there, not to the exact spot, and listens
@@ -34,7 +34,7 @@ function Stalker.run(a, kit, s, o)
 	a.legs2, a.senses = legs, senses
 	local mood, since, now = "roam", os.clock(), os.clock()
 	local goal, pause, glance, nextLook, strike, spots = nil, 0, nil, 0, 0, nil
-	local restUntil, lazy = 0, 0
+	local restUntil, lazy, toldAt = 0, 0, 0
 
 	local function become(name)
 		if mood ~= name then
@@ -57,6 +57,13 @@ function Stalker.run(a, kit, s, o)
 		legs:look(glance and now < glance[2] and glance[1] or nil)
 	end
 	local function aware()
+		if o.told and not senses.seen and now > toldAt then
+			toldAt = now + 2
+			senses.last = { at = o.told(), going = Vector3.zero, when = now, sure = "heard" }
+			become("check")
+			goal = senses.last.at
+			return true
+		end
 		if senses.seen and now > restUntil then
 			strike = now + between(0.35, 0.8) * (1.4 - 0.7 * skill)
 			become("chase")
@@ -113,7 +120,7 @@ function Stalker.run(a, kit, s, o)
 			return
 		end
 		legs:halt()
-		pause = now + between(1, 2)
+		pause = now + between(0.6, 1.3)
 		become("search")
 	end
 	function moods.chase()
@@ -166,6 +173,12 @@ function Stalker.run(a, kit, s, o)
 			if rng:NextNumber() < 0.3 * (1 - skill) then -- winded: a new player gets a few steps
 				pause = now + 0.8
 			end
+		elseif id == "ElSilbon" and senses.seen and gap > 11 and gap < 26 and now - since > 2.5 and rng:NextNumber() < 0.01 + 0.02 * skill and Combat.freeWay(a, last.at) then
+			legs:halt() -- the chilling whistle goes straight ahead. A step aside in time and it misses
+			legs.heading = (last.at + last.going * (0.25 * skill) - a.root.Position) * FLAT
+			a.root.CFrame = CFrame.lookAlong(a.root.Position, legs.heading)
+			a.chills = s -- Game/Chill leads the target, more or less
+			Combat.second(a)
 		elseif senses.seen and gap > 14 and gap < 34 and now - since > 2.5 and rng:NextNumber() < 0.012 + 0.02 * skill and id ~= "ElSilbon" and id ~= "Double" then
 			legs.heading = (last.at - a.root.Position) * FLAT
 			a.root.CFrame = CFrame.lookAlong(a.root.Position, legs.heading)
@@ -185,7 +198,9 @@ function Stalker.run(a, kit, s, o)
 			spots = {}
 			local last = senses.last
 			if last then
-				table.insert(spots, last.at)
+				if flat(last.at, a.root.Position) > 8 then -- it stood there a moment ago already: twice in the same place looked like a machine that stopped
+					table.insert(spots, last.at)
+				end
 				if last.going.Magnitude > 4 then
 					local on = floor(last.at + last.going.Unit * between(14, 26))
 					if on and o.inside(on) then
@@ -221,7 +236,7 @@ function Stalker.run(a, kit, s, o)
 		if legs:near(6) or legs.lost and now - legs.at > 0.4 then
 			legs:halt()
 			table.remove(spots, 1)
-			pause = now + between(1, 2.4) -- stands and listens: their breath gives them away (Game/Breath)
+			pause = now + between(0.6, 1.5) -- stands and listens: their breath gives them away (Game/Breath)
 		end
 	end
 

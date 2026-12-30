@@ -273,9 +273,35 @@ end
 -- The first of two hits.
 local Birch = { Krampus = 1.4 } -- who strikes with twigs: a higher, thinner swish (how much faster), and a crack where it lands
 local dull = 0 -- until then my ears ring
+-- The first hunt, against a bot: what my sack touches on my screen is hit there and then. The server says the same a moment later, and then this part isn't shown twice (Brady, 30 Dec 2026: "the hits
+-- are delayed and don't look like they hit at the proper time"). The rule is the server's own (Game/Combat, finish)
+local struckAt = setmetatable({}, { __mode = "k" })
+local function touched(monster, victim)
+	local a, b = rootOf(monster), rootOf(victim)
+	if not (a and b) or victim:GetAttribute("BeingKilled") then
+		return
+	end
+	local to = (b.Position - a.Position) * Vector3.new(1, 0, 1)
+	if to.Magnitude > 10.5 or to.Magnitude > 4.5 and to.Unit:Dot(a.CFrame.LookVector) < 0.25 then
+		return
+	end
+	local id = monster:GetAttribute("CryptidId")
+	local n = Impact.of(id)
+	struckAt[victim] = os.clock()
+	Bodies.hit(victim, id, to.Unit)
+	Bodies.halt(monster, n.stop, n.power)
+	Hud.hit()
+	landed(Weighs[id] or "Claws")
+end
 function On.Hurt(monster, victim, dir)
 	local id = monster:GetAttribute("CryptidId")
 	local n, room = Impact.of(id), 0
+	if mine(monster) and os.clock() - (struckAt[victim] or -9) < 0.8 then
+		task.delay(0.05, scream, victim, 0.6, 140)
+		Swings.stop()
+		Hud.hint("Hurt. Catch them once more")
+		return
+	end
 	if rootOf(victim) then
 		dir = dir or (victim.PrimaryPart.Position - monster:GetPivot().Position).Unit
 		room = Bodies.hit(victim, id, dir)
@@ -449,8 +475,8 @@ function On.Killed(victim, name)
 		task.delay(0.8, boast, at)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
-	if not mine(victim) then
-		Hud.announce(name .. " is missing")
+	if not mine(victim) and not View.State:GetAttribute("First") then -- in the tutorial it stood right over him while the camera drew back
+		Hud.announce((name or "Someone") .. " is missing") -- no name: the Skinwalker may be walking about as them (Combat.tell)
 	end
 end
 
@@ -913,7 +939,7 @@ function On.Ripped(monster, victim, part, o)
 		Sounds.at("BodyFall", rootOf(victim), 0.5, 60, 1.3)
 		burst(o.out.Position - Vector3.new(0, 2.6, 0), 0.25)
 		if way.Magnitude > 0.2 then
-			Bodies.hit(victim, nil, way.Unit)
+			Bodies.hit(victim, "Dragged", way.Unit)
 		end
 	end
 end
@@ -1276,6 +1302,7 @@ function On.Closing(id, how)
 end
 
 Effects.blast = On.Blast -- the Yeti's film uses the same one
+Effects.touched = touched
 function Effects.swing(monster, low) -- my own, at the click (Client/Controls)
 	On.Swing(monster, low, true)
 end

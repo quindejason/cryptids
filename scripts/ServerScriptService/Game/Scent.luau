@@ -14,7 +14,7 @@
        Scent.new(kit)             at the start of a round (Scenarios/Bigfoot): from then on it remembers where they walk
        Scent.can(c)               may he now?
        Scent.use(c, color, id)    the key, and which print he looks at. Once begun it goes through. true = he has begun
-     Attribute SecondReadyAt of his body: when he can do it again, like AbilityReadyAt. It and the slam are never used right after each other (Second.Apart).
+     Attribute SecondReadyAt of his body: when he can do it again, like AbilityReadyAt. It and the slam don't wait for each other (Brady, 30 Dec 2026).
      Until 29 Dec 2026 a sniff showed every print of the last 15 seconds on the whole map. Numbers: Config.Cryptids.Bigfoot.Second. ]]
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -277,7 +277,6 @@ function Scent.use(c, color, id)
 		else
 			ready(c, "SecondReadyAt", "secondAt", now + Config.rest("Bigfoot", S.Cooldown, State:GetAttribute("Survivors")))
 		end
-		ready(c, "AbilityReadyAt", "abilityAt", now + S.Apart)
 	end)
 	return true
 end

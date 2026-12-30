@@ -39,7 +39,7 @@ function Menu.word(parent, size, props, pressed)
 		line.Visible = not plate.Visible
 	end)
 	line.Visible = not plate.Visible
-	b.MouseEnter:Connect(function()
+	View.over(b):Connect(function()
 		TweenService:Create(line, TweenInfo.new(0.12), { Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.1 }):Play()
 	end)
 	b.MouseLeave:Connect(function()
@@ -90,7 +90,7 @@ function Menu.sheet(title)
 	local close = View.make("TextButton", { Name = "Close", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 12), Size = UDim2.fromOffset(72, 72) }, sheet.page)
 	local cross = View.text(close, 36, { Size = UDim2.fromScale(1, 1), Text = "X", TextWrapped = false, TextTransparency = 0.15 })
 	for name, clear in { MouseEnter = 0, MouseLeave = 0.15, SelectionGained = 0, SelectionLost = 0.15 } do
-		close[name]:Connect(function()
+		View.sign(close, name):Connect(function()
 			cross.TextTransparency = clear
 		end)
 	end

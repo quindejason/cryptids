@@ -11,7 +11,7 @@
          - it heard them breathe
        Nobody stays longer than Config.Hide.Long: then they have to come out, and can't hide anywhere until their time has run back (a.barred: the clock until which; Brady, 29 Dec 2026, 17:25 ET). The time
        adds up over all places and runs back outside (a.stayed). They are warned (OutAt, Client/Warn), and afterwards told how long it takes (HideAt, Client/Hud).
-       Dragging them out: right at the place and turned to it, and only once it knows, it gets a prompt. So neither the prompt nor anything else gives somebody away.
+       Dragging them out: right at the place, from whatever side (Game/Pull; Brady, 30 Dec 2026), and only once it knows, it gets a prompt. So neither the prompt nor anything else gives somebody away.
        It does no harm: the monster has to strike afterwards, and can't for a moment, so there is a chance to run. Nobody can go back into the same place right away.
        A bot has no eyes and ears: it knows by the same two ways, and goes there when it does.
      On the hider's body: Hiding = the kind, HideEye, Shown, OutAt. On the place: Quiet = its door shows the monster no crack. HeardUntil, FoundUntil (server time, Client/Warn). The camera and the way out are Client/Hides. ]]
@@ -24,6 +24,7 @@ local Between = require(ReplicatedStorage.Shared.Between)
 local Breath = require(script.Parent.Breath)
 local Ward = require(script.Parent.Ward)
 local Drag = require(ReplicatedStorage.Shared.Drag)
+local Pull = require(script.Parent.Pull)
 local Large = require(ReplicatedStorage.Shared.Large)
 local Effect = require(script.Parent.World).Effect
 local State = require(script.Parent.World).State
@@ -68,7 +69,7 @@ function Hides.new(kit)
 				action = "Hide", object = h.name, hold = 0.2, range = range, off = off, extra = true,
 				why = why,
 				can = function(a)
-					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
+					return not h.who and not a.barred and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained and not Actors.staggers(a)
 				end,
 				done = function(a)
 					self:enter(h, a)
@@ -216,6 +217,9 @@ function Hides:enter(h, a)
 	end
 	a.stayed = a.stayed or 0
 	show(h, now < h.known)
+	if now >= h.known then -- marked by his count or his list on the way in: he sees nothing of them in there, and neither screen says he does
+		a.char:SetAttribute("SeenUntil", nil)
+	end
 	a.char:SetAttribute("OutAt", workspace:GetServerTimeNow() + H.Long - a.stayed)
 	door(h)
 	a.lit = a.char:GetAttribute("LightOn") == true
@@ -366,8 +370,18 @@ function Hides:hears(h, c, far)
 	return reach > 0 and math.abs(way.Y) < 12 and (way * Vector3.new(1, 0, 1)).Magnitude < reach + math.min(h.part.Size.X, h.part.Size.Z) / 2, reach
 end
 
--- Right at the place and turned to it, in front of the gap or wherever it can reach in.
+local function soles(c)
+	return c.root.Position.Y - c.root.Size.Y / 2 - c.hum.HipHeight
+end
+-- Right at the place, on whatever side of it, with nothing else in between. A player only has to look at it: the prompt is there as long as its point is on their screen. A bot turns to it.
 function Hides:reaches(h, c, near)
+	local here = c.root.Position
+	if c.player and Pull.reaches(h.part, here, soles(c), near, Combat.solid()) then
+		local edge = Pull.side(h.part, here)
+		if not Between.window(here, edge + (here - edge) * 0.15, Combat.solid()) then
+			return true
+		end
+	end
 	local way, look = (h.part.Position - c.root.Position) * Vector3.new(1, 0, 1), c.root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if way.Magnitude > 2 and look.Magnitude > 0.05 and way.Unit:Dot(look.Unit) < 0.4 then
 		return false
@@ -381,6 +395,11 @@ end
 
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
 local SLIDE = 3.2
+local ROUND = 26 -- studs per second on its way round the place to the gap, if it stood behind it or beside it
+local RIM = { Thicket = true, Stilts = true, Under = true, Truck = true, Jar = true, Maize = true, Well = true, Canoe = true, Hay = true, Log = true, HuntStand = true } -- no walls round them, or open at the top: they come out on its side
+local function gap(h) -- the side they come out on otherwise
+	return flatLook(h.part:GetAttribute("Eye"))
+end
 -- What lies over somebody in a low place, a bed or a bunk: how far out its edge is. nil: nothing over them
 local function edge(inside, near)
 	local above = Combat.cast(inside, Vector3.new(0, 3, 0))
@@ -405,7 +424,7 @@ end
 function Hides:ways(h, c, a)
 	local here, inside = c.root.Position, a.root.CFrame
 	local off = (here - inside.Position) * Vector3.new(1, 0, 1)
-	local out = OPEN[h.kind] and (off.Magnitude > 0.5 and off.Unit or flatLook(h.part:GetAttribute("Eye"))) or flatLook(h.part:GetAttribute("Eye"))
+	local out = RIM[h.kind] and off.Magnitude > 0.5 and off.Unit or gap(h)
 	local goal = Vector3.new(inside.X, here.Y, inside.Z) + out * Drag.Reach
 	local move = goal - here
 	if move.Magnitude > SLIDE then
@@ -469,16 +488,27 @@ function Hides:rip(h, c)
 	if not a or not a.alive or a.beingKilled or h.pulled then
 		return false
 	end
-	local o = self:ways(h, c, a)
+	local here = c.root.Position
+	local off, goes = (here - h.part.Position) * Vector3.new(1, 0, 1), nil
+	if not RIM[h.kind] and off.Magnitude > 0.5 and off.Unit:Dot(gap(h)) < 0.64 then -- from behind: round to the gap first, or they came out through the wall
+		goes = Pull.round(h.part, here, gap(h), function(from, to)
+			return stands(c, from, to)
+		end)
+	end
+	local far, was = 0, here
+	for _, p in goes or {} do
+		far += (p - was).Magnitude
+		was = p
+	end
+	local walks = far / ROUND
 	h.pulled, a.pulled = c, true
 	a.seenAt, a.lostUntil = now, 0 -- found, not lost
 	a.char:SetAttribute("LostUntil", nil)
 	c.root.Anchored = true
 	c.char:SetAttribute("Dragging", true)
 	a.char:SetAttribute("Pulled", true) -- no more hints about breathing on their screen
-	Combat.still(c, now + Drag.Hit + H.Rest)
+	Combat.still(c, now + walks + Drag.Hit + H.Rest)
 	Combat.chased(a, 0)
-	Effect:FireAllClients("Ripped", c.char, a.char, h.part, o)
 	local function over(saved)
 		c.char:SetAttribute("Dragging", nil)
 		c.root.Anchored = false
@@ -492,6 +522,27 @@ function Hides:rip(h, c)
 	local function lost() -- the round is over, one of them is gone, or it was hit
 		return h.who ~= a or not a.alive or not a.char.Parent or not c.alive or not c.char.Parent
 	end
+	if goes then
+		local from = here
+		for _, to in goes do
+			local long, t = math.max((to - from).Magnitude / ROUND, 0.01), 0
+			while t < 1 do
+				t = math.min(1, t + task.wait() / long)
+				if h.pulled ~= c then
+					return true
+				elseif lost() or c.stunnedUntil > os.clock() then
+					over(true)
+					return true
+				end
+				local at = from:Lerp(to, t)
+				local look = (h.part.Position - at) * Vector3.new(1, 0, 1)
+				c.root.CFrame = look.Magnitude > 0.1 and CFrame.lookAlong(at, look.Unit) or CFrame.new(at) * c.root.CFrame.Rotation
+			end
+			from = to
+		end
+	end
+	local o = self:ways(h, c, a)
+	Effect:FireAllClients("Ripped", c.char, a.char, h.part, o)
 	task.delay(Drag.Brace, function()
 		if h.pulled == c and not lost() then
 			c.root.CFrame = o.near
@@ -517,7 +568,8 @@ function Hides:rip(h, c)
 		end
 		c.root.CFrame = o.back
 		self:leave(a, o.out)
-		a.slowUntil = math.max(a.slowUntil or 0, os.clock() + H.Stumble)
+		a.staggers = os.clock() + H.Stumble
+		a.char:SetAttribute("Staggers", workspace:GetServerTimeNow() + H.Stumble) -- no climbing (Client/Vault)
 		c.slowMissUntil = math.max(c.slowMissUntil or 0, os.clock() + H.Slow)
 	end)
 	return true

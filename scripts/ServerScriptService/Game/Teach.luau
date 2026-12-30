@@ -11,7 +11,7 @@ local Save = require(script.Parent.Save)
 local GAP, MOST = 3, 9
 
 local Teach = {}
-local known = { Used = true, Cards = true, Hunt = true } -- Cards: the cards of the first visit were closed or seen to the end (Client/Cards). Hunt: their first hunt against a bot, which teaches (Game/Hunt)
+local known = { Used = true, Cards = true, Hunt = true, Flee = true } -- Cards: the cards of the first visit were closed or seen to the end (Client/Cards). Hunt: their first hunt against a bot, which teaches (Game/Hunt)
 for _, row in Lessons.Rows do
 	known[row.Id] = true
 end

@@ -15,6 +15,7 @@ local studio = RunService:IsStudio()
 local Config = require(ReplicatedStorage.Shared.Config)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Arena = require(script.Parent.Arena)
+local School = require(script.Parent.School)
 local Game = script.Parent
 local H = Config.HuntWait
 
@@ -25,7 +26,7 @@ local of = {} -- player -> hunt
 local done = {} -- player -> { Cryptid = catches, Survivor = escapes, paid = Evidence this visit }
 local rng = Random.new()
 local SILENT = { "Purse", "Tally", "Odds", "Dev", "Idle", "Save", "Shop", "Hall", "Choice", "Skip", "Stages", "Vote", "Stall", "Teach", "Pay", "Chance", "Boards", "Everywhere", "Flood" }
-local OUT = { Round = true, Hunt = true, Arena = true }
+local OUT = { Round = true, Hunt = true, Arena = true, School = true }
 
 -- The work on each map a survivor can do by themselves: parts called so, and how it is offered
 local WORK = {
@@ -55,6 +56,7 @@ local function world()
 		w[name] = require(folder[name])
 	end
 	w.Bots.vaulted = w.Actions.Vault
+	w.Legs = require(folder.Minds.Legs)
 	w.Prey, w.Stalker, w.Lure = require(folder.Minds.Prey), require(folder.Minds.Stalker), require(folder.Minds.Lure)
 	table.insert(worlds, w)
 	return w
@@ -129,6 +131,9 @@ local function wear(player, body)
 end
 
 local function pay(h, what)
+	if h.first then -- a tutorial can be played again as often as one likes (the Help menu)
+		return
+	end
 	local d = done[h.player]
 	d[h.side] += 1
 	local give = math.min(H.Pay, H.Most - d.paid)
@@ -147,7 +152,7 @@ local function skill(h) -- rises gently, and never far
 end
 
 -- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
--- on one. As a survivor nothing hunts them until they can run, climb and hide. The words: Client/HuntUi, by the name in State "Lesson"
+-- on one. The survivor's tutorial: Game/School. The words: Client/HuntUi, by the name in State "Lesson"
 local LONG = 40
 local TIRES = 16 -- seconds a first chase lasts before the survivor can't sprint any more
 local function tried(h, name, now, after) -- done once, and so many seconds to see what it did
@@ -158,30 +163,6 @@ local function tried(h, name, now, after) -- done once, and so many seconds to s
 	return h.tried[name] ~= nil and os.clock() - h.tried[name] > after
 end
 local LESSONS = {
-	Survivor = {
-		{ "Work", function(h)
-			return (h.did or 0) > 0
-		end },
-		{ "Run", function(h)
-			h.ran = (h.ran or 0) + (h.me.char:GetAttribute("Sprinting") and 0.1 or 0)
-			return h.ran > 1.2
-		end },
-		{ "Climb", function(h)
-			return h.me.overAt ~= nil
-		end },
-		{ "Hide", function(h)
-			return h.me.hidden ~= nil
-		end },
-		{ "Breath", function(h)
-			return h.me.holding ~= nil or not h.me.hidden
-		end },
-		{ "Away", function(h)
-			return h.away ~= nil
-		end, "Bot" },
-		{ "Flare", function(h)
-			return h.me.flares == 0
-		end },
-	},
 	-- Brady, 30 Dec 2026, 12:52 ET: "on ur screen when u spawn as el silbon each ability should be explained". First the three things he can do, each until it was tried and its effect was seen.
 	-- 14:12 ET, after he had played it: "i used my counting, and then i went and attacked the bot before even using chilling whistle". So each power comes when it is its turn (LOCKED below):
 	-- he counts, and she creeps a little so that there is somebody to be marked; he walks up to her; she runs, always just ahead of him (Minds/Lure), and only the whistle slows her down; then
@@ -252,6 +233,10 @@ local function whistle(h, lesson)
 end
 local bot
 local function teach(h, dt)
+	if h.school then
+		School.step(h, dt)
+		return
+	end
 	local list = h.first and LESSONS[h.side]
 	if not list then
 		return
@@ -274,15 +259,9 @@ local function teach(h, dt)
 	if l and (l[2](h) and h.stepFor > 1.5 or h.stepFor > LONG and l[3] ~= "Stays") then
 		h.step, h.stepFor = h.step + 1, 0
 		l = list[h.step]
-		if l and l[3] == "Bot" and not h.bot then
-			bot(h)
-		end
 		if (h.side == "Cryptid" and h.step == 4 or not l) and not h.taught then -- his powers were shown: that is not needed twice, even if a round takes him out now
 			h.taught = true
 			require(Game.Teach).learnt(h.player, "Hunt")
-		end
-		if not l and h.side ~= "Cryptid" then
-			h.first = false
 		end
 	end
 	h.w.World.State:SetAttribute("Lesson", l and l[1] or "")
@@ -417,13 +396,23 @@ local function drop(h, a, after) -- a body that is done with
 	end
 end
 
-local function work(h) -- something to do, for a survivor
+local function work(h, near) -- something to do, for a survivor. near: only the closest one (Game/School)
 	local W = WORK[h.id]
 	local kit = h.kit
 	h.jobs = 0
+	local list = {}
 	for i = 1, W and 9 or 0 do
-		local part = kit.props:FindFirstChild(W[1] .. i)
-		if part and h.jobs < 4 then
+		table.insert(list, kit.props:FindFirstChild(W[1] .. i))
+	end
+	if near then
+		table.sort(list, function(a, b)
+			return (a.Position - near).Magnitude < (b.Position - near).Magnitude
+		end)
+		list = { list[1] }
+		h.school.job = list[1]
+	end
+	for _, part in list do
+		if h.jobs < 4 then
 			h.jobs += 1
 			local clear = kit:marker(part, W[1], nil, W[1], true, { kind = "Task" })
 			local t
@@ -435,7 +424,7 @@ local function work(h) -- something to do, for a survivor
 					h.did = (h.did or 0) + 1
 					pay(h, "Work")
 				end
-				if h.jobs <= 0 then
+				if h.jobs <= 0 and not near then
 					h.again = true
 				end
 			end })
@@ -472,6 +461,13 @@ local function finish(h, why)
 	w.busy = false
 end
 
+local function got(h) -- the survivor's tutorial is done
+	require(Game.Teach).learnt(h.player, "Flee")
+	tell(h.player, "Got", { what = "Taught", n = 1 })
+	h.w.Combat.live = false
+	task.delay(4.5, finish, h, "Taught") -- so long the camera draws back and it gets dark (Client/KillCam)
+end
+
 local function begin(player, side, id, first)
 	local w = world()
 	w.busy = true
@@ -489,7 +485,7 @@ local function begin(player, side, id, first)
 	end
 	player:SetAttribute("Hunting", w.name) -- the screen goes dark and turns to this hunt
 	round.out(player)
-	h.arena = Arena.take(id)
+	h.arena = Arena.take(id, first == true and side == "Cryptid" and "Field" or nil)
 	if h.over then
 		if h.arena then
 			h.arena:free()
@@ -514,7 +510,7 @@ local function begin(player, side, id, first)
 	if h.over then
 		return
 	end
-	local from = spot(h, nil, 0, 0)
+	local from = h.arena.start or spot(h, nil, 0, 0)
 	if side == "Cryptid" then
 		h.me = addMonster(h, player, from)
 		wear(player, h.me.char)
@@ -528,18 +524,22 @@ local function begin(player, side, id, first)
 	end
 	player.ReplicationFocus = nil
 	w.Combat.chance = nil
-	work(h)
-	h.first = first == true and ((player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true or player:GetAttribute("Dev") == true) -- Dev: F2 > "Play the first hunt"
+	if side ~= "Survivor" or first ~= true then
+		work(h)
+	end
+	h.first = first == true -- a tutorial: at the first visit, from the Help menu, or F2 > "Play the first hunt"
 	State:SetAttribute("First", h.first or nil) -- the tutorial. Every other hunt is the sandbox: no scene, no lessons
 	local stalks = h.first and side == "Cryptid" and corn(h) or nil
-	if not (h.first and side == "Survivor") then
-		if stalks then -- it looks to where it has to go
+	if h.first and side == "Survivor" then
+		School.start(h, { spot = spot, monster = addMonster, work = work, place = round.place, drop = drop, away = got })
+	else
+		if stalks and not h.arena.start then -- it looks to where it has to go
 			local near = spot(h, stalks.Position, 42, 58).Position
 			round.place(h.me, CFrame.lookAt(near, Vector3.new(stalks.X, near.Y, stalks.Z)))
 		end
 		bot(h, stalks)
 	end
-	if side == "Survivor" then
+	if side == "Survivor" and not h.first then
 		h.me.flares = 1
 		h.me.char:SetAttribute("Flares", 1)
 	end
@@ -602,8 +602,18 @@ local function next_(h)
 		if h.first then -- "that's how you hunt", and back to the lobby, where the cards wait
 			tell(h.player, "Got", { what = "Taught", n = 1 })
 			require(Game.Tally).hunt(h.player, 3)
+			h.me.frozen, h.w.Combat.live = true, false -- he stands there with his sack while the camera leaves him (Client/KillCam)
 			drop(h, a, 7)
 			task.wait(4.5)
+			if not h.over and round.free(h.player) then -- "learn how to play as a survivor next?" (Brady, 30 Dec 2026, 14:59 ET). Play is a "Begin", Lobby a "Lobby" (Client/HuntUi)
+				h.w.Combat.live = false
+				h.me.frozen = true
+				h.w.World.State:SetAttribute("Phase", "Ask")
+				local by = os.clock() + (H.School and 25 or 0) -- no question while there is nothing to ask
+				while not h.over and not h.home and os.clock() < by do
+					task.wait(0.1)
+				end
+			end
 			finish(h, "Taught")
 			return
 		end
@@ -618,7 +628,7 @@ local function next_(h)
 end
 
 local function lost(h, now) -- a player who got away from it: told once each time
-	local s = h.side == "Survivor" and h.me
+	local s = h.side == "Survivor" and not h.first and h.me
 	if s and s.lostUntil and s.lostUntil > now and s.lostUntil ~= h.away then
 		h.away = s.lostUntil
 		pay(h, "Away")
@@ -671,6 +681,13 @@ function Hunt.start(r)
 			end
 			return
 		end
+		if what == "Lobby" then
+			local h = of[player]
+			if h then
+				h.home = true
+			end
+			return
+		end
 		if os.clock() - (askedAt[player] or 0) < 0.8 then
 			return
 		end
@@ -679,7 +696,7 @@ function Hunt.start(r)
 			require(Game.Tally).hunt(player, 1)
 		elseif what == "Leave" and of[player] then
 			finish(of[player], "Left")
-		elseif what == "Begin" and table.find(H.Sides, side) and table.find(H.Monsters, id) then
+		elseif what == "Begin" and (table.find(H.Sides, side) or first == true and (side == "Survivor" and (H.School or game:GetService("RunService"):IsStudio()) or side == "Cryptid")) and table.find(H.Monsters, id) then
 			if of[player] and of[player].me then -- another monster, or the other side
 				finish(of[player], "Again")
 				task.wait(0.3)

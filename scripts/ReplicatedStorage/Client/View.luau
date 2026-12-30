@@ -90,6 +90,13 @@ function View.smoked()
 	return c and math.clamp(((c:GetAttribute("Smoked") or 0) - workspace:GetServerTimeNow()) / 1.2, 0, 1) or 0
 end
 
+-- Is this one shown to me through walls right now (SeenUntil: the count, the list, a light)? One question for the outline, the sign at the edge and the number he reads while he counts, so that they
+-- always agree (Brady, 30 Dec 2026: "sometimes it says one marked when counting but no one is marked"). Not somebody in a hiding place it doesn't know of: there is nothing to be seen there
+function View.marked(a)
+	return a:GetAttribute("Alive") == true and (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and not a:GetAttribute("Rest")
+		and not (a:GetAttribute("Hiding") and not a:GetAttribute("Shown")) and View.smoked() < 0.3
+end
+
 function View.alive()
 	local c = View.player.Character
 	return c ~= nil and c:GetAttribute("Alive") == true
@@ -110,6 +117,14 @@ end
 
 function View.playing()
 	return View.hunting() and View.alive() and not View.out()
+end
+
+-- Something else has the screen or the hands: a chest, a task, a menu, being caught. Then the call-outs and the choice of a face close by themselves and don't open (Client/Calls,
+-- Client/Faces). On a small phone the wheel stayed on top of an open chest (30 Dec 2026)
+function View.covered()
+	local c = View.char()
+	return View.searching == true or View.tapping ~= nil or View.menu == true or View.volume == true or View.away ~= nil or GuiService.MenuIsOpen or View.State:GetAttribute("Ending") == true
+		or c ~= nil and (c:GetAttribute("BeingKilled") or c:GetAttribute("Killing") or View.touch() and c:GetAttribute("ChainLeft")) and true or false
 end
 
 -- How far a noise of the survivors carries on this screen (Config.Noise.Ear). where: a part or a position. With it, large things between here and there take their share (Shared/Large):
@@ -216,10 +231,88 @@ function View.touch()
 	return UserInputService.PreferredInput == Enum.PreferredInput.Touch or View.player:GetAttribute("AsTouch") == true -- AsTouch: to look at the phone screen in Studio
 end
 
+---------------------------------------------------------------- fingers on buttons
+-- Only a touch that BEGINS on a button is meant for it. Roblox also tells every button a finger slides over about it (MouseEnter, AutoButtonColor, and InputBegan with the state
+-- Change), so walking and looking round lit up buttons and pressed the one at the bottom (Brady, 30 Dec 2026). Never connect MouseEnter or read InputBegan of a button without these.
+local fingers = {} -- [touch] = where it began
+UserInputService.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		fingers[input] = Vector2.new(input.Position.X, input.Position.Y)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	fingers[input] = nil
+end)
+function View.began(input) -- for InputBegan of a button: a press, not a finger that came sliding
+	return input.UserInputType ~= Enum.UserInputType.Touch or input.UserInputState == Enum.UserInputState.Begin
+end
+function View.meant(button) -- is a finger down that began on it? Always with a mouse or a gamepad
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
+		return true
+	end
+	local p, size = button.AbsolutePosition, button.AbsoluteSize
+	for _, at in fingers do
+		if at.X >= p.X and at.Y >= p.Y and at.X <= p.X + size.X and at.Y <= p.Y + size.Y then
+			return true
+		end
+	end
+	return false
+end
+function View.over(button) -- in place of button.MouseEnter
+	return { Connect = function(_, fn)
+		return button.MouseEnter:Connect(function(...)
+			if View.meant(button) then
+				fn(...)
+			end
+		end)
+	end }
+end
+function View.sign(button, name) -- in place of button[name], for lists of signals
+	return name == "MouseEnter" and View.over(button) or button[name]
+end
+-- In place of AutoButtonColor: with a mouse Roblox does it, on a touch screen a light lies over the button for as long as the finger that began on it is down
+function View.auto(button, on)
+	button:SetAttribute("Lights", on)
+	button.AutoButtonColor = on and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+end
+local function lights(button)
+	local lit
+	local function out()
+		if lit then
+			lit.Visible = false
+		end
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.Touch or not View.began(input) or not button:GetAttribute("Lights") then
+			return
+		end
+		if not lit then
+			lit = Instance.new("Frame")
+			lit.Name, lit.Size, lit.ZIndex, lit.BorderSizePixel = "Lit", UDim2.fromScale(1, 1), 0, 0
+			lit.BackgroundColor3, lit.BackgroundTransparency = Color3.fromRGB(236, 226, 204), 0.72
+			local round = button:FindFirstChildOfClass("UICorner")
+			if round then
+				round:Clone().Parent = lit
+			end
+			lit.Parent = button
+		end
+		lit.Visible = true
+		task.delay(0.6, out) -- a thumb that slides off never says so
+	end)
+	button.InputEnded:Connect(out)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		View.auto(button, button:GetAttribute("Lights"))
+	end)
+end
+
 function View.make(class, props, parent)
 	local i = Instance.new(class)
 	for k, v in props do
 		i[k] = v
+	end
+	if i:IsA("GuiButton") and i.AutoButtonColor then
+		View.auto(i, true)
+		lights(i)
 	end
 	i.Parent = parent
 	return i
@@ -437,7 +530,7 @@ function View.plate(button, props)
 		plate.Visible = View.touch()
 	end
 	button.InputBegan:Connect(function(input)
-		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and not pale then
+		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and View.began(input) and not pale then
 			down = true
 			draw()
 			task.delay(0.6, up) -- a thumb that slides off never says so
@@ -454,6 +547,45 @@ function View.plate(button, props)
 			draw()
 		end
 	end
+end
+
+-- What pops up to be used (sit down, hide, the tasks) on a touch screen: a torn slip of the game's paper with ink on it (Brady, 30 Dec 2026: "make the pop up button a bit more
+-- in our style"). It goes in a little under the thumb. With a mouse or a gamepad nothing changes. words: labels that turn to ink. ink: their colours. off: what goes away.
+local PAPER = Color3.fromRGB(232, 222, 200)
+function View.slip(button, words, ink, off)
+	local shadow = View.frame(button, { Name = "SlipShadow", ZIndex = -1, Position = UDim2.fromOffset(4, 6), Size = UDim2.fromScale(1, 1), Rotation = -0.8, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
+	local paper = View.image(button, View.Art.Scrap, { Name = "Slip", ZIndex = 0, Size = UDim2.fromScale(1, 1), Rotation = -0.8, ImageColor3 = PAPER })
+	local press, was = View.make("UIScale", {}, button), {}
+	for i, l in words do
+		was[i] = { l.TextColor3, l.FontFace, l.TextTransparency }
+	end
+	local function look()
+		local on = View.touch()
+		paper.Visible, shadow.Visible = on, on
+		for i, l in words do
+			l.TextColor3, l.FontFace, l.TextTransparency = on and ink[i] or was[i][1], on and View.Font or was[i][2], on and 0 or was[i][3]
+			local edge = l:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge.Enabled = not on
+			end
+		end
+		for _, o in off or {} do
+			o.Visible = not on
+		end
+	end
+	local function up()
+		press.Scale, paper.ImageColor3 = 1, PAPER
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
+			press.Scale, paper.ImageColor3 = 0.95, Color3.fromRGB(206, 190, 160)
+			task.delay(0.6, up) -- a thumb that slides off never says so
+		end
+	end)
+	button.InputEnded:Connect(up)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(look)
+	View.player:GetAttributeChangedSignal("AsTouch"):Connect(look)
+	look()
 end
 
 -- "E Cancel": how to get out of something you are at (Brady, 26 Dec 2026: walking away stays, but some forget that they can). The same button that began it,

@@ -153,7 +153,7 @@ local function slot(id, char)
 			over = nil
 		end
 	end
-	b.MouseEnter:Connect(on)
+	View.over(b):Connect(on)
 	b.MouseLeave:Connect(off)
 	b.SelectionGained:Connect(on)
 	b.SelectionLost:Connect(off)
@@ -246,7 +246,7 @@ function Faces.ability(down)
 			Action:FireServer("Ability")
 		elseif open then
 			close()
-		elseif View.playing() and not View.menu and (me:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and #order > 0 then
+		elseif View.playing() and not View.covered() and (me:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and #order > 0 then
 			open, openedAt, over, View.calling, group.Visible = true, os.clock(), nil, true, true
 			from = byMouse() or nil
 			lay() -- on a phone the last of the townspeople lay under its own buttons
@@ -308,7 +308,7 @@ function Faces.step()
 	if not open then
 		return
 	end
-	if not View.playing() or View.menu or me:GetAttribute("Killing") or me:GetAttribute("Stunned") then
+	if not View.playing() or View.covered() or me:GetAttribute("Stunned") then
 		close()
 		return
 	end
