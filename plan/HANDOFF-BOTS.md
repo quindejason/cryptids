@@ -55,6 +55,18 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
+**Now (30 Dec, 14:15 ET). 784 is live. Branch `botwalls`, from `main`. Commit and push after each step:**
+- **A. The next version** (36): the bot and walls (done and measured, `CHANGELOG.md` 14:15), branch `claude/shop-try-6fky0n` (F2 page "Cosmetics", Brady wants to try the looks; the cheaper packs' products stay off sale until it is live, then tell the shop thread), and what is finished by then of `crouch` (8ca0b2ae) and of the thread "Fix pulling hiders out and dark spots".
+- **B. The first hunt in another order** (Brady, 30 Dec: "i used my counting, and then i went and attacked the bot before even using chilling whistle"). Only the first hunt; no number of the normal game changes:
+  1. Count the bones. No attack possible yet. She moves and lights up.
+  2. Walk to her. Close by she runs: in a straight line, on a lane that was checked to be open, always just ahead of him, whatever his speed. If he waits she waits too, she must not get away.
+  3. "Use the chilling whistle to slow her down". Super easy: forgiving aim in this lesson only, ready again at once after a miss.
+  4. She is slowed: "Now hit her". The first hit is easy.
+  5. Then the hunt as it is now until the second hit, still gentle.
+- **C. The ending of the first hunt** ("some sort of cutscene that makes u hype to play the game", "Who's hunting you tonight??"): 5 to 7 s, can be skipped. After the kill black on his whistle, flashes of the other monsters made of what exists (tubes of the monster roll, silhouettes, sounds), the title, and the camera glides into the lobby without a hard cut, then the lobby cards. Never into a real round that is starting.
+- **D. The look of "Hunt while you wait"** ("too like its p bad ... needs to be integrated better while still being clear to players who are waiting"): no red button of its own. Part of the paper card WAITING FOR PLAYERS: same paper, typewriter, clip, stamp, one line with its key and a small picture of El Silbón. The same family for what shows during the hunt, for "a real round is starting", for the tutorial's cards and the invite button. Use what is in `Client/View`, follow `ART_DIRECTION.md`. Look at PC and phone. **One before/after picture to Brady before it is built in everywhere.**
+- Bench for the bots: `DevTools/WallBench` (its head says how), attribute `HuntPack`.
+
 1. **Brady's opinion of the second clip** (sent 30 Dec, 13:19 ET). His notes on the first one are built, commit `33769227`:
    - **The first hunt is a tutorial, hunts while waiting are a sandbox.** `Hunt.begin(..., first)` with State `First`; `LESSONS` in `Game/Hunt`, `CARDS` in `Client/HuntUi`: one card for each ability, the next one once it was tried. She sits (`Curled`) until the abilities are done, he is within 13 studs, or she is hit. No hiding places, no flare, skill 0, out of breath after 16 s of a chase. "That's how you hunt!", then the lobby. A sandbox hunt has no scene and no lessons and is there after 2 s.
    - **Scene:** no breathing, 7.4 s, clips `Curled` and `Heard` (`art/source/survivor/clips.py`).
