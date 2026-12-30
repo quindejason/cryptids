@@ -421,7 +421,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- People whose lamp is off, once their eyes are used to it: Dark = how much the picture opens, Moon = moon and sky times, Near = light around them, Soft = less contrast, and
 -- Shape = a little moonlight on the monster. Far: from the first number on a monster sees somebody only darkly, at the second not at all; people see its shape as far. Lit: with a
 -- lamp that burns they are seen so many times as far (Client/Far)
-Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
+Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4, Lift = { Light = 1, Far = { 45, 75 } } } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 

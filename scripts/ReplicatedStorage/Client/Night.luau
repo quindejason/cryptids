@@ -216,6 +216,74 @@ local function moonOn(m, eye, dt)
 	moonLight.Brightness = View.ease(moonLight.Brightness, much, 3, dt)
 	moonLight.Enabled = moonLight.Brightness > 0.01
 end
+-- The other way round: people in the darkest corners were nothing but black for the monster, whoever ran into a field was gone (Brady, 30 Dec 2026: "only in the super dark
+-- spots"). So a little moonlight falls on whoever it could see anyway, up to three of them, from the monster's side. Only where no lamp reaches them, only on its own screen,
+-- never through a wall, never on somebody in a hiding place. Measured with a figure at 30 studs. Off for a comparison: attribute NoLift on Lighting. Numbers: Config.Sight.Lift
+local lifts, lamps, bare = {}, { at = 0 }, RaycastParams.new()
+bare.FilterType, bare.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local function lit(p) -- 0: no lamp anywhere near, 1: stands in the light of one
+	if os.clock() > lamps.at then
+		lamps.at, lamps.all = os.clock() + 10, {}
+		local map = workspace:FindFirstChild("ActiveMap")
+		for _, d in map and map:GetDescendants() or {} do
+			if (d:IsA("PointLight") or d:IsA("SpotLight")) and d.Brightness > 0.15 and d.Range > 6 then
+				table.insert(lamps.all, d)
+			end
+		end
+	end
+	local most = 0
+	for _, d in lamps.all do
+		local on = d.Enabled and d.Parent
+		on = on and (on:IsA("Attachment") and on.WorldPosition or on:IsA("BasePart") and on.Position)
+		if on then
+			most = math.max(most, 1.5 * (1 - (on - p).Magnitude / d.Range))
+		end
+	end
+	return math.min(most, 1)
+end
+local function liftOn(monster, eye, dt)
+	local L, near = Config.Sight.Lift, {}
+	for _, m in monster and not Lighting:GetAttribute("NoLift") and View.actors("Survivor") or {} do
+		local p = m.PrimaryPart.Position
+		local far = (p - eye.Position).Magnitude
+		if far < L.Far[2] and far > 1 and not m:GetAttribute("Hiding") and (p - eye.Position).Unit:Dot(eye.LookVector) > 0.3 then
+			table.insert(near, { m = m, p = p, far = far })
+		end
+	end
+	table.sort(near, function(a, b)
+		return a.far < b.far
+	end)
+	for i = 1, 3 do
+		local l = lifts[i]
+		if not l then
+			if not near[i] then
+				continue
+			end
+			l = { much = 0, at = 0 }
+			l.light = View.make("PointLight", { Range = 11, Brightness = 0, Color = rgb(158, 176, 210), Shadows = false, Enabled = false },
+				View.make("Part", { Name = "LiftOn", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
+			lifts[i] = l
+		end
+		local who = near[i]
+		if who then
+			if l.m ~= who.m then -- another one: it begins at nothing, or the light jumps
+				l.m, l.at, l.light.Brightness = who.m, 0, 0
+			end
+			if os.clock() > l.at then
+				l.at = os.clock() + 0.15
+				local skip = { who.m, View.char() }
+				bare.FilterDescendantsInstances = skip
+				local seen = not workspace:Raycast(eye.Position, who.p + Vector3.new(0, 1.4, 0) - eye.Position, bare)
+				l.much = seen and L.Light * (1 - lit(who.p)) * (1 - math.clamp((who.far - L.Far[1]) / (L.Far[2] - L.Far[1]), 0, 1)) or 0
+			end
+			local to = (eye.Position - who.p) * Vector3.new(1, 0, 1)
+			to = to.Magnitude > 1 and to.Unit or Vector3.xAxis
+			l.light.Parent.CFrame = CFrame.new(who.p + Vector3.new(0, 3.5, 0) + to * math.min(5, who.far / 2) + to:Cross(Vector3.yAxis) * 2)
+		end
+		l.light.Brightness = View.ease(l.light.Brightness, who and l.much * math.clamp(who.far / 14, 0.3, 1) or 0, 4, dt)
+		l.light.Enabled = l.light.Brightness > 0.01
+	end
+end
 local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
 local GLOW = 1.3
@@ -609,6 +677,7 @@ function Night.step(dt)
 		nightNear.Parent.CFrame = camera.CFrame * CFrame.new(0, 2.5, 1)
 		nightNear.Brightness = Config.Sight.Near * (look.near or 1) * used * (1 - now.dawn)
 	end
+	liftOn(monster, camera.CFrame, dt)
 	moonOn(role == "Survivor" and not Score.secret() and View.cryptid() or nil, camera.CFrame.Position, dt)
 
 	local seen = {}

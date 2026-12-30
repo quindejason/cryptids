@@ -3162,3 +3162,7 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 
 ## 2026-12-30 14:58 ET | bradyf81's Claude (pull out): version 786 is LIVE
 - Published by computer use on Brady's word, checked in the version list. The restart of old servers waits for Brady's yes: the cloud tool lacks `universe:write`.
+
+## 2026-12-30 15:35 ET | bradyf81's Claude (pull out, branch `pullout`): light on people in the dark, tests on three maps
+- **Dark spots** (Brady: "only in the super dark spots"): `Client/Night.liftOn`, numbers `Config.Sight.Lift`. A small moonlight on up to three people whom the monster could see anyway. Only on its own screen, only where no lamp reaches, not through walls, not on hiders. Measured with a figure at 30 studs on 45 spots: Krampus none too dark, Skinwalker dark in the woods, El Silbón's ponds and yards the worst. Somebody in black clothes went from a black shape to a clear one. `Lighting` attribute NoLift switches it off to compare.
+- **Played on `pullout`:** after a pull, a monster that strikes as soon as it can hits in 12 of 12 places (El Silbón), 11 of 14 (Krampus), 5 of 5 (Skinwalker). Abilities no longer lock each other (El Silbón, Krampus; for the Skinwalker only the second one could be tried). A hider is not marked by the count, a walker is.
