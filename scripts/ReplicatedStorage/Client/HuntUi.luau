@@ -53,7 +53,8 @@ local sheet = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor
 plate(sheet, 14)
 local title = View.say(sheet, 32, { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 40), Text = "Hunt while you wait" })
 local when = View.say(sheet, 19, { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 26), Text = "", TextTransparency = 0.25 })
-local side, monster = "Cryptid", H.Monsters[1]
+local side, monster = H.Sides[1], H.Monsters[1]
+local up = (#H.Sides > 1 and 0 or 114) + (#H.Monsters > 1 and 0 or 84) -- nothing to choose: a smaller card
 local begin, sides, faces = nil, {}, {}
 local function paint()
 	for name, b in sides do
@@ -64,7 +65,7 @@ local function paint()
 		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = id == monster and View.Ember or View.Bone, id == monster and 0 or 0.7, id == monster and 2.4 or 1
 	end
 end
-for i, o in { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a survivor", "Run" } } do
+for i, o in #H.Sides > 1 and { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a survivor", "Run" } } or {} do
 	local b = View.make("TextButton", { Name = o[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(i == 1 and 26 or 318, 90), Size = UDim2.fromOffset(276, 96), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9 }, sheet)
 	local stroke = plate(b)
 	if o[3] == "Claws" then
@@ -79,7 +80,7 @@ for i, o in { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a surv
 		paint()
 	end)
 end
-for i, id in H.Monsters do
+for i, id in #H.Monsters > 1 and H.Monsters or {} do
 	local n = #H.Monsters
 	local wide = (568 - (n - 1) * 10) / n
 	local b = View.make("TextButton", { Name = id, Text = "", AutoButtonColor = true, Position = UDim2.fromOffset(26 + (i - 1) * (wide + 10), 204), Size = UDim2.fromOffset(wide, 62), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.92 }, sheet)
@@ -91,13 +92,14 @@ for i, id in H.Monsters do
 		paint()
 	end)
 end
-begin = View.make("TextButton", { Name = "Begin", Text = "", Position = UDim2.fromOffset(26, 288), Size = UDim2.fromOffset(360, 60), BackgroundColor3 = Color3.fromRGB(126, 28, 22), AutoButtonColor = true }, sheet)
+begin = View.make("TextButton", { Name = "Begin", Text = "", Position = UDim2.fromOffset(26, 288 - up), Size = UDim2.fromOffset(360, 60), BackgroundColor3 = Color3.fromRGB(126, 28, 22), AutoButtonColor = true }, sheet)
 plate(begin)
 local beginText = View.say(begin, 28, { Size = UDim2.fromScale(1, 1), Text = "Start" })
-local later = View.make("TextButton", { Name = "Later", Text = "", Position = UDim2.fromOffset(400, 288), Size = UDim2.fromOffset(194, 60), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9, AutoButtonColor = true }, sheet)
+local later = View.make("TextButton", { Name = "Later", Text = "", Position = UDim2.fromOffset(400, 288 - up), Size = UDim2.fromOffset(194, 60), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9, AutoButtonColor = true }, sheet)
 plate(later)
 local laterText = View.say(later, 24, { Size = UDim2.fromScale(1, 1), Text = "Not now" })
 paint()
+card.Size = UDim2.fromOffset(620, 372 - up)
 
 ---------------------------------------------------------------- in the hunt
 local bar = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(430, 40), 0.7)
@@ -271,7 +273,7 @@ function HuntUi.step(dt)
 			end
 		end
 		if not asked and firstTime and waited > 2 then -- never played, and has to wait: it is offered once, before the cards of the first visit
-			asked, side = true, "Survivor" -- that is what they will most often be
+			asked, side = true, #H.Sides > 1 and "Survivor" or side -- that is what they will most often be
 			paint()
 			show(true)
 		end
@@ -279,7 +281,7 @@ function HuntUi.step(dt)
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
 	View.huntFirst = firstTime and not inside and not View.hunted and lobby and not soon and (not asked or HuntUi.open or now - askedAt < 3) or nil
 	when.Text = text
-	title.Text = firstTime and "Learn it in a small hunt" or "Hunt while you wait"
+	title.Text = firstTime and (#H.Sides == 1 and "Try being the monster" or "Learn it in a small hunt") or "Hunt while you wait"
 	beginText.Text = inside and "Start again" or "Start"
 	laterText.Text = inside and "Back to lobby" or "Not now"
 	bar.Visible = inside and phase == "Hunt" and not View.menu

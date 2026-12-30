@@ -484,7 +484,7 @@ function Hunt.start(r)
 			require(Game.Tally).hunt(player, 1)
 		elseif what == "Leave" and of[player] then
 			finish(of[player], "Left")
-		elseif what == "Begin" and (side == "Cryptid" or side == "Survivor") and table.find(H.Monsters, id) then
+		elseif what == "Begin" and table.find(H.Sides, side) and table.find(H.Monsters, id) then
 			if of[player] and of[player].me then -- another monster, or the other side
 				finish(of[player], "Again")
 				task.wait(0.3)
