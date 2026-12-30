@@ -318,7 +318,7 @@ local function cosmetics(p)
 	end, 42)
 	mark(go, true)
 	table.insert(refreshers, function()
-		go.Text = last and last.For and "PLAY " .. string.upper(Config.Cryptids[last.For].Name) .. " NOW" or last and last.Kind == "Lights" and "PLAY A SURVIVOR NOW" or "PLAY THE MONSTER NOW"
+		go.Text = last and last.For and "PLAY " .. string.gsub(string.upper(Config.Cryptids[last.For].Name), "ó", "Ó") .. " NOW" or last and last.Kind == "Lights" and "PLAY A SURVIVOR NOW" or "PLAY THE MONSTER NOW"
 	end)
 	button(r, "Show me a kill", 140, function()
 		ask("Kill")
