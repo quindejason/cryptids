@@ -568,7 +568,7 @@ Config.Cryptids = {
 		-- speed, and any mosnter with a speed boosting speed weight the speed boosted speed 20% and their normal speed 80% and average them and it should equal el silbon current speed". 02:04 ET: "lower el silbon speed slightly and then do the same with the averages"):
 		--   El Silbon, Krampus, Bigfoot 16.4   nothing that makes them faster
 		--   Wendigo    16    0.8 x 16 + 0.2 x 18 with Hunger. A gust comes on top, Config.Fastest holds it at 18.5
-		--   Yeti       15.3  0.8 x 15.3 + 0.2 x 21 under the snow
+		--   Yeti       15.75 by the rule 15.3 (0.8 x 15.3 + 0.2 x 21 under the snow). Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work everywhere so bump him to 15.75"
 		--   Skinwalker 15.9  Claude's reading: its lunge is half a second, 20 % of 44 would leave 9.5. Over the 22 s it rests it brings 0.4 to 0.6 a second (tools/rest_test.py)
 		-- Change El Silbon's or an ability's speed, and these want working out again. What follows is how they were until then.
 		-- All six side by side, 29 Dec 2026 (Brady: "i think yeti is too fast considering he has a movement ability and a tracking passive plus a trracking ability",
@@ -623,7 +623,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Speed = 15.3, -- see Bigfoot's. 16.6, then 15.6 until 29 Dec, see Bigfoot's
+		Speed = 15.75, -- see Bigfoot's. 15.3 until 30 Dec 2026, 16.6, then 15.6 until 29 Dec, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past

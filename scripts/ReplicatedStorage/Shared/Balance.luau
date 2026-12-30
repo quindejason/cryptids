@@ -57,7 +57,7 @@ Balance.List = {
 	{ id = "HitRest", at = { "Hurt", "Rest" }, name = "Next hit after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Monster" },
 	{ id = "Cancel", at = { false, "Cancel" }, name = "Ability again after cancelling", from = 0, to = 15, step = 0.5, unit = "s", side = "Monster" },
 
-	{ id = "Speed", own = "Speed", name = "Normal speed", from = 8, to = 26, step = 0.1, side = "Monster", part = "Speed" },
+	{ id = "Speed", own = "Speed", name = "Normal speed", from = 8, to = 26, step = 0.05, side = "Monster", part = "Speed" },
 	{ id = "Gust", own = "Gust", name = "Faster in a gust, by up to", from = 0, to = 4, step = 0.1, side = "Monster", part = "Speed" },
 	{ id = "Downhill", own = "Downhill", key = "Pace", name = "Speed downhill, times", from = 0.4, to = 1.2, step = 0.05, side = "Monster", part = "Speed" },
 	{ id = "TiredAfter", own = "Winded", key = "After", name = "Out of breath after", from = 3, to = 40, step = 1, unit = "s", side = "Monster", part = "Speed" },

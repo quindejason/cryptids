@@ -50,5 +50,6 @@ mean["Yeti"] = 0.8 * foot["Yeti"] + 0.2 * of("Yeti", r'Name = "Snow Burrow".*?Sp
 lunge = [of("Double", rf'Name = "Lunge".*?\b{k} = ([\d.]+)') for k in ("Far", "Air", "Windup", "Cooldown")]
 mean["Double"] += (lunge[0] - foot["Double"] * (lunge[1] + lunge[2] / 2)) / lunge[3] # half of the wind-up counts as lost
 print("on foot:", foot, " average:", {id: round(v, 2) for id, v in mean.items()})
-assert all(abs(v - foot["ElSilbon"]) < 0.06 for v in mean.values()), mean
-print("everybody's average is El Silbon's speed, pauses are those of 722, no cooldown is longer than before, every further survivor makes them shorter")
+assert foot["Yeti"] == 15.75, "Brady's own number: burrowing doesn't work everywhere"
+assert all(abs(v - foot["ElSilbon"]) < 0.06 for id, v in mean.items() if id != "Yeti"), mean
+print("everybody's average but the Yeti's is El Silbon's speed, pauses are those of 722, no cooldown is longer than before, every further survivor makes them shorter")
