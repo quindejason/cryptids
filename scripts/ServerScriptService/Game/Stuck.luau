@@ -199,7 +199,7 @@ function Stuck.begin(map, fit)
 					put(a, p, "a bad place to start")
 				end
 			end
-			a.home = a.root.Position
+			a.start = a.root.Position
 		end
 	end
 end
@@ -208,7 +208,7 @@ function Stuck.over()
 end
 
 local function penned(a) -- in a thread of its own
-	local home = a.home
+	local home = a.start -- not a.home: that is "gone back to the lobby" (Round), and whoever has it is nobody for Actors.byPlayer
 	local round = now
 	if a.looking or not home then
 		return
@@ -234,7 +234,7 @@ end
 
 local function boxed(a, p) -- in a thread of its own. In front of a shut door in a small room there is a way for its paths: it waits there and isn't moved
 	local round = now
-	if a.home and pocket(a, a.root.Position - UP * height(a), rays(a)) and path(a, a.home) == false and now == round and a.pushes == p and not busy(a) then
+	if a.start and pocket(a, a.root.Position - UP * height(a), rays(a)) and path(a, a.start) == false and now == round and a.pushes == p and not busy(a) then
 		local q = rays(a)
 		back(a, "couldn't move", function(p) -- they were in the cage a moment ago too: not back into it
 			return not pocket(a, p, q)
@@ -249,7 +249,7 @@ function Stuck.step(dt)
 	local t = os.clock()
 	for _, a in Actors.list do
 		if not a.been then -- came later
-			a.been, a.home = {}, a.root.Position
+			a.been, a.start = {}, a.root.Position
 		end
 		if busy(a) then
 			a.pushes, a.outFor, a.pen = nil, 0, nil
