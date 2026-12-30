@@ -38,10 +38,10 @@ local SPOTS = {
 	-- a stud further in than the small ones stood: on a computer no menu lies over them from any place people come in at
 	Group = { V3(-17.5, 0, 9.5), V3(-1, 0, 29) },
 	Plus = { V3(17.5, 0, 9.5), V3(1, 0, 29) },
-	-- behind the camera of whoever comes in (it hangs at z 39 to 40), 7 studs free between them, clear of the clock and the filing cabinets.
+	-- behind the camera of whoever comes in (it hangs at z 39 to 40), 6 studs free between them, one to the filing cabinets.
 	-- 20 studs from the front row: the button reaches 32
-	Chess = { V3(-6.3, 0, 42), V3(-2, 0, 20) },
-	Like = { V3(6.3, 0, 42), V3(2, 0, 20) },
+	Chess = { V3(-5.8, 0, 42), V3(-2, 0, 20) },
+	Like = { V3(5.8, 0, 42), V3(2, 0, 20) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
