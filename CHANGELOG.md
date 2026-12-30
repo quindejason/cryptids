@@ -2808,3 +2808,12 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
+
+### 2026-12-29 23:34 ET | bradyf81's Claude (flare throw) | branch `claude/project-thread-67rmey`: survivors throw the flare
+Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animation for the flare". For the update after tonight's.
+- **Before:** the flare went off at once, nothing left the hand. **Now:** the arm goes back, the flare lights, the arm whips, the flare flies and bursts at the monster. Over running legs too, bots as well, with the right hand if the left one carries something. How: `method/survivor-moves.md`.
+- **No rule changed:** use, range and stun are decided at the press as before. The flash is seen about 0.16 s later than before.
+- **Files:** `Client/FlareThrow` (new), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. No edit step, no upload.
+- **Seen:** pictures in Blender from four sides and from the thrower's eyes, over standing and sprinting legs; `tools/flare_test.py` 13 of 13 (late answer, no answer, miss, two in a row, monster gone, 12 pictures a second). The scripts compile.
+- **NOT seen:** anything in Roblox Studio, a phone, two real players, a hit in the middle of the throw.
+- **Known:** the flare film on the cards shows the old burst without a throw.
