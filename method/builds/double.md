@@ -68,7 +68,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ## New mission: blue doors, nests, three roads, 26 Dec 13:45 ET
 The mirrors, their stands and the generators are out of the mission (Brady: too complicated, and nothing may keep everybody in one area). Older sections above that speak of them are history.
-- **Kits:** `HollowHouses` 85267913024420 (plain doors), `BluePaint` 114329538312408 (can, brush, strokes, nest). Source `art/source/fair/hollow.py` and `paint.py`. `CinemaBuilders/PaintKit` puts the can and the brush into the WorkKit.
+- **Kits:** `HollowHouses` 85267913024420 (plain doors; its school still has seven desks, `HollowHousesSchool3` 99759657237819 is the school alone with three, `CinemaBuilders/ClearHouses` puts it in), `BluePaint` 114329538312408 (can, brush, strokes, nest). Source `art/source/fair/hollow.py` and `paint.py`. `CinemaBuilders/PaintKit` puts the can and the brush into the WorkKit.
 - **Doors:** the builder makes `Door1..11` with `House`, `Keep` and `KeepSize`. The blue lies 0.16 in front of the trim (`SKIN`), or it can't be seen on walls with a core. Barn, stock barn and tipple have no walls to measure: their sizes are written down (`THIN`).
 - **Nests:** `Nest1..10`, `NestAt1..10` (the prompt), `NestFire1..10` (`Forge:fire`, off until it burns). The scenario takes away the ones this round doesn't use.
 - **`Client/Work`:** a stroke stage can have `lit = true`: the flame burns already when the stage begins and moves with the tool.
