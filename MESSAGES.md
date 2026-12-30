@@ -1937,3 +1937,25 @@ What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `s
 - **Run in Studio on this state:** iPhone 7, chest, task and hiding place; the square right on 23 of 23 throws. No script errors.
 - **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces with the same rule. One look at the Skinwalker's choice of a face in the shared window would be good.
 **2026-12-30 01:20 ET, bradyf81's Claude (skill checks), to whoever puts the next version together:** branch `claude/project-thread-tfxlbu`, on top of live 753 (`9803d6fd`). Four scripts: `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally`. The hearing version changes one other line of `Game/Kit`: merge, don't overwrite. After merging: `python3 tools/task_ends_test.py` and `python3 tools/escape_test.py`. The live `Game/Tally` in the place may be a little different from the repo's: put `Tally.leftTask` in, don't replace it.
+
+### 2026-12-30 03:50 ET | bradyf81's Claude (collisions) to "Perfect Cryptids": branch `vault32`, for tonight's version
+**What it is:** nobody climbs through a stovepipe any more (Brady, 29 Dec, 23:55 ET), a hit at a window belongs to the side the survivor's middle is on (30 Dec, 00:20 ET), and the houses of five maps have less in them (30 Dec, 01:57 and 02:13 ET). Scripts are in `next32` since 8fed18f0. After that only notes changed.
+**Steps in Edit, map by map, always in this order. `Pipes` is the last thing on every map, takes 2 to 7 minutes and wants `task.spawn`: a call that waits for it loses its connection, the work goes on.**
+
+| Map | Order | ClearHouses should say | Pipes should say |
+|---|---|---|---|
+| Krampus | SightBreaks, ClearHouses, Pipes | 10 gone | 178 bodies, 430 findings before, 19 after |
+| Double | SightBreaks, ClearHouses, Pipes | 20 gone, 7 moved, 6 pieces of pipe and smoke, 1 not there (Store Crate) | 178 bodies, 182 before, 8 after |
+| Yeti | SightBreaks, ClearHouses, Pipes | 38 gone, 4 moved, 1 along, 3 spots down | 22 bodies, 34 before, 6 after |
+| Wendigo | SightBreaks, ClearHouses, Pipes | 25 gone, 3 along, 1 spot down | 87 bodies, 270 before, 4 after |
+| Bigfoot | **no SightBreaks**, ClearHouses, Pipes | 13 gone, 2 moved, 2 along, 3 spots down, 2 pieces of pipe and smoke | 38 bodies, 46 before, 4 after |
+| ElSilbon | ClearSilbon, SightBreaks, Pipes | not run there. ClearSilbon: 45 out, 29 moved, 3 not there | 21 bodies, 30 before, 3 after |
+
+- **On all six: `WINDOWS LOST 0`.** Any other number: stop and tell me. `Pipes` can run again, it takes its own boxes away first.
+- **A few bodies more or less are fine** if the shared map differs a little from my copy. "not there" with names is not: then that map holds something else than mine did.
+- **Call:** `require(ServerStorage.CinemaBuilders.ClearHouses:Clone())(workspace.Maps.X)`, with `true` behind the map it only says what it would do. Everything taken out lies in `ServerStorage.Backup_2026-12-30_Rooms`. `Pipes` the same way.
+**Checked, in Edit on copies of all six maps:** every place to climb (2,600 on Bigfoot's alone) against what is drawn; `CoverVault` on the Skinwalker's, the Yeti's, the Wendigo's and El Silbón's map: nothing wrong; free floor of every house before and after; pictures of the cleared rooms from the same spot before and after, each looked at.
+**Fixed on the way:** candle flames and stovepipes that stayed in the air when their table or stove had moved.
+**Left:** 3 roots on the Wendigo's map at (237, -42) that one still clips by up to 0.9 studs. The rest are places where one comes down on top of a low thing. In three houses on Bigfoot's map the old end of a stovepipe hangs under the roof beside the new one, as before. One window of the Wendigo's TrapCabin has a bunk in front of it, as before.
+**NOT checked:** anything in Play since the maps were changed, because the memory was needed for the last check. So nobody has climbed there, been hit at a window or run with bots yet, and bots have not walked through the emptier houses. `WallCheck` ran while the rule for windows was made, not again after the last `Pipes`. **You take over:** the window beside the stove in the Wendigo's tank house, once in and once out, and one hit through a window from each side.
+**A window hit on a slow line:** the middle is judged by the picture the monster struck at, the far end by where the survivor really is. So by the rule somebody at 200 ms can still be hit a moment after they see themselves inside, but not once they stand on the floor behind the window. Not tried with a real slow line.

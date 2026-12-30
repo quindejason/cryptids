@@ -19,3 +19,9 @@
 - Reach HELD: dead ends with one way out. Slipping past after a hit covers them, nobody has gone through the list.
 - Props: costume dolls open at the back, the basket in the air, a wood stack on Krampus' map at (18, -29), Stump1 on Bigfoot's at (-43, -279) shows no prompt at a sprint.
 - Two real players on a real connection.
+
+**30 Dec, 03:50 ET: solid pipes and emptier houses**
+- Order on a map: cover (`SightBreaks`), `ClearHouses`, then `Pipes`. `Pipes` measures what stands, so anything moved after it needs `Pipes` again.
+- `Pipes` takes 2 to 7 minutes: start it with `task.spawn`, write the result into an attribute of the map and read that, a waiting call loses its connection.
+- Whoever moves a stove or a table also moves what is drawn separately: pipe under the roof, smoke, candle flame. `ClearHouses` does it, a picture from the same spot before and after shows it.
+- Open: a round in Play on the changed maps, bots in the emptier houses; old stovepipe ends under the roof of Bigfoot's Office, Cookhouse and Bunkhouse 1; roots at (237, -42) on the Wendigo's; the bunk in front of a window in his TrapCabin.

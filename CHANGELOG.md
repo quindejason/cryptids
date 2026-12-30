@@ -2984,3 +2984,11 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
+
+### 2026-12-30 03:50 ET | bradyf81's Claude (collisions): solid stovepipes, fair window hits, emptier houses (branch `vault32`, in `next32`, not live yet)
+**Why:** Brady on version 749: they climbed over a stove right through its pipe, which "led to sum gltiches" ("the pipe doesnt have a hitbox"); a hit at a window should count "if the player is more on the side of the window the swing came from"; "a lot of buildings with hella shit crowding tthe inside", and nothing in front of windows, doors or gaps that look runnable.
+- **New `CinemaBuilders/Pipes`,** last step on every map: what stands on a low solid thing gets a body too. Findings before and after: Krampus 430 to 19, Skinwalker 182 to 8, Yeti 34 to 6, Wendigo 270 to 4, Bigfoot 46 to 4, El Silbón 30 to 3. No window was lost.
+- **New `CinemaBuilders/ClearHouses`** for five maps (El Silbón's has `ClearSilbon`): 10 things out on Krampus's, 20 on the Skinwalker's, 38 on the Yeti's, 25 on the Wendigo's, 13 on Bigfoot's. Floor a survivor and the monster get to, on average per house: Krampus 63/55 to 64/56 %, Skinwalker 66/64 to 70/67, Yeti 56/44 to 62/50, Wendigo 63/62 to 67/66, Bigfoot 65/59 to 67/62.
+- **`Shared/Between`, `Game/Combat`:** on a window sill the middle of the body decides who can hit. **`Shared/Climb`:** nobody lands on a seat.
+- **The scanner knows it now:** `DevTools/VaultRoom` (row 4c) and `DevTools/Rooms` (row 4e) in `method/scan.md`.
+**Untested:** all of it in Play on the changed maps, bots in the emptier houses, two real players at a window. What to run and which numbers to expect: `MESSAGES.md`, same time.
