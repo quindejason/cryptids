@@ -3159,3 +3159,6 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 - **What was wrong:** since 779 (`4b850892`) `a.home = true` means "went back to the lobby", and `Actors.byPlayer` leaves those out. `Game/Stuck` has long kept the starting place in the same `a.home`, for everybody, when the hunt begins. So every request of a player in a normal round went nowhere.
 - **What:** `Game/Stuck` uses `a.start`. 786 is 785 (branch `botwalls` with `crouch`) plus this.
 - **Tested in Studio:** a real click as El Silbon does nothing without the fix and strikes with it; in the shared place the click and the ability, no script errors. **Not tested:** survivors' keys, the other five monsters in this version, several real players.
+
+## 2026-12-30 14:58 ET | bradyf81's Claude (pull out): version 786 is LIVE
+- Published by computer use on Brady's word, checked in the version list. The restart of old servers waits for Brady's yes: the cloud tool lacks `universe:write`.
