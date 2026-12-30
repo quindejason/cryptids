@@ -107,10 +107,32 @@ local function here()
 	return workspace:FindFirstChild("ActiveMap") or workspace.Maps.Yeti
 end
 
+-- nothing solid for him from a to b: what stands there he has to get through
+local function open(a, b)
+	local ray = RaycastParams.new()
+	ray.RespectCanCollide, ray.CollisionGroup = true, "Below"
+	local way, side = b - a, ((b - a) * FLAT).Unit:Cross(UP)
+	local last = a
+	for i = 1, 16 do
+		local at = a + way * i / 16
+		local g = workspace:Raycast(at + UP * 60, UP * -160, ray)
+		if not g or not g.Instance:IsA("Terrain") or g.Material ~= Enum.Material.Snow then
+			return false
+		end
+		for _, off in { side * 1.6, side * -1.6 } do
+			if workspace:Raycast(last + off + UP * 3.4, g.Position - last, ray) then
+				return false
+			end
+		end
+		last = g.Position
+	end
+	return true
+end
+
 function B.dense(many, long)
 	local map, rng, all = here(), Random.new(7), {}
-	long = long or 95
-	for i = 1, 900 do
+	long = long or 80
+	for i = 1, 6000 do
 		local a = start(map, centreOf(map) + Vector3.new(rng:NextNumber(-190, 190), 0, rng:NextNumber(-190, 190)))
 		if a then
 			local turn = rng:NextNumber(0, 2 * math.pi)
@@ -119,7 +141,9 @@ function B.dense(many, long)
 			for _, d in workspace:GetPartBoundsInBox(CFrame.lookAlong(a + way * long / 2 + UP * 3, way), Vector3.new(2.4, 14, long)) do
 				n += d.CollisionGroup == "Thin" and 1 or 0
 			end
-			table.insert(all, { n, line(map, a, a + way * long, "dense " .. n) })
+			if n > 0 and open(a, a + way * long) then
+				table.insert(all, { n, line(map, a, a + way * long, "dense " .. n) })
+			end
 		end
 		if i % 100 == 0 then
 			task.wait()
@@ -172,19 +196,19 @@ function B.along(many)
 	for _, m in map.Scenery:GetDescendants() do
 		local at = m:GetAttribute("At")
 		if #list < many and typeof(at) == "CFrame" and m:GetAttribute("Model") then
-			for _, side in { at.RightVector, -at.RightVector, at.LookVector, -at.LookVector } do
-				local fore = side:Cross(UP)
-				local deep = 0 -- out from the middle until there is open snow
-				local a
-				for out = 12, 30, 2 do
-					a = start(map, at.Position + side * out - fore * 24)
-					deep = out
-					if a and workspace:Raycast(at.Position + side * out + UP * 4, -side * 5) then
-						break
-					end
+			local box = Vector3.zero -- how far its walls reach
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") and d.CanCollide and d.Size.Y > 7 then
+					local q = at:PointToObjectSpace(d.Position)
+					box = box:Max(Vector3.new(math.abs(q.X), 0, math.abs(q.Z)))
 				end
+			end
+			for i, side in { at.RightVector, -at.RightVector, at.LookVector, -at.LookVector } do
+				local fore = side:Cross(UP)
+				local deep, long = i < 3 and box.X or box.Z, i < 3 and box.Z or box.X
+				local a = start(map, at.Position + side * (deep + 6) - fore * (long + 6))
 				if a then
-					table.insert(list, line(map, a, at.Position + side * (deep - 6) + fore * 24, "along " .. m:GetAttribute("Model")))
+					table.insert(list, line(map, a, at.Position + side * (deep - 2) + fore * long, "along " .. m:GetAttribute("Model") .. " " .. i))
 					break
 				end
 			end
@@ -219,9 +243,9 @@ function B.beneath(many)
 	local map, list = here(), {}
 	for _, name in { "Scenery", "Props" } do
 		for _, d in map[name]:GetDescendants() do
-			if #list < many and d:IsA("BasePart") and d.CollisionGroup == "Thin" and d.Size.Y > 5 and #list * 23 < (d.Position.X * 7 + d.Position.Z * 13) % 400 then
+			if #list < many and d:IsA("BasePart") and d.CollisionGroup == "Thin" and d.Size.Y > 5 then
 				local a = start(map, d.Position + Vector3.new(24, 0, 0))
-				if a then
+				if a and open(a, a + (d.Position - a) * FLAT) then
 					table.insert(list, line(map, a, d.Position, "up in " .. d.Name, { thing = d, stop = 0.9 }))
 				end
 			end
@@ -250,6 +274,12 @@ function B.run(list, o)
 		task.wait(0.7)
 		local ahead = ((to - root.Position) * FLAT).Unit
 		local start, began = root.Position, os.clock()
+		local hint = ""
+		local told = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(kind, text)
+			if kind == "Hint" then
+				hint = " HINT " .. tostring(text)
+			end
+		end)
 		Inputs.Cryptid.Second:Fire(true)
 		task.delay(0.1, Inputs.Cryptid.Second.Fire, Inputs.Cryptid.Second, false)
 		local holds = {}
@@ -289,7 +319,8 @@ function B.run(list, o)
 			last = root.Position
 		end
 		hum:Move(Vector3.zero, false)
-		local why = "" -- what was under him, or over him, when he came up before his time
+		told:Disconnect()
+		local why = hint .. (char:GetAttribute("Stunned") and " A FLARE" or "") -- what was under him, or over him, when he came up before his time
 		if dived and under < 4.7 and not stopped then
 			local all = RaycastParams.new()
 			all.FilterDescendantsInstances, all.RespectCanCollide = { char }, true
@@ -314,7 +345,7 @@ function B.run(list, o)
 		local inside = {}
 		for _, part in workspace:GetPartsInPart(char:FindFirstChild("Shins") or root, body) do
 			if not part:IsA("Terrain") then
-				inside[part.Name] = true
+				inside[("%s %.1fx%.1fx%.1f %.1f over his feet"):format(part.Name, part.Size.X, part.Size.Y, part.Size.Z, part.Position.Y - part.Size.Y / 2 - (root.Position.Y - 4.6))] = true
 			end
 		end
 		local names = {}
