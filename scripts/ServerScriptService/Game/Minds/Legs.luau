@@ -5,6 +5,7 @@
        legs:look(place or nil)  where its eyes go: head and torch on every screen (Client/Gait, Client/Bodies)
        legs:step(dt)            every frame ]]
 local PathfindingService = game:GetService("PathfindingService")
+local Actors = require(script.Parent.Parent.Actors)
 local Bots = require(script.Parent.Parent.Bots)
 local Combat = require(script.Parent.Parent.Combat)
 
@@ -12,6 +13,27 @@ local Legs = {}
 Legs.__index = Legs
 local FLAT = Vector3.new(1, 0, 1)
 local studio = game:GetService("RunService"):IsStudio()
+
+-- Can a body walk straight from here to there? Combat.freeWay looks 2.5 studs over the ground, and the walls of the yards are 2.4 high: the bots ran against them (Brady, 30 Dec 2026).
+-- A ball as wide as the body, at the shins and at the chest, from the ground here to the ground there. from, to: on the ground
+local params = RaycastParams.new()
+params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local sorted = 0
+local function clear(from, to)
+	if os.clock() > sorted then
+		sorted = os.clock() + 0.5
+		local chars = {}
+		for _, a in Actors.list do
+			table.insert(chars, a.char)
+		end
+		params.FilterDescendantsInstances = chars
+	end
+	local way = to - from
+	if (way * FLAT).Magnitude < 0.3 then
+		return true
+	end
+	return not workspace:Spherecast(from + Vector3.new(0, 1.75, 0), 0.95, way, params) and not workspace:Spherecast(from + Vector3.new(0, 3.6, 0), 0.95, way, params)
+end
 
 function Legs.new(actor, o)
 	local char = actor.char
@@ -112,15 +134,31 @@ function Legs:step(dt)
 	end
 	local here, wish = root.Position, nil
 	if self.goal and #self.points > 0 and self.i <= #self.points then
-		-- past every point it is already at
-		while self.i < #self.points and ((self.points[self.i].Position - here) * FLAT).Magnitude < 3 do
+		-- past every point it is already at. Never past one it has to climb to, and round a corner only once it can see the next
+		local ground = self.beast and here or here - Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)
+		local function free(at)
+			if self.beast then
+				return Combat.freeWay(a, Vector3.new(at.X, here.Y, at.Z))
+			end
+			return clear(ground, at)
+		end
+		while self.i < #self.points do
+			local point, off = self.points[self.i], ((self.points[self.i].Position - here) * FLAT).Magnitude
+			if off >= 3 or not self.beast and (point.Action == Enum.PathWaypointAction.Jump or off > 1.2 and not free(self.points[self.i + 1].Position)) then
+				break
+			end
 			self.i += 1
 		end
 		local w = self.points[self.i]
-		if not self.beast and w.Action == Enum.PathWaypointAction.Jump and ((w.Position - here) * FLAT).Magnitude < 5 then
+		if not self.beast and w.Action == Enum.PathWaypointAction.Jump and ((w.Position - here) * FLAT).Magnitude < 5 and now > (self.tryAt or 0) then
 			self.climbing = true
+			local far = ((w.Position - here) * FLAT).Magnitude > 2.5 and self.still < 0.2
 			task.spawn(function()
 				local ok, over = pcall(Bots.climb, a, w.Position)
+				if ok and not over and far then -- not near enough to take hold of it
+					self.climbing, self.tryAt = nil, now + 0.12
+					return
+				end
 				if ok and not over and now > (self.noJump or 0) then -- nothing the game lets anybody climb: a way without a jump. It used to hop on the spot there, again and again
 					self.noJump = now + 8
 				elseif ok and not over then -- there is none
@@ -131,14 +169,16 @@ function Legs:step(dt)
 				self.climbing, self.planned = nil, nil
 				self.heading = root.CFrame.LookVector * FLAT
 			end)
-			return
+			if self.climbing then
+				return
+			end
 		end
 		-- a few steps ahead, as long as nothing stands between: that cuts the corners like a person does
 		local aim, ahead = w.Position, 0
 		for i = self.i + 1, math.min(self.i + 3, #self.points) do
 			local p = self.points[i]
 			ahead += 1
-			if p.Action == Enum.PathWaypointAction.Jump or not Combat.freeWay(a, Vector3.new(p.Position.X, here.Y, p.Position.Z)) then
+			if p.Action == Enum.PathWaypointAction.Jump or w.Action == Enum.PathWaypointAction.Jump and not self.beast or not free(p.Position) then
 				break
 			end
 			aim = p.Position
@@ -155,13 +195,15 @@ function Legs:step(dt)
 			local side, best = him.Unit:Cross(Vector3.yAxis), nil
 			for _, s in { side, -side } do
 				local to = (s - him.Unit * 0.45).Unit
-				local room = Combat.freeWay(a, here + to * 7) and 1 or 0
-				room += to:Dot(wish.Unit) * 0.5
-				if not best or room > best[2] then
+				local room = to:Dot(wish.Unit) * 0.5
+				if (not best or room > best[2]) and free((self.beast and here or ground + Vector3.new(0, 0.4, 0)) + to * 7) then
 					best = { to, room }
 				end
 			end
-			wish = best[1] * 8
+			wish = best and best[1] * 8 or wish -- a wall on both sides: on along its way
+		end
+		if wish and self.aside and now < self.aside[2] then -- round what it was caught on
+			wish = self.aside[1] * 6
 		end
 	end
 	local gaze = self.gaze and (self.gaze - here) * FLAT
@@ -176,14 +218,49 @@ function Legs:step(dt)
 	if wish then
 		local off = math.abs(angle(self.heading.Unit, wish.Unit))
 		hum:Move(self.heading.Unit * math.clamp(1.25 - off / 1.6, 0.25, 1)) -- slower round a sharp corner
-		local moved = (root.AssemblyLinearVelocity * FLAT).Magnitude
-		self.still = moved < 1.2 and hum.WalkSpeed > 3 and self.still + dt or 0
-		if self.still > 0.7 then -- caught on something: a new way, and a step aside
+		local ahead = (root.AssemblyLinearVelocity * FLAT):Dot(self.heading.Unit)
+		local slow = self.beast and 1.2 or hum.WalkSpeed * 0.3 * math.clamp(1.25 - off / 1.6, 0.25, 1) -- sliding along a wall is being caught too
+		self.still = ahead < slow and hum.WalkSpeed > 3 and self.still + dt or 0
+		if self.still > (self.beast and 0.7 or 0.22) then -- caught on something: over it, or a step to the freer side and a new way
 			self.blocked, self.still = true, 0
 			self.caught = (self.caught or 0) + 1
-			self.heading = CFrame.Angles(0, (math.random() < 0.5 and -1 or 1) * 1.1, 0):VectorToWorldSpace(self.heading.Unit) * FLAT
-			if self.caught % 5 == 0 then
-				task.spawn(Bots.freed, a, self.goal)
+			local spot = self.spot
+			if spot and ((spot[1] - here) * FLAT).Magnitude < 4 and now - spot[2] < 6 then
+				spot[2], spot[3] = now, spot[3] + 1
+			else
+				spot = { here, now, 1 }
+				self.spot = spot
+			end
+			if self.beast then
+				self.heading = CFrame.Angles(0, (math.random() < 0.5 and -1 or 1) * 1.1, 0):VectorToWorldSpace(self.heading.Unit) * FLAT
+				if self.caught % 5 == 0 then
+					task.spawn(Bots.freed, a, self.goal)
+				end
+			else
+				local ground, best = here - Vector3.new(0, hum.HipHeight + root.Size.Y / 2 - 0.3, 0), nil
+				for _, deg in { 50, -50, 90, -90, 135, -135 } do
+					local to = CFrame.Angles(0, math.rad(deg), 0):VectorToWorldSpace(wish.Unit)
+					if clear(ground, ground + to * 4) then
+						best = to
+						break
+					end
+				end
+				self.aside = { best or -wish.Unit, now + 0.3 }
+				if spot[3] >= 2 then
+					self.climbing = true
+					task.spawn(function()
+						local ok, over = pcall(Bots.climb, a, here + wish.Unit * 4)
+						if not (ok and over) and spot[3] >= 6 and self.goal then -- nothing helps: out of there
+							spot[3] = 0
+							Bots.freed(a, self.goal)
+						end
+						self.climbing, self.planned = nil, nil
+						if ok and over then
+							self.aside = nil
+						end
+						self.heading = root.CFrame.LookVector * FLAT
+					end)
+				end
 			end
 		end
 	else
