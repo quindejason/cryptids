@@ -139,7 +139,7 @@ return function(map, dry)
 			t.loose = true
 			for _, w in FIXED do
 				for _, p in t.parts do
-					if p.Name:find(w) or p.Parent.Name == w or #p.Name > 3 and p.Parent ~= map.Scenery and p.Parent.Name:find(p.Name, 1, true) == 1 then -- a house carries the name of its folder
+					if p.Name:find(w) or p.Parent.Name == w or #p.Name > 3 and p.Name ~= "Limb" and p.Parent ~= map.Scenery and p.Parent.Name:find(p.Name, 1, true) == 1 then -- a house carries the name of its folder
 						t.loose = false
 					end
 				end
