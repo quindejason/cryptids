@@ -99,6 +99,15 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 ## 7. The survivor tutorial, and no more tutorial cards (Brady, 30 Dec 2026, 14:59 and 15:02 ET). In work, branch `survivor-hunt`
 **Brady's words:** "scrap tutorial cards all togehter. After the monster tutorial, there's a pop up that says like, learn how to play as a survivor next? Or smth, and you can click play, or you can click lobby to js go straight to the lobby. And if you click play then u do another similar tutorial bot round where you get hunted and you are taught how to hide, sprint, vault, crouch, do tasks, and flare. And clicking the help menu instead of popping up cards gives u the option to replay the survivor tutorial or monster tutorial." And: "same thing at the end of the survivor tutorial u should feel excited to play the game. Nah please build this new tutorial IMMEDIATELY and perfect the monster and bot ai, and then build bots that fill real rounds. And make sure the bots that fill real rounds act like real players in the lobby and stuff too."
 
+### FIRST: Brady played the live first hunt (30 Dec 2026, 17:16 ET). This comes before the survivor's tutorial
+**Brady's words:** "Make the third person zoom out in front of the monster instead of behind. Also make a note for all tutorials and make the change for this one that the prompts need to update as the player does stuff. Like when u first mark her I canceled the ability and ran over before waiting for the ability to end, and by the time I got to her the dam prompt hadn't updated and it was buggy. Have the prompt update when u cancel the ability or like when I get over to the bot and as soon as you get close to the bot she starts running and the prompt updates to use chilling whistle and stuff Ykwim? Like have the tutorial lace itself with the player rather than forcing the player into a specific pace. Also the map needs more props and stuff still. Also the bot still moves like a damn idiot and idk why just make her run liek the bots in hunt while u wait those move pretty well, but js make her like easier to catch and more simple so she doesn't like run around she js runs in an easy path"
+
+**RULE FOR ALL TUTORIALS, also the survivor's: the tutorial follows the player.** A lesson is over the moment what it teaches is done, cancelled or overtaken by what the player does. No lesson waits for a time to pass or for an ability to end.
+1. **Prompts** (`Game/Teach`, words in `Client/HuntUi`): NOT DONE
+2. **She runs** with the movement of the hunt while you wait, one easy path, easier to catch (`Game/Teach`, `Minds/Prey`, `Minds/Legs`): NOT DONE
+3. **Zoom out at the end** from the front of the monster (`Client/KillCam`, `leave`): NOT DONE
+4. **More props** (`Game/Arena`, `field`): NOT DONE
+
 ### START HERE (30 Dec 2026, 17:10 ET). The bot hunt thread stopped here, usage was at 97 %
 **Where it is:** live since 30 Dec 2026, 17:06 ET as version 793 (= 791), everything up to 066400fe. `main` is merged into this branch. Not live, on this branch only: the Help page's widths and task pictures (`Client/Cards`), seen in Studio, fine.
 
