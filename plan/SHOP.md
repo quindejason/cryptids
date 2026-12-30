@@ -36,6 +36,30 @@ Nothing here gives more light, speed, odds or information. What you buy for Robu
 
 A round pays about 60 to 80 Evidence, so the dearest is eight to ten rounds away.
 
+## The owner sees the hands and the weapon most: that is where a skin has to be strongest
+**Brady, 30 Dec 2026, 17:11 ET:** *"make sure if they don't alr that all cosmetic skins have the biggest effect on the weapon cuz that's what the player playing their monster see the most, tho the catch is in third person so it's lowk fine they gets to see it"*. And cosmetics have to show in bot hunts too (branch `hunt-looks`).
+
+In first person the owner sees a copy of their own body, only the arms (`Cinema/Hands`, model `MonsterHands`), and what hangs in the fist. So claws, hands, forearms, El Silbón's sack and Krampus's chain (`Client/Chain`, a thing of its own that no look changes) count more than head, chest and back. What costs the most work today, the heart, the stove, the climber, the eels, is hardly ever seen by its owner in a round.
+
+**How strong it is now.** Only the scarecrow was looked at in first person for this table (30 Dec, 00:15 ET). The rest is read from the colours in `Shared/Looks` and the paint scripts in `art/source/`, so look first, then build.
+
+| Skin | Hands and claws, first person | Weapon | What would make it strong |
+|---|---|---|---|
+| **Krampus, Postcard red** (Evidence) | a little: colour only | **not at all:** the plain chain | red enamel claws, the chain in gold like the old cards, a little bell on it |
+| **Krampus, Coal sack** | a little to strong: cast iron, claws of their own | **not at all:** the plain chain | links that glow from the fist outwards while he throws, soot off the hands, embers when it hits |
+| **Yeti, The red one** (Evidence) | a little: colour only | his claws | dark claws, blood red fur that ends in black at the wrist |
+| **Bigfoot, Old grey** (Evidence) | a little: colour only | his fists | scars and white hair on the backs of the hands, cracked nails |
+| **Wendigo, Heart of ice** (Evidence) | a little: colour only | its claws | claws of clear ice, frost creeping up the forearm at each hit |
+| **El Silbón, Dry season** (Evidence) | a little: colour only | the sack: colour at the most | cracked mud on the hands that crumbles at a strike, dust out of the sack at each swing |
+| **Skinwalker, Old hide** (Evidence) | a little: colour only | his claws | skin that has split open over the knuckles, loose strips that move |
+| **Skinwalker, The drowned one** | a little: wet, pale skin | his claws | an eel that winds round the forearm, a piece of the chain on the wrist, drops at each strike |
+| **Bigfoot, The white one** | a little to strong: yellowed hide, black claws | his fists | laces down the forearm with the cold light between them, fog out of the cuffs at the slam |
+| **Yeti, Black ice** | strong on paper: arms and claws of ice | his claws | cracks that light up at a hit and freeze over again |
+| **Wendigo, Ember heart** | strong on paper: fire in the claws | its claws | the claws flare up at each strike. The flames on its body are left out of its own view on purpose, they hung loose in the air there |
+| **El Silbón, The scarecrow** | **strong, seen:** sleeves of straw, fingers of twigs | the sack is his own too | nothing now |
+
+**Order:** the two chains first (not at all), then the six for Evidence and the drowned one, then a look at the four that should be strong. **Show Brady first-person pictures, before and after, same place and same light, for each.** Keep the rule of 28 Dec: no advantage and no disadvantage, so nothing larger, brighter or in front of the view, and what the others see stays as it was measured.
+
 ## In the odds menu at the left
 - **Four boosts:** 5, 15, 39, 99 Robux ([`MONSTER-ODDS.md`](MONSTER-ODDS.md)). They follow you to every server until you have been the monster; then it starts at 5 again.
 - **Pick your monster, 299 Robux (our price), a pass, for good** (Brady, 29 Dec, 04:07 ET: *"on the odds menu area it should have a button liek pick your monster and if you click it it prompts u to buy the gamepass and if u own it u get a menu that lets u pick, but also put it in the Robux shop as a gamepass"*). The six monsters of the draw and Random, which stays free and is what everybody begins with. It changes nothing about how often you are the monster. In the shop it is the first card among the monsters.
