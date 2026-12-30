@@ -928,7 +928,13 @@ local function card(look, i)
 			name.TextSize = laid.nameSize(bounds.X)
 		end
 	end)
-	local c = { flat = own ~= nil, order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
+	local part -- on the photograph of a pack: how much of it is yours already
+	if look.Kind == "Packs" then
+		part = View.frame(photo, { Name = "Part", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -5, 1, -5), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Visible = false })
+		typed(part, 14, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), TextWrapped = false, TextColor3 = INKRED })
+		View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, part)
+	end
+	local c = { flat = own ~= nil, order = i, robux = robux, part = part, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.05 or 1 }):Play()
 		TweenService:Create(photo, TweenInfo.new(0.12), { Rotation = on and 0 or tilt }):Play()
@@ -1469,9 +1475,10 @@ function Purse.draw()
 		c.can = can
 		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
 		c.text.Text = (robux or on) and "" or own and "Yours" or look.Level and "Level " .. look.Level or look.Cost and tostring(look.Cost) or ""
-		local has = look.Kind == "Packs" and #look.Of - #Looks.missing(look, mine.owns) or 0
-		if has > 0 then -- why it costs less
-			c.robux.Text ..= "   (" .. has .. " of " .. #look.Of .. " yours)"
+		if c.part then -- why it costs less
+			local has = #look.Of - #Looks.missing(look, mine.owns)
+			c.part.Visible = has > 0
+			c.part:FindFirstChildOfClass("TextLabel").Text = has .. " of " .. #look.Of .. " yours"
 		end
 		c.text.TextColor3 = (own or not can) and INK or INKRED -- what costs is in red ink, as every sum in the file
 		c.text.TextTransparency = can and 0 or 0.45

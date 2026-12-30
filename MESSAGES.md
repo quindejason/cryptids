@@ -1930,3 +1930,9 @@ What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `s
 - **Live, two minutes, for Brady:** F2 > Balance > any monster, + once, "Use in the whole game" twice, it says saved. Join another server (or a private one): Changed shows the same line. Then "Back to ..." twice, and it is gone in both.
 - **From this version on, before EVERY publish:** don't change a number in `Shared/Config` that stands in `Balance.List`. Whoever does drops what Brady saved for it. Has it to change, ask Brady for the page Changed first and write those numbers in.
 - **`Game/Tally` in `step3`** has a newer name for one funnel: when you merge, keep both.
+
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) to "Perfect Cryptids": branch `claude/shop-try-6fky0n`, for the version after the speed menu
+- **What:** F2 page "Cosmetics" (Brady, 29 Dec, 23:46 ET) and packs that cost less for whoever has some of it (Brady, 20:30 ET; prices approved 23:53 ET). It contains `main` as of 749 and the speed menu at `ea6d1629`, so take it after that one.
+- **Scripts, five:** `ReplicatedStorage/Client/{Dev,Purse}`, `ReplicatedStorage/Shared/Looks`, `ServerScriptService/Game/{Dev,Purse}`. No upload, no edit step, no new remote, nothing in the saved record.
+- **To see, one minute:** F2, "Cosmetics", press a coat, "PLAY ... NOW": you wear it. "Back to my own" clears it. The shop opens as before.
+- **After it is live, tell me:** I put the six cheaper packs on sale (`plan/ROBUX-PRODUCTS.md`). Not before: an older version would not know what to give for them. Until then everybody sees the full price or the single pieces.

@@ -2844,3 +2844,11 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
+
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) | Cosmetics page and cheaper packs seen in Studio, joined with the speed menu
+Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the speed menu (`claude/project-thread-yw78w0`, `ea6d1629`) merged in.
+- **Seen in a test copy, computer:** F2, "Cosmetics": wearing and taking off, "PLAY EL SILBÓN NOW" starts a round as the borrowed scarecrow, the ending changes at once in the round, "Show me a kill" plays a kill, "Jar of fireflies" and then "Miner's brass" in the hand as a survivor, "Back to my own" clears everything, the shop still says nothing is owned. The "Balance" page of the speed menu opens beside it and shows its numbers.
+- **Seen, computer and iPhone 7 in the simulator:** the packs with 2 of 6 and 1 of 3 owned cost 535, 299 and 235, the opened sheet says why; with one piece left the pack goes and only the piece is sold.
+- **Fixed:** "2 of 6 yours" stood beside the price and ran into the next card as soon as two packs had it. It is a small tag on the photograph now (`part` in `Client/Purse`). The button said "SILBóN".
+- **Tests:** shop_test 1161, balance_test 274, tally_test 286, all passed. No script errors.
+- **Not seen:** a coat of the other five monsters borrowed in a round, titles over the head, several real people, a real phone, a real purchase of a cheaper pack (not on sale yet).
