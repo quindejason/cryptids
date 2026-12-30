@@ -424,7 +424,7 @@ Config.Odds = {
 }
 
 -- The admins of the group Animatronic Co. have a private server for nothing (Brady, 29 Dec 2026: "every admin of animatronic co gets it"). Everybody else pays
--- Roblox's price, unless Everybody is true: then every player has one (Brady, 30 Dec 2026: "make private servers free for now"; only needed while Roblox won't change the price). Rank: a role from this rank on is an admin ("Admin" is 254). Games only see roles that are public: Jason made it so on 29 Dec 2026, and it has to stay that way. Invite: seconds an invitation is good for. Rules: Game/Staff.
+-- Roblox's price, unless Everybody is true: then every player has one (Brady, 30 Dec 2026: "make private servers free for now"; not needed since that day, 12:04 ET: Roblox's own private servers cost nothing now). Rank: a role from this rank on is an admin ("Admin" is 254). Games only see roles that are public: Jason made it so on 29 Dec 2026, and it has to stay that way. Invite: seconds an invitation is good for. Rules: Game/Staff.
 Config.Staff = { Everybody = false, Group = 965559933, Rank = 254, Invite = 3 * 24 * 60 * 60 }
 
 -- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.

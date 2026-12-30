@@ -36,7 +36,7 @@
 | Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
 | Boost Odds (the old one) | 3752773449 | 29 | off | since 29 Dec, 17:50 ET. No server since version 683 offers it. Never delete it |
 | 2x Odds (a pass) | 2133730767 | 399 | off | never again (Brady, 28 Dec) |
-| Private server | | 99 a month | **on** | to become free for now (Brady, 30 Dec 2026), not switched yet, see `method/PUBLISHING.md`. Admins of Animatronic Co. get one for free (`Game/Staff`, not live yet) |
+| Private server | | free | **on** | free for everybody since 30 Dec 2026 (Brady, "for now"; 99 a month before). Admins of Animatronic Co. also have the button in the lobby (`Game/Staff`, not live yet) |
 
 **Since version 744 (29 Dec, 22:09 ET) the shop hides whatever belongs to a monster that isn't in `Config.Ready`,** and every pack with such a thing in it. In 744 that was Bigfoot: "The white one" (199), "Old grey" (250 Evidence) and "All six monsters" (799). Since version 749 (29 Dec, about 23:50 ET) he is back in the draw and they are in the shop again.
 

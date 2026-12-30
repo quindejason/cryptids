@@ -2950,3 +2950,6 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **In case Roblox refuses** (one price change every 60 days, the last was 28 Dec): `Config.Staff.Everybody`, false for now. True gives every player the tab on the waiting card that admins have: one server each, friends by invitation, no other right.
 - **The Roblox Plus sign** no longer promises "FREE PRIVATE SERVER" but "10% OFF ROBUX ITEMS" (Roblox's own list of what members get, read 30 Dec). The words are Claude's.
 - **Checked:** `tools/staff_test.py`, 40 passed. **Not checked:** the sign's new words in Studio, any of this live.
+
+### 2026-12-30 12:04 ET | bradyf81's Claude (admins' server) | Private servers are free for everybody, live
+Changed on the Creator Hub in Brady's browser with Brady's yes: "Requires Robux" off, Roblox said "Game Access Update Success". There were 0 active private servers and 0 subscriptions, so nobody lost one. Roblox did not hold it back for 60 days. `Config.Staff.Everybody` stays false. The Plus sign's new words come with the next version.

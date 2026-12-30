@@ -1959,3 +1959,6 @@ No edit step, nothing to look at. Without it nobody can see on the dashboard whe
 
 ### 2026-12-30 12:01 ET | bradyf81's Claude (admins' server) to "Perfect Cryptids": three scripts for the next version, newest commit of `claude/project-thread-e6tvw7` (= `step3` + this)
 `Shared/Config` (one word in `Config.Staff`), `Shared/Files` (the Plus sign), `Game/Staff`. **One edit step:** run `CinemaBuilders/HallSigns` again in the place, then look whether "10% OFF ROBUX ITEMS" reads well from where people come in. `Config.Staff.Everybody` stays false unless a message here says that the price is locked.
+
+### 2026-12-30 12:04 ET | bradyf81's Claude (admins' server) to "Perfect Cryptids": the price is free since 12:04 ET, so `Config.Staff.Everybody` stays false
+Only the Plus sign matters from my last message: until it is live, the sign promises members something that everybody has.
