@@ -43,7 +43,11 @@ Balance.List = {
 
 	{ id = "Fastest", at = { false, "Fastest" }, name = "No monster on foot is ever faster than", from = 12, to = 26, step = 0.1, side = "Monster" },
 	{ id = "Sight", at = { "Sight", "More" }, name = "Sees further in bad weather, times", from = 1, to = 3, step = 0.05, side = "Monster" },
-	{ id = "Ear", at = { "Noise", "Ear" }, name = "Hears (1 = as far as people)", from = 0.3, to = 1.2, step = 0.05, side = "Monster" },
+	{ id = "Ear", at = { "Noise", "Ear" }, name = "Hears and sees signs, times", from = 0.3, to = 3, step = 0.05, side = "Monster" },
+	{ id = "RunFar", at = { "Noise", "Run", 2 }, name = "Running is heard from (times the line above)", from = 20, to = 200, step = 2, side = "Monster" },
+	{ id = "PastOne", at = { "Noise", "Past", 2 }, name = "Behind a house or big rock, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },
+	{ id = "PastTwo", at = { "Noise", "Past", 3 }, name = "Behind two of them, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },
+	{ id = "SignStay", at = { "Noise", "Stay" }, name = "A noise sign stays for", from = 1, to = 8, step = 0.5, unit = "s", side = "Monster" },
 	{ id = "MissSlow", at = { "Kill", "MissSlow" }, name = "Slow after a miss", from = 0, to = 4, step = 0.1, unit = "s", side = "Monster" },
 	{ id = "HitSlow", at = { "Hurt", "Slow" }, name = "Slow after a hit", from = 0, to = 6, step = 0.25, unit = "s", side = "Monster" },
 	{ id = "HitRest", at = { "Hurt", "Rest" }, name = "Next hit after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Monster" },
@@ -104,7 +108,11 @@ end
 -- The table and the key a number lives under. nil: this monster has no such thing.
 local function place(o, monster)
 	if o.at then
-		return o.at[1] and Config[o.at[1]] or Config, o.at[2]
+		local t = o.at[1] and Config[o.at[1]] or Config
+		if o.at[3] then -- one number of a list, such as Noise.Past
+			return t[o.at[2]], o.at[3]
+		end
+		return t, o.at[2]
 	end
 	local info = Config.Cryptids[monster]
 	if not info then

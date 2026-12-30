@@ -167,8 +167,8 @@ for _, name in { "Winch", "Calm", "Boards", "Wires" } do
 	for _, crew in { 1, 3 } do
 		table.clear(rang) table.clear(slipped)
 		mean(name, { alive = 3, crew = crew, hit = usual }, 100)
-		for _, far in rang do near(far * Config.Noise.Ear, 65, 0.5, name .. ": the work") end
-		for _, far in slipped do near(far, 140, 0.01, name .. ": a miss") end
+		for _, far in rang do near(far * Config.Noise.Ear, 110, 0.5, name .. ": the work") end
+		for _, far in slipped do near(far * Config.Noise.Ear, 200, 0.01, name .. ": a miss") end
 		table.insert(said, string.format("%.1f noises and %.1f misses", #rang / 100, #slipped / 100))
 	end
 	print("  " .. name .. ": " .. table.concat(said, ", "))
