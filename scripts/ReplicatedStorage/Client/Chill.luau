@@ -1,5 +1,5 @@
 --[[ The cold that runs out from El Silbón after his Chilling Whistle (Game/Chill). It lies low over the ground and is where it slows people at every moment: a long
-     narrow strip straight ahead of him, Wave studs a second, out to Range. It stops at whatever is solid, as it does on the server, so that everybody can see why somebody behind a wall was spared.
+     slim cone straight ahead of him, Wave studs a second, out to Range. It stops at whatever is solid, as it does on the server, so that everybody can see why somebody behind a wall was spared.
      Whoever it caught breathes white for as long as they are slow. The ice at the edge of their own picture: Client/Lens. ]]
 local Debris = game:GetService("Debris")
 local View = require(script.Parent.View)
@@ -59,20 +59,21 @@ function Chill.out(monster, from, ahead)
 		local far = math.min((os.clock() - start) * A.Wave, A.Range)
 		while done + GAP <= far do
 			done += GAP
-			local open = false
+			local open, low, high = false, 1, -1 -- low, high: which part of its width still gets through here
 			for _, m in arms do
 				local spot
 				spot, m.last = ground(from, ahead, done, m.side, m.last)
 				if spot then
-					open = open or m.side == 0
+					open, low, high = true, math.min(low, m.side), math.max(high, m.side)
 					m.at.CFrame = CFrame.new(spot + Vector3.new(0, 0.5, 0))
 					m.mist:Emit(1)
 					m.ice:Emit(2)
 				end
 			end
 			if open then
-				front.CFrame = CFrame.lookAlong(from + ahead * done, ahead)
-				front.Size = Vector3.new(2 * (A.Wide[1] + (A.Wide[2] - A.Wide[1]) * done / A.Range), 3, 1)
+				local wide = A.Wide[1] + (A.Wide[2] - A.Wide[1]) * done / A.Range
+				front.CFrame = CFrame.lookAlong(from + ahead * done + ahead:Cross(UP) * (wide * (low + high) / 2), ahead)
+				front.Size = Vector3.new(math.max(1, wide * (high - low)), 3, 1)
 				bank:Emit(4)
 			end
 		end

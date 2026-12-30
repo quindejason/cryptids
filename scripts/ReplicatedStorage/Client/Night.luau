@@ -386,7 +386,7 @@ local function aroundMe(eye, role, dt) -- returns how much, 0 to 1
 	shade.much = View.ease(shade.much, shade.want, 3, dt)
 	local way = eye.RightVector * Vector3.new(1, 0, 1)
 	around.Parent.CFrame = CFrame.new(eye.Position + Vector3.new(0, 9, 0) + eye.LookVector * Vector3.new(1, 0, 1) * 10 + way * 7)
-	around.Brightness = Config.Sight.Around.Light * shade.much * (look.near or 1) * (role == "Cryptid" and eyes.a or 1) -- weaker right before a wall or a face
+	around.Brightness = Config.Sight.Around.Light * shade.much * math.min(look.near or 1, 0.6) * (role == "Cryptid" and eyes.a or 1) -- weaker right before a wall or a face
 	around.Enabled = around.Brightness > 0.01
 	return shade.much
 end
