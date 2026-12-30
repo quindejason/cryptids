@@ -2880,3 +2880,47 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
 - **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
 - **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+- **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. Seen, and good. Then with Bigfoot's long goal (445 pixels in a box of 440, now 452, `Client/Hud`) and looking at the ground: signs ahead now stand below the clock, and nearer the middle (that last number, 0.12, not seen yet). **Not seen in Studio yet:** the dark map on a computer, somebody hiding with the new signs, Bigfoot's own map.
+
+### 2026-12-30 01:50 ET | bradyf81's Claude (tasks and hiding) | The monster no longer hears people all the time: steps and work are told every 3 seconds
+Brady, 01:44 ET, after playing 759 with friends: "the constant hearing is bad and too easy to track ppl with it". On top of 759 (`dd6f03f8`) and `a49746d5` (the phone clean-ups).
+- **Walking, running and work:** for each person or place one icon, one circle and two or three steps of sound every 3 s, at the place where they were then. Nothing follows them, and in between there is no sound either. Whoever stops gets no new one, the last one fades.
+- **At most two at a time**, feet and work together, the nearest (Claude's number: "can hear multiple things at once which isnt necessary").
+- **People he sees within 40 studs** have no sign for walking, running, climbing or work, and sound as they do to anybody. When he loses sight of them it takes 3 s until he is told again (Claude's choice: that is the moment to get away).
+- **At once, as before:** a miss, a finished job, going into hiding, a climb out of view, the last jobs of a map.
+- **F2 > Balance > All monsters:** "Steps and work are told again after" (3 s) and "Steps and work, at most so many at once" (2). No number that was there before has changed, so what Brady saved still counts.
+- **The townspeople** of Sallow Fork lose their circles too and sound like people in view, so nothing says who is who.
+- **Files:** `Client/Cues`, `Client/Noises`, `Client/Steps`, `Client/Start`, `Client/Hud`, `Shared/Config`, `Shared/Balance`.
+- **Checked outside Studio:** `hearing_test` (turns, stopping, seven runners, in view and out of it), `balance_test` 290, `escape_test`, `rest_test`, `lessons_test`, `task_ends_test`. **Not tested in Studio yet.**
+
+### 2026-12-30 01:58 ET, Brady's Claude (thread "tasks and hiding"): El Silbón's steps can be heard, his cold whistle is long and narrow
+Brady, 01:55 ET, after a round with him: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet. Increase the range of el silbon slow ability but make it less wide ... so they have to aim it".
+- **Steps:** volume 0.7 and gone at 50 studs, before that 0.5 and 22 (`Client/Steps`). His seven notes are as they were.
+- **Chilling Whistle:** a strip straight ahead of him, 70 studs long, 6 wide in front of him and 12 at the end. Before that 38 studs all around him. It goes where he looks when the whistle ends. Whoever runs across has to be led by about 10 studs at 30. Something solid still stops it, stepping aside does too. Time, slowness and cooldown are unchanged, and so is every number that F2 shows.
+- **He sees where it will go:** two pale lines on the ground while he whistles, on his own screen only. They end at walls. The mist everybody sees fills exactly that strip.
+- **Texts:** his tip, the sign CHILLED, both lines in his case file, the line that names his button.
+- **Bots** use it from 15 to 42 studs and aim a few degrees off.
+- **Files:** `Game/Chill`, `Client/Chill`, `Client/Effects`, `Client/Steps`, `Client/Warn`, `Client/Cues`, `Shared/Config`, `Shared/Files`, `tools/chill_test.py`.
+- **Checked outside Studio:** `chill_test`. **Not tested in Studio yet**, and how loud the steps are has not been measured.
+
+### 2026-12-30 02:08 ET, Brady's Claude (thread "tasks and hiding"): every monster averages El Silbón's speed
+Brady, 02:02 ET: "set up every monster to have an average speed of el silbon speed ... weight the speed boosted speed 20% and their normal speed 80%".
+- **On foot, `Speed` in `Shared/Config` only:** El Silbón 16.7 (stays), Krampus 16.7 (was 16.2), Bigfoot 16.7 (was 15.8), Wendigo 16.3 (was 16.2; 18.3 with Hunger), Yeti 15.6 (was 15.3; 21 under the snow), Skinwalker 16.2 (was 15.1).
+- **The Skinwalker is Claude's reading:** its lunge lasts half a second, so the 80/20 rule would leave it 9.9. It counts for what it brings over its cooldown, about half a stud a second.
+- **Unchanged:** ability speeds, cooldowns, the factors for small and large groups, the 18.5 that nobody on foot passes.
+- **Before publishing:** what Brady saved in F2 as "Normal speed" for these five no longer counts, because Config says something new.
+- **Checked outside Studio:** `rest_test` works the averages out. `hearing_test`: chased from 30 studs, a decent player still gets far enough to hide unheard (40 studs) from all six. The tightest is the Wendigo in a gust against seven, 39.4, so that check now allows one stud. Not played.
+
+### 2026-12-30 02:10 ET, Brady's Claude (thread "tasks and hiding"): El Silbón a little slower, and the averages with him
+Brady, 02:04 ET: "lower el silbon speed slightly and then do the same with the averages". Same rule as in the entry before, these numbers replace its numbers, which were never live.
+- **El Silbón 16.4** (was 16.7), **Krampus 16.4** (16.2), **Bigfoot 16.4** (15.8), **Wendigo 16** (16.2; 18 with Hunger), **Yeti 15.3** (as it was; 21 under the snow), **Skinwalker 15.9** (15.1).
+- **Before publishing:** a "Normal speed" saved in F2 no longer counts for anybody but the Yeti, whose number in Config is the one that is live.
+- **Hiding:** with these a decent player gets past the 40 studs from all six (Wendigo against seven: 41), so the stud of room in `hearing_test` is out again.
+- **El Silbón's steps, measured in Edit** (scale of `method/sound-levels.md`, the night is 13): on grass 26, 19, 11, 4 at 5, 10, 20, 30 studs; on wood 34, 23, 13, 6. Before: 13, 6, 1, 0.
+- **Checked outside Studio:** `rest_test`, `hearing_test`, `balance_test`. Not played.
+
+### 2026-12-30 02:12 ET, Brady's Claude (thread "tasks and hiding"): the Yeti at 15.75
+Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work everywhere so bump him to 15.75". The rule gave 15.3.
+- **Yeti 15.75**, the other five as in the entry before. A "Normal speed" saved in F2 now counts for none of the six any more.
+- **F2:** "Normal speed" moves in steps of 0.05 (was 0.1), because 15.75 would have become 15.8 as soon as somebody touched the slider.
+- **Checked outside Studio:** `rest_test`, `balance_test`, `hearing_test`. Not played.
