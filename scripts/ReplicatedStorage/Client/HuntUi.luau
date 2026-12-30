@@ -37,7 +37,7 @@ local function inked(b, full) -- a button on paper: full = red ink like "Start n
 	return View.make("UIStroke", { Color = full and View.InkRed or View.Ink, Transparency = full and 0 or 0.45, Thickness = full and 2 or 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 end
 local function press(b, fn)
-	b.MouseEnter:Connect(function()
+	View.over(b):Connect(function()
 		Sounds.play("Type", 0.12)
 	end)
 	b.Activated:Connect(function()
@@ -57,15 +57,32 @@ View.make("UIStroke", { Color = View.Ink, Transparency = 0.6 }, goPhoto)
 local goNight = View.frame(goPhoto, { Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(26, 23, 20), BackgroundTransparency = 0 })
 View.icon(goNight, H.Monsters[1], 58, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52) })
 View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
-View.small(goPaper, 15, { Position = UDim2.fromOffset(142, 18), Size = UDim2.fromOffset(240, 16), TextXAlignment = Left, TextColor3 = View.InkRed, Text = "OPEN CASE" })
-View.text(goPaper, 24, { Position = UDim2.fromOffset(142, 38), Size = UDim2.fromOffset(262, 32), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
+-- What is pressed is a red button on the paper, not red words on it (Brady, 30 Dec 2026: "It's hard to realize u can click it")
+local goLip = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 4), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = Color3.fromRGB(70, 16, 12), BackgroundTransparency = 0 })
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goLip)
+local goRed = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 0), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = View.InkRed, BackgroundTransparency = 0 })
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goRed)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.4 }, goRed)
+local goWords = View.text(goRed, 23, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -56, 1, 0), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.Bone, Text = "Hunt while you wait" })
+go.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
+		goRed.Position = UDim2.new(1, -18, 0.5, 3) -- it goes down onto its lip
+		task.delay(0.6, function()
+			goRed.Position = UDim2.new(1, -18, 0.5, 0)
+		end)
+	end
+end)
+go.InputEnded:Connect(function()
+	goRed.Position = UDim2.new(1, -18, 0.5, 0)
+end)
 for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
-	go[name]:Connect(function()
+	View.sign(go, name):Connect(function()
 		TweenService:Create(goNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
 	end)
 end
-local goCap, setGoKey = View.key(goPaper, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0) })
+local goCap, setGoKey = View.key(goRed, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
 setGoKey(Enum.KeyCode.N)
+View.huntButton = go -- Client/Hall keeps its slip clear of it
 
 ---------------------------------------------------------------- the card
 local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
@@ -514,6 +531,7 @@ function HuntUi.step(dt)
 	clock.TextColor3 = left and left < 15 and View.Ember or View.Bone
 	local touch = View.touch()
 	goCap.Visible, barCap.Visible = not touch, not touch
+	goWords.TextXAlignment, goWords.Size = touch and Enum.TextXAlignment.Center or Left, UDim2.new(1, touch and -28 or -56, 1, 0)
 	-- into it and out of it through the dark
 	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
 	if which == "Again" or which == "Strike" or which == "Work" or which == "Flare" then

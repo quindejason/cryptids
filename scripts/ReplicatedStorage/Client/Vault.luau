@@ -124,7 +124,7 @@ local thumbWord = View.tag(thumb, 17, { AnchorPoint = Vector2.new(0.5, 0.5), Pos
 local RED = Color3.fromRGB(255, 92, 66) -- as the edge round what can be pulled down
 local shows
 local function button(what, side) -- "Pull", "Climb" or nil
-	thumb.Visible = what ~= nil
+	thumb.Visible = what ~= nil and not View.calling -- the call-outs lie over it
 	View.aside = what ~= nil and side -- Crouch makes room (Client/Hud)
 	if what then
 		thumb.Position, thumb.Size = View.at(side and "Side" or "Main"), View.wide(side and "Side" or "Main")

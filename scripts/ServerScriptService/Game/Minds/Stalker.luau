@@ -173,6 +173,11 @@ function Stalker.run(a, kit, s, o)
 			if rng:NextNumber() < 0.3 * (1 - skill) then -- winded: a new player gets a few steps
 				pause = now + 0.8
 			end
+		elseif id == "ElSilbon" and senses.seen and gap > 11 and gap < 26 and now - since > 2.5 and rng:NextNumber() < 0.01 + 0.02 * skill and Combat.freeWay(a, last.at) then
+			legs:halt() -- the chilling whistle goes straight ahead. A step aside in time and it misses
+			legs.heading = (last.at + last.going * (0.25 * skill) - a.root.Position) * FLAT
+			a.root.CFrame = CFrame.lookAlong(a.root.Position, legs.heading)
+			Combat.second(a)
 		elseif senses.seen and gap > 14 and gap < 34 and now - since > 2.5 and rng:NextNumber() < 0.012 + 0.02 * skill and id ~= "ElSilbon" and id ~= "Double" then
 			legs.heading = (last.at - a.root.Position) * FLAT
 			a.root.CFrame = CFrame.lookAlong(a.root.Position, legs.heading)
