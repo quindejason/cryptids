@@ -262,6 +262,25 @@ local function field(source, map, at)
 		m:PivotTo(CFrame.new(at + V3(x, high(x, z) - 0.3 - (sinks or 0), z)) * CFrame.Angles(0, math.rad(turn), 0))
 		m.Parent = scenery
 		breathe()
+		return m
+	end
+	local function near(m, x, z, turn, size, soft) -- within the fence, along its edge: nobody walks through it. soft: they do
+		m = stand(m, x, z, turn, size) and m
+		if not m then
+			return
+		end
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CanCollide = false
+			end
+		end
+		if not soft then
+			local cf, box = m:GetBoundingBox()
+			local p = Instance.new("Part")
+			p.Name, p.Anchored, p.CanTouch, p.Transparency, p.CastShadow = "Solid", true, false, 1, false
+			p.Size, p.CFrame = V3(box.X * 0.82, box.Y * 0.9, box.Z * 0.82), cf
+			p.Parent = scenery
+		end
 	end
 	local row = source.Scenery:FindFirstChild("MaizeRow", true)
 	if row then
@@ -328,6 +347,26 @@ local function field(source, map, at)
 		{ "RanchYard", "RainTree", 60, -112, 0 }, { "RanchYard", "Mango", 40, -96, 80 }, { "Street", "LightPole", -118, -14, 0 }, { "Field", "Scarecrow", 66, -78, 200 }, { "Field", "Scarecrow", 20, 97, 330 },
 	} do
 		stand(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6])
+	end
+	-- And more of it (Brady, 30 Dec 2026, 17:16 ET, after playing it: "the map needs more props and stuff still"). The house is lived in, the graves are visited, palms stand all round against the sky
+	for _, p in {
+		{ "RanchYard", "RanchGate", 88, 7, 90 }, { "Street", "Kennel", 93, 24, 200 }, { "Yards", "Laundry", 90, 41, 60 }, { "Yards", "Oven", 97, 46, 210 }, { "Yards", "Sacks", 90, 19, 0 }, { "RanchYard", "JarBig", 94, 30, 0 },
+		{ "Plaza", "PlazaBench", 92, 33, 160 }, { "RanchYard", "CowSkull", 87, -12, 90 }, { "RanchYard", "Saddle", 89, -14, 90 }, { "Landing", "LampPost", 89, 0, 0 }, { "Yards", "LaundryB", 92, -38, 20 }, { "Yards", "LogStack", 90, -30, 80 },
+		{ "Graveyard", "TombStep", -92, -44, 100 }, { "Graveyard", "TombOpen", -104, -30, 60 }, { "Causeway", "GraveCross", -100, -40, 25 }, { "Causeway", "Candle", -90, -33, 0 }, { "Graveyard", "GraveIron", -86, -34, 80 },
+		{ "Field", "Banana", -64, 66, 0 }, { "Field", "Banana", 44, -86, 90 }, { "Field", "Banana", 88, 62, 200 }, { "RanchYard", "OxCart", -92, 38, 120 }, { "Street", "LightPole", 66, -62, 0 },
+		{ "Palms", "PalmA", 104, -58, 0 }, { "Palms", "PalmB", 116, 64, 60 }, { "Palms", "PalmC", 78, 88, 10 }, { "Palms", "PalmA", -40, 104, 200 }, { "Palms", "PalmB", -112, 34, 90 }, { "Palms", "PalmA", -124, -4, 30 },
+		{ "Palms", "PalmB", -66, -92, 150 }, { "Palms", "PalmC", 2, -108, 0 }, { "Palms", "Moriche", 84, -86, 0 }, { "Palms", "Moriche", 132, 26, 70 }, { "Palms", "Moriche", -84, 98, 40 },
+	} do
+		stand(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6])
+	end
+	for _, p in { -- along the edge, inside: the way she runs stays free (Minds/Lure bends off at 0.8 of the way out)
+		{ "Yards", "LogStack", 74, -26, 70 }, { "Street", "OxCart", 62, -46, 140 }, { "Yards", "Crate", 69, 34, 20 }, { "Yards", "Sacks", 65, 40, 70 }, { "Yards", "Baskets", 72, 29, 0 }, { "RanchYard", "Trough", 77, 20, 100 },
+		{ "Street", "Bicycle", 78, -9, 80 }, { "Field", "Rails", 26, 73, 0 }, { "Field", "Rails", 12, 76, 10 }, { "Field", "LogStack", -8, 77, 0 }, { "Yards", "Jars", 44, 64, 0 }, { "RanchYard", "Baskets", 40, 67, 40 },
+		{ "Field", "Banana", 22, -74, 0 }, { "Field", "Banana", 33, -70, 130 }, { "Field", "Rails", -4, -77, 0 }, { "Field", "Rails", -18, -75, -12 }, { "Graveyard", "TombFlat", -58, -50, 60 }, { "Graveyard", "GraveCross", -66, -40, 20 },
+		{ "Graveyard", "GraveIron", -48, -61, 30 }, { "Street", "SignPost", -61, -13, 60 }, { "Field", "Scarecrow", -43, -29, 100 }, { "Yards", "Crate", -56, 53, 10 }, { "Yards", "Sacks", -51, 58, 60 }, { "Street", "Well", -34, 68, 0 },
+		{ "Field", "MaizeDown", -3, -9, 0, nil, true }, { "Field", "MaizeDown", -4, 13, 100, nil, true },
+	} do
+		near(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6], p[7])
 	end
 	local other = source.Scenery:FindFirstChild("RanchHand")
 	stand(other and other:IsA("Model") and other:Clone(), 96, -46, 250, nil, 4.9)

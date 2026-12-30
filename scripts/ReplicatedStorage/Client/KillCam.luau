@@ -347,7 +347,7 @@ end
 
 -- The end of the first hunt, and of the survivor's tutorial (Brady, 30 Dec 2026, 15:12 ET: "instead of going back to first person, it should stay in third person and after he bags up the bot the camera starts
 -- slowly zooming out and it fades to black"). View.leaving: how dark it is by now, 0 to 1 (Client/HuntUi). Game/Hunt waits as long as this takes
-local HOLDS, AWAYS, DARKENS = 0.5, 4.3, 1.7 -- seconds it stands still; until it is all over; the dark at the end of that
+local HOLDS, AWAYS, DARKENS = 0.5, 5.2, 1.7 -- seconds it stands still; until it is all over; the dark at the end of that
 local function first(side)
 	return View.State:GetAttribute("First") == true and View.State:GetAttribute("Side") == side and View.apart == true
 end
@@ -369,8 +369,16 @@ local function leave(char, dt, prey)
 	end
 	local turned = prey and CFrame.fromOrientation(math.rad(-8 - 10 * k), shot.yaw, 0) or last.Rotation
 	if not prey then
+		-- round to its face first, then away from it (Brady, 30 Dec 2026, 17:16 ET: "Make the third person zoom out in front of the monster instead of behind")
 		shot.turn0 = shot.turn0 or turned
-		turned = shot.turn0:Lerp(CFrame.fromOrientation(math.rad(-26), select(2, shot.turn0:ToOrientation()) + (still and 0 or math.rad(16) * shot.side), 0), k)
+		local tilt, yaw = shot.turn0:ToOrientation()
+		local face = root.CFrame.LookVector
+		local by = math.atan2(face.X, face.Z) - yaw
+		local before = shot.by or shot.side * 0.01 -- the same way round all the time, also when it stands with its back right to us
+		by += math.round((before - by) / (2 * math.pi)) * 2 * math.pi
+		shot.by = by
+		local round = still and 1 or smooth((t - HOLDS * 0.5) / 2.3)
+		turned = CFrame.fromOrientation(tilt + (math.rad(-17) - tilt) * math.max(k, 0.6 * round), yaw + (by + math.rad(14) * shot.side) * round, 0)
 	end
 	local want = prey and 9 * smooth(t / 0.9) + (still and 0 or 13 * k) or shot.start + (still and 0 or 27 * k)
 	shot.room = math.min(shot.room + 18 * dt, want, math.max(prey and 0 or 3.5, free(shot.mid, turned.ZVector, want + 1) - 0.5))
