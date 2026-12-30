@@ -83,6 +83,26 @@ local function floors(map, step, each)
 	end
 end
 
+-- Every window somebody can climb through: { at = the middle of the sill, into = its way, thick }. CinemaBuilders/Gaps keeps them free
+function W.windows(map, step)
+	local out, seen = {}, {}
+	floors(map, step or 4, function(p)
+		for i = 0, 7 do
+			local v = find(p, CFrame.Angles(0, i * math.pi / 4, 0).LookVector)
+			if v and not seen[v.key] then
+				seen[v.key] = true
+				local right = v.into:Cross(UP)
+				local over = v.front + v.into * v.thick / 2 + UP * (v.sill + 1.6)
+				local l, r = workspace:Raycast(over, right * 8, solid), workspace:Raycast(over, -right * 8, solid)
+				if l and r and l.Distance + r.Distance <= 8 and workspace:Raycast(over, UP * 5, solid) then
+					table.insert(out, { at = v.front + v.into * v.thick / 2 + right * (l.Distance - r.Distance) / 2 + UP * v.sill, into = v.into, thick = v.thick })
+				end
+			end
+		end
+	end)
+	return out
+end
+
 function W.map(map, step)
 	local Between = require((W.with or ReplicatedStorage.Shared.Between):Clone()) -- W.with: a version that is not in the place yet
 	local seen, windows, low, out = {}, 0, 0, {}

@@ -20,6 +20,7 @@ local NEAR = 3.5 -- so much room stays round tasks, chests, hiding places and st
 local OUT = { "Chair", "Stool", "Sacks", "Trunk", "Crate", "Jars", "JarBig", "Saddle", "WaterStand", "Baggage", "Basket", "Barrel", "Bucket", "SchoolDesk" } -- a room does without
 local FIXED = { "Limbs", "Border", "Roof", "Floor", "Bridge", "Fence", "Wall", "Track", "Rails", "Lorry", "Truck", "Topple", "Tunnel", "Post", "Stair", "Step", "Ladder", "Hearth", "Stove", "Chimney", "Oven", "Pipe" }
 local STAY = { ElSilbon = { "Plaza" }, Bigfoot = { "Bunkhouse1" }, Double = { "SupperShed", "Fair" }, Krampus = { "Workshop" } } -- the films play there, on these very chairs
+local GONE = { Double = { { -210.3, -149.5 } } } -- a body with nothing drawn: a post in the open door of the mill, the monster did not get in
 local SOFT = { Banana = true }
 local PLUG = { "Boulder", "Rock", "LogStack", "WoodPile", "Barrel", "CrateStack", "Crate", "Sacks", "Hay", "Stump" }
 
@@ -40,6 +41,12 @@ return function(map, dry)
 	-- The leaves of a banana had bodies as thin as a finger, which nobody sees and which held people. A leaf gives way
 	local leaves = {}
 	for _, p in map.Scenery:FindFirstChild("Limbs") and map.Scenery.Limbs:GetChildren() or {} do
+		for _, k in GONE[map.Name] or {} do
+			if p:IsA("BasePart") and p.CanCollide and ((p.Position - centre - V3(k[1], 0, k[2])) * FLAT).Magnitude < 0.5 then
+				p.CanCollide = false
+				table.insert(leaves, p)
+			end
+		end
 		local of = p:IsA("BasePart") and p.CanCollide and Finder.tree(p, map)
 		if of and SOFT[of.Name] then
 			p.CanCollide = false
@@ -108,6 +115,21 @@ return function(map, dry)
 			end
 		end
 		return best
+	end
+	local windows = require(ServerStorage.DevTools.WallCheck:Clone()).windows(map, 4)
+	local function before(lo, hi) -- how much of it stands where somebody climbs in or out of a window: 0 is none
+		local m, s = (lo + hi) / 2, (hi - lo) / 2
+		local most = 0
+		for _, w in windows do
+			local d = (m - w.at) * FLAT
+			local along, side = math.abs(d:Dot(w.into)), math.abs(d:Dot(w.into:Cross(UP)))
+			local sa = math.abs(w.into.X) * s.X + math.abs(w.into.Z) * s.Z
+			local ss = math.abs(w.into.Z) * s.X + math.abs(w.into.X) * s.Z
+			if lo.Y < w.at.Y + 4 and hi.Y > w.at.Y - 3.5 and along - sa < 4.5 and side - ss < 1.8 then
+				most = math.max(most, math.min(4.5 - along + sa, 1.8 - side + ss))
+			end
+		end
+		return most
 	end
 	local function loose(t)
 		if not t or #t.solid == 0 or #t.parts > 40 or not t.key:find("%.Scenery[%.#]") then
@@ -240,11 +262,12 @@ return function(map, dry)
 		local had = around(t)
 		local best, fewest = nil, had -- not all of them, but fewer
 		local free = room(lo, hi)
+		local inway = before(lo, hi)
 		for _, far in FAR do
 			for _, d in dirs do
 				rest()
 				local by = d * far
-				if room(lo + by, hi + by) < free - 0.01 or guarded(lo + by, hi + by, 0.5) then -- no nearer to it than it is
+				if room(lo + by, hi + by) < free - 0.01 or guarded(lo + by, hi + by, 0.5) or before(lo + by, hi + by) > inway + 0.01 then -- no nearer to it than it is
 					continue
 				end
 				local h, on = floor(t, lo + by, hi + by)
@@ -346,7 +369,7 @@ return function(map, dry)
 				f.Parent = folder
 				t.key = Finder.key(t.solid[1], map)
 				local lo, hi = bounds(t.solid)
-				if not guarded(lo, hi, NEAR) and around(t) == 0 then
+				if not guarded(lo, hi, NEAR) and before(lo, hi) == 0 and around(t) == 0 then
 					local still = Finder.scan(map, V3(g.at.X - 3, g.at.Y - 2, g.at.Z - 3), V3(g.at.X + 3, g.at.Y + 8, g.at.Z + 3), q)
 					local left = false
 					for _, s in still do
@@ -488,5 +511,5 @@ return function(map, dry)
 			undo[i]()
 		end
 	end
-	return string.format("Gaps %s%s: %d leaves without a body, then %d found. Moved %d, taken out %d, closed %d, left %d\nMOVED\n%s\nOUT\n%s\nCLOSED\n%s\nLEFT\n%s", map.Name, dry and " (dry)" or "", #leaves, count, #moved, #gone, #closed, #left, table.concat(moved, "\n"), table.concat(gone, "\n"), table.concat(closed, "\n"), table.concat(left, "\n"))
+	return string.format("Gaps %s%s: %d unseen bodies gone, then %d found. Moved %d, taken out %d, closed %d, left %d\nMOVED\n%s\nOUT\n%s\nCLOSED\n%s\nLEFT\n%s", map.Name, dry and " (dry)" or "", #leaves, count, #moved, #gone, #closed, #left, table.concat(moved, "\n"), table.concat(gone, "\n"), table.concat(closed, "\n"), table.concat(left, "\n"))
 end
