@@ -19,6 +19,7 @@ For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then 
 | 5. `gaps` | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Not finished on the maps: see the newest notes on the branch | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
 | 6. **nobody yet** | **Faster joining:** a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
 | 7. `page-video-2` | Page video, vertical cut of 45 to 60 s that begins in the chase, a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md), newest notes on that branch |
+| 8. `hunt-looks` | **All cosmetics show in bot hunts** (coloured looks, lights, effects at a catch; Brady, 30 Dec, 17:10 ET), two lines in `Game/Hunt`, on top of `survivor-hunt`. **And `claude/shop-try-6fky0n`:** a pack goes away for whoever has a piece of it (Brady, 15:28 ET), three scripts | Nothing run in Studio. shop_test 943 passed for the packs | Join both, then F2, "Cosmetics": "Dry season" and "A murder of crows", a hunt as El Silbón, one kill |
 
 Order for the next version: whatever is tested first. `pullout` and `hear` both touch `Shared/Config`; `hear` and `survivor-hunt` both touch `Game/Hunt`. Older things still open: "Open, for the version after it" below, `step3` (counterplay, off).
 
