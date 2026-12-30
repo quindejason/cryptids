@@ -389,7 +389,7 @@ def School():
     for i in range(3):
         for y in (-5.4, 0, 5.4):
             x = 9.6 - i * 5.4
-            if (i, y) in ((2, -5.4), (0, 5.4)):
+            if (i, y) not in ((0, -5.4), (0, 0), (1, 5.4)):  # seven were a maze for everybody (Brady, 30 Dec 2026)
                 continue
             h.s.box((1.9, 3.4, .2), (x, y, F + 2.7), h.w.floor, Y(-5)); h.s.box((1.2, 3.4, .2), (x + 2.0, y, F + 1.6), h.w.floor)
             for e in (-1.4, 1.4):
