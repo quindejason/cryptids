@@ -20,7 +20,7 @@ end
 
 local last = os.clock()
 local function rest()
-	if os.clock() - last > 0.04 then
+	if os.clock() - last > 0.2 then
 		task.wait()
 		last = os.clock()
 	end

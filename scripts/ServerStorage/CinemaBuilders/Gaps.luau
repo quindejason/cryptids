@@ -27,7 +27,7 @@ local PLUG = { "Boulder", "Rock", "LogStack", "WoodPile", "Barrel", "CrateStack"
 return function(map, dry)
 	local last = os.clock()
 	local function rest()
-		if os.clock() - last > 0.04 then
+		if os.clock() - last > 0.2 then
 			task.wait()
 			last = os.clock()
 		end
