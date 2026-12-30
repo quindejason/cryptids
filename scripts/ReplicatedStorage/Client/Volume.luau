@@ -41,7 +41,7 @@ function Volume.slider(parent, o)
 	s.number = o.label(b, { Position = UDim2.fromOffset(FROM + o.wide + 14, 0), Size = UDim2.new(0, 58, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 	sliders[b] = s
 	b.InputBegan:Connect(function(input)
-		if not View.fresh(input) then
+		if not View.began(input) then
 			return
 		end
 		local mouse, finger = input.UserInputType == Enum.UserInputType.MouseButton1, input.UserInputType == Enum.UserInputType.Touch

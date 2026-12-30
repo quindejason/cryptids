@@ -36,6 +36,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Taps = require(script.Parent.Taps)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Files = require(ReplicatedStorage.Shared.Files)
@@ -43,6 +44,7 @@ local Files = require(ReplicatedStorage.Shared.Files)
 local Hall = { busy = false }
 local V3, CF = Vector3.new, CFrame.new
 local NEAR = 7 -- studs: so close to a seat it is offered
+local SIT = 11 -- a finger may mean the chair beside it (Game/Hall allows 12)
 local NEARSIGN = 12 -- a sign from further away: its key is there before one stands against the board (10 until the large signs of 29 Dec 2026)
 local GLIDE = 0.32 -- seconds a man takes from square to square
 local NAMES = { P = "Pawn", N = "Knight", B = "Bishop", R = "Rook", Q = "Queen", K = "King" }
@@ -66,11 +68,11 @@ local ask = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.785, -36), 
 ask.Visible = false
 local askButton = View.make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, ask)
 local askShade = View.shade(View.frame(askButton, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
-View.plate(askButton) -- on a phone: a button, not a line of words (Brady, 29 Dec 2026)
 local askRow = View.frame(askButton, { Size = UDim2.fromScale(1, 1) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, askRow)
 local askCap, askKey = View.key(askRow, 26, {})
 local askWords = View.say(askRow, 22, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 30), TextWrapped = false })
+View.slip(askButton, { askWords }, { View.Ink }, { askShade }) -- on a phone: a slip of paper to press, not a line of words (Brady, 29 and 30 Dec 2026)
 
 -- At the board: whose move it is
 local says = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.785, -32), UDim2.fromOffset(560, 70), 0.8) -- under the line that says how to get up: above the board the far men stand
@@ -787,6 +789,38 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end
 	elseif (notice == "Knock" or notice == "Type") and remote and knockOn then
 		remote:FireServer(notice, knockOn)
+	end
+end
+-- A phone: a tap on the chair itself sits down on it, whichever one it is, and a tap on a notice, a glass or the typewriter does what the slip says (Brady, 30 Dec 2026:
+-- "make mobile pop up buttons like sit down ... work js by clicking on the object"). Only while the slip is there, so it can never do more than that.
+Taps.hall = function(at)
+	if not ask.Visible or mySeat() and not notice then
+		return
+	end
+	local char = View.char()
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local best, least
+	for _, s in offered and root and CollectionService:GetTagged("HallSeat") or {} do
+		if not s.Occupant and (s.Position - root.Position).Magnitude < SIT then
+			local far = Taps.covers(s, at)
+			if far and (not least or far < least) then
+				best, least = s, far
+			end
+		end
+	end
+	if best then
+		remote:FireServer("Sit", best)
+	elseif notice and not offered then
+		local thing = knockOn
+		if notice ~= "Knock" and notice ~= "Type" then
+			thing = nil
+			for _, s in CollectionService:GetTagged("HallSign") do
+				thing = s:GetAttribute("Ask") == notice and s or thing
+			end
+		end
+		if thing and thing:IsA("BasePart") and Taps.covers(thing, at) then
+			act()
+		end
 	end
 end
 doIt.Pressed:Connect(function()

@@ -236,7 +236,7 @@ end)
 UserInputService.InputEnded:Connect(function(input)
 	fingers[input] = nil
 end)
-function View.fresh(input) -- for InputBegan of a button: a press, not a finger that came sliding
+function View.began(input) -- for InputBegan of a button: a press, not a finger that came sliding
 	return input.UserInputType ~= Enum.UserInputType.Touch or input.UserInputState == Enum.UserInputState.Begin
 end
 function View.meant(button) -- is a finger down that began on it? Always with a mouse or a gamepad
@@ -276,7 +276,7 @@ local function lights(button)
 		end
 	end
 	button.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.Touch or not View.fresh(input) or not button:GetAttribute("Lights") then
+		if input.UserInputType ~= Enum.UserInputType.Touch or not View.began(input) or not button:GetAttribute("Lights") then
 			return
 		end
 		if not lit then
@@ -523,7 +523,7 @@ function View.plate(button, props)
 		plate.Visible = View.touch()
 	end
 	button.InputBegan:Connect(function(input)
-		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and View.fresh(input) and not pale then
+		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and View.began(input) and not pale then
 			down = true
 			draw()
 			task.delay(0.6, up) -- a thumb that slides off never says so
@@ -540,6 +540,45 @@ function View.plate(button, props)
 			draw()
 		end
 	end
+end
+
+-- What pops up to be used (sit down, hide, the tasks) on a touch screen: a torn slip of the game's paper with ink on it (Brady, 30 Dec 2026: "make the pop up button a bit more
+-- in our style"). It goes in a little under the thumb. With a mouse or a gamepad nothing changes. words: labels that turn to ink. ink: their colours. off: what goes away.
+local PAPER = Color3.fromRGB(232, 222, 200)
+function View.slip(button, words, ink, off)
+	local shadow = View.frame(button, { Name = "SlipShadow", ZIndex = -1, Position = UDim2.fromOffset(4, 6), Size = UDim2.fromScale(1, 1), Rotation = -0.8, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
+	local paper = View.image(button, View.Art.Scrap, { Name = "Slip", ZIndex = 0, Size = UDim2.fromScale(1, 1), Rotation = -0.8, ImageColor3 = PAPER })
+	local press, was = View.make("UIScale", {}, button), {}
+	for i, l in words do
+		was[i] = { l.TextColor3, l.FontFace, l.TextTransparency }
+	end
+	local function look()
+		local on = View.touch()
+		paper.Visible, shadow.Visible = on, on
+		for i, l in words do
+			l.TextColor3, l.FontFace, l.TextTransparency = on and ink[i] or was[i][1], on and View.Font or was[i][2], on and 0 or was[i][3]
+			local edge = l:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge.Enabled = not on
+			end
+		end
+		for _, o in off or {} do
+			o.Visible = not on
+		end
+	end
+	local function up()
+		press.Scale, paper.ImageColor3 = 1, PAPER
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
+			press.Scale, paper.ImageColor3 = 0.95, Color3.fromRGB(206, 190, 160)
+			task.delay(0.6, up) -- a thumb that slides off never says so
+		end
+	end)
+	button.InputEnded:Connect(up)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(look)
+	View.player:GetAttributeChangedSignal("AsTouch"):Connect(look)
+	look()
 end
 
 -- "E Cancel": how to get out of something you are at (Brady, 26 Dec 2026: walking away stays, but some forget that they can). The same button that began it,

@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Taps = require(script.Parent.Taps)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
@@ -366,17 +367,16 @@ local Thumbs = {
 -- Prompts
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
-View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
-local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
-View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
-View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
+local promptShade = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
+View.shade(promptShade, "Soft")
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-local _, setPromptKey = View.key(promptRow, 32, {})
+local promptCap, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
 list(promptWords, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local promptText = View.say(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
 local promptObject = View.tag(promptWords, 16, { Size = UDim2.fromOffset(0, 17), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.3, LayoutOrder = 1 })
+View.slip(promptButton, { promptText, promptObject }, { View.Ink, View.InkRed }, { promptShade })
 local promptBar, promptFill = View.bar(promptButton, UDim2.new(0.5, -110, 0, 64), UDim2.fromOffset(220, 3), View.Bone)
 local current, holdStart
 
@@ -402,7 +402,7 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 end)
 local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
-	if not View.fresh(input) then -- a finger that walks or looks round came over it
+	if not View.began(input) then -- a finger that walks or looks round came over it
 		return
 	end
 	local own = View.leave or View.pull
@@ -438,10 +438,14 @@ local function promptFits()
 		sizes:SetAttribute("Least", least)
 		View.rescale()
 	end
-	promptPlate.Visible = touch
+	if touch then -- a red stamp on the slip
+		promptCap.BackgroundColor3, promptCap.BackgroundTransparency = View.InkRed, 0.05
+	else
+		promptCap.BackgroundColor3 = View.Black
+	end
 	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
 	local scale = sizes.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 116, 230, 520) or 520
 	local x, y = room.X / 2, 0.79
 	if touch then
 		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)
@@ -497,7 +501,7 @@ local function showPrompt()
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
 	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
-	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptFill.BackgroundColor3 = View.touch() and (begun > 0 and Color3.fromRGB(46, 112, 84) or View.InkRed) or begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
 	local fraction = 0
@@ -523,6 +527,9 @@ end
 CollectionService:GetInstanceAddedSignal("Item"):Connect(glint)
 
 local announceUntil, hintUntil = 0, 0
+Taps.far = function() -- a finger on something that is too far away
+	Hud.hint("Step closer to use it")
+end
 function Hud.announce(text)
 	announce.Text = text
 	announceUntil = os.clock() + 4.5

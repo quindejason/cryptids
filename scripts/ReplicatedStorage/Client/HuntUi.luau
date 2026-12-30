@@ -57,14 +57,30 @@ View.make("UIStroke", { Color = View.Ink, Transparency = 0.6 }, goPhoto)
 local goNight = View.frame(goPhoto, { Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(26, 23, 20), BackgroundTransparency = 0 })
 View.icon(goNight, H.Monsters[1], 58, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52) })
 View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
-View.small(goPaper, 15, { Position = UDim2.fromOffset(142, 18), Size = UDim2.fromOffset(240, 16), TextXAlignment = Left, TextColor3 = View.InkRed, Text = "OPEN CASE" })
-View.text(goPaper, 24, { Position = UDim2.fromOffset(142, 38), Size = UDim2.fromOffset(262, 32), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
+-- What is pressed is a red button on the paper, not red words on it (Brady, 30 Dec 2026: "It's hard to realize u can click it")
+local goLip = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 4), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = Color3.fromRGB(70, 16, 12), BackgroundTransparency = 0 })
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goLip)
+local goRed = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 0), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = View.InkRed, BackgroundTransparency = 0 })
+View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goRed)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.4 }, goRed)
+local goWords = View.text(goRed, 25, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -62, 1, 0), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.Bone, Text = "Hunt while you wait" })
+go.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
+		goRed.Position = UDim2.new(1, -18, 0.5, 3) -- it goes down onto its lip
+		task.delay(0.6, function()
+			goRed.Position = UDim2.new(1, -18, 0.5, 0)
+		end)
+	end
+end)
+go.InputEnded:Connect(function()
+	goRed.Position = UDim2.new(1, -18, 0.5, 0)
+end)
 for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
 	View.sign(go, name):Connect(function()
 		TweenService:Create(goNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
 	end)
 end
-local goCap, setGoKey = View.key(goPaper, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0) })
+local goCap, setGoKey = View.key(goRed, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
 setGoKey(Enum.KeyCode.N)
 
 ---------------------------------------------------------------- the card
