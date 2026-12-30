@@ -2991,3 +2991,11 @@ Brady, 30 Dec, 02:07 and 02:08 ET. On `claude/project-thread-kbj4ds`, joined wit
 - **Files:** new `Game/Loose`; `Game/Burrow`, `Game/Rooms`, `Game/Ward`, `Game/Crags`, `Client/Burrow`, `DevTools/BurrowBench`.
 - **Found by playing and fixed:** doorways didn't hold him (`Ward` shut the new group out), and he came up inside a post.
 - **Not tested:** real players, a slow connection, a phone, whole rounds with the bot as the Yeti.
+
+### 2026-12-30 03:55 ET, Brady's Claude (thread "tasks and hiding"): people the monster sees have a sign again, in the same turns
+Brady, 03:53 ET: "if he can see them there should stil be an icon so that if he sees someone and then looks away like the icon still shows so he can look back and be like oh there was a dude there or even if he js sees a glimpse of the person but the person playing him doesn't notice".
+- **Walking, running, work and climbing before his eyes** get the icon and the circle every 2.5 s like everybody else's, no word while he looks at them. He looks away: the same icon is at the edge with its arrow until it fades. No extra wait any more after he loses sight of somebody.
+- **As before:** two at most, the nearest, the sign stays where they were, whoever stops gets no new one. The last jobs have the sign of the alarm and nothing more when he sees them.
+- **On Sallow Fork** only survivors have signs, the townspeople have none, so signs tell the Skinwalker who is a survivor in the crowd, now also while it looks at them.
+- **Files:** `Client/Cues`, `Client/Noises`, a comment in `Shared/Config`. No number changed.
+- **Checked outside Studio:** `hearing_test` (seen, a glimpse, turns, at most two). Not tested in Studio.

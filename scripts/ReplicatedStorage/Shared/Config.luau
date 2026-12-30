@@ -179,7 +179,7 @@ Config.Noise = {
 	Ear = 0.8, Past = { 1, 0.8, 0.65 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 3.5, Creep = 10, -- Creep: real studs, Ear has no part in it, and past a large thing nothing is left (Brady, 00:54 ET: crouch walking "should be close to silent unless very close to the monster"). A slow climb too
 	-- Feet and work go on and on, so they are told in turns (Brady, 30 Dec 2026, 01:44 ET: "instead of hte constant tracking of nosie just have the icon and pulsing circle update every like 3-4 seconds ...
 	-- lets make it every 3s", "the constant hearing is bad and too easy to track ppl with it"; until then a circle at every foot and a sign that went along). Every: seconds from one turn to the next, for each
-	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees within 40 studs has no sign (Client/Cues.due, Client/Noises)
+	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees has the same turns (Brady, 03:53 ET, Client/Cues.due, Client/Noises)
 	Every = 2.5, Most = 2, -- 3 until 30 Dec 2026, 02:34 ET (Brady: "okay lets do 2.5 then lowk")
 	-- In the open, times Ear: running 75 studs (38 in version 753), walking 45. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
 	-- runs without breath (Survivor.Jog). Creeping: only right beside him
