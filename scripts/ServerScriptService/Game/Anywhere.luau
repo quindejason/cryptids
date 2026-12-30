@@ -26,9 +26,9 @@
 
      Anywhere.far(list, least [, studs])   the parts of list that lie far enough from where the survivors start (Config.Start.Far), in the same order. If those are fewer than
                           least, the farthest of the others too. Call it before anybody has moved
-     Anywhere.choose(kit, { listA, listB }, { a, b })   which places it is tonight, a of the one kind and b of the other -> two lists. For a: need + spares. Two of a kind as far
-                          apart as the map allows, so that nobody guards the last two at once (Brady, 29 Dec 2026: "every task has the amount needed +1 so there's only one
-                          redundancy"), then away from the start, then the two kinds from each other. A small lobby plays on a part of the map (AREA)
+     Anywhere.choose(kit, { listA, listB }, { a, b })   which places it is tonight, a of the one kind and b of the other -> two lists. For a: need + spares. So that they have to
+                          go to every side and corner of the map (Brady, 30 Dec 2026), two of a kind far apart, so that nobody guards the last two at once (Brady, 29 Dec 2026: "every
+                          task has the amount needed +1 so there's only one redundancy"), away from the start and from the ways out. Test and numbers: tools/spread_test.py
      In Studio the attribute Places of State says how many are open, how close the two closest of a kind are, and how near the start the nearest is
      Anywhere.scent(kit)  only for a bot as the monster: when it has had nobody near for a while it learns where the nearest one was who doesn't hide, so that a
                           test round doesn't stand still. A player saw a wide orange arc towards them until 29 Dec 2026. Brady: "that isnt necessary since
@@ -137,52 +137,120 @@ function Anywhere.far(list, least, studs)
 	return out
 end
 
--- AREA: how far from the start tonight's work may lie, for 1 to 7 survivors, before it counts against a place. SAME, CROSS: farther apart than that is no better, for two of a
--- kind and for one of each. LEAST: never nearer to the start than that, as long as there are enough others
-local AREA = { 260, 260, 270, 290, 320, 360, 420 }
-local SAME, CROSS, LEAST, WAYS = 220, 110, 100, 60
+-- Brady, 30 Dec 2026: "spread out tasks as much as possible like so ppl have to go to like every edge and corner of the map to complete all their tasks". REACH: the four corners and
+-- the four sides of the box round all places (of tonight's part of the map, if it is a small one). Each wants work near it, and how far the nearest place is from the best it could
+-- have counts most. SAME, CROSS: farther apart than that is no better, for two of a kind and for one of each. LEAST: never nearer to the start than that, as long as there are
+-- enough others. LAST: no work so near to a way out, so that whoever does the last task still has to get there. LUCK: every place gets some luck each night, so rounds differ,
+-- less with many places, where every single one counts
+local REACH, SAME, CROSS, LEAST, LAST, LUCK, WAYS = 12, 220, 110, 100, 100, 1000, 8
+local ENDS = { "CoalPlace", "CartPlace", "Plunger1", "Plunger2", "Tune1", "Tune2", "TruckCrank", "BridgeWinch", "BellSpot1", "BellSpot2", "TruckCrank1", "TruckCrank2", "TruckCrank3" }
 function Anywhere.choose(kit, lists, counts)
 	local start, rng, far = beginning() or kit.map.WorldPivot.Position, kit.rng, Config.Start.Far
-	local area = AREA[math.clamp(kit.n, 1, #AREA)]
-	local from, order = {}, {}
+	local lo, hi, ends = Vector3.one * 1e6, -Vector3.one * 1e6, {}
+	for _, name in ENDS do
+		local d = kit.props:FindFirstChild(name)
+		if d then
+			table.insert(ends, d:GetPivot().Position)
+		end
+	end
+	local all = {} -- { part, its kind, where, what it costs by itself }
 	for k, list in lists do
-		from[k] = Anywhere.far(list, counts[k], LEAST)
-		for _ = 1, math.min(counts[k], #list) do
-			table.insert(order, k)
+		for _, p in Anywhere.far(list, counts[k], LEAST) do
+			local at = p.Position
+			lo, hi = lo:Min(at), hi:Max(at)
+			local cost = 3 * math.max(0, far - flat(at, start)) + rng:NextNumber(0, LUCK / (counts[1] + counts[2]))
+			for _, e in ends do
+				cost += 0.25 * math.max(0, LAST - flat(at, e))
+			end
+			table.insert(all, { p, k, at, cost })
 		end
 	end
-	local best, most
-	for _ = 1, WAYS do -- so many ways to choose, each place the best one for those that are there already, and of these ways about the best
+	local apart, rim, size = {}, {}, #all
+	for i, a in all do
+		apart[i] = {}
+		for j, b in all do
+			apart[i][j] = flat(a[3], b[3])
+		end
+	end
+	for x = 0, 2 do
+		for z = 0, 2 do
+			if x ~= 1 or z ~= 1 then
+				local corner, ways, best = Vector3.new(lo.X + (hi.X - lo.X) * x / 2, 0, lo.Z + (hi.Z - lo.Z) * z / 2), {}, math.huge
+				for i, a in all do
+					ways[i] = flat(a[3], corner)
+					best = math.min(best, ways[i])
+				end
+				ways[0] = best
+				table.insert(rim, ways)
+			end
+		end
+	end
+	local function price(out) -- the lower the better
+		local same, cross, sum = { SAME, SAME }, CROSS, 0
+		for n, i in out do
+			sum += all[i][4]
+			for m = 1, n - 1 do
+				local j = out[m]
+				if all[i][2] == all[j][2] then
+					same[all[i][2]] = math.min(same[all[i][2]], apart[i][j])
+				else
+					cross = math.min(cross, apart[i][j])
+				end
+			end
+		end
+		for _, ways in rim do
+			local near = math.huge
+			for _, i in out do
+				near = math.min(near, ways[i])
+			end
+			sum += (near - ways[0]) * REACH / #rim
+		end
+		return sum - 1 * (same[1] + same[2]) - 0.6 * cross
+	end
+	local best, least
+	for _ = 1, WAYS do -- begin anywhere, then swap one place for another of its kind for as long as that is better
+		local out, used, left, order = {}, {}, table.clone(counts), {}
+		for i = 1, size do
+			order[i] = i
+		end
 		rng:Shuffle(order)
-		local left, out = { table.clone(from[1]), table.clone(from[2]) }, { {}, {} }
-		local same, cross, near, over = SAME, CROSS, far, 0
-		for _, k in order do
-			local at, top, apart, other, way
-			for i, p in left[k] do
-				local a, b, d = 300, 150, flat(p.Position, start)
-				for _, q in out[k] do
-					a = math.min(a, flat(p.Position, q.Position))
-				end
-				for _, q in out[3 - k] do
-					b = math.min(b, flat(p.Position, q.Position))
-				end
-				local worth = math.min(a, 2 * b) - 0.5 * math.max(0, d - area) - math.max(0, far - d) + rng:NextNumber(0, 40)
-				if not top or worth > top then
-					at, top, apart, other, way = i, worth, a, b, d
-				end
-			end
-			if at then
-				table.insert(out[k], table.remove(left[k], at))
-				same, cross, near = math.min(same, apart), math.min(cross, other), math.min(near, way)
-				over += math.max(0, way - area) / #order
+		for _, i in order do
+			local k = all[i][2]
+			if left[k] > 0 then
+				left[k] -= 1
+				used[i] = true
+				table.insert(out, i)
 			end
 		end
-		local worth = same + 0.6 * cross - 0.5 * over - 1.5 * (far - near) + rng:NextNumber(0, 25) -- and not the same ones every night
-		if not most or worth > most then
-			best, most = out, worth
+		local now, better = price(out), true
+		while better do
+			better = false
+			for n, i in out do
+				local to = i
+				for j = 1, size do
+					if not used[j] and all[j][2] == all[i][2] then
+						out[n] = j
+						local new = price(out)
+						if new < now - 0.01 then
+							now, to = new, j
+						end
+					end
+				end
+				out[n] = to
+				if to ~= i then
+					used[i], used[to], better = nil, true, true
+				end
+			end
+		end
+		if not least or now < least then
+			best, least = out, now
 		end
 	end
-	return best[1], best[2]
+	local some = { {}, {} }
+	for _, i in best do
+		table.insert(some[all[i][2]], all[i][1])
+	end
+	return some[1], some[2]
 end
 
 function Anywhere:places(i, fn)

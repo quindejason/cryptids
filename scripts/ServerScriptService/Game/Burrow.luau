@@ -1,12 +1,12 @@
 --[[ The Yeti's second ability, Snow Burrow (Brady, 28 Dec 2026: "I love snow burrow"). He dives into the snow, goes on as a ridge that everybody can see,
      and bursts out beside somebody. Nothing about it needs explaining: a hump of snow comes at you, so get out of its way.
        "Down"   he jumps up and goes in head first (Dive seconds). The same key takes it back until his paws are in the snow, a flare stops it
-       "Under"  he goes Speed fast for Seconds. Bare ground, a path, a rock or an eave is crossed. Only what he really can't dig through ends it: a floor in a house, ice, or no
-                snow for more than a second. Then he is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out
-                of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
+       "Under"  he goes Speed fast for Seconds. Paths, planks, posts, thin trees and whatever hangs over him are crossed (Game/Loose, Brady, 30 Dec 2026). Whatever a survivor has to
+                climb stops him like a wall, he slides along it. Only ice, or more than a second on bare rock, ends it: what the survivors' card says. Then he
+                is told why. Until 29 Dec 2026 an eighth of a second under anything solid was enough, also what nobody sees (Brady: "yeti jumps out of his burrow when he collides with something like invisible so i dont get why i jump out sometimes")
                 No house, no cave and no tunnel lets him in down there: he slides along it as along a wall (Game/Rooms), and beside one any ground will do, or the trodden
                 strip along every house would throw him out. He can't dive in there either, so he never comes up inside
-                His body stays what it is for walls, trees and fences, so he can't get stuck and never comes up inside something
+                He comes up where there is room for all of him: if a post stands there, right beside it (Loose.out)
                 Before he comes out the mound swells for Swell seconds, and he goes only Creep fast: the warning (29 Dec 2026). BurrowUp says when, in server time. Only a flare brings him up at once
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
                 Whoever stands within Near studs is slowed for Slow seconds. He stands still for Stand and can't grab for Rest seconds
@@ -17,11 +17,15 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Rooms = require(script.Parent.Rooms)
+local Loose = require(script.Parent.Loose)
 local Effect = ReplicatedStorage.Remotes.Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
-local ROOF = 15 -- something solid so near over the ground is a roof
+local THICK = 4 -- a log, a deck or a step so high over the ground: the snow under it counts
+local ROCK = { [Enum.Material.Rock] = true, [Enum.Material.Slate] = true, [Enum.Material.Basalt] = true, [Enum.Material.Limestone] = true, [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
 local TIGHT, ALONG = 1.1, 8 -- nearer to a room than TIGHT he stands in its doorway. As near as ALONG he goes on over any ground but ice
-local EDGE, ICE, BARE = 0.3, 0.6, 1.2 -- seconds on a floor, on ice, and on anything else, before he has to come up
+local ICE, BARE = 0.6, 1.2 -- seconds on ice, and on rock, before he has to come up
+local earth = RaycastParams.new()
+earth.FilterType, earth.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 
 return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local Burrow = {}
@@ -30,21 +34,27 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local function snow(c, ahead)
 		local high = ahead and 13 or 0 -- further on the hill may be higher or lower than here
 		local ground = T.cast(c.root.Position + (ahead or Vector3.zero) + UP * high, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5 + 2 * high))
-		if ground == nil then -- in the air for a moment, over the edge of a hump
+		if ground and not ground.Instance:IsA("Terrain") then
+			ground = workspace:Raycast(ground.Position + UP * 0.1, UP * -(THICK + 0.1), earth) or nil
+		end
+		if ground == nil then -- in the air for a moment, over the edge of a hump, or on something high
 			return false, BARE, "There is no snow here"
-		elseif not ground.Instance:IsA("Terrain") then
-			local inside = T.cast(ground.Position + UP * 0.5, UP * ROOF) ~= nil -- not under an eave or a tree: there he is on snow
-			return false, inside and EDGE or BARE, inside and "You can't dig through a floor" or "There is no snow here"
 		elseif ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Glacier then
 			return false, ICE, "You can't dig through ice"
+		elseif ROCK[ground.Material] then
+			return false, BARE, "You can't dig through rock"
+		elseif ground.Material == Enum.Material.Water then
+			return false, BARE, "There is no snow here"
 		end
-		return ground.Material == Enum.Material.Snow, BARE, "There is no snow here"
+		return ground.Material == Enum.Material.Snow, math.huge, "The snow is not deep enough here" -- a trodden path: he can't dive in there, but he gets across, however long it is
 	end
 	Burrow.snow = snow
 
 	workspace.ChildAdded:Connect(function(map)
 		if map.Name == "ActiveMap" then
-			Rooms.raise(map)
+			if Rooms.raise(map) > 0 and map:WaitForChild("Low", 60) then -- Game/Low is through
+				Loose.sort(map)
+			end
 		end
 	end)
 
@@ -69,7 +79,11 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 
 	-- He is out again. hit: whoever stood too near has snow in their face
 	local function up(c, stunned)
+		local v = c.root.AssemblyLinearVelocity
+		local late = 0.06 + (c.player and math.min(c.player:GetNetworkPing(), 0.1) or 0)
+		Loose.put(c, Loose.out(c, v.Magnitude > 3 and v or nil, c.player and v * FLAT * late or nil))
 		c.burrow = nil
+		Loose.under(c, false)
 		c.under = nil
 		local now = os.clock()
 		c.char:SetAttribute("Pose", nil)
@@ -109,6 +123,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				c.burrow, c.under = nil, nil
 				c.char:SetAttribute("Pose", nil)
 				says(c, nil)
+				Loose.under(c, false)
 				return
 			end
 			if now < c.stunnedUntil then
@@ -166,6 +181,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			end
 			local now = os.clock()
 			local b = { since = now, till = now + A.Seconds }
+			Loose.under(c, true)
 			c.burrow, c.under = b, A.Speed -- Actors.step: this fast, whatever his legs would do
 			c.char:SetAttribute("Pose", "Below")
 			says(c, "Under")

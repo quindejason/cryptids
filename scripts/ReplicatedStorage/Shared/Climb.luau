@@ -8,7 +8,8 @@
        Climb.rest(at, from)                 where they stand afterwards: where it ends, or if something is in the way there now, the nearest place that is free
      As often as they like (Brady, 29 Dec 2026, 17:14 ET: "dont limit amount of times u can vault smth, that stuff gets balanced js by making vaults slow with no stamina and
      not letting stamina regen during vaults"): until then the same thing was closed after three times in 40 seconds
-     It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind. ]]
+     It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind, and nowhere to go from
+     there (a seat, or a gap under a stud: Brady, 29 Dec 2026, version 749). What is drawn on top of a low solid thing needs a body too: CinemaBuilders/Pipes, check DevTools/VaultRoom ]]
 local S = require(script.Parent.Config).Survivor
 local V = S.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
@@ -37,6 +38,32 @@ local function full(cf, size)
 	end
 	probe.Size, probe.CFrame, probe.Parent = size, cf, workspace
 	return #workspace:GetPartsInPart(probe, room) > 0
+end
+
+-- Is where they come down a place to go on from: not the seat of a chair, and not a gap between two things
+local STAND = Vector3.new(1.4, 3.2, 0.2)
+local WAYS = { 0, 90, -90, 45, -45 }
+local function leads(ground, into)
+	local thing, at = ground.Instance, ground.Position
+	if thing ~= workspace.Terrain and (math.max(thing.Size.X, thing.Size.Z) < 5 or math.min(thing.Size.X, thing.Size.Z) < 3) then
+		local lower = 0
+		for i = 0, 3 do
+			local side = CFrame.Angles(0, i * math.pi / 2, 0):VectorToWorldSpace(into) * 1.8
+			if not workspace:Raycast(at + UP, side, solid) and not workspace:Raycast(at + side + UP * 2, -UP * 3, solid) then -- nothing beside it, and lower there
+				lower += 1
+			end
+		end
+		if lower >= 3 then
+			return false
+		end
+	end
+	for _, turn in WAYS do
+		local way = CFrame.Angles(0, math.rad(turn), 0):VectorToWorldSpace(into)
+		if not workspace:Blockcast(CFrame.lookAlong(at + UP * 3.2, way), STAND, way, solid) then
+			return true
+		end
+	end
+	return false
 end
 
 local function measure(hit, foot, tall, high, deep)
@@ -74,7 +101,7 @@ local function measure(hit, foot, tall, high, deep)
 		if not workspace:Blockcast(CFrame.lookAlong(start, into), size, into * (0.9 + thick + V.Beyond), solid) and not full(CFrame.lookAlong(start, into), size) then
 			local behind = mid + into * (thick + V.Beyond)
 			local ground = workspace:Raycast(behind, -UP * (V.Drop + size.Y), solid)
-			if ground and ground.Position.Y < sill - 0.8 and not full(CFrame.lookAlong(ground.Position + UP * 2.7, into), Vector3.new(1.6, 4.4, 1)) then
+			if ground and ground.Position.Y < sill - 0.8 and not full(CFrame.lookAlong(ground.Position + UP * 2.7, into), Vector3.new(1.6, 4.4, 1)) and leads(ground, into) then
 				local y = math.max(ground.Position.Y, foot - 1.2) + tall
 				return {
 					front = hit.Position * FLAT + right * aside, into = into, sill = sill, thick = thick, tall = tall,

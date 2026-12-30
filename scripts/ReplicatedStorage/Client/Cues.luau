@@ -8,7 +8,7 @@
                                          o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one person never fills the screen. o.loud: how loud, if range says something else
                                          o.rough: how far beside the spot (else Config.Noise.Rough). o.least: at least so many studs beside it, also from close by and before his eyes. o.quiet: faint and short
      Cues.moves(who, o, range)           somebody walks or runs, and it is their turn (Cues.due, every Config.Noise.Every seconds): a circle on the ground there and the icon over it. Neither follows them
-     Cues.due(sort, who, near)           what goes on and on, feet and work, is told in turns: see there. Cues.plain(who): he sees them
+     Cues.due(sort, who, near)           what goes on and on, feet and work, is told in turns: see there
      Every noise that is told makes ONE circle that goes out from its place, at that moment (Brady, 30 Dec 2026, 01:03 ET: "a pulsing circle happens every time there is a noise ... the intensitiy of it changes depending on
      how loud the noise is"). No noise, no circle. The icon is what stays a little longer. How strong both are: force()
      Where a sign stands (Brady, 30 Dec 2026, 01:01 ET), see place():
@@ -429,32 +429,14 @@ function Cues.due(sort, who, near, must) -- who: a person, or a place. must: tol
 	for _, t in list do
 		if t ~= mine then
 			nearer += now - t.heard < 1.5 and t.near < near and 1 or 0
-			told += now - t.told < Noise.Every and not t.plain and 1 or 0
+			told += now - t.told < Noise.Every and 1 or 0
 		end
 	end
 	if not must and (nearer >= Noise.Most or told >= Noise.Most) then
 		return false
 	end
-	mine.told, mine.plain = now, nil
+	mine.told = now
 	return true
-end
--- He has them before his eyes: nothing says so, their sign goes, and when he loses them it takes Every seconds until he is told again
-function Cues.plain(who)
-	local list, now, mine = turns, os.clock(), nil
-	for _, t in list do
-		mine = t.who == who and t or mine
-	end
-	if not mine then
-		mine = { sort = "Feet", who = who, heard = now, near = 1 }
-		table.insert(list, mine)
-	elseif now - mine.told < Noise.Every and not mine.plain then
-		for _, h in heard do
-			if h.key == who and h.moves then
-				h.stay = math.min(h.stay, now - h.since + 0.5)
-			end
-		end
-	end
-	mine.told, mine.heard, mine.near, mine.plain = now, now, 1, true
 end
 -- One turn of somebody who walks or runs. range: how far that foot carried. A circle on the ground and the icon over it, where they are at this moment. Both stay there
 function Cues.moves(who, o, range)
@@ -491,12 +473,11 @@ function Cues.noise(name, where, text, range, o)
 	end
 	local at = typeof(where) == "Vector3" and where or where.Position
 	if o.work and not (o.slip or o.done) then -- work, and somebody who climbs. A miss, a finished job and somebody who hides are always told, at once
-		if Cues.sees(at) then -- he sees them at it: it sounds as it does to anybody, and has no sign
-			return Sounds.work(name, where, o.volume, o.speed)
-		end
+		local sees, final = Cues.sees(at), range >= Noise.Loud
 		local near = (at - workspace.CurrentCamera.CFrame.Position).Magnitude / math.max(range, 1)
-		if near >= 1 or not Cues.due(o.key and "Feet" or "Work", o.key or at, near, o.key ~= nil or range >= Noise.Loud) then -- a climb is told at once
-			return nil
+		-- A climb is told at once, before his eyes in its turn. At the last jobs he sees, the sign of the alarm says enough
+		if near >= 1 or sees and final or not Cues.due(o.key and "Feet" or "Work", o.key or at, near, not sees and o.key ~= nil or final) then
+			return sees and Sounds.work(name, where, o.volume, o.speed) or nil -- he sees them at it: in between it sounds as it does to anybody
 		end
 	end
 	local p = Sounds.told(name, where, o.volume, range, o.speed, o.slip and Noise.Slip.Loud)

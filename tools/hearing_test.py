@@ -176,8 +176,9 @@ do
 	for _ = 1, 5 do NOW += 3 X.C.heard(v(5, 0, -20), "work", 80, {}) assert(#X.C.shown == 1 and h.beat == NOW) X.C.step() end
 	X.look(v(0, 0, 0), 2) X.C.step() assert(h.out and h.arrow.Visible, "he turns away: the arrow, at once")
 	X.look(v(0, 0, 0), 0) NOW += 9 X.C.step() assert(#X.C.shown == 0, "and it goes")
-	-- in turns: somebody runs for 20 s, a foot every 0.3 s: one circle and one icon every 3 s, which stay where they were. They stop: no new one, the last one fades
+	-- in turns: somebody runs for 20 s, a foot every 0.3 s: one circle and one icon every EVERY seconds (Config.Noise.Every), which stay where they were. They stop: no new one, the last one fades
 	SEES, SOFT = false, 0
+	local EVERY = X.N.Every
 	table.clear(X.C.shown)
 	local function foot(who, x, z, o) who.PrimaryPart = { Position = v(x, 0, z) }
 		local far = math.sqrt(x * x + z * z)
@@ -189,8 +190,8 @@ do
 		X.C.step()
 		assert(#X.C.shown <= 1 and (#X.C.shown == 0 or X.C.shown[1].at == at), "it stays where it was")
 	end
-	assert(#told >= 6 and #told <= 7 and SOFT == #told, "turns " .. #told)
-	for i = 2, #told do assert(told[i] - told[i - 1] > 2.99 and told[i] - told[i - 1] < 3.31) end
+	assert(math.abs(#told - 20 / EVERY) <= 1.5 and SOFT == #told, "turns " .. #told)
+	for i = 2, #told do assert(told[i] - told[i - 1] > EVERY - 0.01 and told[i] - told[i - 1] < EVERY + 0.31) end
 	NOW += 3.2 X.C.step() assert(#X.C.shown == 0 and SOFT == #told, "stopped: the last one goes, no new one")
 	-- seven run all around him: never more than two of them at once, and the nearest
 	local seven = {} for i = 1, 7 do seven[i] = {} end
@@ -201,13 +202,19 @@ do
 		X.C.step()
 		assert(#X.C.shown <= 2, "at once " .. #X.C.shown)
 	end
-	assert(count[1] >= 18 and count[2] >= 18 and (count[4] or 0) <= 1, "the nearest two")
-	-- he sees somebody: their sign goes, and once he loses them it takes 3 s
-	NOW += 9 X.C.step()
-	assert(foot(who, 0, -30)) X.C.step() NOW += 0.3 X.C.plain(who) NOW += 0.6 X.C.step() assert(#X.C.shown == 0, "in view: no sign")
-	NOW += 5 X.C.plain(who) NOW += 2.8 assert(not foot(who, 0, -30)) NOW += 0.3 assert(foot(who, 0, -30), "out of sight for 3 s: told again")
+	assert(count[1] >= 54 / EVERY and count[2] >= 54 / EVERY and (count[4] or 0) <= 1, "the nearest two")
+	-- he sees somebody: the same turns as for everybody, the icon without the word. He looks away: it is still there, with an arrow, and the clock runs on
+	NOW += 9 X.C.step() SEES = true
+	assert(foot(who, 0, -30)) NOW += 0.3 X.C.step()
+	local h = X.C.shown[1]
+	assert(#X.C.shown == 1 and h.eyes and not h.out and h.words.TextTransparency == 1, "seen: only the icon")
+	NOW += 0.3 assert(not foot(who, 5, -30), "seen: not constantly")
+	X.look(v(0, 0, 0), 2) SEES = false X.C.step()
+	assert(X.C.shown[1] == h and h.out and h.arrow.Visible, "a glimpse, he looks away: the icon is still there, and says where")
+	NOW += EVERY - 0.7 assert(not foot(who, 8, -30)) NOW += 0.2 assert(foot(who, 8, -30), "no longer wait after he looked away")
+	X.look(v(0, 0, 0), 0)
 	-- work at one place, likewise. A climb is told at once
-	NOW += 9 local n = 0 for _ = 1, 60 do NOW += 0.5 if X.C.due("Work", v(20, 0, 20), 0.3) then n += 1 end end assert(n >= 9 and n <= 10, "work " .. n)
+	NOW += 9 local n = 0 for _ = 1, 60 do NOW += 0.5 if X.C.due("Work", v(20, 0, 20), 0.3) then n += 1 end end assert(math.abs(n - 30 / EVERY) <= 1.5, "work " .. n)
 	assert(X.C.due("Feet", who, 0.5, true) and not X.C.due("Feet", who, 0.5))
 	NOW += 20
 	-- the louder and the nearer, the stronger

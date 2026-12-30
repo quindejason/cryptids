@@ -1,6 +1,8 @@
 --[[ Does Shared/Between keep blows on their side of a wall? Runs while editing, on any map, changes nothing. It walks over the map like somebody who looks for a way to
      climb, takes every place it finds, and moves a body through it, with a monster on the side they came from and one on the far side:
-       before the sill, on it         he can reach them from behind, as ever
+       before the sill                he can reach them from behind, as ever
+       on the sill of a window        the one on whose side of the wall the middle of the body is, half a stud before and behind the middle, standing up and crouching (30 Dec 2026)
+                                      and as `late`: both can, all along the sill
        past the sill of a window      he can't any more, and the one on the far side can
        a crate, a log, a fence        he reaches over it all the way
          local W = require(ServerStorage.DevTools.WallCheck:Clone())
@@ -101,7 +103,7 @@ function W.map(map, step)
 				local other = v.front + v.into * (v.thick + 5) + UP * (v.land + TALL + 0.4)
 				local bad = {}
 				-- k: studs behind the front of the sill. The body is lifted over it and comes down again (Client/Vault)
-				for _, s in { { -1, v.foot + TALL, true, false }, { v.thick / 2, v.sill + V.Over + 0.4, true, true }, { v.thick + 1, (v.sill + V.Over + v.land + TALL) / 2, false, true }, { v.thick + V.Beyond, v.land + TALL, false, true } } do
+				for _, s in { { -1, v.foot + TALL, true, false }, { v.thick + 1, (v.sill + V.Over + v.land + TALL) / 2, false, true }, { v.thick + V.Beyond, v.land + TALL, false, true } } do
 					local body = v.front + v.into * s[1] + UP * s[2]
 					local a, b = Between.wall(him, body, solid), Between.wall(other, body, solid)
 					if not window then
@@ -114,6 +116,45 @@ function W.map(map, step)
 						end
 						if s[4] and b ~= nil and not workspace:Raycast(body, other - body, solid) then
 							table.insert(bad, ("from ahead %s at %.1f"):format(tostring(b), s[1]))
+						end
+					end
+				end
+				if window then
+					-- the middle of the wall, from the frame: where it is narrowest
+					local first, last, least = nil, nil, 99
+					local wide = {}
+					for n = 0, 30 do
+						local at = v.front + v.into * (n * 0.15 - 0.5) + UP * (v.sill + 1.3)
+						local a, b = workspace:Raycast(at, right * 8, solid), workspace:Raycast(at, -right * 8, solid)
+						wide[n] = a and b and a.Distance + b.Distance or 99
+						least = math.min(least, wide[n])
+					end
+					for n = 0, 30 do
+						if wide[n] <= least + 0.5 then
+							first, last = first or n, n
+						elseif first then
+							break
+						end
+					end
+					local middle = (first + last) / 2 * 0.15 - 0.5
+					W.middles = (W.middles or 0) + 1
+					for _, up in { V.Over + 0.4, V.Over - 0.5 } do
+						for _, off in { -0.5, -0.2, 0.2, 0.5 } do
+							local d = middle + off
+							if d > 0.1 and d < v.thick - 0.35 then -- thick is measured in steps of 0.3
+								local body = v.front + v.into * d + UP * (v.sill + up)
+								local free, clear = not workspace:Raycast(him + UP * 1.5, body - him, solid), not workspace:Raycast(other + UP * 1.5, body - other, solid)
+								local a, b = Between.wall(him, body, solid), Between.wall(other, body, solid)
+								if free and (a == nil) ~= (off < 0) then
+									table.insert(bad, ("from behind %s, %.1f from the middle"):format(tostring(a), off))
+								end
+								if clear and (b == nil) ~= (off > 0) then
+									table.insert(bad, ("from ahead %s, %.1f from the middle"):format(tostring(b), off))
+								end
+								if free and Between.wall(him, body, solid, true) or clear and Between.wall(other, body, solid, true) then
+									table.insert(bad, ("late, %.1f from the middle"):format(off))
+								end
+							end
 						end
 					end
 				end
