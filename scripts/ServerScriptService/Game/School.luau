@@ -29,37 +29,31 @@ local function inside(h, p, least)
 	return flat(p, h.arena.at) < h.arena.r - (least or 8)
 end
 
--- Something to climb over, close to a place: { where one stands before it }. The rules are those of the game itself (Shared/Climb)
+-- Something to climb over, close to a place. It goes by the walls and fences that stand there: looking around at random found the houses and never the low walls (30 Dec)
 local function fence(h, from)
-	local body, hum = h.me.root, h.me.hum
-	local ghost = Instance.new("Part")
-	ghost.Size, ghost.Anchored, ghost.CanCollide, ghost.CanQuery, ghost.Transparency = body.Size, true, false, false, 1
-	local up = hum.HipHeight + body.Size.Y / 2
+	local body, hum, ignore = h.me.root, h.me.hum, h.w.Actors.chars()
+	local tall = hum.HipHeight + body.Size.Y / 2
 	local best, score
-	for i = 1, 260 do
-		local p = from + CFrame.Angles(0, rng:NextNumber(0, 6.28), 0).LookVector * rng:NextNumber(12, 52)
-		local down = inside(h, p, 14) and h.w.Combat.cast(p + V3(0, 16, 0), V3(0, -40, 0))
-		if down and down.Instance == workspace.Terrain and down.Normal.Y > 0.9 then
-			local look = CFrame.Angles(0, rng:NextNumber(0, 6.28), 0).LookVector
-			local wall = h.w.Combat.cast(down.Position + V3(0, 1.6, 0), look * 9)
-			if wall and math.abs(wall.Normal.Y) < 0.3 then
-				local into = (-wall.Normal * FLAT).Unit
-				local stand = wall.Position - into * 2.2
-				ghost.CFrame = CFrame.lookAlong(V3(stand.X, down.Position.Y + up, stand.Z), into)
-				local ok, over = pcall(Climb.find, ghost, hum, into, h.w.Actors.chars())
-				if ok and over and inside(h, over.land, 14) then
-					local s = -math.abs(flat(stand, from) - 26) - (over.more or 1) * 6
-					if not score or s > score then
-						best, score = V3(over.front.X, down.Position.Y + 3, over.front.Z), s
+	for _, d in h.arena.map:GetDescendants() do
+		local size = d:IsA("BasePart") and d.CanCollide and d.Size
+		if size and size.Y > 1.6 and size.Y < 5.5 and math.max(size.X, size.Z) > 5 and math.min(size.X, size.Z) < 3 and inside(h, d.Position, 16) and flat(d.Position, from) > 9 then
+			local axis = (size.X < size.Z and d.CFrame.RightVector or d.CFrame.LookVector) * FLAT
+			axis = axis.Magnitude > 0.5 and axis.Unit or nil
+			for _, side in axis and { 1, -1 } or {} do -- both ways: one can come from either side
+				local stand = d.Position - axis * side * (math.min(size.X, size.Z) / 2 + 2)
+				local down = h.w.Combat.cast(stand + V3(0, 7, 0), V3(0, -16, 0))
+				if down and down.Instance == workspace.Terrain then
+					local ok, over = pcall(Climb.find, { Position = down.Position + V3(0, tall, 0), Size = body.Size, AssemblyLinearVelocity = Vector3.zero }, hum, axis * side, ignore)
+					if ok and over and inside(h, over.land, 14) then
+						local s = -math.abs(flat(stand, from) - 26) - (over.sill - down.Position.Y) * 4
+						if not score or s > score then
+							best, score = V3(over.front.X, down.Position.Y + 3, over.front.Z), s
+						end
 					end
 				end
 			end
 		end
-		if i % 20 == 0 then
-			RunService.Heartbeat:Wait()
-		end
 	end
-	ghost:Destroy()
 	return best
 end
 

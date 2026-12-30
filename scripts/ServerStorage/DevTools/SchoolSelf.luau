@@ -59,9 +59,11 @@ return function(h, lazy)
 				end
 			end
 		elseif l == "Low" then
+			a.wantLow = true -- or it gets them up again at once
 			w.Actors.crouch(a, true)
 			legs:go(h.arena.at + Vector3.new(30, 0, 30))
 		elseif l == "Work" then
+			a.wantLow = false
 			w.Actors.crouch(a, false)
 			legs:go(goal)
 			if legs:near(9) then
