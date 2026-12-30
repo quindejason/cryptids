@@ -183,7 +183,7 @@ local LESSONS = {
 			end
 		end)
 	end, done = function(h)
-		return h.ran > 1.2 and not h.me.hidden or h.school.fence and flat(h.me.root.Position, h.school.fence) < 7 or did(h, "Climb") or did(h, "Low")
+		return not h.me.hidden and (h.ran > 1.2 or h.school.fence and flat(h.me.root.Position, h.school.fence) < 7 or did(h, "Climb") or did(h, "Low")) -- in there nobody can do the next one
 	end },
 	{ "Climb", enter = function(h)
 		mark(h, h.school.fence, "Vault")
