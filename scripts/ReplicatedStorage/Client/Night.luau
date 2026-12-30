@@ -351,7 +351,15 @@ local around = View.make("PointLight", { Range = 60, Brightness = 0, Color = rgb
 	View.make("Part", { Name = "Around", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
 local shade = { at = 0, want = 0, much = 0 }
 local SPOTS = { Vector3.zero, Vector3.new(0, 0, -16), Vector3.new(0, 0, -34), Vector3.new(13, 0, -10), Vector3.new(-13, 0, -10) }
-local function shaded(eye) -- how dark it is here and where I look: 0 in the light of lamps, a little in the moon, 1 where neither comes
+local function growing(p) -- does something people hide in stand here?
+	for _, it in land.green[math.floor(p.X / PATCH) * 65536 + math.floor(p.Z / PATCH)] or {} do
+		if it.top > p.Y - 4 and (it.cf.Position - p).Magnitude < math.max(it.half.X, it.half.Z) + 3 then
+			return true
+		end
+	end
+	return false
+end
+local function shaded(eye) -- how dark it is here and where I look: 0 in the light of lamps, less in the moon and in plants, 1 where neither comes
 	survey()
 	local _, turn = eye:ToOrientation()
 	local flat, moon, sum = CFrame.new(eye.Position) * CFrame.Angles(0, turn, 0), Lighting:GetMoonDirection(), 0
@@ -361,7 +369,7 @@ local function shaded(eye) -- how dark it is here and where I look: 0 in the lig
 	for _, o in SPOTS do
 		local p = flat * o
 		local hidden = moon.Y < 0.1 or workspace:Raycast(p, moon * 160, bare) ~= nil
-		sum += (1 - lit(p)) * (hidden and 1 or 0.6)
+		sum += (1 - lit(p)) * (hidden and 1 or 0.75) * (growing(p) and 0.4 or 1)
 	end
 	return sum / #SPOTS
 end
@@ -697,12 +705,12 @@ function Night.step(dt)
 	local wasDark = shade.much
 	local dark = aroundMe(camera.CFrame, role, dt)
 	if monster and now.hunger <= 0.004 then
-		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft
+		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft - Config.Sight.Around.Soft * dark -- opens the shadows without burning white walls
 	end
 	if used > 0.004 or was > 0.004 or dark > 0.004 or wasDark > 0.004 then
 		local times = (1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)) * (1 + (Config.Sight.Around.Air - 1) * (dark > 0.004 and dark or 0))
 		if not monster then
-			grade.Contrast = look.contrast - Config.Sight.Soft * math.max(used, dark) -- a hard picture turns whatever is dim into nothing
+			grade.Contrast = look.contrast - Config.Sight.Soft * used - Config.Sight.Around.Soft * (dark > 0.004 and dark or 0) -- a hard picture turns whatever is dim into nothing
 		end
 		Lighting.Ambient = more(look.ambient:Lerp(rgb(74, 78, 92), now.dawn), times)
 		Lighting.OutdoorAmbient = more(look.outdoor:Lerp(rgb(126, 128, 142), now.dawn), times)
