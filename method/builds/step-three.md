@@ -6,17 +6,17 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: state of 2026-12-29 23:10 ET
-**Version 744 is live, scripts of `step3` at `556b662a`. The shared place has more, NOT SAVED: everything for the second small update of the night, scripts of `step3` at `70b90cc5`** (packs with the labels `2026-12-29_step5a` to `step5e`), and both edit steps of the lobby (`HallSigns` once, the rim of the four game tables).
+## CARRY ON HERE: state of 2026-12-29 23:28 ET
+**Version 744 is live, scripts of `step3` at `556b662a`. The shared place has more, NOT SAVED: everything for the second small update of the night, scripts of `step3` at `a80153d0`** (packs with the labels `2026-12-29_step5a` to `step5f`; the last one is only the name of a funnel in `Game/Tally`), and both edit steps of the lobby (`HallSigns` once, the rim of the four game tables).
 1. **In it:** Bigfoot back in `Config.Ready`; the escape task by survivors alive; half the sound memory and the other speed work; smaller screens on computers and in the phones' lobby (`View.grow`); the speeds of version 722 and shorter cooldowns, shorter still with more survivors (`Config.Group.Rest`); the signs at the sides and behind the spawns, the tables' faint edge; new films on the cards, the flare's reaction over 0.38 s. **Switched off:** the square round Krampus's target on phones (`Touch.Square`).
 2. **Seen in the shared place:** Bigfoot, three rounds more with every ending and two minutes of lobby each, no freeze (6 of 6 there). At 1080p: lobby from two spawns and backwards, how-to card, shop with Packs, both sides in a round. Krampus's chain, 5 of 6 aimed throws. Bot rounds with two: Yeti 259 s, Krampus 229 s, all caught, both reached the escape. No script errors.
-3. **Still to see:** a small phone (iphone_7 in the simulator: lobby, chances, how-to card with the new films, wheel, gift box, both sides in a round, nothing of the square), then one round on each of the six maps. The cards thread looks at the reaction on the Wendigo and the Yeti; the coordinator says when that is done.
+3. **Seen since:** a small phone (cards with the new films, lobby, both sides in a round, call wheel, gift box, Krampus's chain, nothing of the square). Whole bot rounds with three: Bigfoot 248 s, Skinwalker 339 s, all caught, no script errors, no freeze. **Still to see:** the same for El Silbón and the Wendigo, then one short round with the new `Game/Tally` (no script errors). The flare's reaction was checked by the cards thread, nothing else is coming.
 4. **Then:** simulator off (`StopSimulationAsync`), clean state, save as "Good to publish: 24", tell the coordinator, wait for the answer, ask for the screen (one press on Allow, works from Brady's phone), publish. Way back: 744.
 5. **No Play in Studio while Brady plays on that computer** (RobloxPlayerBeta over about 400 MB).
 What was seen before 744 and what wasn't: `CHANGELOG.md`, 29 Dec, 21:40 ET and the entry of that publish.
 
 ## How to put a change after 722 into the place
-1. The place has the scripts of `70b90cc5` (744 has those of `556b662a`). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py 70b90cc5 packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
+1. The place has the scripts of `a80153d0` (744 has those of `556b662a`). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py a80153d0 packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
 2. In Edit: `require(game.ServerStorage.CinemaBuilders.Sync:Clone())(<the model>, "<date>_step3x")`. It makes the backup itself.
 3. Only when a map changed: `CinemaBuilders/StepThree` (or `SightBreaks` for that map), then `SmallMaps` for the Wendigo and Bigfoot. Right is "Missing models: none".
 4. Clean state as in `method/PUBLISHING.md`, save as "TEST, not ready to publish", start both roles on all six maps, no script errors.
