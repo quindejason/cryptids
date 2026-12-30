@@ -1904,3 +1904,7 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 - **Edit step, once, after the scripts:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()`. And for the rim of the four tables that already stand there: `for _, m in workspace.Lobby.Furniture:GetChildren() do if m:FindFirstChild("White") and m:FindFirstChild("Black") then for _, d in m:GetDescendants() do if d:IsA("MeshPart") and (d.Name == "ChessTable" or d.Name == "FourTable") then d.DoubleSided = true end end end end` (20 meshes in my copy).
 - **To see, one minute:** come in, nothing stands ahead but the hall, group left and Plus right; turn round, the like and PLAY CHESS stand left and right of the doors; press TAKE A SEAT, the board has a full dark rim.
 - **If one part has to stay out:** they don't need each other.
+
+### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": one small file for the second update, `Game/Tally`
+- Only the name of one funnel (four lines), it never arrived from the live game. No edit step, nothing to look at. Take the whole file from `step3`.
+- Without it nothing breaks, only the numbers about the monster stay missing.
