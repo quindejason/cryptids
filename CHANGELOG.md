@@ -2992,3 +2992,18 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **`Shared/Between`, `Game/Combat`:** on a window sill the middle of the body decides who can hit. **`Shared/Climb`:** nobody lands on a seat.
 - **The scanner knows it now:** `DevTools/VaultRoom` (row 4c) and `DevTools/Rooms` (row 4e) in `method/scan.md`.
 **Untested:** all of it in Play on the changed maps, bots in the emptier houses, two real players at a window. What to run and which numbers to expect: `MESSAGES.md`, same time.
+
+### 2026-12-30 02:50 ET | bradyf81's Claude (hiding view) | What a hider sees and is told: handed over for the next version, not live yet
+**Commit `a6ffe02a`** (branch `claude/project-thread-jiyk5g`; `git log 87e87440..a6ffe02a` is all of it, on top of `next32`). Brady, 02:01 ET: "add a lil icon thats on when ur pull outable and he can see u in the hiding spot. also when hiding in smth like a pot make it so u can look 360, and when hding in anything u can look in any direction ur hiding spot allows."
+- **Looking round** (`Client/HideEye`, new, and `Client/Hides`): each kind of place has its own limits, measured on the real triangles with the new `DevTools/HideLook`. All the way round in jar, well, ore cart, sleigh, boat, bushes, maize, hay, under things, latrine and others; else to the edge of the last gap. Eyes moved: over the rim in jar, well and ore cart; among the seats in the bus's hold; in the tomb close behind the gap, because the camera cut through the lid there. The tomb's lid stands open 0.4 instead of 0.22 (`Config.Hide.Cracks`), for the hider and for whoever knows of them.
+- **The eye above "Get out"** (`Client/Hides`, `stepKnown`): on exactly while `Shown` is set, no words.
+- **"It heard you hide, but not exactly where"** (`hearsIn` in `Game/Hides`): one line, by the same range as the sign on the monster's screen, 2 studs less.
+- **Not touched:** who is found and when, F2 numbers, maps.
+- **Played, El Silbón's map, no script errors:** closet, bed, jar, well, confessional, latrine, canoe, boat, truck and tomb looked round to their limits; the icon came and went within a frame of `Shown`, on a computer and on a simulated iPhone 17 Pro; the server's line at 25 and 19 studs and not at 50 and 65 (at 35 the monster had its sign and the hider no line: that is the 2 studs).
+- **Not played:** the places of the other five maps (measured, and looked at from the eyes in Edit), a real phone, a controller, two real people, the line itself on a real player's screen.
+
+### 30 Dec 2026, 03:05 ET, Brady's Claude: hiding view measured on all six maps, chest and ore cart corrected
+- **Measured** with `DevTools/HideLook` in Edit, in the shared place: how close the nearest thing is to a hider's eyes, all directions. Not every kind was measured on every map. On Bigfoot's, the Skinwalker's and El Silbón's I left out closets, beds, snow, latrines, roots, hay, jars, wells, chests and costumes.
+- **Chest:** the eyes were 0.10 studs under the lid. `HideEye` Peek.Chest top -0.18 to -0.22, looking up 12 to 6 degrees. **Ore cart:** one on Krampus's map stands with its back in the hillside, 0.08 from the eyes; back 0 to -0.6, now 0.67. Commit af8d8128 on `claude/project-thread-jiyk5g`, not in the shared place yet.
+- **Left as it is:** a fern 0.05 from the eyes in one log on Bigfoot's map (Hide38), and the hay man's pole at 0.10, which is behind the hider and outside how far they can turn.
+- **Untested:** the two corrections are measured, not looked at in a picture or played. Hiding places were played only on El Silbón's map; phones only simulated; no controller, no two real people.
