@@ -482,7 +482,7 @@ local function place(h, camera, size)
 	local round = math.abs(side)
 	if inside then
 		local far = math.sqrt(x * x + y * y)
-		if not h.eyes and far < 36 then -- he looks right at it: beside the dot in the middle, never on it
+		if far < 36 then -- he looks right at it: beside the dot in the middle, never on it
 			x, y = far > 1 and x / far * 36 or 0, far > 1 and y / far * 36 or -36
 		end
 		return false, 0, x, y, 0
