@@ -7,6 +7,7 @@
        Purse.job(task, actor)     Kit: a job is finished. task.did = who did how much of it, so two people share it
        Purse.over(winner)         Round, when the results come up
        Purse.dress(actor, id)     Round, for every new body: the light or the monster's look they chose
+       Purse.try(player, key)     Dev: a developer wears any look without owning it, until they leave. nil: back to their own
        Purse.start()              Round, once
      Whoever was caught and went home still gets what they earned until then. Whoever walks out of a round gets nothing.
      Remotes.Purse: to the screen "Mine" (what they have), "Earned" (tonight's report). From the screen "Hello", "Buy" (Evidence), "Robux", "Wear". ]]
@@ -101,6 +102,21 @@ local function log(player, way, amount, left, kind, what)
 	end
 end
 
+-- Borrowed by a developer (Game/Dev): player -> { [slot] = { key, what their own record said there then } }. It is only here, in memory: nothing is
+-- owned, saved, paid or counted because of it, and the shop goes by the record alone. Whoever buys or puts on something of their own wears that
+local lent = {}
+local function worn(player, r, slot) -- the key of what they wear there, or nil
+	local own = slot == "Light" and r.light or slot ~= "Light" and r.skins[slot] or nil
+	local all = lent[player]
+	local l = all and all[slot]
+	if l and l[2] == own then
+		return l[1]
+	elseif l then
+		all[slot] = nil
+	end
+	return own and r.owns[own] and own or nil
+end
+
 -- What their own screen shows
 local function mine(player)
 	local r = Save.get(player)
@@ -109,8 +125,16 @@ local function mine(player)
 	end
 	local level, into, need = Pay.level(P, r.xp)
 	player:SetAttribute("Level", level) -- everybody sees it by the name
-	local title = r.skins.Title
-	player:SetAttribute("Title", title and r.owns[title] and Looks.Titles[title] and Looks.Titles[title].Name or nil)
+	local title = worn(player, r, "Title")
+	player:SetAttribute("Title", title and Looks.Titles[title] and Looks.Titles[title].Name or nil)
+	if lent[player] then -- Client/Dev marks them
+		local keys = {}
+		for slot in table.clone(lent[player]) do
+			worn(player, r, slot) -- lets go of it if it is over
+			table.insert(keys, lent[player][slot] and lent[player][slot][1])
+		end
+		player:SetAttribute("DevLooks", table.concat(keys, " "))
+	end
 	remote:FireClient(player, "Mine", {
 		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
 		prefs = r.prefs,
@@ -197,8 +221,8 @@ end
 -- What this player wears as this monster, or nil
 function Purse.look(player, id)
 	local r = player and Save.get(player)
-	local key = r and r.skins[id]
-	return key and r.owns[key] and Looks.Monsters[key] and Looks.Monsters[key].For == id and key or nil
+	local key = r and worn(player, r, id)
+	return key and Looks.Monsters[key] and Looks.Monsters[key].For == id and key or nil
 end
 
 -- The light in their hand is drawn by the screens (Client/Night), so for a survivor only the name goes on the body
@@ -207,15 +231,42 @@ function Purse.dress(actor, id)
 	if not r then
 		return
 	elseif actor.role == "Survivor" then
-		actor.char:SetAttribute("Lamp", r.light and r.owns[r.light] and Looks.Lights[r.light] and r.light or nil)
+		local light = worn(actor.player, r, "Light")
+		actor.char:SetAttribute("Lamp", light and Looks.Lights[light] and light or nil)
 	else
-		local ends = r.skins.Catch -- what happens when they catch somebody (Client/Catches)
-		actor.char:SetAttribute("Catch", ends and r.owns[ends] and Looks.Catches[ends] and ends or nil)
+		local ends = worn(actor.player, r, "Catch") -- what happens when they catch somebody (Client/Catches)
+		actor.char:SetAttribute("Catch", ends and Looks.Catches[ends] and ends or nil)
 		local key = Purse.look(actor.player, id)
 		if key then
 			Looks.wear(actor.char, key)
 		end
 	end
+end
+
+-- For developers only, and Game/Dev has checked that. The same key again takes it off. A light and what happens at a catch change at once, also in the
+-- middle of a round. A monster's coat comes with its next body
+function Purse.try(player, key)
+	local r = Save.get(player)
+	local look = type(key) == "string" and table.find(Looks.list, Looks.get(key)) and Looks.get(key)
+	if not r or key ~= nil and not look then
+		return false
+	end
+	lent[player] = lent[player] or {}
+	if look then
+		local slot = Looks.slot(look)
+		local own = slot == "Light" and r.light or slot ~= "Light" and r.skins[slot] or nil
+		local l = lent[player][slot]
+		lent[player][slot] = not (l and l[1] == key) and { key, own } or nil
+	else
+		table.clear(lent[player])
+	end
+	mine(player)
+	local a = Actors.byPlayer(player)
+	if a and a.char and not (look and look.For) then
+		local slot = a.role == "Survivor" and "Light" or "Catch"
+		a.char:SetAttribute(slot == "Light" and "Lamp" or slot, worn(player, r, slot))
+	end
+	return true
 end
 
 -- Evidence that is given once ever, for something Roblox lets a game check (Game/Odds: joining the group). The key is the id of the
@@ -424,7 +475,7 @@ function Purse.start()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player] = nil
+		asked[player], lent[player] = nil, nil
 	end)
 	local function join(player) -- the record takes a moment
 		while player.Parent and not Save.get(player) do

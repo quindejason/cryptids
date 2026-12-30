@@ -19,6 +19,7 @@ local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local State = ReplicatedStorage.State
@@ -284,6 +285,13 @@ function Commands.Perk(player, name, on)
 	if name == "God" or name == "Ready" then
 		devs[player][name] = on == true
 		player:SetAttribute("Dev" .. name, on == true)
+	end
+end
+
+-- Every look of the shop, to try it on (Brady, 29 Dec 2026: "can i get all cosmetics for free so i can test them in game"). Borrowed, see Purse.try
+function Commands.Look(player, key)
+	if not Purse.try(player, key) then
+		say(player, "Your record is still on its way. Try again in a moment")
 	end
 end
 
@@ -556,7 +564,7 @@ end
 function Commands.Rounds()
 	remote:SetAttribute("Rounds", HttpService:JSONEncode(Tally.report()))
 end
-local Harmless = { Eye = true, Rounds = true, Set = true, Start = true, Film = true }
+local Harmless = { Look = true, Eye = true, Rounds = true, Set = true, Start = true, Film = true }
 function Commands.Eye(player, at)
 	local d = devs[player]
 	if typeof(at) == "Vector3" and at == at and at.Magnitude < 1e5 then
