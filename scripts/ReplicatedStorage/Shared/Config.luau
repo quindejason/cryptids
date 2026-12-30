@@ -204,7 +204,7 @@ Config.Noise = {
 	-- meters in the open, and the louder tasks should be 37.5"; until then 76 and 114). On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
 	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", "make one task on a map be 6 and one task on a map be 4"; until then 110 for all).
 	Work = { "Somebody works", 122.8, Noisy = 167.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
-	-- Two maps are large and hard to find one's way on for him: steps and jobs carry so many times further there, jobs about 5 and 7 houses (Brady, 30 Dec 2026, 11:42 ET: "keep hearing same besides the exit
+	-- Two maps are large and hard to find one's way on for him: steps and jobs carry so many times further there, jobs 118 and 161 studs (Brady, 30 Dec 2026, 11:42 ET: "keep hearing same besides the exit
 	-- task ... set task noise back to 4 and 6 for open clear maps like skinwalker or el silbon ... Up hearing a bit for wendigo and bigfoot cuz those maps r huge and hard to navigate as the monsta").
 	-- Not for the last jobs, a miss, or anything about hiding. Config.carries(), read by Client/Steps and Jobs.reach
 	Maps = { Wendigo = 1.2, Bigfoot = 1.2 },
