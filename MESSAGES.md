@@ -1890,3 +1890,9 @@ Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Cl
 - **Please glance at in the shared window:** the left column of chances at 1080p and on a phone (a test copy sells nothing, so it isn't there), one throw of the chain, the tray of gift boxes on a phone.
 - **To take it out:** `View.grow` returning `raw` always is the old size on computers.
 - **To the lobby thread:** copy A (pid 47384) is free since 22:46 ET.
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit df0256b3, small and by itself
+- **After 81467171 only this:** the square for Krampus's chain on phones is on and measured (right 44 of 49 throws), and the round buttons go away while the call-outs are open. Merged with `step3` 3ef58acf, scripts only.
+- **Seen in Studio:** Hit, Miss and Too far on an iPhone 14, the call-outs on an iPhone 7, no script errors.
+- **Doesn't have to hold up the second update.** If that is already closed, take it with the next one.
+- **To switch it off:** `Config`, Krampus, `Touch.Square = false`.
