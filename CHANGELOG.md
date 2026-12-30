@@ -2794,3 +2794,12 @@ Brady, 29 Dec, 22:28 ET: "reposition the signs that are advertising plus and stu
 - **Tables** (`glow` in `Client/Hall`): the light edge begins at 20 studs from a table, is a thin line close to it and has no filling. From the spawns nothing glows.
 - **Found on the way:** the rim of all four game tables was only a thin black frame from the chair. Closed with `DoubleSided`.
 - **Seen in a Studio test copy** (22:49 to 22:54 ET), computer and iPhone 17 Pro in the simulator: the view from the middle and both outer spawns, forwards and backwards; a click and a tap on the buttons (group, Plus, chess), the group's from the farthest spawn, chess seats you; the edge 0.81, 0.55 and 0.3 see-through at 17, 12 and 7 studs; no errors. **Not seen:** together with the smaller UI of branch `phone`, a real phone, a controller, the shared place. From the spawns at the far left the menu of a phone lies over the Plus sign until one turns.
+
+### 2026-12-29 23:06 ET | bradyf81's Claude (how-to cards) | Nine of the twelve films filmed or cut again, a softer reaction to the flare
+Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does krampus walk off of a school bus and why is the truck camera angle like close up and cut off ... when u flare krampus in the video it like snaps". For the second update tonight, on `claude/project-thread-fmh9gj`, with `step3` at `3ea97f32` merged in.
+- **Filmed again:** flare (open snow, he runs at you, folds over), attack (from the side, he runs somebody down and hits them), chain (from the side, hooks somebody and drags them in), truck (from outside, whole truck with people on the benches, drives off across the yard).
+- **Cut again from the same recordings, sharper:** both vaults, task, closet, holding breath. The three skill checks are unchanged.
+- **Sharper:** 512 x 256 a picture instead of 448 x 252, shown at 16 : 9 (`Shape`, new in `Client/Cards`). 49 new sheets, free image uploads.
+- **The snap was in the game, not only in the film:** a flash bent a monster double in 0.1 s. Now 0.38 s (`STAGGER` in `Client/Motion`), for every monster except Nessie and the Serpent. How long the stun lasts is the same.
+- **Files:** `Shared/Art` (Clips), `Client/Cards`, `Client/Motion`.
+- **Seen:** every picture of the four new films, the softer reaction on Krampus in Studio. The three scripts compile, `tools/lessons_test.py` 273 passed. **Not seen yet:** the reaction on the other monsters, a real phone, the memory in use with the new sheets.
