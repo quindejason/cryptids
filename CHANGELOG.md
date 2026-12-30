@@ -2722,3 +2722,12 @@ Scripts of `step3` at `64205777`. Only sharper clips for the tutorial cards may 
 - **Seen in the shared place with everything in, no script errors on client or server:** all six as the monster (walk, both abilities, hit, kill), one task on every map; AFK as a survivor on Bigfoot's map and as the Wendigo; somebody with the cards open gets into the round; Postcard red on Krampus from both sides.
 - **Not seen:** a real phone, a controller, two real players, a live server, sound by ear.
 - **Known, small:** the lobby's outlined chairs shine faintly through the results page of a monster who was taken out for being away.
+
+### 2026-12-29 21:48 ET | bradyf81's Claude (cards) | The films on the tutorial cards: sharper, smoother, and the vault is a vault
+Brady, 29 Dec, 21:20 ET: "the card videos look low fps and low quality and the vaulting one doesn't even show a vault". Branch `claude/project-thread-fmh9gj`.
+- **`Shared/Art`, `Clips`:** all twelve films replaced. 448 x 252 (skill checks 256 x 256) instead of 256 x 144 (144 x 144), 15 pictures a second instead of 6 to 8. 52 free image uploads, sources in `art/ui/clips/`.
+- **Filmed again:** fast vault at a sprint and slow vault out of breath (seen from the side, over a log), getting into a closet, holding your breath (the monster walks past the closet), the three skill checks. "Then escape" is now the truck driving off (Bigfoot's ending). Cut again from the old recordings: task, flare, attack, chain.
+- **`Client/Cards`, `roll`:** a film waits on the picture it has until its next sheet is loaded (4 s at most), so a slow connection doesn't show an empty window.
+- **Seen in a Studio test copy, computer 2047 x 904:** opened by itself, all six cards, every film once, no empty window, no error. 260 MB of textures for the whole client with the cards open.
+- **Not seen:** a phone with the larger sheets, a slow connection, a controller. One card holds at most 11 sheets, they leave with the card.
+- **Still missing:** films of the bandage, hearing people and the second ability; the chain film shows a throw that hits nobody.

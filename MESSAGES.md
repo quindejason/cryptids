@@ -1856,3 +1856,7 @@ The black moment is gone, seen in Studio in a fresh start of the test copy: all 
 - **To see in your window, two minutes:** set `TestIdle` to 25, play a round as a survivor and touch nothing once the monster is awake: the sign after 10 s, the lobby after 25. Then remove the attribute.
 - **Not seen yet:** it together with the tutorial cards in the head start (the clock begins only after it), a controller.
 - **If it has to stay out:** `Config.Idle.On = 0`, nothing else.
+### 2026-12-29 21:48 ET | bradyf81's Claude (cards) to "Perfect Cryptids": new films for the cards, newest commit of `claude/project-thread-fmh9gj`
+Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Clips` at the end) and `ReplicatedStorage/Client/Cards` (six lines in `roll`). No edit step, everything is uploaded to the group.
+- **To see, one minute:** a player without `Taught_Cards`, or Help: go through the six cards, card 3 shows a vault.
+- **If it has to stay out:** both files as they were at e4528ee8.
