@@ -80,10 +80,8 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	-- He is out again. hit: whoever stood too near has snow in their face
 	local function up(c, stunned)
 		local v = c.root.AssemblyLinearVelocity
-		local at = Loose.out(c, v.Magnitude > 3 and v or nil)
-		if at then
-			c.root.CFrame = c.root.CFrame.Rotation + at
-		end
+		local late = 0.06 + (c.player and math.min(c.player:GetNetworkPing(), 0.1) or 0)
+		Loose.put(c, Loose.out(c, v.Magnitude > 3 and v or nil, c.player and v * FLAT * late or nil))
 		c.burrow = nil
 		Loose.under(c, false)
 		c.under = nil

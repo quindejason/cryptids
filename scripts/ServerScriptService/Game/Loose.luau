@@ -8,7 +8,9 @@
        Loose.sort(map)      once a round, when Game/Low is through. Returns the list of what lets him by
        Loose.under(c, on)   he is down, or up again. Up: only as soon as nothing is in him any more
        Loose.clear(c, at)   is there room for all of him at that place of his root?
-       Loose.out(c, way)    before he bursts out: the nearest free place, never on the other side of something solid ]]
+       Loose.out(c, way, ahead)   where he bursts out: the nearest free place, never on the other side of something solid. nil: there is none.
+                            ahead: so far on he already is on his own computer
+       Loose.put(c, at)     puts him there, and he stands ]]
 local PhysicsService = game:GetService("PhysicsService")
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Actors = require(script.Parent.Actors)
@@ -154,29 +156,42 @@ function Loose.clear(c, at)
 	return clear
 end
 
-function Loose.out(c, way)
-	local from = c.root.Position
-	if Loose.clear(c, from) then
-		return nil
-	end
-	way = (way or c.root.CFrame.LookVector) * FLAT
-	way = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
+function Loose.out(c, way, ahead)
+	local here = c.root.Position
 	local wall = RaycastParams.new()
 	wall.FilterType, wall.FilterDescendantsInstances, wall.RespectCanCollide, wall.CollisionGroup = Enum.RaycastFilterType.Exclude, Actors.chars(), true, "Below"
 	local legs = c.root.Size.Y / 2 + c.hum.HipHeight
+	local function stands(from, off)
+		local g = workspace:Raycast(from + off + UP, UP * -(legs + 4), wall)
+		local at = g and g.Position + UP * legs
+		if at and math.abs(at.Y - from.Y) < 2.5 and g.Normal.Y > 0.6 and Rooms.off(at) >= TIGHT and Shore.look(at) ~= "wet"
+			and not workspace:Raycast(from, at - from, wall) and not workspace:Raycast(from - UP * (legs - STEP - 0.3), at - from, wall) then
+			return at
+		end
+	end
+	local from = ahead and ahead.Magnitude > 0.3 and stands(here, ahead) or here
+	if Loose.clear(c, from) then
+		return from
+	end
+	way = (way or c.root.CFrame.LookVector) * FLAT
+	way = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
 	for r = 0.6, FAR, 0.6 do
 		for i = 0, 11 do -- first where he was going, then more and more to both sides
 			local turn = math.ceil(i / 2) * (i % 2 == 0 and 1 or -1) * math.pi / 6
-			local off = CFrame.Angles(0, turn, 0):VectorToWorldSpace(way) * r
-			local g = workspace:Raycast(from + off + UP, UP * -(legs + 4), wall)
-			local at = g and g.Position + UP * legs
-			if at and math.abs(at.Y - from.Y) < 2.5 and g.Normal.Y > 0.6 and Rooms.off(at) >= TIGHT and Shore.look(at) ~= "wet"
-				and not workspace:Raycast(from, at - from, wall) and not workspace:Raycast(from - UP * (legs - STEP - 0.3), at - from, wall) and Loose.clear(c, at) then
+			local at = stands(from, CFrame.Angles(0, turn, 0):VectorToWorldSpace(way) * r)
+			if at and Loose.clear(c, at) then
 				return at
 			end
 		end
 	end
 	return nil
+end
+
+function Loose.put(c, at)
+	if at then
+		c.root.CFrame = c.root.CFrame.Rotation + at
+		c.root.AssemblyLinearVelocity = Vector3.zero
+	end
 end
 
 local BODY = { "Shins", "Hull", "HumanoidRootPart" }
@@ -205,20 +220,17 @@ function Loose.under(c, on)
 		end
 	end
 	task.spawn(function()
-		for i = 1, 20 do -- his own computer moves him: it may take a moment until he stands where he was put
+		for i = 1, 20 do -- his own computer moves him: he slides on for a moment before he stands where he was put (30 Dec 2026: 2.3 studs, right into the post)
+			task.wait(i == 1 and 0.22 or 0.1)
 			if c.below ~= was or c.burrow or not c.char.Parent then
 				return
 			end
 			if Loose.clear(c, c.root.Position) then
 				break
 			end
-			if i % 5 == 0 then
-				local at = Loose.out(c)
-				if at then
-					c.root.CFrame = c.root.CFrame.Rotation + at
-				end
+			if i % 4 == 1 then
+				Loose.put(c, Loose.out(c))
 			end
-			task.wait(0.1)
 		end
 		back()
 	end)
