@@ -1893,3 +1893,14 @@ What it is: `CHANGELOG.md`, same time. `step3` at `08563666` is in it.
 - **Files, scripts only:** `ReplicatedStorage/Shared/Config` (the lines `Config.Tasks` and `Config.Clock` with their comments), `ReplicatedStorage/Shared/Jobs` (`time` and what follows it). `ServerScriptService/Game/Anywhere` changes one comment. No edit step, no upload.
 - **To see, two minutes, after the playtest:** in a round with bots, `require(ReplicatedStorage.Shared.Jobs).TruckStart.seconds` is 40 + 5 times State's `Alive`, on the server and on the client. Take one bot out: it is 5 less on both.
 - **If it has to stay out:** `Escape = { 60, 0 }` in `Config.Tasks`, nothing else.
+
+### 2026-12-29 22:51 ET | bradyf81's Claude (speeds and cooldowns) to "Perfect Cryptids": for the second update, newest commit of `claude/project-thread-yyb4dz`
+What it is: `CHANGELOG.md`, same time. `step3` at `0e51b8fc` is in it. **Five scripts, no edit step, no upload:** `ReplicatedStorage/Shared/Config` (`Config.Group`, `Config.rest`, `Group`, `Few` and `Cooldown` of the monsters), `Client/Purse` (one line of the case file), `ServerScriptService/Game/Naughty`, `Disguise`, `Dive` (one line each). Take all five together.
+- **To see, two minutes:** start the Yeti with two bots. `State.Survivors` is 2, his WalkSpeed is 14.7 (13.9 in 744), after the whiteout the button counts from 36. Then the same with seven: 15.6 and 22. Then Krampus's list with seven: 12 s, and 6 more if somebody was on it.
+- **If the cooldowns have to stay out:** they belong to the same file as the speeds, so tell me instead of taking half of it.
+### 2026-12-29 22:55 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the signs out of the way, the tables glow less, for the second update, newest commit of `claude/project-thread-54mlgb`
+What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
+- **Scripts, four:** `ReplicatedStorage/Client/Hall`, `ServerStorage/CinemaBuilders/{HallSigns,ChessTable,FourTable}`. No upload.
+- **Edit step, once, after the scripts:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()`. And for the rim of the four tables that already stand there: `for _, m in workspace.Lobby.Furniture:GetChildren() do if m:FindFirstChild("White") and m:FindFirstChild("Black") then for _, d in m:GetDescendants() do if d:IsA("MeshPart") and (d.Name == "ChessTable" or d.Name == "FourTable") then d.DoubleSided = true end end end end` (20 meshes in my copy).
+- **To see, one minute:** come in, nothing stands ahead but the hall, group left and Plus right; turn round, the like and PLAY CHESS stand left and right of the doors; press TAKE A SEAT, the board has a full dark rim.
+- **If one part has to stay out:** they don't need each other.

@@ -609,7 +609,10 @@ local function fileDraw() -- the leaf that is open, written anew
 		add("Remember", Files.note(reading) or info.Case, true)
 	elseif leaf == 3 then
 		for _, a in { info.Ability, info.Second } do -- by its name: a new one in Config shows up here by itself
-			add(a.Name .. (a.Cooldown and ", every " .. a.Cooldown .. " s" or ""), file and file.Abilities and file.Abilities[a.Name])
+			local function rest(n) -- it is shorter the more survivors there are
+				return math.round(View.Config.rest(reading, a.Cooldown, n))
+			end
+			add(a.Name .. (a.Cooldown and ", every " .. rest(7) .. " to " .. rest(2) .. " s" or ""), file and file.Abilities and file.Abilities[a.Name])
 		end
 		if file then
 			add("Always", file.Passive)

@@ -89,7 +89,7 @@ local function put(thing, box)
 end
 
 ---------------------------------------------------------------- the films
--- A film: Art.Clips[name] = { Cell = Vector2 (one picture), Across = pictures in a row, Frames = how many in all, Rate = a second, then the sheets in order }.
+-- A film: Art.Clips[name] = { Cell = Vector2 (one picture), Across = pictures in a row, Frames = how many in all, Rate = a second, Shape = width / height as it is shown (if the picture lies squeezed on the sheet), then the sheets in order }.
 -- Every sheet has its own label under the same window, so going from one sheet to the next shows nothing but the next picture.
 local orders = {} -- what to do under the small films: { label, words }. "Tap" is a click with a mouse (drawKeys)
 local screens = {} -- what plays now: { { window, word, films = { { clip, sheets = { ImageLabel }, word } }, at, t } }
@@ -154,7 +154,7 @@ local function play(info, box)
 			local clip = Art.Clips[one[1]]
 			local f = { clip = clip, sheets = {}, word = one[2], size = clip.Cell * (1 - (clip.Cut or 0) / clip.Cell.Y) }
 			f.fit = View.frame(glass, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
-			View.make("UIAspectRatioConstraint", { AspectRatio = clip.Cell.X / clip.Cell.Y }, f.fit)
+			View.make("UIAspectRatioConstraint", { AspectRatio = clip.Shape or clip.Cell.X / clip.Cell.Y }, f.fit)
 			for k, id in ipairs(clip) do
 				f.sheets[k] = View.image(f.fit, id, { Size = UDim2.fromScale(1, 1), ImageRectSize = f.size })
 			end

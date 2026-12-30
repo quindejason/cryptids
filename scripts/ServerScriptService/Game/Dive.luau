@@ -66,7 +66,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady, hurt, kill (Game
 			c.char:SetAttribute(name, nil)
 		end
 		c.char:SetAttribute("Gliding", false)
-		c.abilityAt = os.clock() + A.Cooldown
+		c.abilityAt = os.clock() + Config.rest("Mothman", A.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors"))
 		T.setReady(c, "AbilityReadyAt", c.abilityAt)
 	end
 

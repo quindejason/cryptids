@@ -181,7 +181,7 @@ function Disguise.drop(c, how)
 	m:Destroy()
 	c.turning = now + A.Back
 	c.attackAt = math.max(c.attackAt, now + A.Back + A.Rest)
-	c.abilityAt = now + A.Cooldown
+	c.abilityAt = now + Config.rest("Double", A.Cooldown, State:GetAttribute("Survivors"))
 	ready(c, "AttackReadyAt", c.attackAt)
 	ready(c, "AbilityReadyAt", c.abilityAt)
 	Effect:FireAllClients("Unmask", c.char, how)
