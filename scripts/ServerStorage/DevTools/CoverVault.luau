@@ -53,27 +53,31 @@ return function(map)
 		if g.over then
 			count.rows += 1
 			local works, all, sides, where = 0, 0, { 0, 0 }, nil
+			local line, length = g.solid[1]:GetAttribute("Line"), g.solid[1]:GetAttribute("Long")
+			local mine = {}
 			for _, s in g.solid do
-				local long = s.Size.X >= s.Size.Z and s.CFrame.RightVector * s.Size.X or s.CFrame.LookVector * s.Size.Z
-				local half = math.min(s.Size.X, s.Size.Z) / 2
-				local length = long.Magnitude
-				if length < 4 then
-					continue
-				end
-				local along = (long * FLAT).Unit
-				local across = V3(-along.Z, 0, along.X)
-				for t = -length / 2 + 1, length / 2 - 1, 2 do
-					for i, side in { 1, -1 } do
-						rest()
-						local floor = stand(s.Position + long.Unit * t + across * side * (half + 1.6))
-						all += 1
-						local v = floor and find(floor, -across * side)
-						if v and Climb.rest(v, floor) ~= floor then
-							works += 1
-							sides[i] += 1
-						else
-							where = where or s.Position + long.Unit * t + across * side * (half + 1.6)
+				mine[s] = true
+			end
+			for t = -length / 2 + 1.5, length / 2 - 1.5, 2 do
+				for i, side in { 1, -1 } do
+					rest()
+					local look, hit = line.LookVector * side, nil -- from the front and from behind, up to its surface
+					local p = (line * CFrame.new(t, 0, 0)).Position
+					local g2 = workspace:Raycast(p - look * 5 + UP * 7, UP * -16, land)
+					for _, y in { 1.35, 1.8, 2.5 } do
+						local r = g2 and workspace:Raycast(p * FLAT - look * 5 + UP * (g2.Position.Y + y), look * 9, land)
+						if r and mine[r.Instance] and (not hit or r.Distance < hit.Distance) then
+							hit = r
 						end
+					end
+					all += 1
+					local floor = hit and stand(hit.Position - look * 1.9)
+					local v = floor and find(floor, look)
+					if v and Climb.rest(v, floor) ~= floor then
+						works += 1
+						sides[i] += 1
+					else
+						where = where or p
 					end
 				end
 			end
