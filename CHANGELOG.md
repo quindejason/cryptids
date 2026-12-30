@@ -3195,6 +3195,10 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ### 2026-12-30 07:05 ET | bradyf81's Claude (phones)
 - **Small phones:** the goal and the clock step aside while a chest or the call-outs are open (`Client/Hud`), and the climb button too while the call-outs are (`Client/Vault`). They lay over each other. Seen on an iPhone 7, all of it comes back, no script errors.
 - Merged with `step3` 709a498b (version 759).
+### 2026-12-30 16:11 ET | bradyf81's Claude (bot hunt), branch `survivor-hunt`
+**The first hunt after Brady's notes of 15:51 ET.** Not in the shared place yet.
+- The whistle can be seen: a bank of cold with a light flies out, ice bursts off her, she stays blue while she is slowed (`Client/Chill`). Blows at his own feet count in the lesson (`Game/Combat`). Props round the edge of the field (`Game/Arena`), the scarecrow beside the corn is gone again because the view went through it.
+- **Seen in Studio, one scripted player on a computer:** whistle, two swings, two hits, the kill, frame by frame, no script errors. **Not run:** the field without that scarecrow, the changed monster bot, phone, controller, an attack in a normal round. Open points: `plan/HANDOFF-BOTS.md`, part 7.
 ### 2026-12-30 15:36 ET | bradyf81's Claude (shop) | The cheaper packs are scrapped: a pack goes away as soon as you own a piece of it
 Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before". Branch `claude/shop-try-6fky0n`, on `main` as of 15:30 ET, for the next version. **Not live, not seen in Studio.**
 - **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.

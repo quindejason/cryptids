@@ -1,6 +1,7 @@
 --[[ A small piece of a map for a hunt (Game/Hunt): its ground and what stands on it, copied to a place of its own far from every map. So hunts never meet each other or the running round,
      whatever map that has.
        Arena.take(id)   -> arena, or nil. Waits while it is built the first time. arena.map (props, points and scenery like a map), .at (the middle, on the ground), .r (how far it goes)
+       Arena.take(id, "Field")   the first hunt's own place: an open field with a patch of maize in it, made of the map's plants and things (below, field). arena.start: where the hunter stands
        arena:free()     when the hunt is over
      Everything is done in slices of a few milliseconds: a round may be running on the same server. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -168,7 +169,7 @@ local function hedge(map, folder, at)
 		end
 	end
 end
-local function close(map, at)
+local function close(map, at, open) -- open: the place has its own edge (field)
 	local folder = Instance.new("Folder")
 	folder.Name = "Rim"
 	local n = 28
@@ -180,10 +181,201 @@ local function close(map, at)
 		w.Parent = folder
 	end
 	folder.Parent = map
-	hedge(map, folder, at)
+	if not open then
+		hedge(map, folder, at)
+	end
 end
 
-local function build(id, slot)
+-- The first hunt's place (Brady, 30 Dec 2026, 15:12 ET: "make the area u do it in more open, with like a pretty open map and a corn field the bot is hiding in that she runs out of once u mark her and start
+-- chasing"). El Silbón's map is a village in flooded country and has no such field, so it is laid out here: he stands in the west, the maize is before him, and behind it she has 80 studs of open grass to run.
+-- Round it the same thick maize as everywhere (hedge), and over that one sees a wind pump, big trees and a house with a light in it.
+local START, CORN = -70, { x0 = -38, x1 = -8, z = 25 } -- studs from the middle, east is plus
+local function thing(source, folder, name) -- the pieces of one thing: what has this name and stands together
+	local from = source.Scenery:FindFirstChild(folder)
+	local first = from and from:FindFirstChild(name)
+	if not first then
+		return nil
+	end
+	local m = Instance.new("Model")
+	m.Name = name
+	for _, d in from:GetChildren() do
+		if d.Name == name and d:IsA("BasePart") and ((d.Position - first.Position) * FLAT).Magnitude < 12 then
+			d:Clone().Parent = m
+		end
+	end
+	return m
+end
+local function field(source, map, at)
+	local rng = Random.new(12)
+	local T = workspace.Terrain
+	local wide = (R + MORE + 40) * 2
+	T:FillBlock(CFrame.new(at - V3(0, 8, 0)), V3(wide, 16, wide), Enum.Material.Grass)
+	breathe()
+	for i = 1, 14 do -- low rises far out, so that the land doesn't end like a table
+		local p = at + CFrame.Angles(0, i / 14 * math.pi * 2, 0).LookVector * (R + MORE + 24)
+		T:FillBall(p - V3(0, 58 - rng:NextNumber(4, 15), 0), 58, Enum.Material.Grass)
+		breathe()
+	end
+	-- a real place and no arena (Brady, 30 Dec, 16:28 ET: "make the area look less like a tutorial arena and more like a real scenery"): the grass isn't flat, nothing one could trip over
+	for _, b in { { 30, -38, 1.5 }, { -46, 44, 1.7 }, { 52, 26, 1.3 }, { -52, -46, 1.4 }, { 6, 58, 1.6 } } do
+		T:FillBall(at + V3(b[1], b[3] - 150, b[2]), 150, Enum.Material.Grass)
+	end
+	local ray = RaycastParams.new()
+	ray.FilterType, ray.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { T }
+	local function high(x, z) -- the ground there, over the middle
+		local hit = workspace:Raycast(at + V3(x, 40, z), V3(0, -90, 0), ray)
+		return hit and hit.Position.Y - at.Y or 0
+	end
+	-- the farm track: from where he comes, past the maize and across the grass to the yard in the east
+	local track = { { -150, -34 }, { -112, -20 }, { START - 8, -6 }, { START + 18, -4 }, { -44, 31 }, { -14, 36 }, { 22, 28 }, { 58, 12 }, { 92, 6 }, { 126, 14 } }
+	for i = 1, #track - 1 do
+		local a, b = V3(track[i][1], 0, track[i][2]), V3(track[i + 1][1], 0, track[i + 1][2])
+		for k = 0, 1, 3 / (b - a).Magnitude do
+			local p = a:Lerp(b, k)
+			T:FillBall(at + V3(p.X + math.noise(p.X / 9, 3) * 2, high(p.X, p.Z) - 2.7, p.Z + math.noise(p.Z / 9, 7) * 2), 3.4, Enum.Material.Ground)
+		end
+		breathe()
+	end
+	local scenery = Instance.new("Folder")
+	scenery.Name = "Scenery"
+	for _, name in { "Props", "Points" } do -- there, and empty
+		local f = Instance.new(source[name].ClassName)
+		f.Name = name
+		for _, d in source[name]:GetChildren() do
+			if d:IsA("Folder") then
+				local g = Instance.new("Folder")
+				g.Name = d.Name
+				g.Parent = f
+			end
+		end
+		f.Parent = map
+	end
+	local function stand(m, x, z, turn, size, sinks) -- its lowest point on the ground. sinks: so much of it goes under, for the houses: they were built over water, their floor stood in the air here
+		if not m then
+			return
+		end
+		if size then
+			m:ScaleTo(size)
+		end
+		local cf, box = m:GetBoundingBox()
+		m.WorldPivot = CFrame.new(cf.Position - V3(0, box.Y / 2, 0))
+		m:PivotTo(CFrame.new(at + V3(x, high(x, z) - 0.3 - (sinks or 0), z)) * CFrame.Angles(0, math.rad(turn), 0))
+		m.Parent = scenery
+		breathe()
+	end
+	local row = source.Scenery:FindFirstChild("MaizeRow", true)
+	if row then
+		local upright = row.CFrame.Rotation
+		local base = select(2, upright:ToOrientation())
+		local function maize(x, z, turn, edge)
+			local c = row:Clone()
+			c.Size = row.Size * rng:NextNumber(0.94, 1.2)
+			c.CFrame = CFrame.new(at + V3(x, high(x, z) + c.Size.Y / 2 - 0.35, z)) * CFrame.Angles(0, turn + rng:NextInteger(0, 1) * math.pi + rng:NextNumber(-0.08, 0.08) - base, 0) * upright
+			c:SetAttribute("Edge", edge)
+			c.Parent = scenery
+		end
+		for x = CORN.x0, CORN.x1, 5.9 do -- hers. Its sides are ragged, as somebody has mown it
+			for z = -CORN.z, CORN.z, 7.4 do
+				if math.abs(z) < CORN.z - 9 or math.noise(x / 11, z / 13, 4) > -0.12 then
+					maize(x + rng:NextNumber(-0.7, 0.7), z + math.noise(x / 14, 9) * 5 + rng:NextNumber(-0.8, 0.8), math.pi / 2, nil)
+				end
+			end
+			breathe()
+		end
+		-- the neighbours' fields: straight rows as a farmer sows them, cut off where the grass begins. { degrees from, to, how the rows run, how deep }
+		for _, f in { { 58, 126, 0.12, 24 }, { 206, 262, -0.3, 26 }, { 276, 304, 0.5, 20 } } do
+			local dir = CFrame.Angles(0, f[3], 0)
+			for u = -132, 132, 6 do
+				for v = -132, 132, 6.4 do
+					local p = dir:VectorToWorldSpace(V3(u, 0, v))
+					local r, way = math.sqrt(p.X * p.X + p.Z * p.Z), math.deg(math.atan2(p.Z, p.X)) % 360
+					if r > R - 1 and r < R + f[4] + math.noise(way / 9, 2) * 8 and way > f[1] and way < f[2] then
+						maize(p.X, p.Z, f[3], true)
+					end
+				end
+				breathe()
+			end
+		end
+	end
+	local grass = source.Scenery:FindFirstChild("Grass")
+	local kinds = {}
+	for _, name in { "GrassDry", "GrassLow", "Scrub" } do
+		local g = grass and grass:FindFirstChild(name)
+		if g and g:IsA("BasePart") then
+			table.insert(kinds, g)
+		end
+	end
+	for i = 1, #kinds > 0 and 260 or 0 do
+		local g = kinds[i % 12 == 0 and #kinds or i % 2 + 1] or kinds[1]
+		local way, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * (R + 30)
+		local c = g:Clone()
+		c.Size = g.Size * rng:NextNumber(0.8, 1.35)
+		c.CanCollide = false
+		c.CFrame = CFrame.new(at + V3(math.cos(way) * r, high(math.cos(way) * r, math.sin(way) * r) + c.Size.Y / 2 - 0.3, math.sin(way) * r)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * g.CFrame.Rotation
+		c.Parent = scenery
+		breathe()
+	end
+	-- What stands there stands together, as on a farm: folder, name, x, z, turn, size. Beyond the fence, only to look at (Brady, 30 Dec: "not that u actually interact with")
+	for _, p in {
+		-- the yard in the east, where the track goes: he sees it over her the whole way
+		{ "RanchYard", "WindPump", 112, -20, 30 }, { "RanchYard", "Tank", 104, -27, 0 }, { "RanchYard", "Trough", 95, -20, 20 }, { "RanchYard", "OxCart", 91, 9, 40 }, { "Lorry", "Truck", 107, 1, 100 },
+		{ "Street", "Well", 88, 52, 0 }, { "Street", "LightPole", 91, 13, 0 }, { "Street", "LightPole", 113, -7, 0 }, { "Yards", "Crate", 87, 21, 25 }, { "RanchYard", "RainTree", 134, -6, 130, 1.15 }, { "RanchYard", "Mango", 122, 48, 0 },
+		-- the old graves under the big tree in the north-west, beside the way he comes
+		{ "Causeway", "Ceiba", -108, -52, 40 }, { "Graveyard", "TombArch", -93, -34, 70 }, { "Graveyard", "GraveCross", -88, -26, 0 }, { "Graveyard", "GraveCross", -96, -24, 15 }, { "Graveyard", "GraveCross", -90, -16, -10 },
+		-- a crib and wood at the maize in the south-west
+		{ "Field", "Crib", -72, 72, 70 }, { "Field", "LogStack", -84, 56, 30 }, { "RanchYard", "RainTree", -100, 74, 250 },
+		-- trees by themselves, and the poles go on beside the track
+		{ "RanchYard", "RainTree", 60, -112, 0 }, { "RanchYard", "Mango", 40, -96, 80 }, { "Street", "LightPole", -118, -14, 0 }, { "Field", "Scarecrow", 66, -78, 200 }, { "Field", "Scarecrow", 20, 97, 330 },
+	} do
+		stand(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6])
+	end
+	local other = source.Scenery:FindFirstChild("RanchHand")
+	stand(other and other:IsA("Model") and other:Clone(), 96, -46, 250, nil, 4.9)
+	local house = source.Scenery:FindFirstChild("FieldHouse")
+	stand(house and house:IsA("Model") and house:Clone(), 102, 31, 250, nil, 1.8)
+	-- wire where no maize stands: there one sees out over the land, and why it ends there
+	for _, f in { { -56, 58 }, { 126, 206 } } do
+		local a = math.rad(f[1])
+		while a < math.rad(f[2]) do
+			local w = thing(source, "RanchYard", "WireFence")
+			if not w then
+				break
+			end
+			local e = w:GetExtentsSize()
+			local long = math.max(e.X, e.Z, 4)
+			local mid = a + long / 2 / (R - 0.5)
+			stand(w, math.cos(mid) * (R - 0.5), math.sin(mid) * (R - 0.5), math.deg(math.atan2(-math.cos(mid), -math.sin(mid))) + (e.X >= e.Z and 0 or 90))
+			a += long * 0.97 / (R - 0.5)
+		end
+	end
+	for i = 1, 9 do -- glow-worms over the grass
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "Glowworms", true, false, false, false, 1, V3(34, 4, 34)
+		p.Position = at + V3(((i - 1) % 3 - 1) * 50, 3, ((i - 1) // 3 - 1) * 50)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = 5, NumberRange.new(3, 6), NumberRange.new(0.3, 1.1), Vector2.new(180, 180)
+		e.Shape, e.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
+		e.Size = NumberSequence.new(0.22)
+		e.Color, e.LightEmission, e.LightInfluence, e.Brightness = ColorSequence.new(Color3.fromRGB(226, 226, 120)), 1, 0, 2
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.1), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(0.7, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		e.Parent = p
+		p.Parent = scenery
+	end
+	for i = 0, 6 do -- moonlight over the open grass: whoever runs there is to be seen (Brady, 30 Dec: too dark to see players)
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency, p.Size = "Moonlight", true, false, false, false, false, 1, V3(1, 1, 1)
+		local way = i / 6 * math.pi * 2
+		p.Position = at + (i == 0 and V3(0, 26, 0) or V3(math.cos(way) * 46, 26, math.sin(way) * 46))
+		local l = Instance.new("PointLight")
+		l.Range, l.Brightness, l.Color, l.Shadows = 60, 1.1, Color3.fromRGB(158, 184, 214), false
+		l.Parent = p
+		p.Parent = scenery
+	end
+	scenery.Parent = map
+end
+
+local function build(id, slot, kind)
 	local source = ServerStorage.Maps:FindFirstChild(id)
 	if not source then
 		return nil
@@ -192,6 +384,26 @@ local function build(id, slot)
 	local at = middles[id]
 	if not at then
 		return nil
+	end
+	if kind == "Field" then
+		local goal = ORIGIN + V3((slot - 1) * APART, 0, 0)
+		budget = os.clock() + SLICE
+		local map = Instance.new("Model")
+		map.Name = "HuntMap"
+		for name, v in source:GetAttributes() do
+			map:SetAttribute(name, v)
+		end
+		map:SetAttribute("Id", id)
+		field(source, map, goal)
+		map.WorldPivot = CFrame.new(goal)
+		map.Parent = workspace
+		close(map, goal, true)
+		breathe()
+		pcall(Low.sort, map)
+		breathe()
+		pcall(Large.mark, map, id)
+		map.Parent = nil
+		return map, goal
 	end
 	local goal = ORIGIN + V3((slot - 1) * APART, 0, 0)
 	local by = V3(math.round((goal.X - at.X) / 4) * 4, 0, math.round((goal.Z - at.Z) / 4) * 4) -- whole pieces of ground
@@ -268,30 +480,31 @@ local function pour(from, to)
 	end
 end
 
-function Arena.take(id)
+function Arena.take(id, kind)
 	local slot, mine
 	for i, a in slots do -- one that stands ready
-		if not a.busy and a.id == id then
+		if not a.busy and a.id == id and a.kind == kind then
 			slot, mine = i, a
 			break
 		end
 	end
 	if not mine then
 		for i, a in slots do -- or was for another monster
-			if not a.busy then
+			if not a.busy and a.kind == kind then -- the ground of a field reaches further than a piece of a map
 				slot, mine = i, a
 				break
 			end
 		end
 		slot = slot or #slots + 1
-		mine = setmetatable({ id = id, r = R, busy = true }, Arena)
+		mine = setmetatable({ id = id, kind = kind, r = R, busy = true }, Arena)
 		slots[slot] = mine
-		local map, at = build(id, slot)
+		local map, at = build(id, slot, kind)
 		if not map then
 			mine.busy = false
 			return nil
 		end
 		mine.whole, mine.at = map, at
+		mine.start = kind == "Field" and CFrame.lookAt(at + V3(START, 0, 0), at) or nil
 	end
 	mine.busy = true
 	local map = Instance.new("Model") -- everything as it was before the last hunt

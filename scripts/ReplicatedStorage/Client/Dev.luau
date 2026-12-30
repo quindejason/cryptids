@@ -259,7 +259,11 @@ local function thisRound(p)
 		game:GetService("ReplicatedStorage").Remotes.Hunt:FireServer("Begin", "Cryptid", "ElSilbon", true)
 		Dev.toggle(false)
 	end)
-	View.small(hunt, 14, { Size = UDim2.fromOffset(300, 28), Text = "The tutorial for new players. Works in the lobby", TextXAlignment = Left, TextTransparency = 0.4 })
+	button(hunt, "Survivor tutorial", 150, function()
+		game:GetService("ReplicatedStorage").Remotes.Hunt:FireServer("Begin", "Survivor", "ElSilbon", true)
+		Dev.toggle(false)
+	end)
+	View.small(hunt, 14, { Size = UDim2.fromOffset(240, 28), Text = "For new players. Works in the lobby", TextXAlignment = Left, TextTransparency = 0.4 })
 	View.small(p, 14, { LayoutOrder = 7, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
 		Text = "Do this part for us: the real mission runs, only without the walking. Everything is ready: no waiting for sprint, flare, attack and ability." })
 end

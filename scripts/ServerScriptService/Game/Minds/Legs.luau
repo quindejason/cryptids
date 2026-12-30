@@ -52,6 +52,14 @@ function Legs.new(actor, o)
 	pcall(function()
 		actor.root:SetNetworkOwner(nil)
 	end)
+	if not beast and not actor.player then -- a motor turns it. Its CFrame set anew on every step arrived on the screens as tiny jumps: she slid (Brady, 30 Dec 2026, 16:28 ET: "the bot slides around")
+		local hold, motor = Instance.new("Attachment"), Instance.new("AlignOrientation")
+		hold.Name, motor.Name = "Turn", "Turns"
+		motor.Mode, motor.Attachment0 = Enum.OrientationAlignmentMode.OneAttachment, hold
+		motor.MaxTorque, motor.Responsiveness, motor.Enabled = 1e6, 60, false
+		hold.Parent, motor.Parent = actor.root, actor.root
+		self.motor = motor
+	end
 	return self
 end
 
@@ -130,6 +138,9 @@ function Legs:step(dt)
 	if not a.alive or root.Anchored or a.beingKilled or a.killing or a.windup or a.swing or a.hidden or self.climbing or a.pulled then
 		hum:Move(Vector3.zero)
 		self.heading = root.CFrame.LookVector * FLAT
+		if self.motor then
+			self.motor.Enabled = false
+		end
 		return
 	end
 	local here, wish = root.Position, nil
@@ -213,7 +224,11 @@ function Legs:step(dt)
 		local most = self.turn * dt * (wish and 1 or 0.6)
 		by = math.clamp(by * math.min(1, dt * 11), -most, most) -- quick at first, soft at the end
 		self.heading = CFrame.Angles(0, by, 0):VectorToWorldSpace(self.heading.Unit) * FLAT
-		root.CFrame = CFrame.lookAlong(here, self.heading)
+		if self.motor then
+			self.motor.CFrame, self.motor.Enabled = CFrame.lookAlong(Vector3.zero, self.heading), true
+		else
+			root.CFrame = CFrame.lookAlong(here, self.heading)
+		end
 	end
 	if wish then
 		local off = math.abs(angle(self.heading.Unit, wish.Unit))

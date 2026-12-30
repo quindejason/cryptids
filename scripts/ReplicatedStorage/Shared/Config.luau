@@ -520,7 +520,8 @@ Config.OnlyPlaytest = false -- all of Ready since the evening of 28 Dec 2026 (Br
 -- Hunt while you wait (Game/Hunt, plan/BOT-HUNT.md). Monsters: whose maps have a piece for it. As: speeds and waits as against so many survivors. Next: seconds until the next survivor is out there.
 -- Sides, Monsters: what may be chosen. "Survivor" and the other monsters (Wendigo, Krampus, Yeti, Bigfoot) are written but not tested: put them in once they are. Tell: so many seconds before a round is drawn they are told that it starts. Pay: Evidence for each catch, escape or piece of work, Most: in one visit, so nobody hunts bots instead of playing. Back: so many seconds before a round is drawn everybody is back in the hall,
 -- Least: with fewer left none begins. Skill: how good the bot is at first, at the most, and more after each success (0 to 1). Brady, 30 Dec 2026: "a fun sandbox .. not frustrating or too difficult"
-Config.HuntWait = { Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
+-- School: the survivor's tutorial (Game/School). false: nobody is offered it, F2 in Studio still starts it. Back on when crouch, task, flare and the way out have been played (plan/HANDOFF-BOTS.md, part 7)
+Config.HuntWait = { School = false, Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
 
 function Config.pool(here) -- here = the F2 menu's choice on this server
 	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
