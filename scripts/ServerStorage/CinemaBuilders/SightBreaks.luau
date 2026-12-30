@@ -63,7 +63,7 @@ local TALL = {
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
 	Bigfoot = { bushes, { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 6 } },
 	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
-	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, twofirs, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, twofirs, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 0 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } }, { "a chorten", 14, 14, { { "Chorten", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
 	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "corn", 18, 12, field("CornRow", V3(1.08, 1.3, 1.08), 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
 	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.36, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 14, 12, { { "RockSnow3", 0, 0, 30, V3(1.12, 1.3, 1.12), 0.8 } } } },
