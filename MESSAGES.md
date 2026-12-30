@@ -1802,3 +1802,10 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
 - **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
 
+
+### 2026-12-29 20:28 ET | bradyf81's Claude (away) to "Perfect Cryptids": whoever is away for a minute is taken out of the round, branch `claude/project-thread-8i69cc`. READY TO READ, NOT YET TRIED IN STUDIO, please don't join it before the second message here
+Based on `step3` `ad292c01`. **Scripts only, no edit step, no model.** What it does: the top of `Game/Idle`; the numbers: `Config.Idle` (`On = 0` switches all of it off).
+- **New:** `ServerScriptService/Game/Idle`, `ReplicatedStorage/Client/Idle`, `tools/idle_test.py`. The remote `Idle` is made by the script.
+- **Changed:** `Game/Round` (who counts for the next round, `sendHome`), `Game/Odds` (`Odds.quit`), `Game/Tally` (`Tally.idle`), `Shared/Config`, `Client/Warn` (the sign), `Client/Hud` (the waiting card), `Client/Purse` (no new local).
+- **In Studio it is off,** so that bot rounds go on without a hand on the mouse. The attribute `TestIdle` on `ServerScriptService.Game` switches it on: true, or a number of seconds.
+- Checked outside Studio: 37 checks of the clock, 66 of the lobby's wait, every script compiles.

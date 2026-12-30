@@ -66,6 +66,11 @@ GuiService.MenuClosed:Connect(here)
 TextChatService.SendingMessage:Connect(here) -- a phone's own keyboard reports no keys
 
 local function held()
+	local char = View.char()
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.MoveDirection.Magnitude > 0.1 then -- whatever they steer with
+		return true
+	end
 	if not focused then
 		return false
 	elseif #UserInputService:GetKeysPressed() > 0 or #UserInputService:GetMouseButtonsPressed() > 0 then

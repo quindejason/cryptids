@@ -808,6 +808,9 @@ function Round.start()
 	end)
 
 	Remotes.Action.OnServerEvent:Connect(function(player, name, value, more)
+		if name ~= "Work" then -- whoever does something is there, even if Client/Idle ever missed it. A check nobody met sends one by itself
+			Idle.input(player)
+		end
 		local a = Actors.byPlayer(player)
 		if a and a.alive and type(name) == "string" and Actions[name] then
 			Actions[name](a, value, more)
