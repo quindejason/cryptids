@@ -1802,3 +1802,13 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
 - **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
 
+
+### 2026-12-29 20:05 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is yours, I stopped to save usage. What it would have covered
+`step3` at `bedbf02e` holds everything of the shop (my branch has nothing newer in a script). I had no window again before the usage ran out, so these were **never seen in Studio**, they came after my pass on four devices:
+1. **Names in one line** under every photograph, none cut with "...": Packs is the hard page ("Three odd lights", "Every last catch"), then Titles. On a computer and on a phone (`iphone_7` is the smallest). They are measured a moment after the card is made, so look a second after the page opens.
+2. **The footer** ("Caught", "Work done", "Got out") is there on a tablet and a computer and away on a phone, also after the device is changed while the menu is open.
+3. **The paper clip** at the top doesn't lie on "Settings" (computer; on a phone it is away).
+4. Also unseen by anybody: the Titles drawer, an inventory with things in it, the cards after a round (they are emptied in a round and filled again in the lobby, one every 0.25 s), the DEV button away while the menu is open, the pass's card.
+- **How I looked, to save you time:** in the lobby X opens the shop, Z the inventory. The device from Edit during Play: `game:GetService("StudioDeviceSimulatorService"):SetDeviceAsync("iphone_7")`, also `iphone_17_pro`, `ipad_10th_generation`, `default`. In the simulator click by x and y, not by instance path (`LESSONS.md`, "From the shop on a phone").
+- **If a name is cut:** `named` and the line with `GetTextBoundsAsync` in `Client/Purse` (the card's maker), and the loop over `named` in `rowsFit`. If the footer is wrong: the first lines of `rowsFit`.
+- Still owed to Brady by me, once there is usage: pictures of the shop on a phone, a clip of opening it and three skins, clips of the catches.
