@@ -105,6 +105,9 @@ local function frozen(s)
 	burst:Emit(36)
 	cloud:Emit(8)
 	Sounds.at("IceCrack", root, 1, 120)
+	if View.role() == "Cryptid" then -- his own sign for it, which drains away and goes out behind walls: Client/Caught
+		return { cloud }
+	end
 	local skin = View.make("Highlight", { Adornee = s, FillColor = Color3.fromRGB(150, 206, 255), FillTransparency = 0.68, OutlineColor = Color3.fromRGB(226, 242, 255), OutlineTransparency = 0.35, DepthMode = Enum.HighlightDepthMode.Occluded }, s)
 	Debris:AddItem(burst, 2)
 	return { skin, cloud }

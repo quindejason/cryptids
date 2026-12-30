@@ -632,6 +632,33 @@ local function setTool(name, shown, text, o)
 	end
 end
 
+-- An ability has caught somebody (Client/Caught): its picture swells once, and over it stands how many it was. In words and in the ability's own colour, never the mark of a blow
+local pops = {}
+function Hud.caught(name, count, color)
+	for _, holds in { T[name].box, Thumbs[name].button } do
+		local p = pops[holds]
+		if not p then
+			p = { scale = View.make("UIScale", {}, holds == T[name].box and T[name].pic or Thumbs[name].pic) }
+			p.words = View.tag(holds, 19, { Name = "Caught", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(110, 22), TextWrapped = false, TextTransparency = 1 })
+			pops[holds] = p
+		end
+		p.at, p.words.Text, p.words.TextColor3 = os.clock(), count .. " hit", color
+	end
+end
+local function stepCaught()
+	for _, p in pops do
+		if p.at then
+			local since = os.clock() - p.at
+			p.scale.Scale = 1 + 0.35 * math.max(0, 1 - since / 0.35)
+			p.words.TextTransparency = math.clamp((since - 1.3) / 0.4, 0, 1)
+			p.words.UIStroke.Transparency = math.max(0.35, p.words.TextTransparency)
+			if since > 1.8 then
+				p.at = nil
+			end
+		end
+	end
+end
+
 -- A group as high as what stands in it. AutomaticSize does that too, but with a darkness behind it that is as big as the group itself, the group
 -- kept the greatest height it ever had (seen 29 Dec 2026).
 local function snug(group, inside)
@@ -646,6 +673,7 @@ function Hud.step(dt)
 	snug(hints, hintHold)
 	gui.Enabled = Eyes.shot == nil -- a closing film has the screen to itself
 	stepMark()
+	stepCaught()
 	local phase, role, playing = View.phase(), View.role(), View.playing()
 	local char, info = View.char(), View.info()
 	local survivor, monster = playing and role == "Survivor", playing and role == "Cryptid"
