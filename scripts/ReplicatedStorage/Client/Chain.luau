@@ -1086,7 +1086,8 @@ local told, pickedAt = 0, 0
 local STUDIO = game:GetService("RunService"):IsStudio()
 local judged, hits = nil, false -- whom the square stands around, and whether it would hit
 local BEYOND = 22 -- studs past its reach: so far away the square still says "Too far"
-local SLIM = 0.35 -- the server is a moment ahead of this screen, so a near thing counts as a miss here
+local AHEAD = 0.14 -- seconds: so far the server is ahead of this screen, about
+local SLIM = 0.35 -- (0.55 called half the hits on runners a miss, 29 Dec 2026) the server is a moment ahead of this screen, so a near thing counts as a miss here
 local function judge(char)
 	local cf, at = workspace.CurrentCamera.CFrame, (char.PrimaryPart.CFrame * CF(-1.2, 1.2, -1.4)).Position
 	local eye, look, help = cf.Position, cf.LookVector, A.Touch
@@ -1106,6 +1107,16 @@ local function judge(char)
 	end
 	local dir, bend = Flight.leave(eye, look, at, aim and { aim[2], aim[3] }, along, help, true, A)
 	local hit = Flight.would(at, dir, bend, aim, people, A, cast, SLIM)
+	if hit then -- on the server they are already a little further on: "Hit" is only said when it hits there too
+		local on, onAim = {}, nil
+		for _, p in people do
+			local q = { p[1], p[2] + p[3] * V3(1, 0, 1) * AHEAD, p[3] }
+			table.insert(on, q)
+			onAim = p == aim and q or onAim
+		end
+		dir, bend = Flight.leave(eye, look, at, onAim and { onAim[2], onAim[3] }, along, help, true, A)
+		hit = Flight.would(at, dir, bend, onAim, on, A, cast, SLIM) == hit and hit or nil
+	end
 	Chain.target = target
 	if hit and hit ~= target then -- somebody the chain would happen to meet: said only if he sees all of them, the square never gives anybody away
 		for _, p in people do

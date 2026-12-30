@@ -112,6 +112,14 @@ function View.playing()
 	return View.hunting() and View.alive() and not View.out()
 end
 
+-- Something else has the screen or the hands: a chest, a task, a menu, being caught. Then the call-outs and the choice of a face close by themselves and don't open (Client/Calls,
+-- Client/Faces). On a small phone the wheel stayed on top of an open chest (30 Dec 2026)
+function View.covered()
+	local c = View.char()
+	return View.searching == true or View.tapping ~= nil or View.menu == true or View.volume == true or View.away ~= nil or GuiService.MenuIsOpen or View.State:GetAttribute("Ending") == true
+		or c ~= nil and (c:GetAttribute("BeingKilled") or c:GetAttribute("Killing") or View.touch() and c:GetAttribute("ChainLeft")) and true or false
+end
+
 -- How far a noise of the survivors carries on this screen (Config.Noise.Ear). where: a part or a position. With it, large things between here and there take their share (Shared/Large):
 -- every noise of somebody has to say where it is. 0: not to be heard at all. sharp: without Ear, for what has a range of its own (a slip, a call)
 function View.ear(range, where, sharp)

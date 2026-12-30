@@ -603,6 +603,7 @@ local function setTool(name, shown, text, o)
 		end
 	end
 	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
+		and not (View.calling and name ~= "Call" and name ~= "Ability") -- the call-outs lie over them. The one that opened it closes it
 	lights(b, o.on == true)
 	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
 	if hint or b.hint then
@@ -707,6 +708,9 @@ function Hud.step(dt)
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
 	showCase = showCase and not View.apart -- a hunt while one waits has neither tasks to count nor a clock (Client/HuntUi)
+	if View.touch() and workspace.CurrentCamera.ViewportSize.Y < 520 and (View.searching or View.calling) then -- a phone: an open chest and the call-outs lay over these words and the clock
+		showCase = false
+	end
 	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
