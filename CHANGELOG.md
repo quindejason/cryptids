@@ -2691,7 +2691,7 @@ Brady, 29 Dec, 18:15 ET: cards to click through in the lobby, each with short re
 - **When:** by itself once per player, after the loading screen, in the lobby only, and in a countdown only with more than 15 s left. X closes it at once. A round that starts closes it, and it is offered again in the next lobby. Seen to the end or closed by hand = `Taught_Cards` 1, saved with the other lessons (`Game/Teach`).
 - **Help:** an entry in the lobby menu (`Client/Purse`), key H. Its "?" is a stand-in.
 - **Seen in a Studio test copy, computer 2047 x 904 and iPhone 7 in the simulator:** opens by itself, Next/Back/Got it/X, E and Q, Help and H, all six cards with their films, right key or touch wording, touch controls back after closing, a round start closes it.
-- **After that, NOT seen in Studio yet:** the fix for about half a second of black when a film appears for the first time (all sheets lie ready under the one that plays). It ran without errors in the harness that runs the real client scripts outside Studio.
+- **Seen in Studio at 21:00 ET, computer:** no black moment in any film, first showing included. All sheets lie ready under the one that plays, and the first card's sheets are fetched before the cards open (they wait up to 4 s longer for them).
 - **Not seen:** a controller, a real phone, a tablet, opening during a real countdown, the lesson being remembered after a rejoin, the head start cards' new place on a phone.
 - **Missing films:** bandage, hearing people, the second ability. The texts stand without them.
 ### 2026-12-29 20:55 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`: every monster's card is a finished picture, and the earned coats are the colour of their name

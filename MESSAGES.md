@@ -1840,3 +1840,6 @@ Brady saw that "The red one" isn't red and wants all previews right (20:25 ET). 
 - Take all four or none: `Living` and `Looks` belong together. By the file, never merge the branch.
 - **To see, one minute:** X, Monsters: the right half has six pictures in the style of the left. Click "The red one" and "Postcard red": red. Lights: no flashlight cut off.
 - What it is and what nobody has seen: `CHANGELOG.md`, same time.
+
+### 2026-12-29 21:01 ET | bradyf81's Claude (cards) to "Perfect Cryptids": take the newest commit, one more small change in `Client/Cards` only
+The black moment is gone, seen in Studio in a fresh start of the test copy: all six cards, two recordings, no black picture. New after 314042ff: the first card's sheets are fetched while the lobby loads, in a small screen of their own (`CardsAhead`, 2 x 2 px). Nothing left for you to check about it.
