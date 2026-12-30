@@ -316,7 +316,7 @@ PickUp = dict(STANCE, long=.72, upper=True, **{
 
 # ------------------------------------------------------------------ the lost on the Wendigo's map (Brady, 29 Dec 2026: "they should be curled up in a ball on the ground and you have
 # to help them up or convince them to go"). Curled: on the ground, arms round their knees, face down, shaking. The shaking is quick and small and comes in fits, the breath under it
-# is slow: only so it reads as cold and not as a machine. Lifted: the head comes first, then a foot is set, then the weight goes over it. Comfort, Steady: whoever helps
+# is slow (the hands meet in front of the shins and never cross: a hand is a whole stud wide, crossed arms went through each other, Brady, 30 Dec 2026: "clipping at the start"): only so it reads as cold and not as a machine. Lifted: the head comes first, then a foot is set, then the weight goes over it. Comfort, Steady: whoever helps
 def shiver(long, base, much, n, fits=2):
     """base, with a quick tremble on it that swells and dies away fits times in the loop."""
     ks = []
@@ -332,16 +332,16 @@ _sit = {"lfoot": [(0, (-.36, 0, -.92))], "lsole": [(0, (0, 6, 0))], "rfoot": [(0
 Curled = dict(_sit, long=4.4, loop=True, **{
     "hips": loop(4.4, wave((0, -1.72, .24), (.015, 0, .02), .1)), "turn": loop(4.4, wave((4, 0, 0), (0, .8, .6), .1)),
     "chest": shiver(4.4, (-38, 0, 0), ((.5, .5, .5), (2.4, 0, 0)), 24), "head": shiver(4.4, (-62, 4, 3), ((.7, .9, .5), (2.0, 1.5, 0)), 24),
-    "lhand": shiver(4.4, (.16, .82, -1.46), ((.012, .014, 0), (0, .03, 0)), 24), "rhand": shiver(4.4, (-.20, 1.06, -1.42), ((.012, -.014, 0), (0, .03, 0)), 24),
-    "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
+    "lhand": shiver(4.4, (-.53, .98, -1.50), ((.012, .014, 0), (0, .03, 0)), 24), "rhand": shiver(4.4, (.53, 1.04, -1.48), ((.012, -.014, 0), (0, .03, 0)), 24),
+    "lwrist": [(0, (0, 0, 0))], "rwrist": [(0, (0, 0, 0))]})
 # somebody curled up hears him (Client/Opening; Brady, 30 Dec 2026: "sitting on the ground curled up in fright when the whistle happens"): everything pulls together, the head shoots up over the
 # knees, and then nothing moves any more. Not even a breath: only so it looks like listening
 Heard = dict(_sit, long=4.2, **{
     "hips": [(0, (0, -1.72, .24)), (.14, (0, -1.68, .26)), (.34, (0, -1.71, .31)), (4.2, (0, -1.72, .32))], "turn": [(0, (4, 0, 0)), (.30, (7, 0, 0)), (4.2, (8, 0, 0))],
     "chest": [(0, (-38, 0, 0)), (.10, (-42, 0, 0)), (.36, (-42, 0, 0)), (.60, (-47, 0, 0)), (4.2, (-48, 0, 0))],
     "head": [(0, (-62, 4, 3)), (.10, (-60, 3, 2)), (.34, (4, 0, 0)), (.62, (-3, 0, 0)), (4.2, (-5, 0, 0))],
-    "lhand": [(0, (.16, .82, -1.46)), (.12, (.18, .92, -1.40)), (.36, (.24, 1.78, -1.62)), (4.2, (.24, 1.80, -1.61))], "rhand": [(0, (-.20, 1.06, -1.42)), (.12, (-.22, 1.16, -1.36)), (.36, (-.28, 2.00, -1.56)), (4.2, (-.28, 2.02, -1.55))],
-    "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
+    "lhand": [(0, (-.53, .98, -1.50)), (.12, (-.53, 1.06, -1.44)), (.36, (-.53, 1.56, -1.62)), (4.2, (-.53, 1.58, -1.61))], "rhand": [(0, (.53, 1.04, -1.48)), (.12, (.53, 1.12, -1.42)), (.36, (.53, 1.64, -1.60)), (4.2, (.53, 1.66, -1.59))],
+    "lwrist": [(0, (0, 0, 0))], "rwrist": [(0, (0, 0, 0))]})
 Lifted = dict(STANCE, long=2.3, **{
     "lfoot": [(0, (-.36, 0, -.92)), (.55, (-.38, 0, -.92)), (.80, (-.44, .16, -.60)), (1.02, (-.50, 0, -.34), SN), (2.3, (-.50, 0, -.34))], "lsole": [(0, (0, 6, 0)), (.8, (-10, 8, 0)), (1.02, (0, 10, 0)), (2.3, (0, 10, 0))],
     "rfoot": [(0, (.34, 0, -.98)), (1.30, (.36, 0, -.98)), (1.55, (.44, .24, -.42)), (1.82, (.52, 0, .14), SN), (2.3, (.52, 0, .14))], "rsole": [(0, (0, -4, 0)), (1.3, (0, -4, 0)), (1.55, (-14, -8, 0)), (1.82, (0, -14, 0)), (2.3, (0, -14, 0))],
@@ -350,9 +350,9 @@ Lifted = dict(STANCE, long=2.3, **{
     "turn": [(0, (4, 0, 0)), (.55, (0, 0, 0)), (.98, (-26, 4, 0)), (1.35, (-30, 4, 2)), (1.8, (-14, 0, 1)), (2.3, (-4, 0, 0))],
     "chest": [(0, (-38, 0, 0)), (.40, (-24, 0, 0)), (.95, (-34, -6, 0)), (1.40, (-28, -4, -2)), (1.86, (-16, 2, 0)), (2.3, (-11, 0, 0))],
     "head": [(0, (-62, 4, 3)), (.38, (6, 0, 0)), (.70, (10, 0, 0)), (1.10, (-14, 0, 0)), (1.6, (-10, 0, 0)), (2.3, (-6, 0, 0))],
-    "lhand": [(0, (.16, .82, -1.46)), (.45, (-.30, 1.15, -1.50)), (.85, (-.60, 1.10, -1.20)), (1.35, (-.52, 1.62, -1.10)), (1.85, (-.18, 2.90, -.92)), (2.3, (.22, 3.10, -.80))],
-    "rhand": [(0, (-.20, 1.06, -1.42)), (.45, (.36, 1.35, -1.62)), (.75, (.52, 1.60, -1.86)), (1.30, (.56, 2.05, -1.80)), (1.85, (.42, 2.75, -1.15)), (2.3, (-.24, 3.34, -.82))],
-    "lin": "root", "rin": "root", "lout": [(0, 6), (2.3, 26)], "rout": [(0, 6), (2.3, 26)], "lwrist": [(0, (0, 0, 20)), (.8, (10, 0, 0)), (2.3, (0, 0, 16))], "rwrist": [(0, (0, 0, -20)), (.8, (-20, 0, 0)), (2.3, (0, 0, -16))]})
+    "lhand": [(0, (-.53, .98, -1.50)), (.45, (-.30, 1.15, -1.50)), (.85, (-.60, 1.10, -1.20)), (1.35, (-.52, 1.62, -1.10)), (1.85, (-.18, 2.90, -.92)), (2.3, (.22, 3.10, -.80))],
+    "rhand": [(0, (.53, 1.04, -1.48)), (.45, (.36, 1.35, -1.62)), (.75, (.52, 1.60, -1.86)), (1.30, (.56, 2.05, -1.80)), (1.85, (.42, 2.75, -1.15)), (2.3, (-.24, 3.34, -.82))],
+    "lin": "root", "rin": "root", "lout": [(0, 6), (2.3, 26)], "rout": [(0, 6), (2.3, 26)], "lwrist": [(0, (0, 0, 0)), (.8, (10, 0, 0)), (2.3, (0, 0, 16))], "rwrist": [(0, (0, 0, 0)), (.8, (-20, 0, 0)), (2.3, (0, 0, -16))]})
 # down on one knee in front of them, a hand on their shoulder, breathing slowly so that they can follow
 Comfort = dict(WORK, long=4.4, loop=True, **{
     "lfoot": [(0, (-.58, 0, -.72))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.60, .30, .92))], "rsole": [(0, (-56, -8, 0))], "lknee": [(0, 18)], "rknee": [(0, 10)],
