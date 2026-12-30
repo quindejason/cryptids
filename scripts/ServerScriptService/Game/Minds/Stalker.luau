@@ -120,7 +120,7 @@ function Stalker.run(a, kit, s, o)
 			return
 		end
 		legs:halt()
-		pause = now + between(1, 2)
+		pause = now + between(0.6, 1.3)
 		become("search")
 	end
 	function moods.chase()
@@ -198,7 +198,9 @@ function Stalker.run(a, kit, s, o)
 			spots = {}
 			local last = senses.last
 			if last then
-				table.insert(spots, last.at)
+				if flat(last.at, a.root.Position) > 8 then -- it stood there a moment ago already: twice in the same place looked like a machine that stopped
+					table.insert(spots, last.at)
+				end
 				if last.going.Magnitude > 4 then
 					local on = floor(last.at + last.going.Unit * between(14, 26))
 					if on and o.inside(on) then
@@ -234,7 +236,7 @@ function Stalker.run(a, kit, s, o)
 		if legs:near(6) or legs.lost and now - legs.at > 0.4 then
 			legs:halt()
 			table.remove(spots, 1)
-			pause = now + between(1, 2.4) -- stands and listens: their breath gives them away (Game/Breath)
+			pause = now + between(0.6, 1.5) -- stands and listens: their breath gives them away (Game/Breath)
 		end
 	end
 
