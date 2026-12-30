@@ -345,6 +345,54 @@ local function staying(char, dt)
 	return true
 end
 
+-- The end of the first hunt, and of the survivor's tutorial (Brady, 30 Dec 2026, 15:12 ET: "instead of going back to first person, it should stay in third person and after he bags up the bot the camera starts
+-- slowly zooming out and it fades to black"). View.leaving: how dark it is by now, 0 to 1 (Client/HuntUi). Game/Hunt waits as long as this takes
+local HOLDS, AWAYS, DARKENS = 0.5, 4.3, 1.7 -- seconds it stands still; until it is all over; the dark at the end of that
+local function first(side)
+	return View.State:GetAttribute("First") == true and View.State:GetAttribute("Side") == side and View.apart == true
+end
+local function leave(char, dt, prey)
+	local camera, root = workspace.CurrentCamera, char.PrimaryPart
+	if prey and not shot then -- out of their own eyes, backwards, and they run on into the light
+		local look = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+		shot = { from = camera.CFrame, at = os.clock(), mid = root.Position + Vector3.new(0, 1.2, 0), room = 0, prey = true, fov = camera.FieldOfView, yaw = math.atan2(-look.X, -look.Z), leaves = true }
+		ray.FilterDescendantsInstances = { View.actors(), char }
+	end
+	shot.left = shot.left or os.clock()
+	shot.start = shot.start or prey and 0 or shot.room
+	local t = os.clock() - shot.left
+	local still = GuiService.ReducedMotionEnabled
+	local k = math.clamp((t - (prey and 0 or HOLDS)) / (AWAYS - HOLDS), 0, 1)
+	k = k * k * (2 - k) -- off gently, and never quite standing still
+	if prey then
+		shot.mid = shot.mid:Lerp(root.Position + Vector3.new(0, 1.2, 0), 1 - math.exp(-(2.4 - 1.8 * k) * dt))
+	end
+	local turned = prey and CFrame.fromOrientation(math.rad(-8 - 10 * k), shot.yaw, 0) or last.Rotation
+	if not prey then
+		shot.turn0 = shot.turn0 or turned
+		turned = shot.turn0:Lerp(CFrame.fromOrientation(math.rad(-26), select(2, shot.turn0:ToOrientation()) + (still and 0 or math.rad(16) * shot.side), 0), k)
+	end
+	local want = prey and 9 * smooth(t / 0.9) + (still and 0 or 13 * k) or shot.start + (still and 0 or 17 * k)
+	shot.room = math.min(shot.room + 14 * dt, want, math.max(prey and 0 or 3.5, free(shot.mid, turned.ZVector, want + 1) - 0.5))
+	local at = shot.mid + turned.ZVector * shot.room
+	if prey then
+		local out = smooth(t / 0.9)
+		at, turned = shot.from.Position:Lerp(at, out), shot.from.Rotation:Lerp(turned, out)
+	end
+	camera.CFrame = CFrame.new(at) * turned
+	camera.Focus, camera.FieldOfView, last = CFrame.new(shot.mid), prey and shot.fov + (62 - shot.fov) * smooth(t / 0.9) or 62, camera.CFrame
+	if prey then
+		mine(char, at)
+	else
+		whole(char, at)
+		lit(1 - 0.5 * k, shot.mid, char)
+	end
+	part(at, shot.mid, dt)
+	arms(0)
+	KillCam.on = true
+	View.leaving = math.clamp((t - AWAYS + DARKENS) / DARKENS, 0, 1)
+end
+
 -- The camera's own idea of where it looks must stay what it was, or it would come back turned.
 RunService:BindToRenderStep("KillCamBefore", Enum.RenderPriority.Camera.Value - 2, function()
 	if own then
@@ -369,6 +417,9 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		shown(nil, camera, 0)
 		return
 	end
+	if View.leaving and View.phase() ~= "Hunt" then
+		View.leaving = nil
+	end
 	local prey = View.role() == "Survivor"
 	local killer = char -- whose kill it is
 	if prey then
@@ -391,6 +442,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 			mid = root.Position:Lerp(head.Position, 0.5)
 			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * killer:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
 		end
+		shot.them = them or shot.them
 		local top = -math.huge
 		for _, body in { killer, them } do
 			for _, name in HIGH do
@@ -402,7 +454,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
 		-- behind it first, then around, and at the end back behind it
-		local side = (shot.straight or killer:GetAttribute("Catch") and t > shot.around) and 1 or smooth(t / shot.around) * (1 - (1 - ALREADY) * smooth((t - shot.long + HOME) / HOME))
+		local side = (shot.straight or (killer:GetAttribute("Catch") or not prey and first("Cryptid")) and t > shot.around) and 1 or smooth(t / shot.around) * (1 - (1 - ALREADY) * smooth((t - shot.long + HOME) / HOME))
 		local turned = CFrame.fromOrientation(math.rad(-13), shot.base + shot.turn * side + math.rad(shot.side * TURN * t) * side, 0)
 		local room = math.max(0, free(shot.mid, turned.ZVector, shot.most) - 0.5)
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
@@ -427,6 +479,10 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		last = camera.CFrame
 		shot.of, shot.prey = killer, prey
 		lit(k, shot.mid, killer)
+	elseif shot and not shot.prey and not leftAt and char and last and first("Cryptid") and View.phase() == "Hunt" and not (shot.them and shot.them.Parent and shot.them:GetAttribute("Alive") and shot.left == nil and os.clock() - shot.at > shot.long + 1.5) then
+		leave(char, dt)
+	elseif char and char.PrimaryPart and View.schooled and first("Survivor") and View.phase() == "Hunt" then
+		leave(char, dt, true)
 	elseif shot and not shot.prey and not leftAt and char and last and View.playing() and staying(char, dt) then
 		KillCam.on = true
 		whole(char, camera.CFrame.Position)

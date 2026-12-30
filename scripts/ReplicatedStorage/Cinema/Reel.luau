@@ -111,6 +111,7 @@ local HIGH = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"
 local function upper(s)
 	return (string.upper(s):gsub(utf8.charpattern, HIGH))
 end
+Reel.shade = shade -- also for Client/Ending
 local function make(class, props, parent)
 	local i = Instance.new(class)
 	for k, v in props do
@@ -380,6 +381,8 @@ local function lamp(s, power, ring)
 		b.beam.Enabled = on or not b.lit
 	end
 end
+
+Reel.lamp = lamp
 
 function Reel:cue(name, t, at, fn)
 	if t >= at and not self.cues[name] then

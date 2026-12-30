@@ -465,7 +465,7 @@ local function got(h) -- the survivor's tutorial is done
 	require(Game.Teach).learnt(h.player, "Flee")
 	tell(h.player, "Got", { what = "Taught", n = 1 })
 	h.w.Combat.live = false
-	task.delay(2.4, finish, h, "Taught")
+	task.delay(4.5, finish, h, "Taught") -- so long the camera draws back and it gets dark (Client/KillCam)
 end
 
 local function begin(player, side, id, first)
@@ -602,6 +602,7 @@ local function next_(h)
 		if h.first then -- "that's how you hunt", and back to the lobby, where the cards wait
 			tell(h.player, "Got", { what = "Taught", n = 1 })
 			require(Game.Tally).hunt(h.player, 3)
+			h.me.frozen, h.w.Combat.live = true, false -- he stands there with his sack while the camera leaves him (Client/KillCam)
 			drop(h, a, 7)
 			task.wait(4.5)
 			if not h.over and round.free(h.player) then -- "learn how to play as a survivor next?" (Brady, 30 Dec 2026, 14:59 ET). Play is a "Begin", Lobby a "Lobby" (Client/HuntUi)

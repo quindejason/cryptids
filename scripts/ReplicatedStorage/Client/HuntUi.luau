@@ -320,6 +320,7 @@ task.spawn(function()
 	remote.OnClientEvent:Connect(function(what, o)
 		if what == "Got" and o.what == "Taught" then
 			taughtAt = os.clock()
+			View.schooled = View.State:GetAttribute("Side") == "Survivor" or nil -- Client/KillCam: out of their eyes, and away
 		elseif what == "Got" then
 			count = o.n
 			say((SAID[o.what] or "") .. (o.pay and "  +" .. o.pay .. " Evidence" or ""), o.what == "Caught" and View.Ember or View.Bone)
@@ -436,7 +437,7 @@ function HuntUi.step(dt)
 	local toEnd = ended == "Taught" and now - endedAt < 3 and not toldEnd -- the lobby isn't there yet
 	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
 	local c = set and which and set[which]
-	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and not HuntUi.open and not View.menu
+	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and (View.leaving or 0) < 0.35 and not HuntUi.open and not View.menu
 	if lesson.Visible then
 		if which ~= lessonNow then
 			lessonNow, lessonAt = which, now
@@ -469,6 +470,9 @@ function HuntUi.step(dt)
 		elseif not asks and GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(ask) then
 			GuiService.SelectedObject = nil
 		end
+	end
+	if not inside then
+		View.schooled = nil
 	end
 	wasInside = inside
 	local soon = left ~= nil and left < H.Least
@@ -518,6 +522,8 @@ function HuntUi.step(dt)
 	dark += math.clamp(want - dark, -dt * 2.2, dt * 5)
 	if film then
 		dark = film
+	elseif inside and View.leaving then
+		dark = math.max(dark, View.leaving)
 	end
 	black.BackgroundTransparency = 1 - dark
 	loads.TextTransparency = 1 - dark

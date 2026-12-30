@@ -11,6 +11,9 @@ return function(h, lazy)
 		if a.root.Anchored and not a.hidden then
 			continue
 		end
+		if not a.root.Anchored and a.root:GetNetworkOwner() then -- after hiding the body belongs to the player again, and the legs got nowhere
+			a.root:SetNetworkOwner(nil)
+		end
 		legs:step(dt)
 		tick += dt
 		if tick < 0.1 then

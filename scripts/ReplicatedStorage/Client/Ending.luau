@@ -1,6 +1,8 @@
---[[ What comes after the first hunt (Brady, 30 Dec 2026, 14:12 ET: "have some sort of cutscene that makes u hype to play the game and its like Who's hunting you tonight?? and it gives the player a lil
-     bit of like, ou, i'm excited to play this game"). Six seconds: black, and his whistle. The others out of the dark, one after the other, each a little shorter than the one before. Black, nothing.
-     Then the name of the game, and behind it the lobby comes up while the camera sinks down to where one stands.
+--[[ What comes after the first hunt, or after the survivor's tutorial if they play that as well (Brady, 30 Dec 2026, 15:12 ET: "each cage from the roulette should be flashed, with a spotlight overhead that
+     flashes on, shows the cage with the monster inside shadowed, and then flashes off and on again and the cage has a new monster and does so in a cinematic way fast for all of them and then it shuts off again
+     and it's like who's hunting you tonight?"). Black, and his whistle. A lamp from above: one glass bay of the roll (ReelHall, Cinema/Reel), a black shape in it. Off, on: another one. Quicker and quicker, the
+     last one stays. Black, nothing. Then the name of the game, and behind it the lobby comes up while the camera sinks down to where one stands.
+     Never more than three lights a second (people get seizures from that), and each swells and dies instead of flashing.
        Ending.ready()     while the last lesson still runs: their pictures are fetched, so that nobody stands there white
        Ending.start()     the hunt is over, the lobby is there
        Ending.step(dt)    every frame, from Client/HuntUi. Returns how dark the screen is, 0 to 1, or nil while it isn't on
@@ -15,29 +17,38 @@ local Bodies = require(script.Parent.Bodies)
 local Sounds = require(script.Parent.Sounds)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Whistle = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("Whistle"))
+local Reel = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("Reel"))
 local Config = View.Config
 
 local Ending = { on = false }
 local V3 = Vector3.new
-local AT = V3(0, -40, 30) -- right under the lobby. Far away from it everything stayed black: Studio showed that light needs about two seconds after a jump of the camera, there and back (30 Dec 2026)
-local WHO = { { "Wendigo", 1.5, 0.78 }, { "Krampus", 2.4, 0.66 }, { "Bigfoot", 3.15, 0.54 }, { "Double", 3.75, 0.46 } } -- who, when, how long. Only those who are in the game right now
-local TITLE, LOBBY, LONG = 4.65, 5.9, 7.6 -- the name hits; the lobby comes up behind it; over
+local AT = V3(0, -62, 30) -- the floor under the bay, right under the lobby. Far away from it everything stayed black: Studio showed that light needs about two seconds after a jump of the camera (30 Dec 2026)
+local ORDER = { "Wendigo", "Krampus", "Yeti", "Double", "Bigfoot", "ElSilbon" } -- the one they know comes last
+local FIRST, SHUT = 1.7, 0.16 -- the first lamp; how long it is black before the next one
+local LONGS = { 0.95, 0.66, 0.5, 0.4, 0.34 } -- how long each lamp burns, and the last one
+local LAST = 0.95
+local rows, TITLE, LOBBY, LONG = {}, 0, 0, 0 -- who, from when, how long; the name hits; the lobby comes up behind it; over
+do
+	local at, ids = FIRST, {}
+	for _, id in ORDER do
+		if table.find(Config.Ready, id) then
+			table.insert(ids, id)
+		end
+	end
+	for i, id in ids do
+		local long = i == #ids and LAST or GuiService.ReducedMotionEnabled and 0.95 or LONGS[math.min(i, #LONGS)]
+		table.insert(rows, { id, at, long })
+		at += long + SHUT
+	end
+	TITLE = at + 0.4
+	LOBBY, LONG = TITLE + 1.25, TITLE + 2.95
+end
 local gui = View.screen("Ending", 70, true)
 local logo = View.image(gui, View.Art.Logo, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.62, 0.62), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false })
 local grow = Instance.new("UIScale")
 grow.Parent = logo
 
-local t, room, cast, shown, titled, fetched, land = nil, nil, {}, nil, false, false, nil
-
-local function list()
-	local out = {}
-	for _, w in WHO do
-		if table.find(Config.Ready, w[1]) then
-			table.insert(out, w)
-		end
-	end
-	return out
-end
+local t, room, bay, cast, shown, titled, fetched, land = nil, nil, nil, {}, nil, false, false, nil
 
 function Ending.ready()
 	if fetched then
@@ -45,14 +56,15 @@ function Ending.ready()
 	end
 	fetched = true
 	task.spawn(function()
-		local load = { logo }
-		for _, w in list() do
+		local load = { logo, ReplicatedStorage:WaitForChild("ReelHall") }
+		for _, w in rows do
 			table.insert(load, Looks.body(w[1]))
 		end
 		pcall(ContentProvider.PreloadAsync, ContentProvider, load)
 	end)
 end
 
+local whistled = false
 local function ease(k)
 	k = math.clamp(k, 0, 1)
 	return k * k * (3 - 2 * k)
@@ -64,33 +76,47 @@ end
 local function build()
 	room = View.make("Folder", { Name = "Ending" }, workspace)
 	for _, s in { 1, -1 } do -- a black box, open nowhere: the lobby above must not shine in
-		wall(V3(84, 32, 2), AT + V3(0, 3, 6 + 20 * s))
-		wall(V3(2, 32, 42), AT + V3(41 * s, 3, 6))
-		wall(V3(84, 2, 42), AT + V3(0, 3 + 15 * s, 6))
+		wall(V3(64, 42, 2), AT + V3(0, 20, 4 + 22 * s))
+		wall(V3(2, 42, 46), AT + V3(31 * s, 20, 4))
+		wall(V3(64, 2, 46), AT + V3(0, 19.5 + 20.5 * s, 4))
 	end
-	for i, w in list() do
-		local b = Looks.body(w[1])
-		if b then
-			b = b:Clone()
-			if b:FindFirstChild("Hull") then
-				b.Hull:Destroy()
+	local hall = ReplicatedStorage.ReelHall
+	bay = hall.Bay:Clone()
+	bay.PrimaryPart.Anchored = true
+	bay:PivotTo(CFrame.new(AT) * hall.Bay:GetPivot())
+	for _, p in bay.Shutter:GetChildren() do
+		p.Transparency = 1
+	end
+	bay.Plate.Gui.Enabled = false
+	bay.Parent = room
+	Reel.lamp({ back = bay.Back.Gui, spot = bay.Lamp.Spot, halo = bay.Lamp.Halo, lamp = bay.Lamp, beams = {} }, 1, true) -- the light stands behind them, so they are black shapes
+	-- the lamp far above, its light in the damp air, and the round spot on the floor
+	local lamp = View.make("Part", { Name = "Above", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.lookAt(AT + V3(0, 36, 7), AT + V3(0, 5, 0)) }, room)
+	View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 44, Range = 56, Brightness = 9, Color = Color3.fromRGB(224, 234, 246), Shadows = true }, lamp)
+	View.make("Part", { Name = "Ground", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Size = V3(60, 0.2, 44), Position = AT + V3(0, 0, 4), Color = Color3.fromRGB(52, 52, 56), Material = Enum.Material.Slate }, room)
+	local a = View.make("Attachment", { Position = V3(0, 0, 0) }, lamp)
+	local b = View.make("Attachment", {}, lamp)
+	b.WorldPosition = AT + V3(0, 0.5, 0)
+	for i = 1, 2 do
+		View.make("Beam", { Attachment0 = a, Attachment1 = b, Width0 = 0.8 * i, Width1 = 7 + 5 * i, FaceCamera = true, Segments = 1, LightEmission = 1, LightInfluence = 0, Texture = "", ZOffset = -4, Color = ColorSequence.new(Color3.fromRGB(190, 212, 236)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.78), NumberSequenceKeypoint.new(0.6, 0.92), NumberSequenceKeypoint.new(1, 1) }) }, lamp)
+	end
+	for _, w in rows do
+		local b_ = Looks.body(w[1])
+		if b_ then
+			b_ = b_:Clone()
+			if b_:FindFirstChild("Hull") then
+				b_.Hull:Destroy()
 			end
-			b.PrimaryPart.Anchored = true
-			b:SetAttribute("Pose", w[1] == "Double" and "Wait" or "Still")
-			local at = AT + V3((i - 2.5) * 17, 0, 0)
-			b:PivotTo(CFrame.lookAt(at, at + V3(i % 2 == 0 and 0.35 or -0.35, 0, 1)))
-			b.Parent = room
-			local mid, size = b:GetBoundingBox()
-			local head = b:FindFirstChild("Head", true)
-			local tall = size.Y
-			local face = head and head:IsA("BasePart") and head.Position or mid.Position + V3(0, tall * 0.33, 0)
-			local lamps = {}
-			for _, l in { { V3(tall * 0.5, tall * 0.35, -tall * 0.45), Color3.fromRGB(150, 180, 230), 3.6 }, { V3(-tall * 0.55, tall * 0.1, tall * 0.5), Color3.fromRGB(255, 96, 52), 2.6 } } do -- cold from behind, embers from the side
-				local p = View.make("Part", { Name = "Lamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), Position = face + l[1] }, room)
-				table.insert(lamps, { View.make("PointLight", { Color = l[2], Brightness = 0, Range = tall * 1.6, Shadows = false }, p), l[3] })
-			end
-			Bodies.extra[b] = true
-			table.insert(cast, { home = b:GetPivot(), id = w[1], from = w[2], long = w[3], body = b, head = head and head:IsA("BasePart") and head or nil, face = face, tall = tall, lamps = lamps })
+			b_.PrimaryPart.Anchored = true
+			b_:SetAttribute("Pose", w[1] == "Double" and "Wait" or "Still")
+			local stand = b_:FindFirstChildOfClass("Humanoid").HipHeight + b_.PrimaryPart.Size.Y / 2
+			local home = CFrame.new(AT + V3(0, hall:GetAttribute("Floor") + stand, 0)) * CFrame.Angles(0, math.pi, 0)
+			b_:PivotTo(home - V3(0, 200, 0))
+			Reel.shade({}, b_, true)
+			b_.Parent = room
+			Bodies.extra[b_] = true
+			table.insert(cast, { id = w[1], from = w[2], long = w[3], body = b_, home = home })
 		end
 	end
 end
@@ -102,7 +128,7 @@ local function clear()
 	table.clear(cast)
 	if room then
 		room:Destroy()
-		room = nil
+		room, bay = nil, nil
 	end
 end
 
@@ -111,7 +137,7 @@ function Ending.start()
 		return
 	end
 	Ending.on, Ending.skip, View.ending = true, false, true -- View.ending: what belongs to the lobby waits (Client/Purse, Odds, Hud)
-	t, shown, titled, land = 0, nil, false, nil
+	t, shown, whistled, titled, land = 0, 0, false, false, nil
 	local ok = pcall(build)
 	if not ok then -- never without a way back
 		Ending.stop()
@@ -147,33 +173,34 @@ function Ending.step(dt)
 		return nil
 	end
 	local dark = 1
-	if not shown and t < 1 then
-		shown = 0
+	if not whistled then
+		whistled = true
 		Whistle(Sounds)
 	end
+	if t < TITLE - 0.3 then
+		local k = GuiService.ReducedMotionEnabled and 0 or math.clamp(t / TITLE, 0, 1)
+		Eyes.shot = CFrame.lookAt(AT + V3(1.6 - 3.2 * k, 4.4, 23 - 6 * k), AT + V3(0, 7.4 + 0.5 * k, 0)) -- slowly in, all the way: one lamp, one bay, only who stands in it is another one
+	end
 	for i, c in cast do
-		local k = (t - c.from) / c.long
-		if k >= 0 and k < 1 and t < TITLE - 0.4 then
-			if shown ~= i then
-				shown = i
-				Sounds.play("LowHit", 0.7)
-				Sounds.play(c.id .. "Roar", 0.34)
+		local on = t - c.from
+		if on >= -SHUT / 2 and shown < i and t < TITLE - 0.3 then -- while it is black
+			for n, o in cast do
+				o.body:PivotTo(n == i and o.home or o.home - V3(0, 200, 0))
 			end
-			for _, o in cast do -- one at a time: from close by the next one stood at the side of the picture
-				o.body:PivotTo(CFrame.new(o.home.Position.X, AT.Y - (o == c and 0 or 200), o.home.Position.Z) * o.home.Rotation)
+			shown = i
+			c.due = true
+		end
+		if on >= 0 and on < c.long + 0.12 then
+			if c.due then
+				c.due = nil
+				local last = i == #cast
+				Sounds.play("Flashlight", 0.7, 0.62)
+				Sounds.play("LowHit", last and 0.95 or 0.55, last and 0.8 or 0.94 + 0.05 * i)
+				if last or i == 1 then
+					Sounds.play(c.id .. "Roar", 0.3)
+				end
 			end
-			local far = math.max(c.tall * (0.72 - 0.2 * k), 4)
-			local face = c.head and c.head.Position or c.face -- where the head is in the pose it has by now
-			c.seen = c.seen and c.seen:Lerp(face, 0.2) or face
-			face = c.seen
-			local still = GuiService.ReducedMotionEnabled
-			local eye = face + V3((i % 2 == 0 and 0.28 or -0.28) * far, -c.tall * 0.1, far)
-			Eyes.shot = CFrame.lookAt(eye, face - V3(0, c.tall * 0.07, 0))
-			local up = still and 1 or (k < 0.12 and k / 0.12 or k > 0.2 and k < 0.27 and 0.35 or 1) -- the light stumbles once
-			for _, l in c.lamps do
-				l[1].Brightness = l[2] * up
-			end
-			dark = k > 0.86 and (k - 0.86) / 0.14 or 0
+			dark = math.max(1 - on / 0.07, (on - c.long) / 0.12, 0)
 		end
 	end
 	if t > TITLE and not titled then
