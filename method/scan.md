@@ -14,7 +14,7 @@ Brady, 29 Dec 2026: *"Make sure all the model and prop issues i found are added 
 | 4b | Edit | solid blocks with nothing drawn where they stand | `DevTools/Unseen`: `.run(workspace.Maps.X)`. Without a Studio, on a saved copy: `art/source/tools/unseen.py` |
 | 4c | Edit, last of the map steps | does a climb go through something that is only drawn, does it end where there is no room | `DevTools/VaultRoom`: `.run(workspace.Maps.X)`. `CinemaBuilders/Pipes` closes what it finds, `(map, true)` only looks |
 | 4d | Edit | which side of a window can hit somebody who is on the sill | `DevTools/WallCheck`: `.map(workspace.Maps.X, 4)` |
-| 4e | Edit | how much of a house's floor do a survivor and the monster get to, without climbing | `DevTools/Rooms`: `.run(workspace.Maps.X)`. `CinemaBuilders/ClearRooms` takes things out, before Pipes |
+| 4e | Edit | how much of a house's floor do a survivor and the monster get to, without climbing | `DevTools/Rooms`: `.run(workspace.Maps.X)`. `CinemaBuilders/ClearHouses` takes things out, before Pipes |
 | 5 | Play, both bodies | does a real body get caught on something low | `DevTools/Walker`: `.run("Survivor")`, `.run("Cryptid")` |
 | 6 | Play, server | what can be used through a wall, what the mission put up in the air | `ZScan.prompts()`, `ZScan.live()` |
 | 7 | Play | can the monster get everywhere without a jump | `DevTools/WayCheck` |

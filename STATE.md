@@ -108,6 +108,7 @@
 **More for survivors to fight back with** (Brady, 29 Dec): two places for any mix of flares and bandages, the items against single monsters off: in `step3` for the next version, played on the Yeti's map only. **Pull-downs are paused for the update after it** and everything that falls is off (`Config.Topples.On = 0`), the trees too: written, never run in Studio, what is left to do is in `method/builds/counterplay.md`.
 
 **The maps less open** (Brady, 29 Dec, 15:19 ET): large things that block the view and rows to climb over on all six maps, `CinemaBuilders/SightBreaks`, a step of `StepThree`. Built and checked in copies, handed over for the next version, not in the shared place by this thread. No real chases yet, and the Wendigo's small map is untried. Numbers: `method/builds/sight-breaks.md`.
+**El Silbón's map, 30 Dec 02:15 ET:** new cover (9 studs and taller, his camera looks over less) and emptier houses, `CinemaBuilders/SightList`, `SightBreaks`, `ClearRooms`. Checked in a copy in Edit, NOT played, not live. The other five maps' cover is still too low for the camera: next.
 
 **Teaching players to fight back** (Brady, 29 Dec): in `main` with step 3 (PR 51). `plan/TEACHING.md`.
 **Tutorial cards on the first visit, and Help in the lobby** (Brady, 29 Dec, 18:15 ET): six cards on evidence paper with short films, `Client/Cards`. On branch `claude/project-thread-fmh9gj`, handed over for `step3` at 20:56 ET, seen in a test copy on a computer and as an iPhone 7. No films yet for the bandage, hearing people and the second ability. `plan/TEACHING.md`.

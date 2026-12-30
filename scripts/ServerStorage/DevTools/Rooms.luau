@@ -6,7 +6,7 @@
      Every house (a unit under Scenery with walls and a roof, 18 studs or longer) gets a grid of 1 stud. Two bodies walk in from outside, over steps and never over
      furniture: a survivor and this map's monster, as wide as its Hull. One line a house: how much of the floor each of them gets to, and
        SHUT   a part of the floor where the monster would fit and that a survivor walks to, and it gets there by no way: too narrow a passage
-     Under 60 %, or with something SHUT, look at it: CinemaBuilders/ClearRooms takes things out. Doors count as open. ]]
+     Under 60 %, or with something SHUT, look at it: CinemaBuilders/ClearHouses takes things out. Doors count as open. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local V3, UP = Vector3.new, Vector3.yAxis
 local R = {}
