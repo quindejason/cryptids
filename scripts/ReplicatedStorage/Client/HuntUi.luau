@@ -116,6 +116,7 @@ local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = U
 
 local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
 local tries = 0
+local played = false -- was in a real round since they came: then nothing begins by itself any more, somebody who just died wants to see what happens (30 Dec 2026)
 local count, newsAt, offered, waited, askedAt = 0, -9, false, 0, -9
 local SAID = { Catch = "Got one!", Away = "You got away!", Work = "Done!", Caught = "Caught! Try again" }
 
@@ -333,6 +334,7 @@ function HuntUi.step(dt)
 	wasInside = inside
 	local soon = left ~= nil and left < H.Least
 	local firstTime = View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
+	played = played or not View.apart and View.role() ~= nil
 	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
 	if HuntUi.open and not inside and (not lobby or soon) then
@@ -340,7 +342,7 @@ function HuntUi.step(dt)
 	end
 	if start.Visible then
 		waited += dt
-		if not offered and not firstTime then -- a first visit begins by itself, right below
+		if not offered and (played or not firstTime) then -- a first visit begins by itself, right below
 			offered = true
 			if remote then
 				remote:FireServer("Offered")
@@ -348,14 +350,14 @@ function HuntUi.step(dt)
 				offered = false
 			end
 		end
-		if tries < 4 and waited > 0.4 and now - askedAt > 2.5 and not View.hunted and firstTime and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
+		if tries < 4 and waited > 0.4 and now - askedAt > 2.5 and not View.hunted and firstTime and not played and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
 			-- (Brady, 30 Dec 2026, 12:10 ET: "as soon as they join the game and all the stuff is loaded .. they are greeted with a cutscene"): nobody has to find a button. Back to the lobby is one press
 			tries, askedAt = tries + 1, now -- the server may still be a moment behind with "loaded"
 			remote:FireServer("Begin", H.Sides[1], H.Monsters[1])
 		end
 	end
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
-	View.huntFirst = firstTime and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
+	View.huntFirst = firstTime and not played and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
 	when.Text = text
 	title.Text = firstTime and (#H.Sides == 1 and "Try being the monster" or "Learn it in a small hunt") or "Hunt while you wait"
 	beginText.Text = inside and "Start again" or "Start"

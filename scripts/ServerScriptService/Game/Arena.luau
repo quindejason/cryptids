@@ -206,6 +206,33 @@ local function build(id, slot)
 	return map, at + by
 end
 
+-- A copy that arrives in slices: in one piece it stopped the server for a quarter of a second, also for those who play a round meanwhile (30 Dec 2026)
+local function pour(from, to)
+	for _, d in from:GetChildren() do
+		if (d:IsA("Folder") or d:IsA("Model") and not d.PrimaryPart) and #d:GetDescendants() > 40 then
+			local s = Instance.new(d.ClassName)
+			s.Name = d.Name
+			for name, v in d:GetAttributes() do
+				s:SetAttribute(name, v)
+			end
+			for _, tag in d:GetTags() do
+				s:AddTag(tag)
+			end
+			if d:IsA("Model") then
+				s.WorldPivot, s.ModelStreamingMode = d.WorldPivot, d.ModelStreamingMode
+			end
+			s.Parent = to
+			pour(d, s)
+		else
+			local c = d:Clone()
+			if c then
+				c.Parent = to
+			end
+		end
+		breathe()
+	end
+end
+
 function Arena.take(id)
 	local slot, mine
 	for i, a in slots do -- one that stands ready
@@ -232,16 +259,34 @@ function Arena.take(id)
 		mine.whole, mine.at = map, at
 	end
 	mine.busy = true
-	mine.map = mine.whole:Clone() -- everything as it was before the last hunt
-	mine.map:SetAttribute("At", mine.at) -- Client/Worlds: whose it is
-	mine.map.Parent = workspace
+	local map = Instance.new("Model") -- everything as it was before the last hunt
+	map.Name, map.WorldPivot = "HuntMap", mine.whole.WorldPivot
+	for name, v in mine.whole:GetAttributes() do
+		map:SetAttribute(name, v)
+	end
+	map.Parent = workspace
+	mine.map = map
+	budget = os.clock() + SLICE
+	pour(mine.whole, map)
+	map:SetAttribute("At", mine.at) -- Client/Worlds: whose it is, and that all of it is there
 	return mine
 end
 
 function Arena:free()
 	if self.map then
-		self.map:Destroy()
+		local map = self.map
 		self.map = nil
+		task.spawn(function() -- in slices as well, and only then somebody else may have the place
+			for _, f in map:GetChildren() do
+				for _, d in f:GetChildren() do
+					d:Destroy()
+					breathe()
+				end
+			end
+			map:Destroy()
+			self.busy = false
+		end)
+		return
 	end
 	self.busy = false
 end

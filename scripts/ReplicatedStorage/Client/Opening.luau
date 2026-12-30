@@ -15,6 +15,7 @@ local V3 = Vector3.new
 local lamp -- the moon on its face: the night of the map alone is too dark to read a face in
 local t, shot, breath, whistled, gasped, done = nil, nil, nil, false, false, false
 local waited = 0
+local cut = {} -- the stalks right in front of the lens: a whole bed of maize is one mesh, and somebody in the middle of it has leaves before their face from every side
 
 local function hush()
 	if breath then
@@ -32,16 +33,40 @@ end
 local function set(body, head)
 	local look, params = body.PrimaryPart.CFrame.LookVector * V3(1, 0, 1), RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { body, View.char() }
+	for _, p in workspace:GetPartBoundsInRadius(head.Position, 14) do
+		if p.Name == "MaizeRow" then -- see part
+			params:AddToFilter(p)
+		end
+	end
 	local best, score
 	for _, a in { 35, -35, 20, -20, 55, -55, 75, -75, 100, -100 } do
 		local way = CFrame.Angles(0, math.rad(a), 0):VectorToWorldSpace(look)
-		local hit = workspace:Spherecast(head.Position + way * 0.9, 0.35, way * 8, params) -- leaves as well: the face has to be seen
+		local hit = workspace:Spherecast(head.Position + way * 0.9, 0.35, way * 8, params) -- everything but the maize
 		local room = (hit and hit.Distance or 8) + 0.9 - math.abs(a) / 60
 		if not score or room > score + 0.5 then
 			best, score = way, room
 		end
 	end
 	return { way = best, far = math.clamp(score - 0.4, 3.2, 6.5) }
+end
+
+local function part(shut) -- the stalks between the lens and them stay away on this screen, all others stand
+	for _, p in cut do
+		p.LocalTransparencyModifier = 0
+	end
+	table.clear(cut)
+	if not shut then
+		return
+	end
+	local params = OverlapParams.new()
+	params.MaxParts = 200
+	local head, eye = shut.head, shut.head + shut.way * (shut.far + 0.5)
+	for _, p in workspace:GetPartBoundsInBox(CFrame.lookAt((head + eye) / 2, eye), V3(2.4, 3, (eye - head).Magnitude), params) do
+		if p.Name == "MaizeRow" then
+			p.LocalTransparencyModifier = 1
+			table.insert(cut, p)
+		end
+	end
 end
 
 local function stop(skipped)
@@ -56,6 +81,7 @@ function Opening.step(dt)
 	if View.State:GetAttribute("Phase") ~= "Opening" then
 		if t then
 			t, shot, breath, Eyes.shot, waited, done = nil, nil, nil, nil, 0, false
+			part()
 			if lamp then
 				lamp:Destroy()
 				lamp = nil
@@ -74,6 +100,7 @@ function Opening.step(dt)
 				stop(true)
 				return 1
 			end
+			part({ head = head.Position, way = shot.way, far = shot.far })
 			lamp = View.make("Part", { Name = "Moon", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.new(head.Position + shot.way * 3 + shot.way:Cross(V3(0, 1, 0)) * 3.5 + V3(0, 3.5, 0)) }, workspace)
 			View.make("PointLight", { Color = Color3.fromRGB(176, 196, 232), Brightness = 1.5, Range = 15, Shadows = false }, lamp)
 			breath = Sounds.at("Pant", head, 0.5, 60, 1.05)
