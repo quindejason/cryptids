@@ -50,7 +50,7 @@ local function over(from, to, params)
 	local ahead = flat.Unit
 	local under = workspace:Raycast(to + UP * CHEST, -UP * 12, params)
 	local ground = workspace:Raycast(from + UP * CHEST, -UP * 12, params)
-	if not under or not ground or under.Position.Y - ground.Position.Y < SILL then
+	if not under or not ground then
 		return false
 	end
 	-- back from them towards the monster, to the front of what they are on
@@ -95,7 +95,13 @@ local function over(from, to, params)
 	if not workspace:Raycast(middle, UP * (LINTEL - 1.3), params) then
 		return false
 	end
-	return (to - middle):Dot(into) > 0
+	-- higher than the floor in front of the wall or behind it. The monster can stand on a doorstep
+	local low = ground.Position.Y
+	for _, d in { first * SLICE - 1.2, last * SLICE } do
+		local floor = workspace:Raycast(front + into * d, -UP * 12, params)
+		low = floor and math.min(low, floor.Position.Y) or low
+	end
+	return sill - low >= SILL and (to - middle):Dot(into) > 0
 end
 
 function Between.wall(from, to, params, late)

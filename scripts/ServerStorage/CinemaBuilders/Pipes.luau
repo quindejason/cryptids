@@ -9,6 +9,7 @@
      It asks DevTools/VaultRoom where somebody would climb through something drawn.
      A thing up to 4.5 studs wide that goes on for more than two, a stove or a signal fire: a box as wide as the solid one below it, up to where the drawn thing ends.
      Anything wider: little boxes only where something is drawn above the solid one, so the free part of a log can be climbed as before.
+     What is still in the way of a climb after that, a slope or a corner: one box over just the bit of it that a body would go through.
      A second time it takes its own boxes away first. ]]
 local ServerStorage = game:GetService("ServerStorage")
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
@@ -87,7 +88,7 @@ return function(map, dry)
 									e = { x = math.floor(g.X / CELL), z = math.floor(g.Z / CELL), lo = p.Y, hi = p.Y, top = top }
 									mine.at[key] = e
 								end
-								e.lo, e.hi, e.top = math.min(e.lo, p.Y), math.max(e.hi, p.Y), math.min(e.top, top)
+								e.lo, e.hi, e.top, e.p = math.min(e.lo, p.Y), math.max(e.hi, p.Y), math.min(e.top, top), p
 							end
 						end
 					end
@@ -106,9 +107,8 @@ return function(map, dry)
 	end
 	for part, mine in cells do
 		local rows = {}
-		for key, e in mine.at do
-			local p = mine.cf * Vector3.new((e.x + 0.5) * CELL, 0, (e.z + 0.5) * CELL)
-			local under = workspace:Raycast(Vector3.new(p.X, e.lo + 0.2, p.Z), -UP * (e.lo - e.top + 2), down)
+		for _, e in mine.at do
+			local under = workspace:Raycast(Vector3.new(e.p.X, e.lo + 0.2, e.p.Z), -UP * (e.lo - e.top + 2), down)
 			if e.hi - e.lo > 0.6 and under and under.Instance ~= workspace.Terrain then -- something upright, above something solid
 				rows[e.x] = rows[e.x] or {}
 				table.insert(rows[e.x], e)
@@ -154,16 +154,35 @@ return function(map, dry)
 		end
 		task.wait()
 	end
-	local said = {}
-	local count = 0
+	folder.Parent = scenery
+	task.wait(0.2)
+	local after = Room.run(map)
+	for _ = 1, 2 do
+		local more = 0
+		for _, f in Room.found do
+			if f.what == "clip" and f.drawn then
+				local cf, lo, hi = f.drawn[1], f.drawn[2], f.drawn[3]
+				local up = cf.Position.Y + hi.Y
+				if up - f.front.Y > 1 then
+					local size = (hi - lo):Max(Vector3.one * 0.4)
+					local mid = cf * ((lo + hi) / 2)
+					box(cf.Rotation + mid * FLAT + UP * (up + f.front.Y) / 2, Vector3.new(size.X, up - f.front.Y, size.Z), f.part.Name)
+					more += 1
+				end
+			end
+		end
+		if more == 0 then
+			break
+		end
+		task.wait(0.2)
+		after = Room.run(map)
+	end
+	local said, count = {}, 0
 	for name, n in made do
 		count += n
 		table.insert(said, name .. " x" .. n)
 	end
 	table.sort(said)
-	folder.Parent = scenery
-	task.wait(0.2)
-	local after = Room.run(map)
 	if dry then
 		folder:Destroy()
 	end

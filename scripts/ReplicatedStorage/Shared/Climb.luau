@@ -45,7 +45,7 @@ local STAND = Vector3.new(1.4, 3.2, 0.2)
 local WAYS = { 0, 90, -90, 45, -45 }
 local function leads(ground, into)
 	local thing, at = ground.Instance, ground.Position
-	if thing ~= workspace.Terrain and math.max(thing.Size.X, thing.Size.Z) < 5 then
+	if thing ~= workspace.Terrain and (math.max(thing.Size.X, thing.Size.Z) < 5 or math.min(thing.Size.X, thing.Size.Z) < 3) then
 		local lower = 0
 		for i = 0, 3 do
 			local side = CFrame.Angles(0, i * math.pi / 2, 0):VectorToWorldSpace(into) * 1.8

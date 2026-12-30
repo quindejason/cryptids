@@ -19,7 +19,8 @@ local V = { found = {}, places = {} }
 
 -- one goes through these on purpose, or a hand pushes them aside
 V.FINE = { "Fern", "Grass", "Bush", "Lea[fv]", "Moss", "Ivy", "Vine", "Web", "Smoke", "Fog", "Flame", "Glow", "Beam$", "Ember", "Curtain", "Rag", "Stalk", "Reed", "Bough", "Twig", "Brush", "Thicket", "Snow$", "Drift", "Water", "Puddle",
-	"Mist", "Sapling", "Tuft", "Weed", "Flower", "Laurel", "Alder", "Maize", "Corn", "Scrub", "^Bora", "Icicle", "Frost", "Garland", "Laundry", "Tussock", "Heather", "Bracken", "Wire", "Rope", "Cable", "Young" }
+	"Mist", "Sapling", "Tuft", "Weed", "Flower", "Laurel", "Alder", "Maize", "Corn", "Scrub", "Spruce", "^Bora", "Icicle", "Frost", "Garland", "Laundry", "Tussock", "Heather", "Bracken", "Wire", "Rope", "Cable", "Young",
+	"BirchLog" } -- the twigs of a fallen birch, its trunk is solid
 
 local last = os.clock()
 local function rest()
@@ -92,7 +93,7 @@ local function cut(tris, box, half)
 			lo, hi = lo:Min(p), hi:Max(p)
 		end
 	end
-	return hi.X >= lo.X and hi.Y - lo.Y or 0, hi.Y + hy -- how tall, and how far up from the bottom of the box
+	return hi.X >= lo.X and hi.Y - lo.Y or 0, hi.Y + hy, lo, hi -- how tall, and how far up from the bottom of the box
 end
 
 function V.run(map, o)
@@ -162,9 +163,9 @@ function V.run(map, o)
 		return out
 	end
 	local kinds = {}
-	local function say(what, by, place, v, deep, part)
+	local function say(what, by, place, v, deep, part, drawn)
 		local at = v.front * FLAT + UP * v.sill - middle
-		table.insert(V.found, { what = what, by = by, place = place, at = at, front = v.front * FLAT + UP * v.sill, into = v.into, land = v.land, deep = deep, part = part, thick = v.thick, foot = v.from.Y })
+		table.insert(V.found, { what = what, by = by, place = place, at = at, front = v.front * FLAT + UP * v.sill, into = v.into, land = v.land, deep = deep, part = part, thick = v.thick, foot = v.from.Y, drawn = drawn })
 		local k = what .. " " .. place .. "/" .. by
 		if not kinds[k] then
 			kinds[k] = { n = 0, at = at, deep = deep }
@@ -182,7 +183,7 @@ function V.run(map, o)
 			{ CFrame.lookAlong(v.land * FLAT + UP * (foot + 2.7), v.into), V3(0.4, 1.7, 0.4) },
 		}
 		for _, p in near((v.front + v.land) / 2, b + 1) do
-			local worst = 0
+			local worst, drawn = 0, nil
 			for _, box in boxes do
 				local q, h = box[1]:ToObjectSpace(p.CFrame), p.Size / 2
 				local x, y, z = q.XVector, q.YVector, q.ZVector
@@ -190,15 +191,17 @@ function V.run(map, o)
 				if math.abs(q.X) < w.X and math.abs(q.Y) < w.Y and math.abs(q.Z) < w.Z then
 					local tris = trisOf(p)
 					if tris then
-						local tall, up = cut(tris, box[1], box[2])
+						local tall, up, lo, hi = cut(tris, box[1], box[2])
 						if up > 1 then -- lower than that the feet go over it: a rock drawn a little wider than it is
-							worst = math.max(worst, tall)
+							if tall > worst then
+								worst, drawn = tall, { box[1], lo, hi }
+							end
 						end
 					end
 				end
 			end
 			if worst > (o.least or 0.7) then
-				say("clip", p.Name, p.Parent.Name, v, worst, p)
+				say("clip", p.Name, p.Parent.Name, v, worst, p, drawn)
 			end
 			rest()
 		end
