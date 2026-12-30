@@ -115,6 +115,10 @@ function Legs:go(goal, sprint)
 	end
 end
 
+function Legs:straight(goal) -- whoever calls has looked: nothing stands between. No way is worked out
+	self.goal, self.planned, self.points, self.i, self.at, self.lost, self.blocked = goal, goal, { { Position = goal, Action = Enum.PathWaypointAction.Walk } }, 1, os.clock(), false, nil
+end
+
 function Legs:halt()
 	self.goal, self.planned, self.points = nil, nil, {}
 	self.a.sprintHeld = false

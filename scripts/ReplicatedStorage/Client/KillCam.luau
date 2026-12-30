@@ -377,8 +377,8 @@ local function leave(char, dt, prey)
 		local before = shot.by or shot.side * 0.01 -- the same way round all the time, also when it stands with its back right to us
 		by += math.round((before - by) / (2 * math.pi)) * 2 * math.pi
 		shot.by = by
-		local round = still and 1 or smooth((t - HOLDS * 0.5) / 2.3)
-		turned = CFrame.fromOrientation(tilt + (math.rad(-17) - tilt) * math.max(k, 0.6 * round), yaw + (by + math.rad(14) * shot.side) * round, 0)
+		local round = still and 1 or smooth((t - 0.15) / 1.6)
+		turned = CFrame.fromOrientation(tilt + (math.rad(-17) - tilt) * math.max(k, 0.7 * round), yaw + (by + math.rad(14) * shot.side) * round, 0)
 	end
 	local want = prey and 9 * smooth(t / 0.9) + (still and 0 or 13 * k) or shot.start + (still and 0 or 27 * k)
 	shot.room = math.min(shot.room + 18 * dt, want, math.max(prey and 0 or 3.5, free(shot.mid, turned.ZVector, want + 1) - 0.5))

@@ -156,7 +156,7 @@ end
 -- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
 -- on one. The survivor's tutorial: Game/School. The words: Client/HuntUi, by the name in State "Lesson"
 local LONG = 40
-local CLOSE = 26 -- studs: from there on she has heard him and runs, whatever the card said until now
+local CLOSE = 32 -- studs: from there on she has heard him and runs, whatever the card said until now
 -- The lesson follows the player, never a clock (Brady, 30 Dec 2026, 17:16 ET: "have the tutorial lace itself with the player rather than forcing the player into a specific pace"): each one is over the
 -- moment it was done, broken off, or left behind by what they do. That holds for the survivor's tutorial too
 local function hit(h)
@@ -603,7 +603,7 @@ local function next_(h)
 			require(Game.Tally).hunt(h.player, 3)
 			h.me.frozen, h.w.Combat.live = true, false -- he stands there with his sack while the camera leaves him (Client/KillCam)
 			drop(h, a, 7)
-			task.wait(4.5)
+			task.wait(5.4) -- as long as the camera takes, AWAYS there
 			if not h.over and round.free(h.player) then -- "learn how to play as a survivor next?" (Brady, 30 Dec 2026, 14:59 ET). Play is a "Begin", Lobby a "Lobby" (Client/HuntUi)
 				h.w.Combat.live = false
 				h.me.frozen = true

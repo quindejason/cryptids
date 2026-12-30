@@ -14,7 +14,7 @@ local Lure = {}
 local FLAT = Vector3.new(1, 0, 1)
 local LEG, STEP = 30, 6 -- studs: how far ahead she makes up her mind, and how finely the ground is looked at
 local FAR, BACK = 36, 26 -- studs: she stands when he is that far away, and runs again when he is that near
-local AHEAD, DASH, TIRED = 1.07, 2, 0.76 -- before the whistle, as part of his speed; seconds she dashes after his first blow; then
+local AHEAD, DASH, TIRED = 1.07, 1.1, 0.74 -- before the whistle, as part of his speed; seconds she dashes after his first blow; then
 local BENDS = { 0, 12, -12, 25, -25, 40, -40, 60, -60, 85, -85, 115, -115, 150, -150 }
 
 local function open(feet, dir, params, inside) -- how far it is flat, dry and wide enough that way, and where that ends
@@ -39,10 +39,10 @@ local function stretch(feet, dir, him, o)
 	params.FilterType, params.RespectCanCollide, params.IgnoreWater = Enum.RaycastFilterType.Exclude, true, false
 	params.FilterDescendantsInstances = Actors.chars()
 	local out, to = (feet - o.at) * FLAT, (him - feet) * FLAT
-	if out.Magnitude > o.r * 0.5 then
+	if out.Magnitude > o.r * 0.4 then
 		local along = out.Unit:Cross(Vector3.yAxis)
 		along = along:Dot(dir) < 0 and -along or along
-		local k = math.clamp((out.Magnitude / o.r - 0.5) / 0.3, 0, 1)
+		local k = math.clamp((out.Magnitude / o.r - 0.4) / 0.4, 0, 1)
 		dir = dir:Lerp((along - out.Unit * 0.4 * k).Unit, k).Unit
 	end
 	local best, bestDir, most
@@ -94,13 +94,17 @@ function Lure.run(a, c, o)
 		end
 		speed += math.clamp(want - speed, -dt * 22, dt * 34)
 		if speed > 2 then
-			if not goal or ((goal - here) * FLAT).Magnitude < 12 and now - asked > 0.25 or legs.lost and now - asked > 0.6 then
+			local barred = gap < 14 and gap > 0.1 and dir:Dot(to.Unit) > 0.35 and now - asked > 0.3 -- he stands in her way
+			if barred or not goal or ((goal - here) * FLAT).Magnitude < 12 and now - asked > 0.25 or legs.lost and now - asked > 0.6 then
 				asked = now
-				if gap < 18 and gap > 0.1 and dir:Dot(to.Unit) > 0.35 then -- he stands in her way
+				if barred then
 					dir = -to.Unit
 				end
 				local at, d = stretch(legs:feet(), dir, him, o)
 				goal, dir = at or goal, d or dir
+				if at then -- nothing stands on this stretch: straight there. Working out a way took a second, and she sat while he was already beside her (30 Dec 2026)
+					legs:straight(goal + Vector3.new(0, 1, 0))
+				end
 			end
 			local fast = speed > S.Jog * 0.9
 			a.pace = speed / (fast and S.Sprint or S.Walk)

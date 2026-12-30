@@ -363,7 +363,7 @@ local function field(source, map, at)
 		{ "Yards", "LogStack", 74, -26, 70 }, { "Street", "OxCart", 62, -46, 140 }, { "Yards", "Crate", 69, 34, 20 }, { "Yards", "Sacks", 65, 40, 70 }, { "Yards", "Baskets", 72, 29, 0 }, { "RanchYard", "Trough", 77, 20, 100 },
 		{ "Street", "Bicycle", 78, -9, 80 }, { "Field", "Rails", 26, 73, 0 }, { "Field", "Rails", 12, 76, 10 }, { "Field", "LogStack", -8, 77, 0 }, { "Yards", "Jars", 44, 64, 0 }, { "RanchYard", "Baskets", 40, 67, 40 },
 		{ "Field", "Banana", 22, -74, 0 }, { "Field", "Banana", 33, -70, 130 }, { "Field", "Rails", -4, -77, 0 }, { "Field", "Rails", -18, -75, -12 }, { "Graveyard", "TombFlat", -58, -50, 60 }, { "Graveyard", "GraveCross", -66, -40, 20 },
-		{ "Graveyard", "GraveIron", -48, -61, 30 }, { "Street", "SignPost", -61, -13, 60 }, { "Field", "Scarecrow", -43, -29, 100 }, { "Yards", "Crate", -56, 53, 10 }, { "Yards", "Sacks", -51, 58, 60 }, { "Street", "Well", -34, 68, 0 },
+		{ "Graveyard", "GraveIron", -48, -61, 30 }, { "Street", "SignPost", -61, -13, 60 }, { "Yards", "Crate", -56, 53, 10 }, { "Yards", "Sacks", -51, 58, 60 }, { "Street", "Well", -34, 68, 0 },
 		{ "Field", "MaizeDown", -3, -9, 0, nil, true }, { "Field", "MaizeDown", -4, 13, 100, nil, true },
 	} do
 		near(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6], p[7])
