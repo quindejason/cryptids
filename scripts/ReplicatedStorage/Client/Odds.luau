@@ -26,7 +26,7 @@ local Odds = {}
 local ROBUX = utf8.char(0xE002)
 local Left = Enum.TextXAlignment.Left
 local WIDE, ROW = 300, 92 -- a row. On a phone:
-local LOW = { Wide = 226, Row = 60, Head = 44 }
+local LOW = { Wide = 188, Row = 48, Head = 36, Scale = 0.72 } -- 226, 60 and 44 until 30 Dec 2026 (Brady: "js the odds on the left need shrinking now")
 local SMALL = 0.86 -- everywhere else (Brady, 30 Dec 2026: "on the left put it in the bottom left and try to make it smaller")
 local looks = {} -- how each row is laid out: called with true on a phone
 local now -- what the server said last
@@ -60,12 +60,12 @@ local function fit()
 	local size = workspace.CurrentCamera.ViewportSize
 	local touch = View.touch()
 	head.Size = touch and UDim2.fromOffset(LOW.Wide, LOW.Head) or UDim2.fromOffset(WIDE, 122)
-	title.Position, title.Size, title.TextWrapped = touch and UDim2.fromOffset(112, 2) or UDim2.new(), touch and UDim2.new(1, -112, 0, 40) or UDim2.new(1, 0, 0, 24), touch -- on a phone beside the number, in two lines
+	title.Position, title.Size, title.TextWrapped = touch and UDim2.fromOffset(82, 2) or UDim2.new(), touch and UDim2.new(1, -78, 0, 32) or UDim2.new(1, 0, 0, 24), touch -- on a phone beside the number, in two lines
 	under.Visible = not touch
-	title.TextSize, big.TextSize, under.TextSize = touch and 16 or 18, touch and 38 or 72, 17
-	big.Position, big.Size = UDim2.fromOffset(-2, touch and 0 or 22), UDim2.new(1, 0, 0, touch and 44 or 74)
+	title.TextSize, big.TextSize, under.TextSize = touch and 14 or 18, touch and 30 or 72, 17
+	big.Position, big.Size = UDim2.fromOffset(-2, touch and 0 or 22), UDim2.new(1, 0, 0, touch and 36 or 74)
 	under.Position = UDim2.fromOffset(0, 96)
-	flow.Padding, rowFlow.Padding = UDim.new(0, touch and 6 or 14), UDim.new(0, touch and 4 or 8)
+	flow.Padding, rowFlow.Padding = UDim.new(0, touch and 4 or 14), UDim.new(0, touch and 4 or 8)
 	rows.Size = UDim2.fromOffset(touch and LOW.Wide or WIDE, 0)
 	for _, lay in looks do
 		lay(touch)
@@ -73,9 +73,9 @@ local function fit()
 	if touch then
 		-- At the lower left (Brady, 30 Dec 2026, with pictures of a phone: Roblox's open chat lay right across it). The chat ends a bit above the middle, held upright or not: from there down, and a
 		-- place for the left thumb stays free under it. Upright there is more room, so it stands lower, above the waiting card
-		local tablet, high = math.min(size.X, size.Y) > 500, LOW.Head + 6 + LOW.Row * 2 + 4
-		scale.Scale = tablet and 1 or 0.72
-		local free = tablet and 230 or size.Y > size.X and 0.24 * size.Y or math.max(size.Y * 0.55 - high * 0.72, 70)
+		local tablet, high = math.min(size.X, size.Y) > 500, LOW.Head + 4 + LOW.Row * 2 + 4
+		scale.Scale = tablet and 1 or LOW.Scale
+		local free = tablet and 230 or size.Y > size.X and 0.24 * size.Y or math.max(size.Y * 0.55 - high * LOW.Scale, 90)
 		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, 14, 1, -math.round(free))
 	else
 		scale.Scale = math.clamp(View.grow(1180) * SMALL, 0.7, 2.3)
@@ -111,13 +111,13 @@ function Odds.row(order, picture, icon, pressed)
 		if to ~= nil then
 			low = to
 		end
-		local x = low and 62 or 96
+		local x = low and 48 or 96
 		b.Size = UDim2.fromOffset(low and LOW.Wide or WIDE, low and LOW.Row or ROW)
-		photo.Size, photo.Position = UDim2.fromOffset(low and 50 or 80, low and 50 or 80), UDim2.fromOffset(low and 27 or 42, (low and LOW.Row or ROW) / 2)
-		title.TextSize, what.TextSize, line.TextSize = low and 19 or 22, low and 17 or 19, low and 15 or 16
-		title.Position, title.Size = UDim2.fromOffset(x, low and 5 or 2), UDim2.new(1, -x, 0, 26)
-		what.Position, what.Size = UDim2.fromOffset(x, low and 29 or 28), UDim2.new(1, -x, 0, 24)
-		line.Position = UDim2.fromOffset(x, strongs and 52 or low and 29 or 30)
+		photo.Size, photo.Position = UDim2.fromOffset(low and 38 or 80, low and 38 or 80), UDim2.fromOffset(low and 23 or 42, (low and LOW.Row or ROW) / 2)
+		title.TextSize, what.TextSize, line.TextSize = low and 17 or 22, low and 16 or 19, low and 14 or 16
+		title.Position, title.Size = UDim2.fromOffset(x, low and 0 or 2), UDim2.new(1, -x, 0, 26)
+		what.Position, what.Size = UDim2.fromOffset(x, low and 21 or 28), UDim2.new(1, -x, 0, 24)
+		line.Position = UDim2.fromOffset(x, strongs and 52 or low and 23 or 30)
 		line.Size = UDim2.new(1, -x, 0, 40)
 		line.Visible = not (low and strongs) -- there the name, the numbers and the price have to do
 	end

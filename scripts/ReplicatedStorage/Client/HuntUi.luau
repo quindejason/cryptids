@@ -87,7 +87,7 @@ local goLean
 local function goFit(touch) -- on a phone only the red button on a strip of paper, without the photograph (Brady, 30 Dec 2026: "Hunt while u wait is too big rn")
 	if goLean ~= touch then
 		goLean = touch
-		start.Size = UDim2.fromOffset(touch and 300 or 452, touch and 66 or 92)
+		start.Size = UDim2.fromOffset(touch and 340 or 452, touch and 74 or 92)
 		goPhoto.Visible, goClip.Visible = not touch, not touch
 		goLip.Size = touch and UDim2.new(1, -28, 1, -20) or UDim2.fromOffset(302, 58)
 		goRed.Size = goLip.Size

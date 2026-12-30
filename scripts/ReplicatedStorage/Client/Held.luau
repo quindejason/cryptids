@@ -14,7 +14,7 @@ local WIDE, HIGH, FRESH = 372, 52, 7
 
 local Held = {}
 local gui = View.screen("Held", 3)
-local box = View.group(gui, Vector2.new(0, 1), UDim2.new(0, 28, 1, -138), UDim2.fromOffset(WIDE, HIGH * 3), 0.74, 0.7)
+local box = View.group(gui, Vector2.new(0, 1), UDim2.new(0, 28, 1, -138), UDim2.fromOffset(WIDE, HIGH * 3), 0.74, 0.88)
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Vertical, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, box)
 local rows = {}
 for i, key in { "Drop", "Help", "Stun" } do
