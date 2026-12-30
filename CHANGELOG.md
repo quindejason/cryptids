@@ -2803,3 +2803,7 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **The snap was in the game, not only in the film:** a flash bent a monster double in 0.1 s. Now 0.38 s (`STAGGER` in `Client/Motion`), for every monster except Nessie and the Serpent. How long the stun lasts is the same.
 - **Files:** `Shared/Art` (Clips), `Client/Cards`, `Client/Motion`.
 - **Seen:** every picture of the four new films, the softer reaction on Krampus in Studio. The three scripts compile, `tools/lessons_test.py` 273 passed. **Not seen yet:** the reaction on the other monsters, a real phone, the memory in use with the new sheets.
+
+### 2026-12-29 23:16 ET | bradyf81's Claude (how-to cards) | Checked after the entry of 23:06
+- **Seen in a Studio test copy** on a computer: all six cards with the new films, no script errors. 258 MB of `GraphicsTexture`, as before (260).
+- **The softer reaction** seen on the Wendigo and the Yeti too, about 0.35 s, no jump. Not looked at: Bigfoot, El Silbón, the Skinwalker. Still not seen: a real phone, and the new films together with the smaller UI of `View.grow`.
