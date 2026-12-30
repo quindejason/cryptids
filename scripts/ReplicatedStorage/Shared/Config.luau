@@ -202,10 +202,11 @@ Config.Noise = {
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	-- Going into a hiding place (Brady, 30 Dec 2026, 00:47 ET: "if you hear someone hide it gives you an indicator for a sound that they just hid"; 00:53 ET: "loud but not TOO loud so that if they get
 	-- far enough away they can hide and successfully escape ... a distance that good and decent players will be able to get away from a monster whos player is on the same level as them").
-	-- 40 studs in the open, 32 and 26 past one and two large things. Why 40: chased from 30 studs, a whole sprint (8 s) against the fastest of them, El Silbon with seven survivors, makes 50, and going in
-	-- costs 5: 45. Whoever wastes a fifth of the sprint has 41, whoever wastes half of it 35 and is heard. Worked out for all six in tools/hearing_test.py: look there after changing speeds.
+	-- 36 studs in the open, 29 and 23 past one and two large things. 40 until 30 Dec 2026, 02:17 ET: Brady lowers the sprint to 19 in F2 and said "okay set it to 36 then".
+	-- Why 36: chased from 30 studs with a sprint of 19, a whole one (8 s) against El Silbon with seven survivors makes 48, and going in costs 5: 43. Whoever wastes a fifth of the sprint has 39 (38 from
+	-- the Wendigo), whoever wastes more than half of it 33 or less and is heard. Worked out for all six in tools/hearing_test.py: look there after changing speeds.
 	-- These are real studs: Ear has no part in it, or hiding would stop working when "Hears" is turned up. Low: so much of it for whoever creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
-	Hide = { "Somebody hides", 40, Low = 0.38, Off = 6 },
+	Hide = { "Somebody hides", 36, Low = 0.38, Off = 6 },
 	Slip = { "Somebody slips up", 250, Loud = 1.6 }, -- a missed check, at every job alike
 	Work = { "Somebody works", 138 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,

@@ -6,8 +6,9 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: state of 2026-12-30 00:31 ET
-**Version 753 ("Good to publish: 28, speed menu") is live, scripts of `9803d6fd`. The shared place is exactly that (all 249 scripts compared), nothing half-built.** Way back: 749.
+## CARRY ON HERE: state of 2026-12-30 01:46 ET
+**Version 759 ("Good to publish: 31, hearing and tasks") is live, scripts of `dd6f03f8`. The shared place is exactly that (all 249 scripts compared), nothing half-built.** Way back: 753.
+**First comes one more small version on top of 759:** calmer noise signs, fixes for phones, more cover on El Silbón's map. Its commits start from `dd6f03f8`, not from `step3`.
 0. **The next update is being put together on `step3`, in the repo only.** What is in it: `CHANGELOG.md`, newest entries. **No Claude changes a speed** (Brady, 30 Dec, 00:10 ET), Brady does it in F2 > Balance. A saved number counts only while `Shared/Config` holds the number it was set against, so no number of `Balance.List` changes there without asking what stands under Changed. **Trap:** the balance branch (`claude/project-thread-id1r0r`) holds the speeds of 23:43 ET, Gust 0.6 and Hunger 1.5, and other numbers of that list (hearing): the eight go back to `a80153d0`'s before it is merged, `git merge` takes them without a conflict.
 1. **What it adds to 744 and what was checked:** `CHANGELOG.md`, the entry of this publish, and the top of `STATE.md`.
 2. **Next, Brady's wishes of 23:43 ET** (built elsewhere, ask the coordinator who has what): helping on every task has to speed it up, so tasks get longer with more people; a finished task is highlighted in yellow at the top right; (speeds: see 0); everybody starts with a flare; after the escape task everybody still has to go there to get out.
