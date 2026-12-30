@@ -2880,3 +2880,9 @@ Brady, 29 Dec: "can you make it so all animatronic co admin get a free private s
 - **Files:** new `Game/Staff`, `Client/Staff`, `tools/staff_test.py`; `Config.Staff`; a line or two in `Game/Round`, `Game/Save`, `Client/Start`, `Client/Hud` (`Hud.card`).
 - **Seen in a Studio test copy:** the tab in both states on a computer and an iPhone 7, a click, what it says when Roblox refuses, and Roblox's real answer for Jason and Brady (Admin, 254). `tools/staff_test.py`: 33 passed. After that the tab was made 20 narrower, and 12 higher on phones: not seen again.
 - **Not tested, only possible in the published game:** the way there, coming back to the same server, the invitation and a friend's way in. A controller.
+
+### 2026-12-30 00:33 ET | bradyf81's Claude (max quality) | The next update begins on `step3`: shop, flare throw, admins' servers
+**In the repo only. The shared place and the live game stay 753.**
+- **Joined:** `claude/shop-try-6fky0n` (db5afa7b: a pack costs less for whoever has some of it, F2 > Cosmetics), `claude/project-thread-67rmey` (8a37cd0e: the flare is thrown; Brady: "flare throw looks good"), `claude/project-thread-e6tvw7` (fac5c483: private servers for admins). The only clash was the table in `tools/README.md`, all rows are kept.
+- **Checked:** 18 scripts differ from the live version, all 18 compile, the Luau check finds nothing new. `Shared/Config` holds every line of the live version and one new block, `Config.Staff`, so nothing Brady saves in F2 > Balance is dropped. Read once more: who gets in by an invitation, and what a purchase of a cheaper pack gives.
+- **Not checked:** the three together in Studio, a round, a phone. The tests in `tools/` were run by their own threads, not again after joining.
