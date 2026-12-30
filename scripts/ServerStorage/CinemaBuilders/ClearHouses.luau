@@ -96,7 +96,7 @@ local MOVE = { -- the same, and how far: along x, along z. prop = the chest unde
 }
 -- The school of the Skinwalker's map: its seven desks are part of the house. art/source/fair/hollow.py builds it with three, this is that model (uploaded 30 Dec 2026)
 local SCHOOL = {
-	id = 0,
+	id = 99759657237819,
 	desks = { { -10.3, -5 }, { -10.3, 1.9 }, { -3.9, -1.4 } },
 	pieces = { -- size of the old mesh, by which it is known. now, by = the new one, where it is smaller
 		School_Paint0 = { size = Vector3.new(26.2, 21.859, 13.8), now = Vector3.new(26.2, 21.859, 11.5), by = -0.75 },
