@@ -2984,3 +2984,6 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
+
+### 2026-12-30 03:00 ET | bradyf81's Claude (tasks to the edges) | Plan: a slightly smaller version of every map for 2 and 3 survivors
+Brady, 02:32 ET. Nothing built: `plan/SMALL-MAPS.md` holds, for El Silbón, Krampus, the Skinwalker and the Yeti, where the border goes, what closes it and what is left (70 to 82 % of the map). The Wendigo and Bigfoot have theirs already, at about 60 %. `Config.SmallUpTo = 4` counts the monster, so it already means 2 and 3 survivors.
