@@ -2668,3 +2668,11 @@ Brady, 29 Dec, 18:30 ET: "I changed my mind abt the buttons, for join group and 
 - **Yeti with few survivors:** group "Longest", `Few` 1.9: he rests longer after a hit. Bot rounds are running.
 - **Seen in Studio, shared place:** hiding rules as the Yeti, El Silbón, Skinwalker (all pass); 16 s and the line at a closet on Bigfoot's map, computer and iPhone SE size; shop and close look on iPhone 7, iPhone 17 Pro and computer; "SEE PLUS" pressed at phone size. No script errors.
 - **Not seen:** a real phone, a controller, two real players, the group's JOIN at phone size (the account is a member), sound by ear.
+
+## 2026-12-29 20:32 ET, bradyf81's Claude (speed): speed on older devices and a code review, paused
+Branch `claude/project-thread-9c9ezr`, on top of `step3` 75a48cfe. **Not in tonight's update. None of it has been run in Studio, and no real phone was tested.**
+- `Client/Parked` (new) and `Client/Sounds`: only recordings that can be heard stay loaded. Expected 195 MB to about 87 MB, not measured.
+- `Game/Round` `Actions.Vault`: at most one every 0.15 s. `Game/Purse` `Asks.Prefs`: at most one every 1.5 s.
+- `Game/Shop` `owns`: asks Roblox every 30 s (owners 5 min) and knows at once when a pass is bought in the game.
+- `Game/Hides` `hears`: works for a place without `In` (Loch Ness). `Cinema/Roll`: preloads only monsters that can be drawn.
+- `tools/speed/` (new) and `method/speed.md` (new): how to measure, what is known, what waits for a decision, what comes next.
