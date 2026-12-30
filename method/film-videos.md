@@ -104,3 +104,7 @@ Not a second is spare: page video 30 s = count and chase 11, her view 9, `hear` 
 
 **30 Dec 2026, 17:50 ET: Brady: "Video looks good."** The page video (`cryptids-page-video-v3.mp4`, without a voice) may go up. Not uploaded yet: Chrome on the PC is signed in to a Roblox account without rights to the game, Brady was asked to switch it. Then: `method/PUBLISHING.md`, "The video".
 - TikTok got the narrator (`cryptids-tiktok-v4.mp4`, 37 s): "Who's hunting you ... tonight?" out of `deliverables/cryptids-outro/outro-narrator-line.wav`, the first 2.95 s (after that he says "a Roblox experience"), from 1.15 s on, the roll at 40 % meanwhile, over before the name comes.
+
+**30 Dec 2026, 18:05 ET: the page video is up, Brady put it there himself** ("I put it on the page", 18:04 ET; which file wasn't checked on the page). That leaves 1 of 3 uploads until 29 Jan 2027. Don't upload it again.
+- TikTok is now `cryptids-tiktok-v5.mp4` (38.5 s), v4 is wrong: Brady heard two voices. The upright roll (`rollT1`) had the game's narrator in it already, `R.clean(true)` had not silenced him in that recording, and the outro line lay on top. v5 has only his lines from the game ("One of these monsters has escaped. Let's see who takes you tonight." and the name), from rollT1 1.5 on, so that the first word is whole.
+- Before a voice is added, compare the recording with `deliverables/Cryptids-Narrator-Roll-El-Silbon.wav` (cross-correlation: 0.7 to 0.9 when he is in it, under 0.1 when not). `roll2`, and with it the page video, has no voice.
