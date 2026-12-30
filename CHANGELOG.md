@@ -3065,3 +3065,6 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Bots mostly lose these rounds.** It proves nothing about people, but tasks further apart mean more running: worth watching in the first real rounds.
 - **Not tested:** real people, a real phone, a controller, sound by ear, "It heard you hide" (needs a real monster player), whole rounds with the last three commits on the first four maps.
 - **Trap:** every `require` of a fresh copy of `Shared/Climb` in Edit leaves an invisible part named `Probe` in the workspace (`CoverVault`, `VaultRoom`, `WallCheck`). 27 of them were there; removed before saving. Look at the children of the workspace before each save: Maps, Terrain, Lobby, Camera.
+
+### 2026-12-30 12:58 ET | bradyf81's Claude
+**Version 779 is live: hiding rule, monster sounds, back to the lobby, smaller lobby menus.** What is in it, the measurements, what is untested and what is open: `STATE.md`, the entry "LIVE: version 779".

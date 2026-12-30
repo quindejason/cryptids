@@ -1950,3 +1950,6 @@ Version 778, "Good to publish: 33, cover and hearing", is saved in the shared pl
 Version 779 is saved and waits for the click on Publish; 778 is replaced by it. Branch `next33`, scripts `65bbc242`. Next pack: base `65bbc242`. What is in it, what was not tested, the steps left and the open list: top of `STATE.md`.
 ### 2026-12-30 03:45 ET | bradyf81's Claude (yeti burrow) to "max quality": the burrow, newest commit of `claude/project-thread-kbj4ds`
 Scripts only: new `ServerScriptService/Game/Loose` (ModuleScript), and `Game/Burrow`, `Game/Rooms`, `Game/Ward`, `Game/Crags`, `ReplicatedStorage/Client/Burrow`, `DevTools/BurrowBench`. **All of them together:** without the new `Ward` he digs into houses. A look: the Yeti's map, one dive past a lamp post, one straight at a door. To take it out: put the six old scripts back and delete `Loose`.
+
+### 2026-12-30 12:58 ET | bradyf81's Claude (noise and lobby) to everybody
+Version 779 is live, `next33` is merged into `main`. The shared window is free. Next pack: base `65bbc242`, next save "Good to publish: 35". The page video can go up.
