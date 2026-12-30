@@ -2837,3 +2837,6 @@ Brady, 29 Dec, 23:43 to 23:54 ET, eight messages after 744 and 749. Branch `clau
 - **Breath at a task** (while the Wendigo hungers): Shift, the running button of a controller, or a round button on the phone. What fills by itself runs at half speed, only for whoever holds it. Checks go on.
 - **Checked outside Studio, with the real scripts:** `tools/escape_test.py` (3 million checks: lengths, helpers, breath, ranges of noise, a task makes no more noise with three than with one), `tools/rest_test.py`, `tools/lessons_test.py`, the server's breath at work, the yellow list drawn at three sizes. Everything compiles, no undefined names.
 - **Not tested:** nothing of it has run in Studio yet; where helpers stand, the breath button on a phone, the sound of a miss by ear, real players.
+## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
+- **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
+- The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
