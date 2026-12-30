@@ -17,10 +17,10 @@ local BEHIND = 0.75 -- studs from the door to your eyes, where you look through 
 local Peek = {
 	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Costume = { 1.45 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
-	Chest = { top = -0.18, back = -0.55 }, -- right behind the rim, or you see the lining
+	Chest = { top = -0.22, back = -0.55 }, -- right behind the rim, or you see the lining
 	Tomb = { top = -0.02, back = -0.5 }, -- close behind the gap and a hand below the lid. Nearer to it (until 30 Dec 2026) the camera cut through the stone and one saw right through it
 	-- Eyes over the rim, or there is nothing but clay and iron all round (30 Dec 2026: from the jar one saw half of the picture, from the ore cart and the bus's hold nothing at all)
-	Jar = { top = 0.5, back = 0 }, OreCart = { top = 0.3, back = 0 },
+	Jar = { top = 0.5, back = 0 }, OreCart = { top = 0.3, back = -0.6 }, -- the cart stands with its back in the hillside
 	Well = { top = 1.15, back = 0.5, side = 0.8 }, -- beside the bucket. In the middle the eyes were inside of it
 	Luggage = { at = Vector3.new(0, 0.3, 0.5), turn = 80 }, -- among the seats, along the aisle to the driver
 }
@@ -61,7 +61,7 @@ local Turn = {
 	Latrine = { ROUND, ROUND, 45, 25 }, BeeHouse = { ROUND, ROUND, 30, 25 },
 	Hut = { ROUND, ROUND, 35, 30 }, -- a little room
 	-- closed at the back
-	Costume = { 112, 112, 35, 30 }, Bed = { 100, 100, 18, 22 }, Canoe = { 80, 80, 20, 22 }, Chest = { 78, 72, 12, 18 }, Tomb = { 78, 78, 12, 22 },
+	Costume = { 112, 112, 35, 30 }, Bed = { 100, 100, 18, 22 }, Canoe = { 80, 80, 20, 22 }, Chest = { 78, 72, 6, 18 }, Tomb = { 78, 78, 12, 22 },
 	Closet = { 74, 50, 45, 25 }, Tent = { 70, 60, 30, 28 }, Tree = { 50, 50, 35, 28 }, Snow = { 45, 45, 25, 25 }, Confessional = { 50, 45, 30, 25 },
 }
 local USUAL = { 38, 38, 22, 22 } -- every kind that isn't in there yet
