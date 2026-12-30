@@ -131,9 +131,10 @@ return function(where, lobby)
 			if sign.Ask then
 				-- The button. It stands 0.2 studs out of the board and is as wide as a thumb from where people come in: 5.5 by 1.3 studs.
 				-- Dark iron with a face of the lamp's own glass: the face is drawn, so it is as bright in a dark corner as under a lamp
-				local tall, deep = 0.31, 0.2
+				-- On a small board (the games) it is taller, or its words could not be read from where people come in (seen in Studio, 20:28)
+				local tall, mid, deep = k < BIG and 0.4 or 0.31, k < BIG and 0.755 or 0.815, 0.2
 				local button = make("Part", {
-					Name = "Button", Size = V3(m[2].X * 0.8, m[2].Y * tall, deep), CFrame = m[1] * CF(0, m[2].Y * (0.5 - 0.815), -(deep + 0.02) / 2), Anchored = true,
+					Name = "Button", Size = V3(m[2].X * 0.8, m[2].Y * tall, deep), CFrame = m[1] * CF(0, m[2].Y * (0.5 - mid), -(deep + 0.02) / 2), Anchored = true,
 					Color = rgb(34, 30, 27), Material = Enum.Material.Metal, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false,
 				}, card)
 				button:SetAttribute("Home", button.CFrame)
@@ -162,6 +163,11 @@ return function(where, lobby)
 				words("Gift", "+" .. Files.GroupGift .. " EVIDENCE", 0.19, 0.19, GOLD, true)
 				words("Odds", "", 0.37, 0.19, GOLD, true)
 				words("Small", "", 0.56, 0.09, PALE)
+			elseif sign.Ask and k < BIG then -- a small board with a button: two lines over it, the first as large as it gets
+				words("Line", sign.Line, 0.05, 0.3, GOLD, true)
+				if sign.Small then
+					words("Small", sign.Small, 0.37, 0.13, PALE)
+				end
 			elseif sign.Ask then -- what you get, large, over the button
 				words("Title", sign.Title, 0.05, 0.16, PALE, true)
 				words("Line", sign.Line, 0.23, 0.24, GOLD, true)

@@ -730,7 +730,8 @@ end
 
 -- The tables with a game have a thin light edge, the one that things to use have in a round (Client/Usable; Brady, 29 Dec 2026: "give the
 -- chess and four in a row tables their own lik highlights like intractable do in game"). From anywhere in the hall while a chair is free,
--- never through a wall, brighter at the table whose chair is offered. Nothing while I sit, watch a round or am in one.
+-- never through a wall, a little fuller at the table whose chair is offered. Nothing while I sit, watch a round or am in one.
+-- Stronger than in a round: the hall is bright and warm, and Usable's faint line could not be seen in it at all (seen in Studio, 29 Dec 2026)
 local EDGE, SEEN = Color3.fromRGB(255, 226, 170), 90 -- Usable's colour; studs
 local edges = {} -- [the table's model] = { line = Highlight, k }
 local edgeGui
@@ -740,7 +741,7 @@ local function glow(root, dt)
 		if root and model.Parent then
 			local white, black = model:FindFirstChild("White"), model:FindFirstChild("Black")
 			if white and not white.Occupant or black and not black.Occupant then
-				aim = offered and offered.Parent == model and 1 or (model:GetPivot().Position - root.Position).Magnitude < SEEN and 0.7 or 0
+				aim = offered and offered.Parent == model and 1 or (model:GetPivot().Position - root.Position).Magnitude < SEEN and 0.8 or 0
 			end
 		end
 		local e = edges[model]
@@ -758,7 +759,7 @@ local function glow(root, dt)
 				edges[model] = nil
 			elseif math.abs(k - e.k) > 0.001 then
 				e.k = k
-				e.line.OutlineTransparency, e.line.FillTransparency = math.max(0.02, 1 - 0.75 * k), 1 - 0.1 * k
+				e.line.OutlineTransparency, e.line.FillTransparency = math.max(0, 1 - 1.3 * k), 1 - 0.22 * k
 			end
 		end
 	end
@@ -947,7 +948,7 @@ function Hall.step(dt, quiet)
 		end
 	end
 	Hall.busy = side ~= nil
-	tight(side ~= nil and at ~= nil and at.kind == "Four" and View.touch(), View.touch())
+	tight(side ~= nil and at ~= nil and View.touch(), View.touch()) -- at chess too: the plate "Stand up" lay over my own king on a phone (seen in Studio, 29 Dec 2026)
 	if side then
 		local mirror = side == "White" and 1 or -1
 		local eye = EYES[at.kind == "Four" and View.touch() and "FourTouch" or at.kind]

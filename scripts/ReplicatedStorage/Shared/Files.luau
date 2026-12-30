@@ -157,7 +157,7 @@ Files.Signs = {
 	-- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall).
 	-- 20:13 the same day: "Let ppl click on the play chess button and it teleports them to the chess tanle". So it has a button like the two
 	-- that give something, and stays the small size (Size): it stands 3 studs from a glass case. The words around the button are Claude's
-	Chess = { Title = "ALONE OR TOGETHER", Line = "PLAY CHESS", Small = "OR FOUR IN A ROW", Ask = "Take a seat", Press = "TAKE A SEAT", Done = "TABLES FULL", Size = 1 },
+	Chess = { Line = "PLAY CHESS", Small = "OR FOUR IN A ROW", Ask = "Take a seat", Press = "TAKE A SEAT", Done = "TABLES FULL", Size = 1 },
 }
 
 function Files.of(id)
