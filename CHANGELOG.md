@@ -2963,3 +2963,11 @@ Brady, 02:02 ET: "set up every monster to have an average speed of el silbon spe
 - **Unchanged:** ability speeds, cooldowns, the factors for small and large groups, the 18.5 that nobody on foot passes.
 - **Before publishing:** what Brady saved in F2 as "Normal speed" for these five no longer counts, because Config says something new.
 - **Checked outside Studio:** `rest_test` works the averages out. `hearing_test`: chased from 30 studs, a decent player still gets far enough to hide unheard (40 studs) from all six. The tightest is the Wendigo in a gust against seven, 39.4, so that check now allows one stud. Not played.
+
+### 2026-12-30 02:10 ET, Brady's Claude (thread "tasks and hiding"): El Silbón a little slower, and the averages with him
+Brady, 02:04 ET: "lower el silbon speed slightly and then do the same with the averages". Same rule as in the entry before, these numbers replace its numbers, which were never live.
+- **El Silbón 16.4** (was 16.7), **Krampus 16.4** (16.2), **Bigfoot 16.4** (15.8), **Wendigo 16** (16.2; 18 with Hunger), **Yeti 15.3** (as it was; 21 under the snow), **Skinwalker 15.9** (15.1).
+- **Before publishing:** a "Normal speed" saved in F2 no longer counts for anybody but the Yeti, whose number in Config is the one that is live.
+- **Hiding:** with these a decent player gets past the 40 studs from all six (Wendigo against seven: 41), so the stud of room in `hearing_test` is out again.
+- **El Silbón's steps, measured in Edit** (scale of `method/sound-levels.md`, the night is 13): on grass 26, 19, 11, 4 at 5, 10, 20, 30 studs; on wood 34, 23, 13, 6. Before: 13, 6, 1, 0.
+- **Checked outside Studio:** `rest_test`, `hearing_test`, `balance_test`. Not played.
