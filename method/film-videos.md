@@ -108,3 +108,24 @@ Not a second is spare: page video 30 s = count and chase 11, her view 9, `hear` 
 **30 Dec 2026, 18:05 ET: the page video is up, Brady put it there himself** ("I put it on the page", 18:04 ET; which file wasn't checked on the page). That leaves 1 of 3 uploads until 29 Jan 2027. Don't upload it again.
 - TikTok is now `cryptids-tiktok-v5.mp4` (38.5 s), v4 is wrong: Brady heard two voices. The upright roll (`rollT1`) had the game's narrator in it already, `R.clean(true)` had not silenced him in that recording, and the outro line lay on top. v5 has only his lines from the game ("One of these monsters has escaped. Let's see who takes you tonight." and the name), from rollT1 1.5 on, so that the first word is whole.
 - Before a voice is added, compare the recording with `deliverables/Cryptids-Narrator-Roll-El-Silbon.wav` (cross-correlation: 0.7 to 0.9 when he is in it, under 0.1 when not). `roll2`, and with it the page video, has no voice.
+
+## TikToks in the format "one creepy rule" (Brady, 30 Dec 2026, 18:30 ET: his example video, "Not the exact thing ... similar style and general format")
+The format, 19 s: a rule as the hook, one short white caption at the top per shot (Bahnschrift Bold Condensed, 98 px, shadow), players from outside, then the monster's own view, he gets one, black, name of the game and ROBLOX. No interface in the picture, nothing of theirs.
+- **El Silbon: done** (`cryptids-tiktok-silbon-rules-v3.mp4`), from footage we had: `art/source/page-video/rules_tiktok.sh`. His whistle alone: `Cryptids-El-Silbon-FULL-sound-only.wav`, 15.4 to 19.0 s. Narrator of the title: `outro-narrator-line.wav`, first 2.95 s.
+- Interface has to be off while filming, not painted out afterwards: that cost the most time (crop 672x1194 at (224, 300) of a turned take, crosshair at (567, 1123), 60x32).
+
+### Next: one about the whole game. ONLY NEW CLIPS, and only when the next version is ready or live
+Brady, 18:41 ET: "i think it needs to be liek the whole game so its like, every match a new monster is picked, and a new person to hunt their friends". 18:43: "Make sure for the new tik tok u take new clips, and only do it after all major changes r ready bff or publish". So: copies of that version (new light, sign of the ability), nothing old. The coordinator says when. The old copy `pv4.rbxlx` is no use for it.
+
+All upright (`P.M.tall(true)`), every ScreenGui off (`H.watch(true)` does it), today's players (`dress`), no "Bot" in any name.
+| s | shot | map, camera | caption |
+|---|---|---|---|
+| 0 - 2.9 | four friends stand together and talk, one steps forward | lobby, knee height, 10 studs in front, slow push in | One of your friends is about to hunt you. |
+| 2.9 - 6.2 | the roulette, from the middle to the landing, the name for half a second | Cinema/Reel, `R.clean(true)`; check that the narrator is really silent, or keep only him | Every match, a new monster is picked. |
+| 6.2 - 9.0 | hands of the monster it landed on, three friends run away in front | El Silbon, village street, his own view, moving | And a different friend becomes it. |
+| 9.0 - 13.0 | four cuts of 1 s: Krampus throws the chain, Wendigo rushes out of the snowstorm, Yeti breaks out of the snow, Skinwalker turns its head | each on its own map, survivor's height, it comes towards the camera. Not Bigfoot (out of the draw on 30 Dec) | You never know who's coming. |
+| 13.0 - 15.8 | closet from inside, it walks past, stops, tears the door open | the monster of shot 3 | none |
+| 15.8 - 19 | black, name, ROBLOX, narrator | title of `rules_tiktok.sh` | |
+
+Sound: only the game, one whistle, one voice at a time. To check before it is cut: "a different friend": whether the draw keeps the last hunter out (Game/Round); otherwise "one of your friends".
+One window after the other: lobby, roll, El Silbon and closet in one copy, then one copy each for the four short cuts, about 10 minutes each.
