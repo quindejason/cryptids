@@ -2924,3 +2924,12 @@ Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work ev
 - **Yeti 15.75**, the other five as in the entry before. A "Normal speed" saved in F2 now counts for none of the six any more.
 - **F2:** "Normal speed" moves in steps of 0.05 (was 0.1), because 15.75 would have become 15.8 as soon as somebody touched the slider.
 - **Checked outside Studio:** `rest_test`, `balance_test`, `hearing_test`. Not played.
+### 2026-12-30 02:15 ET | bradyf81's Claude (maps) | El Silbón's map: cover tall enough to lose him, room in the houses
+Brady, 01:44 to 01:57 ET: too hard to lose him, also on the way to the last task; "el silbon cant get thru here and neitehr can players without vaulting" (the midwife's house); buildings too crowded, "like the school building". On top of `dd6f03f8` (759). No speeds and no other numbers changed.
+- **Cover:** 54 large pieces and 30 rows to climb over instead of the 20 and 15 of before, now also in the flooded north, on the islands, in the east and around the last tasks. All of it 9 studs tall or more except the washing (7.4 to 8.3): his camera looks over anything lower. Why and how: `method/builds/sight-breaks.md`, last section.
+- **Houses:** 41 pieces of furniture out, 6 to the wall. School: three desks along the outer wall instead of seven in the middle. Midwife: the table along the wall.
+- **Files:** new `CinemaBuilders/SightList`, `CinemaBuilders/ClearRooms`, `tools/chase`; changed `CinemaBuilders/SightBreaks`, `CinemaBuilders/StepThree` (step "rooms" before "view").
+- **To put it in:** the four scripts, then in Edit `ClearRooms` and `SightBreaks` on `workspace.Maps.ElSilbon` (or StepThree's two steps). About 20 seconds.
+- **Checked in a copy, in Edit:** `CoverCheck` for survivors and for him: 0 new places where somebody is shut in or can't get out. No log pile floats. `Blocked`: nothing new before a hiding place, chest or door. Ten of 94 pieces found no room and were left out (the answer names them). Pictures at player height, inside four houses and from above.
+- **Not tested:** nothing has been PLAYED with it (Roblox was open). No real chase, no phone frame rate (951 parts instead of 302 on this map). The local copy doesn't load the bark picture; same model and material as the piles that are live.
+
