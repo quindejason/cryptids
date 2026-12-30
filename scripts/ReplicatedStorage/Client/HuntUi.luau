@@ -24,10 +24,17 @@ local gui = View.screen("Hunt", 60)
 local black = View.make("Frame", { Name = "Dark", Size = UDim2.fromScale(1, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 1, BorderSizePixel = 0 }, View.screen("HuntDark", 58, true))
 local loads = View.say(black, 26, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 40), Text = "", TextTransparency = 1 })
 
-local PLATE = Color3.fromRGB(12, 11, 10)
-local function plate(b, radius)
-	View.make("UICorner", { CornerRadius = UDim.new(0, radius or 9) }, b)
-	return View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+-- Brady, 30 Dec 2026, 14:07 ET: "any new ui items or buttons need to be in the cryptids style and also integrated better into the ui". So all of it is paper like the rest of the lobby: the same torn
+-- scrap, typewriter, ink and red ink as the card with who is still missing (Client/Hud). No black boxes, no red button of its own
+local Left = Enum.TextXAlignment.Left
+local function scrap(parent, tilt) -- a torn piece of paper with its shadow, as big as what it lies in
+	View.frame(parent, { Name = "Shadow", Position = UDim2.fromOffset(5, 7), Size = UDim2.fromScale(1, 1), Rotation = tilt, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
+	return View.image(parent, View.Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = tilt })
+end
+local function inked(b, full) -- a button on paper: full = red ink like "Start now", else only its edge
+	View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
+	b.BackgroundColor3, b.BackgroundTransparency = full and View.InkRed or View.Ink, full and 0.05 or 0.94
+	return View.make("UIStroke", { Color = full and View.InkRed or View.Ink, Transparency = full and 0 or 0.45, Thickness = full and 2 or 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 end
 local function press(b, fn)
 	b.MouseEnter:Connect(function()
@@ -40,43 +47,51 @@ local function press(b, fn)
 end
 
 ---------------------------------------------------------------- the button
-local start = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -132), UDim2.fromOffset(330, 58), 0.8)
+local start = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -132), UDim2.fromOffset(452, 92), 0.72)
 local note -- the card with who is still missing (Client/Hud)
-local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(126, 28, 22), BackgroundTransparency = 0.08 }, start)
-plate(go)
-View.image(go, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(36, 36) })
-View.say(go, 27, { Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -96, 1, 0), TextWrapped = false, Text = "Hunt while you wait" })
-local goCap, setGoKey = View.key(go, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
+local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = false, BackgroundTransparency = 1 }, start)
+local goNear = View.make("UIScale", {}, go)
+local goPaper = scrap(go, 0.9) -- pinned to the card below it (its lower edge lies on that one), with his picture
+local goPhoto = View.photo(goPaper, H.Monsters[1], UDim2.fromOffset(20, 8), 104)
+goPhoto.Rotation = -4
+View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
+View.small(goPaper, 15, { Position = UDim2.fromOffset(142, 18), Size = UDim2.fromOffset(240, 16), TextXAlignment = Left, TextColor3 = View.InkRed, Text = "OPEN CASE" })
+View.text(goPaper, 26, { Position = UDim2.fromOffset(142, 37), Size = UDim2.fromOffset(262, 34), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
+for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
+	go[name]:Connect(function()
+		TweenService:Create(goNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
+	end)
+end
+local goCap, setGoKey = View.key(goPaper, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0) })
 setGoKey(Enum.KeyCode.N)
 
 ---------------------------------------------------------------- the card
 local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
 card.Visible = false
-local sheet = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.06, BorderSizePixel = 0, Active = true }, card)
-plate(sheet, 14)
-local title = View.say(sheet, 32, { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 40), Text = "Hunt while you wait" })
-local when = View.say(sheet, 19, { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 26), Text = "", TextTransparency = 0.25 })
+local sheet = scrap(card, -0.5)
+sheet.Active = true
+local title = View.text(sheet, 32, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 40), TextColor3 = View.Ink, Text = "Hunt while you wait" })
+local when = View.text(sheet, 18, { Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 24), TextColor3 = View.InkRed, Text = "" })
 local side, monster = H.Sides[1], H.Monsters[1]
 local up = (#H.Sides > 1 and 0 or 114) + (#H.Monsters > 1 and 0 or 84) -- nothing to choose: a smaller card
 local begin, sides, faces = nil, {}, {}
 local function paint()
 	for name, b in sides do
-		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = name == side and View.Ember or View.Bone, name == side and 0 or 0.6, name == side and 2.6 or 1.2
-		b.button.BackgroundTransparency = name == side and 0.72 or 0.9
+		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = name == side and View.InkRed or View.Ink, name == side and 0 or 0.6, name == side and 2.6 or 1.2
 	end
 	for id, b in faces do
-		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = id == monster and View.Ember or View.Bone, id == monster and 0 or 0.7, id == monster and 2.4 or 1
+		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = id == monster and View.InkRed or View.Ink, id == monster and 0 or 0.7, id == monster and 2.4 or 1
 	end
 end
 for i, o in #H.Sides > 1 and { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a survivor", "Run" } } or {} do
 	local b = View.make("TextButton", { Name = o[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(i == 1 and 26 or 318, 90), Size = UDim2.fromOffset(276, 96), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9 }, sheet)
-	local stroke = plate(b)
+	local stroke = inked(b)
 	if o[3] == "Claws" then
 		View.image(b, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 18, 0.5, 0), Size = UDim2.fromOffset(56, 56) })
 	else
 		View.icon(b, o[3], 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) })
 	end
-	View.say(b, 25, { Position = UDim2.fromOffset(74, 0), Size = UDim2.new(1, -82, 1, 0), Text = o[2], TextWrapped = true })
+	View.text(b, 24, { TextColor3 = View.Ink, Position = UDim2.fromOffset(74, 0), Size = UDim2.new(1, -82, 1, 0), Text = o[2], TextWrapped = true })
 	sides[o[1]] = { button = b, stroke = stroke }
 	press(b, function()
 		side = o[1]
@@ -87,31 +102,30 @@ for i, id in #H.Monsters > 1 and H.Monsters or {} do
 	local n = #H.Monsters
 	local wide = (568 - (n - 1) * 10) / n
 	local b = View.make("TextButton", { Name = id, Text = "", AutoButtonColor = true, Position = UDim2.fromOffset(26 + (i - 1) * (wide + 10), 204), Size = UDim2.fromOffset(wide, 62), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.92 }, sheet)
-	local stroke = plate(b)
-	View.say(b, 19, { Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), Text = Config.Cryptids[id].Called or Config.Cryptids[id].Name, TextWrapped = true })
+	local stroke = inked(b)
+	View.text(b, 18, { TextColor3 = View.Ink, Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), Text = Config.Cryptids[id].Called or Config.Cryptids[id].Name, TextWrapped = true })
 	faces[id] = { button = b, stroke = stroke }
 	press(b, function()
 		monster = id
 		paint()
 	end)
 end
-begin = View.make("TextButton", { Name = "Begin", Text = "", Position = UDim2.fromOffset(26, 288 - up), Size = UDim2.fromOffset(360, 60), BackgroundColor3 = Color3.fromRGB(126, 28, 22), AutoButtonColor = true }, sheet)
-plate(begin)
-local beginText = View.say(begin, 28, { Size = UDim2.fromScale(1, 1), Text = "Start" })
-local later = View.make("TextButton", { Name = "Later", Text = "", Position = UDim2.fromOffset(400, 288 - up), Size = UDim2.fromOffset(194, 60), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9, AutoButtonColor = true }, sheet)
-plate(later)
-local laterText = View.say(later, 24, { Size = UDim2.fromScale(1, 1), Text = "Not now" })
+begin = View.make("TextButton", { Name = "Begin", Text = "", Position = UDim2.fromOffset(26, 288 - up), Size = UDim2.fromOffset(360, 60), AutoButtonColor = true }, sheet)
+inked(begin, true)
+local beginText = View.text(begin, 28, { Size = UDim2.fromScale(1, 1), Text = "Start" })
+local later = View.make("TextButton", { Name = "Later", Text = "", Position = UDim2.fromOffset(400, 288 - up), Size = UDim2.fromOffset(194, 60), AutoButtonColor = true }, sheet)
+inked(later)
+local laterText = View.text(later, 22, { TextColor3 = View.Ink, Size = UDim2.fromScale(1, 1), Text = "Not now" })
 paint()
 card.Size = UDim2.fromOffset(620, 372 - up)
 
 ---------------------------------------------------------------- in the hunt
 local bar = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(430, 40), 0.7)
 bar.Visible = false
-local strip = View.make("TextButton", { Name = "Menu", Text = "", Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.3, AutoButtonColor = true }, bar)
-plate(strip)
+local strip = View.make("TextButton", { Name = "Menu", Text = "", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false }, bar) -- in the hunt nothing has a box: ivory letters on the picture, like the rest there
 local score = View.say(strip, 19, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 130, 1, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 local clock = View.say(strip, 18, { Position = UDim2.fromOffset(140, 0), Size = UDim2.new(1, -186, 1, 0), Text = "", TextWrapped = false, TextTransparency = 0.15 })
-local barCap, setBarKey = View.key(strip, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
+local barCap, setBarKey = View.key(strip, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) }, true)
 setBarKey(Enum.KeyCode.N)
 local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0), Size = UDim2.fromOffset(700, 60), Text = "", TextTransparency = 1 })
 local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
@@ -243,15 +257,15 @@ local CARDS = {
 }
 local lesson = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 62), UDim2.fromOffset(540, 96), 0.72)
 lesson.Name, lesson.Visible = "Lesson", false
-local lessonPlate = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.22, BorderSizePixel = 0 }, lesson)
-plate(lessonPlate, 11)
-local lessonIcon = View.icon(lessonPlate, "Bone", 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0) })
+local lessonPlate = scrap(lesson, -0.6)
+View.image(lessonPlate, View.Art.Clip, { Position = UDim2.fromOffset(38, -18), Size = UDim2.fromOffset(16, 40), Rotation = -5 })
+local lessonIcon = View.icon(lessonPlate, "Bone", 56, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 22, 0.5, 6), ImageColor3 = View.InkRed })
 local lessonCap, setLessonKey = View.key(lessonPlate, 34, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12) })
-local lessonHead = View.say(lessonPlate, 28, { Position = UDim2.fromOffset(94, 10), Size = UDim2.new(1, -170, 0, 34), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
-local lessonLine = View.say(lessonPlate, 20, { Position = UDim2.fromOffset(94, 44), Size = UDim2.new(1, -106, 0, 44), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+local lessonHead = View.text(lessonPlate, 27, { TextColor3 = View.Ink, Position = UDim2.fromOffset(94, 12), Size = UDim2.new(1, -170, 0, 34), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local lessonLine = View.text(lessonPlate, 18, { TextColor3 = View.Ink, Position = UDim2.fromOffset(94, 44), Size = UDim2.new(1, -106, 0, 44), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
 local lessonDots = {}
 for i = 1, 3 do
-	lessonDots[i] = View.make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16 - (3 - i) * 14, 1, -10), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.Bone, BorderSizePixel = 0 }, lessonPlate)
+	lessonDots[i] = View.make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16 - (3 - i) * 14, 1, -10), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.InkRed, BorderSizePixel = 0 }, lessonPlate)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lessonDots[i])
 end
 local lessonNow, lessonAt, taughtAt = nil, -9, -99
@@ -416,7 +430,7 @@ function HuntUi.step(dt)
 	end
 	if start.Visible then
 		note = note or View.player.PlayerGui:FindFirstChild("Waiting", true)
-		start.Position = UDim2.new(0.5, 0, 1, note and -36 - math.round(note.AbsoluteSize.Y) or -132) -- the card is much lower on a phone; the button hung across your own body there
+		start.Position = UDim2.new(0.5, 0, 1, note and -14 - math.round(note.AbsoluteSize.Y) + (View.touch() and 20 or 0) or -132) -- the card is much lower on a phone; the button hung across your own body there
 		waited += dt
 		if not offered and (played or not firstTime) then -- a first visit begins by itself, right below
 			offered = true
