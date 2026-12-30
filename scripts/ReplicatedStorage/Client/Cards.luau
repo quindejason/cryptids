@@ -140,7 +140,7 @@ function Cards.toggle()
 	Sounds.play("Paper", 0.5)
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		task.defer(function()
-			GuiService.SelectedObject = Cards.open and play[1] or nil
+			GuiService.SelectedObject = Cards.open and play[Config.HuntWait.School and 1 or 2] or nil
 		end)
 	end
 end
