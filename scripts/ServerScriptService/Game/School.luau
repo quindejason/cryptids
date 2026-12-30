@@ -259,6 +259,12 @@ end
 
 function School.step(h, dt)
 	local s = h.school
+	if not s.self and RunService:IsStudio() then -- tests: it plays itself
+		s.self = script.Parent:GetAttribute("SchoolSelf") or "No"
+		if s.self ~= "No" then
+			task.spawn(require(game:GetService("ServerStorage").DevTools.SchoolSelf), h, s.self == "Lazy")
+		end
+	end
 	local l = LESSONS[s.at]
 	s.t += dt
 	if s.at == 0 or l and s.t > 1 and l.done(h, s.t) then
