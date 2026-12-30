@@ -276,7 +276,21 @@ function School.start(h, t)
 	end
 	h.school.out, h.school.door = best or h.arena.at, door
 	h.school.fence = fence(h, h.school.out)
-	h.place(h.me, CFrame.lookAt(h.spot(h, h.school.out, 22, 32).Position, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
+	-- They wake where they see its front: from the side of an outhouse there is nothing to press (Shared/Sight)
+	local wake, most = nil, nil
+	local front = door and ((h.school.out - door) * FLAT).Unit or V3(0, 0, 1)
+	for _ = 1, 10 do
+		local at = h.spot(h, h.school.out, 22, 32)
+		local eye, sees = at.Position + V3(0, 4, 0), h.school.out + V3(0, 3, 0)
+		local s = ((eye - sees) * FLAT).Unit:Dot(front) + (h.w.Combat.cast(eye, sees - eye) and 0 or 1)
+		if not most or s > most then
+			wake, most = at.Position, s
+		end
+	end
+	if door then
+		h.school.door = door + front * math.min(2.5, flat(h.school.out, door) / 2) -- the sign on its door
+	end
+	h.place(h.me, CFrame.lookAt(wake, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
 end
 
 function School.step(h, dt)
