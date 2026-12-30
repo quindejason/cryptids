@@ -628,11 +628,15 @@ local function closer(char, root, hum, way, dt)
 end
 
 -- Several at one thing: whoever came first stays, the others go round it until nobody stands in anybody (WorkSlot, Game/Kit). ROOM: studs from middle to middle.
+-- Whoever comes up behind somebody goes round them too, or they would stay at their back with their hands in the air (30 Dec 2026).
+-- going: which way round, kept until there is room, so nobody sways between two others. Where it is blocked they try the other way once, and after one time round they stay.
 -- front: that job is only done from the side `face` (Game/Kit), so nobody goes further round than that
 local ROOM, ROUND = 2.1, 5
+local going
 local function beside(char, root, at, dt)
 	local slot = char:GetAttribute("WorkSlot") or 1
 	if slot == 1 then
+		going = nil
 		return
 	end
 	local flat = V3(1, 0, 1)
@@ -645,32 +649,44 @@ local function beside(char, root, at, dt)
 		local place = other ~= char and other:GetAttribute("WorkAt")
 		if place and other.PrimaryPart and (place - at).Magnitude < 1 and (other:GetAttribute("WorkSlot") or 1) < slot then
 			local off = (root.Position - other.PrimaryPart.Position) * flat
-			if off.Magnitude < ROOM and (not near or off.Magnitude < near.Magnitude) then
+			local before = off:Dot(out) > 0 and (out - off):Dot(out) > 0 and math.abs(off:Dot(side)) < ROOM -- they stand between you and it
+			if (off.Magnitude < ROOM or before) and (not near or off.Magnitude < near.Magnitude) then
 				near = off
 			end
 		end
 	end
 	if not near then
+		going = nil
 		return
 	end
-	local way = near:Dot(side)
-	local dir = side * (math.abs(way) < 0.05 and (slot % 2 == 0 and 1 or -1) or math.sign(way)) -- away from them. Both on one spot: one goes left, the next one right
+	if not going or going.at ~= at then
+		local way = near:Dot(side)
+		going = { at = at, gone = 0, way = math.abs(way) < 0.05 and (slot % 2 == 0 and 1 or -1) or math.sign(way) } -- away from them. Both on one spot: one goes left, the next one right
+	elseif going.stay or going.gone > 2 * pi * out.Magnitude then
+		return
+	end
+	local function blocked()
+		going.way, going.turned, going.stay = -going.way, true, going.turned
+	end
+	local dir = side * going.way
 	local go = ROUND * dt
 	local to = out + dir * go
 	local part, job = now and now.part, now and now.job
 	if job and job.front and part.CFrame:VectorToObjectSpace(to.Unit):Dot(job.face) < 0.2 then
-		return
+		return blocked()
 	end
 	ahead.FilterDescendantsInstances = { char }
 	local tall = char:FindFirstChildOfClass("Humanoid").HipHeight + root.Size.Y / 2
 	for _, up in { 0.6, -1.2 } do
 		if workspace:Raycast(root.Position + V3(0, up, 0), dir * (go + 1), ahead) then
-			return
+			return blocked()
 		end
 	end
-	if workspace:Raycast(root.Position + dir * (go + 0.6), V3(0, -tall - 1.2, 0), ahead) then
-		root.CFrame += dir * go
+	if not workspace:Raycast(root.Position + dir * (go + 0.6), V3(0, -tall - 1.2, 0), ahead) then
+		return blocked()
 	end
+	root.CFrame += dir * go
+	going.gone += go
 end
 
 -- The handle of a blasting box (tag Pumped, Scenarios/Yeti): it is where the hands of whoever pumps are, so they never let go of it, on nobody's screen and at no height.
@@ -756,7 +772,7 @@ function Work.step(dt)
 			beside(char, root, at, math.min(dt, 0.1))
 		end
 	elseif turned then
-		turned.AutoRotate, turned, yaw = true, nil, nil
+		turned.AutoRotate, turned, yaw, going = true, nil, nil, nil
 	end
 	local w = now
 	if not w then
