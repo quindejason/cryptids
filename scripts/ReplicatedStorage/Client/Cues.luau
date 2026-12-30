@@ -7,7 +7,7 @@
      Cues.heard(position, words, range, o)  only the sign, for what makes its sound by itself (Client/Steps, Client/Breath) or is seen and not heard. A ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
                                          word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
                                          person never fills the screen. o.near: closer than that no word is needed (9 studs), and none for what he sees within 40 studs: only a soft ring on the ground (Senses.soft). o.ring: how big, in studs
-                                         o.rough: how far beside the spot (else Config.Noise.Rough). o.trail: so many of the last ones stay behind as small rings
+                                         o.rough: how far beside the spot (else Config.Noise.Rough). o.least: at least so many studs beside it, also from close by and before his eyes. o.trail: so many of the last ones stay behind as small rings
      Every noise also has a large arrow on a circle round the middle of the picture, on the side it comes from: above = ahead, below = behind him. It turns along with his eyes (arcOf)
      Cues.word(name)                     the word for a sound of the map: see Known
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
@@ -297,7 +297,7 @@ function Cues.heard(position, text, range, o)
 		return
 	end
 	local close = far < (o.near or 9)
-	if close or not (o.seen or o.alarm or o.done or o.slip or o.exact) and Cues.sees(position) then -- he has them before his eyes: the small form, nothing that covers them
+	if not o.least and (close or not (o.seen or o.alarm or o.done or o.slip or o.exact) and Cues.sees(position)) then -- he has them before his eyes: the small form, nothing that covers them
 		if not o.trail then -- whoever runs has a ring under each foot already (Client/Steps)
 			local ground = workspace:Raycast(position + Vector3.new(0, 1, 0), Vector3.new(0, -9, 0), ray)
 			Cues.soft(ground and ground.Position + Vector3.new(0, 0.1, 0) or position, nil, o.slip and Hot or nil)
@@ -306,7 +306,7 @@ function Cues.heard(position, text, range, o)
 	end
 	local from = position
 	if not (o.seen or o.exact) then -- a direction, no address: it stands beside the spot, the further away the more (Config.Noise.Rough)
-		local off, turn = math.min(far * (o.rough or Noise.Rough), Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
+		local off, turn = math.max(o.least or 0, math.min(far * (o.rough or Noise.Rough), Noise.Off) * (0.5 + 0.5 * math.random())), math.random() * math.pi * 2
 		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
 	for _, h in heard do -- one of the last jobs: the sign of the alarm stands there already, and every turn, pull and shovelful that he hears makes it beat (stepAlarm)
