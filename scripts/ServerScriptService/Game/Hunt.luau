@@ -248,7 +248,9 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 	end }
 	if h.side == "Cryptid" then
 		local names = { "Ruth", "Walter", "Elena", "Tomas", "June", "Harold", "Ines", "Clyde", "Pearl" }
-		local char = w.Bots.person(names[rng:NextInteger(1, #names)])
+		table.remove(names, table.find(names, h.name) or 0) -- not the one who was just caught
+		h.name = names[rng:NextInteger(1, #names)]
+		local char = w.Bots.person(h.name)
 		char.Parent = workspace
 		w.Avatars.fit(char)
 		h.bot = addSurvivor(h, char, nil, at or spot(h, h.me.root.Position, 55, 90))

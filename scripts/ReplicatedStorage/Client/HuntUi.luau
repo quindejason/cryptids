@@ -214,7 +214,7 @@ local function quarry(dt, on)
 	aside.Visible = mark.Enabled and not seen
 	if aside.Visible then
 		local right = at.X > 0
-		aside.Position = UDim2.new(right and 1 or 0, right and -70 or 70, 0.42, 0)
+		aside.Position = UDim2.new(right and 1 or 0, right and -70 or 70, View.touch() and 0.33 or 0.42, 0) -- on a phone above the round buttons
 		asideEye.ImageTransparency, asideWay.TextTransparency = 1 - markShown, 1 - markShown
 		asideWay.Text = right and who.Name .. "  >" or "<  " .. who.Name
 	end

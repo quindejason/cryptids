@@ -20,7 +20,7 @@ Brady, 30 Dec 2026, 11:53 ET: *"make sure they don't make it too hard, it should
 Branch `hunt`, based on `next33`. Not in the shared place, not live. **First release (coordinator, usage is short): the player is El Silbón against a survivor bot.** Playing the survivor and the other four monsters are written but untested: `Config.HuntWait.Sides` and `.Monsters` switch them on.
 
 **Tried in Studio, in a test copy, one player:** a first visit starts by itself after loading (scene in the corn, whistle, black, powers and name on screen, mark on the survivor); the button and its card; a hunt next to a running bot round (bodies and map of the other world lose role and name on this screen, and get them back after); the pull-out 3 s before a round; the tutorial cards after the hunt; about three minutes of bot against bot without one stuck moment or script error.
-**Not tried:** two real players in two hunts at once, a controller, a real phone, streaming on a weak phone.
+**Newest state, tests and open points: [`HANDOFF-BOTS.md`](HANDOFF-BOTS.md).**
 
 **Brady's rules for it:** a sandbox, never too hard. The first hunt teaches; the cards come after it, in the lobby. A real round always comes first, and says so. The opening scene is short and makes you want to play.
 
