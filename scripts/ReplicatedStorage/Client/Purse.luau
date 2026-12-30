@@ -831,7 +831,7 @@ local function thing(look)
 		end
 		local _, size = model:GetBoundingBox()
 		if size.Y > 0.1 then
-			return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
+			return model, CFrame.lookAt(Vector3.new(size.Y * 0.85, size.Y * 0.43, -size.Y * 1.52), Vector3.zero)
 		end
 		look = Looks.Plain
 	end
@@ -839,7 +839,7 @@ local function thing(look)
 	if pieces then
 		HandLamp.wear(pieces, look)
 		lens.Color = look.beam
-		return model, CFrame.lookAt(Vector3.new(1.45, 0.75, -1.6), Vector3.new(0, 0, 0))
+		return model, CFrame.lookAt(Vector3.new(1.75, 0.9, -2.3), Vector3.new(0, 0, -0.22)) -- all of it in the picture, with air around it: the lens is nearer and looks larger
 	end
 	cylinder(model, 1.15, 0.25, 0.2, look.body, look.metal)
 	for _, z in { -0.08, 0.12, 0.32, 0.72 } do
@@ -902,7 +902,7 @@ local function card(look, i)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
+	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox, an earned monster one made the same way (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
 	if own then
 		View.image(picture, own, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
 	elseif look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then

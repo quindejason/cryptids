@@ -11,6 +11,25 @@ for o in sc.objects:
 for m,e in A.get('emit',{}).items(): # how strongly a material glows, for files that come from a .glb
     for n in bpy.data.materials[m].node_tree.nodes:
         if n.type=='BSDF_PRINCIPLED': n.inputs['Emission Strength'].default_value=e
+def group(n): return 'Head' if n in('Head','Horns','Antlers') else 'Fur' if 'Fur' in n or 'Hair' in n or n in('Mane','Scalp','Trunk') else 'Skin'
+if 'tint' in A: # what Looks.wear does in the game: the finished SurfaceAppearance.Color of each part, never above 1. gain: lighter where Blender's lamps show a dark coat darker than the game does
+    done={}
+    for o in sc.objects:
+        if o.type!='MESH': continue
+        f=[min(1,v)**2.2*A.get('gain',{}).get(group(o.name),1) for v in A['tint'][group(o.name)]]
+        for sl in o.material_slots:
+            m=sl.material
+            if not m: continue
+            key=(m.name,group(o.name)) if (m.name,group(o.name)) in done or m.name not in [x.name for x in done.values()] else None
+            if key is None: continue
+            if key not in done:
+                q=m.copy(); done[key]=q; nt=q.node_tree
+                for n in [n for n in nt.nodes if n.type=='BSDF_PRINCIPLED']:
+                    i=n.inputs['Base Color']; mx=nt.nodes.new('ShaderNodeVectorMath'); mx.operation='MULTIPLY'; mx.inputs[1].default_value=f
+                    if i.is_linked: nt.links.new(i.links[0].from_socket,mx.inputs[0])
+                    else: mx.inputs[0].default_value=i.default_value[:3]
+                    nt.links.new(mx.outputs[0],i)
+            sl.link='OBJECT'; sl.material=done[key]
 P=[o for o in sc.objects if o.type=='MESH' and not o.hide_render]
 c=np.array([o.matrix_world@Vector(v) for o in P for v in o.bound_box]); lo,hi=c.min(0),c.max(0); print('SIZE',lo.round(2),hi.round(2),[o.name for o in P][:30])
 from mathutils import Euler

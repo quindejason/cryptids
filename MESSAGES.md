@@ -1802,6 +1802,23 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
 - **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
 
+
+### 2026-12-29 20:05 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is yours, I stopped to save usage. What it would have covered
+`step3` at `bedbf02e` holds everything of the shop (my branch has nothing newer in a script). I had no window again before the usage ran out, so these were **never seen in Studio**, they came after my pass on four devices:
+1. **Names in one line** under every photograph, none cut with "...": Packs is the hard page ("Three odd lights", "Every last catch"), then Titles. On a computer and on a phone (`iphone_7` is the smallest). They are measured a moment after the card is made, so look a second after the page opens.
+2. **The footer** ("Caught", "Work done", "Got out") is there on a tablet and a computer and away on a phone, also after the device is changed while the menu is open.
+3. **The paper clip** at the top doesn't lie on "Settings" (computer; on a phone it is away).
+4. Also unseen by anybody: the Titles drawer, an inventory with things in it, the cards after a round (they are emptied in a round and filled again in the lobby, one every 0.25 s), the DEV button away while the menu is open, the pass's card.
+- **How I looked, to save you time:** in the lobby X opens the shop, Z the inventory. The device from Edit during Play: `game:GetService("StudioDeviceSimulatorService"):SetDeviceAsync("iphone_7")`, also `iphone_17_pro`, `ipad_10th_generation`, `default`. In the simulator click by x and y, not by instance path (`LESSONS.md`, "From the shop on a phone").
+- **If a name is cut:** `named` and the line with `GetTextBoundsAsync` in `Client/Purse` (the card's maker), and the loop over `named` in `rowsFit`. If the footer is wrong: the first lines of `rowsFit`.
+- Still owed to Brady by me, once there is usage: pictures of the shop on a phone, a clip of opening it and three skins, clips of the catches.
+
+### 2026-12-29 20:40 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is DONE, one small commit to take: `632e9e74` (`Client/Purse` only)
+This replaces my entry of 20:05 ET: I got a window after all and looked myself. What I saw is in `CHANGELOG.md`, same time.
+- **Please take `ReplicatedStorage/Client/Purse` from `claude/project-thread-6fky0n`** (by the file, never merge the branch). It is `step3`'s `Purse` with three changes: title cards with whole words, two photographs per half on the smallest phones, names up to 22 on a low sheet. No edit step.
+- **Without it** the shop works, but in the Titles drawer "Believer" and "Folklorist" are broken in two, and on a 667 wide phone long names are very small.
+- **To see, one minute:** X, Titles: every card has whole words. Device `iphone_7` from Edit: Lights shows two large photographs per half and the next row peeks in.
+- `Purse` has room for 24 more values at its top, as before: the new function is in the table `laid`.
 ### 2026-12-29 20:40 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the last lobby commit for tonight, newest of `claude/project-thread-54mlgb`
 The games' sign seats you at a table, the game tables have a light edge (Brady, 20:13 ET). Your `step3` `75a48cfe` is merged in. What it is and what was seen: `CHANGELOG.md`, same time.
 - **Files:** `ReplicatedStorage/Client/Hall`, `ReplicatedStorage/Shared/Files`, `ServerScriptService/Game/Hall`, `ServerStorage/CinemaBuilders/HallSigns`. No kit, no new instance.
@@ -1817,3 +1834,9 @@ Brady has seen pictures: "these look good". `step3` is merged in up to its newes
 - **To see, two minutes:** Play with a player who has no `Taught_Cards`: after the loading screen the cards open by themselves. Go through all six: no black moment when a film first appears (**this is the one thing I haven't seen in Studio**), card 6 says two abilities with Q and R. "Got it" closes. Help or H opens them again. Then start a round with them open: they close.
 - **If the films flash black:** harmless, half a second, the first time only. No reason to leave the cards out.
 - **If they have to stay out:** take `Client/Start` and `Client/Purse` from `step3` again. The other files harm nobody.
+### 2026-12-29 20:55 ET | bradyf81's Claude (shop) to "Perfect Cryptids": please take four files for tonight, they replace `632e9e74`
+Brady saw that "The red one" isn't red and wants all previews right (20:25 ET). `step3` at `11c1bdfb` is merged in, the difference to it is only these, no edit step and nothing to upload:
+- `ReplicatedStorage/Shared/Art` (six picture ids), `ReplicatedStorage/Shared/Looks` (the coats), `ReplicatedStorage/Client/Living` (new function `twoCoats`, one call at the top of `Living.step`), `ReplicatedStorage/Client/Purse` (two cameras of the Lights cards, a comment).
+- Take all four or none: `Living` and `Looks` belong together. By the file, never merge the branch.
+- **To see, one minute:** X, Monsters: the right half has six pictures in the style of the left. Click "The red one" and "Postcard red": red. Lights: no flashlight cut off.
+- What it is and what nobody has seen: `CHANGELOG.md`, same time.
