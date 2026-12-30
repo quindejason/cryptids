@@ -1,5 +1,5 @@
 import re,pickle,numpy as np,math
-s=open('../../scripts/ServerStorage/CinemaBuilders/ClearRooms.luau').read()
+s=open('../../scripts/ServerStorage/CinemaBuilders/ClearSilbon.luau').read()
 L=re.findall(r'\{ "(\w+)", "(\w+)", (-?[\d.]+), (-?[\d.]+)(?:, (-?[\d.]+), (-?[\d.]+), (-?[\d.]+))? \}',s)
 rows=[list(r) for r in pickle.load(open('help.pkl','rb'))]
 def half(r): return np.abs(np.array(r[2][3:]).reshape(3,3))@(np.array(r[3])/2)

@@ -31,7 +31,7 @@ local LIST = {
 		{ "FisherHut", "Stool", -195, -185 }, { "FisherHut", "TableSmall", -204, -185 },
 		-- windows and doors
 		{ "School", "SchoolDesk", 118.2, -27, again = true }, { "School", "SchoolDesk", 118.2, -20.5, 119.7, -21.6, 0, again = true }, { "School", "SchoolDesk", 118.2, -14, 119.7, -12.9, 0, again = true },
-		{ "School", "MapChart", 121.3, -9.4, by = { 0, -3.5 } }, { "RanchHand", "Table", 22.4, 76, 22.4, 74.7, 0, again = true }, { "Chapel", "TableSmall", -131.8, -38 },
+		{ "School", "MapChart", 121.3, -9.4, by = { 0, -12.2 } }, { "RanchHand", "Table", 22.4, 76, 22.4, 74.7, 0, again = true }, { "Chapel", "TableSmall", -131.8, -38 },
 		-- gaps in the houses: the teacher's desk with its chest away from the board, the pews up to the wall, the trunk away from the desk, a chair away from the bar
 		{ "School", "TeacherDesk", 110, -32.2, by = { 0, 1.2 } }, { "Props", "Box7", by = { 0, 1.2 } }, { "Ranch", "Trunk", -229.4, 31, by = { -1.9, 0 } }, { "Props", "Box11", by = { -1.9, 0 } }, { "Ranch", "TeacherDesk", -224.6, 26.6, by = { 0, -0.7 } }, { "Props", "Box12", by = { 0, -0.7 } },
 		{ "Chapel", "Pew", -115.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -104.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -115.4, -29.5, by = { 0, -0.85 } }, { "Chapel", "Pew", -104.4, -29.5, by = { 0, -0.85 } },
