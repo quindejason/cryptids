@@ -11,3 +11,4 @@
 | `tally_test.py` | Tests the funnels (`Game/Tally`, `plan/NUMBERS.md`) outside Studio: people who come, play, buy and leave. Needs `luau` |
 | `idle_test.py` | Plays the clock that takes out whoever is away from the screen (`Game/Idle`) outside Studio. Needs `luau` |
 | `balance_test.py` | Saves numbers for the whole game (`Game/Everywhere`, F2 > Balance) on make-believe servers with one data store: lost messages, a store that is down, rubbish in it, a new publish. Needs `luau` |
+| `flare_test.py` | Throws the flare (`Client/FlareThrow`) outside Studio: late answer, none, a miss, two in a row, a slow phone. Writes the rows for `art/source/survivor/flare_view.py`. Needs `luau` |

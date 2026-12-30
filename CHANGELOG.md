@@ -2816,6 +2816,19 @@ Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in
 - **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
 - **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
 - **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
+### 2026-12-29 23:34 ET | bradyf81's Claude (flare throw) | branch `claude/project-thread-67rmey`: survivors throw the flare
+Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animation for the flare". For the update after tonight's.
+- **Before:** the flare went off at once, nothing left the hand. **Now:** the arm goes back, the flare lights, the arm whips, the flare flies and bursts at the monster. Over running legs too, bots as well, with the right hand if the left one carries something. How: `method/survivor-moves.md`.
+- **No rule changed:** use, range and stun are decided at the press as before. The flash is seen about 0.16 s later than before.
+- **Files:** `Client/FlareThrow` (new), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. No edit step, no upload.
+- **Seen:** pictures in Blender from four sides and from the thrower's eyes, over standing and sprinting legs; `tools/flare_test.py` 13 of 13 (late answer, no answer, miss, two in a row, monster gone, 12 pictures a second). The scripts compile.
+- **NOT seen:** anything in Roblox Studio, a phone, two real players, a hit in the middle of the throw.
+- **Known:** the flare film on the cards shows the old burst without a throw.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) | the throw seen in Studio, two things put right
+- **Seen on Krampus's map in a test copy:** your own throw standing, with a present, and sprinting; bots from the side, walking and standing, with and without a present; hit in the middle (the arm lets go, no error). The use, stun and hint worked as before. No script errors on either side.
+- **Put right:** the tail behind the flare looked like a plank in your own view, now thin; who holds something in both arms now really throws with the right one (`Client/Gait`).
+- **NOT seen:** a phone, two real players, the other maps, R6 (the game uses R15).
 ### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
 **"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
 - **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
