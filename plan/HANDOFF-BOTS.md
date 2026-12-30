@@ -46,11 +46,16 @@ Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a
 - About four minutes of bot against bot: a catch, the next survivor, all four lessons to the end, no stuck moment, no script error.
 - A hunt beside a running bot round: the other world's bodies lose role and map on this screen and get them back. The server keeps 60 frames a second.
 - Being taken out 3 s before a round, and playing that round. Somebody who joins right before a round goes into the round.
+- Leaving while it loads, in the scene and in the hunt; the tutorial cards come after it.
+- Two hunts at once beside a running bot round, the second with a stand-in for its player: 50 s, two bodies each that never got mixed up, one caught and replaced, 60 frames a second, longest pause 27 ms.
+- Studio's small phone (iPhone 7): scene, buttons, marks. The game is landscape only.
+
+**Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
-1. The opening scene: the face is free of leaves now, and after it you look at the corn. See it once more, on a small phone too.
-2. Two hunts at once beside a running round. Studio with one player can't show that: Test > Server & Clients.
-3. Leaving early; pictures on a phone, upright and sideways; a controller.
+1. Brady's word on the clip of 30 Dec (is the survivor hidden deep enough in the corn?).
+2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
+3. A controller: the card, the button and Skip.
 4. Then onto whatever is live by then. It overlaps with `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`. The version of the noise and spectating thread goes first.
 5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
 
