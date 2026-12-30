@@ -24,7 +24,7 @@ local Ending = { on = false }
 local V3 = Vector3.new
 local AT = V3(0, -62, 30) -- the floor under the bay, right under the lobby. Far away from it everything stayed black: Studio showed that light needs about two seconds after a jump of the camera (30 Dec 2026)
 local ORDER = { "Wendigo", "Krampus", "Yeti", "Double", "Bigfoot", "ElSilbon" } -- the one they know comes last
-local FIRST, SHUT = 1.7, 0.16 -- the first lamp; how long it is black before the next one
+local FIRST, SHUT = 2.6, 0.16 -- the first lamp; how long it is black before the next one
 local LONGS = { 0.95, 0.66, 0.5, 0.4, 0.34 } -- how long each lamp burns, and the last one
 local LAST = 0.95
 local rows, TITLE, LOBBY, LONG = {}, 0, 0, 0 -- who, from when, how long; the name hits; the lobby comes up behind it; over
@@ -88,6 +88,13 @@ local function build()
 		p.Transparency = 1
 	end
 	bay.Plate.Gui.Enabled = false
+	for _, name in { "Post", "Strut", "Brace", "Pipe" } do -- the frame towards the next bay, and there is none
+		for _, p in bay:GetChildren() do
+			if p.Name == name then
+				p:Destroy()
+			end
+		end
+	end
 	bay.Parent = room
 	Reel.lamp({ back = bay.Back.Gui, spot = bay.Lamp.Spot, halo = bay.Lamp.Halo, lamp = bay.Lamp, beams = {} }, 1, true) -- the light stands behind them, so they are black shapes
 	-- the lamp far above, its light in the damp air, and the round spot on the floor
@@ -97,9 +104,9 @@ local function build()
 	local a = View.make("Attachment", { Position = V3(0, 0, 0) }, lamp)
 	local b = View.make("Attachment", {}, lamp)
 	b.WorldPosition = AT + V3(0, 0.5, 0)
-	for i = 1, 2 do
-		View.make("Beam", { Attachment0 = a, Attachment1 = b, Width0 = 0.8 * i, Width1 = 7 + 5 * i, FaceCamera = true, Segments = 1, LightEmission = 1, LightInfluence = 0, Texture = "", ZOffset = -4, Color = ColorSequence.new(Color3.fromRGB(190, 212, 236)),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.78), NumberSequenceKeypoint.new(0.6, 0.92), NumberSequenceKeypoint.new(1, 1) }) }, lamp)
+	for i = 1, 7 do -- laid over each other, so that it has no hard edge
+		View.make("Beam", { Attachment0 = a, Attachment1 = b, Width0 = 0.35 * i, Width1 = 2 + 2.1 * i, FaceCamera = true, Segments = 1, LightEmission = 1, LightInfluence = 0, Texture = "", ZOffset = -4, Color = ColorSequence.new(Color3.fromRGB(190, 212, 236)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.93), NumberSequenceKeypoint.new(0.6, 0.975), NumberSequenceKeypoint.new(1, 1) }) }, lamp)
 	end
 	for _, w in rows do
 		local b_ = Looks.body(w[1])

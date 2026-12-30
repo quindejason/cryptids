@@ -372,8 +372,8 @@ local function leave(char, dt, prey)
 		shot.turn0 = shot.turn0 or turned
 		turned = shot.turn0:Lerp(CFrame.fromOrientation(math.rad(-26), select(2, shot.turn0:ToOrientation()) + (still and 0 or math.rad(16) * shot.side), 0), k)
 	end
-	local want = prey and 9 * smooth(t / 0.9) + (still and 0 or 13 * k) or shot.start + (still and 0 or 17 * k)
-	shot.room = math.min(shot.room + 14 * dt, want, math.max(prey and 0 or 3.5, free(shot.mid, turned.ZVector, want + 1) - 0.5))
+	local want = prey and 9 * smooth(t / 0.9) + (still and 0 or 13 * k) or shot.start + (still and 0 or 27 * k)
+	shot.room = math.min(shot.room + 18 * dt, want, math.max(prey and 0 or 3.5, free(shot.mid, turned.ZVector, want + 1) - 0.5))
 	local at = shot.mid + turned.ZVector * shot.room
 	if prey then
 		local out = smooth(t / 0.9)

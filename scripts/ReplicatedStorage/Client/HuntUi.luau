@@ -454,6 +454,7 @@ function HuntUi.step(dt)
 			end
 		end
 		lessonCap.Visible = c[5] ~= nil and not View.touch()
+		lessonLine.Size = UDim2.new(1, lessonCap.Visible and -170 or -106, 0, 44) -- the key stands at the right
 		if lessonCap.Visible then
 			setLessonKey(bound(c[5]) or Enum.KeyCode.Unknown)
 		end

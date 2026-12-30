@@ -44,7 +44,7 @@ return function(h, lazy)
 			if l == "Now" and not lazy and now - turned > 1 then
 				h.kit.charms:use(a)
 			elseif l == "Run" or l == "Out" then
-				legs:go(goal or h.arena.at, true)
+				legs:go(goal or h.school.out + ((h.arena.at - h.school.out) * Vector3.new(1, 0, 1) + Vector3.new(0.1, 0, 0)).Unit * 45, true)
 			else
 				legs:halt()
 			end
@@ -60,7 +60,7 @@ return function(h, lazy)
 			end
 		elseif l == "Low" then
 			w.Actors.crouch(a, true)
-			legs:go(h.arena.at)
+			legs:go(h.arena.at + Vector3.new(30, 0, 30))
 		elseif l == "Work" then
 			w.Actors.crouch(a, false)
 			legs:go(goal)

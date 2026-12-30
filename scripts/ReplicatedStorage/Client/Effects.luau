@@ -449,7 +449,7 @@ function On.Killed(victim, name)
 		task.delay(0.8, boast, at)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
-	if not mine(victim) then
+	if not mine(victim) and not View.State:GetAttribute("First") then -- in the tutorial it stood right over him while the camera drew back
 		Hud.announce(name .. " is missing")
 	end
 end
