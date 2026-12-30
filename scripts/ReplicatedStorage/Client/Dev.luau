@@ -1,6 +1,6 @@
 --[[ The developers' menu: F2 opens and closes it. On a phone there is a small DEV button at the top.
      Only for whoever the server marked as a developer (ServerScriptService/Game/Dev, which also checks every request).
-     Five pages: the next round, this round, the numbers of a chase (Shared/Balance, and for the whole game Game/Everywhere), how the rounds ended (Game/Tally), and looking around. What only changes your own screen is done here
+     Six pages: the next round, this round, every look of the shop to try on, the numbers of a chase (Shared/Balance, and for the whole game Game/Everywhere), how the rounds ended (Game/Tally), and looking around. What only changes your own screen is done here
      (free camera, bright, names through walls, no words), everything else is asked from the server.
      View.menu = true while it is open: then the mouse is free, and keys don't reach the game. View.free = true: the camera flies alone. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Balance = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Balance"))
 local Weather = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Weather"))
+local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local State, Config = View.State, View.Config
 
 local Dev = {}
@@ -255,6 +256,79 @@ local function thisRound(p)
 	buttons("GO TO", 5, { { "Next goal", 105, "Go", "Goal" }, { "Next thing", 105, "Go", "Item" }, { "Monster", 105, "Go", "Monster" }, { "Next person", 110, "Go", "Person" }, { "The start", 105, "Go", "Start" } })
 	View.small(p, 14, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
 		Text = "Do this part for us: the real mission runs, only without the walking. Everything is ready: no waiting for sprint, flare, attack and ability." })
+end
+
+-- Every look there is, bought or not (Brady, 29 Dec 2026: "can i get all cosmetics for free so i can test them in game"). Borrowed from the server
+-- (Game/Purse.try): nothing is owned, paid or saved, and the shop doesn't know about it. The big button starts a round in which you can see the last one
+local function cosmetics(p)
+	p.UIListLayout.Padding = UDim.new(0, 10)
+	local last -- the look that was pressed last
+	local function on(look)
+		return table.find(string.split(player:GetAttribute("DevLooks") or "", " "), look.Key) ~= nil
+	end
+	local function put(r, look)
+		local b = choice(r, look.Name, 99, function()
+			return on(look)
+		end, function()
+			last = look
+			ask("Look", look.Key)
+			refresh()
+		end, 36)
+		b.TextSize = 14
+	end
+	local r = row(p, "MONSTERS", 1)
+	local coats, seen = {}, {} -- one column for each monster
+	for _, look in Looks.list do
+		if look.For then
+			if not coats[look.For] then
+				coats[look.For] = {}
+				table.insert(seen, look.For)
+			end
+			table.insert(coats[look.For], look)
+		end
+	end
+	for _, id in seen do
+		View.small(r, 14, { Size = UDim2.fromOffset(99, 18), Text = Config.Cryptids[id].Name, TextTransparency = 0.35, TextWrapped = false })
+	end
+	for i = 1, 2 do
+		for _, id in seen do
+			if coats[id][i] then
+				put(r, coats[id][i])
+			end
+		end
+	end
+	for i, o in { { "Lights", "LIGHTS" }, { "Catches", "AT A CATCH" }, { "Titles", "TITLES" } } do
+		r = row(p, o[2], 1 + i)
+		for _, look in Looks.list do
+			if look.Kind == o[1] then
+				put(r, look)
+			end
+		end
+	end
+	r = row(p, "", 5)
+	local go = button(r, "", 306, function()
+		local role = last and last.Kind == "Lights" and "Survivor" or "Cryptid"
+		ask("Set", "TestWatch", nil)
+		ask("Set", "TestRole", role)
+		if last and last.For then
+			ask("Set", "TestCryptid", last.For)
+		end
+		ask("Start")
+		Dev.toggle(false)
+	end, 42)
+	mark(go, true)
+	table.insert(refreshers, function()
+		go.Text = last and last.For and "PLAY " .. string.gsub(string.upper(Config.Cryptids[last.For].Name), "ó", "Ó") .. " NOW" or last and last.Kind == "Lights" and "PLAY A SURVIVOR NOW" or "PLAY THE MONSTER NOW"
+	end)
+	button(r, "Show me a kill", 140, function()
+		ask("Kill")
+		Dev.toggle(false)
+	end, 42)
+	button(r, "Back to my own", 140, function()
+		ask("Look")
+	end, 42)
+	View.small(p, 14, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 36), TextXAlignment = Left, TextTransparency = 0.4,
+		Text = "Press to wear, press again to take off. Only borrowed: nothing is bought or saved, and it is gone when you leave. Lights and catches change at once, a monster's coat in the next round. The others see your title in the lobby." })
 end
 
 -- The numbers of a chase. At the left whose, at the right one line for each: drag the slider, press - and +, or type the number. That tries it on this server only (orange). The button at the
@@ -672,10 +746,10 @@ local function build()
 			mark(tabs[k], k == now)
 		end
 	end
-	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Balance", balance }, { "Results", rounds }, { "Look around", look } } do
+	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Cosmetics", cosmetics }, { "Balance", balance }, { "Results", rounds }, { "Look around", look } } do
 		pages[i] = page(panel)
 		o[2](pages[i])
-		tabs[i] = button(bar, o[1], 140, function()
+		tabs[i] = button(bar, o[1], 120, function()
 			show(i)
 		end)
 	end
@@ -883,6 +957,7 @@ task.spawn(function()
 	remote:GetAttributeChangedSignal("Values"):Connect(values)
 	player:GetAttributeChangedSignal("DevGod"):Connect(refresh)
 	player:GetAttributeChangedSignal("DevReady"):Connect(refresh)
+	player:GetAttributeChangedSignal("DevLooks"):Connect(refresh)
 	remote.OnClientEvent:Connect(function(kind, text, at, touch)
 		if kind == "Say" then
 			say(text)

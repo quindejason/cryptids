@@ -55,6 +55,8 @@ def scenes():
     'carry': [(1, 0), (1.4, 0, 0, 0, a(Carrying='Bone', LightOn=True)), (2.4, 9.7, 0, 0, a(Carrying='Bone', LightOn=True)), (1.4, 0, 0, 0, a(Carrying='Bone', LightOn=True))],
     'tired': [(1.6, 19.5, 0, 0, a(Stamina=.3)), (1.6, 13.5, 0, 0, a(Stamina=0)), (4, 0, 0, 0, a(Stamina=.1)), (3, 0, 0, 0, a(Stamina=.9))],
     'throw': [(1, 0, 0, 0, a(LightOn=True)), (1.5, 0, 0, 0, a(LightOn=True, Using=True)), (.8, 10.5, 0, 0, a(LightOn=True)), (1.5, 10.5, 0, 0, a(LightOn=True, Using=True)), (1, 0, 0, 0, a(LightOn=True))],
+    'flare': [(.8, 0, 0, 0, a(LightOn=True)), (1.2, 0, 0, 0, a(LightOn=True, Flare=1)), (.9, 10.5, 0, 0, a(LightOn=True)), (1.2, 10.5, 0, 0, a(LightOn=True, Flare=1)), (.9, 19.5, 0, 0, a(LightOn=True)), (1.2, 19.5, 0, 0, a(LightOn=True, Flare=1)), (.6, 0)],
+    'flare2': [(.6, 0), (1.2, 0, 0, 0, a(Flare=1)), (.6, 0, 0, 0, a(Carrying='Bone', LightOn=True)), (1.2, 0, 0, 0, a(Carrying='Bone', LightOn=True, Flare=2)), (1.2, 10.5, 180, 0, a(LightOn=True, Flare=3)), (1.2, 6.5, 0, 0, a(Crouch=True, Flare=1)), (.8, 0)],
     'idle': [(20, 0)],
     'work1': [(.6, 0)] + [x for w in ('Dig', 'Turn', 'Pull', 'Hands') for x in ((3, 0, 0, 0, a(Working=w)), (.8, 0))],
     'work2': [(.6, 0)] + [x for w in ('Push', 'Paint', 'Strike', 'Shovel') for x in ((3, 0, 0, 0, a(Working=w)), (.8, 0))],
@@ -83,6 +85,11 @@ def run(name, G=None, dt=1 / FPS):
         ex = dict(ex); at = ex.pop('At', None); va = ex.pop('Vault', None); lies = ex.pop('Lies', None); wantp = ex.pop('Pitch', 0)
         if at: pos = pos + f(*at)
         for k in ('Sprinting', 'Crouch', 'Hurt', 'LightOn', 'Carrying', 'Working', 'Using', 'Hiding', 'VaultFor'): c.SetAttribute(k, ex.get(k))
+        fl = ex.get('Flare'); f0 = Clock.now  # 1 thrown, 2 with the right hand, 3 the arm waits 0.25 s for the server. Client/FlareThrow
+        def flare(*_, f0=f0, fl=fl):
+            t = Clock.now - f0; t = (min(t, .09) if t < .34 else t - .25) if fl == 3 else t
+            return Multi((t, fl == 2)) if fl and t < .8 else Multi((None,))
+        Gait['flare'] = flare
         c.SetAttribute('Stamina', ex.get('Stamina', 1)); frm = pos + f(0, tall, 0)
         if va: c.SetAttribute('VaultAt', Clock.now); c.SetAttribute('VaultFor', sec)
         for n in range(round(sec / dt)):

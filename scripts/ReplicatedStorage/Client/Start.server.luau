@@ -14,6 +14,7 @@ local Burrow = require(Client:WaitForChild("Burrow"))
 local Calls = require(Client:WaitForChild("Calls"))
 local Chain = require(Client:WaitForChild("Chain"))
 local Charms = require(Client:WaitForChild("Charms"))
+local FlareThrow = require(Client:WaitForChild("FlareThrow"))
 local Breath = require(Client:WaitForChild("Breath"))
 local Chill = require(Client:WaitForChild("Chill"))
 local Controls = require(Client:WaitForChild("Controls"))
@@ -58,6 +59,7 @@ require(Client:WaitForChild("Alive"))
 require(Client:WaitForChild("Scent"))
 local Teach = require(Client:WaitForChild("Teach"))
 local Cards = require(Client:WaitForChild("Cards"))
+require(Client:WaitForChild("Staff"))
 local Truck = require(Client:WaitForChild("Truck"))
 local Vault = require(Client:WaitForChild("Vault"))
 local Usable = require(Client:WaitForChild("Usable"))
@@ -109,10 +111,11 @@ local function hands(dt)
 		local rock = math.min(speed / 16, 1) * 0.06
 		local far = 2.1 + size.Magnitude * 0.5
 		local turn = size.X < size.Z * 0.5 and 78 or 28 -- a wheel shows its side, not its edge
-		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame
+		local dip = FlareThrow.dips() -- that hand throws a flare
+		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame * CFrame.new(0, -0.9 * far * dip, 0)
 			* CFrame.new(-0.43 * far + math.sin(stride) * rock, -0.33 * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
 			* CFrame.Angles(0, math.rad(turn), math.sin(stride) * rock * 0.5) * middle
-		do -- your left hand is under it
+		if dip == 0 then -- your left hand is under it
 			local low = math.max(-0.33 * far - size.Y, -0.6 * far)
 			local eye = workspace.CurrentCamera.CFrame
 			Arms.put("Left", (eye * CFrame.new(-0.43 * far + math.sin(stride) * rock, low - math.abs(math.cos(stride)) * rock, -far * 0.97)).Position, (eye * CFrame.new(-0.95 * far, -1.5 * far, -0.2 * far)).Position, 0.24 * far)
@@ -192,6 +195,7 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Chain.step(dt)
 	Naughty.step(dt)
 	Charms.step()
+	FlareThrow.step(dt)
 	Helpers.step(dt)
 	Held.step(dt)
 end)

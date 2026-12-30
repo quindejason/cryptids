@@ -68,13 +68,13 @@ end
 
 -- Cloth, a hand on wood, feet on the other side. How far it carries is the price of the fast way.
 function Vault.sound(root, kind, own, char) -- char: somebody else climbs. The monster reads it with the thud
-	local far, loud = View.ear(V.Heard[kind], not own and root or nil), kind == "Slow" and 0.35 or (kind == "Medium" or kind == "Tired") and 0.75 or 1
+	local far, loud = View.ear(V.Heard[kind], not own and root or nil, kind == "Slow"), kind == "Slow" and 0.35 or (kind == "Medium" or kind == "Tired") and 0.75 or 1
 	if own then
 		Sounds.play("Swing", 0.3 * loud, 0.9)
 		task.delay(0.08, Sounds.play, "LogDrop", 0.35 * loud, 1.25)
 	else
 		Sounds.at("Swing", root, 0.5 * loud, View.role() == "Survivor" and math.min(far, View.Config.Noise.Level.Around) or far)
-		task.delay(0.08, Cues.noise, "LogDrop", root, char and View.Config.Noise.Climb[1], far, { volume = loud, speed = 1.25, key = char, work = true })
+		task.delay(0.08, Cues.noise, "LogDrop", root, char and View.Config.Noise.Climb[1], far, { volume = loud, speed = 1.25, key = char, work = true, quiet = kind == "Slow" })
 	end
 end
 

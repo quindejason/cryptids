@@ -17,6 +17,10 @@ def wanted():
         m = re.search(r'Name = "([^"]+)".*Robux = (\d+), Id = (\d+)', line)
         if m:
             yield OTHER.get(m[1], m[1]), int(m[2]), int(m[3])
+    names = dict(re.findall(r'^\t(\w+) = \{ Name = "([^"]+)".*Of = \{', looks, re.M))
+    for pack, less in re.findall(r"^Looks\.Packs\.(\w+)\.Less = (.+)$", looks, re.M):  # the packs for whoever has some of it already
+        for many, price, i in re.findall(r"\[(\d)\] = \{ Robux = (\d+), Id = (\d+) \}", less):
+            yield f"{names[pack]}, the other {many}", int(price), int(i)
     config = open(os.path.join(SHARED, "Config.luau"), encoding="utf-8").read()
     steps = re.findall(r"\{ Id = (\d+), Price = (\d+), Times", config)
     for n, (i, price) in enumerate(steps, 1):
@@ -55,7 +59,7 @@ def pictures():  # what the shop's cards show (Art.Sold) has to be the picture o
     out = {}
     for line in looks.splitlines():
         m, k = re.search(r"Robux = \d+, Id = (\d+)", line), re.search(r'Key = "(\w+)"|^\t(\w+) = \{', line)
-        if m:
+        if m and k:
             out[int(m[1])] = int(sold.get(k[1] or k[2], 0))
     return out
 
@@ -64,7 +68,7 @@ bad, seen = 0, set()
 print(f"{'product':22}{'id':>12}{'code':>6}{'Roblox':>8}  sale  icon")
 for name, price, i in [*wanted(), *passes()]:
     if i == 0:
-        print(f"{name:22}{'none':>12}"); bad += 1; continue
+        print(f"{name:22}{'not made yet':>18}"); bad += "--onsale" in sys.argv; continue
     d = ask(i)
     sale, there = bool(d.get("IsForSale")), d.get("PriceInRobux")
     wrong = []

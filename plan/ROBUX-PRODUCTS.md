@@ -26,11 +26,17 @@
 | All six monsters | 3755025094 | 799 | **on** | since 29 Dec, 17:50 ET |
 | Three odd lights | 3755025433 | 449 | **on** | since 29 Dec, 17:50 ET |
 | Every last moment | 3755025683 | 349 | **on** | since 29 Dec, 17:50 ET |
+| All six monsters, the other 5 | 3755890409 | 669 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| All six monsters, the other 4 | 3755891338 | 535 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| All six monsters, the other 3 | 3755891538 | 399 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| All six monsters, the other 2 | 3755891869 | 269 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| Three odd lights, the other 2 | 3755892119 | 299 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| Every last moment, the other 2 | 3755892354 | 235 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
 | Pick your monster (a **pass**) | 2134501775 | 299 (our price) | **on** | since 29 Dec, 17:50 ET |
 | Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
 | Boost Odds (the old one) | 3752773449 | 29 | off | since 29 Dec, 17:50 ET. No server since version 683 offers it. Never delete it |
 | 2x Odds (a pass) | 2133730767 | 399 | off | never again (Brady, 28 Dec) |
-| Private server | | 99 a month | **on** | stays |
+| Private server | | 99 a month | **on** | stays. Admins of Animatronic Co. get one for free (`Game/Staff`, not live yet) |
 
 **Since version 744 (29 Dec, 22:09 ET) the shop hides whatever belongs to a monster that isn't in `Config.Ready`,** and every pack with such a thing in it. In 744 that was Bigfoot: "The white one" (199), "Old grey" (250 Evidence) and "All six monsters" (799). Since version 749 (29 Dec, about 23:50 ET) he is back in the draw and they are in the shop again.
 

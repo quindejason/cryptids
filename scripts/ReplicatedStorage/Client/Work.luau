@@ -2,7 +2,7 @@
      Your view stays your own (Brady, 27 Dec 2026: "way simpler and less like immersive, so the player can still be aware of their surroundings").
      No camera, no hands and no tools in front of your eyes: only the thing itself changes, and your body turns to it.
      One press on the prompt begins it, for every job. From then on it goes on by itself, very slowly, and Client/Beat speeds it up: press when the mark is in the light, and each one that is met does a piece of the work. E, B, the round
-     X on a phone, or walking away ends it, and what is done stays done (Brady, 28 Dec 2026). Work.show(part, name) begins it, Work.show(nil) ends it, both from the server.
+     X on a phone, or walking away ends it, never a check, and what is done stays done (Brady, 28 Dec 2026). Work.show(part, name) begins it, Work.show(nil) ends it, both from the server.
      The server writes on the thing: Work = 0 to 1, Job = its name, WorkFrom = the side they stand on, and the tag Worked. All that moves here follows
      from that, so nothing can get stuck on one screen. On whoever works: Working = the pose (Client/Bodies), WorkAt = what they face.
      View.tapping = what you are at: no prompts meanwhile. ]]
@@ -495,22 +495,52 @@ local function over()
 		now, View.tapping, View.workedAt = nil, nil, os.clock()
 	end
 end
-local function stop()
+local function stop(why) -- why: for the numbers (Game/Kit, WHY)
 	if now then
 		local far = math.floor(now.far * 100)
 		over()
-		Action:FireServer("Work", "stop")
+		Action:FireServer("Work", "stop", why)
 		if far > 0 then
 			Beat.flash(far .. "% SAVED") -- they, or whoever comes next, go on from there
 		end
 	end
 end
 Work.stop = stop
+local keyed -- the key that was pressed for a check instead
 UserInputService.InputBegan:Connect(function(input)
 	if now and os.clock() - now.from > 0.4 and not UserInputService:GetFocusedTextBox() and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.ButtonX) then
-		stop()
+		if Beat.due() then
+			keyed = input.KeyCode
+			Beat.key(true)
+		elseif not View.menu then
+			stop("Key")
+		end
 	end
 end)
+UserInputService.InputEnded:Connect(function(input)
+	if keyed and input.KeyCode == keyed then
+		keyed = nil
+		Beat.key(false)
+	end
+end)
+
+-- Only somebody who walks away leaves it (Brady, 30 Dec 2026: a friend was thrown out at every check). Not a key that was touched, nor one that was still down when they began, nor who
+-- pushes against the thing itself. Once they are OFF studs further from it than they were they have left it, whatever they hold.
+-- from: how long they have to push, hard: how far a stick has to go (a worn one says up to about 0.3 by itself), dt: a picture that stood still is no long push
+local PUSH, HARD, OFF = 0.35, 0.5, 4
+local function leaves(w, dt, move, way) -- way: from them to the thing, on the ground
+	local far = way.Magnitude
+	w.near = math.min(w.near or far, far)
+	if move.Magnitude < HARD then
+		w.free, w.walked = true, 0
+		return false
+	elseif far > w.near + OFF then
+		return true
+	end
+	local into = far > 0.5 and move:Dot(way) / (move.Magnitude * far) > 0.5
+	w.walked = w.free and not into and (w.walked or 0) + math.min(dt, 0.1) or 0
+	return w.walked > PUSH
+end
 
 function Work.show(part, name)
 	if not part then
@@ -541,7 +571,9 @@ function Work.show(part, name)
 	end
 	w.spent = s
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, ready = function()
+	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, y = 0.76, pace = job.final and T.Pace[w.at], quit = function()
+		stop("Button")
+	end, ready = function()
 		return w.next ~= nil and w.far >= w.next
 	end, press = function(grade, late) -- nil: missed, late: let go by
 		if now ~= w then
@@ -671,7 +703,7 @@ local function pumped(dt)
 	end
 end
 
-local walked, turned, yaw = 0, nil, nil
+local turned, yaw = nil, nil
 function Work.step(dt)
 	pumped(dt)
 	for char in laid do
@@ -711,12 +743,11 @@ function Work.step(dt)
 	if not w then
 		return
 	end
-	if not hum or not View.playing() or View.menu or char:GetAttribute("BeingKilled") or not w.part:IsDescendantOf(workspace) then
-		return stop()
+	if not hum or not View.playing() or char:GetAttribute("BeingKilled") or not w.part:IsDescendantOf(workspace) then
+		return stop("Gone")
 	end
-	walked = hum.MoveDirection.Magnitude > 0.3 and os.clock() - w.from > 0.45 and walked + dt or 0
-	if walked > 0.2 then
-		return stop()
+	if leaves(w, dt, hum.MoveDirection * V3(1, 0, 1), (w.part.Position - root.Position) * V3(1, 0, 1)) then
+		return stop("Walked")
 	end
 	far(w, char)
 end

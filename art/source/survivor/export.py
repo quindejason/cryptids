@@ -1,5 +1,5 @@
 """The moves for the game:  blender -b --factory-startup --python export.py -- REPO   writes scripts/ReplicatedStorage/Cinema/Acts/<Set>.luau, one script for each set in clips.SETS.
-A move is 30 pictures a second (a stride 32 pictures), 40 numbers each, two bytes a number, as text. Shared/Acts reads it."""
+A move is 30 pictures a second (fps = something else for a very fast one, a stride 32 pictures), 40 numbers each, two bytes a number, as text. Shared/Acts reads it."""
 import sys, os, base64
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +20,7 @@ def frame(P, clip, t):
 
 
 def bake(clip):
-    n = 32 if clip.get("stride") else max(2, int(round(clip["long"] * FPS)))
+    n = 32 if clip.get("stride") else max(2, int(round(clip["long"] * clip.get("fps", FPS))))
     rows = []
     for i in range(n if clip.get("loop") else n + 1):
         t = clip["long"] * i / n
