@@ -10,7 +10,9 @@
      A thing up to 4.5 studs wide that goes on for more than two, a stove or a signal fire: a box as wide as the solid one below it, up to where the drawn thing ends.
      Anything wider: little boxes only where something is drawn above the solid one, so the free part of a log can be climbed as before.
      What is still in the way of a climb after that, a slope or a corner: one box over just the bit of it that a body would go through.
-     A second time it takes its own boxes away first. ]]
+     Every box stands beside the drawn thing, with the same number (attribute Unit), so it drives off with the truck and goes when the jam is blasted. Hiding places
+     (Props.Hide..) stay as they are: Game/Hides guards them.
+     A second time it takes its own boxes away first (attribute Pipe). ]]
 local ServerStorage = game:GetService("ServerStorage")
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local TALL = 8.5 -- over the floor: as high as a monster that stoops
@@ -18,33 +20,48 @@ local SMALL, RISE = 4.5, 2
 local CELL = 0.7
 
 return function(map, dry)
-	local scenery = map.Scenery
-	local old = scenery:FindFirstChild("Pipes")
-	if old then
-		old:Destroy()
+	local function clear()
+		for _, d in map:GetDescendants() do
+			if d:GetAttribute("Pipe") then
+				d:Destroy()
+			end
+		end
+		if map.Scenery:FindFirstChild("Pipes") then -- the first try
+			map.Scenery.Pipes:Destroy()
+		end
 	end
+	clear()
 	local Room = require(ServerStorage.DevTools.VaultRoom:Clone())
 	local P = require(ServerStorage.DevTools.PlayAudit:Clone())
 	local before = Room.run(map)
-	local folder = Instance.new("Folder")
-	folder.Name = "Pipes"
 	local down = RaycastParams.new()
 	down.FilterType, down.RespectCanCollide, down.IgnoreWater = Enum.RaycastFilterType.Include, true, true
 	down.FilterDescendantsInstances = { map, workspace.Terrain }
-	local made = {}
-	local function box(cf, size, of)
+	local made, new = {}, {}
+	local function box(cf, size, drawn)
 		local p = Instance.new("Part")
 		p.Name, p.Size, p.CFrame = "Solid", size, cf
 		p.Anchored, p.Transparency, p.CastShadow, p.CanTouch, p.Material = true, 1, false, false, Enum.Material.Metal
-		p:SetAttribute("Of", of)
-		p.Parent = folder
-		made[of] = (made[of] or 0) + 1
+		p:SetAttribute("Pipe", true)
+		p:SetAttribute("Unit", drawn:GetAttribute("Unit"))
+		table.insert(new, { p, drawn.Parent })
+		made[drawn.Name] = (made[drawn.Name] or 0) + 1
+	end
+	local function up()
+		for _, n in new do
+			n[1].Parent = n[2]
+		end
+		table.clear(new)
+		task.wait(0.2)
+	end
+	local function hides(part)
+		return part.Parent.Name:find("^Hide%d") ~= nil
 	end
 
 	local whole, cells, tris = {}, {}, {}
 	for i, f in Room.found do
 		local part = f.part
-		if f.what ~= "clip" then
+		if f.what ~= "clip" or hides(part) then
 			continue
 		end
 		tris[part] = tris[part] or P.world({ part })
@@ -61,7 +78,7 @@ return function(map, dry)
 		if s and s ~= workspace.Terrain and s.ClassName == "Part" and s.Transparency > 0.9 and math.max(s.Size.X, s.Size.Z) <= SMALL and ends - top > RISE and math.abs(s.CFrame.UpVector.Y) > 0.99 then
 			local w = whole[s]
 			if not w then
-				w = { ends = ends, of = part.Name }
+				w = { ends = ends, of = part }
 				whole[s] = w
 			end
 			w.ends = math.max(w.ends, ends)
@@ -150,24 +167,23 @@ return function(map, dry)
 		end
 		for _, b in boxes do
 			local at = mine.cf * Vector3.new((b.x0 + b.x1 + 1) / 2 * CELL, 0, (b.z0 + b.z1 + 1) / 2 * CELL)
-			box(mine.cf.Rotation + at * FLAT + UP * (b.from + b.hi) / 2, Vector3.new((b.x1 - b.x0 + 1) * CELL, b.hi - b.from, (b.z1 - b.z0 + 1) * CELL), part.Name)
+			box(mine.cf.Rotation + at * FLAT + UP * (b.from + b.hi) / 2, Vector3.new((b.x1 - b.x0 + 1) * CELL, b.hi - b.from, (b.z1 - b.z0 + 1) * CELL), part)
 		end
 		task.wait()
 	end
-	folder.Parent = scenery
-	task.wait(0.2)
+	up()
 	local after = Room.run(map)
 	for _ = 1, 2 do
 		local more = 0
 		for _, f in Room.found do
-			if f.what == "clip" and f.drawn then
+			if f.what == "clip" and f.drawn and not hides(f.part) then
 				local cf, lo, hi = f.drawn[1], f.drawn[2], f.drawn[3]
 				local up = cf.Position.Y + hi.Y
 				local from = f.drawn[4] and cf.Position.Y + lo.Y or f.front.Y -- where they would stand: only as far down as it is drawn
 				if up - from > 0.6 then
 					local size = (hi - lo):Max(Vector3.one * 0.4)
 					local mid = cf * ((lo + hi) / 2)
-					box(cf.Rotation + mid * FLAT + UP * (up + from) / 2, Vector3.new(size.X, up - from, size.Z), f.part.Name)
+					box(cf.Rotation + mid * FLAT + UP * (up + from) / 2, Vector3.new(size.X, up - from, size.Z), f.part)
 					more += 1
 				end
 			end
@@ -175,7 +191,7 @@ return function(map, dry)
 		if more == 0 then
 			break
 		end
-		task.wait(0.2)
+		up()
 		after = Room.run(map)
 	end
 	local said, count = {}, 0
@@ -185,7 +201,7 @@ return function(map, dry)
 	end
 	table.sort(said)
 	if dry then
-		folder:Destroy()
+		clear()
 	end
 	return string.format("Pipes, %s: %d bodies%s. %s\nBEFORE %s\nAFTER %s", map.Name, count, dry and " would be made" or " made", table.concat(said, ", "), before, after)
 end
