@@ -10,3 +10,4 @@
 | `filepage/run.py` | Draws a page of the case files as a picture, PC or phone size, outside Studio, with the real scripts. Needs `luau`, node with playwright, internet for two fonts |
 | `tally_test.py` | Tests the funnels (`Game/Tally`, `plan/NUMBERS.md`) outside Studio: people who come, play, buy and leave. Needs `luau` |
 | `idle_test.py` | Plays the clock that takes out whoever is away from the screen (`Game/Idle`) outside Studio. Needs `luau` |
+| `staff_test.py` | Plays the admins' free private server (`Game/Staff`) outside Studio: who gets in, invitations, refusals. Needs `luau` |

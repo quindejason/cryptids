@@ -26,8 +26,8 @@ local function build(remote)
 	local pressed = false
 	local function draw(words)
 		local touch = View.touch()
-		local high = touch and 62 or 42 -- the lowest 8 are behind the card. For a thumb it is higher
-		tab.Position, tab.Size = UDim2.fromOffset(26, 8), UDim2.fromOffset(player:GetAttribute("Staff") == "Invite" and 230 or 356, high)
+		local high = touch and 74 or 42 -- the lowest 8 are behind the card. For a thumb it is higher
+		tab.Position, tab.Size = UDim2.fromOffset(26, 8), UDim2.fromOffset(player:GetAttribute("Staff") == "Invite" and 230 or 336, high)
 		icon.Position = UDim2.new(0, 14, 0.5, -4)
 		text.Position, text.Size, text.TextSize = UDim2.fromOffset(46, 0), UDim2.new(1, -52, 1, -8), touch and 23 or 21
 		text.Text = words or Words[player:GetAttribute("Staff")] or ""

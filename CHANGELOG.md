@@ -2808,3 +2808,13 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (admins' server) | Every admin of Animatronic Co. gets a private server for free
+Brady, 29 Dec: "can you make it so all animatronic co admin get a free private server pls", "every admin of animatronic co gets it". Branch `claude/project-thread-e6tvw7`, not in the shared place yet.
+- **Why not Roblox's own private servers:** they have one price for everybody (99 stays). So this is a reserved server (`TeleportOptions.ReservedServerId`), one for each admin, always the same one, its name kept in their record (`room` in `Game/Save`).
+- **Who:** the group's owner and whoever holds a role of rank 254 or higher ("Admin", 4 people), asked by the server with `GetRolesInGroupAsync` when they come in and at every press. New admins get it by themselves. Jason made that role public at about 23:20 ET; if it goes private again, only the owner still has it.
+- **What they see:** a paper tab on the waiting card, "Your free private server". In their own server it says "Invite friends": Roblox's own invite window. A friend who accepts comes into a public server first and is taken along. The invitation is a random word that only our servers can look up, good for three days, and over at once when its owner is no admin any more.
+- **In there everything is as in a paid private server:** three players for a round, full Evidence from three real players, no boosts.
+- **Files:** new `Game/Staff`, `Client/Staff`, `tools/staff_test.py`; `Config.Staff`; a line or two in `Game/Round`, `Game/Save`, `Client/Start`, `Client/Hud` (`Hud.card`).
+- **Seen in a Studio test copy:** the tab in both states on a computer and an iPhone 7, a click, what it says when Roblox refuses, and Roblox's real answer for Jason and Brady (Admin, 254). `tools/staff_test.py`: 33 passed. After that the tab was made 20 narrower, and 12 higher on phones: not seen again.
+- **Not tested, only possible in the published game:** the way there, coming back to the same server, the invitation and a friend's way in. A controller.

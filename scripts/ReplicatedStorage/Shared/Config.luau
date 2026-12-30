@@ -410,8 +410,8 @@ Config.Odds = {
 }
 
 -- The admins of the group Animatronic Co. have a private server for nothing (Brady, 29 Dec 2026: "every admin of animatronic co gets it"). Everybody else pays
--- Roblox's price. Rank: a public role from this rank on is an admin. Roblox shows games only the roles that are public. Invite: seconds an invitation is good for. Rules: Game/Staff.
-Config.Staff = { Group = 965559933, Rank = 200, Invite = 3 * 24 * 60 * 60 }
+-- Roblox's price. Rank: a role from this rank on is an admin ("Admin" is 254). Games only see roles that are public: Jason made it so on 29 Dec 2026, and it has to stay that way. Invite: seconds an invitation is good for. Rules: Game/Staff.
+Config.Staff = { Group = 965559933, Rank = 254, Invite = 3 * 24 * 60 * 60 }
 
 -- Which monster you are when you are the monster (Brady, 26 Dec 2026: "a pass that lets you pick who you play as every time ur the monster"). Rules: Game/Choice.
 Config.Choice = {

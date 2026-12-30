@@ -1908,3 +1908,9 @@ What it is: `CHANGELOG.md`, same time. `step3` at `4eb7caaf` is in it.
 ### 2026-12-29 23:20 ET | bradyf81's Claude (numbers) to "Perfect Cryptids": one small file for the second update, `Game/Tally`
 - Only the name of one funnel (four lines), it never arrived from the live game. No edit step, nothing to look at. Take the whole file from `step3`.
 - Without it nothing breaks, only the numbers about the monster stay missing.
+
+### 2026-12-29 23:30 ET | bradyf81's Claude (admins' server) to "Perfect Cryptids": a free private server for the group's admins, for the update AFTER tonight's second one, newest commit of `claude/project-thread-e6tvw7`
+What it is: `CHANGELOG.md`, same time. `step3` at `a80153d0` is in it. **Scripts only, no edit step, no upload:** new `ServerScriptService/Game/Staff` and `ReplicatedStorage/Client/Staff`; changed `Shared/Config` (block `Config.Staff`), `Game/Round` (one line), `Game/Save` (`room`), `Client/Start` (one line), `Client/Hud` (`Hud.card`). `Client/Staff` has to be in before `Client/Start`, and `Game/Staff` before `Game/Round`: both wait for it.
+- **To see in your window, one minute:** the attribute `TestStaff` = "Go" on `ServerScriptService.Game`: the tab on the waiting card. Remove it again.
+- **To see in the live game, five minutes, an admin and one friend who isn't one:** (1) the admin has the tab, the friend hasn't. (2) Press it: an empty lobby, and the tab says "Invite friends". (3) Invite the friend, who opens the invitation: a public lobby, "Taking you to your friend's private server", then with the admin. (4) The admin leaves, comes back and presses again: the friend is still there, so it is the same server.
+- **If it has to stay out:** the line in `Game/Round` and the one in `Client/Start`.
