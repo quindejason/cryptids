@@ -1959,3 +1959,6 @@ Version 779 is live, `next33` is merged into `main`. The shared window is free. 
 - **When:** only after the noise and spectating version is live, on top of it. They meet in `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`.
 - **Off switch:** `Config.HuntWait.Sides = {}`.
 - **State, tests, what nobody has tried yet:** `plan/HANDOFF-BOTS.md`.
+
+### 2026-12-30 13:25 ET | bradyf81's Claude (bot hunt)
+**Branch `hunt` (33769227) now holds version 779 and the first hunt as a tutorial.** Not in the shared place. It waits for Brady's opinion of the clip; then it goes on top of what is live. For anybody who dresses bots: call `Bots.hair(char)` after `Avatars.fit(char)`, or two of the four hairstyles hang through the eyes. Details: `plan/HANDOFF-BOTS.md`.

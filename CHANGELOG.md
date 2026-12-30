@@ -3075,3 +3075,10 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** first visit, PC and small phone picture, entering while a round runs and after dying, leaving at three moments, being taken out and playing the round, two hunts beside a running round (the second with a stand-in), 60 frames a second, no script errors.
 - **Not tested:** two real people, a real phone, a controller, sound by ear.
 - **Next:** `plan/HANDOFF-BOTS.md`, also for the bots that fill real rounds.
+
+## 2026-12-30 13:25 ET | bradyf81's Claude (bot hunt): the first hunt is a tutorial, on branch `hunt` (33769227), not in the shared place, not live
+- **Why:** Brady, 30 Dec, 12:52 ET: the first hunt has to act like a tutorial that explains each ability, no breathing noise, she sits curled up when the whistle comes, "her eyes r clipping", and frame by frame checks at the end.
+- **What:** one card for each ability, a new scene, hair raised out of the eyes, no more hopping on the spot, no hiding places or flare in the first hunt, out of breath after 16 s. Hunts while waiting start without scene and lessons. Joined with version 779 (one conflict, `Game/Stall`).
+- **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
+- **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
+- **Next:** `plan/HANDOFF-BOTS.md`, part 5.
