@@ -9,13 +9,16 @@ def files(commit):
     cues = get("Client/Cues.luau")
     a, b = cues.index("local heard = {}"), cues.index("-- Whom he sees through walls (SeenUntil")
     c, d = cues.index("-- Two signs on top of each other"), cues.index("---------------------------------------------------------------- every frame")
-    return get("Shared/Config.luau"), cues[a:b] + cues[c:d] + "\nCues.shown, Cues.step = heard, stepHeard\nreturn Cues"
+    m = cues.find("-- Somebody moves and is heard")
+    moves = cues[m:cues.index("function Cues.word")] if m > 0 else ""
+    return get("Shared/Config.luau"), cues[a:b] + moves + cues[c:d] + "\nCues.shown, Cues.step = heard, stepHeard\nreturn Cues"
 body = r"""
 local NOW = 0
 local SEES, SOFT = false, 0 -- nobody stands before his eyes, unless a check says so
 local V = {} V.__index = V
 local function v(x, y, z) return setmetatable({ X = x, Y = y, Z = z }, V) end
 V.Dot = function(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
+V.Lerp = function(a, b, k) return a + (b - a) * k end
 V.__add = function(a, b) return v(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end V.__sub = function(a, b) return v(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end V.__mul = function(a, k) if type(k) == "table" then return v(a.X * k.X, a.Y * k.Y, a.Z * k.Z) end return v(a.X * k, a.Y * k, a.Z * k) end
 V.__index = function(s, k) if k == "Magnitude" then return math.sqrt(s.X ^ 2 + s.Y ^ 2 + s.Z ^ 2) elseif k == "Unit" then return s * (1 / s.Magnitude) end return V[k] end
 local any any = setmetatable({}, { __index = function() return any end, __call = function() return any end, __newindex = function() end })
@@ -89,14 +92,21 @@ local function round(seed, many, new)
 					elseif p.breath > 0 and not p.puffed then pace, mode = S.Sprint, "Run" p.breath -= dt / S.SprintSeconds if p.breath <= 0 then p.puffed = true end
 					else pace, mode = S.Jog, "Tired" p.breath += dt / 20 if p.breath > 0.4 then p.puffed = false end end
 					p.at += go * (pace * dt / go.Magnitude)
-					if mode and NOW - p.ran > N.Again and (mode == "Run" or N.Run.Tired) then
-						if (new or (p.at - M.at).Magnitude < 130) then p.ran = NOW sign(p.at, "run", N.Run[2] * (mode == "Tired" and N.Run.Tired or 1), { key = p.key, rough = N.Run.Rough, trail = N.Run.Trail }) end
+					if mode and new and NOW - p.ran > N.Run.Again then
+						p.ran = NOW
+						local reach = N.Run[2] * (mode == "Tired" and N.Run.Tired or 1) * N.Ear * N.Past[between(M.at, p.at) + 1]
+						local had = {} for _, h in X.C.shown do had[h] = true end
+						p.PrimaryPart = { Position = p.at }
+						X.C.moves(p, N.Run, reach)
+						for _, h in X.C.shown do if not had[h] then made += 1 table.insert(stamps, NOW) end end
+					elseif mode == "Run" and not new and NOW - p.ran > N.Again and (p.at - M.at).Magnitude < 130 then
+						p.ran = NOW sign(p.at, "run", N.Run[2], { key = p.key })
 					end
 				end
 			end
 		end
 		X.C.step()
-		local n = 0 for _, h in X.C.shown do local c = h.words.TextTransparency if c and c < 0.5 and not h.old then n += 1 end end
+		local n = 0 for _, h in X.C.shown do local c = h.words.TextTransparency if c and c < 0.5 then n += 1 end end
 		if n > 0 then seen += dt end full = math.max(full, n)
 	end
 	local gap = 0 for i = 2, #stamps do gap = math.max(gap, stamps[i] - stamps[i - 1]) end
@@ -122,11 +132,24 @@ do
 	end
 	-- Before his eyes: only a soft ring. A miss, or further off: the whole sign
 	X.look(v(0, 0, 0), 0) SEES = true
-	for _, t in { { 20, {}, 0, 1 }, { 5, {}, 0, 1 }, { 60, {}, 1, 0 }, { 20, { slip = true }, 1, 0 }, { 5, { slip = true }, 0, 1 }, { 20, { trail = 3, key = {} }, 0, 0 } } do
+	for _, t in { { 20, {}, 0, 1 }, { 5, {}, 0, 1 }, { 60, {}, 1, 0 }, { 20, { slip = true }, 1, 0 }, { 5, { slip = true }, 0, 1 }, } do
 		table.clear(X.C.shown) SOFT = 0
 		X.C.heard(v(0, 0, -t[1]), "it", 80, t[2])
 		assert(#X.C.shown == t[3] and SOFT == t[4], "seen at " .. t[1])
 	end
+	SEES = false
+	table.clear(X.C.shown) SOFT = 0
+	local who = {} -- somebody runs from the left to the right: a circle each time, one sign, and it goes along
+	for i = 1, 20 do
+		NOW += X.N.Run.Again
+		who.PrimaryPart = { Position = v(-30 + 3 * i, 0, -30) }
+		X.C.moves(who, X.N.Run, 75)
+		for _ = 1, 40 do X.C.step() end
+		assert(#X.C.shown == 1 and SOFT == i and (X.C.shown[1].at - who.PrimaryPart.Position).Magnitude < 6, "goes along")
+	end
+	who.PrimaryPart = { Position = v(0, 0, -25) } SEES = true NOW += 0.6 X.C.moves(who, X.N.Run, 75) NOW += 0.5 X.C.step()
+	assert(#X.C.shown == 0 and SOFT == 21, "before his eyes only the circle")
+	NOW += 0.6 X.C.moves(who, X.N.Walk, 20) assert(SOFT == 21, "out of hearing: nothing")
 	for far = 2, 40 do -- somebody hides: always the whole sign, never right on the place
 		table.clear(X.C.shown) SOFT = 0
 		X.C.heard(v(0, 0, -far), "Somebody hides", 45, { least = N6 })
