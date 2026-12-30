@@ -19,6 +19,7 @@ local Pack = require(game:GetService("ReplicatedStorage").Shared.Pack)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Everywhere = require(script.Parent.Everywhere)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
@@ -245,6 +246,22 @@ function Commands.Tune(_, id, monster, v)
 	elseif type(id) == "string" and type(monster) == "string" then
 		Balance.set(id, monster, v)
 	end
+end
+
+-- And for the whole game, on every server: Game/Everywhere checks the number. seen: what they saw as the number of the whole game
+local function tell(player)
+	remote:FireClient(player, "All", Everywhere.report())
+end
+function Commands.All(player)
+	tell(player)
+end
+function Commands.Everywhere(player, id, monster, v, seen)
+	local _, text = Everywhere.save(player.Name, id, monster, v, seen)
+	say(player, text)
+end
+function Commands.Published(player) -- everything as it was published
+	local _, text = Everywhere.clear()
+	say(player, text)
 end
 
 -- Alone, or as a watcher, it needs bots.
@@ -564,7 +581,7 @@ end
 function Commands.Rounds()
 	remote:SetAttribute("Rounds", HttpService:JSONEncode(Tally.report()))
 end
-local Harmless = { Look = true, Eye = true, Rounds = true, Set = true, Start = true, Film = true }
+local Harmless = { All = true, Look = true, Eye = true, Rounds = true, Set = true, Start = true, Film = true }
 function Commands.Eye(player, at)
 	local d = devs[player]
 	if typeof(at) == "Vector3" and at == at and at.Magnitude < 1e5 then
@@ -633,6 +650,11 @@ function Dev.start(r)
 				Tally.touched = true -- a round somebody helped along says nothing about balance
 			end
 			Commands[name](player, ...)
+		end
+	end)
+	Everywhere.start(function()
+		for p in devs do
+			tell(p)
 		end
 	end)
 	Players.PlayerAdded:Connect(join)
