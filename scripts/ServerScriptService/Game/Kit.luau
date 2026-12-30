@@ -141,6 +141,17 @@ function Kit:task(part, o)
 	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do. Asked when they begin: nobody is thrown out of it for that
 		return not (t.workers and t.workers[actor]) and t.ends ~= actor and job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
 	end
+	local function fit(actor) -- has what it takes, or helps somebody who has it and is at it now
+		if not o.can or o.can(actor) then
+			return true
+		end
+		for other in job and t.workers or {} do
+			if other ~= actor and o.can(other) then
+				return true
+			end
+		end
+		return false
+	end
 	function t.allowed(actor)
 		return t.active
 			and not behind(actor)
@@ -149,8 +160,7 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
-			and (not o.can or o.can(actor))
+			and fit(actor)
 	end
 	function t.perform(actor)
 		if t.allowed(actor) then
@@ -221,8 +231,9 @@ end
 --[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
      again and say "step" (met, and how well: a piece of the work is done), "slip" (missed, or "Late", let go by: he hears it, and nothing is lost) or "stop".
      It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done when they stop, and whoever comes next goes on there.
-     job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
-     once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
+     Everybody who comes helps, and it goes faster (Config.Tasks.Hands).
+     job.own = whoever has a bone does their own there, and what one of them leaves behind the next one takes up. Who comes without one helps the one who is furthest.
+     The bar fills by itself (job.alone) and jumps with
      every check that is met (Config.Tasks.Gives * job.worth). job.all = the pieces you see, job.seconds = how long it is for a bot.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Gap, and the check itself), and so much sooner one can be met, early in the one and late in the other
@@ -237,18 +248,27 @@ function Kit:hands(t, job)
 	local final = job.final ~= nil
 	t.workers, t.step, t.sofar, t.own, t.all, t.top, t.hits = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }) -- hits: how many checks each of them has met here. top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
+	local function whose(a) -- whose work it is that they do: the one they help (job.own), or their own
+		local w = t.workers[a]
+		return w and w.helps or a
+	end
 	local function sofar(a)
-		return job.own and (t.own[a] or 0) or t.sofar
+		return job.own and (t.own[whose(a)] or 0) or t.sofar
 	end
-	local function crew()
+	local function crew(a) -- so many are at the same work as a
 		local n = 0
-		for _ in t.workers do
-			n += 1
+		for b in t.workers do
+			n += (not job.own or whose(b) == whose(a)) and 1 or 0
 		end
-		return n
+		return math.max(1, n)
 	end
-	local function share() -- the checks of a task are shared by all who are at it (Client/Work reads it)
-		part:SetAttribute("Crew", not job.own and crew() or nil)
+	local function share() -- Crew on the thing: how many are at it (the prompt, Client/Hud). WorkCrew on each of them: how many share its checks (Client/Work)
+		local all = 0
+		for b in t.workers do
+			all += 1
+			b.char:SetAttribute("WorkCrew", crew(b))
+		end
+		part:SetAttribute("Crew", all > 0 and all or nil)
 	end
 	local function slip(a, w)
 		local now = os.clock()
@@ -256,7 +276,7 @@ function Kit:hands(t, job)
 			return
 		end
 		w.slip = now
-		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or nil)
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and math.max(t.far(), Config.Noise.Slip[2]) or nil)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
 		end
@@ -270,6 +290,7 @@ function Kit:hands(t, job)
 		a.char:SetAttribute("Working", on and (job.pose or "Hands") or nil)
 		a.char:SetAttribute("WorkAt", on and part.Position or nil)
 		a.char:SetAttribute("WorkNear", on and job.near or nil)
+		a.char:SetAttribute("WorkSlot", on and t.workers[a] and t.workers[a].slot or nil) -- who came first, 1 and up: the later ones make room (Client/Work)
 	end
 	local function drawn(a) -- a = whose work is seen here. What each of them has done so far stands on themselves
 		local function f(b)
@@ -311,7 +332,13 @@ function Kit:hands(t, job)
 			end
 			pose(a, false)
 			a.char:SetAttribute("WorkDone", nil)
+			a.char:SetAttribute("WorkCrew", nil)
 			show(a, false, how)
+			for b, w in table.clone(t.workers) do
+				if w.helps == a then -- whoever they helped is gone, and the bone with them
+					t.quit(b, how)
+				end
+			end
 			if next(t.workers) == nil then
 				Effect:FireAllClients("Quiet", part.Position) -- whatever of it is still to be heard (Client/Effects)
 				if job.own then
@@ -330,19 +357,30 @@ function Kit:hands(t, job)
 			return
 		elseif not t.allowed(a) then
 			return t.perform(a) -- says why not
-		elseif not job.many and not job.own then
-			if next(t.workers) then -- nobody is put out of it because somebody else presses too, however long they have pressed nothing: it goes on by itself (30 Dec 2026)
-				return self:hint(a, "Somebody is at it already")
+		end
+		local helps -- without a bone: the one who is furthest here
+		if job.own and o.can and not o.can(a) then
+			for b, w in t.workers do
+				if not w.helps and (not helps or sofar(b) > sofar(helps)) then
+					helps = b
+				end
 			end
 		end
-		if job.own and (t.own[a] or 0) == 0 then -- go on where somebody else stopped
+		if job.own and not helps and (t.own[a] or 0) == 0 then -- go on where somebody else stopped
 			local who = left()
 			if who then
 				t.own[a], t.own[who] = t.own[who], nil
 				t.top[a], t.top[who] = t.top[who], nil
 			end
 		end
-		t.workers[a] = { since = os.clock(), slip = 0 }
+		local slot, taken = 1, {}
+		for _, w in t.workers do
+			taken[w.slot] = true
+		end
+		while taken[slot] do
+			slot += 1
+		end
+		t.workers[a] = { since = os.clock(), slip = 0, helps = helps, slot = slot }
 		if a.player then -- who has Roblox's "Click to Move" on walked away from the task with a click of the right button: "50% SAVED" (seen in Studio, 30 Dec 2026)
 			a.player.DevComputerMovementMode = Enum.DevComputerMovementMode.KeyboardMouse
 		end
@@ -397,7 +435,7 @@ function Kit:hands(t, job)
 	end
 	local function advance(a, by, alone) -- by: so much of the whole bar, 0 to 1. alone: it fills by itself, no check was met
 		if by > 0 then
-			by *= crew() ^ (T.Hands - 1) * (State:GetAttribute("Last") and not final and Config.Last.Hands or 1) -- the last one is a little quicker (Game/Last)
+			by *= crew(a) ^ (T.Hands[final and 2 or 1] - 1) * (State:GetAttribute("Last") and not final and Config.Last.Hands or 1) -- the last one is a little quicker (Game/Last)
 		end
 		local was = sofar(a)
 		local now = math.clamp(was + by * all, 0, all) -- in pieces
@@ -407,15 +445,15 @@ function Kit:hands(t, job)
 		t.did = t.did or {}
 		t.did[a] = math.max(0, (t.did[a] or 0) + now - was)
 		if job.own then
-			t.own[a] = now
+			t.own[whose(a)] = now
 		else
 			t.sofar = now
 		end
 		local clock = os.clock()
-		local whose = job.own and a or t
-		local from, to = t.top[whose] or math.floor(was + 1e-3), math.floor(now + 1e-3)
+		local key = job.own and whose(a) or t
+		local from, to = t.top[key] or math.floor(was + 1e-3), math.floor(now + 1e-3)
 		if alone and a.player and now < all and clock - (t.met or 0) < WAITS then
-			t.top[whose] = from
+			t.top[key] = from
 			return drawn(a)
 		elseif not alone then
 			t.met = clock
@@ -426,7 +464,7 @@ function Kit:hands(t, job)
 			heard(math.clamp(math.ceil(now - 1e-3), 1, all))
 		end
 		for n = from + 1, to do
-			t.step, t.top[whose] = n, n
+			t.step, t.top[key] = n, n
 			if o.step then
 				if n == from + 1 then
 					o.step(n, all)
@@ -441,17 +479,24 @@ function Kit:hands(t, job)
 		end
 		drawn(a)
 		if now >= all then
-			t.ends = a
-			t.own[a], t.top[a], t.hits[a] = nil, nil, nil
-			if not job.own then
-				table.clear(t.hits)
+			local owner = whose(a)
+			local by = owner -- who it is done by: whoever has what it took
+			for other in o.can and not o.can(by) and t.workers or {} do
+				by = o.can(other) and other or by
 			end
+			t.ends = by -- whoever finishes it may stand behind the board by now (behind)
 			for other in table.clone(t.workers) do
-				if other == a or not job.own then
+				if not job.own or whose(other) == owner then
+					t.hits[other] = nil
 					t.quit(other, "done")
 				end
 			end
-			t.perform(a)
+			t.own[owner], t.top[key] = nil, nil
+			if not job.own then
+				table.clear(t.hits)
+				t.sofar = 0 -- the same place can be used again (Kit:deliver)
+			end
+			t.perform(by)
 		end
 	end
 	function t.asked(a, what, grade) -- from a screen
@@ -483,6 +528,9 @@ function Kit:hands(t, job)
 			advance(a, T.Gives[grade] * job.worth)
 		end
 	end
+	local function slowed(a) -- they hold their breath meanwhile (Game/Breath): only their own part of it slows down
+		return a.holding and Config.Breath.Work or 1
+	end
 	self:everyTick(function(dt)
 		local busy = false
 		for a in table.clone(t.workers) do
@@ -492,7 +540,7 @@ function Kit:hands(t, job)
 				t.quit(a, nil, not t.active and "Over" or not t.allowed(a) and "Not allowed" or "Far")
 			elseif a.player then
 				busy = true
-				advance(a, dt * job.alone, true)
+				advance(a, dt * job.alone * slowed(a), true)
 			else
 				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL
 				if still ~= (a.char:GetAttribute("Working") ~= nil) then
@@ -500,10 +548,10 @@ function Kit:hands(t, job)
 				end
 				if still then
 					busy = true
-					if math.random() < dt * job.slips / (job.own and 1 or crew()) then
+					if math.random() < dt * job.slips / crew(a) then
 						slip(a, t.workers[a])
 					end
-					advance(a, dt / job.seconds, true)
+					advance(a, dt / job.seconds * slowed(a), true)
 				end
 			end
 		end
@@ -972,7 +1020,11 @@ end
 function Kit:options(actor)
 	local out = {}
 	for _, t in self.tasks do
-		if not t.o.extra and t.allowed(actor) and t.part:IsDescendantOf(workspace) then
+		local many = 0
+		for other in t.o.job and not actor.player and not t.o.alarm and t.workers or {} do
+			many += other ~= actor and 1 or 0
+		end
+		if many < 2 and not t.o.extra and t.allowed(actor) and t.part:IsDescendantOf(workspace) then
 			table.insert(out, t)
 		end
 	end

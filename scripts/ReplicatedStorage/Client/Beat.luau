@@ -616,6 +616,7 @@ function Beat.step(dt)
 	else
 		small.Position = UDim2.fromScale(0.5, 0.82)
 	end
+	View.beatTop = Vector2.new(small.Position.X.Offset, small.Position.Y.Offset - 0.5 * DIAL * scale * (touch and DIALS.Touch or DIALS.Else)) -- where it ends, on a phone (Client/Breath)
 	smallBelow(not b.o.quit or Beat.due()) -- E is no way out while a check is there
 	local told = b.told ~= nil and b.frame < b.toldUntil
 	smallLine.Text, smallLine.TextColor3 = told and b.told or line.Text, told and Color3.fromRGB(240, 104, 86) or View.Bone

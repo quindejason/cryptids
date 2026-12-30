@@ -35,7 +35,7 @@ Lessons.Time = {
 Lessons.Rounds = 2
 Lessons.Rows = {
 	{ Id = "Basics",
-		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Every task tells you what to press. Miss it, and the monster hears you." },
+		{ Id = "Work", Icon = { "SkillCheck", "@job", "Wheel" }, Head = "Work", Line = "A missed check is loud", Note = "Every task tells you what to press. A miss is loud. Two at one task are faster." },
 		{ Id = "Run", Icon = { "Run" }, Head = "Run", Line = "Save breath for the chase", Until = { "Climb", "Run, climb", "Both need your breath" }, Key = { "Survivor", "Sprint" }, Note = "Don't run all the time. Save your breath for the monster." },
 		{ Id = "Climb", Own = true, Icon = { "Climb", "Run" }, Head = "Climb", Line = "Slow if out of breath", Key = { "Survivor", "Breath" }, Note = "Climb windows, logs and low rocks at a sprint. Out of breath you are slow." }, -- Breath and climbing are the same key
 		{ Id = "Hide", Icon = { "Hide", "Eye" }, Slash = "Eye", Head = "Hide", Line = "Unseen. Hold your breath", Key = { "Survivor", "Breath" }, Note = "Hide where it can't see you go in, and hold your breath. You can't stay long." },
@@ -179,7 +179,7 @@ end
 Lessons.Clips = {
 	{ Id = "Win", Head = "How you win", Line = "One of you is the monster. The rest do the tasks, then escape before the time runs out.",
 		Screens = { { { "Task", "Do the tasks" }, { "Escape", "Then escape" } } } },
-	{ Id = "Checks", Head = "Skill checks", Line = "A task fills by itself. Hit the checks and it fills faster. A miss is loud.",
+	{ Id = "Checks", Head = "Skill checks", Line = "A task fills by itself. Checks and friends make it faster. A miss is loud.",
 		Screens = { { { "Ring", "Tap when the ring hits blue" } }, { { "Fill", "Hold, let go on blue" } }, { { "Mark", "Tap on blue, twice" } } } },
 	{ Id = "Vault", Head = "Sprint and vault", Line = "At a sprint you vault fast. Out of breath you climb slowly.",
 		Screens = { { { "VaultFast", "At a sprint" }, { "VaultSlow", "Out of breath" } } },

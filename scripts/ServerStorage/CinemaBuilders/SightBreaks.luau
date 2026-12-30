@@ -3,6 +3,7 @@
      r very open. Maybe not more buildings but more vision blocking obstacles that are large enough u cant vault it, as well as more vaultable obstacles that force the monster to go
      around"). While editing, one map at a time, after everything else on that map:
        _G.S = {} task.spawn(function() _G.S.out = require(game.ServerStorage.CinemaBuilders.SightBreaks:Clone())(workspace.Maps.Yeti) end)     30 to 90 seconds
+       A map in CinemaBuilders/SightList gets exactly its list, in the water too. { search = true } searches as for the others
        (map, { measure = true })   changes nothing, only says how open it is.   { tall = 18, low = 16 } = at most so many.   { remove = true } takes them away
      THE NUMBER: somebody was hit and runs. From every 12 studs of open ground, with the monster on each of eight sides: how long until something hides them, if they run for the
      nearest cover ahead (45 degrees either way), at a sprint without the burst after a hit, with a sixth more for the way round it. "in time" = GOAL seconds or less.
@@ -79,6 +80,31 @@ end)
 if ok then
 	KEEP = spots_
 end
+local LISTS = {} -- maps whose cover was worked out piece by piece (CinemaBuilders/SightList)
+local listed, list_ = pcall(function()
+	return require(game:GetService("ServerStorage").CinemaBuilders.SightList:Clone())
+end)
+if listed then
+	LISTS = list_
+end
+-- How tall: a monster is seen from behind and above (Client/Eyes: 15 studs back, for El Silbon 9.8 studs over the ground, 12 when he looks down a little). Over anything under
+-- 8 studs he goes on seeing whoever ran behind it, so everything here reaches 9 to 10 (30 Dec 2026, tools/chase: at 6 studs it helped nobody, at 9 one way in two loses him)
+local function walled(size, cols, rows, dx, dz, up) -- reeds, and a second lot among their tops: closed to the height of the first ones' leaves plus up, without giant blades
+	local list = field("Reeds", size, cols, rows, dx, dz)
+	for c = 1, cols do
+		table.insert(list, { "Reeds", (c - (cols + 1) / 2) * dx + 0.7, c % 2 * 1.6 - 0.8, c * 80 + 25, size, -up })
+	end
+	return list
+end
+local NAMED = { -- what a list may ask for. ReedWall: reeds so close together that nobody sees through; on the flooded land, one wades through them
+	ElSilbon = {
+		logs = { "a log jam", 27, 18, { { "LogDeck", 0, 0, 0, V3(0.76, 1.18, 1.02), 0.3 } } },
+		fewlogs = { "logs", 19, 15, { { "LogDeck", 0, 0, 0, V3(0.52, 1.14, 0.86), 0.2 } } },
+		reeds = { "a wall of reeds", 26, 14, walled(V3(1.12, 1.2, 1.12), 4, 2, 6.2, 5.6, 3.8), soft = true, name = "ReedWall" },
+		maize = { "maize", 20, 12, field("MaizeRow", V3(0.86, 1.25, 0.86), 2, 2, 10, 5.4), soft = true },
+		cloth = { "washing on a line", 17, 2, { { "Laundry", 0, 0, 0, 1, 0.1 } } },
+	},
+}
 local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a bank comes to lie there, and somebody has to get along it
 	Wendigo = { { { -262, 44 }, { -190, 36 }, { -118, 34 }, { -62, 44 }, { 0, 60 }, { 60, 76 }, { 110, 92 }, { 170, 94 }, { 262, 82 } }, { { -262, -44 }, { -180, -40 }, { -110, -58 }, { -50, -62 }, { 20, -48 }, { 110, -44 }, { 190, -50 }, { 262, -44 } } },
 	Bigfoot = { { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 262, 40 }, { 272, 196 }, { 272, 250 }, { 236, 354 } } },
@@ -110,7 +136,7 @@ local function leafy(name)
 	return false
 end
 local function dense(name) -- leaves nobody looks through. Reeds, scrub, alder, laurel and brush are thin
-	for _, w in { "^MaizeRow", "^CornRow", "^Thicket", "^Spruce", "^Black[%dY]", "^FarBlack", "^Jack", "^Sapling", "^SnowBank" } do
+	for _, w in { "^MaizeRow", "^CornRow", "^Thicket", "^Spruce", "^Black[%dY]", "^FarBlack", "^Jack", "^Sapling", "^SnowBank", "^ReedWall" } do
 		if name:find(w) then
 			return true
 		end
@@ -633,6 +659,9 @@ return function(map, o)
 	for _, d in map.Scenery:GetDescendants() do
 		if d:IsA("MeshPart") and not d:IsDescendantOf(folder) then
 			paint[d.Name .. d.MaterialVariant] = paint[d.Name .. d.MaterialVariant] or d.Color
+			if d.Name == "Reeds" then
+				paint["ReedWall" .. d.MaterialVariant] = d.Color
+			end
 		end
 	end
 	local function lay(kind, cf)
@@ -642,7 +671,7 @@ return function(map, o)
 			local y = math.min(g and g.Position.Y or cf.Y, cf.Y + 1.6)
 			local at = CF(spot.X, y - p[6], spot.Z) * cf.Rotation * CFrame.Angles(0, math.rad(p[4]), 0)
 			if kind.soft then
-				f:lay(p[1], at, p[5], { soft = true })
+				f:lay(p[1], at, p[5], { soft = true, name = kind.name, shadow = kind.name == nil })
 			else
 				f:raise(p[1], at, { s = p[5] })
 			end
@@ -680,11 +709,66 @@ return function(map, o)
 		return false
 	end
 
+	-- a list: exactly these. What has no room (somebody built there since) moves a little or stays out, and the answer says so
+	local out_ = {}
+	if LISTS[id] and not o.search then
+		land.IgnoreWater = true -- it may stand in the flood
+		local function room(cf, long, deep, which)
+			local kind = blockedBy(cf, long, deep, which)
+			if kind and kind ~= "Exit" then
+				return "keeps free: " .. kind
+			end
+			for _, k in keep do -- the last tasks want cover near them, but not on them
+				if k[4] == "Exit" then
+					local p = cf:PointToObjectSpace(k[1])
+					if math.max(math.abs(p.X) - long / 2, 0) ^ 2 + math.max(math.abs(p.Z) - deep / 2, 0) ^ 2 < 144 then
+						return "keeps free: Exit"
+					end
+				end
+			end
+			local touching = workspace:GetPartBoundsInBox(cf * CF(0, 4.8, 0), V3(long + 8.4, 5.6, deep + 8.4), high)
+			for _, d in touching do
+				if d.Name ~= "Limb" then
+					return "no room: " .. d.Parent.Name .. "/" .. d.Name
+				end
+			end
+			return lies(cf, long, deep)
+		end
+		for i, e in LISTS[id] do
+			rest()
+			local kind = e[1] == "row" and LOW[id][i % #LOW[id] + 1] or NAMED[id][e[1]]
+			local why_, done
+			for _, off in { V3(), V3(3, 0, 0), V3(-3, 0, 0), V3(0, 0, 3), V3(0, 0, -3), V3(5, 0, 5), V3(-5, 0, 5), V3(5, 0, -5), V3(-5, 0, -5), V3(8, 0, 0), V3(-8, 0, 0), V3(0, 0, 8), V3(0, 0, -8) } do
+				local at = centre + V3(e[2], 0, e[3]) + off
+				local g = workspace:Raycast(V3(at.X, 60, at.Z), V3(0, -120, 0), land)
+				local cf = CF(at.X, g and g.Position.Y or 0, at.Z) * CFrame.Angles(0, math.rad(e[4]), 0)
+				local bad = room(cf, kind[2], kind[3], e[1] == "row" and 2 or 1)
+				if not bad then
+					if e[1] == "row" then
+						layRow(kind, cf)
+						table.insert(low, cf.Position)
+					else
+						lay(kind, cf)
+						table.insert(tall, cf.Position)
+					end
+					say2(kind[1], cf)
+					done = true
+					break
+				end
+				why_ = why_ or bad
+			end
+			if not done then
+				table.insert(out_, ("%d %s %d %d (%s)"):format(i, e[1], e[2], e[3], why_))
+			end
+		end
+		table.insert(lines, #out_ .. " of the list had no room: " .. table.concat(out_, "; "))
+	end
+	local searching = LISTS[id] == nil or o.search
 	-- the large things, the barest place first
 	local most, rows = o.tall or MOST[id] and MOST[id][1] or 34, o.low or MOST[id] and MOST[id][2] or 24
 	local tried, turn_, last, used = {}, 1, 0, {}
 	for _ = 1, 900 do
-		if #tall >= most then
+		if #tall >= most or not searching then
 			break
 		end
 		rest()
@@ -796,7 +880,7 @@ return function(map, o)
 	end
 	local had = #climb
 	for _, s in order do
-		if #low >= rows then
+		if #low >= rows or not searching then
 			break
 		end
 		rest()

@@ -81,6 +81,7 @@ for _, w in { { "Gust", "Wendigo" }, { "HungerAdd", "Wendigo" }, { "BurrowSpeed"
 ok(A.Balance.published("Gust", "Yeti") == nil and A.Balance.published("WhistleSlow", "Yeti") == nil, "only who has it")
 ok(A.Balance.published("BurrowCreep", "Bigfoot") == nil and A.Balance.published("BurrowCreep", "Yeti") ~= nil, "Creep = false is no number")
 
+A.Balance.set("Speed", "Yeti", A.Balance.published("Speed", "Yeti")) ok(A.speed("Yeti") == A.Balance.published("Speed", "Yeti") and A.speed("Yeti") == 15.75, "15.75 is not rounded away") A.Balance.reset()
 A.Balance.set("Speed", "Wendigo", 15.8) ok(A.speed("Wendigo") == 15.8 and B.speed("Wendigo") == W, "a try stays on its server")
 ok(A.Balance.tried() and not B.Balance.tried(), "and is known as one")
 local good, text = save(A, "Speed", "Wendigo", 15.8, W) ok(good, text) ok(not A.Balance.tried() and A.speed("Wendigo") == 15.8, "saved, no longer a try") run(8)

@@ -6,11 +6,13 @@ local Bodies = require(script.Parent.Bodies)
 local Gait = require(script.Parent.Gait)
 local Eyes = require(script.Parent.Eyes)
 local Cues = require(script.Parent.Cues)
+local Noises = require(script.Parent.Noises)
 local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
 local Noise = View.Config.Noise
 
-local Steps = { how = setmetatable({}, { __mode = "k" }), reach = setmetatable({}, { __mode = "k" }), ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's foot was last heard here, walking or running (Client/Noises), reach: how far that one carried, how: "Run" or "Step"
+local Steps = {}
+local heard = setmetatable({}, { __mode = "k" }) -- when somebody's foot last came down here, walking or running, told or not
 -- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
 local Ground = {}
 for name, list in {
@@ -28,7 +30,8 @@ local Weight = {
 	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
 	Bigfoot = { "StepBare", 0.8, 110, 1, 0.13 }, -- bare feet, sixteen inches long
 	Yeti = { "StepDeep", 1, 130, 1, 0.16 },
-	ElSilbon = { "StepSilbon", 0.5, 22, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- hardly to be heard, and only from very close (Brady, 26 Dec 2026). His whistle is what they get (Client/Score)
+	-- quiet, but to be heard when he comes near (Brady, 30 Dec 2026: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet"). From 26 Dec until then 0.5 and 22: next to nothing
+	ElSilbon = { "StepSilbon", 0.7, 50, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- his whistle is what they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
 	Double = { "StepDouble", 0.5, 50, 0.9, 0 }, -- hands and feet, light and quick
 	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
@@ -93,25 +96,30 @@ local function walked(char, root, hum, at, mine)
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
-	if his and at and char:GetAttribute("Role") == "Town" and Cues.listens() and Cues.sees(root.Position) then -- the townspeople he sees make the same circles as survivors (Client/Noises), so a circle
-		Cues.foot((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.12, 0), View.ear(far, root)) -- never says who is who
-	end
 	local more = SOFT[name] or 1
+	local person = char:GetAttribute("Role") == "Survivor"
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
-	elseif how ~= "Creep" and char:GetAttribute("Role") == "Survivor" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
-		local reach = View.ear(far, root)
-		if reach <= 0 then
+	elseif his and how ~= "Creep" and (person or char:GetAttribute("Role") == "Town") then
+		local reach, told = 0, "Near" -- the townspeople sound like survivors he sees, so nothing says who is who
+		if person and Cues.listens() then
+			heard[char], reach = os.clock(), View.ear(far, root)
+			told = Noises.foot(char, how == "Run" and Noise.Run or Noise.Walk, reach)
+		end
+		if told == "Told" then -- it has a sign: to be heard as far as that is seen
+			Sounds.told(how .. name, root, others, reach, pitch)
+		elseif told then
+			local feet = Noise.Feet[how]
+			Sounds.at(how .. name, root, feet[2] * more, feet[3], pitch)
+		end
+		if told ~= "Near" then
 			return
 		end
-		Steps.ran[char], Steps.reach[char], Steps.how[char] = os.clock(), reach, how
-		Sounds.told(how .. name, root, others, reach, pitch)
 	else
 		local reach = View.ear(far, root, how == "Creep")
 		Sounds.at(how .. name, root, others * more, reach, pitch)
-		local me = View.char() and View.char().PrimaryPart
-		if his and how == "Creep" and me and char:GetAttribute("Role") == "Survivor" and Cues.listens() and (root.Position - me.Position).Magnitude < reach then -- right beside him: a small faint circle, nothing else
-			Cues.foot((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.12, 0), reach)
+		if his and how == "Creep" and person and Cues.listens() and not Cues.sees(root.Position) and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < reach and Cues.due("Feet", char, 0) then
+			Cues.foot((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.12, 0), reach) -- right beside him and not seen: a small faint circle, nothing else
 		end
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
@@ -183,7 +191,7 @@ local function further()
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
 		local root = s.PrimaryPart
-		if root and now - (made[s] or 0) > SILENT and now - (Steps.ran[s] or 0) > SILENT and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and not s:GetAttribute("BeingKilled")
+		if root and now - (made[s] or 0) > SILENT and now - (heard[s] or 0) > SILENT and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and not s:GetAttribute("BeingKilled")
 			and not s:GetAttribute("VaultFor") and root.AssemblyLinearVelocity.Magnitude > 6 and runs(s, root) then
 			made[s] = now
 			local hum = s:FindFirstChildOfClass("Humanoid")

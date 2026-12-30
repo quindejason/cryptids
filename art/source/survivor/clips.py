@@ -305,6 +305,16 @@ Throw = dict(STANCE, long=.95, upper=True, **{
     "chest": [(0, (0, 10, 0)), (.14, (12, 34, 4)), (.27, (-20, -26, -4), SN), (.42, (-26, -34, -5)), (.62, (-18, -20, -3)), (.95, (-3, -3, -3))], "head": [(0, (0, 0, 0))],
     "larm": [(0, (34, 16, 16)), (.14, (92, -10, 66)), (.26, (122, 0, 22)), (.36, (84, 10, 0)), (.50, (44, 26, -8)), (.70, (18, 20, 4)), (.95, (4, 12, 9))], "lelbow": [(0, 78), (.14, 112), (.27, 34), (.38, 16), (.52, 34), (.72, 44), (.95, 22)],
     "lwrist": [(0, (20, 0, 0)), (.14, (48, 0, 0)), (.27, (-30, 0, 0), SN), (.45, (-36, 0, 0)), (.95, (4, 0, 0))]})
+# the flare (Brady, 29 Dec 2026: "we should add a throwing animation for the flare"). A real throw has its fast part in 0.05 seconds, hips first, then the chest, then the elbow. So the arm is
+# drawn back in a blink, whips through, and the time goes into the way down, across to the other hip: that is what anybody sees. marks: Lit = the cap is off, Cock = the arm is back (it can wait
+# there for the server), Let = it leaves the hand. Client/FlareThrow. 60 pictures a second, or the whip would fall between two of them
+Flare = dict(STANCE, long=.80, fps=60, upper=True, marks=dict(Lit=.04, Cock=.09, Let=.135), **{
+    "hips": [(0, (.06, -.12, .04)), (.08, (-.12, -.20, .22)), (.135, (.08, -.30, -.22)), (.22, (.14, -.34, -.32)), (.42, (.12, -.24, -.20)), (.80, (.12, -.10, .02))],
+    "turn": [(0, (-1, 8, 0)), (.07, (4, 26, 2)), (.115, (-6, -10, 0)), (.18, (-10, -22, 0)), (.42, (-7, -14, 1)), (.80, (0, 5, 3))],
+    "chest": [(0, (0, 10, 0)), (.09, (13, 32, 7)), (.135, (-10, -14, -2)), (.20, (-22, -34, -6)), (.32, (-19, -32, -6)), (.52, (-10, -15, -4)), (.80, (-3, -3, -3.5))], "head": [(0, (0, 0, 0))],
+    "larm": [(0, (52, 10, 40)), (.05, (96, 0, 72)), (.09, (122, -4, 78)), (.135, (150, -6, 30)), (.18, (92, 12, -2)), (.25, (48, 34, -20)), (.36, (30, 38, -20)), (.55, (16, 26, -2)), (.80, (3, 14, 8))],
+    "lelbow": [(0, 84), (.05, 108), (.09, 98), (.135, 26), (.19, 12), (.27, 26), (.40, 40), (.58, 32), (.80, 20)],
+    "lwrist": [(0, (10, 0, 0)), (.09, (40, 0, 0)), (.135, (-14, 0, 0)), (.19, (-40, 0, 0)), (.36, (-26, 0, 0)), (.80, (5, 0, 0))]})
 # held out at it, with a straight arm
 Show = dict(STANCE, long=1.45, upper=True, **{
     "hips": [(0, (.06, -.12, .04)), (.22, (0, -.22, -.10)), (1.1, (0, -.21, -.09)), (1.45, (.10, -.10, 0))], "turn": [(0, (-2, 4, 0)), (.22, (-6, -14, 0)), (1.1, (-6, -13, 0)), (1.45, (0, 4, 2))], "chest": [(0, (-4, 4, 0)), (.24, (-9, -24, -2)), (1.1, (-8, -22, -2)), (1.45, (-3, -3, -3))], "head": [(0, (0, 0, 0))],
@@ -360,4 +370,4 @@ ALL = {k: v for k, v in dict(globals()).items() if isinstance(v, dict) and "long
 ALL.update(gaits.ALL)
 ALL["Rest"] = {"long": 1, "hips": [(0, (0, -.1, 0))]}
 SETS = {"Ways": list(gaits.ALL), "Still": ["Idle", "LookAround", "LookBehind", "Shift", "Wary", "Winded", "Low", "HurtIdle", "Fall"], "Over": ["VaultFast", "VaultMedium", "VaultSlow"],
-        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted"], "Arm": ["Throw", "Show", "PickUp"]}
+        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted"], "Arm": ["Throw", "Flare", "Show", "PickUp"]}

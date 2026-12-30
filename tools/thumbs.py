@@ -13,6 +13,7 @@ TOGETHER = {
     "a survivor walks": ["Main", "Crouch"] + WALK,                    # Main = Climb or Pull
     "a survivor holds the breath": ["Main", "Side"] + WALK,           # Main = Breath, Side = Climb
     "a survivor at a task": ["Work", "Leave", "Stun", "Call"],
+    "at a task while the Wendigo hungers": ["Hush", "Work", "Leave", "Stun", "Call"],
     "in the chain": ["Work", "Leave", "Stun"],
     "a monster": ["Attack", "Ability", "Second"],
     "the Skinwalker as somebody else": ["Tear", "Back", "Sprint", "Crouch", "Flashlight", "Call"],

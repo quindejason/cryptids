@@ -2,6 +2,7 @@
      The map has several ways out, far apart: parts Exit1, Exit2 .. in Props, as big as the zone you walk into. They look out of the map.
        Title = what is read over it ("the south track"), Seats = true: whoever is out stands there and can be seen (a barge). Otherwise the dark has them.
        Exit1's lamp, if there is one: a model ExitLamp1 with a part Flame. It lights up by itself when the way opens. Bar1: what stands in the way until then.
+     Opening a way takes nobody out: each of them has to walk into it, and the goal on the screen says so.
      A mission where they open the ways themselves gives its own list, calls leave:unlock(way) for each, and leave:go({ .., shut = true }) once the first is open.
      The monster is a person, and nothing here counts on them doing anything:
        - several ways are open, or can be opened, at the same time, so nobody can stand at every one of them
@@ -164,13 +165,22 @@ function Leave:unlock(way)
 	end })
 	t.prompt.Enabled = false
 	way.open = true
+	if self.shut and State:GetAttribute("Stage") == self.stage then -- the work is done, but nobody is out: each of them has to get there (Brady, 29 Dec 2026, 23:43 ET)
+		local names = {}
+		for _, w in self.ways do
+			if w.open then
+				table.insert(names, w.title)
+			end
+		end
+		State:SetAttribute("Objective", "Get to " .. table.concat(names, " or ") .. " to escape")
+	end
 	kit.opened = true -- Game/Clock: whoever runs for it may still make it when the time is up
 end
 
 -- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing, of = how many parts the mission has (3), shut = true: only those that are open already }
 function Leave:go(o)
 	local kit = self.kit
-	self.holds, self.closing = o.holds, o.closing
+	self.holds, self.closing, self.shut, self.stage = o.holds, o.closing, o.shut, o.stage or 3
 	kit:objective(o.stage or 3, o.text, #Actors.survivors(), o.of or 3)
 	for _, way in o.shut and {} or self.ways do
 		self:unlock(way)

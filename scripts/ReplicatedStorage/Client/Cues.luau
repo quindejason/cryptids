@@ -7,11 +7,13 @@
      Cues.heard(position, words, range, o)  only the sign, for what makes its sound by itself (Client/Steps, Client/Breath) or is seen and not heard. An icon and the word. Only a monster sees it, and only within the range in which it is also heard.
                                          o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one person never fills the screen. o.loud: how loud, if range says something else
                                          o.rough: how far beside the spot (else Config.Noise.Rough). o.least: at least so many studs beside it, also from close by and before his eyes. o.quiet: faint and short
-     Cues.moves(who, o, range)           a foot of somebody who walks or runs: o = Config.Noise.Walk or .Run. A circle on the ground there, and one sign for them, which goes after them every other second
-     Every noise makes ONE circle that goes out from its place, at that moment (Brady, 30 Dec 2026, 01:03 ET: "a pulsing circle happens every time there is a noise ... the intensitiy of it changes depending on
+     Cues.moves(who, o, range)           somebody walks or runs, and it is their turn (Cues.due, every Config.Noise.Every seconds): a circle on the ground there and the icon over it. Neither follows them
+     Cues.due(sort, who, near)           what goes on and on, feet and work, is told in turns: see there. Cues.plain(who): he sees them
+     Every noise that is told makes ONE circle that goes out from its place, at that moment (Brady, 30 Dec 2026, 01:03 ET: "a pulsing circle happens every time there is a noise ... the intensitiy of it changes depending on
      how loud the noise is"). No noise, no circle. The icon is what stays a little longer. How strong both are: force()
      Where a sign stands (Brady, 30 Dec 2026, 01:01 ET), see place():
-       in the picture  the icon at the spot, a small circle pulses out from it. No arrow. The word only if he can't see the place (a wall, or far away). Circles on the ground are for feet alone
+       in the picture  the icon at the spot, a small circle pulses out from it. No arrow. The word only if he can't see the place (a wall, or far away). Circles on the ground are for feet alone. Whom he sees
+                       within 40 studs has none for walking, running, climbing and work, only for a miss, a finished job and what is no person's doing
        out of it       at the right or left edge, whichever is the shorter turn, with a large arrow outside, the icon and the word. The further behind, the lower. It changes from one to the other as he
                        turns, for as long as the sign lasts
      Cues.word(name)                     the word for a sound of the map: see Known
@@ -39,7 +41,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Aim, and whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local COMMANDS = { ["Smell where they went"] = true, ["Burst out"] = true } -- lines that only name a button
 for _, list in { Do, Do2 } do
 	for _, text in list do
@@ -235,7 +237,7 @@ local heard = {}
 local FLAT = Vector3.new(1, 0, 1)
 local Noise = View.Config.Noise
 local Amber = Senses.Orange -- the rings, as the one in the world
-local MOST = 10 -- signs at once: one for each who moves, and a little more
+local MOST = 6 -- signs at once: one for each who moves, and a little more
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 local function kind(text, o) -- the icon says what it was
 	return o.seen and "Person" or o.slip and "Cross" or o.done and "Check" or text == Noise.Hide[1] and "Hide" or text == Noise.Climb[1] and "Climb" or text == Noise.Run[1] and "Run" or text == Noise.Walk[1] and "Boots" or (o.work or o.alarm) and "Gear" or "Sound"
@@ -290,6 +292,9 @@ function Cues.heard(position, text, range, o)
 	if bench and not (o.seen or o.moves) then
 		bench:Fire(text, position, far, range)
 	end
+	if o.work and not (o.slip or o.done) then
+		o.stay = o.stay or Noise.Every
+	end
 	local loud = (o.seen or o.alarm) and 1 or force(far, math.max(o.loud or range, far))
 	local free = clear(position)
 	local from = position
@@ -341,7 +346,7 @@ function Cues.heard(position, text, range, o)
 	local size = 84 + 46 * (1 - math.clamp(far / math.min(range, 200), 0, 1)) -- the closer the noise was, the larger the arrow
 	local scale = box:FindFirstChildOfClass("UIScale")
 	table.insert(heard, {
-		key = o.key, moves = o.moves, done = o.done, seen = o.seen, alarm = o.alarm, slip = o.slip, part = o.part, stay = o.stay or o.quiet and 1.4 or Noise.Stay, at = position, from = from, text = text, since = os.clock(), beat = os.clock(), moved = os.clock(), loud = loud,
+		key = o.key, moves = o.moves, done = o.done, seen = o.seen, alarm = o.alarm, slip = o.slip, part = o.part, stay = o.stay or o.quiet and 1.4 or Noise.Stay, at = position, from = from, text = text, since = os.clock(), beat = os.clock(), loud = loud,
 		eyes = o.eyes or free and far <= SEEN and not (o.seen or o.alarm or o.done or o.least), -- before his eyes: no word
 		box = box, scale = scale, full = scale.Scale, plate = plate, pulse = pulse, wave = View.make("UIStroke", { Color = color, Thickness = 3 }, pulse), edge = View.make("UIStroke", { Color = color, Thickness = 2 }, plate),
 		icon = View.icon(box, kind(text, o), 30, { AnchorPoint = Middle, Position = UDim2.fromOffset(150, 22), ImageColor3 = color }),
@@ -397,57 +402,82 @@ local function stepAlarm()
 		end
 	end
 end
--- Somebody moves and is heard (Client/Noises), at every foot. range: how far that foot carried. The circle is where the foot was. The icon stays where it is and goes after them every other second
--- (Brady, 30 Dec 2026, 01:03 ET: "unless its a moving noise then the icon updates every couple seconds")
-local MOVES = 2
-local drift = setmetatable({}, { __mode = "k" }) -- so far beside the spot, if he can't see them. The same for all feet in between, or the trail would run zigzag
+-- Somebody moves and is heard (Client/Noises), and what goes on and on is told in turns (Brady, 30 Dec 2026, 01:44 ET, after a night of El Silbon with friends: "instead of hte constant tracking of nosie
+-- just have the icon and pulsing circle update every like 3-4 seconds, and if someon stops running or making the noise after the last update but before the next one the next update doesnt come and it stays
+-- as the last one ... lets make it every 3s", "the constant hearing is bad and too easy to track ppl with it"). Feet and work: for each person and each place one sign every Noise.Every seconds, and only the
+-- Noise.Most nearest of them all (near = how much of its range it is away). In between it isn't heard either. True: now is its turn
+local turns = {} -- of people and places together
+function Cues.due(sort, who, near, must) -- who: a person, or a place. must: told whatever else is, and that was their turn
+	local list, now, mine = turns, os.clock(), nil
+	for i = #list, 1, -1 do
+		local t = list[i]
+		if t.who == who or sort == "Work" and t.sort == sort and (t.who - who).Magnitude < 14 then
+			mine = t
+		elseif now - t.heard > 2 * Noise.Every then
+			table.remove(list, i)
+		end
+	end
+	if not mine then
+		mine = { sort = sort, who = who, told = -99 }
+		table.insert(list, mine)
+	end
+	mine.heard, mine.near = now, near
+	if not must and now - mine.told < Noise.Every then
+		return false
+	end
+	local nearer, told = 0, 0
+	for _, t in list do
+		if t ~= mine then
+			nearer += now - t.heard < 1.5 and t.near < near and 1 or 0
+			told += now - t.told < Noise.Every and not t.plain and 1 or 0
+		end
+	end
+	if not must and (nearer >= Noise.Most or told >= Noise.Most) then
+		return false
+	end
+	mine.told, mine.plain = now, nil
+	return true
+end
+-- He has them before his eyes: nothing says so, their sign goes, and when he loses them it takes Every seconds until he is told again
+function Cues.plain(who)
+	local list, now, mine = turns, os.clock(), nil
+	for _, t in list do
+		mine = t.who == who and t or mine
+	end
+	if not mine then
+		mine = { sort = "Feet", who = who, heard = now, near = 1 }
+		table.insert(list, mine)
+	elseif now - mine.told < Noise.Every and not mine.plain then
+		for _, h in heard do
+			if h.key == who and h.moves then
+				h.stay = math.min(h.stay, now - h.since + 0.5)
+			end
+		end
+	end
+	mine.told, mine.heard, mine.near, mine.plain = now, now, 1, true
+end
+-- One turn of somebody who walks or runs. range: how far that foot carried. A circle on the ground and the icon over it, where they are at this moment. Both stay there
 function Cues.moves(who, o, range)
 	local root = who.PrimaryPart
-	local now, far = os.clock(), (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude
+	local far = (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude
 	if not Cues.listens() or far > range then
 		return
 	end
-	local seen = Cues.sees(root.Position)
 	ray.FilterDescendantsInstances = View.actors()
 	local ground = workspace:Raycast(root.Position, Vector3.new(0, -9, 0), ray)
-	local at = ground and ground.Position + Vector3.new(0, 0.12, 0) or root.Position - Vector3.new(0, 2.8, 0)
-	if not seen then
-		local d = drift[who]
-		if not d or now > d.til then
-			local turn = math.random() * math.pi * 2
-			d = { til = now + MOVES, off = Vector3.new(math.cos(turn), 0, math.sin(turn)) * (far * o.Rough * math.random()) }
-			drift[who] = d
+	local turn = math.random() * math.pi * 2
+	local at = (ground and ground.Position + Vector3.new(0, 0.12, 0) or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(math.cos(turn), 0, math.sin(turn)) * (far * o.Rough * math.random())
+	for _, h in heard do
+		if h.key == who and (h.seen or not h.moves and os.clock() - h.since < 1.5) then -- marked, or they have just climbed: that says more
+			return
 		end
-		at += d.off
 	end
 	Cues.foot(at, range, far)
-	local sign = at + Vector3.new(0, 6.5, 0) -- over their head
 	local bench = ReplicatedStorage:FindFirstChild("SignBench") -- only in a test (DevTools/Signs)
 	if bench then
 		bench:Fire(o[1], root.Position, far, range)
 	end
-	for _, h in heard do
-		if h.key == who then
-			local age = now - h.since
-			if h.seen or not h.moves and age < 1.5 then -- marked, or they have just climbed: that says more
-				return
-			elseif h.moves then
-				if now - h.moved > MOVES or h.eyes ~= seen then
-					h.at, h.from, h.moved, h.eyes = sign, sign, now, seen
-				end
-				h.stay, h.loud = age + Noise.Stay * 0.6, force(far, range)
-				if now - h.beat > 0.55 then
-					h.beat = now
-				end
-				if h.text ~= o[1] then
-					h.words.Text, h.text = o[1], o[1]
-					View.setIcon(h.icon, kind(o[1], h))
-				end
-				return
-			end
-		end
-	end
-	Cues.heard(sign, o[1], range + 10, { key = who, moves = true, exact = true, stay = Noise.Stay * 0.6, eyes = seen, loud = range })
+	Cues.heard(at + Vector3.new(0, 6.5, 0), o[1], range + 10, { key = who, moves = true, exact = true, stay = Noise.Every, loud = range })
 end
 function Cues.word(name)
 	return Known[name]
@@ -459,9 +489,19 @@ function Cues.noise(name, where, text, range, o)
 	elseif not (text and Cues.listens()) then
 		return Sounds.at(name, where, o.volume, range, o.speed)
 	end
-	local p = Sounds.told(name, where, o.volume, range, o.speed)
+	local at = typeof(where) == "Vector3" and where or where.Position
+	if o.work and not (o.slip or o.done) then -- work, and somebody who climbs. A miss, a finished job and somebody who hides are always told, at once
+		if Cues.sees(at) then -- he sees them at it: it sounds as it does to anybody, and has no sign
+			return Sounds.work(name, where, o.volume, o.speed)
+		end
+		local near = (at - workspace.CurrentCamera.CFrame.Position).Magnitude / math.max(range, 1)
+		if near >= 1 or not Cues.due(o.key and "Feet" or "Work", o.key or at, near, o.key ~= nil or range >= Noise.Loud) then -- a climb is told at once
+			return nil
+		end
+	end
+	local p = Sounds.told(name, where, o.volume, range, o.speed, o.slip and Noise.Slip.Loud)
 	if p then -- no sound, no sign
-		Cues.heard(typeof(where) == "Vector3" and where or where.Position, text, range, o)
+		Cues.heard(at, text, range, o)
 	end
 	return p
 end
@@ -487,8 +527,8 @@ local function place(h, camera, size)
 		end
 		return false, 0, x, y, 0
 	elseif round < wide * (h.out == "Tall" and 1 or 0.9) then
-		local down = way.Y < 0
-		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -size.X * 0.3, size.X * 0.3), size.Y * (down and 0.13 or -0.27), down and 90 or -90
+		local down, most = way.Y < 0, size.X * (View.touch() and 0.12 or 0.3) -- on a phone near the middle: further out are the task list and the words at the edges
+		return "Tall", down and 1 or -1, math.clamp(math.tan(side) / math.tan(wide) * size.X / 2, -most, most), size.Y * (down and 0.13 or View.touch() and -0.13 or -0.27), down and 90 or -90
 	end
 	local dir = side >= 0 and 1 or -1
 	if h.out == "Side" and dir ~= h.dir and math.pi - round < 0.15 then
@@ -527,12 +567,12 @@ local function stack(dir, size)
 	local high, low = -size.Y * 0.27, size.Y * 0.25 -- under the goal, over the abilities
 	if touch and list[1] then
 		local half = 21 * list[1].full
-		low = math.min(low, size.Y / 2 - View.edge() * 0.756 - half) -- over the buttons and the thumb on the left
+		low = math.min(low, size.Y / 2 - View.edge() * (dir > 0 and 0.756 or 0.7) - half) -- over the buttons and the thumb on the left
 		if dir > 0 then
 			high = -size.Y / 2 + 170 * math.max(View.grow(), 0.86) + half
 			if low - high < 48 * list[1].full then
 				for i, h in list do
-					h.ty, h.tx, h.bare = low, h.tx - (i - 1) * 88 * h.full, #list > 1
+					h.ty, h.tx, h.bare = low, h.tx - (i - 1) * 98 * h.full, #list > 1
 				end
 				return
 			end
@@ -639,7 +679,7 @@ local function stepHeard(dt)
 		end
 		h.words.TextTransparency = hush and 1 or clear
 		h.icon.ImageTransparency, h.edge.Transparency, h.plate.BackgroundTransparency = clear, clear, 0.35 + 0.65 * clear
-		local wave = math.min(1, (os.clock() - h.beat) / 0.75) -- one circle for each noise. Feet have theirs on the ground, while that is in the picture
+		local wave = math.min(1, (os.clock() - h.beat) / 0.75) -- one circle for each noise that is told. Feet have theirs on the ground, while that is in the picture
 		if h.moves and not h.out then
 			wave = 1
 		end

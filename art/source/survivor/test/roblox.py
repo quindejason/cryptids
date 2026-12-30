@@ -150,6 +150,7 @@ def base(world, services):
     G['os'] = NS(clock=lambda *_: Clock.now); G['task'] = Stub('task'); G['workspace'] = world
     G['Random'] = NS(new=lambda *a: Rng()); G['RaycastParams'] = NS(new=lambda *_: Tab()); G['next'] = lambda t, k=None, *_: next(iter(t), None)
     G['pairs'] = G['ipairs'] = lambda t, *_: t; G['type'] = G['typeof'] = lambda x, *_: 'table' if type(x) is Tab else 'nil' if x is None else 'number' if type(x) in (int, float) else type(x).__name__
+    G['setmetatable'] = lambda t, m=None, *_: t  # only weak tables here
     G['print'] = G['warn'] = lambda *a: print(*map(fmt, a)); G['tostring'] = lambda v, *_: fmt(v); G['tonumber'] = lambda v, *_: float(v)
     services.setdefault('EncodingService', NS(Base64Decode=lambda s, *_: base64.b64decode(s)))
     G['game'] = NS(GetService=lambda n, *_: services.get(n) or Stub(n))

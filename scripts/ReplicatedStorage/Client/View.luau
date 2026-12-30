@@ -237,6 +237,7 @@ end
 -- Main = the corner, the easiest place: whatever matters most at the moment. Climb or Pull (Client/Vault), else holding the breath, else the check of a task.
 View.Spot = {
 	Main = { -84, -88, 100 }, Side = { -290, -62, 78 }, -- Side: Climb, while the corner holds the breath. Crouch makes room for it
+	Hush = { -80, -206, 84 }, -- the breath at a task: the place of the lamp, which is gone there
 	Work = { -84, -82, 112 }, Leave = { -214, -62, 68 },
 	Sprint = { -196, -66, 88 }, Stun = { -182, -186, 84 }, Flashlight = { -80, -206, 76 }, Crouch = { -290, -62, 70 },
 	Drop = { -268, -150, 68 }, Call = { -168, -272, 68 }, Help = { -264, -240, 68 },

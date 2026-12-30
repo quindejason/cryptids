@@ -71,7 +71,7 @@ function Breath.hold(a, on)
 			return
 		end
 		a.holding, a.heldAt = true, now
-		a.sprintHeld = false
+		a.sprintHeld = a.working and a.sprintHeld or false -- at a task it is the same key (Client/Breath): whoever still holds it when they let go of the work runs at once. Nobody runs while they work or hold it anyway
 		tell(a)
 	elseif a.holding then
 		a.holding = nil

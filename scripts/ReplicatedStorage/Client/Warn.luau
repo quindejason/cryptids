@@ -64,8 +64,8 @@ local Signs = {
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
 	Soon = { icon = "Eye", high = true, color = View.Ember, edge = 0.16, head = "GET OUT SOON", line = "In a moment you have to come out", sound = { "LowHit", 0.2 } },
 	Late = { icon = "Run", high = true, color = View.Ember, edge = 0.16, head = "YOU HAD TO GET OUT", line = "You stayed in there too long", sound = { "LowHit", 0.3 } },
-	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
-	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
+	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", work = "Hold your breath and keep working", sound = { "LowHit", 0.4 } },
+	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Next time step aside", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get out of the way" } },
 	Covered = { icon = "Check", color = Calm, edge = 0.1, head = "IT DIDN'T REACH YOU", line = "Something solid stops the shake", own = { ElSilbon = "Something solid stops his whistle" } },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
@@ -91,7 +91,7 @@ local function show(name)
 	slash.Visible, slash.BackgroundColor3 = s.slash == true, s.color
 	ringLine.Color, head.TextColor3, fill.BackgroundColor3 = s.color, s.color, s.color
 	local idle = name == "Idle" and (View.touch() and "Tap the screen" or "Press anything") .. (View.playing() and ", or you go back to the lobby" or ", or the round starts without you")
-	head.Text, line.Text = s.head, idle or s.own and s.own[View.State:GetAttribute("Cryptid")] or s.line
+	head.Text, line.Text = s.head, idle or View.tapping and s.work or s.own and s.own[View.State:GetAttribute("Cryptid")] or s.line
 	if before ~= "Freeze" and not (before == "Caught" and name == "Marked") then
 		size.Scale = 1.35
 		TweenService:Create(size, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()

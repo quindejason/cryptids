@@ -22,6 +22,7 @@ local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
 local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
+local FlareThrow = require(script.Parent.FlareThrow)
 local Helpers = require(script.Parent.Helpers)
 local Topples = require(script.Parent.Topples)
 local Breath = require(script.Parent.Breath)
@@ -562,36 +563,25 @@ function On.Swing(monster, low, own, second)
 	end
 end
 
+-- Client/FlareThrow draws the throw and says when it is there: a fifth of a second at the most after the server has stunned it (it takes 0.38 to bend over, Client/Motion)
 function On.Flare(who, hit)
-	local root = rootOf(who)
-	if not root then
+	if not rootOf(who) then
 		return
 	end
-	local p = ghostPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.5, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 90, 60), CFrame = root.CFrame * CFrame.new(0.8, 0.8, -1.8) })
-	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 2.6, Shadows = false }, p) -- 7 until 29 Dec 2026: two flares beside a kill, and monster and victim were white
-	View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 130, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 16), SpreadAngle = Vector2.new(70, 70),
-		Size = NumberSequence.new(0.5, 0), Color = ColorSequence.new(Color3.fromRGB(255, 190, 150), Color3.fromRGB(255, 60, 30)), LightEmission = 1, Acceleration = Vector3.new(0, -16, 0),
-	}, p)
-	TweenService:Create(l, TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Brightness = 0 }):Play()
-	task.delay(2, function()
-		p:FindFirstChildOfClass("ParticleEmitter").Enabled = false
+	FlareThrow.let(who, hit, function()
+		if hit then
+			if rootOf(hit) then
+				Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(hit), 0.85, 200, 1.25)
+			end
+			if mine(hit) then
+				Story.flash = 1
+				Eyes.shake = 1
+				Hud.hint("A flare blinds you. It passes in a moment") -- its head hangs and it can't move: without a word that looks like a bug
+			end
+		elseif mine(who) then
+			Hud.hint("The flare missed")
+		end
 	end)
-	Debris:AddItem(p, 3)
-	Sounds.at("FlareLit", p, 1, 120)
-	Sounds.at("FireOut", p, 0.7, 70, 1.4)
-	if hit then
-		if rootOf(hit) then
-			Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(hit), 0.85, 200, 1.25)
-		end
-		if mine(hit) then
-			Story.flash = 1
-			Eyes.shake = 1
-			Hud.hint("A flare blinds you. It passes in a moment") -- its head hangs and it can't move: without a word that looks like a bug
-		end
-	elseif mine(who) then
-		Hud.hint("The flare missed")
-	end
 end
 
 -- The same flare blinded the other monster too
@@ -863,8 +853,8 @@ function On.Second(monster, id)
 		cast[monster] = Sounds.at("SilbonLoud", rootOf(monster), 1.2, 140, 0.6)
 	end
 end
-function On.Chill(monster, from)
-	Chill.out(monster, from)
+function On.Chill(monster, from, ahead)
+	Chill.out(monster, from, ahead)
 	shakeFrom(from, 45, 0.35)
 end
 On.Breath = Breath.out

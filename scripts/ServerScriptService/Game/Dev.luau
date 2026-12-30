@@ -20,6 +20,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Everywhere = require(script.Parent.Everywhere)
+local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local State = ReplicatedStorage.State
@@ -172,7 +173,7 @@ local function advance(player, kit)
 	busy = true
 	local stage, goal = State:GetAttribute("Stage"), State:GetAttribute("Objective")
 	local untilTime, idle = os.clock() + 30, 0
-	while round.kit() == kit and State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and os.clock() < untilTime and idle < 40 do
+	while round.kit() == kit and State:GetAttribute("Stage") == stage and (State:GetAttribute("Objective") == goal or kit.opened) and os.clock() < untilTime and idle < 40 do
 		idle += 1
 		local people = Actors.survivors()
 		local me = Actors.byPlayer(player)
@@ -208,7 +209,7 @@ local function advance(player, kit)
 		task.wait(0.12)
 	end
 	busy = false
-	if State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and round.kit() == kit then
+	if State:GetAttribute("Stage") == stage and (State:GetAttribute("Objective") == goal or kit.opened) and round.kit() == kit then
 		say(player, "That is all I can do here. The rest needs time, or somebody who walks")
 	end
 end
@@ -301,6 +302,13 @@ function Commands.Perk(player, name, on)
 	if name == "God" or name == "Ready" then
 		devs[player][name] = on == true
 		player:SetAttribute("Dev" .. name, on == true)
+	end
+end
+
+-- Every look of the shop, to try it on (Brady, 29 Dec 2026: "can i get all cosmetics for free so i can test them in game"). Borrowed, see Purse.try
+function Commands.Look(player, key)
+	if not Purse.try(player, key) then
+		say(player, "Your record is still on its way. Try again in a moment")
 	end
 end
 
@@ -411,11 +419,11 @@ function Commands.Charm(player) -- what tonight's monster can't stand
 end
 
 -- For tests and recordings, from DevTools: the bot nearest to you goes into hiding place i, or to the job nearest to you
-local function bot(a, hidden) -- hidden: one that sits in a hiding place
+local function bot(a, hidden, free) -- hidden: one that sits in a hiding place. free: one that is at no work
 	local near, best = nil, math.huge
 	for _, s in Actors.survivors() do
 		local d = (s.root.Position - a.root.Position).Magnitude
-		if s ~= a and not s.player and s.alive and (s.hidden ~= nil) == (hidden == true) and d < best then
+		if s ~= a and not s.player and s.alive and (s.hidden ~= nil) == (hidden == true) and not (free and s.work) and d < best then
 			near, best = s, d
 		end
 	end
@@ -474,9 +482,9 @@ function Commands.Rip(player, far, side, bare)
 	end
 	kit.hides:rip(h, c)
 end
-function Commands.Busy(player)
+function Commands.Busy(player) -- each time one more bot goes to the nearest job
 	local a, kit = live(player), hunting(player)
-	local b, near, best = a and bot(a), nil, math.huge
+	local b, near, best = a and bot(a, false, true), nil, math.huge
 	for _, t in kit and kit.tasks or {} do
 		local d = a and (t.part.Position - a.root.Position).Magnitude or best
 		if t.active and t.join and t.o.job and d < best then
@@ -573,7 +581,7 @@ end
 function Commands.Rounds()
 	remote:SetAttribute("Rounds", HttpService:JSONEncode(Tally.report()))
 end
-local Harmless = { All = true, Eye = true, Rounds = true, Set = true, Start = true, Film = true }
+local Harmless = { All = true, Look = true, Eye = true, Rounds = true, Set = true, Start = true, Film = true }
 function Commands.Eye(player, at)
 	local d = devs[player]
 	if typeof(at) == "Vector3" and at == at and at.Magnitude < 1e5 then

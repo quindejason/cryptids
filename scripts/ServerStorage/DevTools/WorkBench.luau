@@ -249,7 +249,7 @@ function B.map(R, id, jobs, finals, leaves)
 		task.wait(2)
 		local open = game.ReplicatedStorage:FindFirstChild("Open")
 		local State = game.ReplicatedStorage.State
-		return string.format("%s | %d survivors: %s, Longer %s | %s", s, n, tostring(State:GetAttribute("Tasks")), tostring(State:GetAttribute("Longer")),
+		return string.format("%s | %d survivors: %s, a task %s s | %s", s, n, tostring(State:GetAttribute("Tasks")), math.round(require(game.ReplicatedStorage.Shared.Jobs).Winch.seconds),
 			open and open.Value:match("([^\n]*)\n?$") or "")
 	end
 	local list = {

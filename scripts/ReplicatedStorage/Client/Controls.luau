@@ -15,6 +15,7 @@ local Swings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sw
 local Effects = require(script.Parent.Effects)
 local Chain = require(script.Parent.Chain)
 local Taps = require(script.Parent.Taps)
+local FlareThrow = require(script.Parent.FlareThrow)
 local striking = 0
 
 local Controls = {}
@@ -117,6 +118,7 @@ function Controls.start()
 		Action:FireServer("Light")
 	end)
 	s:WaitForChild("Stun").Pressed:Connect(function()
+		FlareThrow.press() -- the arm goes back at once, the server says if it flies
 		Action:FireServer("Stun")
 	end)
 	s:WaitForChild("Help").Pressed:Connect(function()
@@ -193,10 +195,11 @@ function Controls.step()
 
 	View.running = toggled -- for its button (Client/Hud)
 
-	-- A place that needs something shows itself only to whoever carries it.
+	-- A place that needs something shows itself only to whoever carries it, and to everybody while somebody is at it: they can help (Game/Kit)
 	local carrying = playing and role == "Survivor" and View.char():GetAttribute("Carrying") or nil
 	for _, prompt in CollectionService:GetTagged("Needs") do
-		local on = carrying == prompt:GetAttribute("Needs")
+		local part = prompt:FindFirstAncestorWhichIsA("BasePart")
+		local on = carrying == prompt:GetAttribute("Needs") or playing and role == "Survivor" and part ~= nil and (part:GetAttribute("Crew") or 0) > 0
 		if prompt.Enabled ~= on then
 			prompt.Enabled = on
 		end

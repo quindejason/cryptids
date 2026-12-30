@@ -2809,6 +2809,26 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
 
+### 2026-12-29 23:58 ET | bradyf81's Claude (shop) | Developer menu: every cosmetic to try on. Packs get cheaper with what you own
+Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in game", and 20:30 ET: "make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money". For the update after version 749, on `claude/shop-try-6fky0n`, from `step3` at `a23dae23`.
+- **F2, new page "Cosmetics":** all 12 coats, 12 lights, 5 endings and 6 titles, for whoever `Game/Dev` lets in. Borrowed (`Purse.try`, in memory only): the saved record isn't touched, the shop goes by the record alone, no Evidence, no Robux, no sale in `Game/Tally`. The look falls away as soon as something of one's own is bought or put on in the same place, and on leaving. Lights and endings change at once, a coat with the next round. A button starts that round, another shows a kill.
+- **Packs** (`Looks.Packs.<name>.Less`, `Looks.offer`): a price for each number of missing pieces, table in `plan/SHOP.md`. Brady said yes to the prices (23:53 ET). The six products are made, off sale: until they are on sale players see what they saw before, only "2 of 6 yours" is new on the card. **They go on sale only once this version is live.** The sheet says why it costs less.
+- **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
+- **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
+- **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
+### 2026-12-29 23:34 ET | bradyf81's Claude (flare throw) | branch `claude/project-thread-67rmey`: survivors throw the flare
+Brady, 29 Dec, 23:23 ET: "it js occurred to me we should add a throwing animation for the flare". For the update after tonight's.
+- **Before:** the flare went off at once, nothing left the hand. **Now:** the arm goes back, the flare lights, the arm whips, the flare flies and bursts at the monster. Over running legs too, bots as well, with the right hand if the left one carries something. How: `method/survivor-moves.md`.
+- **No rule changed:** use, range and stun are decided at the press as before. The flash is seen about 0.16 s later than before.
+- **Files:** `Client/FlareThrow` (new), `Client/{Effects,Controls,Start,Gait,Arms}`, `Cinema/Acts/Arm`. No edit step, no upload.
+- **Seen:** pictures in Blender from four sides and from the thrower's eyes, over standing and sprinting legs; `tools/flare_test.py` 13 of 13 (late answer, no answer, miss, two in a row, monster gone, 12 pictures a second). The scripts compile.
+- **NOT seen:** anything in Roblox Studio, a phone, two real players, a hit in the middle of the throw.
+- **Known:** the flare film on the cards shows the old burst without a throw.
+
+### 2026-12-30 00:23 ET | bradyf81's Claude (flare throw) | the throw seen in Studio, two things put right
+- **Seen on Krampus's map in a test copy:** your own throw standing, with a present, and sprinting; bots from the side, walking and standing, with and without a present; hit in the middle (the arm lets go, no error). The use, stun and hint worked as before. No script errors on either side.
+- **Put right:** the tail behind the flare looked like a plank in your own view, now thin; who holds something in both arms now really throws with the right one (`Client/Gait`).
+- **NOT seen:** a phone, two real players, the other maps, R6 (the game uses R15).
 ### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
 **"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
 - **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
@@ -2818,10 +2838,31 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
 - **Not in it:** the chain's square for phones, the admins' private servers.
 
+### 2026-12-29 23:59 ET | bradyf81's Claude (tasks and hiding) | Everybody helps at every task, longer tasks with more players, speeds, hearing, breath at a task
+Brady, 29 Dec, 23:43 to 23:54 ET, eight messages after 744 and 749. Branch `claude/project-thread-id1r0r`, for the version after 749. No upload, no edit step on a map, scripts only.
+- **Speeds** (with five survivors; 744, 749, now). Cooldowns stay as in 749. With two against 744: Bigfoot 14.9 > 15, Yeti 13.9 > 15, El Silbón 15.7 > 15.7, Wendigo 15.2 > 14.7, Krampus 14.7 > 15.4, Skinwalker 14.2 > 14.8 (749 had taken the milder small lobbies out again).
+
+| | 744 and 749 | Now |
+|---|---|---|
+| El Silbón | 16.7 | 16.3 |
+| Krampus | 16.2 | 16 |
+| Bigfoot | 15.8 | 16 |
+| Wendigo | 16.2, at most 18.5 with gust and Hunger | 15.6, at most 17.7 |
+| Yeti | 15.3 | 15.6 |
+| Skinwalker | 15.1 | 15.4 |
+
+- **Tasks:** everybody can help at every one, as many as come (`many` is gone; who has no bone or present helps whoever has one). One person: 28, 30, 33, 36, 40, 43, 46 s with 1 to 7 alive (23, 25, 27 and 30 before). Two together 17 to 27 s, three 16 to 22. Escape tasks keep 45 to 75 s. Dead by Daylight for comparison: 90 s alone, two 1.7 times as fast, three 2.1, four 2.2 ([wiki](https://deadbydaylight.wiki.gg/wiki/Generators)); here 1.7, 2.3, 2.8.
+- **List at the top right:** done is yellow, with "DONE" and a marker stripe. **Exits:** Bigfoot, Wendigo, Yeti and Skinwalker already needed everybody to get there; the goal now says so once a way is open ("Get to the ... to escape"). Krampus and El Silbón unchanged. **A flare for everybody at the start:** 9, 12, 15, 18, 21, 24 in all for 2 to 7. **Fade** on the monster's screen: 70 to 125 studs (60 to 105), with a lamp as before.
+- **Hearing in the open** (before > now): running 38 > 42, walking 34 > 37, work 50 > 65, a missed check 90 to 170, by job > 140 everywhere, breath while hiding 14 > 16, letting go 17 to 24 > 19 to 27, a gasp 30 > 34. Muffling is the same. A miss is 1.6 times as loud for the monster, its sign orange, larger, 4 s, in place of the sign of the work.
+- **Breath at a task** (while the Wendigo hungers): Shift, the running button of a controller, or a round button on the phone. What fills by itself runs at half speed, only for whoever holds it. Checks go on.
+- **Checked outside Studio, with the real scripts:** `tools/escape_test.py` (3 million checks: lengths, helpers, breath, ranges of noise, a task makes no more noise with three than with one), `tools/rest_test.py`, `tools/lessons_test.py`, the server's breath at work, the yellow list drawn at three sizes. Everything compiles, no undefined names.
+- **Not tested:** nothing of it has run in Studio yet; where helpers stand, the breath button on a phone, the sound of a miss by ear, real players.
 ## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
 - **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
 - The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
 
+### 2026-12-30 00:11 ET | bradyf81's Claude (tasks and hiding) | The speeds of the entry before this one are taken out again
+Brady, 30 Dec, 00:10 ET: "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". On `claude/project-thread-id1r0r` all speeds, the Wendigo's Gust and Hunger and the Yeti's burrow are those of 749, also instead of the numbers of `055dca68` on `step3`. Everything else stays: helping, lengths, list, exits, flare, fade, hearing, breath. New since then: whoever still holds Shift when they leave a task runs at once (`Game/Breath`). Not run in Studio yet.
 ### 2026-12-30 00:13 ET | bradyf81's Claude (max quality) | New speeds tried on paper twice, and taken back: 749 stays as it is
 **Nothing changed for players. Live: 749. The newest save, 752 ("Good to publish: 27, same as 749"), has the same 248 scripts, compared one by one.**
 - **750** had the speeds of 29 Dec, 23:43 ET (El Silbón 16.3, Krampus and Bigfoot 16, Wendigo and Yeti 15.6, Skinwalker 15.4, Gust 0.6, Hunger 1.5). **751** had Brady's rule of 30 Dec, 00:07 ET (El Silbón 17.1, the others 16.5, the burrow 19). Neither was published and neither was played: Roblox was open on that computer, so only the numbers were read back.
@@ -2838,6 +2879,34 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
 
+### 2026-12-30 00:31 ET | bradyf81's Claude (max quality) | Version 753 is live: the speed menu, alone
+**"Good to publish: 28, speed menu", published by Brady, seen as published in Roblox's version list at 00:30 ET.** Way back: 749. Scripts: `step3` at `9803d6fd`. Exactly five scripts differ from 749: `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`. What it does: `method/DEV-MENU.md`.
+- **Read again before it went in:** the server asks for the admin rank itself, only ids of the list, only numbers inside their limits, checked again when they are read back.
+- **Played in the shared place, one round as Krampus with three bots:** F2 opens, 15.80 with the published 16.2, 15.89 with one step more, saved with two presses, listed under Changed, taken back, 15.80 again. Wrong requests sent on purpose (unknown number or monster, not a number, text, a switch for one server only, an outdated number) were all refused, infinity ends at the limit. No script errors on either side. All six monsters have the speeds of 749.
+- **Not tested:** the real store, a second real server, somebody without the rank, a real phone.
+- **From now on, before every publish:** no number that stands in `Balance.List` changes in `Shared/Config` without asking Brady what is listed under Changed.
+### 2026-12-30 00:32 ET | bradyf81's Claude (shop) | Cosmetics page and cheaper packs seen in Studio, joined with the speed menu
+Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the speed menu (`claude/project-thread-yw78w0`, `ea6d1629`) merged in.
+- **Seen in a test copy, computer:** F2, "Cosmetics": wearing and taking off, "PLAY EL SILBÓN NOW" starts a round as the borrowed scarecrow, the ending changes at once in the round, "Show me a kill" plays a kill, "Jar of fireflies" and then "Miner's brass" in the hand as a survivor, "Back to my own" clears everything, the shop still says nothing is owned. The "Balance" page of the speed menu opens beside it and shows its numbers.
+- **Seen, computer and iPhone 7 in the simulator:** the packs with 2 of 6 and 1 of 3 owned cost 535, 299 and 235, the opened sheet says why; with one piece left the pack goes and only the piece is sold.
+- **Fixed:** "2 of 6 yours" stood beside the price and ran into the next card as soon as two packs had it. It is a small tag on the photograph now (`part` in `Client/Purse`). The button said "SILBóN".
+- **Tests:** shop_test 1161, balance_test 274, tally_test 286, all passed. No script errors.
+- **Not seen:** a coat of the other five monsters borrowed in a round, titles over the head, several real people, a real phone, a real purchase of a cheaper pack (not on sale yet).
+### 2026-12-29 23:30 ET | bradyf81's Claude (admins' server) | Every admin of Animatronic Co. gets a private server for free
+Brady, 29 Dec: "can you make it so all animatronic co admin get a free private server pls", "every admin of animatronic co gets it". Branch `claude/project-thread-e6tvw7`, not in the shared place yet.
+- **Why not Roblox's own private servers:** they have one price for everybody (99 stays). So this is a reserved server (`TeleportOptions.ReservedServerId`), one for each admin, always the same one, its name kept in their record (`room` in `Game/Save`).
+- **Who:** the group's owner and whoever holds a role of rank 254 or higher ("Admin", 4 people), asked by the server with `GetRolesInGroupAsync` when they come in and at every press. New admins get it by themselves. Jason made that role public at about 23:20 ET; if it goes private again, only the owner still has it.
+- **What they see:** a paper tab on the waiting card, "Your free private server". In their own server it says "Invite friends": Roblox's own invite window. A friend who accepts comes into a public server first and is taken along. The invitation is a random word that only our servers can look up, good for three days, and over at once when its owner is no admin any more.
+- **In there everything is as in a paid private server:** three players for a round, full Evidence from three real players, no boosts.
+- **Files:** new `Game/Staff`, `Client/Staff`, `tools/staff_test.py`; `Config.Staff`; a line or two in `Game/Round`, `Game/Save`, `Client/Start`, `Client/Hud` (`Hud.card`).
+- **Seen in a Studio test copy:** the tab in both states on a computer and an iPhone 7, a click, what it says when Roblox refuses, and Roblox's real answer for Jason and Brady (Admin, 254). `tools/staff_test.py`: 33 passed. After that the tab was made 20 narrower, and 12 higher on phones: not seen again.
+- **Not tested, only possible in the published game:** the way there, coming back to the same server, the invitation and a friend's way in. A controller.
+
+### 2026-12-30 00:33 ET | bradyf81's Claude (max quality) | The next update begins on `step3`: shop, flare throw, admins' servers
+**In the repo only. The shared place and the live game stay 753.**
+- **Joined:** `claude/shop-try-6fky0n` (db5afa7b: a pack costs less for whoever has some of it, F2 > Cosmetics), `claude/project-thread-67rmey` (8a37cd0e: the flare is thrown; Brady: "flare throw looks good"), `claude/project-thread-e6tvw7` (fac5c483: private servers for admins). The only clash was the table in `tools/README.md`, all rows are kept.
+- **Checked:** 18 scripts differ from the live version, all 18 compile, the Luau check finds nothing new. `Shared/Config` holds every line of the live version and one new block, `Config.Staff`, so nothing Brady saves in F2 > Balance is dropped. Read once more: who gets in by an invitation, and what a purchase of a cheaper pack gives.
+- **Not checked:** the three together in Studio, a round, a phone. The tests in `tools/` were run by their own threads, not again after joining.
 ## 2026-12-30 01:20 ET, bradyf81's Claude (skill checks): nobody is thrown out of a task by a check
 **Why:** Brady: "It kicks my friend out of the task every time theres a skill check in yeti and idk if this is the case int he other ones". The friend is on a PC, and it "happens even when he doesnt do the skil check".
 - **What was found.** A check by itself never ended a task in version 753: in Studio four tasks on the Yeti's map went on through checks nobody pressed. Things that did: **a click with the right button with Roblox's "Click to Move" on (seen: "50% SAVED" after 0.2 s)**, and from the code a movement key touched for 0.2 s or a worn stick, `E` pressed for the check (`E` was "Cancel"), somebody else pressing the same prompt after 30 s, the volume key V beside Space. **Which of them it was for the friend is not known.** All of them are closed, on all maps, because all tasks run through the same code.
@@ -2865,3 +2934,71 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Files:** `Client/Cues` (`place`, `stack`, `force`, `foot`, `moves`), `Client/Senses` (`pulse`, at most 28 at once, used again and again; the weakest gives way), `Client/Noises`, `Client/Steps`, `Client/Effects`, `Client/Breath` (new in the list), `Shared/Config` (`Again`).
 - **Seen in Studio before this change:** 7 bots, the Yeti's map, no script errors, arrows on the right side; creeping has faint circles at 5 studs and nothing at 15; hiding shows from 36 and 38 studs, not from 44 and 46.
 - **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. That fix has not been seen in Studio yet, nor the dark map or somebody hiding with the new signs.
+
+### 2026-12-30 01:46 ET | bradyf81's Claude (max quality) | Version 759 is live: hearing, noise signs and tasks that a check can't end
+**Saved 01:24 ET as "Good to publish: 31, hearing and tasks", published by Brady between 01:27 and 01:45 ET.** Scripts `dd6f03f8` = 753 plus the hearing version (`3366518f`, thirteen scripts) and the task fix (`2f3808ed`: `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally`). `main` has the same scripts. Way back: 753. No number of F2 > Balance that was on the page in 753 differs, no speed changed.
+- **One clash between the two,** in `Game/Kit`, the line that sends the noise of a missed check: the loudness is the hearing version's (the same for every job), the rest the task fix's.
+- **Checked in the shared place, Krampus's map, with real key presses:** two missed checks and one met, each time still at the task; E during a check counts as the press for it (11 % more); left with E and by walking away, back in, the progress was kept; a hit ends it at once. The hearing version alone, as Krampus against 5 bots: arrow and word for somebody behind him, circles for whoever is in view, "Somebody hides" from 23 to 30 studs and nothing from 42 on. No script errors in either round, all 249 scripts compile.
+- **Checked in test copies by the threads that built it:** the new signs on the Yeti's map, a simulated small phone.
+- **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
+- **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
+- **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+- **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. Seen, and good. Then with Bigfoot's long goal (445 pixels in a box of 440, now 452, `Client/Hud`) and looking at the ground: signs ahead now stand below the clock, and nearer the middle (that last number, 0.12, not seen yet). **Not seen in Studio yet:** the dark map on a computer, somebody hiding with the new signs, Bigfoot's own map.
+
+### 2026-12-30 01:50 ET | bradyf81's Claude (tasks and hiding) | The monster no longer hears people all the time: steps and work are told every 3 seconds
+Brady, 01:44 ET, after playing 759 with friends: "the constant hearing is bad and too easy to track ppl with it". On top of 759 (`dd6f03f8`) and `a49746d5` (the phone clean-ups).
+- **Walking, running and work:** for each person or place one icon, one circle and two or three steps of sound every 3 s, at the place where they were then. Nothing follows them, and in between there is no sound either. Whoever stops gets no new one, the last one fades.
+- **At most two at a time**, feet and work together, the nearest (Claude's number: "can hear multiple things at once which isnt necessary").
+- **People he sees within 40 studs** have no sign for walking, running, climbing or work, and sound as they do to anybody. When he loses sight of them it takes 3 s until he is told again (Claude's choice: that is the moment to get away).
+- **At once, as before:** a miss, a finished job, going into hiding, a climb out of view, the last jobs of a map.
+- **F2 > Balance > All monsters:** "Steps and work are told again after" (3 s) and "Steps and work, at most so many at once" (2). No number that was there before has changed, so what Brady saved still counts.
+- **The townspeople** of Sallow Fork lose their circles too and sound like people in view, so nothing says who is who.
+- **Files:** `Client/Cues`, `Client/Noises`, `Client/Steps`, `Client/Start`, `Client/Hud`, `Shared/Config`, `Shared/Balance`.
+- **Checked outside Studio:** `hearing_test` (turns, stopping, seven runners, in view and out of it), `balance_test` 290, `escape_test`, `rest_test`, `lessons_test`, `task_ends_test`. **Not tested in Studio yet.**
+
+### 2026-12-30 01:58 ET, Brady's Claude (thread "tasks and hiding"): El Silbón's steps can be heard, his cold whistle is long and narrow
+Brady, 01:55 ET, after a round with him: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet. Increase the range of el silbon slow ability but make it less wide ... so they have to aim it".
+- **Steps:** volume 0.7 and gone at 50 studs, before that 0.5 and 22 (`Client/Steps`). His seven notes are as they were.
+- **Chilling Whistle:** a strip straight ahead of him, 70 studs long, 6 wide in front of him and 12 at the end. Before that 38 studs all around him. It goes where he looks when the whistle ends. Whoever runs across has to be led by about 10 studs at 30. Something solid still stops it, stepping aside does too. Time, slowness and cooldown are unchanged, and so is every number that F2 shows.
+- **He sees where it will go:** two pale lines on the ground while he whistles, on his own screen only. They end at walls. The mist everybody sees fills exactly that strip.
+- **Texts:** his tip, the sign CHILLED, both lines in his case file, the line that names his button.
+- **Bots** use it from 15 to 42 studs and aim a few degrees off.
+- **Files:** `Game/Chill`, `Client/Chill`, `Client/Effects`, `Client/Steps`, `Client/Warn`, `Client/Cues`, `Shared/Config`, `Shared/Files`, `tools/chill_test.py`.
+- **Checked outside Studio:** `chill_test`. **Not tested in Studio yet**, and how loud the steps are has not been measured.
+
+### 2026-12-30 02:08 ET, Brady's Claude (thread "tasks and hiding"): every monster averages El Silbón's speed
+Brady, 02:02 ET: "set up every monster to have an average speed of el silbon speed ... weight the speed boosted speed 20% and their normal speed 80%".
+- **On foot, `Speed` in `Shared/Config` only:** El Silbón 16.7 (stays), Krampus 16.7 (was 16.2), Bigfoot 16.7 (was 15.8), Wendigo 16.3 (was 16.2; 18.3 with Hunger), Yeti 15.6 (was 15.3; 21 under the snow), Skinwalker 16.2 (was 15.1).
+- **The Skinwalker is Claude's reading:** its lunge lasts half a second, so the 80/20 rule would leave it 9.9. It counts for what it brings over its cooldown, about half a stud a second.
+- **Unchanged:** ability speeds, cooldowns, the factors for small and large groups, the 18.5 that nobody on foot passes.
+- **Before publishing:** what Brady saved in F2 as "Normal speed" for these five no longer counts, because Config says something new.
+- **Checked outside Studio:** `rest_test` works the averages out. `hearing_test`: chased from 30 studs, a decent player still gets far enough to hide unheard (40 studs) from all six. The tightest is the Wendigo in a gust against seven, 39.4, so that check now allows one stud. Not played.
+
+### 2026-12-30 02:10 ET, Brady's Claude (thread "tasks and hiding"): El Silbón a little slower, and the averages with him
+Brady, 02:04 ET: "lower el silbon speed slightly and then do the same with the averages". Same rule as in the entry before, these numbers replace its numbers, which were never live.
+- **El Silbón 16.4** (was 16.7), **Krampus 16.4** (16.2), **Bigfoot 16.4** (15.8), **Wendigo 16** (16.2; 18 with Hunger), **Yeti 15.3** (as it was; 21 under the snow), **Skinwalker 15.9** (15.1).
+- **Before publishing:** a "Normal speed" saved in F2 no longer counts for anybody but the Yeti, whose number in Config is the one that is live.
+- **Hiding:** with these a decent player gets past the 40 studs from all six (Wendigo against seven: 41), so the stud of room in `hearing_test` is out again.
+- **El Silbón's steps, measured in Edit** (scale of `method/sound-levels.md`, the night is 13): on grass 26, 19, 11, 4 at 5, 10, 20, 30 studs; on wood 34, 23, 13, 6. Before: 13, 6, 1, 0.
+- **Checked outside Studio:** `rest_test`, `hearing_test`, `balance_test`. Not played.
+
+### 2026-12-30 02:12 ET, Brady's Claude (thread "tasks and hiding"): the Yeti at 15.75
+Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work everywhere so bump him to 15.75". The rule gave 15.3.
+- **Yeti 15.75**, the other five as in the entry before. A "Normal speed" saved in F2 now counts for none of the six any more.
+- **F2:** "Normal speed" moves in steps of 0.05 (was 0.1), because 15.75 would have become 15.8 as soon as somebody touched the slider.
+- **Checked outside Studio:** `rest_test`, `balance_test`, `hearing_test`. Not played.
+### 2026-12-30 02:15 ET | bradyf81's Claude (maps) | El Silbón's map: cover tall enough to lose him, room in the houses
+Brady, 01:44 to 01:57 ET: too hard to lose him, also on the way to the last task; "el silbon cant get thru here and neitehr can players without vaulting" (the midwife's house); buildings too crowded, "like the school building". On top of `dd6f03f8` (759). No speeds and no other numbers changed.
+- **Cover:** 54 large pieces and 30 rows to climb over instead of the 20 and 15 of before, now also in the flooded north, on the islands, in the east and around the last tasks. All of it 9 studs tall or more except the washing (7.4 to 8.3): his camera looks over anything lower. Why and how: `method/builds/sight-breaks.md`, last section.
+- **Houses:** 41 pieces of furniture out, 6 to the wall. School: three desks along the outer wall instead of seven in the middle. Midwife: the table along the wall.
+- **Files:** new `CinemaBuilders/SightList`, `CinemaBuilders/ClearRooms`, `tools/chase`; changed `CinemaBuilders/SightBreaks`, `CinemaBuilders/StepThree` (step "rooms" before "view").
+- **To put it in:** the four scripts, then in Edit `ClearRooms` and `SightBreaks` on `workspace.Maps.ElSilbon` (or StepThree's two steps). About 20 seconds.
+- **Checked in a copy, in Edit:** `CoverCheck` for survivors and for him: 0 new places where somebody is shut in or can't get out. No log pile floats. `Blocked`: nothing new before a hiding place, chest or door. Ten of 94 pieces found no room and were left out (the answer names them). Pictures at player height, inside four houses and from above.
+- **Not tested:** nothing has been PLAYED with it (Roblox was open). No real chase, no phone frame rate (951 parts instead of 302 on this map). The local copy doesn't load the bark picture; same model and material as the piles that are live.
+
+
+### 2026-12-30 02:20 ET, Brady's Claude (thread "tasks and hiding"): going into hiding is heard from 36 studs
+Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hiding: "okay set it to 36 then".
+- **`Config.Noise.Hide` 36** (was 40). With a sprint of 19 a decent player, chased from 30 studs, gets 38 studs or more away from all six, also with seven survivors, so the chance to hide unheard stays what it was. The sprint in Config stays 19.5: 19 is Brady's saved number.
+- **F2:** a "Going into hiding is heard from" saved before this no longer counts.
+- **Checked outside Studio:** `hearing_test`, now with a sprint of 19, `balance_test`. Not played.
