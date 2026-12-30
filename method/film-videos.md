@@ -101,3 +101,6 @@ Not a second is spare: page video 30 s = count and chase 11, her view 9, `hear` 
 - One chase from two views: both takes run along the same line, the cut is where she is at x -25, about 1 s before the fence, so she never stops in the picture.
 - Learned: a new closet refuses "so soon" after the last time, take a new round for it (`P.start`). Under a porch `put` sets him on the roof. Whoever sees her go in makes the game say FOUND.
 - The final values are written into `DevTools/PageVideo` afterwards and only went through the Luau check, they were filmed with the same values typed in by hand.
+
+**30 Dec 2026, 17:50 ET: Brady: "Video looks good."** The page video (`cryptids-page-video-v3.mp4`, without a voice) may go up. Not uploaded yet: Chrome on the PC is signed in to a Roblox account without rights to the game, Brady was asked to switch it. Then: `method/PUBLISHING.md`, "The video".
+- TikTok got the narrator (`cryptids-tiktok-v4.mp4`, 37 s): "Who's hunting you ... tonight?" out of `deliverables/cryptids-outro/outro-narrator-line.wav`, the first 2.95 s (after that he says "a Roblox experience"), from 1.15 s on, the roll at 40 % meanwhile, over before the name comes.
