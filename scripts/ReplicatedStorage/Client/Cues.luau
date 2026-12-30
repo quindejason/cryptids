@@ -206,6 +206,9 @@ local function moment(char, id)
 	elseif View.print and (char:GetAttribute("SecondReadyAt") or 0) <= t then
 		return "Second", "Smell where they went"
 	end
+	if View.apart and View.State:GetAttribute("First") then -- the tutorial has its own card for each power (Client/HuntUi)
+		return
+	end
 	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= t
 	if ready and not wasReady then
 		readyAt = os.clock()

@@ -277,9 +277,11 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 		local names = { "Ruth", "Walter", "Elena", "Tomas", "June", "Harold", "Ines", "Clyde", "Pearl" }
 		table.remove(names, table.find(names, h.name) or 0) -- not the one who was just caught
 		h.name = names[rng:NextInteger(1, #names)]
-		local char = w.Bots.person(h.name)
+		local char = w.Bots.person(at and "Pearl" or h.name, at and 2) -- the scene was looked at with this one
+		h.name = char.Name
 		char.Parent = workspace
 		w.Avatars.fit(char)
+		w.Bots.hair(char)
 		h.bot = addSurvivor(h, char, nil, at or spot(h, h.me.root.Position, 55, 90))
 	else
 		h.bot = addMonster(h, nil, spot(h, h.me.root.Position, 75, 120))

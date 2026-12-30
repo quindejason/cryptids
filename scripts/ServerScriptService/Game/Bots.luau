@@ -18,20 +18,24 @@ local Skin = { rgb(204, 160, 128), rgb(168, 118, 86), rgb(106, 72, 52), rgb(190,
 -- Bodies, serious faces, clothes and hair from Roblox's own free catalog
 local Builds = {
 	{ Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078, Face = 86487700, HairAccessory = "62234425", Shirt = 398635081, Pants = 382537569 },
-	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "376527350", Shirt = 398633584, Pants = 382537569 },
+	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "376527350", Lift = 0.13, Shirt = 398633584, Pants = 382537569 },
 	{ Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078, Face = 86487700, HairAccessory = "376548738", Shirt = 382538295, Pants = 398633812 },
-	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "62724852", Shirt = 398634295, Pants = 382538503 },
+	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "62724852", Lift = 0.13, Shirt = 398634295, Pants = 382538503 },
 }
 
 local Dyes = { rgb(118, 96, 74), rgb(84, 98, 84), rgb(126, 62, 54), rgb(76, 90, 112), rgb(122, 112, 88) }
 
--- Somebody to be.
+-- Lift: this hair hung through the eyes and cut them off (Brady, 30 Dec 2026: "her eyes r clipping"), so many studs higher they are free. Looked at close up, all four.
+-- Somebody to be. which: always the same one, for a scene
 local made = 0
-function Bots.person(name)
+function Bots.person(name, which)
 	made += 1
+	local build = Builds[which or made % #Builds + 1]
 	local d = Instance.new("HumanoidDescription")
-	for key, value in Builds[made % #Builds + 1] do
-		d[key] = value
+	for key, value in build do
+		if key ~= "Lift" then
+			d[key] = value
+		end
 	end
 	local skin = Skin[math.random(#Skin)]
 	for _, key in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
@@ -39,6 +43,7 @@ function Bots.person(name)
 	end
 	local char = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
 	char.Name = name
+	char:SetAttribute("HairLift", build.Lift)
 	local shirt = char:FindFirstChildOfClass("Shirt")
 	if shirt then -- they are white, and a torch burns them out
 		shirt.Color3 = Dyes[made % #Dyes + 1]
@@ -48,6 +53,14 @@ function Bots.person(name)
 		pants.Color3 = Dyes[(made + 2) % #Dyes + 1]
 	end
 	return char
+end
+function Bots.hair(char) -- after Avatars.fit, which puts everything on them anew
+	local lift, hair = char:GetAttribute("HairLift"), char:FindFirstChildWhichIsA("Accessory")
+	local weld = lift and hair and hair:FindFirstChild("AccessoryWeld", true)
+	if weld and not weld:GetAttribute("Lifted") then
+		weld:SetAttribute("Lifted", true)
+		weld.C1 = CFrame.new(0, lift, 0) * weld.C1
+	end
 end
 
 local function flat(v)

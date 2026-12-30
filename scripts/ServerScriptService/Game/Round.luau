@@ -466,6 +466,7 @@ function Round.playOne()
 			local char = Bots.person(name)
 			char.Parent = workspace
 			Avatars.fit(char)
+			Bots.hair(char)
 			addSurvivor(char, nil, name)
 		end
 		if not Actors.cryptid() then

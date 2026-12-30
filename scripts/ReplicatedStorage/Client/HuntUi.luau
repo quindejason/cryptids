@@ -226,12 +226,12 @@ end
      the picture that is on its button, the key, and what it is good for. The next one comes when Game/Hunt has seen them do it (State "Lesson"). Hunts while waiting have none of this ]]
 local CARDS = {
 	ElSilbon = {
-		Ability = { 1, "Bone", "Count the bones", "Whoever moves while you count lights up, even through walls", "Cryptid.Ability" },
-		Second = { 2, "Call", "Chilling whistle", "Look at somebody and whistle: the cold makes them slow", "Cryptid.Second" },
-		Attack = { 3, "Attack", "Strike", "Swing the sack at somebody close to you", "Cryptid.Attack" },
+		Ability = { 1, "Bone", "Count the bones", "Whoever moves lights up for you, through walls", "Cryptid.Ability" },
+		Second = { 2, "Call", "Chilling whistle", "Aim it at somebody. The cold slows them", "Cryptid.Second" },
+		Attack = { 3, "Attack", "Strike", "Swing your sack at whoever is close", "Cryptid.Attack" },
 		Find = { nil, "Person", "Now hunt %s", "Follow the sign to them" },
 		Strike = { nil, "Attack", "Get close and strike", "The first hit hurts them", "Cryptid.Attack" },
-		Again = { nil, "Attack", "They run!", "Count to find them, whistle to slow them. The second hit catches", "Cryptid.Attack" },
+		Again = { nil, "Attack", "They run!", "Count, whistle, hit once more to catch", "Cryptid.Attack" },
 		Done = { nil, "Check", "That's how you hunt!", "In a real round everybody else is a player" },
 	},
 }
