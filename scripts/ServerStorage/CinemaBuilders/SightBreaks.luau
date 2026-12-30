@@ -56,15 +56,15 @@ local TALL = {
 	Krampus = { snowA, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } }, snowB, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.52, 0.62), 0.6 } } } },
 	Yeti = { snowA, { "ice", 28, 11, { { "SeracC", -5, 0, 8, 1, 0.4 }, { "SeracB", 8.6, 0.6, 40, 0.8, 0.4 } } }, { "a cliff's foot", 25, 13, { { "CliffSnow", 0, 0, 0, V3(0.62, 0.5, 0.62), 0.6 } } }, snowB },
 	Double = { { "corn", 27, 21, field("CornRow", V3(1.08, 1.3, 1.08), 3, 5, 8.6, 4), soft = true }, pineA, { "logs", 30, 19, { { "LogDeck", 0, 0, 0, V3(0.8, 1.15, 1.04), 0.2 } } }, { "corn", 36, 13, field("CornRow", V3(1.08, 1.3, 1.08), 4, 3, 8.6, 4), soft = true }, pineB, { "boards", 35, 6, { { "LumberHigh", -8.7, 0, 0, 1, 0.1 }, { "LumberHigh", 8.7, 0.4, 2, 1, 0.1 } } } },
-	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, 1, 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
+	Wendigo = { snowA, young, { "a log heap", 27, 15, { { "LogHeap", 0, 0, 0, V3(1, 1.3, 1), 0.1 } } }, snowB, { "an uprooted spruce", 18, 41, { { "Uprooted", 0, -16, 0, 1, 0.2 } } } },
 }
 local SMALL = { -- where no wide one finds room: one piece that still hides a whole person and more
 	Bigfoot = { bushes, { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } }, max = 6 } },
 	ElSilbon = { { "maize", 20, 12, field("MaizeRow", V3(0.86, 1, 0.86), 2, 2, 10, 5.4), soft = true } },
-	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } } },
-	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } } },
+	Krampus = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a bee house", 16, 10, { { "BeeHouse", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
+	Yeti = { { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "ice", 18, 9, { { "SeracC", 0, 0, 0, 1, 0.4 } } }, { "a chorten", 14, 14, { { "Chorten", 0, 0, 0, 1, 0.1 } }, max = 3 }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
 	Double = { { "a rock", 18, 15, { { "Boulder3", 0, 0, 30, V3(1.32, 1.6, 1.32), 0.9 } } }, { "corn", 18, 12, field("CornRow", V3(1.08, 1.3, 1.08), 2, 3, 8.6, 4), soft = true }, { "boards", 17, 6, { { "LumberHigh", 0, 0, 0, 1, 0.1 } } } },
-	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1, 0.84), 0.1 } } } },
+	Wendigo = { young, { "a rock", 18, 15, { { "RockSnow3", 0, 0, 30, V3(1.3, 1.45, 1.3), 1 } } }, { "a log heap", 23, 13, { { "LogHeap", 0, 0, 0, V3(0.84, 1.3, 0.84), 0.1 } } }, { "a small rock", 13, 11, { { "RockSnow3", 0, 0, 30, V3(0.98, 1.5, 0.98), 1 } } } },
 }
 local function row(piece, long, count, size, sink, deep) -- each piece lies on its own ground
 	return { piece, long * count, deep or 2, piece = piece, long = long, count = count, size = size or 1, sink = sink or 0 }
@@ -667,6 +667,13 @@ return function(map, o)
 		end
 		local _, turned = cf:ToEulerAnglesYXZ()
 		table.insert(made, ('{ "%s", %.0f, %.0f, %.0f }'):format(key, p.X, p.Z, math.deg(turned) % 360))
+		local low_ = key:sub(1, 1) == "R"
+		for _, d in folder:GetDescendants() do -- which piece it is, and whether one is meant to climb it (DevTools/CoverVault asks)
+			if d:IsA("BasePart") and not d:GetAttribute("Piece") then
+				d:SetAttribute("Piece", #made)
+				d:SetAttribute("Over", low_)
+			end
+		end
 		table.insert(placed, ("%s %.0f %.0f"):format(kind[1], p.X, p.Z))
 	end
 	local paint = {} -- the colour the maps gave each piece in the end: a new one looks like the ones that stand there
