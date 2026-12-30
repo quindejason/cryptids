@@ -3226,3 +3226,6 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 
 ### 2026-12-30 17:06 ET | bradyf81's Claude (pull-out) | LIVE: version 793 (= 791, "Good to publish: 39")
 Brady, 17:03 ET: "Publish 791". Published from the shared Studio window, the version list says `published: true` for 793. 792 and 793 look like Team Create's own saves while test switches were set and removed after 791; before publishing all 269 scripts the game runs were compared with `survivor-hunt` 066400fe: equal but for a comment in `Game/Stuck` that is only in the repo. `main` has these scripts now. Way back: 786. **Open:** older servers need a restart (Brady), nobody has looked at it in a live server yet.
+
+### 2026-12-30 17:18 ET | bradyf81's Claude (shop) | Rule written down: a monster skin is strongest on the hands and the weapon
+Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table of the twelve skins with what each changes in first person and what would make it strong, and a line in STATE.md, "PICK UP HERE". Nothing built.
