@@ -2962,3 +2962,6 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **The "six invisible walls" were my mistake.** They belong to three stacks of soda crates, which the shared place shows and a local copy does not load. "Perfect Cryptids" put them back and took the step out. They were never a fault of the live game.
 - **`ClearSilbon`:** the two stacks at the bar of the dance hall now stand against the counter, by name; between them and the counter was 1.8 studs. Only in the shared place, a local copy says "not there".
 - **Rule for everybody:** what a local copy doesn't draw is not empty. Name what goes, by house, thing and position.
+
+### 2026-12-30 02:38 ET | bradyf81's Claude (max quality) | Steps and work are told again every 2.5 seconds
+Brady, 02:34 ET: "okay lets do 2.5 then lowk". `Config.Noise.Every` 3 > 2.5, the slider "Steps and work are told again after" in F2 changes it. Not played with the new number yet.
