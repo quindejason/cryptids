@@ -3224,3 +3224,7 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 - **Hits on time, a bot that turns smoothly, a farm at night in place of the arena, survivor's tutorial switched off** (`Config.HuntWait.School`). How and why: `plan/HANDOFF-BOTS.md`, part 7. No number of `Balance` changed.
 - **Tested:** the whole first hunt from joining to the lobby, twice more from Help, normal rounds as Bigfoot, El Silbon and a survivor with real clicks and keys. No script errors. **Not tested:** phone, controller, a real round that starts during the ending, two real people.
 - **After it, on the branch only:** the Help page's words stay in their boxes, "How you win" shows its two tasks.
+### 2026-12-30 16:55 ET | bradyf81's Claude (pull-out) | 791, "Good to publish: 39" = 789 + the first hunt. This is the one to publish
+**Saved, not published, waits for Brady's yes to 791.** Scripts = branch `survivor-hunt` (066400fe), read back: all 54 that differ from `main` are equal. Way back: 786, or 789 without the first hunt.
+- **After joining, in the shared place, real keys, as a survivor on El Silbón's map:** the chime task starts and can be left, run, call, flare; no script errors. The bot hunt's Claude played Bigfoot with real clicks and a survivor's round there, and the first hunt began by itself.
+- **Not tested:** phone and controller in the first hunt, the cage scene after it, a real round that begins during its ending, two real people. The survivor tutorial is in, switched off (`Config.HuntWait.School`).
