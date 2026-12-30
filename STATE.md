@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**Broken live, 30 Dec, 12:55 ET until version 786 is published: in normal rounds no player can act** (attack, abilities, flares: `Actors.byPlayer` found nobody). `Game/Stuck` wrote `a.home`, which `Game/Round` reads as "gone back to the lobby". Versions 779, 784 and 785 have it, the bot hunt doesn't. **Version 786 = 785 + that fix** (`a.start` in `Game/Stuck`), saved 14:55 ET in the shared place, waits for Brady to publish; then restart the servers. Checked there with a real click and the ability as El Silbon. Way back: 759, nothing between. **Lesson: play every version with real key presses in a normal round, a round of bots alone doesn't show this.**
+
 **Bots: the hunt while you wait (branch `hunt`, in version 784) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
 
 **Crouch (in version 785, not live):** new pose and sneaking walk, and no more low and fast. What was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
