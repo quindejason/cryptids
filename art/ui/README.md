@@ -52,10 +52,16 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
   - Off the page, kept for ads: 96929951005331 (El Silbón steps out), 75069506345286 (breakout).
   - Roblox home: the same five, all active, 0 impressions so far. **The 7 days without changes start when the game opens to everybody.**
   - All ad pictures: `../ads/`.
-- **Since 28 Dec 2026, 15:01 ET, this is the set** (Brady: "make the first one be the YOU, with el silbon. We need more el silbon representation in here. Also I don't like the 5th one swap that out"). Icon unchanged.
+- **Since 28 Dec 2026, 15:01 ET, until 29 Dec, 23:58 ET** (Brady: "make the first one be the YOU, with el silbon. We need more el silbon representation in here. Also I don't like the 5th one swap that out"). Icon unchanged.
   - Page order: 96929951005331 (`game/thumbnail5_el_silbon_steps_out.jpg`), 105883338988422 (HUNT / HIDE), 100688393630231 (THAT'S YOU?), 72922357574745 (WHO WILL YOU BE), 133892139639679 (`game/thumbnail10_who_did_you_get.jpg`), 111689030546526 (YOU, Wendigo). The page takes more than five.
   - Off the page: 125433277354040 (IT'S YOUR FRIEND). **Brady doesn't like it: not on the page, not in ads.**
   - Roblox home: the first five of that list, all active (5 is Roblox's most), 0 impressions so far. The 7 days without changes start when the game opens to everybody.
+- **Since 29 Dec 2026, 23:58 ET, this is the set** (Brady, 23:18 ET: "lowk nobody knows its you or you vs 7 could replace one thing on our experience details page if you think any of our current ones are bad"; the pick is Claude's). Only the fifth picture changed: at phone size WHO DID YOU GET? was a dark near-twin of WHO WILL YOU BE, YOU VS 7 is the brightest and clearest.
+  - Page order: 96929951005331 (YOU, El Silbón), 105883338988422 (HUNT / HIDE), 100688393630231 (THAT'S YOU?), 72922357574745 (WHO WILL YOU BE), **128188799188187 (`game/thumbnail11_you_vs_7.jpg`)**, 111689030546526 (YOU, Wendigo). Approved by Roblox.
+  - Roblox home: the first five of that list, all active, new test started with 0 impressions. The 7 days without changes start when the game opens to everybody.
+  - **To put WHO DID YOU GET? back:** the picture still exists (133892139639679, `game/thumbnail10_who_did_you_get.jpg`, alt text "Three players look at El Silbon in a glass tube under the words Who did you get?"). Send `previews` with it in fifth place (`../../LESSONS.md`, "Uploading pictures to Roblox without a file picker"). On the dashboard's Home Page tab it is still in the list: tick it, untick YOU VS 7.
+  - Spare: 133268098052863 is the same picture as a plain Image, used only for the upload.
+- **Not for the page:** YOU'RE THE MONSTER, YOU'RE BEHIND HIM and NOBODY KNOWS IT'S YOU (29 Dec 2026) are for ads only (Brady). `../ads/README.md`.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 

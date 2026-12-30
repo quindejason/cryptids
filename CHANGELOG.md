@@ -2816,3 +2816,22 @@ Brady, 29 Dec, 23:46 ET: "can i get all cosmetics for free so i can test them in
 - **Not paid twice:** what was just paid counts as owned for 25 s, until it is written down. Two devices at once: the difference comes back as Evidence. The product of a cheaper step gives only as many looks as it is for.
 - **`tools/shop_test.py`** runs again (it missed a signal since the new pass check) and has 1160 checks: every look borrowed and given back, really bought while borrowing, every combination of owned pieces for the three packs, with and without the new products. `tools/products_check.py` knows the new steps.
 - **Not seen in Studio yet:** the page, the card's new words, a borrowed coat in a round.
+### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
+**"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
+- **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
+- **Whole bot rounds with everything in, one each:** Yeti with two 259 s, none away; Krampus with two 229 s, none away; Bigfoot with three 248 s, none away; Skinwalker with three 339 s, none away; El Silbón with three 284 s, all three away; Wendigo with three 320 s, all three away. No script errors on either side, longest pause 1.3 s. One round each says little about balance.
+- **Seen at 1080p:** lobby from the middle and the far left spawn, how-to card, shop, hunt as Krampus, Bigfoot and a survivor. **On a simulated small phone:** lobby, all six how-to cards, both sides in a round, call wheel, chest, Krampus's chain (nothing of the square).
+- **Found, not fixed:** on a phone the call wheel stays open when a chest is opened, the tray lies over it.
+- **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
+- **Not in it:** the chain's square for phones, the admins' private servers.
+
+## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
+- **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
+- The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
+
+### 2026-12-30 00:13 ET | bradyf81's Claude (max quality) | New speeds tried on paper twice, and taken back: 749 stays as it is
+**Nothing changed for players. Live: 749. The newest save, 752 ("Good to publish: 27, same as 749"), has the same 248 scripts, compared one by one.**
+- **750** had the speeds of 29 Dec, 23:43 ET (El Silbón 16.3, Krampus and Bigfoot 16, Wendigo and Yeti 15.6, Skinwalker 15.4, Gust 0.6, Hunger 1.5). **751** had Brady's rule of 30 Dec, 00:07 ET (El Silbón 17.1, the others 16.5, the burrow 19). Neither was published and neither was played: Roblox was open on that computer, so only the numbers were read back.
+- **Then Brady, 00:10 ET:** "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". They get a menu for it (F2, built elsewhere). So `Shared/Config` is back to `a80153d0`.
+- **The rule stays as a guide** for that menu: `GAME_GUIDE.md`, Survivors.
+- **Careful:** the balance branch `claude/project-thread-id1r0r` still has the eight numbers of 750. Set them back before merging.

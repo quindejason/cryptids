@@ -478,8 +478,8 @@ Row 2: person pulling over a tall wooden shelf that is tipping; rolled bandage w
 DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
 ```
 
-## 10. Four new thumbnails: YOU are the hunter (29 Dec 2026, **waiting for Brady's pictures**)
-Brady, 29 Dec 2026: *"research the most effective Roblox thumbnails, especially games like ours, and then give me like 4 more prompts for ChatGPT"*. For ads and for the page. All four are clearly different from the five on the page: no tubes, no mirror, no split picture, no question.
+## 10. Four new thumbnails: YOU are the hunter (29 Dec 2026, **done, the pictures are in**)
+Brady, 29 Dec 2026: *"research the most effective Roblox thumbnails, especially games like ours, and then give me like 4 more prompts for ChatGPT"*. **For ads only, not on the game's page and not in the home set** (Brady, 29 Dec 2026, 23:16 ET: *"dont put any on our page but we gonna try thme out in ads so add them to our ads sheet"*). One exception since 23:18 ET: YOU VS 7 is on the page too, in place of WHO DID YOU GET?, see `../art/ui/README.md`. Numbers 16 to 19 in Brady's ads document. All four are clearly different from the five on the page: no tubes, no mirror, no split picture, no question.
 
 ### What the research says (looked up 29 Dec 2026, 20:45 to 21:00 ET)
 **Measured or written down by Roblox**
