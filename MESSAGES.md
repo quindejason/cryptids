@@ -1767,6 +1767,16 @@ Your `step3` with the lobby timer is merged in. A trial merge with `1ib6oo` (hid
   5. Let the clock run out (`Round.clock(5)`): "The time ran out." over the ending.
 - **If something has to stay out:** without "Start now" = take the two `Vote` lines, `Vote.close()` twice and `Vote.start()` out of `Round`; the button then never shows, because `StartNeed` stays empty.
 
+### 2026-12-29 18:39 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": hiding, breath and muffled sound, for tonight's update
+Take the newest commit of `claude/project-thread-1ib6oo`. `step3` 1848ae48 is merged in. **Scripts only, no edit step, no model.** Two new ones: `Shared/Large`, `DevTools/LargeCheck`. What it does and all numbers: `CHANGELOG.md`, same time.
+- **Three maps have not been played with it: Yeti, El Silbón, Skinwalker (`Double`).** Please play one round on each. What to look at, about five minutes a map:
+  1. In Edit: `require(game.ServerStorage.DevTools.LargeCheck:Clone()).show("Yeti")` (then "ElSilbon", "Double"), and `.hide()` afterwards. It answers with a count for every line. **A 0 or a count that doesn't fit the words is a wrong name** in the list at the top of `Shared/Large`. Expected, Yeti: tea house 1, monastery 1, powder house 1, Sherpa houses 5, yak barns 2, crew huts 3, mess tent 1, plane 2. El Silbón: street 6, ferryman 1, field house 1, fisherman's hut 1, school 1, chapel 1, ranch 1, cheese house 1, cargo boat 1. Skinwalker: church 1, stock barn 1, old barn 1, store 1, tipple 1, homestead 1, mill 1, miners' houses 3, school 1.
+  2. Hide and wait: out after 25 s, "No hiding for N s", refused until it is gone, then a place works again.
+  3. As the monster: a survivor running or working behind a house is heard from about 60 % of the way, in the open from all of it, in the same house as always. No sign without a sound.
+- **By ear, once:** normal breath, letting go early, letting go late, a gasp. Each a little louder than the one before, none unpleasant. Too loud or too quiet: `LOUD` (own) and `HIS` (the monster's) at the top of `Client/Breath`.
+- **Ways back, each by itself, one number in `Config.Noise`:** `Past = { 1, 1, 1 }` switches the muffling off, `Ear = 0.6` is the old hearing.
+- **Tested in a copy (mostly at fa7c4de5, before the merges with `step3`):** Bigfoot's map in full: holding their breath they don't show, out at 25 s, refused until the 25 s are back, seen going in still shows and can be pulled out, breathing 6 studs in front gives them away after 1.8 s; a missed check 110 / work 60 studs in the open, 66 / 36 behind one house or from outside the wall, 44 / 24 behind two, full inside the same house, and the signs came and stayed away accordingly; the last task arrives over 766 studs; one look costs 0.03 ms; no script errors. The three signs at 1920 x 847: nothing overlaps. Krampus's and the Wendigo's maps run too. Worked out from the ground heights: a hill counts between 0 to 0.2 % of the places 20 to 40 studs apart, so a gentle slope muffles nobody.
+- **Not tested:** the Yeti's, El Silbón's and the Skinwalker's maps; the wait by the clock (d5416463, the sign and the refusal end together); the loudness of the three breaths by measurement or by ear; the signs at phone size; a whole round with 7 survivors; real players.
 ### 2026-12-29 18:45 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop for tonight, take the newest commit of `claude/project-thread-6fky0n` (`4e13c472` or newer). LAST LOOK IN STUDIO STILL OPEN
 Your `step3` of 18:28 ET (`1848ae48`) is merged in, no conflict. **Join it by the files, never merge this branch into `main`** (its old commits carry a private address). What it is: `CHANGELOG.md`, same time; `plan/SHOP.md`, "How the page works".
 - **Files, scripts only, no edit step, no new instance:** `ReplicatedStorage/Client/Purse`, `Client/Inspect`, `Client/Dev` (one line: the DEV button hides while the menu is open; your new place for it is kept), `Client/View` (`View.file`), `Shared/Art` (`Art.Sold`, the pictures of the products).
@@ -1775,3 +1785,20 @@ Your `step3` of 18:28 ET (`1848ae48`) is merged in, no conflict. **Join it by th
 - **To see in your window, three minutes:** in the lobby X: the sheet's top edge is under the bar; Monsters shows three Robux photographs at the left and three for evidence at the right; click "The drowned one": a picture at once, the monster a moment later, nothing pops. On a phone in the simulator the same, with two photographs per half.
 - **`Purse` is near Luau's limit** of 200 values at the top of a script: 24 are left with this commit. Whoever adds to it: into a table (`laid`), not a new `local`.
 - **If it has to stay out:** take `Client/Purse`, `Client/Inspect` and `Client/Dev` from `step3` again; `View.file` and `Art.Sold` harm nobody.
+
+### 2026-12-29 18:41 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": take the newest commit instead of 0f5e937d
+Two small fixes came after it (`Game/Hides` one line, `Shared/Large`), and more is tested: Krampus, the Wendigo, breath loudness, phone size. See `CHANGELOG.md`, same time. The three maps to play stay the same: Yeti, El Silbón, Skinwalker.
+
+### 2026-12-29 19:00 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the signs changed after 3be5e644, take the newest commit of `claude/project-thread-54mlgb`
+Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large, say what you get and have a big button on the board; nothing shows on the screen for them. Your `step3` `84feb2c3` is merged in, no conflict, every script compiles. What it is and what was seen: `CHANGELOG.md`, same time.
+- **Files, compared with what you took at 3be5e644:** `ServerStorage/CinemaBuilders/HallSigns`, `ReplicatedStorage/Client/Hall`, `ReplicatedStorage/Shared/Files`, `ReplicatedStorage/Client/Hud` (one line: the count on "Start now" stands 12 px further left while [B] shows, the flaw you found).
+- **One edit step, again:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()` once in Edit, after the new source is in. It takes the four old signs away itself and builds the new ones. The kit `ArchiveSigns` is in already, nothing to upload.
+- **To see in your window, five minutes:**
+  1. From a spawn: two large boards right and left of the carpet with a yellow "JOIN" and a green "SEE PLUS" button, chess and the like small and further out. No menu over a large board.
+  2. Click the "SEE PLUS" button from where you arrive: Roblox's Plus sheet. Click "JOIN": the group's window. Close by: E, and the key stands on the button.
+  3. **In the phone simulator: tap each button once from where you arrive and once from the side.** I could not do this, it is the one thing Brady asked for that nobody has seen. No key on the button there, and no plate at the bottom of the screen.
+  4. A controller if you have one at hand: X close to a sign.
+  5. "Start now" on a computer: [B] and "0/1" no longer touch.
+- **Careful when you test the buttons:** `screen_capture` does not show Roblox's own windows. They stay open unseen and swallow every click on the world until they are closed, and the Plus sheet has a "Subscribe" button in its middle. Close it by its x at the top right. How to find them: `LESSONS.md`, the newest section.
+- **If the signs have to stay out tonight:** take `HallSigns`, `Hall` and `Files` of 3be5e644 and don't run the builder again; the `Hud` line is independent.
+

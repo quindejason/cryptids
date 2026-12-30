@@ -161,7 +161,7 @@ function Kit:task(part, o)
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
-			self:hint(actor, o.why)
+			self:hint(actor, type(o.why) == "function" and o.why(actor) or o.why)
 		end
 	end
 	function t.settle(actor)

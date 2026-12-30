@@ -10,7 +10,7 @@ local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
 local Noise = View.Config.Noise
 
-local Steps = { ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's running foot was last heard here (Client/Noises)
+local Steps = { reach = setmetatable({}, { __mode = "k" }), ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's running foot was last heard here (Client/Noises), reach: how far that one carried
 -- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
 local Ground = {}
 for name, list in {
@@ -83,13 +83,17 @@ local function walked(char, root, hum, at, mine)
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
 	elseif how == "Run" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
-		Steps.ran[char] = os.clock()
-		Sounds.told(how .. name, root, others, View.ear(far), pitch)
+		local reach = View.ear(far, root)
+		if reach <= 0 then
+			return
+		end
+		Steps.ran[char], Steps.reach[char] = os.clock(), reach
+		Sounds.told(how .. name, root, others, reach, pitch)
 	else
-		Sounds.at(how .. name, root, others * more, View.role() == "Cryptid" and how ~= "Creep" and View.ear(far) or far, pitch)
+		Sounds.at(how .. name, root, others * more, View.ear(far, root, how == "Creep"), pitch)
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
-		Sounds.at("FloorCreak", root, 0.6, View.ear(40))
+		Sounds.at("FloorCreak", root, 0.6, View.ear(40, root))
 	end
 end
 

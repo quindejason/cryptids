@@ -209,13 +209,13 @@ local function moment(char, id)
 			for name, much in char:GetAttributes() do
 				knows = knows or much == 1 and name:match("^Face%d") ~= nil
 			end
-			if not knows then
-				return "Ability", "Look at somebody first"
+			if knows then -- without a face it doesn't work yet: that is said when he tries (Game/Disguise), not all the time (Brady, 29 Dec 2026, 18:51 ET)
+				local name = Faces.next()
+				return "Ability", Do[id], name and not View.touch() and "Quick press: " .. name or nil
 			end
-			local name = Faces.next()
-			return "Ability", Do[id], name and not View.touch() and "Quick press: " .. name or nil
+		else
+			return "Ability", Do[id] or info.Ability.Name
 		end
-		return "Ability", Do[id] or info.Ability.Name
 	end
 	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name

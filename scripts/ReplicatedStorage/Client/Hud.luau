@@ -220,6 +220,7 @@ local function stepVote(on)
 		goCount.Text = (State:GetAttribute("StartYes") or 0) .. "/" .. need
 		goSmall.Text = all and "HERE WE GO" or mine and "YOU VOTED" or "VOTED"
 		goCap.Visible = not View.touch()
+		goCount.Position = UDim2.fromOffset(goCap.Visible and -12 or 0, 40) -- the key's cap stands to its right: seen touching the number in Studio, 29 Dec 2026
 		setGoKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.DPadUp or Enum.KeyCode.B)
 	end
 end
@@ -357,7 +358,7 @@ View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
 local promptPlate = View.frame(promptButton, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.45, Visible = false }) -- on a phone it looks like what it is: a button
 View.make("UICorner", { CornerRadius = UDim.new(0, 14) }, promptPlate)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5 }, promptPlate)
-local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
+local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
@@ -387,6 +388,7 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 		holdStart = nil
 	end
 end)
+local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
 	local own = View.leave or View.pull
 	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
@@ -394,12 +396,20 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		pressed, pressedAt = current, os.clock()
 		current:InputHoldBegin()
 	end
 end)
+-- It says "Tap", and a tap is shorter than the moment a key has to be held for (0.2 s at a hiding place): the button stays down for the rest of it, as in Client/Taps
 promptButton.InputEnded:Connect(function(input)
-	if current and input.UserInputType == Enum.UserInputType.Touch then
-		current:InputHoldEnd()
+	local prompt = pressed
+	if prompt and input.UserInputType == Enum.UserInputType.Touch then
+		pressed = nil
+		task.delay(prompt.HoldDuration <= 0.5 and math.max(0, prompt.HoldDuration + 0.1 - (os.clock() - pressedAt)) or 0, function()
+			if pressed ~= prompt then
+				prompt:InputHoldEnd()
+			end
+		end)
 	end
 end)
 
@@ -413,6 +423,7 @@ local function promptFits()
 		View.rescale()
 	end
 	promptPlate.Visible = touch
+	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
 	local scale = sizes.Scale
 	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 84, 210, 520) or 520
 	local x, y = room.X / 2, 0.79
@@ -421,6 +432,12 @@ local function promptFits()
 		y = math.min(0.79, 1 - (0.63 * 84 * scale + 10) / room.Y) -- its foot stays on the screen
 	end
 	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
+	View.promptTop = promptBox.AbsolutePosition.Y - gui.AbsolutePosition.Y -- Client/Breath
+end
+-- Seconds until they can hide again, 0 = now (Game/Hides: whoever stayed too long)
+local function noHiding()
+	local char = View.char()
+	return math.max(0, math.ceil((char and char:GetAttribute("HideAt") or 0) - workspace:GetServerTimeNow()))
 end
 local function showPrompt()
 	Cues.busy = false
@@ -463,7 +480,7 @@ local function showPrompt()
 	if begun > 0 then
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
-	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, 64)
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
 	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
@@ -660,7 +677,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
-	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt")
+	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)
 	if showCase then
@@ -814,6 +831,16 @@ function Hud.step(dt)
 		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
 	end
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
+	-- How long until something works again is only said when they try it, for a moment (Brady, 29 Dec 2026, 18:51 ET: "Don't clutter the screen with countdowns like that normally tho, only let them
+	-- see it when they try to hide and apply that to anythign else similar"). While it stands there it counts on
+	if hint.Text:find("^You can't hide again for") then
+		local wait = noHiding()
+		if wait > 0 then
+			hint.Text = "You can't hide again for " .. wait .. (wait == 1 and " second" or " seconds")
+		else
+			hintUntil = 0
+		end
+	end
 	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it.
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
