@@ -7,7 +7,7 @@ The builder looks for a way for each gap, and that takes long (Bigfoot 30 minute
 
 `return require(ServerStorage.CinemaBuilders.GapsList:Clone())(workspace.Maps.ElSilbon)` (while editing, seconds, one map each)
 
-It answers with counts and **names each piece it did not find** (moved or gone since the copy of 30 Dec 15:14; the copies of Bigfoot, Krampus, Yeti and Wendigo are of 03:00 to 03:40, before the emptier houses went live). Those stay where they are. More than a handful not found: run the builder on that map instead. Expected: El Silbón 382 moved, 28 out, 70 bodies gone, 8 plug pieces; Skinwalker 115, 0, 1, 5; Bigfoot 382, 0, 0, 16; Krampus 363, 0, 0, 72; Yeti 133, 0, 0, 8; Wendigo: count the lines of its list. **GapsList itself has not been run in Studio yet.**
+It answers with counts and **names each piece it did not find** (moved or gone since the copy of 30 Dec 15:14; the copies of Bigfoot, Krampus, Yeti and Wendigo are of 03:00 to 03:40, the emptier houses are in them). Those stay where they are. More than a handful not found: run the builder on that map instead. Expected: El Silbón 382 moved, 28 out, 70 bodies gone, 8 plug pieces; Skinwalker 115, 0, 1, 5; Bigfoot 382, 0, 0, 16; Krampus 363, 0, 0, 72; Yeti 133, 0, 0, 8; Wendigo 354, 2, 0, 44. **GapsList itself has not been run in Studio yet.**
 
 A new list from two saved copies: `python method/tools/gaps_moves.py before.rbxlx after.rbxlx Krampus out.json`, then from the repo's folder `python method/tools/gaps_data.py out.json`.
 
