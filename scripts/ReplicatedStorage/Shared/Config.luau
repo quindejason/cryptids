@@ -200,7 +200,9 @@ Config.Noise = {
 	-- These are real studs: Ear has no part in it, or hiding would stop working when "Hears" is turned up. Low: so much of it for whoever creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
 	Hide = { "Somebody hides", 36, Low = 0.38, Off = 6 },
 	Slip = { "Somebody slips up", 250 }, -- a missed check, at every job alike
-	Work = { "Somebody works", 138 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	-- Every bit of a job, times Ear: a quiet one 76 studs, a loud one (noisy in Shared/Jobs) 114. On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
+	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", "make one task on a map be 6 and one task on a map be 4"; until then 110 for all).
+	Work = { "Somebody works", 95, Noisy = 142.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
 	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
