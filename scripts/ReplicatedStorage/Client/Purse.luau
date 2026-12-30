@@ -1411,6 +1411,18 @@ function Purse.draw()
 		drawer = "Lights"
 	end
 	local count, full = 0, { false, false }
+	local pool = View.Config.pool()
+	local function out(look) -- it's for a monster nobody can be right now (Config.Ready), or a pack with such a thing in it: not for sale
+		if look.For then
+			return not table.find(pool, look.For)
+		end
+		for _, key in look.Kind == "Packs" and look.Of or {} do
+			if out(Looks.get(key)) then
+				return true
+			end
+		end
+		return false
+	end
 	sheetMoney.Text = tostring(mine.purse)
 	record.Text = "Caught " .. mine.caught .. "     Work done " .. mine.jobs .. "     Got out " .. mine.lived
 	for _, c in cards do
@@ -1418,6 +1430,7 @@ function Purse.draw()
 		local slot, own, on, robux, can = facts(look)
 		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
 		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (look.Kind ~= "Packs" or Looks.worth(look, mine.owns) > look.Robux)
+		sold = sold and (own or not out(look))
 		c.button.Visible = (look.Drawer or look.Kind) == drawer and (page == "Shop" and sold or page == "Looks" and own and look.Kind ~= "Pass")
 		count += c.button.Visible and 1 or 0
 		c.button.LayoutOrder = c.order + (page == "Shop" and ((look.Robux or look.Drawer) and -5000 or 0) + (own and 1000 or look.Drawer and -1000 or 0) or 0) -- the left half before the right one (the arrows go through both), what is yours already at the end of its half
