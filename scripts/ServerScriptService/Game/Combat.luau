@@ -264,7 +264,7 @@ local function startKill(c, s)
 	end)
 end
 
--- The Skinwalker's round: the others hear that somebody is missing after a while, or as soon as it drops that face, and never who (Brady, 30 Dec 2026, 15:23 ET: "remember in skinwalker mission
+-- The Skinwalker's round: the others hear that somebody is missing after a while, or as soon as it drops that face, and never who (Brady, 30 Dec 2026, 14:23 ET: "remember in skinwalker mission
 -- to not tell you who went missing so the skinwalker can impersonate them"). The names come with the results. If nobody is left, there is nobody to keep it from.
 function Combat.tell(c, s, late)
 	s.late = true
