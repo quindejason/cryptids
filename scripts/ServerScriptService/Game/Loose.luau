@@ -26,6 +26,7 @@ local ROUND = { "^Boulder", "^RockSnow", "^SawLog", "^LogSnow", "^BirchLog", "^N
 local KEEP = { Default = true }
 local FAR = 6 -- so far he may be put aside
 local TIGHT = 1.1 -- as in Game/Burrow
+local ROOM = 0.7 -- where he comes up he still slides on by 0.3
 
 local Loose = {}
 local earth = RaycastParams.new()
@@ -142,8 +143,8 @@ local function params(group)
 	return p
 end
 
-function Loose.clear(c, at)
-	local girth = math.max(c.char:GetAttribute("Slim") or 0, Config.Girth[c.char:GetAttribute("CryptidId")] or Config.Girth.Any) + 0.1
+function Loose.clear(c, at, room)
+	local girth = math.max(c.char:GetAttribute("Slim") or 0, Config.Girth[c.char:GetAttribute("CryptidId")] or Config.Girth.Any) + (room or 0.1)
 	local feet = at.Y - c.root.Size.Y / 2 - c.hum.HipHeight
 	local top = c.char:GetAttribute("Passes") or Config.Stoop
 	probe.Size, probe.CFrame = V3(girth, top - STEP - 0.1, girth), CFrame.new(at.X, feet + (top + STEP) / 2 + 0.05, at.Z)
@@ -170,7 +171,7 @@ function Loose.out(c, way, ahead)
 		end
 	end
 	local from = ahead and ahead.Magnitude > 0.3 and stands(here, ahead) or here
-	if Loose.clear(c, from) then
+	if Loose.clear(c, from, ROOM) then
 		return from
 	end
 	way = (way or c.root.CFrame.LookVector) * FLAT
@@ -179,7 +180,7 @@ function Loose.out(c, way, ahead)
 		for i = 0, 11 do -- first where he was going, then more and more to both sides
 			local turn = math.ceil(i / 2) * (i % 2 == 0 and 1 or -1) * math.pi / 6
 			local at = stands(from, CFrame.Angles(0, turn, 0):VectorToWorldSpace(way) * r)
-			if at and Loose.clear(c, at) then
+			if at and Loose.clear(c, at, ROOM) then
 				return at
 			end
 		end
