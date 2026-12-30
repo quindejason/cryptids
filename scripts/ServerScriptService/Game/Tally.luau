@@ -137,6 +137,8 @@ local function place(player, p)
 		return phase == "Countdown" and "Lobby, countdown" or "Lobby, too few people", p.lobbyAt
 	elseif (phase == "Pick" or phase == "Roll") and p.at < phaseAt then
 		return "Monster is drawn", phaseAt
+	elseif p.idleAt then
+		return "Taken out, was away from the screen", p.idleAt
 	elseif not (a or p.awayAt or p.caughtAt) then
 		return player:GetAttribute("InHall") and "Joined late, in the lobby" or "Joined late, watching", p.at
 	elseif phase == "Cutscene" then
@@ -165,6 +167,19 @@ Tally.left = safe(function(player)
 		local monster = (id or "") ~= "" and not hall and id or "none"
 		send(player, "LogCustomEvent", "LeftAt", math.max(0, math.round(os.clock() - since)), fields("Where - " .. where, "Monster - " .. monster, before(p)))
 	end
+end)
+
+-- Round: somebody was away from the screen and is taken out. They are still here, but no longer in the round: none of its funnels goes on. A round whose monster did nothing says nothing about balance
+Tally.idle = safe(function(player, a)
+	local p = people[player]
+	if p then
+		p.idleAt = os.clock()
+		send(player, "LogCustomEvent", "TakenOut", math.max(0, math.round(os.clock() - (trip and trip.hunt or phaseAt))), fields("Role - " .. (a.role == "Cryptid" and "Monster" or "Survivor"), "Monster - " .. State:GetAttribute("Cryptid"), before(p)))
+	end
+	if trip then
+		trip.of[a] = nil
+	end
+	Tally.touched = Tally.touched or a.role == "Cryptid"
 end)
 
 -- Round: everybody has a body, the film is about to start
@@ -355,7 +370,7 @@ function Tally.start() -- Round, once
 		phaseAt = os.clock()
 		if is and not hall then
 			for _, p in people do
-				p.lobbyAt, p.caughtAt, p.awayAt = phaseAt, nil, nil
+				p.lobbyAt, p.caughtAt, p.awayAt, p.idleAt = phaseAt, nil, nil, nil
 			end
 		end
 		hall = is
@@ -433,7 +448,7 @@ function Tally.caught(s)
 	out(s)
 	if now then
 		now.caught += 1
-		log(s.player, "CaughtAt", math.round(os.clock() - now.from), "Survivors - " .. now.survivors)
+		log(not s.gone and s.player or nil, "CaughtAt", math.round(os.clock() - now.from), "Survivors - " .. now.survivors)
 	end
 end
 function Tally.tool(s, name, how) -- "Used", and when it hit him also "Worked"

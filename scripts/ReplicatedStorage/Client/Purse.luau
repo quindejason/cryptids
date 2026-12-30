@@ -1684,6 +1684,10 @@ function Purse.step()
 	lateFor = late and lateFor + dt or 0
 	if not late then
 		chosen, View.hall = false, false
+	elseif not chosen and Players.LocalPlayer:GetAttribute("InHall") then -- away from the screen and taken out, or never drawn (Game/Idle): they are in the hall and aren't asked
+		if View.char() and View.char():FindFirstChildOfClass("Humanoid") then
+			choose(true)
+		end
 	elseif (Players.LocalPlayer:GetAttribute("InHall") == true) ~= (View.hall == true) and now - toldAt > 0.5 then -- the server loads the world round their body, or round the map (Game/Round)
 		toldAt = now
 		local hall = ReplicatedStorage.Remotes:FindFirstChild("Hall")
@@ -1706,7 +1710,7 @@ function Purse.step()
 	tag(lobby)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	Hall.step(dt, open) -- sitting down and the chess table
-	local lateAsk = late and not chosen and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
+	local lateAsk = late and not chosen and not Players.LocalPlayer:GetAttribute("InHall") and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
 	if lateAsk and not lateCard.Visible and pad then
 		GuiService.SelectedObject = cardWatch.button
 	end
