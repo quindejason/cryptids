@@ -24,7 +24,7 @@ function Shop.lucky(player)
 	return allowed[player] == true
 end
 
--- Asked again every few seconds: a pass can be tried out for one visit, and be bought in the middle of it.
+-- Asked again every half minute, and known at once when it is bought in here: a pass can be tried out for one visit, and be bought in the middle of it.
 function Shop.owns(player, passId)
 	if passId <= 0 then
 		return false
@@ -38,12 +38,14 @@ function Shop.owns(player, passId)
 		known = { yes = false, at = -1e9 }
 		mine[passId] = known
 	end
-	if os.clock() - known.at > 5 then
+	if os.clock() - known.at > (known.yes and 300 or 30) then -- bought in here: told at once (Shop.start). Bought on the website meanwhile: seen half a minute later
 		known.at = os.clock()
 		task.spawn(function()
 			local ok, yes = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passId)
 			if ok then
 				known.yes = yes == true
+			else
+				known.at = os.clock() - 25 -- Roblox didn't answer: again in 5 s, not in 30
 			end
 		end)
 	end
@@ -84,6 +86,12 @@ function Shop.start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		allowed[player], passes[player] = nil, nil
+	end)
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+		local mine = passes[player]
+		if bought and mine then
+			mine[passId] = { yes = true, at = os.clock() }
+		end
 	end)
 	MarketplaceService.ProcessReceipt = receipt
 end

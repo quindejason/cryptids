@@ -36,8 +36,8 @@ Fixed on this branch (none run in Studio yet):
 
 For somebody to decide:
 1. **Where a player stands is whatever their own device says.** The server checks blows and tasks against it, but not how fast somebody moves: a cheat can run faster or jump across the map. A check of speed on the server (pull back who moves more than a body can) is possible, and risky: vaults, the truck, being dragged and falls all move a body fast. Not before it is tested with seven people.
-2. `Asks.Prefs` and `Asks.Wear` (Game/Purse) each write to the store. One a client every 0.2 s is let through, the store gathers them for 2 s. A cheat could use up the server's writes, and purchases would then wait. Cure: not more than one change of settings every few seconds for each player.
-3. `Shop.owns` asks Roblox every 5 s, for every player and pass, whether they own it. With seven players that is a lot of asking for something that changes once. Cure: believe `PromptGamePassPurchaseFinished` at once, and ask again once a minute.
+2. Done on this branch (not run): `Asks.Prefs` writes at most every 1.5 s for each player. `Asks.Wear` is still one every 0.2 s: a cheat who owns looks could use up the server's writes with it.
+3. Done on this branch (not run): `Shop.owns` asked Roblox every 5 s for every player and pass. Now it is told at once when a pass is bought in the game, and asks every 30 s (every 5 min for an owner).
 4. The place holds about twenty old copies of maps in ServerStorage (`Backup_2026-12-..`), 223,711 things in all. Every live server loads them. Clients don't. They are backups, so nobody deletes them without quindejason: moving them into a place of their own would make servers start faster and use less memory.
 5. `Low` in the settings turns the sky's shadows off. To be looked at in Play: whether that shows somebody who hides in a shadow.
 6. `workspace.DescendantAdded` in `Client/Prompts` and `Client/Controls` runs for every one of the 6,000 to 14,000 things of a map as it arrives. Cheap each time, to be measured as a whole when a map comes in.
