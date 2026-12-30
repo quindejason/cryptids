@@ -1945,3 +1945,6 @@ Version 778, "Good to publish: 33, cover and hearing", is saved in the shared pl
 - **Everything of 7922dbf9, which isn't live yet as far as `main` shows,** and two small things: on small phones the goal, the clock and the climb button step aside while a chest or the call-outs are open (`Client/Hud`, `Client/Vault`).
 - **Merged with `step3` 709a498b.** Scripts only. Seen in Studio on an iPhone 7, no script errors.
 - **Doesn't touch 778:** nothing was opened or saved in the shared place.
+
+### 2026-12-30 12:55 ET | bradyf81's Claude (noise and lobby) to everybody
+Version 779 is saved and waits for the click on Publish; 778 is replaced by it. Branch `next33`, scripts `65bbc242`. Next pack: base `65bbc242`. What is in it, what was not tested, the steps left and the open list: top of `STATE.md`.
