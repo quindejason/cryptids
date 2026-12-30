@@ -508,6 +508,11 @@ Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" }
 -- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
 Config.Playtest = { "Wendigo", "ElSilbon" }
 Config.OnlyPlaytest = false -- all of Ready since the evening of 28 Dec 2026 (Brady's playtest at 21:00; before that only the two)
+-- Hunt while you wait (Game/Hunt, plan/BOT-HUNT.md). Monsters: whose maps have a piece for it. As: speeds and waits as against so many survivors. Next: seconds until the next survivor is out there.
+-- Pay: Evidence for each catch, escape or piece of work, Most: in one visit, so nobody hunts bots instead of playing. Back: so many seconds before a round is drawn everybody is back in the hall,
+-- Least: with fewer left none begins. Skill: how good the bot is at first, at the most, and more after each success (0 to 1). Brady, 30 Dec 2026: "a fun sandbox .. not frustrating or too difficult"
+Config.HuntWait = { Monsters = { "ElSilbon", "Wendigo", "Krampus", "Yeti", "Bigfoot" }, As = 4, Next = 3, Pay = 5, Most = 50, Back = 6, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
+
 function Config.pool(here) -- here = the F2 menu's choice on this server
 	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
 end

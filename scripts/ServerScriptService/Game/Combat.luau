@@ -15,8 +15,8 @@ local Apart = require(script.Parent.Apart)
 local Shore = require(script.Parent.Shore)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 
 local Combat = { live = false, crowd = {} } -- crowd: people who aren't actors, the townspeople (Game/Crowd)
 

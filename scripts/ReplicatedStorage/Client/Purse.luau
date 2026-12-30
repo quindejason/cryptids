@@ -1738,6 +1738,11 @@ function Purse.step()
 	local now = os.clock()
 	local dt = math.min(now - hallAt, 0.1)
 	hallAt = now
+	if View.apart then -- in a hunt of their own (Client/Worlds): nothing of the hall
+		panel.Visible, peek.Visible, lateCard.Visible, sheet.Visible = false, false, false, false
+		context.Enabled, Purse.open = false, false
+		return
+	end
 	local late = mine ~= nil and View.round() and View.role() == nil -- came while a round ran: not in it
 	lateFor = late and lateFor + dt or 0
 	if not late then

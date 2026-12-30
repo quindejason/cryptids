@@ -9,7 +9,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
+local Actions = require(script.Parent.Actions)
 local Calls = require(script.Parent.Calls)
+local Hunt = require(script.Parent.Hunt)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
 local Low = require(script.Parent.Low)
@@ -37,7 +39,8 @@ local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
 local Stuck = require(script.Parent.Stuck)
-local State = ReplicatedStorage.State
+local World = require(script.Parent.World)
+local State = World.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
 
@@ -80,11 +83,11 @@ local function join(player)
 	-- Dying in the lobby just puts you back. Dying in a round means spectating.
 	player.CharacterAdded:Connect(function(char)
 		char:WaitForChild("Humanoid").Died:Once(function()
-			if Actors.byPlayer(player) then
+			if Actors.byPlayer(player) or Hunt.of(player) then
 				return
 			end
 			task.wait(3)
-			if player.Character == char and not Actors.byPlayer(player) then
+			if player.Character == char and not Actors.byPlayer(player) and not Hunt.of(player) then
 				spawnInLobby(player)
 			end
 		end)
@@ -92,7 +95,7 @@ local function join(player)
 	-- Whoever came while a round runs and walks the hall: with the map as the middle of what is loaded, their own body far from it stands still like a
 	-- post (seen with Skip, 28 Dec 2026). InHall is their choice (Client/Purse, through Game/Hall)
 	player:GetAttributeChangedSignal("InHall"):Connect(function()
-		if watchPoint and not Actors.byPlayer(player) then
+		if watchPoint and not Actors.byPlayer(player) and not Hunt.of(player) then
 			player.ReplicationFocus = not player:GetAttribute("InHall") and watchPoint or nil
 		end
 	end)
@@ -204,7 +207,7 @@ local function play(id)
 	Tally.begin()
 	Odds.loose()
 	Purse.begin()
-	Remotes.Effect:FireAllClients("Released")
+	World.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
 	local last, clock = Last.new(kit, State:GetAttribute("Survivors")), Clock.new(kit)
 	while os.clock() < ends and not winner and not Dev.cut do
@@ -304,6 +307,9 @@ function Round.playOne()
 	phase("Countdown", untilTime - os.clock())
 	Vote.open()
 	while os.clock() < shown and not Dev.cut do
+		if shown - os.clock() < Config.HuntWait.Back then
+			Hunt.clear()
+		end
 		task.wait(0.25)
 		local is, all = #readyPlayers(), #readyPlayers(true)
 		if all < need or test("TestHold") and not Dev.cut then -- all: nobody's pause stops a clock the others look at. Who sits out is settled when it is over
@@ -321,6 +327,7 @@ function Round.playOne()
 		end
 	end
 	Vote.close()
+	Hunt.clear(true) -- everybody back in the hall: the draw is for them too
 	Dev.cut = false
 
 	-- 2. Pick the monster
@@ -470,6 +477,7 @@ function Round.playOne()
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
+		Actions.kit = kit
 		kit.fit = fit
 		if not Config.Cryptids[id].Swim then
 			task.spawn(Shore.begin, map, den.Position, id)
@@ -566,7 +574,7 @@ function Round.playOne()
 			State:SetAttribute("SkipAt", 0) -- that of the opening film
 			State:SetAttribute("Ending", true)
 			Stages.go(id, how)
-			Remotes.Effect:FireAllClients("Closing", id, how)
+			World.Effect:FireAllClients("Closing", id, how)
 			Skip.ending(Config.closing(id, how) + Config.ClosingLead)
 		end
 	end
@@ -596,17 +604,19 @@ function Round.playOne()
 	end
 
 	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
-	kit, bodies = nil, nil
+	kit, bodies, Actions.kit = nil, nil, nil
 	Shore.over()
 	Stuck.over()
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
-		p.ReplicationFocus = nil
+		if not Hunt.of(p) then
+			p.ReplicationFocus = nil
+		end
 		p:SetAttribute("InHall", nil)
 	end
 	for _, p in Players:GetPlayers() do
-		if ready[p] then
+		if ready[p] and not Hunt.of(p) then
 			task.spawn(spawnInLobby, p)
 		end
 	end
@@ -635,7 +645,7 @@ end
 -- Whoever is caught or has got away goes back to the lobby whenever they like, and the round goes on without them (Brady, 30 Dec 2026, 11:22 ET: "make sure u can go back to the lobby when u
 -- spectate"). They stay in the list, so they are counted and paid at the end like everybody (home: Actors.byPlayer and Actors.clear). Their old body stays where it lies. From the lobby they can watch
 -- again, and the next draw has them in it. Never the monster, nor somebody who still waits to be found.
-local function goHome(a)
+local function goHome(a, hunts) -- hunts: they go into a hunt instead (Game/Hunt), which puts them somewhere itself
 	local player, body = a.player, a.char
 	if not kit or a.role ~= "Survivor" or a.home or a.beingKilled or a.taken or not (a.alive == false or body:GetAttribute("Out")) then
 		return
@@ -644,7 +654,9 @@ local function goHome(a)
 	player:SetAttribute("InHall", true)
 	player.ReplicationFocus = nil
 	player.Character = nil
-	task.spawn(spawnInLobby, player)
+	if not hunts then
+		task.spawn(spawnInLobby, player)
+	end
 end
 
 -- For the developers' menu (Dev).
@@ -680,135 +692,6 @@ function Round.revive(player)
 	end
 end
 
-local Actions = {}
-function Actions.Sprint(a, held)
-	a.sprintHeld = held == true
-	if held == true and a.leading then -- whoever starts to run lets go
-		a.leading.free()
-	end
-end
-function Actions.Crouch(a)
-	if (a.role == "Survivor" or a.mask) and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
-		a.wantLow = not a.crouch
-		if a.wantLow then
-			a.sprintHeld = false
-			Actors.crouch(a, true)
-		end
-	end
-end
-function Actions.Light(a)
-	if a.role == "Survivor" then
-		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
-	elseif a.mask then
-		a.mask:SetAttribute("LightOn", not a.mask:GetAttribute("LightOn"))
-	end
-end
-function Actions.Hide(a) -- out of the hiding place (Game/Hides)
-	if kit and a.hidden and not a.pulled and not a.beingKilled and os.clock() - a.hidden.since > 0.5 then
-		kit.hides:leave(a)
-	end
-end
-function Actions.Stun(a)
-	if a.role == "Survivor" then
-		if not kit then
-			return
-		end
-		if a.hidden and kit.charms:held(a) then -- they jump out with it
-			kit.hides:leave(a)
-		end
-		kit.charms:use(a)
-	end
-end
-function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples)
-	if kit then
-		kit.topples:ask(a, i)
-	end
-end
-function Actions.Help(a) -- the bandage (Game/Helpers)
-	if kit and a.role == "Survivor" then
-		kit.helpers:use(a)
-	end
-end
-function Actions.Heave(a, good)
-	if a.role == "Survivor" then
-		Combat.heave(a, good == true)
-	end
-end
-function Actions.Vault(a, kind, seconds) -- Client/Vault moves the body. Here everybody else hears and sees it. It ends in Actors.step
-	local V = Config.Survivor.Vault
-	-- Not more often than a body can: every one of these goes to everybody, and a client that sends a thousand a second is one that cheats
-	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] and os.clock() - (a.vaultAsked or 0) > 0.15 then -- Vault.Fast: no climb is shorter
-		a.vaultAsked = os.clock()
-		a.char:SetAttribute("VaultKind", kind)
-		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		seconds = type(seconds) == "number" and seconds == seconds and math.clamp(seconds, 0.1, V.Tired * 3) or V.Tired
-		a.char:SetAttribute("VaultFor", seconds)
-		a.overAt = os.clock() + seconds + 0.1
-		Remotes.Effect:FireAllClients("Vault", a.char, kind)
-	end
-end
-Bots.vaulted = Actions.Vault
-function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
-	if kit and a.role == "Survivor" then
-		kit.boxes:asked(a, slot)
-	end
-end
-function Actions.Work(a, what, grade) -- Client/Work: a check was met and how well, a hand slipped, or they stop
-	if a.work then
-		a.work.asked(a, what, grade)
-	end
-end
-function Actions.Drop(a)
-	if kit and a.role == "Survivor" and not a.beingKilled then
-		if a.leading then
-			a.leading.free()
-		end
-		kit:letGo(a, false)
-	end
-end
-function Actions.Attack(a, low)
-	if a.role == "Cryptid" then
-		Combat.attack(a, false, low == true)
-	end
-end
-function Actions.Struck(a, at, seen)
-	if a.role == "Cryptid" then
-		Combat.struck(a, at, seen)
-	end
-end
-function Actions.Call(a, line)
-	if a.mask then
-		require(Game.Disguise).say(a)
-		return
-	end
-	Calls.call(a, line)
-end
-function Actions.Voice(a)
-	if a.player then
-		Calls.change(a.player)
-	end
-end
-function Actions.Ability(a, value)
-	if a.role == "Cryptid" then
-		Combat.ability(a, value)
-	end
-end
-function Actions.Point(a, value) -- where he looks while he whirls the chain (Client/Chain) or whistles (Client/Chill)
-	if a.role == "Cryptid" and a.cast and (a.cast.whirl or a.cast.aims) then
-		Combat.point(a, value)
-	end
-end
-function Actions.Second(a, value, more)
-	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
-		Combat.second(a, value, more)
-	end
-end
-function Actions.Breath(a, on) -- Game/Breath
-	if a.role == "Survivor" then
-		Breath.hold(a, on == true)
-	end
-end
-
 function Round.start()
 	-- Maps are built and edited in Workspace, then kept in storage during play.
 	local maps = workspace:FindFirstChild("Maps")
@@ -822,6 +705,7 @@ function Round.start()
 		task.spawn(join, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		Hunt.left(player)
 		ready[player] = nil
 		Tally.left(player) -- first: it looks at where they were
 		Actors.left(player)
@@ -831,6 +715,10 @@ function Round.start()
 		if name ~= "Work" then -- whoever does something is there, even if Client/Idle ever missed it. A check nobody met sends one by itself
 			Idle.input(player)
 		end
+		if Hunt.of(player) then
+			Hunt.asked(player, name, value, more)
+			return
+		end
 		local a = Actors.byPlayer(player)
 		if a and name == "Home" then
 			goHome(a)
@@ -839,7 +727,7 @@ function Round.start()
 		end
 	end)
 	Remotes.Aim.OnServerEvent:Connect(function(player, pitch, turned)
-		local a = Actors.byPlayer(player)
+		local a = Hunt.actor(player) or Actors.byPlayer(player)
 		if a and (a.role == "Survivor" or a.mask) and type(pitch) == "number" and pitch == pitch then
 			(a.mask or a.char):SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
 			local yaw = type(turned) == "number" and turned == turned and math.clamp(math.round(turned * 20) / 20, -1.3, 1.3) or 0
@@ -854,6 +742,26 @@ function Round.start()
 	Purse.start()
 	Calls.start()
 	require(script.Parent.Teach).start()
+	Hunt.start({
+		free = function(player) -- may they start one: done loading, and not in the round any more
+			local a = Actors.byPlayer(player)
+			local phase = State:GetAttribute("Phase")
+			return ready[player] and not (a and (a.alive and not a.char:GetAttribute("Out") or a.beingKilled or a.taken)) and phase ~= "Pick" and phase ~= "Roll"
+				and not (phase == "Countdown" and State:GetAttribute("PhaseEnds") - workspace:GetServerTimeNow() < Config.HuntWait.Least)
+		end,
+		out = function(player) -- out of the round's list, like "Back to the lobby"
+			local a = Actors.byPlayer(player)
+			if a then
+				goHome(a, true)
+			end
+		end,
+		home = function(player)
+			player:SetAttribute("InHall", true)
+			player.ReplicationFocus = nil
+			spawnInLobby(player)
+		end,
+		place = place,
+	})
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

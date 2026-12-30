@@ -407,19 +407,14 @@ local function begin(m)
 		gather()
 	end
 end
-workspace.ChildAdded:Connect(function(c)
-	if c.Name == "ActiveMap" then
-		task.delay(1, begin, c)
-	end
+View.onMap(function(c)
+	task.delay(1, begin, c)
 end)
 workspace.ChildRemoved:Connect(function(c)
 	if c == map then
 		clear()
 	end
 end)
-if View.map() then
-	task.spawn(begin, View.map())
-end
 
 local slow = 0
 RunService.PreRender:Connect(function(dt)

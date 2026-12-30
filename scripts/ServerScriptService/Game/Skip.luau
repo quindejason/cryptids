@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Dev = require(script.Parent.Dev)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 local Skip = {}
 local open, yes = false, {}

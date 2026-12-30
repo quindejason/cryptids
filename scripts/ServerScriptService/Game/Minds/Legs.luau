@@ -1,0 +1,192 @@
+--[[ How a bot of a hunt walks (plan/BOT-HUNT.md). It heads for a point a few steps ahead on its way, not from corner to corner, and turns as fast as a body can: no zigzag, no stop at each corner.
+       local legs = Legs.new(actor, { turn = degrees a second })
+       legs:go(place, sprint)   again and again, as often as you like. The way is worked out anew only when the place has moved or something is in it
+       legs:halt()              stand still        legs:near(d)  is it there    legs.lost  no way leads there
+       legs:look(place or nil)  where its eyes go: head and torch on every screen (Client/Gait, Client/Bodies)
+       legs:step(dt)            every frame ]]
+local PathfindingService = game:GetService("PathfindingService")
+local Bots = require(script.Parent.Parent.Bots)
+local Combat = require(script.Parent.Parent.Combat)
+
+local Legs = {}
+Legs.__index = Legs
+local FLAT = Vector3.new(1, 0, 1)
+
+function Legs.new(actor, o)
+	local char = actor.char
+	local hull = char:FindFirstChild("Hull")
+	local beast = actor.role == "Cryptid"
+	local self = setmetatable({
+		a = actor, turn = math.rad(o.turn), beast = beast, points = {}, i = 1, at = 0, heading = actor.root.CFrame.LookVector * FLAT, yaw = 0, pitch = 0, still = 0,
+		path = PathfindingService:CreatePath({
+			AgentRadius = hull and hull.Size.X / 2 + 0.4 or 1.8, AgentHeight = hull and (char:GetAttribute("Passes") or hull.Size.Y + 1.9) or 5,
+			AgentCanJump = not beast, WaypointSpacing = 4,
+		}),
+	}, Legs)
+	char:SetAttribute("Minded", not beast or nil) -- its head follows HeadYaw (Client/Gait)
+	actor.hum.AutoRotate = false -- it turns itself, below
+	pcall(function()
+		actor.root:SetNetworkOwner(nil)
+	end)
+	return self
+end
+
+function Legs:feet()
+	local a = self.a
+	return a.root.Position - Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2 - 1.3, 0)
+end
+
+local BESIDE = { Vector3.zero, Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4) }
+function Legs:plan(goal)
+	if self.busy then
+		return
+	end
+	self.busy, self.at = true, os.clock()
+	task.spawn(function()
+		local ok = false
+		for _, off in BESIDE do
+			ok = pcall(self.path.ComputeAsync, self.path, self:feet(), goal + off) and self.path.Status == Enum.PathStatus.Success
+			if ok then
+				break
+			end
+		end
+		self.busy = false
+		if not self.goal then
+			return
+		end
+		self.lost, self.planned = not ok, goal
+		if ok then
+			local points, here, first = self.path:GetWaypoints(), self.a.root.Position, 1
+			for i, w in points do -- it kept walking meanwhile
+				if ((w.Position - here) * FLAT).Magnitude < ((points[first].Position - here) * FLAT).Magnitude then
+					first = i
+				end
+			end
+			self.points, self.i = points, math.min(first + 1, #points)
+		end
+	end)
+end
+
+function Legs:go(goal, sprint)
+	self.goal = goal
+	self.a.sprintHeld = sprint == true
+	local since = os.clock() - self.at
+	if not self.planned or (self.planned - goal).Magnitude > math.clamp((goal - self.a.root.Position).Magnitude * 0.2, 3, 12) and since > 0.35 or self.blocked and since > 0.5 then
+		self.blocked = nil
+		self:plan(goal)
+	end
+end
+
+function Legs:halt()
+	self.goal, self.planned, self.points = nil, nil, {}
+	self.a.sprintHeld = false
+end
+
+function Legs:near(d)
+	return self.goal ~= nil and ((self.goal - self.a.root.Position) * FLAT).Magnitude < d
+end
+
+function Legs:look(at)
+	self.gaze = at
+end
+
+local function angle(from, to) -- to the left is more
+	return math.atan2(from.Z * to.X - from.X * to.Z, from:Dot(to))
+end
+
+function Legs:step(dt)
+	local a, now = self.a, os.clock()
+	local root, hum = a.root, a.hum
+	if not a.alive or root.Anchored or a.beingKilled or a.killing or a.windup or a.swing or a.hidden or self.climbing or a.pulled then
+		hum:Move(Vector3.zero)
+		self.heading = root.CFrame.LookVector * FLAT
+		return
+	end
+	local here, wish = root.Position, nil
+	if self.goal and #self.points > 0 and self.i <= #self.points then
+		-- past every point it is already at
+		while self.i < #self.points and ((self.points[self.i].Position - here) * FLAT).Magnitude < 3 do
+			self.i += 1
+		end
+		local w = self.points[self.i]
+		if not self.beast and w.Action == Enum.PathWaypointAction.Jump and ((w.Position - here) * FLAT).Magnitude < 5 then
+			self.climbing = true
+			task.spawn(function()
+				local ok, over = pcall(Bots.climb, a, w.Position)
+				if ok and not over then -- nothing the game lets anybody climb
+					a.climbs = os.clock() + 0.8
+					hum.JumpHeight = 5
+					hum.Jump = true
+				end
+				self.climbing, self.planned = nil, nil
+				self.heading = root.CFrame.LookVector * FLAT
+			end)
+			return
+		end
+		-- a few steps ahead, as long as nothing stands between: that cuts the corners like a person does
+		local aim, ahead = w.Position, 0
+		for i = self.i + 1, math.min(self.i + 3, #self.points) do
+			local p = self.points[i]
+			ahead += 1
+			if p.Action == Enum.PathWaypointAction.Jump or not Combat.freeWay(a, Vector3.new(p.Position.X, here.Y, p.Position.Z)) then
+				break
+			end
+			aim = p.Position
+		end
+		wish = (aim - here) * FLAT
+		if self.i == #self.points and wish.Magnitude < 1.5 then
+			wish = nil
+		end
+	end
+	local gaze = self.gaze and (self.gaze - here) * FLAT
+	local turnTo = wish and wish.Magnitude > 0.1 and wish.Unit or gaze and gaze.Magnitude > 0.5 and gaze.Unit or nil
+	if turnTo then
+		local by = angle(self.heading.Unit, turnTo)
+		local most = self.turn * dt * (wish and 1 or 0.6)
+		by = math.clamp(by * math.min(1, dt * 11), -most, most) -- quick at first, soft at the end
+		self.heading = CFrame.Angles(0, by, 0):VectorToWorldSpace(self.heading.Unit) * FLAT
+		root.CFrame = CFrame.lookAlong(here, self.heading)
+	end
+	if wish then
+		local off = math.abs(angle(self.heading.Unit, wish.Unit))
+		hum:Move(self.heading.Unit * math.clamp(1.25 - off / 1.6, 0.25, 1)) -- slower round a sharp corner
+		local moved = (root.AssemblyLinearVelocity * FLAT).Magnitude
+		self.still = moved < 1.2 and hum.WalkSpeed > 3 and self.still + dt or 0
+		if self.still > 0.7 then -- caught on something: a new way, and a step aside
+			self.blocked, self.still = true, 0
+			self.caught = (self.caught or 0) + 1
+			self.heading = CFrame.Angles(0, (math.random() < 0.5 and -1 or 1) * 1.1, 0):VectorToWorldSpace(self.heading.Unit) * FLAT
+			if self.caught % 5 == 0 then
+				task.spawn(Bots.freed, a, self.goal)
+			end
+		end
+	else
+		hum:Move(Vector3.zero)
+		self.still = 0
+	end
+	-- head and eyes: as far as a neck turns, and never at once
+	local yaw, pitch = 0, 0
+	if gaze and gaze.Magnitude > 0.5 then
+		yaw = math.clamp(angle(self.heading.Unit, gaze.Unit), -1.3, 1.3)
+		pitch = math.clamp(math.atan2(self.gaze.Y - here.Y - 1.5, gaze.Magnitude), -0.7, 0.6)
+	end
+	self.yaw += (yaw - self.yaw) * math.min(1, dt * 7)
+	self.pitch += (pitch - self.pitch) * math.min(1, dt * 7)
+	if now > (self.told or 0) then
+		self.told = now + 0.1
+		local char = a.char
+		if self.beast then
+			char:SetAttribute("Gaze", self.gaze or here + self.heading.Unit * 40 + Vector3.new(0, 1, 0))
+		else
+			char:SetAttribute("HeadYaw", math.round(self.yaw * 20) / 20)
+			char:SetAttribute("Pitch", math.round(self.pitch * 20) / 20)
+		end
+	end
+end
+
+-- Which way its eyes point, for Senses
+function Legs:eyes()
+	return CFrame.Angles(0, self.yaw, 0):VectorToWorldSpace(self.heading.Unit)
+end
+
+return Legs

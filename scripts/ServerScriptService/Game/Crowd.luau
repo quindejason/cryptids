@@ -17,7 +17,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 local Crowd = { list = {} }
 Combat.crowd = Crowd.list -- no ray stops at them either

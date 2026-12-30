@@ -194,6 +194,14 @@ function Purse.over(winner)
 	end
 end
 
+-- A little for a hunt against a bot (Game/Hunt, which keeps the cap)
+function Purse.extra(player, amount)
+	Save.change(player.UserId, "hunt:" .. player.UserId .. ":" .. math.floor(os.clock() * 1000), function(now)
+		now.purse += amount
+	end)
+	mine(player)
+end
+
 -- What this player wears as this monster, or nil
 function Purse.look(player, id)
 	local r = player and Save.get(player)

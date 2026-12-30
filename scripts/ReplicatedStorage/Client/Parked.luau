@@ -32,7 +32,7 @@ function Parked.count()
 end
 
 function Parked.start(Library, make)
-	local State = ReplicatedStorage:WaitForChild("State")
+	local State = require(script.Parent:WaitForChild("View")).State
 	for name, takes in Library do
 		local kind = string.sub(name, 1, 4)
 		for _, take in takes do

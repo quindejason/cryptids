@@ -11,8 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Actors = require(script.Parent.Actors)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 
 local Stall = {}
 

@@ -10,7 +10,7 @@ local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Roosts = require(Game.Roosts)
 local ReplicatedStorage, ServerStorage = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
-local State = ReplicatedStorage.State
+local State = require(script.Parent.Parent.World).State
 
 local DROPPED_SECONDS = 25 -- then a dropped bone goes back to its doorstep
 local GRAVE = { 40, 145 } -- from a doorstep to its closest grave

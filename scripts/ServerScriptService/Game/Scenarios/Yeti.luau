@@ -14,7 +14,7 @@ local Anywhere = require(Game.Anywhere)
 local Combat = require(Game.Combat)
 local Leave = require(Game.Leave)
 local Roosts = require(Game.Roosts)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.Parent.World).Effect
 
 local FUSE, WARN = 4, 24 -- seconds from the match to the blast, and who is told to get away from it (studs)
 local SMALL, LARGE = 16, 30 -- so near to a slide, or to a tunnel, you are thrown down

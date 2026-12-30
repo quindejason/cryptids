@@ -5,7 +5,7 @@
      No parts to carry and no place to come back to (Brady, 26 Dec 2026: "there should never be ONE area the players need to return to").
      The map's side of it: the "flood" step of CinemaBuilders/Bigfoot. What the hands do: Shared/Jobs, under Bigfoot. The truck on the screen: Client/Truck. ]]
 local Game = script.Parent.Parent
-local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
+local Effect = require(script.Parent.Parent.World).Effect
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Flood = require(Game.Flood)

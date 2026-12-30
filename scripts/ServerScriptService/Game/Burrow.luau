@@ -18,7 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Rooms = require(script.Parent.Rooms)
 local Loose = require(script.Parent.Loose)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local THICK = 4 -- a log, a deck or a step so high over the ground: the snow under it counts
 local ROCK = { [Enum.Material.Rock] = true, [Enum.Material.Slate] = true, [Enum.Material.Basalt] = true, [Enum.Material.Limestone] = true, [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
@@ -101,7 +101,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
 		c.abilityAt = math.max(c.abilityAt, now + Config.Apart) -- never this and the storm right after each other
 		T.setReady(c, "AbilityReadyAt", c.abilityAt)
-		c.secondAt = now + Config.rest("Yeti", A.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors"))
+		c.secondAt = now + Config.rest("Yeti", A.Cooldown, require(script.Parent.World).State:GetAttribute("Survivors"))
 		T.setReady(c, "SecondReadyAt", c.secondAt)
 		c.windup = true -- lands, and stands there for a moment
 		task.delay(A.Stand, function()

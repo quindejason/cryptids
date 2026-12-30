@@ -17,8 +17,8 @@ local Roosts = require(Game.Roosts)
 local Spots = require(Game.Spots)
 local Storm = require(ReplicatedStorage.Shared.Storm)
 local Voices = require(ReplicatedStorage.Shared.Voices)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.Parent.World).State
+local Effect = require(script.Parent.Parent.World).Effect
 
 local RISES = 2.3 -- seconds until somebody who was curled up stands (Lifted in Cinema/Acts/Lost)
 local ANSWERS, AT_ONCE = 150, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another

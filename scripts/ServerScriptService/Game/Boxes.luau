@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Pack = require(ReplicatedStorage.Shared.Pack)
 local Ward = require(script.Parent.Ward)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 local SLOTS, REACH = 8, 13
 
 local Boxes = {}

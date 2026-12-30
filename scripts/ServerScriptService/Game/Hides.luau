@@ -25,8 +25,8 @@ local Breath = require(script.Parent.Breath)
 local Ward = require(script.Parent.Ward)
 local Drag = require(ReplicatedStorage.Shared.Drag)
 local Large = require(ReplicatedStorage.Shared.Large)
-local Effect = ReplicatedStorage.Remotes.Effect
-local State = ReplicatedStorage.State
+local Effect = require(script.Parent.World).Effect
+local State = require(script.Parent.World).State
 
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Truck",

@@ -39,7 +39,7 @@ local Chance = require(script.Parent.Chance)
 local Save = require(script.Parent.Save)
 local Shop = require(script.Parent.Shop)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 local C = Config.Odds
 
 local Odds = {}

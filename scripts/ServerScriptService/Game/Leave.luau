@@ -10,7 +10,7 @@
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Tally = require(script.Parent.Tally)
-local State = game:GetService("ReplicatedStorage").State
+local State = require(script.Parent.World).State
 
 local NEAR, PATIENCE, SEEN, REST = 45, 7, 6, 12 -- waiting at a way out
 local TOLD = 6

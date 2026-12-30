@@ -18,8 +18,8 @@ local Avatars = require(script.Parent.Avatars)
 local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Crowd = require(script.Parent.Crowd)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 
 local A = Config.Cryptids.Double.Ability
 local Disguise = {}

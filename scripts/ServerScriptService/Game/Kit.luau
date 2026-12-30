@@ -11,8 +11,8 @@ local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 
 -- What the monster reads where somebody works, by the sound of it (Shared/Jobs, says, wins)
 local WORK = {

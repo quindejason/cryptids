@@ -351,6 +351,8 @@ local function free(actor, goal)
 	end
 end
 
+Bots.climb, Bots.freed, Bots.spot = climb, free, spot -- Game/Minds
+
 function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68

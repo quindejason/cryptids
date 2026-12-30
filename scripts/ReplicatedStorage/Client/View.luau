@@ -8,7 +8,35 @@ local GuiService = game:GetService("GuiService")
 
 local View = {}
 View.player = Players.LocalPlayer
-View.State = ReplicatedStorage:WaitForChild("State")
+-- What every module reads: a copy of the state of the round, or of one's own hunt while one waits (Client/Worlds). View.Round is always the round's
+View.Round = ReplicatedStorage:WaitForChild("State")
+View.State = Instance.new("Configuration")
+do
+	local from, link
+	function View.follow(state)
+		if state == from then
+			return
+		elseif link then
+			link:Disconnect()
+		end
+		from = state
+		for name in View.State:GetAttributes() do
+			if state:GetAttribute(name) == nil then
+				View.State:SetAttribute(name, nil)
+			end
+		end
+		for name, v in state:GetAttributes() do
+			if name ~= "Phase" then -- last: whoever waits for it reads the others
+				View.State:SetAttribute(name, v)
+			end
+		end
+		View.State:SetAttribute("Phase", state:GetAttribute("Phase"))
+		link = state.AttributeChanged:Connect(function(name)
+			View.State:SetAttribute(name, state:GetAttribute(name))
+		end)
+	end
+	View.follow(View.Round)
+end
 local Shared = script.Parent.Parent:WaitForChild("Shared")
 View.Config = require(Shared:WaitForChild("Config"))
 local Large = require(Shared:WaitForChild("Large"))
@@ -70,7 +98,7 @@ end
 -- Client/Purse; Brady, 28 Dec 2026: "a clear choice at once: watch the round, or do things there"): for them it is the hall's light,
 -- the hall's sounds and their own eyes, as between two rounds.
 function View.hunting()
-	return View.round() and not View.hall
+	return View.round() and (View.apart or not View.hall) -- apart: in a hunt of their own (Client/Worlds)
 end
 
 -- A hunt is on, whoever looks.
@@ -109,6 +137,24 @@ function View.out()
 	return c ~= nil and c:GetAttribute("Out") == true
 end
 
+-- fn(map): now, and every time another map is the one they play on
+local mapped = {}
+function View.onMap(fn)
+	table.insert(mapped, fn)
+	if View.map() then
+		task.spawn(fn, View.map())
+	end
+end
+function View.newMap(map)
+	for _, fn in mapped do
+		task.spawn(fn, map)
+	end
+end
+workspace.ChildAdded:Connect(function(c)
+	if c.Name == "ActiveMap" then
+		View.newMap(c)
+	end
+end)
 function View.map()
 	return workspace:FindFirstChild("ActiveMap")
 end
