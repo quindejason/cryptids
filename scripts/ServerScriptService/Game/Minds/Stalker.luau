@@ -1,5 +1,5 @@
 --[[ The monster that hunts a waiting player (plan/BOT-HUNT.md). It knows what it sees and hears, nothing else.
-       Stalker.run(actor, kit, survivor, { skill, inside, at, r, gone })
+       Stalker.run(actor, kit, survivor, { skill, inside, at, r, gone, told })   told() = where they are, only for the tutorial (Game/School): there he always comes
      Moods (actor.mood):
        roam    from one place where somebody might be to the next, looks about when it gets there
        check   heard something: goes there, not to the exact spot, and listens
@@ -34,7 +34,7 @@ function Stalker.run(a, kit, s, o)
 	a.legs2, a.senses = legs, senses
 	local mood, since, now = "roam", os.clock(), os.clock()
 	local goal, pause, glance, nextLook, strike, spots = nil, 0, nil, 0, 0, nil
-	local restUntil, lazy = 0, 0
+	local restUntil, lazy, toldAt = 0, 0, 0
 
 	local function become(name)
 		if mood ~= name then
@@ -57,6 +57,13 @@ function Stalker.run(a, kit, s, o)
 		legs:look(glance and now < glance[2] and glance[1] or nil)
 	end
 	local function aware()
+		if o.told and not senses.seen and now > toldAt then
+			toldAt = now + 2
+			senses.last = { at = o.told(), going = Vector3.zero, when = now, sure = "heard" }
+			become("check")
+			goal = senses.last.at
+			return true
+		end
 		if senses.seen and now > restUntil then
 			strike = now + between(0.35, 0.8) * (1.4 - 0.7 * skill)
 			become("chase")

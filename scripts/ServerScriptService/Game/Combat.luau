@@ -205,7 +205,17 @@ end
 
 -- What a kill looks like is in Shared/Moves, and plays on every screen. Here it only closes
 -- in, and both are pinned to their places until it is over.
+local function spared(c, s) -- the survivor's tutorial (Game/School): what it does instead of a blow
+	if s.spare and s.spare(c) then
+		c.lunge, c.attackAt = nil, os.clock() + 2
+		return true
+	end
+	return false
+end
 local function startKill(c, s)
+	if spared(c, s) then
+		return
+	end
 	chaseEnds(s, "hit", os.clock())
 	c.killing = s
 	s.beingKilled = c
@@ -305,6 +315,9 @@ Combat.chance = nil -- while a hunt runs: Game/Second
 -- After that they breathe loudly, and the next catch is the kill.
 -- w: the swing that touched them, if it was one. Everybody's screen hears which way the blow went (Shared/Impact): it moves nobody's real place.
 local function hurt(c, s, w)
+	if spared(c, s) then
+		return
+	end
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
@@ -635,7 +648,7 @@ function Combat.stun(s)
 	sure = sure and Moves.real(kind, sure) -- from here on nobody can stop it
 	if c and c.alive and now >= c.immuneUntil and not (sure and now - c.killAt > sure) then
 		local distance, dot = facing(s, c)
-		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
+		hit = distance <= Config.Stun.Range and (dot > 0.35 or s.spare ~= nil) and clearView(s, c)
 	end
 	Effect:FireAllClients("Flare", s.char, hit and c.char or nil)
 	Tally.tool(s, "Flare", "Used")
