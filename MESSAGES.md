@@ -1947,3 +1947,8 @@ What it is: `CHANGELOG.md`, same time. `step3` at `a80153d0` is in it. **Scripts
 - **To see in your window, one minute:** the attribute `TestStaff` = "Go" on `ServerScriptService.Game`: the tab on the waiting card. Remove it again.
 - **To see in the live game, five minutes, an admin and one friend who isn't one:** (1) the admin has the tab, the friend hasn't. (2) Press it: an empty lobby, and the tab says "Invite friends". (3) Invite the friend, who opens the invitation: a public lobby, "Taking you to your friend's private server", then with the admin. (4) The admin leaves, comes back and presses again: the friend is still there, so it is the same server.
 - **If it has to stay out:** the line in `Game/Round` and the one in `Client/Start`.
+### 2026-12-30 00:34 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 7922dbf9, for the next update
+- **Replaces df0256b3.** Merged with `step3` 9803d6fd, scripts only, no edit step on any map.
+- **In it:** the square for Krampus's chain on phones (on), round buttons away while the call-outs are open, and the call-outs close as soon as a chest, a task, a menu or anything else has the screen (`View.covered`).
+- **Run in Studio on this state:** iPhone 7, chest, task and hiding place; the square right on 23 of 23 throws. No script errors.
+- **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces with the same rule. One look at the Skinwalker's choice of a face in the shared window would be good.
