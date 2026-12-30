@@ -2740,3 +2740,11 @@ Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `ste
 - **The shop sells nothing for a monster that isn't in the draw** (`Client/Purse`, `out` in `Purse.draw`). Looked at on a computer: both of Bigfoot's coats and the pack "All six monsters" are gone, nothing left empty, no script errors. Not looked at on a phone, and not his glass case in the hall.
 - **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
 - **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.
+
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) | The escape task follows how many survivors are alive
+Brady, 29 Dec, 22:11 ET: "The ending task is too long with like one person ... Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer". For the second update tonight, on `claude/project-thread-1ib6oo`, from `step3` at `08563666`.
+- **Length:** 45 s for an ordinary player with one survivor alive, 5 s more for each of the others: 50, 55, 60, 65, 70, 75 with two to seven. Until now 60 for everybody. `Config.Tasks.Escape = { 45, 5 }` (Claude's numbers). Several at it are faster on top, as before: all seven together 26 s, both of two 34 s.
+- **Somebody dies or leaves in the middle:** what is done stays, only the rest goes quicker. `Shared/Jobs` listens to State's `Alive`, on the server and on every screen. It goes by what is known: a victim the Skinwalker hides still counts until everybody is told, so the bar gives nothing away.
+- **The same as before:** five checks and what each is worth, all normal tasks, the last survivor's rules, the 150 s the clock leaves for the last part (a single person who presses nothing needs 99 s with seven alive).
+- **`Config.Clock.Out` 60 to 75 s:** whoever has just begun when the time is up can still finish the longest one.
+- **Checked outside Studio only,** with the real scripts (`tools/escape_test.py`, new): every number above, all seven escape tasks, one person, everybody at once, a bot, three deaths in the middle, the clock at zero. **Not run in Studio** (Brady was playing), not played by a person.

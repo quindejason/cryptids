@@ -6,7 +6,7 @@
        - whatever the bar does is seen on the thing, and everybody hears it: the earth flies, the winch turns, the bell swings. Also when nobody presses
        - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next. A finished job never comes undone
        - your view stays your own. No tool and no arm in front of your eyes (Brady, 27 Dec: "the player can still be aware of their surroundings")
-       - about 23 seconds for an ordinary player without a miss, 1 minute for the last ones of a map (Brady, 28 Dec 2026: 15 to 25 s, and 1 min)
+       - about 23 seconds for an ordinary player without a miss, 45 to 75 for the last ones of a map, by how many survivors are alive (Brady, 28 and 29 Dec 2026)
      How long it takes and what a check is worth: Config.Tasks, one setting for all. The n of its stages is only into how many pieces the work is cut that you see.
      longer = 1.3: this one takes so many times as long.
      A last one (final = three short titles) has three equal parts, each a little quicker than the one before, and says which part it is.
@@ -143,9 +143,9 @@ local List = {
 
 -- all = how many pieces, alone = how much of the bar fills by itself in a second, checks = how many there are, worth = what one gives, as a part of Config.Tasks.Gives,
 -- seconds = how long an ordinary player takes (a bot takes that long, Game/Kit), slips = how many of them such a one misses in a second
-local function time(job, round)
+local function time(job, round, last)
 	local kind = job.final and 2 or 1
-	local longer = (job.longer or 1) * (job.final and 1 or round)
+	local longer = (job.longer or 1) * (job.final and last or round)
 	job.alone = 1 / (T.Alone[kind] * longer)
 	job.checks, job.worth = T.Checks[kind], job.final and T.Final or 1
 	job.seconds = T.Takes[kind] * longer
@@ -157,17 +157,22 @@ for _, job in jobs do
 	for _, s in job.stages do
 		job.all += s.n
 	end
-	time(job, 1)
+	time(job, 1, 1)
 end
--- In a big lobby every job but the last one takes a little longer (Game/Anywhere says how much: attribute Longer of State). The bar needs more, the checks stay as they are
+-- In a big lobby every job but the last one takes a little longer, set once for the round (Game/Anywhere: attribute Longer of State). A last one goes by how many survivors are alive right
+-- now (attribute Alive, Config.Tasks.Escape). What is done of a job is kept as a share of it, so when somebody dies in the middle the bar stays where it is and the rest goes quicker.
+-- The bar needs more or less, the checks stay as they are
 local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
 if State then
 	local function fit()
+		local alive = math.clamp(State:GetAttribute("Alive") or 1, 1, 7)
+		local last = (T.Escape[1] + T.Escape[2] * (alive - 1)) / T.Takes[2]
 		for _, job in jobs do
-			time(job, State:GetAttribute("Longer") or 1)
+			time(job, State:GetAttribute("Longer") or 1, last)
 		end
 	end
 	State:GetAttributeChangedSignal("Longer"):Connect(fit)
+	State:GetAttributeChangedSignal("Alive"):Connect(fit)
 	fit()
 end
 

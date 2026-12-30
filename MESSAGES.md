@@ -1881,3 +1881,9 @@ Two files since e4528ee8, nothing else: `ReplicatedStorage/Shared/Art` (only `Cl
   5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
   6. Two people at one task: two checks each. Bots still finish tasks.
 - **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
+
+### 2026-12-29 22:15 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": a shorter escape task for the second update, newest commit of `claude/project-thread-1ib6oo`
+What it is: `CHANGELOG.md`, same time. `step3` at `08563666` is in it.
+- **Files, scripts only:** `ReplicatedStorage/Shared/Config` (the lines `Config.Tasks` and `Config.Clock` with their comments), `ReplicatedStorage/Shared/Jobs` (`time` and what follows it). `ServerScriptService/Game/Anywhere` changes one comment. No edit step, no upload.
+- **To see, two minutes, after the playtest:** in a round with bots, `require(ReplicatedStorage.Shared.Jobs).TruckStart.seconds` is 40 + 5 times State's `Alive`, on the server and on the client. Take one bot out: it is 5 less on both.
+- **If it has to stay out:** `Escape = { 60, 0 }` in `Config.Tasks`, nothing else.

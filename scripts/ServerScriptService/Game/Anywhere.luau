@@ -55,7 +55,7 @@ local DONE = {
 -- the number of playres, but make it so liek theres more of the more important task, like in wendigo there should be more ppl to find than fires to light", and "wait not
 -- including the monster". So 1.5 for each survivor, rounded up: 3, 5, 6, 8, 9, 11 for 2 to 7 (an hour before it was 7 to 14).
 -- LONGER: so much longer a job is in a big lobby: 23 s for 2 to 4, then 25, 27 and 30 s with seven. Brady, the same night: "making them maybe slightly longer with more players".
--- Set at the start, also when somebody leaves. The last one takes a minute for everybody
+-- Set at the start, also when somebody leaves. The last one goes by how many are alive (Config.Tasks.Escape)
 local MANY = { { 1, 1 }, { 2, 1 }, { 3, 2 }, { 4, 2 }, { 5, 3 }, { 6, 3 }, { 7, 4 } }
 local LONGER = { 1, 1, 1, 1, 1.09, 1.17, 1.3 }
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"

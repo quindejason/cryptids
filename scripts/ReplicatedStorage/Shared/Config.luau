@@ -142,8 +142,11 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- space it out so there's 3 skill checks per normal task and 5 for an escape task". So Checks instead of one every 4 to 5 seconds, spread over the bar (Client/Work), and three quarters of
 -- it come by themselves (it was half: 2 % a second, which nobody saw move). Takes: an ordinary player, a task and a last one. Alone, worked out below: with no check at all.
 -- Final: a check of a last one is worth so much of one of a task. Gap: seconds between two checks at the least.
--- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one: 60, 44, 79 s.
-Config.Tasks = { Takes = { 24, 60 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
+-- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one with four alive: 60, 44, 79 s.
+-- Escape: a last one takes the first number of seconds with one survivor alive, and the second one more for each of the others: 45 s, 60 with four, 75 with seven (Brady, 29 Dec 2026, 22:11 ET:
+-- "the ending task takes too long if u js have one person. Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer ... since hella ppl can all work on it
+-- together"). Whoever does it is faster together by Hands on top of that. When somebody dies or leaves, what is done stays and the rest goes quicker (Shared/Jobs). The checks stay five.
+Config.Tasks = { Takes = { 24, 60 }, Escape = { 45, 5 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
 	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7, Ring = { Perfect = 0.14, Good = 0.52 } }
 do
 	local T, mean = Config.Tasks, 0 -- what a check gives an ordinary player
@@ -357,9 +360,9 @@ Config.Carries = {
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
 Config.Last = { Seconds = 240, Task = 75, Way = 140, Least = 150, Hands = 1.2, Burst = 3 }
 
--- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
--- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
-Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
+-- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes one ordinary player 45 to 75 s (Config.Tasks.Escape), and somebody has to get there.
+-- Out: so long may whoever is getting away at zero still take: the longest final job, so nobody who has just begun it runs out (60 until 29 Dec 2026, when each of them took 60). Tell: what everybody hears, and with how many seconds left
+Config.Clock = { Try = 150, Out = 75, Tell = { { 60, "One minute is left. Then the monster wins" }, { 10, "Ten seconds are left" } } }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
