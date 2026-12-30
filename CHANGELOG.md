@@ -2902,3 +2902,9 @@ Brady, 02:04 ET: "lower el silbon speed slightly and then do the same with the a
 - **Hiding:** with these a decent player gets past the 40 studs from all six (Wendigo against seven: 41), so the stud of room in `hearing_test` is out again.
 - **El Silbón's steps, measured in Edit** (scale of `method/sound-levels.md`, the night is 13): on grass 26, 19, 11, 4 at 5, 10, 20, 30 studs; on wood 34, 23, 13, 6. Before: 13, 6, 1, 0.
 - **Checked outside Studio:** `rest_test`, `hearing_test`, `balance_test`. Not played.
+
+### 2026-12-30 02:12 ET, Brady's Claude (thread "tasks and hiding"): the Yeti at 15.75
+Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work everywhere so bump him to 15.75". The rule gave 15.3.
+- **Yeti 15.75**, the other five as in the entry before. A "Normal speed" saved in F2 now counts for none of the six any more.
+- **F2:** "Normal speed" moves in steps of 0.05 (was 0.1), because 15.75 would have become 15.8 as soon as somebody touched the slider.
+- **Checked outside Studio:** `rest_test`, `balance_test`, `hearing_test`. Not played.
