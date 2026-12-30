@@ -3,7 +3,7 @@
 Brady, 30 Dec 2026: "i got stuck between a tree and a wall ... if it looks like u can fit through u should be able to fit throgh, if its a gap u cant fit through it should be clearly way too tight, not that we should even have any gaps like that reealistically besides windows".
 
 ## Into a place in a few seconds: the list
-The builder looks for a way for each gap, and that takes long (Bigfoot 30 minutes with two other Studios running). So its result is written down, piece by piece, in `CinemaBuilders/GapsData/<map>`:
+The builder looks for a way for each gap, and that takes long (Bigfoot 30 minutes with two other Studios running). So its result is written down, piece by piece, in `CinemaBuilders/Gaps<map>`:
 
 `return require(ServerStorage.CinemaBuilders.GapsList:Clone())(workspace.Maps.ElSilbon)` (while editing, seconds, one map each)
 

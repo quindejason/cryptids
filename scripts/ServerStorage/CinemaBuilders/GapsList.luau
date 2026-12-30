@@ -1,12 +1,12 @@
 --[[ Puts the finished moves of CinemaBuilders/Gaps into a place in a few seconds, without looking for gaps again (that takes up to half an hour a map).
      return require(this)(workspace.Maps.ElSilbon)
-     Data: CinemaBuilders/GapsData/<map>, one line for each piece: its name, where it stood, how far it goes. A piece that isn't where the
+     Data: CinemaBuilders/Gaps<map>, one line for each piece: its name, where it stood, how far it goes. A piece that isn't where the
      list says is left alone and named in the answer. A second run does nothing twice.
      What goes is kept in ServerStorage.Backup_2026-12-30_Gaps. ]]
 local ServerStorage = game:GetService("ServerStorage")
 
 return function(map)
-	local file = ServerStorage.CinemaBuilders:FindFirstChild("GapsData") and ServerStorage.CinemaBuilders.GapsData:FindFirstChild(map.Name)
+	local file = ServerStorage.CinemaBuilders:FindFirstChild("Gaps" .. map.Name)
 	if not file then
 		return map.Name .. ": no list"
 	end

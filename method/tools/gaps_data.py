@@ -15,4 +15,4 @@ for m,r in sorted(res.items()):
     L+=['\t},','\tplugs = { -- a copy of the piece with this name and size, put here']
     L+=['\t\t{ "%s", { %s }, { %s } },'%(q[0],', '.join(map(g,q[2])),', '.join(('%.3f'%v).rstrip('0').rstrip('.') for v in q[1])) for q in r['plug']]
     L+=['\t},','}','']
-    os.makedirs(R+'GapsData',exist_ok=True); open(R+'GapsData/'+m+'.luau','w',newline='\n').write('\n'.join(L)); print(m,len('\n'.join(L)))
+    open(R+'Gaps'+m+'.luau','w',newline='\n').write('\n'.join(L)); print(m,len('\n'.join(L)))
