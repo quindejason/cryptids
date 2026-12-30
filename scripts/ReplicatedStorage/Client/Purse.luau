@@ -339,12 +339,15 @@ end
 local fold = View.frame(sheet, { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(1, 100), BackgroundColor3 = INK, BackgroundTransparency = 0.6, Visible = false })
 local laid = { parted = { true, true }, showing = true, filledAt = 0, fetched = false } -- which halves have something in them; whether the heads are wanted (the shop); when a card was last filled; whether the bodies were laid.fetched. One table: a script holds 200 values at its top and no more
 local named = {} -- the names under the photographs, and how wide each is when written 18 high (measured: TextScaled broke them into two lines)
+function laid.nameSize(wide18) -- a name in one line, whole. On a phone the sheet is drawn at 0.62, so a short name may be 22 there: 18 was 11 pixels
+	return math.clamp(math.floor(18 * (halves[1].grid.CellSize.X.Offset - 20) / wide18), 11, sheet.Size.Y.Offset < 600 and 22 or 18)
+end
 local function rowsFit()
 	local wide, high = sheet.Size.X.Offset - 70, sheet.Size.Y.Offset
 	footLine.Visible = not laid.showing or high >= 600 -- the shop on a phone: the room goes to the things
 	record.Visible, footName.Visible = footLine.Visible, footLine.Visible
 	local half = (wide - GAP) / 2
-	local across = half / 3 - 10 < 146 and 2 or 3 -- photographs beside each other in one half
+	local across = (high < 600 and half / 3 - 10 < 160) and 2 or 3 -- photographs beside each other in one half. Two on the smallest phones (667 wide): with three a long name was 9 pixels high there
 	local cell = math.floor(half / across - 10)
 	local foot = (footLine.Visible and 52 or 14)
 	local top = 124 + (laid.showing and HEADS or 0)
@@ -358,7 +361,7 @@ local function rowsFit()
 		h.grid.CellSize = UDim2.fromOffset(cell, cell + 56) -- square photographs
 	end
 	for label, wide18 in named do -- a long name is written smaller, so that all of it stands there
-		label.TextSize = math.clamp(math.floor(18 * (cell - 26) / wide18), 11, 18)
+		label.TextSize = laid.nameSize(wide18)
 	end
 	fold.Visible = both and laid.showing and rows.Visible
 	fold.Position, fold.Size = UDim2.fromOffset(32 + half + GAP / 2, 130), UDim2.fromOffset(1, high - 130 - foot - 6)
@@ -844,7 +847,8 @@ end
 -- What a catch looks like is a picture: the things that fly, laid on black. A title is its own words.
 local function still(look, picture)
 	if look.Kind == "Titles" then
-		View.say(picture, 34, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -20, 1, -20), Text = look.Name })
+		local words = View.say(picture, 34, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -20, 1, -20), TextScaled = true, Text = look.Name })
+		View.make("UITextSizeConstraint", { MaxTextSize = 34, MinTextSize = 10 }, words) -- as large as its longest word allows: at one size "Believer" broke after "Believe"
 		return
 	end
 	local rng = Random.new(#look.Key * 7 + look.Order)
@@ -912,7 +916,7 @@ local function card(look, i)
 		local ok, bounds = pcall(function() return game:GetService("TextService"):GetTextBoundsAsync(ask) end)
 		if ok and bounds.X > 0 then
 			named[name] = bounds.X
-			name.TextSize = math.clamp(math.floor(18 * (halves[1].grid.CellSize.X.Offset - 26) / bounds.X), 11, 18)
+			name.TextSize = laid.nameSize(bounds.X)
 		end
 	end)
 	local c = { flat = own ~= nil, order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, stamp = stamp, sign = sign }
