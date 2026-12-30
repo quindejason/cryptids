@@ -2731,3 +2731,12 @@ Brady, 29 Dec, 21:20 ET: "the card videos look low fps and low quality and the v
 - **Seen in a Studio test copy, computer 2047 x 904:** opened by itself, all six cards, every film once, no empty window, no error. 260 MB of textures for the whole client with the cards open.
 - **Not seen:** a phone with the larger sheets, a slow connection, a controller. One card holds at most 11 sheets, they leave with the card.
 - **Still missing:** films of the bandage, hearing people and the second ability; the chain film shows a throw that hits nobody.
+
+### 2026-12-29 22:11 ET | bradyf81's Claude (max quality) | Version 744 is live, without Bigfoot
+Published at 22:09 ET as "Good to publish: 23, without Bigfoot", scripts of `step3` at `556b662a`. Roblox's version list shows it as published. Nobody was playing, no old servers. What is new for players: `STATE.md`, first lines.
+- **The sharper films of the tutorial cards joined** (branch `claude/project-thread-fmh9gj`), looked at on a computer and a simulated iPhone 7: sharp, a real vault, no black picture. Texture memory on that iPhone 7 went from 366 to 557 MB after all six cards (Studio's number).
+- **The flare film was wrong in its first second:** Krampus hung in the air, and an old line of text stood at its lower edge. `Art.Clips.Flare` leaves out the first four pictures (`From`) and 14 pixels at the bottom (`Cut`); `Client/Cards` knows both. Looked at again on a computer.
+- **Bigfoot is out of `Config.Ready` for tonight** (the coordinator's decision, Brady knows). In a test copy Studio stood still for one to two minutes after his map was taken away, 5 of 5 survivors' wins. In the shared place 3 of 3 without it (F2 "survivors win", watched for up to 2 minutes), and none after the Yeti's. **Not tried there:** the truck's closing film. Cause unknown.
+- **The shop sells nothing for a monster that isn't in the draw** (`Client/Purse`, `out` in `Purse.draw`). Looked at on a computer: both of Bigfoot's coats and the pack "All six monsters" are gone, nothing left empty, no script errors. Not looked at on a phone, and not his glass case in the hall.
+- **Saved on the way:** 740 (whole, old films), 741 (new films), **742 (all six monsters, everything else like 744)**, 743 (without Bigfoot, his coats still in the shop).
+- **Still untested:** a real phone, a controller, several real players, a live server, sound by ear.

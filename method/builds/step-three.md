@@ -6,20 +6,20 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: the next update, state of 2026-12-29 21:40 ET
-**Whole and saved: version 740, "Good to publish: 20", scripts of `step3` at `64205777`, clean state checked. Not published yet.**
-1. **Only this may still come before the publish:** sharper clips for the tutorial cards (`Art.Clips` in `Shared/Art`, maybe `Client/Cards`), branch `claude/project-thread-fmh9gj`. Take them by file, `Shared/Art` also holds the shop's changes. Base for the pack: `64205777`. Look at the cards on a computer and an iPhone 7, save again. If they don't come in time, 740 goes out as it is.
-2. **Publish** needs one press on Allow for the whole screen, which works from Brady's phone. Tell the coordinator first, then ask.
-3. Then: version number to the coordinator, `STATE.md`, date line in `method/PUBLISHING.md`, `step3` into `main`.
-4. **After it, still tonight:** a second small update with the speed work (thread "Make Cryptids run on older devices").
-What was seen and what wasn't: `CHANGELOG.md`, same time.
+## CARRY ON HERE: state of 2026-12-29 22:11 ET
+**Version 744 is live, scripts of `step3` at `556b662a`. The shared place is that version, nothing unsaved.**
+1. **Bigfoot is out of `Config.Ready` until his freeze is understood.** What is known: `STATE.md`, first lines. Not tried in the shared place: a win with the truck's closing film, then two minutes in the lobby. That was the fifth case in the other copy. Look at the device simulator and the graphics level there too.
+2. **Second small update, the same night:** the speed work (thread "Make Cryptids run on older devices"). Base for the pack: `556b662a`.
+3. **Brady's notes from the playtest of 29 Dec, 22:25 ET,** first of all when they come.
+4. Tell the coordinator before a publish, wait for the answer, then ask for the screen: one press on Allow, which works from Brady's phone. With the screen: `open_application` first if the desktop is in front, then File > Publish.
+What was seen and what wasn't: `CHANGELOG.md`, 29 Dec, 21:40 ET and the entry of this publish.
 
 ## How to put a change after 722 into the place
-1. The place has the scripts of `a9e8270e` (722). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py a9e8270e packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
+1. The place has the scripts of `556b662a` (744). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py 556b662a packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
 2. In Edit: `require(game.ServerStorage.CinemaBuilders.Sync:Clone())(<the model>, "<date>_step3x")`. It makes the backup itself.
 3. Only when a map changed: `CinemaBuilders/StepThree` (or `SightBreaks` for that map), then `SmallMaps` for the Wendigo and Bigfoot. Right is "Missing models: none".
 4. Clean state as in `method/PUBLISHING.md`, save as "TEST, not ready to publish", start both roles on all six maps, no script errors.
-5. Save as "Good to publish: 19" and publish (`method/PUBLISHING.md`, "How a Claude publishes it"). Tested versions may be published without asking again (Brady, 13:09 ET). Then tell the coordinator the version number: the shop thread switches the products on.
+5. Save as "Good to publish: 24" (or the next free number) and publish (`method/PUBLISHING.md`, "How a Claude publishes it"). Tested versions may be published without asking again (Brady, 13:09 ET). Then tell the coordinator the version number: the shop thread switches the products on.
 
 ## Open before strangers and ads
 - The milder numbers for Krampus, the Skinwalker, El Silbón and the Yeti against 2 to 4 (`Group = "Small"`, on `step3` after 722): goal a third to half away in bot rounds with 2 and 3. Nothing changes against 7.

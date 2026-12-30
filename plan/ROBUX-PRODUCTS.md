@@ -32,6 +32,8 @@
 | 2x Odds (a pass) | 2133730767 | 399 | off | never again (Brady, 28 Dec) |
 | Private server | | 99 a month | **on** | stays |
 
+**Since version 744 (29 Dec, 22:09 ET) the shop hides whatever belongs to a monster that isn't in `Config.Ready`,** and every pack with such a thing in it. Tonight that is Bigfoot: "The white one" (199), "Old grey" (250 Evidence) and "All six monsters" (799). The products themselves are still on sale on the dashboard.
+
 ## Where the game gets its prices
 The shop (`Client/Purse`) and the odds menu (`Client/Odds`) ask Roblox for each price (`GetProductInfoAsync`) and offer an item only while it is on sale there. The numbers in `Shared/Looks` (`Robux`) and `Config.Odds.Ladder` (`Price`) are for Studio, for adding up a pack and for what a double purchase pays back, so they have to stay the same as on Roblox. `products_check.py` compares them.
 
