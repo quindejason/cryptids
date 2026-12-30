@@ -2895,3 +2895,9 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Chest:** the eyes were 0.10 studs under the lid. `HideEye` Peek.Chest top -0.18 to -0.22, looking up 12 to 6 degrees. **Ore cart:** one on Krampus's map stands with its back in the hillside, 0.08 from the eyes; back 0 to -0.6, now 0.67. Commit af8d8128 on `claude/project-thread-jiyk5g`, not in the shared place yet.
 - **Left as it is:** a fern 0.05 from the eyes in one log on Bigfoot's map (Hide38), and the hay man's pole at 0.10, which is behind the hider and outside how far they can turn.
 - **Untested:** the two corrections are measured, not looked at in a picture or played. Hiding places were played only on El Silbón's map; phones only simulated; no controller, no two real people.
+
+### 30 Dec 2026, 05:25 ET, Brady's Claude: corrected chest and ore cart looked at in the game
+- **Seen in Play** in a test copy of Krampus's map with the scripts of `next32` (da475379), no script errors: the chest looking up and to the left as far as it goes (lid closed over you, the gap in front), the ore cart in the hillside (front, and the rock right behind), hay man, costume, bus, snow shelter and altar at a limit. No camera through a wall in any of these pictures.
+- **How:** the player was put into the places by setting `Hiding` and `HideEye`, not by the prompt.
+- **Now in `next32`:** af8d8128, so the line "not in the shared place yet" in the entry of 03:05 ET is out of date for the branch; version 778 itself I have not opened.
+- **Still not played:** hiding places on the maps of Bigfoot, the Wendigo, the Yeti and the Skinwalker; a real phone, a controller, two real people.
