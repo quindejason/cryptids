@@ -1083,6 +1083,7 @@ local function frame(who, name, color, held, dt) -- the brackets or the line und
 end
 
 local told, pickedAt = 0, 0
+local STUDIO = game:GetService("RunService"):IsStudio()
 local judged, hits = nil, false -- whom the square stands around, and whether it would hit
 local BEYOND = 22 -- studs past its reach: so far away the square still says "Too far"
 local SLIM = 0.35 -- the server is a moment ahead of this screen, so a near thing counts as a miss here
@@ -1148,7 +1149,9 @@ local function aims(char, dt) -- Krampus
 	elseif now > pickedAt then -- a phone: whom it goes for, asked the same way as the server does when he lets go
 		pickedAt = now + 0.05
 		judged, hits = judge(char)
-		Chain.said = judged and (hits and "Hit" or "Miss") or "Nobody" -- for DevTools/ChainBench
+		if STUDIO then -- for DevTools/ChainBench: what is run from outside gets its own copy of every module, so it is an attribute
+			View.player:SetAttribute("ChainSaid", judged and (hits and "Hit" or "Miss") or "Nobody")
+		end
 	end
 	local shows = not on and View.touch() and (whirls or ready)
 	local who = shows and judged

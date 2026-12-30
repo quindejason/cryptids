@@ -46,8 +46,7 @@ local gui = View.screen("Purse", 7)
 local function scaled(frame) -- grows with the screen, with no limit that a 4K one would reach
 	local scale = View.make("UIScale", {}, frame)
 	local function fit()
-		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.72, 2.6)
+		scale.Scale = math.clamp(View.grow(1180), 0.72, 2.6)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -199,7 +198,7 @@ local function stack() -- where the column stands and how large it is, every fra
 		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, 1.2)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
 	else
-		panelScale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.72, 2.6)
+		panelScale.Scale = math.clamp(View.grow(1180), 0.72, 2.6)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)
 	end
 end
@@ -282,7 +281,7 @@ local function sheetFit()
 	end
 	local top = free.Height > 0 and math.clamp(free.Max.Y - GuiService:GetGuiInset().Y - gui.AbsolutePosition.Y, 0, size.Y * 0.3) or 0
 	local high = size.Y - top
-	local k = math.clamp(math.min((high - 12) / 640, size.X / 1200), 0.62, 3)
+	local k = math.clamp(View.grow(1200, high - 12, 640), 0.62, 3)
 	if high / k < 484 then -- a very small one: all of it smaller, or the settings don't fit
 		k = math.max(0.45, high / 484)
 	end
@@ -1195,7 +1194,7 @@ local function neighbours() -- everything in the drawer, in the order it lies th
 end
 local function place() -- as large as the screen allows, on a phone too
 	local size = workspace.CurrentCamera.ViewportSize
-	local k = math.clamp(math.min((size.Y - 12) / 650, size.X / 1150), 0.5, 2.6)
+	local k = math.clamp(View.grow(1150, size.Y - 12, 650), 0.5, 2.6)
 	leafletScale.Scale = k
 	local mid = free() / 2
 	footScale.Scale = math.max(k, 0.62)

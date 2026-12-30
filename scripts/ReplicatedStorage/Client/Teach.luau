@@ -167,7 +167,7 @@ local function stepStage(dt)
 		local size = gui.AbsoluteSize
 		local touch = View.touch()
 		-- On a phone as large as it can be, but only between 13 % and 74 % of the width: left of it lie the stick and the flare's hint, right of it Call, Flare and the callers' marks (seen on an iPhone 17 Pro, 29 Dec 2026)
-		scale.Scale = math.min(math.clamp(math.min(size.Y / 720, size.X / 1000), 0.84, 1.8), touch and size.X * 0.61 / wide or (size.X - 16) / wide)
+		scale.Scale = math.min(math.clamp(View.grow(), 0.84, 1.8), touch and size.X * 0.61 / wide or (size.X - 16) / wide)
 		stage.Position = UDim2.fromScale(touch and 0.435 or 0.5, touch and 0.48 or 0.45) -- there the task at the top right reaches further down
 	end
 end
@@ -324,7 +324,7 @@ local function stepTip(dt)
 	tipAll.GroupTransparency = View.ease(tipAll.GroupTransparency, on and 0 or 1, 7, dt)
 	tip.Visible = tipAll.GroupTransparency < 0.98
 	local size = gui.AbsoluteSize
-	tip.Position = UDim2.new(0.5, 0, 1, -40 - 92 * math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)) -- right above the name (Client/Hud, watch)
+	tip.Position = UDim2.new(0.5, 0, 1, -40 - 92 * math.clamp(View.grow(), View.touch() and 0.8 or 0.5, 1.8)) -- right above the name (Client/Hud, watch)
 end
 
 ---------------------------------------------------------------- the card in the lobby

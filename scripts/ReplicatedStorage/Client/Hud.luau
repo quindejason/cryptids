@@ -653,6 +653,11 @@ function Hud.step(dt)
 			p.Visible = false
 		end
 	end
+	local low = View.touch() and workspace.CurrentCamera.ViewportSize.Y < 520 -- a phone: without the small third line, which nobody could read there (8 pixels)
+	lobby.Size, lobbyHint.Visible = UDim2.fromOffset(620, low and 106 or 128), not low
+	go.Size, go.Position = UDim2.fromOffset(126, low and 98 or 104), UDim2.fromOffset(484, low and 4 or 12)
+	lobbySmall.TextSize, lobbySmall.Position = low and 20 or 15, UDim2.fromOffset(30, low and 17 or 20)
+	lobbyLine.Position = UDim2.fromOffset(30, low and 46 or 40)
 	lobby.Position = UDim2.new(0.5, 0, 1, View.touch() and -10 or -30) -- on a phone as low as it goes: the middle stays free (Brady, 29 Dec 2026)
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2

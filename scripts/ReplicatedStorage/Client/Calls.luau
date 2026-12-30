@@ -50,7 +50,7 @@ function Calls.hear(sound, position, wrong, range, who)
 	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(WIDE, tall) })
 	local dark = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) }) -- as wide as the words (stepHeard). Without it nobody could read them on snow
 	local _, cloud = View.shade(dark, nil, 30, 1)
-	local scaled = View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
+	local scaled = View.make("UIScale", { Scale = math.clamp(View.grow(), 0.6, 1.8) }, box)
 	local mark = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(4, 4), BackgroundTransparency = 1 }) -- its middle is the tip, and it points down
 	local scale = View.make("UIScale", {}, mark)
 	local function line(side)
@@ -96,7 +96,7 @@ local function stepHeard(dt)
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	local now = os.clock()
-	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line over the other
+	local taken, unit = {}, View.grow() -- two people calling from the same side: one line over the other
 	local wide = math.atan(math.tan(math.rad(camera.FieldOfView / 2)) * size.X / size.Y) -- half of what one sees from left to right
 	for i = #heard, 1, -1 do
 		local h = heard[i]

@@ -256,7 +256,7 @@ function Bench.aim(far, o)
 		local c = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(what, _, victim)
 			if what == "Chain" then
 				flown = os.clock()
-				said = require(game.ReplicatedStorage.Client.Chain).said
+				said = player:GetAttribute("ChainSaid")
 				hit = victim ~= nil -- did it help?
 				if o.way == "turn" then
 					task.delay(0.12, function()

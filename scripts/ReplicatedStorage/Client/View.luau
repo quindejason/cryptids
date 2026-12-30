@@ -4,6 +4,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local View = {}
 View.player = Players.LocalPlayer
@@ -180,12 +181,24 @@ function View.screen(name, order, full)
 	}, View.player:WaitForChild("PlayerGui"))
 end
 
+-- How large everything flat is on this screen: THE one place that says so. wide: how wide it is drawn for (1000 unless said). high: how high there is room (the
+-- screen unless said), tall: how high it is drawn for (720).
+-- A computer: 0.92 at 768 lines, 1.11 at 1080, 1.32 at 1440, 1.7 at 2160. Until 29 Dec 2026 it was the lines / 720, so 1.5 at 1080 and up to 2.6, and a player said "it covers whole
+-- screen" (Brady: "UI is too massive"). Somebody at a desk sits close: a large screen shows more, not the same thing larger. A phone or tablet, and a television seen from the sofa, get the full size.
+function View.grow(wide, high, tall)
+	local size = workspace.CurrentCamera.ViewportSize
+	local raw = math.min((high or size.Y) / (tall or 720), size.X / (wide or 1000))
+	if View.touch() or GuiService.ViewportDisplaySize == Enum.DisplaySize.Large then
+		return raw
+	end
+	return math.max(math.min(raw, 0.92), 0.86 * raw ^ 0.62)
+end
+
 -- A group that grows and shrinks with the screen, around its anchor. least: never smaller than that. thumb: the same on a phone or tablet, where it is held further
 -- away and hit with a thumb (players, 29 Dec 2026: "the mobile ui in game is too small"). On every phone it is this number that counts.
 local scales = {}
 local function rescale()
-	local size = workspace.CurrentCamera.ViewportSize
-	local s = math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)
+	local s = math.clamp(View.grow(), 0.5, 1.8)
 	for _, scale in scales do
 		scale.Scale = math.max(s, View.touch() and scale:GetAttribute("Thumb") or scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
 	end
