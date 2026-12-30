@@ -41,3 +41,10 @@ For somebody to decide:
 4. The place holds about twenty old copies of maps in ServerStorage (`Backup_2026-12-..`), 223,711 things in all. Every live server loads them. Clients don't. They are backups, so nobody deletes them without quindejason: moving them into a place of their own would make servers start faster and use less memory.
 5. `Low` in the settings turns the sky's shadows off. To be looked at in Play: whether that shows somebody who hides in a shadow.
 6. `workspace.DescendantAdded` in `Client/Prompts` and `Client/Controls` runs for every one of the 6,000 to 14,000 things of a map as it arrives. Cheap each time, to be measured as a whole when a map comes in.
+7. Every module's work per frame hangs on one chain in `Client/Start` (about 45 calls in `CryptidsSees`). One error in one of them stops all that come after it, every frame: no Hud, no prompts, no sounds. `Client/Bodies` already guards each body (`safely`). The same guard around each call there would cost next to nothing and keep one fault from taking the screen with it. It touches every line of that list, so it wants a quiet moment when no other branch changes `Start`.
+
+## Read and found in order (no change needed)
+- `Client/Sway` (what the wind moves): only near the camera, at most 150 things, at most 2 ms a frame, one `BulkMoveTo`.
+- `Client/Prompts`, `Far`, `Unseen`, `Seen`: a handful of people each, a few times a second.
+- Maps share their pictures: 3 to 9 pictures for a whole map (Krampus 9, El Silbón 3, Bigfoot 4, Double 7, Yeti 9, Wendigo 6). The lobby has 67, the nine monster bodies 101, and those come in at every roll.
+- No table that is keyed by a body or a part was found that is never emptied. Whether memory grows over many rounds still has to be measured in Play.
