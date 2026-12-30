@@ -1,50 +1,23 @@
 --[[ What you see from inside a hiding place, and the way out of it. Who is in which one the server knows (Game/Hides).
      You peek (Brady, 28 Dec 2026: an "effect of peeking thru a closed door", of "looking thru brush"): the camera sits where your head is, behind the slats, the
-     hay, the rim, and those real things frame the picture. See Peek. You can look a little to each side, and your head moves along. Its door is as good as shut, on your
+     hay, the rim, and those real things frame the picture. Where the eyes are and how far they turn: Client/HideEye. In a jar all the way round, in a closet as far as its door has slits. Its door is as good as shut, on your
      screen as on everybody's (Config.Hide.Crack): in a closet or an outhouse your eyes are right behind the slits of the door. You hear yourself breathe. The same key or a tap on "Get out" ends it. Space holds your
      breath (Client/Breath).
+     As long as the monster could drag you out, a small eye stands over "Get out" (Brady, 30 Dec 2026, 02:01 ET: "a lil icon thats on when ur pull outable and he can see u in the hiding spot"):
+     exactly while the server says Shown, which is also when it sees your body (Game/Hides).
      View.leave = what the prompt at the bottom says meanwhile (Client/Hud). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Hinge = require(script.Parent.Hinge)
+local HideEye = require(script.Parent.HideEye)
 local Drag = require(script.Parent.Drag)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
 local Hides = {}
-local SIDE, UP = math.rad(38), math.rad(22) -- so far the head turns in there
 local H = View.Config.Hide
-local BLIND = 7.65 -- studs. The old closet door of Bigfoot and the Wendigo is higher than this, and its slits are only painted on: there you still look through the crack
-local BEHIND = 0.75 -- studs from the door to your eyes, where you look through its slits
--- Where the head is. A number: so much of the way from the head of the body to the gap (attribute Eye of the place), 0 = at the head, 1 = at the gap, less than 0 = further
--- back. top: you look over the rim, so many studs above the upper edge, back: so far behind the middle. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
--- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
-local Peek = {
-	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 },
-	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Costume = { 1.45 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
-	Chest = { top = -0.18, back = -0.55 }, -- right behind the rim, or you see the lining
-	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
-}
-local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND), behind a door with slits
-local BESIDE = { Closet = 0.82, Latrine = 0 } -- studs from the middle of the door: most closet doors have a post there
--- The new closet door (art/source/fork/gear.py): between its slats it is open at these heights, seen from its middle, as parts of its height. A slat right before the eyes took
--- the middle of the screen (28 Dec 2026)
-local SLIT, NEXT, SLITS = 0.1026, 0.0526, 3
-local PAINTED, STEP, STEPS = 0.0542, 0.0546, 6 -- the painted wardrobe (7.42), WardrobeDoor in art/source/storm/props.py
-local SMALL = 0.077 -- El Silbon's outhouse door is smaller (7.28) and has its widest gap here, under the first slat (LatrineDoor in art/source/llanos/props.py)
-local function slit(door, kind, y, tall)
-	local at = (y - door.shut.Position.Y) / tall
-	local first, step, last = SLIT, NEXT, SLITS
-	if tall < 7.2 then
-		return 0
-	elseif kind == "Latrine" and tall < 7.43 then
-		first, last = SMALL, 0
-	elseif kind == "Closet" and tall < 7.5 then
-		first, step, last = PAINTED, STEP, STEPS
-	end
-	return (first + step * math.clamp(math.round((at - first) / step), 0, last) - at) * tall
-end
 local LEAN = 0.3 -- studs the head moves to the side when it looks round
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
 -- Your eyes get used to it: just enough light on the boards or the hay right in front of you that you see what you look through. Only on your own screen
@@ -52,6 +25,40 @@ local spot = View.make("Attachment", { Name = "HideLight" }, workspace.Terrain)
 local glow = View.make("PointLight", { Color = Color3.fromRGB(196, 206, 222), Range = 5, Brightness = 0, Shadows = false }, spot)
 local GLOW = 2.2
 local was, from, since, mine = nil, nil, 0, nil
+
+-- The eye of the monster on you. No words: the two signs that say why are Client/Warn's and Game/Hides'. It is up for exactly as long as the danger, so it never fades slowly
+local Middle = Vector2.new(0.5, 0.5)
+local RED = Color3.fromRGB(255, 96, 60) -- the colour of everything that says "it knows" (Client/Warn)
+local known = View.group(View.screen("HideKnown", 5), Middle, UDim2.fromScale(0.5, 0.7), UDim2.fromOffset(50, 50), 0.8, 0.9)
+known.Visible = false
+local wave = View.frame(known, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, wave)
+local waveLine = View.make("UIStroke", { Thickness = 2.5, Color = RED }, wave)
+local disc = View.frame(known, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.2 })
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, disc)
+View.make("UIStroke", { Thickness = 3, Color = RED }, disc)
+View.icon(disc, "Eye", 34, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = RED })
+local pop = View.make("UIScale", {}, disc)
+local knownAt = nil
+local function stepKnown(char, kind)
+	local on = kind ~= nil and char:GetAttribute("Shown") == true and not char:GetAttribute("Pulled") and not char:GetAttribute("BeingKilled") and not View.menu
+	if not on then
+		known.Visible, knownAt = false, nil
+		return
+	end
+	knownAt = knownAt or os.clock()
+	local t = os.clock() - knownAt
+	local scale = known.UIScale.Scale
+	-- Right over "Get out": that is what to do about it. On a phone the bar of the breath lies in between (Client/Breath)
+	local foot = View.promptTop or workspace.CurrentCamera.ViewportSize.Y * 0.75
+	known.Position = UDim2.new(0.5, 0, 0, foot - (View.touch() and 58 or 4) - 32 * scale)
+	known.Visible = true
+	local still = GuiService.ReducedMotionEnabled
+	pop.Scale = still and 1 or 1 + 0.35 * math.max(0, 1 - t / 0.25) ^ 2
+	local k = still and 0 or t % 1.1 / 1.1
+	wave.Size = UDim2.fromScale(1 + 0.55 * k, 1 + 0.55 * k)
+	waveLine.Transparency = still and 1 or 0.25 + 0.75 * k
+end
 
 local function leave()
 	if was and os.clock() - since > 0.5 then
@@ -91,64 +98,10 @@ local function ajar(part, much, long)
 	end
 end
 
--- The middle of the crack beside a door that stands ajar, nil without one
-local function crack(part, much)
-	local best, far = nil, 0.5
-	for _, d in doors(part) do
-		local now, hinge = Hinge.at(d.shut, d.open, much)
-		for _, axis in hinge and { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } or {} do
-			for _, side in { -0.5, 0.5 } do
-				local edge = d.part.Size * axis * side
-				local out = ((d.shut * edge - hinge) * Vector3.new(1, 0, 1)).Magnitude
-				if out > far then
-					best, far = (d.shut * edge + now * edge) / 2, out
-				end
-			end
-		end
-	end
-	return best
-end
-
-local FLAT = Vector3.new(1, 0, 1)
-local TURN = math.rad(32) -- so far you are turned to the crack at most
--- where the head is, and which way it looks without a hand on the mouse
-local function head(part, eye)
-	local inside = part and part:GetAttribute("In")
-	if not inside then
-		return eye.Position, eye.LookVector * FLAT
-	end
-	local kind, mine = part:GetAttribute("Kind"), part:GetAttribute("Peek")
-	local p = mine and { mine } or Peek[kind] or { 0.3 }
-	local ahead = (eye.LookVector * FLAT).Unit
-	if p.top then
-		return Vector3.new(inside.Position.X, part.Position.Y + part.Size.Y / 2 + p.top, inside.Position.Z) - ahead * (p.back or 0.3), ahead
-	end
-	local up = TALL[kind] and 4.6 or part.Size.Y < 3.4 and 0.9 or 3.1
-	local right = ahead:Cross(Vector3.yAxis)
-	local at = (inside.Position + Vector3.new(0, up, 0)):Lerp(eye.Position, p[1]) + right * (p.side or 0)
-	local door, tall = nil, 0 -- its tallest piece: that one has the slats, and in which order the pieces come nobody knows
-	for _, d in TALL[kind] and doors(part) or {} do
-		local high = math.max(d.part.Size.X, d.part.Size.Y, d.part.Size.Z)
-		if high > tall then
-			door, tall = d, high
-		end
-	end
-	if door and tall < BLIND then
-		local to = door.shut.Position - at
-		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND) + Vector3.yAxis * slit(door, kind, at.Y, tall), ahead
-	end
-	local gap = crack(part, H.Cracks[kind] or H.Crack)
-	if gap then
-		at += right * math.clamp((gap - at):Dot(right) * 0.4, -0.7, 0.7)
-		local to = gap - at
-		local turn = math.clamp(math.atan2(to:Dot(right), math.max(to:Dot(ahead), 0.1)), -TURN, TURN)
-		ahead = ahead * math.cos(turn) + right * math.sin(turn)
-	end
-	return at, ahead
-end
-
 local OUT = { text = "Get out", object = "", go = leave }
 local place, front
+local left, right, up, down -- how far the head turns from there (Client/HideEye)
+local turned = 0 -- where it is now, to the left. Counted on past half a turn, so that a quick turn never comes out on the other side
 local dragged = false
 function Hides.step(dt)
 	local char, camera = View.char(), workspace.CurrentCamera
@@ -158,7 +111,9 @@ function Hides.step(dt)
 		if kind then
 			since, from = os.clock(), camera.CFrame
 			mine = nearest(eye)
-			place, front = head(mine, eye)
+			place, front = HideEye.head(mine, eye)
+			left, right, up, down = HideEye.turn(mine)
+			turned = 0
 			Sounds.play((kind == "Closet" or kind == "Latrine") and "FloorCreak" or "Rustle", 0.5)
 			local here = mine
 			task.delay(0.75, function() -- after it has closed behind you
@@ -176,6 +131,7 @@ function Hides.step(dt)
 		end
 	end
 	was = kind
+	stepKnown(char, kind)
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
 	if Drag.mine then -- something has its arm in there: no key gets you out now
@@ -200,12 +156,13 @@ function Hides.step(dt)
 		seen = from.Rotation:Lerp(level, k)
 	else
 		local x, y = level:ToObjectSpace(camera.CFrame.Rotation):ToOrientation()
-		y = math.clamp(y, -SIDE, SIDE)
-		seen = level * CFrame.fromOrientation(math.clamp(x, -UP, UP), y, 0)
-		lean = LEAN * math.sin(y) / math.sin(SIDE) -- looking to the left the head goes to the right, as at a real gap
+		y = turned + (y - turned + math.pi) % (2 * math.pi) - math.pi
+		turned = left and math.clamp(y, -right, left) or y
+		seen = level * CFrame.fromOrientation(math.clamp(x, -down, up), turned, 0)
+		lean = LEAN * math.sin(turned) -- looking to the left the head goes to the right, as at a real gap
 	end
 	local breath = math.sin(os.clock() * 1.7) * 0.03
-	spot.WorldPosition = place - level.LookVector * 0.4
+	spot.WorldPosition = place - seen.LookVector * 0.4
 	camera.CFrame = seen + from.Position:Lerp(place, k) + level.RightVector * lean + Vector3.new(0, breath, 0)
 end
 
