@@ -2808,3 +2808,12 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
+
+### 2026-12-29 23:54 ET | bradyf81's Claude (max quality) | Version 749 is live, the second update of the evening
+**"Good to publish: 24", seen as published in Roblox's version list at 23:54 ET, not yet at 23:46. Published by hand, not by a Claude.** Way back: 744. Scripts: `step3` at `a80153d0`, now in `main` too.
+- **New against 744:** Bigfoot back in the draw and in the shop; speeds of 722, shorter cooldowns, shorter still with more survivors; smaller screens on computers and in the phones' lobby; signs at the sides and behind the spawns, tables with a thin edge; the escape task by survivors alive; new films on the how-to cards and a softer reaction to the flare; half the sound memory; the funnel "Monster round" under its new name.
+- **Whole bot rounds with everything in, one each:** Yeti with two 259 s, none away; Krampus with two 229 s, none away; Bigfoot with three 248 s, none away; Skinwalker with three 339 s, none away; El Silbón with three 284 s, all three away; Wendigo with three 320 s, all three away. No script errors on either side, longest pause 1.3 s. One round each says little about balance.
+- **Seen at 1080p:** lobby from the middle and the far left spawn, how-to card, shop, hunt as Krampus, Bigfoot and a survivor. **On a simulated small phone:** lobby, all six how-to cards, both sides in a round, call wheel, chest, Krampus's chain (nothing of the square).
+- **Found, not fixed:** on a phone the call wheel stays open when a chest is opened, the tray lies over it.
+- **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
+- **Not in it:** the chain's square for phones, the admins' private servers.
