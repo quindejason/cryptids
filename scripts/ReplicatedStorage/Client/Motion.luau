@@ -47,6 +47,7 @@ local TAU = pi * 2
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
 end
+local STAGGER = 0.38 -- seconds from standing or running to bent under a flash
 local function smooth(a, b, x)
 	local t = clamp((x - a) / (b - a), 0, 1)
 	return t * t * (3 - 2 * t)
@@ -613,7 +614,12 @@ function Motion:update(dt)
 	else
 		self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
 	end
-	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 18 or 5, dt)
+	self.stunFor = stunned and (self.stunFor or 0) + dt or nil
+	if stunned then -- slow out and slow in, like killIn: he was bent double 0.1 s after the flash, that looked like a jump
+		self.stun = max(self.stun, smooth(0, STAGGER, self.stunFor))
+	else
+		self.stun = ease(self.stun, 0, 5, dt)
+	end
 	if killing and not self.killT and self.kill > 0.02 then
 		self.joins = true
 	end
