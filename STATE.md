@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-30 16:40 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-30 17:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## PICK UP HERE
 
@@ -8,14 +8,13 @@ For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then 
 
 **Brady wants all of it done today, 30 Dec, nothing left for later** (15:32 ET).
 
-**Live: version 786** (next section). `main` has its scripts. **The open pieces, each on a branch of its own.** Only `next` is in the shared place. Fetch a branch, merge `main` into it, never rebase or force-push it.
+**Live: version 793** (next section). `main` has its scripts. **The open pieces, each on a branch of its own.** None of them is in the shared place, it holds exactly what is live. Fetch a branch, merge `main` into it, never rebase or force-push it.
 
 | Branch | What is written | Tested | Next step |
 |---|---|---|---|
-| **`next`** = `pullout` + `phone2` + packs + `survivor-hunt` | **The next version, saved in the shared place as 791, "Good to publish: 39"** (30 Dec, 16:47 ET; 789 is the same without the first hunt). What is in it: the two newest entries of `CHANGELOG.md` on that branch | Rounds as monster and survivor with real input; pulling out on all six maps. Not tested: lists in the same entries | Brady's yes to 791, publish, then merge `next` into `main`. Until then nothing else goes into the shared window |
 | `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
 | `gaps` (0ec86523) | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Written as "Not run yet"; a test copy was open at 15:00 ET | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
-| `survivor-hunt` (e708a720) | Survivor tutorial, the first hunt's open field and new ending, better bots, then bots that fill real rounds. Being built now | See there | [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7 |
+| `survivor-hunt` | Survivor tutorial (in the live version, switched off: `Config.HuntWait.School`), a mended Help page (0623ecf2), better bots, then bots that fill real rounds. In work | The first hunt of this branch is live since 793 | [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7 |
 | page video, TikTok cut | New video for the game's page and a vertical one of 45 to 60 s that begins in the chase, plus a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md) |
 | **nobody yet** | Joining a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
 
@@ -25,11 +24,13 @@ Order for the next version: whatever is tested first. `pullout` and `hear` both 
 
 **How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). **A Claude that picks this up publishes nothing until Brady says yes to that version.** Then check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
 
-**Waits for Brady:** the restart of servers older than 786; opinions on crouch, films and the monsters' own sounds.
+**Waits for Brady:** the restart of servers older than 793; opinions on crouch, films and the monsters' own sounds.
 
 ## Read this first
 
-**LIVE: version 786, "Good to publish: 37", since 30 Dec 2026, 14:58 ET** (published on Brady's word, `published: true`). It is 785 (bot hunt with better walking and a visible edge, new crouch) plus the repair of normal rounds. **Versions 779, 784 and 785 are broken: in normal rounds no player could act** (`Game/Stuck` wrote `a.home`, which `Game/Round` reads as "gone back to the lobby"). Way back: 759, nothing between. Servers from before need a restart, asked for by Brady, see `CHANGELOG.md`. **Lesson: play every version with real key presses in a normal round, a round of bots alone doesn't show this.**
+**LIVE: version 793, since 30 Dec 2026, 17:06 ET** (Brady: "Publish 791", `published: true`). 793 is 791, "Good to publish: 39": 792 and 793 look like automatic saves while test switches were set and taken out again, all scripts the game runs were compared before publishing. It adds to 786: pulling hiders out from every free side with a 1.5 s stagger, fairer marks and cooldowns, no hop over fences, light on people in open dark places, dark pop-up buttons on phones, packs that go away once a piece is owned, the mended first hunt. Tested and not tested: the entries of 16:40 and 16:55 ET in `CHANGELOG.md`. **Way back: 786.** Servers from before need a restart, Brady does it.
+
+**Before that: version 786, "Good to publish: 37", since 30 Dec 2026, 14:58 ET** (published on Brady's word, `published: true`). It is 785 (bot hunt with better walking and a visible edge, new crouch) plus the repair of normal rounds. **Versions 779, 784 and 785 are broken: in normal rounds no player could act** (`Game/Stuck` wrote `a.home`, which `Game/Round` reads as "gone back to the lobby"). Way back: 759, nothing between. Servers from before need a restart, asked for by Brady, see `CHANGELOG.md`. **Lesson: play every version with real key presses in a normal round, a round of bots alone doesn't show this.**
 
 **Bots.** The hunt while you wait is live. In work: a survivor tutorial after the monster's, then no more tutorial cards (Brady, 30 Dec). Then bots that fill real rounds. Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7.
 
