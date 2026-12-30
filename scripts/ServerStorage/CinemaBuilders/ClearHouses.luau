@@ -12,6 +12,7 @@
      What stood on it (a candle, plates) goes along. A spot of Points.Items that lay on it comes down to the floor. DevTools/Rooms measures the houses. What goes
      is kept in ServerStorage.Backup_2026-12-30_Rooms. El Silbón's houses: CinemaBuilders/ClearRooms, by another Claude in the same night. ]]
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
+local BIG, MANY = 28, 16 -- no thing in here is longer from corner to corner, or has more parts
 local OUT = {
 	Bigfoot = {
 		Barn = { { "LumberLow", -10, 51 } },
@@ -209,6 +210,17 @@ return function(map, dry)
 					local d = p.Name == it[1] and not p:GetAttribute("Shifted") and ((p.Position - at) * FLAT).Magnitude
 					if d and d < far then
 						best, far = n, d
+					end
+				end
+			end
+			if best then -- is it that thing and nothing else? Marked otherwise than where this was measured it stays, and "not there" says so
+				local lo, hi = box(units[best])
+				if ((hi - lo) * FLAT).Magnitude > BIG or #units[best] > MANY then
+					return nil
+				end
+				for _, p in units[best] do
+					if p.Name ~= it[1] and p.Name ~= "Solid" and p.Name ~= "Flame" then
+						return nil
 					end
 				end
 			end
