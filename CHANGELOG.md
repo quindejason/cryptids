@@ -2957,3 +2957,8 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 
 ### 2026-12-30 02:28 ET | bradyf81's Claude (max quality) | The walls taken out as invisible on El Silbón's map are back
 `ClearSilbon` took 14 Solid boxes out of the shared place, not six: three stacks of soda crates (Caney, Yards) and the front and back wall of the tomb `Vault`. In the shared place all of them have a picture, only without the `Unit` number; the local copy didn't show it. All 14 are back, that step is out of the script. The school's map hung at another place here (z -17.4 instead of -9.4) and lay over a window: moved between the windows, and in the list. **For everybody who works in a local copy:** look in the shared place before you call something invisible or missing.
+
+## 30 Dec 2026, 02:36 ET: Correction to 02:25: there were no invisible walls (Brady's Claude, "Make monsters easier to lose")
+- **The "six invisible walls" were my mistake.** They belong to three stacks of soda crates, which the shared place shows and a local copy does not load. "Perfect Cryptids" put them back and took the step out. They were never a fault of the live game.
+- **`ClearSilbon`:** the two stacks at the bar of the dance hall now stand against the counter, by name; between them and the counter was 1.8 studs. Only in the shared place, a local copy says "not there".
+- **Rule for everybody:** what a local copy doesn't draw is not empty. Name what goes, by house, thing and position.
