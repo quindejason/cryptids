@@ -163,10 +163,11 @@ return function(map, dry)
 			if f.what == "clip" and f.drawn then
 				local cf, lo, hi = f.drawn[1], f.drawn[2], f.drawn[3]
 				local up = cf.Position.Y + hi.Y
-				if up - f.front.Y > 1 then
+				local from = f.drawn[4] and cf.Position.Y + lo.Y or f.front.Y -- where they would stand: only as far down as it is drawn
+				if up - from > 0.6 then
 					local size = (hi - lo):Max(Vector3.one * 0.4)
 					local mid = cf * ((lo + hi) / 2)
-					box(cf.Rotation + mid * FLAT + UP * (up + f.front.Y) / 2, Vector3.new(size.X, up - f.front.Y, size.Z), f.part.Name)
+					box(cf.Rotation + mid * FLAT + UP * (up + from) / 2, Vector3.new(size.X, up - from, size.Z), f.part.Name)
 					more += 1
 				end
 			end

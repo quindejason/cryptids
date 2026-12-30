@@ -194,7 +194,7 @@ function V.run(map, o)
 						local tall, up, lo, hi = cut(tris, box[1], box[2])
 						if up > 1 then -- lower than that the feet go over it: a rock drawn a little wider than it is
 							if tall > worst then
-								worst, drawn = tall, { box[1], lo, hi }
+								worst, drawn = tall, { box[1], lo, hi, box == boxes[2] }
 							end
 						end
 					end
