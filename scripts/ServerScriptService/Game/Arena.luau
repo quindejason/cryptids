@@ -280,6 +280,18 @@ local function field(source, map, at)
 	stand(thing(source, "RanchYard", "RainTree"), 104, 34, 130, 1.15)
 	stand(thing(source, "RanchYard", "RainTree"), -64, 88, 250)
 	stand(thing(source, "Causeway", "Ceiba"), -96, -58, 40)
+	-- Round the edge, only to look at (Brady, 30 Dec): folder, name, degrees from the east, studs from the middle, turn. What stands between 84 and 92 makes its own gap in the hedge
+	for _, p in {
+		{ "RanchYard", "OxCart", 118, 88, 40 }, { "Street", "Well", 62, 88, 0 }, { "Lorry", "Truck", -52, 91, 65 }, { "Field", "Crib", -18, 97, 70 }, { "RanchYard", "Tank", 78, 99, 0 },
+		{ "RanchYard", "Trough", 71, 89, 20 }, { "Graveyard", "GraveCross", 152, 90, 0 }, { "Graveyard", "TombArch", 143, 92, 210 }, { "Field", "LogStack", 214, 88, 30 }, { "Yards", "Crate", 221, 88, 0 },
+		{ "Field", "Scarecrow", 10, 89, 200 }, { "Field", "Scarecrow", 246, 89, 330 }, { "RanchYard", "WireFence", 34, 88, 0 }, { "RanchYard", "WireFence", -74, 88, 0 }, { "RanchYard", "Mango", 25, 112, 0 },
+		{ "Street", "LightPole", 48, 106, 0 }, { "Street", "LightPole", 100, 106, 0 }, { "Street", "LightPole", -6, 108, 0 }, { "Street", "LightPole", 172, 108, 0 },
+	} do
+		local a = math.rad(p[3])
+		stand(thing(source, p[1], p[2]), math.cos(a) * p[4], math.sin(a) * p[4], p[5])
+	end
+	local other = source.Scenery:FindFirstChild("RanchHand")
+	stand(other and other:IsA("Model") and other:Clone(), -92, -86, 130)
 	local house = source.Scenery:FindFirstChild("FieldHouse")
 	stand(house and house:IsA("Model") and house:Clone(), 58, 96, 215)
 	for i = 1, 9 do -- glow-worms over the grass

@@ -42,6 +42,16 @@ function Chill.out(monster, from, ahead)
 		Debris:AddItem(at, 3.5)
 		arms[i] = { side = (i - 1) / (ARMS - 1) * 2 - 1, last = from.Y - 3, at = at, mist = mist, ice = ice }
 	end
+	-- The front itself: a bank of cold as high as a man with a pale light in it, so that nobody misses it going out, whoever sent it (Brady, 30 Dec: "I didn't even see the chilling whistle fire")
+	local front = View.make("Part", { Name = "ColdFront", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(6, 3, 1), CFrame = CFrame.lookAlong(from, ahead) }, workspace)
+	local lamp = View.make("PointLight", { Color = Color3.fromRGB(150, 205, 255), Range = 24, Brightness = 5, Shadows = false }, front)
+	local bank = View.make("ParticleEmitter", {
+		Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(196, 224, 250)), LightInfluence = 0.15, LightEmission = 0.3, Rate = 0, Lifetime = NumberRange.new(0.35, 0.8), Drag = 4,
+		Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(50, 50), EmissionDirection = Enum.NormalId.Front, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Size = NumberSequence.new(2, 4.6),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.35, 0.6), NumberSequenceKeypoint.new(1, 1) }),
+		Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+	}, front)
+	Debris:AddItem(front, 3.5)
 	Sounds.at("EerieWind", from, 0.8, 130, 1.35)
 	Sounds.at("IceCrack", from, 0.45, 90, 1.2)
 	local start, done = os.clock(), 0
@@ -49,14 +59,21 @@ function Chill.out(monster, from, ahead)
 		local far = math.min((os.clock() - start) * A.Wave, A.Range)
 		while done + GAP <= far do
 			done += GAP
+			local open = false
 			for _, m in arms do
 				local spot
 				spot, m.last = ground(from, ahead, done, m.side, m.last)
 				if spot then
+					open = open or m.side == 0
 					m.at.CFrame = CFrame.new(spot + Vector3.new(0, 0.5, 0))
 					m.mist:Emit(1)
 					m.ice:Emit(2)
 				end
+			end
+			if open then
+				front.CFrame = CFrame.lookAlong(from + ahead * done, ahead)
+				front.Size = Vector3.new(2 * (A.Wide[1] + (A.Wide[2] - A.Wide[1]) * done / A.Range), 3, 1)
+				bank:Emit(5)
 			end
 		end
 		if far >= A.Range then
@@ -64,6 +81,37 @@ function Chill.out(monster, from, ahead)
 		end
 		task.wait()
 	end
+	for k = 1, 12 do
+		lamp.Brightness = 5 * (1 - k / 12)
+		task.wait()
+	end
+end
+
+-- It has reached somebody: ice bursts off them, and they are white and blue for as long as they are slow
+local function frozen(s)
+	local root = s.PrimaryPart
+	if not root then
+		return
+	end
+	local burst = View.make("ParticleEmitter", {
+		Texture = SPARK, Color = ColorSequence.new(Color3.fromRGB(226, 242, 255)), LightInfluence = 0.2, LightEmission = 0.7, Rate = 0, Lifetime = NumberRange.new(0.5, 1), Drag = 3,
+		Speed = NumberRange.new(8, 17), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -24, 0), Size = NumberSequence.new(0.5, 0.08), Rotation = NumberRange.new(0, 360),
+	}, root)
+	local cloud = View.make("ParticleEmitter", {
+		Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(206, 230, 252)), LightInfluence = 0.2, LightEmission = 0.25, Rate = 9, Lifetime = NumberRange.new(0.6, 1.1), Drag = 3,
+		Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), Size = NumberSequence.new(1.2, 3.2),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }),
+	}, root)
+	burst:Emit(36)
+	cloud:Emit(8)
+	Sounds.at("IceCrack", root, 1, 120)
+	local skin = View.make("Highlight", { Adornee = s, FillColor = Color3.fromRGB(150, 206, 255), FillTransparency = 0.45, OutlineColor = Color3.fromRGB(226, 242, 255), OutlineTransparency = 0.35, DepthMode = Enum.HighlightDepthMode.Occluded }, s)
+	Debris:AddItem(burst, A.Slow + 1)
+	Debris:AddItem(cloud, A.Slow + 1.2)
+	Debris:AddItem(skin, A.Slow)
+	task.delay(A.Slow, function()
+		cloud.Enabled = false
+	end)
 end
 
 -- While he whistles, on his own screen only: the two edges of the strip on the ground, so that he can aim it. They end where something solid stops the cold.
@@ -117,6 +165,7 @@ function Chill.step()
 	for _, s in View.actors("Survivor") do
 		local on = (s:GetAttribute("ChilledUntil") or 0) > t and s ~= View.char()
 		if on and not breath[s] and s:FindFirstChild("Head") then
+			frozen(s)
 			breath[s] = View.make("ParticleEmitter", {
 				Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(226, 236, 244)), LightInfluence = 0.8, Rate = 14, Lifetime = NumberRange.new(0.5, 0.9), EmissionDirection = Enum.NormalId.Front,
 				Speed = NumberRange.new(2, 4), SpreadAngle = Vector2.new(14, 14), Size = NumberSequence.new(0.25, 1.3), Rotation = NumberRange.new(0, 360),
