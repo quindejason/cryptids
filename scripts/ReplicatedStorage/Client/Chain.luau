@@ -1087,7 +1087,7 @@ local STUDIO = game:GetService("RunService"):IsStudio()
 local judged, hits = nil, false -- whom the square stands around, and whether it would hit
 local BEYOND = 22 -- studs past its reach: so far away the square still says "Too far"
 local AHEAD = 0.14 -- seconds: so far the server is ahead of this screen, about
-local SLIM = 0.35 -- (0.55 called every third hit on a runner a miss, 29 Dec 2026) the server is a moment ahead of this screen, so a near thing counts as a miss here
+local SLIM = 0.35 -- (0.55 called half the hits on runners a miss, 29 Dec 2026) the server is a moment ahead of this screen, so a near thing counts as a miss here
 local function judge(char)
 	local cf, at = workspace.CurrentCamera.CFrame, (char.PrimaryPart.CFrame * CF(-1.2, 1.2, -1.4)).Position
 	local eye, look, help = cf.Position, cf.LookVector, A.Touch
