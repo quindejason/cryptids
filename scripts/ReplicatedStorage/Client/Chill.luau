@@ -67,11 +67,13 @@ function Chill.out(monster, from, ahead)
 end
 
 -- While he whistles, on his own screen only: the two edges of the strip on the ground, so that he can aim it. They end where something solid stops the cold.
-local STEP, edges = 5, {}
+local STEP, edges, told = 2.5, {}, 0
+local Action = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Action")
 local function aim()
 	local me = View.char()
 	local on = me and me.PrimaryPart and View.role() == "Cryptid" and me:GetAttribute("CryptidId") == "ElSilbon" and me:GetAttribute("Casting") and me:GetAttribute("CastSecond")
-	local ahead = on and me.PrimaryPart.CFrame.LookVector * FLAT
+	local eye = workspace.CurrentCamera.CFrame
+	local ahead = on and eye.LookVector * FLAT
 	if not on or ahead.Magnitude < 0.05 then
 		for _, p in edges do
 			p.Transparency = 1
@@ -80,6 +82,10 @@ local function aim()
 	end
 	look.FilterDescendantsInstances = View.actors()
 	ahead = ahead.Unit
+	if os.clock() - told > 0.04 then -- the server lets it go where this screen looks, not where his body has turned to by then
+		told = os.clock()
+		Action:FireServer("Point", { eye = eye.Position, look = eye.LookVector })
+	end
 	local from, n = me.PrimaryPart.Position, 0
 	for side = -1, 1, 2 do
 		local before, last = nil, from.Y - 3
@@ -95,7 +101,7 @@ local function aim()
 			if spot and before and (spot - before).Magnitude < 2 * STEP then
 				local a, b = before + UP * 0.25, spot + UP * 0.25
 				p.Size = Vector3.new(0.12 + 0.2 * far / A.Range, 0.05, (b - a).Magnitude)
-				p.CFrame, p.Transparency = CFrame.lookAt((a + b) / 2, b), 0.45
+				p.CFrame, p.Transparency = CFrame.lookAt((a + b) / 2, b), 0.5 + 0.35 * far / A.Range -- fainter further away
 			else
 				p.Transparency = 1
 			end

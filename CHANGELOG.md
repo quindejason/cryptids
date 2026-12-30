@@ -2946,3 +2946,11 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **Gaps between 0.9 and 3.4 studs, indoors and out, that join two open places: 34, now 11,** and those are corners behind an open door leaf, a sill or 3.4 wide. Moved a little or shut: pews, font, teacher's desks with their chests, trunk, chairs on the stage, jars, baskets, a log stack, oven, sacks, a grave cross, a tomb, two yard walls, trough, canoe.
 - **Six invisible walls out:** the Solid boxes of three stacks at the dance hall and beside it whose pictures were gone. These are LIVE today. Found by: a `Unit` with Solids and nothing drawn (leave out `SightBreaks`, it numbers its own).
 - **Tools:** `tools/chase/openings.py`, `slits.py`. **Checked** in the copy in Edit, with pictures; nobody is shut in anywhere new. **Not played.**
+
+### 2026-12-30 02:26 ET, Brady's Claude (thread "tasks and hiding"): the cold whistle played, and it goes where he looks
+**Played in a copy at 02:19 ET** (his map, PC, bots, no script errors; the scripts of 01e6b818 with hiding at 36): hit at 20, 45 and 65 studs straight ahead, missed at 75, 8 studs to the side and behind him, a wall stops it, a flare ends it. The lines show for the whole whistle and are gone with it. The sign CHILLED fits. Hiding is heard at 33 studs and not at 39. His steps run with 0.7 and 50 studs.
+- **Found:** whoever keeps turning to follow somebody had the cold go out about 8 degrees behind the lines, so leading a runner by the right amount missed (6 of 6 at 30 studs).
+- **Fixed:** while he whistles his screen tells the server where he looks (the same way as Krampus's chain, `Point`), and the cold goes there. The lines follow the camera too.
+- **The lines** lie closer to rough ground (a piece every 2.5 studs instead of 5) and get fainter further away.
+- **Files:** `Game/Chill`, `Game/Round` (Actions.Point), `Client/Chill`.
+- **Not tested:** this fix in Studio, the lines on a phone.
