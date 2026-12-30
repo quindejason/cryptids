@@ -85,6 +85,15 @@ down.memory = true _, s = den.press(a, "Invite") ok(s == "Failed", "no memory st
 ranks[2] = {{ 1 }} r, s = pub2.press(again, "Go") ok(r == nil and s == "Failed", "no admin any more: the button does nothing")
 went = {{}} f = pub.join(15, word) ok(#went == 0 and pub.told[f][1] == "Over", "and their invitations are over")
 down.roles = true p = pub2.join(5) ok(p:GetAttribute("Staff") == nil, "Roblox doesn't say who is one: nobody is") p = pub2.join(1) ok(p:GetAttribute("Staff") == "Go", "the owner always")
+down.roles = nil
+-- the switch: open to everybody
+Config.Staff.Everybody = true
+p = pub2.join(30) ok(p:GetAttribute("Staff") == "Go", "everybody has the button") local mine = pub2.press(p, "Go") ok(mine and mine ~= room and records[30].room == mine, "and a server of their own")
+local flat = server(mine) p = flat.join(30) local q = flat.join(31) ok(p:GetAttribute("Staff") == "Invite" and q:GetAttribute("Staff") == "Go", "inside: only its owner invites")
+_, s = flat.press(q, "Invite") ok(s == "Failed", "a guest can't") _, _, word = flat.press(p, "Invite")
+went = {{}} f = pub.join(32, word) ok(went[1] and went[1][2] == mine, "a friend of theirs is taken along")
+Config.Staff.Everybody = false
+r, s = pub2.press(pub2.join(33), "Go") ok(r == nil, "switched off: nobody else") went = {{}} f = pub.join(34, word) ok(#went == 0 and pub.told[f][1] == "Over", "and their invitations are over")
 print(n .. " passed")
 """
 with tempfile.TemporaryDirectory() as d:

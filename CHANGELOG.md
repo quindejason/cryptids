@@ -2944,3 +2944,9 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **First look:** `plan/NUMBERS.md`, end of the page. 91 people joined, 44 reached their first round. The largest loss is before the first round, most of all for whoever joins in the middle of one or is alone.
 - **Fixed:** `LeftAt` said "N/A" for most, because Roblox empties a field with a comma in it. The commas are gone from those ten labels (`Game/Tally`), nothing else changed. `tools/tally_test.py` checks every field now. "Monster round" arrives since its apostrophe is gone.
 - **Not seen:** the new labels live. They count after the next publish.
+
+### 2026-12-30 12:01 ET | bradyf81's Claude (admins' server) | Private servers free for everybody for now: prepared, the price itself is not changed yet
+- **Brady, 11:58 ET:** "make private servers free for now". The price is a setting on the Creator Hub, not in the game. It still says 99 (read through Roblox's API); Studio's permissions don't allow changing it, so it waits for Brady's browser.
+- **In case Roblox refuses** (one price change every 60 days, the last was 28 Dec): `Config.Staff.Everybody`, false for now. True gives every player the tab on the waiting card that admins have: one server each, friends by invitation, no other right.
+- **The Roblox Plus sign** no longer promises "FREE PRIVATE SERVER" but "10% OFF ROBUX ITEMS" (Roblox's own list of what members get, read 30 Dec). The words are Claude's.
+- **Checked:** `tools/staff_test.py`, 40 passed. **Not checked:** the sign's new words in Studio, any of this live.

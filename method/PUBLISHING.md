@@ -56,6 +56,6 @@ Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it c
 >
 > 👍 Like and favorite for more monsters!
 
-**Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
+**Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days. **Brady, 30 Dec 2026: "make private servers free for now".** Not switched yet (still 99 at 12:00 ET). If Roblox refuses until about 26 Feb 2027, publish with `Config.Staff.Everybody = true` instead. Never set the price to "off": that takes private servers away.
 
 **Next change:** read on 30 Dec, 00:30 ET, right after version 753; 759 (about 01:30 ET) changes nothing the page speaks of. Every line fits what is live, and the page has the time limit now ("before they're caught or the time runs out"). Not changed by the Claude who puts the versions together. The game's name read "[EL SILBÓN] Who's Hunting You" then, without "Tonight?"; passed on, not touched. The text is Brady's: leave it alone. Change it when a monster comes or goes, when the number of players changes, or when one of its lines stops being true. Brady likes it short: ask before adding to it.

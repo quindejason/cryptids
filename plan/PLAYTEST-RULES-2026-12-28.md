@@ -67,7 +67,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 ## 9. Shop
 - Start with minimal monetization. Boosts, bought in order, stacking, all reset when you become the monster: 5 R$ = tickets x1.25, 15 = x1.5, 39 = x2, 99 = x2. Show how much each one changes your odds BEFORE buying.
 - The 2x Odds pass goes off sale (Brady leaned to scrapping it; owners keep it).
-- Private servers 99 R$.
+- Private servers 99 R$. (Replaced 30 Dec 2026: free for now, `method/PUBLISHING.md`.)
 - Later ideas must be cool and worth the money.
 
 ## 10. Who works where

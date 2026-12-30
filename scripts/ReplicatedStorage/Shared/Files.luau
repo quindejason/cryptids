@@ -153,7 +153,8 @@ Files.Signs = {
 	-- Press: the words on the button on the sign itself, Done: once there is nothing left to ask (Brady, 29 Dec 2026: "a big button ON THE SIGN")
 	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group", Press = "JOIN", Done = "JOINED" },
 	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
-	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus", Press = "SEE PLUS", Done = "YOU'RE A MEMBER" },
+	-- 30 Dec 2026: private servers are to be free for everybody (Brady), so they are no reason to join any more. Roblox gives members 10% off, and 20% from the third month
+	Plus = { Title = "ROBLOX PLUS", Line = "10% OFF ROBUX ITEMS", Small = "FOR MEMBERS", Ask = "See Roblox Plus", Press = "SEE PLUS", Done = "YOU'RE A MEMBER" },
 	-- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall).
 	-- 20:13 the same day: "Let ppl click on the play chess button and it teleports them to the chess tanle". So it has a button like the two
 	-- that give something, and stays the small size (Size): it stands 3 studs from a glass case. The words around the button are Claude's

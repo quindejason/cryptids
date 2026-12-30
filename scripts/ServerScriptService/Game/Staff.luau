@@ -2,8 +2,9 @@
      "every admin of animatronic co gets it"). Roblox has one price for all private servers, so this one is a reserved server: it exists only for whoever this script sends there.
        Who is an admin   the owner of the group, or a public role of Config.Staff.Rank or higher. Asked when they come in and again at every press.
                          Whoever becomes one has it by themselves the next time they come in, and whoever stops being one loses it.
+       Everybody         Config.Staff.Everybody = true opens it to every player (Brady, 30 Dec 2026: "make private servers free for now"). Only the way there: no other right comes with it.
        Their server      one each, always the same: its name is in their record (Game/Save, room). It is empty when nobody is in it, like a paid one.
-       Friends           the admin invites them from inside. The invitation carries a random word that only the servers can look up (a memory store), good for Config.Staff.Invite
+       Friends           its owner invites them from inside. The invitation carries a random word that only the servers can look up (a memory store), good for Config.Staff.Invite
                          seconds. A friend lands on a public server first and is taken along from there.
      Everything in there is as in a paid private server: a round takes Config.MinPlayers, Evidence and levels count, boosts are neither used nor sold (Game/Odds looks at
      game.PrivateServerId, which both kinds have).
@@ -54,7 +55,10 @@ local function admin(userId)
 	end
 	return false
 end
-Staff.admin = admin -- for tools/staff_test.py
+-- who has a free server: the same three answers
+local function may(userId)
+	return C.Everybody or admin(userId)
+end
 
 local function say(player, what)
 	if player.Parent then
@@ -180,7 +184,7 @@ local function guest(player)
 	end
 	if not (ok and got) then
 		return failed(player, ok and "Over" or "Failed")
-	elseif not admin(got.owner) then
+	elseif not may(got.owner) then
 		return failed(player, "Over")
 	end
 	local start = os.clock()
@@ -203,7 +207,7 @@ local function came(player)
 	end
 	local is
 	for try = 1, 4 do
-		is = admin(player.UserId)
+		is = may(player.UserId)
 		if is ~= nil or not player.Parent then
 			break
 		end
@@ -224,7 +228,7 @@ function Staff.start()
 			return
 		end
 		begin(player)
-		if player:GetAttribute("Staff") == nil or not (studio or admin(player.UserId)) then
+		if player:GetAttribute("Staff") == nil or not (studio or may(player.UserId)) then
 			return failed(player)
 		end
 		Asks[what](player)
