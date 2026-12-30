@@ -2984,3 +2984,10 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
+
+### 2026-12-30 03:45 ET | bradyf81's Claude (yeti burrow) | Under the snow only solid things and roofs stop the Yeti
+Brady, 30 Dec, 02:07 and 02:08 ET. On `claude/project-thread-kbj4ds`, joined with `next32`. No number in `Config` changed, no map step, no upload.
+- **What and how, and what was seen:** `method/builds/yeti.md`, "What stops him under the snow".
+- **Files:** new `Game/Loose`; `Game/Burrow`, `Game/Rooms`, `Game/Ward`, `Game/Crags`, `Client/Burrow`, `DevTools/BurrowBench`.
+- **Found by playing and fixed:** doorways didn't hold him (`Ward` shut the new group out), and he came up inside a post.
+- **Not tested:** real players, a slow connection, a phone, whole rounds with the bot as the Yeti.
