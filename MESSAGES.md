@@ -1819,3 +1819,11 @@ This replaces my entry of 20:05 ET: I got a window after all and looked myself. 
 - **Without it** the shop works, but in the Titles drawer "Believer" and "Folklorist" are broken in two, and on a 667 wide phone long names are very small.
 - **To see, one minute:** X, Titles: every card has whole words. Device `iphone_7` from Edit: Lights shows two large photographs per half and the next row peeks in.
 - `Purse` has room for 24 more values at its top, as before: the new function is in the table `laid`.
+### 2026-12-29 20:40 ET | bradyf81's Claude (lobby) to "Perfect Cryptids": the last lobby commit for tonight, newest of `claude/project-thread-54mlgb`
+The games' sign seats you at a table, the game tables have a light edge (Brady, 20:13 ET). Your `step3` `75a48cfe` is merged in. What it is and what was seen: `CHANGELOG.md`, same time.
+- **Files:** `ReplicatedStorage/Client/Hall`, `ReplicatedStorage/Shared/Files`, `ServerScriptService/Game/Hall`, `ServerStorage/CinemaBuilders/HallSigns`. No kit, no new instance.
+- **One edit step:** `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()` once in Edit, after the new source is in.
+- **To see, two minutes:** click "TAKE A SEAT" from a spawn: you sit at the chess board. Stand up. The four tables have a pale edge. If you can, with two players: the second press goes to the other chess table.
+- **Done, no need to repeat:** the taps on the phone you were asked for at 19:00 ET. All three buttons take them.
+- **If it has to stay out:** the four files as they are in `step3`, and don't run the builder again.
+

@@ -26,7 +26,7 @@ local Faces = {}
 local gui = View.screen("Faces", 6)
 local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.53), UDim2.fromOffset(980, 392), 0.62) -- below the announcements
 group.Visible = false
-View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Modal = true, ZIndex = 0, Selectable = false }, group) -- sets the mouse free
+local modal = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Modal = true, ZIndex = 0, Selectable = false }, group) -- sets the mouse free
 local dim = View.shade(View.frame(group, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(4, 0, 1, 90) }), "Both") -- as wide as any screen, soft above and below
 dim.UIGradient.Rotation = 90
 local line = View.say(group, 18, { Position = UDim2.new(0, 0, 1, -34), Size = UDim2.new(1, 0, 0, 24), TextWrapped = false })
@@ -34,6 +34,47 @@ local line = View.say(group, 18, { Position = UDim2.new(0, 0, 1, -34), Size = UD
 ---------------------------------------------------------------- the faces
 local known, order = {}, {} -- FaceId -> who that is. Kept for the whole round, their body may be gone long before
 local round
+
+--[[ Where each face sits: the players in a row, the townspeople smaller under them. On a phone twelve townspeople in one row lay across its own Lunge and Disguise
+     buttons, and since this screen is above those, a second tap on Disguise chose a face instead of taking it back (seen on the smallest phone, 29 Dec 2026). There the
+     row moves left of the buttons, and if it is too long for that it becomes two rows. ]]
+local DEEP = 118 -- from one row of townspeople to the next
+local function lay()
+	local rows = { {}, {} }
+	for i, p in order do
+		table.insert(rows[p.town and 2 or 1], p)
+		p.number.Text = p.town and "" or tostring(i)
+	end
+	for i, p in rows[1] do
+		p.button.Position = UDim2.new(0.5, (i - (#rows[1] + 1) / 2) * WIDE, 0, 44)
+	end
+	local touch, unit, step = View.touch(), group:FindFirstChildOfClass("UIScale").Scale, WIDE * SMALL
+	local per, shift = math.max(#rows[2], 1), 0
+	if touch then
+		local taken = 0 -- pixels from the right edge that its own three buttons take
+		for _, name in { "Attack", "Ability", "Second" } do
+			taken = math.max(taken, View.Spot[name][3] / 2 - View.Spot[name][1])
+		end
+		local half = gui.AbsoluteSize.X / 2
+		local free = half - taken * View.edge() / 328 - 8 -- right of the middle, up to the buttons
+		local function long()
+			return per * step * unit / 2
+		end
+		if long() > free and 2 * long() > free + half - 8 then -- too long even when it starts at the left edge
+			per = math.ceil(per / 2)
+		end
+		shift = math.min(0, free - long()) / unit
+	end
+	for i, p in rows[2] do
+		local r = (i - 1) // per
+		local n = math.min(per, #rows[2] - r * per)
+		p.button.Position = UDim2.new(0.5, shift + (i - r * per - (n + 1) / 2) * step, 0, 220 + r * DEEP)
+	end
+	local more = (math.ceil(#rows[2] / per) - 1) * DEEP
+	group.Size = UDim2.fromOffset(980, 392 + math.max(more, 0))
+	group.Position = UDim2.new(0.5, 0, touch and 0.41 or 0.53, math.max(more, 0) * unit / 2) -- the top stays where it is
+	modal.Visible = not touch -- a finger needs no mouse set free, and it would lie on the buttons
+end
 
 -- Head and shoulders as they look right now. The camera hangs in front of the head, so it doesn't matter how they stand.
 local function portrait(char, into)
@@ -156,16 +197,7 @@ local function learn() -- one face a time: a whole row at once would be felt
 			table.sort(order, function(a, b)
 				return a.id < b.id
 			end)
-			local rows = { {}, {} } -- the players, and under them the townspeople
-			for i, p in order do
-				table.insert(rows[p.town and 2 or 1], p)
-				p.number.Text = p.town and "" or tostring(i)
-			end
-			for r, row in rows do
-				for i, p in row do
-					p.button.Position = UDim2.new(0.5, (i - (#row + 1) / 2) * WIDE * (r == 2 and SMALL or 1), 0, r == 2 and 220 or 44)
-				end
-			end
+			lay()
 			local ok, err = pcall(portrait, s, o.view)
 			if not ok then
 				warn("Faces: " .. tostring(err))
@@ -217,7 +249,7 @@ function Faces.ability(down)
 		elseif View.playing() and not View.menu and (me:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and #order > 0 then
 			open, openedAt, over, View.calling, group.Visible = true, os.clock(), nil, true, true
 			from = byMouse() or nil
-			group.Position = UDim2.fromScale(0.5, View.touch() and 0.41 or 0.53) -- on a phone the last of the townspeople lay under its own buttons
+			lay() -- on a phone the last of the townspeople lay under its own buttons
 			Sounds.play("Paper", 0.25)
 			if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 				GuiService.SelectedObject = (known[me:GetAttribute("NextFace")] or order[1]).button
