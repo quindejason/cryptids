@@ -4,7 +4,9 @@
 
 ## Read this first
 
-**Bots: the hunt while you wait (branch `hunt`, not live) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
+**Bots: the hunt while you wait (branch `hunt`, in version 784) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
+
+**SAVED, READY, NOT LIVE: version 784, "Good to publish: 35, bot hunt and invite friends"** (30 Dec, 13:47 ET; scripts `d688f155`, branch `hunt`, on top of 779). Brady publishes it by hand (File > Publish) in the window that is open. **Until then nobody touches the shared window.** 780 to 783 are half-built states of it, don't publish them. Once it is live: `hunt` into `main`. Way back: 779. Adds: the first hunt as a tutorial for new players, "Hunt while you wait", the invite button, F2 > This round > "Play the first hunt", outer lobby spawns clear of the signs. What was tested: `CHANGELOG.md`, 30 Dec, 13:50 ET.
 
 **Live: version 779, since 30 Dec 2026, 12:55 ET (version list: `published: true`). Scripts `65bbc242`, `main` has them. Way back: 759.** Servers already running keep the old version until they empty. The shared window is free again. Before it: **version 759 was live since 30 Dec, between 01:27 and 01:45 ET. Scripts: `dd6f03f8`, `main` has them too. All six monsters are in the draw.** What comes next and how to install a change: "CARRY ON HERE" in [`method/builds/step-three.md`](method/builds/step-three.md).
 - **LIVE: version 779, "Good to publish: 34, hiding rule and monster sounds"** (30 Dec, 12:45 ET; scripts `65bbc242`, branch `next33`). It replaces 778, which never went live. Way back: 759. What it adds to 759, besides all of 778:

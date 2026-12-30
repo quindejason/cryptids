@@ -329,3 +329,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **In Edit `require` returns the version from earlier in the session,** also after a new script was installed. Clone the ModuleScript and require the clone, or copy its fields into the old table, before a builder or a film preview runs.
 - **A bot monster never wears a coat from the shop** (`Purse.dress` is for players). To see one: `require(game.ReplicatedStorage.Shared.Looks).wear(body, "Postcard")` on the server during Play.
 - **Someone taken out for being away stays away until an input,** so a test that starts a round by script alone waits for ever. Press a key first.
+
+## Putting scripts into the shared place (30 Dec 2026, bot hunt)
+- **The game's group is 965559933** (`game.CreatorId`). 607989950 in `Game/Dev` is the group whose admins may use F2: an upload for it is refused.
+- **An empty dark world with the HUD still there = the Studio window is minimized.** Look at that before you look for a bug.
+- **`user_mouse_input` counts like `AbsolutePosition`,** not like the pixels of the screenshot: from below the top bar and without the picture's scaling.
+- **Setting attributes right after stopping a Play fails** ("Target is not reachable"): wait about five seconds and look at the answer.

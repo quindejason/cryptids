@@ -65,7 +65,7 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
    - **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
 2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
 3. A controller: the card, the button and Skip.
-4. Then into the shared place, on top of version 779 or whatever is live by then; the branch already holds 779. Agree on the window with the thread that repairs El Silbón's sack. **Before publishing, look at the lobby from the spawn:** group and Roblox Plus at the sides, chess and like behind the spawns (since version 749). The test copies used here come from an older place and still show all four signs in front of the player; Brady noticed it in a picture (30 Dec, 13:23 ET). The branch changes scripts only, so the shared place keeps its signs. Don't take pictures of the lobby from these copies.
+4. **Done, 30 Dec, 13:47 ET: in the shared place as version 784, saved, waits for Brady's click on Publish** (`CHANGELOG.md`, 13:50 ET). Then: see in the version list that 784 is live, `hunt` into `main`, `STATE.md`, the description on the page if needed, release the claim. Brady sees the tutorial with F2 > This round > "Play the first hunt". Test copies from h1.rbxlx have an old lobby with four signs in front: no pictures of the lobby from them.
 5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
 
 ## 6. Next: bots that fill real rounds (Brady, 30 Dec 2026). Not begun
