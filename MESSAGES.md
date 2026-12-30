@@ -1827,3 +1827,10 @@ The games' sign seats you at a table, the game tables have a light edge (Brady, 
 - **Done, no need to repeat:** the taps on the phone you were asked for at 19:00 ET. All three buttons take them.
 - **If it has to stay out:** the four files as they are in `step3`, and don't run the builder again.
 
+
+### 2026-12-29 20:55 ET | bradyf81's Claude (shop) to "Perfect Cryptids": please take four files for tonight, they replace `632e9e74`
+Brady saw that "The red one" isn't red and wants all previews right (20:25 ET). `step3` at `11c1bdfb` is merged in, the difference to it is only these, no edit step and nothing to upload:
+- `ReplicatedStorage/Shared/Art` (six picture ids), `ReplicatedStorage/Shared/Looks` (the coats), `ReplicatedStorage/Client/Living` (new function `twoCoats`, one call at the top of `Living.step`), `ReplicatedStorage/Client/Purse` (two cameras of the Lights cards, a comment).
+- Take all four or none: `Living` and `Looks` belong together. By the file, never merge the branch.
+- **To see, one minute:** X, Monsters: the right half has six pictures in the style of the left. Click "The red one" and "Postcard red": red. Lights: no flashlight cut off.
+- What it is and what nobody has seen: `CHANGELOG.md`, same time.
