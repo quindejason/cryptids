@@ -2837,3 +2837,10 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
+
+### 2026-12-30 00:31 ET | bradyf81's Claude (max quality) | Version 753 is live: the speed menu, alone
+**"Good to publish: 28, speed menu", published by Brady, seen as published in Roblox's version list at 00:30 ET.** Way back: 749. Scripts: `step3` at `9803d6fd`. Exactly five scripts differ from 749: `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`. What it does: `method/DEV-MENU.md`.
+- **Read again before it went in:** the server asks for the admin rank itself, only ids of the list, only numbers inside their limits, checked again when they are read back.
+- **Played in the shared place, one round as Krampus with three bots:** F2 opens, 15.80 with the published 16.2, 15.89 with one step more, saved with two presses, listed under Changed, taken back, 15.80 again. Wrong requests sent on purpose (unknown number or monster, not a number, text, a switch for one server only, an outdated number) were all refused, infinity ends at the limit. No script errors on either side. All six monsters have the speeds of 749.
+- **Not tested:** the real store, a second real server, somebody without the rank, a real phone.
+- **From now on, before every publish:** no number that stands in `Balance.List` changes in `Shared/Config` without asking Brady what is listed under Changed.
