@@ -670,7 +670,15 @@ function Hud.step(dt)
 	go.Size, go.Position = UDim2.fromOffset(126, low and 98 or 104), UDim2.fromOffset(484, low and 4 or 12)
 	lobbySmall.TextSize, lobbySmall.Position = low and 20 or 15, UDim2.fromOffset(30, low and 17 or 20)
 	lobbyLine.Position = UDim2.fromOffset(30, low and 46 or 40)
-	lobby.Position = UDim2.new(0.5, 0, 1, View.touch() and -10 or -30) -- on a phone as low as it goes: the middle stays free (Brady, 29 Dec 2026)
+	local view = workspace.CurrentCamera.ViewportSize
+	local phone, upright = View.touch() and math.min(view.X, view.Y) < 520, view.Y > view.X
+	local times = phone and 0.86 or 1
+	if lobby.UIScale:GetAttribute("Times") ~= times then
+		lobby.UIScale:SetAttribute("Times", times)
+		lobby.UIScale.Scale = math.clamp(View.grow(), 0.5, 1.8) * times
+	end
+	lobby.AnchorPoint = Vector2.new(phone and upright and 0 or 0.5, 1) -- held upright it leaves the jump button free, at the left
+	lobby.Position = UDim2.new(phone and upright and 0 or 0.5, phone and upright and 12 or 0, 1, View.touch() and -10 or -30) -- on a phone as low as it goes: the middle stays free (Brady, 29 Dec 2026)
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)
@@ -837,6 +845,7 @@ function Hud.step(dt)
 		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and (info.Called or "The " .. info.Name) or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")
 		local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 		watchFoot.Visible, homeCap.Visible = not View.touch(), not View.touch()
+		home.Visible = not View.asked
 		setHomeKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.X)
 		setWatchKey(Inputs.Spectate.Next[pad and "Gamepad" or "Keyboard"].KeyCode)
 	end

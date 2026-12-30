@@ -17,7 +17,7 @@
           Monster round      hunt, first hit, first catch, all of them                           the same
           Shop                 opened, looked at something, pressed buy, bought                    by where from, by rounds before
         and in Explore: LeftAt (where somebody was when they left, value = seconds they had been there) and ShopItem (each thing of the shop)
-        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round", and "First task" stands alone. Names without an apostrophe: "Monster's round" never arrived.
+        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round", and "First task" stands alone. Names and fields without apostrophe or comma: live, such a name never arrived, and such a field came in empty.
      Goal: chases of 20 to 40 seconds, about half of them end with "away", about half of his blows hit, and he wins 50 to 60 of 100 rounds.
      Nothing about a person is in them. Only rounds with nothing but people count. The numbers for balancing also need 45 seconds and nobody who helped along with
      F2; the funnels don't. Studio never counts: there the funnels only go into the list Tally.sent, for a test. An error in here never reaches a round. ]]
@@ -136,27 +136,27 @@ local function place(player, p)
 	if not player:GetAttribute("Loaded") then
 		return "Loading screen", p.at
 	elseif hall then
-		return phase == "Countdown" and "Lobby, countdown" or "Lobby, too few people", p.lobbyAt
+		return phase == "Countdown" and "Lobby countdown" or "Lobby too few people", p.lobbyAt
 	elseif (phase == "Pick" or phase == "Roll") and p.at < phaseAt then
 		return "Monster is drawn", phaseAt
 	elseif p.idleAt then
-		return "Taken out, was away from the screen", p.idleAt
+		return "Taken out was away from the screen", p.idleAt
 	elseif not (a or p.awayAt or p.caughtAt) then
-		return player:GetAttribute("InHall") and "Joined late, in the lobby" or "Joined late, watching", p.at
+		return player:GetAttribute("InHall") and "Joined late in the lobby" or "Joined late watching", p.at
 	elseif phase == "Cutscene" then
-		return player:GetAttribute("Skipped") and "Skipped the film, waiting" or "Film", phaseAt
+		return player:GetAttribute("Skipped") and "Skipped the film waiting" or "Film", phaseAt
 	elseif phase == "Results" then
 		return "Results", phaseAt
 	elseif p.awayAt then
-		return "Got away, watching", p.awayAt
+		return "Got away watching", p.awayAt
 	elseif p.caughtAt then
-		return "Caught, watching", p.caughtAt
+		return "Caught watching", p.caughtAt
 	elseif a.beingKilled then
 		return "Being caught", os.clock()
 	elseif State:GetAttribute("Ending") then
 		return "Closing film", phaseAt
 	end
-	return a.role == "Cryptid" and "Hunt, as the monster" or "Hunt, as a survivor", trip and trip.hunt or phaseAt
+	return a.role == "Cryptid" and "Hunt as the monster" or "Hunt as a survivor", trip and trip.hunt or phaseAt
 end
 
 -- Round, before the actor is taken out of the round. Not when the server goes down: then everybody leaves, and nobody wanted to

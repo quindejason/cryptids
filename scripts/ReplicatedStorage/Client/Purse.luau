@@ -67,7 +67,8 @@ end
 -- words under words, so that the middle of the screen stays free (Brady, 29 Dec 2026: "shouldn't have these things leaking into the center of their screen and should instead be
 -- neatly stacked on the side"). It was two and two, 264 wide.
 local COLUMN, HEAD, HINT, ENTRY = 196, 78, 44, 52 -- how wide; level and Evidence; what Evidence is for; one button
-local NARROW = 168 -- the column on a phone, where no keys stand at its end
+local NARROW = 132 -- the column on a phone, where no keys stand at its end. 168 until 30 Dec 2026: held upright it took over a third of the picture (Brady: "shrink the UI on the right")
+local SMALL = 0.86 -- the column on everything else, since the same message
 local WORDS = 56 -- where the words begin, right of the pictures
 local panel = View.frame(gui, { Size = UDim2.fromOffset(COLUMN, HEAD + ENTRY * 4), Visible = false })
 local panelScale = View.make("UIScale", {}, panel)
@@ -75,7 +76,7 @@ View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Left", 40, 0.08
 local levelText = View.say(panel, 28, { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -4, 0, 32), TextXAlignment = Left, TextWrapped = false })
 local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(4, 35), Size = UDim2.new(1, -4, 0, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
-View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
+local sum = View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
 local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size = UDim2.new(1, -WORDS, 0, 32), TextXAlignment = Left, TextTransparency = 0.1, TextWrapped = false })
 -- What Evidence is for, only until they have the first of it (Brady, 29 Dec 2026: "before they earn any the text that explains how to earn it is good"; no line about the next thing)
 local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
@@ -180,7 +181,10 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 		near.Scale = 0.86
 		over(View.touch() == false)
 	end)
-	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch) -- smaller words and pictures on a phone, but as high as a thumb needs it
+		sign.Size, sign.Position = UDim2.fromOffset(touch and 34 or 42, touch and 34 or 42), UDim2.fromOffset(touch and 20 or 26, ENTRY / 2)
+		text.TextSize, text.Position = touch and 19 or 23, UDim2.fromOffset(touch and 43 or WORDS, 0)
+	end }
 end
 for i, e in ENTRIES do
 	entries[i] = entry(e)
@@ -190,15 +194,18 @@ local function stack() -- where the column stands and how large it is, every fra
 	local top = HEAD + (earnLine.Visible and HINT or 0)
 	local high = top + ENTRY * #entries
 	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
+	levelText.TextSize, money.TextSize, money.Position = touch and 24 or 28, touch and 17 or 21, UDim2.fromOffset(touch and 43 or WORDS, 44)
+	sum.Size, sum.Position = UDim2.fromOffset(touch and 28 or 34, touch and 28 or 34), UDim2.fromOffset(touch and 20 or 26, 60)
 	for i, e in entries do
 		e.button.Position = UDim2.fromOffset(0, top + (i - 1) * ENTRY)
+		e.fit(touch)
 	end
 	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
 		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
 		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, math.min(size.X, size.Y) > 500 and 1 or 0.85)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
 	else
-		panelScale.Scale = math.clamp(View.grow(1180), 0.72, 2.6)
+		panelScale.Scale = math.clamp(View.grow(1180) * SMALL, 0.66, 2.3)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)
 	end
 end
@@ -1779,6 +1786,7 @@ function Purse.step()
 		GuiService.SelectedObject = cardWatch.button
 	end
 	lateCard.Visible = lateAsk
+	View.asked = lateAsk -- its own way to the lobby is on it: one at a time (Client/Hud)
 	lateWhen.Text = "You're in the next one. " .. Purse.nextIn()
 	local each = View.touch() and 60 or 33 -- as high as a thumb on a phone: they were 24 pixels there
 	peekWay.button.Size = UDim2.fromOffset(250, each)

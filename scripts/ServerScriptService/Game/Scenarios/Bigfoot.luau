@@ -188,6 +188,19 @@ return function(kit)
 		return out
 	end
 
+	do
+		local rod, spindle = Instance.new("Part"), props.TruckCrank.Lever -- the crank stood free in front of the bumper. Under the lever, so it turns and goes with it. From the start: until 30 Dec 2026 it came with the last part, and before that a red lever hung in the air (Brady)
+		rod.Name, rod.Shape, rod.Material, rod.Color = "CrankRod", Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(46, 43, 40)
+		rod.Size, rod.CFrame = Vector3.new(2.6, 0.26, 0.26), spindle.CFrame * CFrame.new(1.25, 0, 0)
+		rod.Anchored, rod.CanCollide, rod.CanQuery, rod.CanTouch = true, false, false, false
+		rod.Parent = spindle
+		for _, d in spindle:GetDescendants() do -- and nobody bumps into a thin crank
+			if d:IsA("BasePart") then
+				d.CanCollide = false
+			end
+		end
+	end
+
 	------------------------------------------------------------ 1. the log jams
 	for i = 1, #winches do
 		local jam, winch = props["Jam" .. i], props["Winch" .. i]
@@ -329,11 +342,6 @@ return function(kit)
 	for _, p in { lift, props.TruckCrank } do
 		p.Lever:SetAttribute("Rest", p.Lever.CFrame)
 	end
-	local rod, spindle = Instance.new("Part"), props.TruckCrank.Lever -- the crank stood free in front of the bumper. Under the lever, so it turns and goes with it
-	rod.Name, rod.Shape, rod.Material, rod.Color = "CrankRod", Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(46, 43, 40)
-	rod.Size, rod.CFrame = Vector3.new(2.6, 0.26, 0.26), spindle.CFrame * CFrame.new(1.25, 0, 0)
-	rod.Anchored, rod.CanCollide, rod.CanQuery, rod.CanTouch = true, false, false, false
-	rod.Parent = spindle
 	local ride = { exit = props.ExitTruck, title = "the truck" }
 	local bridge = { exit = props.Exit1, title = "the rope bridge", lamp = props:FindFirstChild("ExitLamp1") }
 	local leave = Leave.new(kit, nil, { ride, bridge })

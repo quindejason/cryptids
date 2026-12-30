@@ -302,7 +302,9 @@ function Eyes.step(dt)
 			end
 		elseif alive then
 			setMode("Cryptid")
-			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
+			if hum then -- between two bodies there is none for a moment
+				hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
+			end
 			-- In a kill the server has put it in its place (Combat.startKill). Its body must not follow the mouse then: the whole
 			-- picture turned with it, and at the end the one it had caught lay beside it (Brady, 26 Dec).
 			local killing = char:GetAttribute("Killing") == true

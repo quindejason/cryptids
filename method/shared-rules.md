@@ -74,3 +74,5 @@ Whoever presses Skip is out of the film at once and walks about in the Archive u
 ## Weather
 No map has an open sky: "Clear" only means that nothing falls (`Shared/Weather`).
 - **How others do it** (read 29 Dec 2026): Dead by Daylight's mode with eight survivors makes the killers' powers stronger and quicker, not mainly their feet: reloads and recovery 7 to 65 % shorter, more charges, longer reach ([list](https://dotesports.com/dead-by-daylight/news/all-killer-skills-in-dead-by-daylight-2v8-mode)). So here too: more survivors, shorter waits, and the speed hardly changes (`Pace` 1.02 with seven).
+
+**Only hiding (Brady, 30 Dec 2026):** 60 s without trying a task AND 30 s unseen by the monster gives a rough place away, after a warning of 20 s. Trying is enough. Being chased never counts against anybody. `Game/Stall`, numbers in `Config.Stall`.
