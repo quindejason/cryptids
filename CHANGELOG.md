@@ -2817,3 +2817,7 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Found, not fixed:** on a phone the call wheel stays open when a chest is opened, the tray lies over it.
 - **Not tested:** a round with the new `Game/Tally` (put in while the last rounds ran; only a name changed, it compiles), a real phone, a controller, several real people, 1440p, 749 on a live server.
 - **Not in it:** the chain's square for phones, the admins' private servers.
+
+## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
+- **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
+- The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
