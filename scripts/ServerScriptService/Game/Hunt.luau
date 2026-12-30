@@ -149,6 +149,7 @@ end
 -- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
 -- on one. As a survivor nothing hunts them until they can run, climb and hide. The words: Client/HuntUi, by the name in State "Lesson"
 local LONG = 40
+local TIRES = 16 -- seconds a first chase lasts before the survivor can't sprint any more
 local function tried(h, name, now, after) -- done once, and so many seconds to see what it did
 	h.tried = h.tried or {}
 	if now and not h.tried[name] then
@@ -213,6 +214,9 @@ local function teach(h, dt)
 	h.step = h.step or 1
 	local l = list[h.step]
 	h.stepFor = (h.stepFor or 0) + dt
+	if h.first and h.side == "Cryptid" and h.step > 4 and h.stepFor > TIRES and h.bot then -- out of breath: whoever plays for the first time gets them in the end
+		h.bot.stamina = 0
+	end
 	if h.wake and h.bot then
 		local near = (h.bot.root.Position - h.me.root.Position).Magnitude
 		if h.step > 3 or near < 13 or h.bot.char:GetAttribute("Hurt") then -- now she runs. He may also just walk up to her
