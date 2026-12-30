@@ -36,9 +36,9 @@ local play = {}
 for i, o in { { "Survivor", "Play as a survivor", "Hide, run, get away", "Run" }, { "Cryptid", "Play as the monster", "Count, whistle, catch", "ElSilbon" } } do
 	local b = View.make("TextButton", { Name = o[1], Text = "", AutoButtonColor = true, BackgroundColor3 = View.InkRed, BackgroundTransparency = 0.05, Position = UDim2.fromOffset(i == 1 and 20 or 340, 56), Size = UDim2.fromOffset(304, 92) }, card)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
-	View.icon(b, o[4], 58, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0) })
-	View.text(b, 22, { Position = UDim2.fromOffset(82, 14), Size = UDim2.new(1, -88, 0, 34), Text = o[2], TextXAlignment = Left, TextWrapped = false })
-	View.text(b, 16, { Position = UDim2.fromOffset(82, 48), Size = UDim2.new(1, -88, 0, 26), Text = o[3], TextXAlignment = Left, TextWrapped = false, TextTransparency = 0.12 })
+	View.icon(b, o[4], 52, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0) })
+	View.text(b, 21, { Position = UDim2.fromOffset(74, 14), Size = UDim2.new(1, -80, 0, 34), Text = o[2], TextXAlignment = Left, TextWrapped = false })
+	View.text(b, 16, { Position = UDim2.fromOffset(74, 48), Size = UDim2.new(1, -80, 0, 26), Text = o[3], TextXAlignment = Left, TextWrapped = false, TextTransparency = 0.12 })
 	b.Activated:Connect(function()
 		Sounds.play("Type", 0.4)
 		close()
@@ -60,7 +60,9 @@ for i = 1, 3 do
 		line = View.text(card, 17, { Position = UDim2.fromOffset(84, y + 24), Size = UDim2.new(1, -104, 0, 24), TextXAlignment = Left, TextColor3 = View.Ink, TextTransparency = 0.12, TextWrapped = false }),
 	}
 end
+local other = View.icon(card, "Run", 34, { Position = UDim2.fromOffset(60, 254 + 2 * 54 + 7), ImageColor3 = View.Ink, Visible = false }) -- "How you win" has two tasks, so two pictures
 local function pick(id, quiet)
+	other.Visible = false
 	chosen = id
 	for name, t in tabs do
 		t.stroke.Color, t.stroke.Transparency, t.stroke.Thickness = name == id and View.InkRed or View.Ink, name == id and 0 or 0.6, name == id and 2.4 or 1.2
@@ -68,7 +70,17 @@ local function pick(id, quiet)
 	end
 	for i, r in rows do
 		local c = Lessons.Cards[id][i]
-		local name = c and (type(c.Icon) == "table" and c.Icon[1] or c.Icon)
+		local jobs = c and c.Jobs
+		local name = c and (jobs and jobs[1] or type(c.Icon) == "table" and c.Icon[1] or c.Icon)
+		if jobs and Art.Cells[jobs[2]] then
+			other.Visible = true
+			View.setIcon(other, jobs[2])
+			other.Position = UDim2.fromOffset(60, 254 + (i - 1) * 54 + 7)
+		end
+		local side = jobs and 34 or 40
+		r.icon.Size, r.icon.Position = UDim2.fromOffset(side, side), UDim2.fromOffset(jobs and 22 or 26, 254 + (i - 1) * 54 + (jobs and 7 or 3))
+		r.head.Position = UDim2.fromOffset(jobs and 106 or 84, 254 + (i - 1) * 54)
+		r.line.Position = UDim2.fromOffset(jobs and 106 or 84, 254 + (i - 1) * 54 + 24)
 		r.icon.Visible = c ~= nil and Art.Cells[name] ~= nil
 		if r.icon.Visible then
 			r.icon.Image, r.icon.ImageRectOffset = Art.Sheet[name] or Art.Icons, Art.Cells[name]
@@ -93,7 +105,7 @@ local function draw() -- the monsters that are in the game right now
 	for i, id in list do
 		local b = View.make("TextButton", { Name = id, Text = "", AutoButtonColor = true, BackgroundColor3 = View.Ink, BackgroundTransparency = 0.95, Position = UDim2.fromOffset(20 + (i - 1) * (wide + 8), 190), Size = UDim2.fromOffset(wide, 48) }, card)
 		View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
-		tabs[id] = { stroke = View.make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b), text = View.text(b, 17, { Size = UDim2.new(1, -6, 1, 0), Position = UDim2.fromOffset(3, 0), Text = Config.Cryptids[id].Called or Config.Cryptids[id].Name, TextWrapped = false }) }
+		tabs[id] = { stroke = View.make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b), text = View.text(b, 15, { Size = UDim2.new(1, -6, 1, 0), Position = UDim2.fromOffset(3, 0), Text = Config.Cryptids[id].Called or Config.Cryptids[id].Name, TextWrapped = false }) }
 		b.Activated:Connect(function()
 			pick(id)
 		end)
