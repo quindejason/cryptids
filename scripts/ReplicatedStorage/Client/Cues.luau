@@ -41,7 +41,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Aim, and whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Look for a footprint", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local COMMANDS = { ["Smell where they went"] = true, ["Burst out"] = true } -- lines that only name a button
 for _, list in { Do, Do2 } do
 	for _, text in list do

@@ -2876,3 +2876,13 @@ Brady, 01:44 ET, after playing 759 with friends: "the constant hearing is bad an
 - **The townspeople** of Sallow Fork lose their circles too and sound like people in view, so nothing says who is who.
 - **Files:** `Client/Cues`, `Client/Noises`, `Client/Steps`, `Client/Start`, `Client/Hud`, `Shared/Config`, `Shared/Balance`.
 - **Checked outside Studio:** `hearing_test` (turns, stopping, seven runners, in view and out of it), `balance_test` 290, `escape_test`, `rest_test`, `lessons_test`, `task_ends_test`. **Not tested in Studio yet.**
+
+### 2026-12-30 01:58 ET, Brady's Claude (thread "tasks and hiding"): El Silbón's steps can be heard, his cold whistle is long and narrow
+Brady, 01:55 ET, after a round with him: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet. Increase the range of el silbon slow ability but make it less wide ... so they have to aim it".
+- **Steps:** volume 0.7 and gone at 50 studs, before that 0.5 and 22 (`Client/Steps`). His seven notes are as they were.
+- **Chilling Whistle:** a strip straight ahead of him, 70 studs long, 6 wide in front of him and 12 at the end. Before that 38 studs all around him. It goes where he looks when the whistle ends. Whoever runs across has to be led by about 10 studs at 30. Something solid still stops it, stepping aside does too. Time, slowness and cooldown are unchanged, and so is every number that F2 shows.
+- **He sees where it will go:** two pale lines on the ground while he whistles, on his own screen only. They end at walls. The mist everybody sees fills exactly that strip.
+- **Texts:** his tip, the sign CHILLED, both lines in his case file, the line that names his button.
+- **Bots** use it from 15 to 42 studs and aim a few degrees off.
+- **Files:** `Game/Chill`, `Client/Chill`, `Client/Effects`, `Client/Steps`, `Client/Warn`, `Client/Cues`, `Shared/Config`, `Shared/Files`, `tools/chill_test.py`.
+- **Checked outside Studio:** `chill_test`. **Not tested in Studio yet**, and how loud the steps are has not been measured.

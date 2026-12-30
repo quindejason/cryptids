@@ -30,7 +30,8 @@ local Weight = {
 	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
 	Bigfoot = { "StepBare", 0.8, 110, 1, 0.13 }, -- bare feet, sixteen inches long
 	Yeti = { "StepDeep", 1, 130, 1, 0.16 },
-	ElSilbon = { "StepSilbon", 0.5, 22, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- hardly to be heard, and only from very close (Brady, 26 Dec 2026). His whistle is what they get (Client/Score)
+	-- quiet, but to be heard when he comes near (Brady, 30 Dec 2026: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet"). From 26 Dec until then 0.5 and 22: next to nothing
+	ElSilbon = { "StepSilbon", 0.7, 50, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- his whistle is what they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
 	Double = { "StepDouble", 0.5, 50, 0.9, 0 }, -- hands and feet, light and quick
 	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
