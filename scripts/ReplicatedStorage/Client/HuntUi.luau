@@ -56,7 +56,7 @@ local goPhoto = View.frame(goPaper, { Position = UDim2.fromOffset(24, 9), Size =
 View.make("UIStroke", { Color = View.Ink, Transparency = 0.6 }, goPhoto)
 local goNight = View.frame(goPhoto, { Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(26, 23, 20), BackgroundTransparency = 0 })
 View.icon(goNight, H.Monsters[1], 58, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52) })
-View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
+local goClip = View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size = UDim2.fromOffset(16, 40), Rotation = 6 })
 -- What is pressed is a red button on the paper, not red words on it (Brady, 30 Dec 2026: "It's hard to realize u can click it")
 local goLip = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 4), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = Color3.fromRGB(70, 16, 12), BackgroundTransparency = 0 })
 View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goLip)
@@ -66,14 +66,14 @@ View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.4 
 local goWords = View.text(goRed, 23, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -56, 1, 0), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.Bone, Text = "Hunt while you wait" })
 go.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
-		goRed.Position = UDim2.new(1, -18, 0.5, 3) -- it goes down onto its lip
+		goRed.Position = UDim2.new(1, goRed.Position.X.Offset, 0.5, 3) -- it goes down onto its lip
 		task.delay(0.6, function()
-			goRed.Position = UDim2.new(1, -18, 0.5, 0)
+			goRed.Position = UDim2.new(1, goRed.Position.X.Offset, 0.5, 0)
 		end)
 	end
 end)
 go.InputEnded:Connect(function()
-	goRed.Position = UDim2.new(1, -18, 0.5, 0)
+	goRed.Position = UDim2.new(1, goRed.Position.X.Offset, 0.5, 0)
 end)
 for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
 	View.sign(go, name):Connect(function()
@@ -83,6 +83,18 @@ end
 local goCap, setGoKey = View.key(goRed, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
 setGoKey(Enum.KeyCode.N)
 View.huntButton = go -- Client/Hall keeps its slip clear of it
+local goLean
+local function goFit(touch) -- on a phone only the red button on a strip of paper, without the photograph (Brady, 30 Dec 2026: "Hunt while u wait is too big rn")
+	if goLean ~= touch then
+		goLean = touch
+		start.Size = UDim2.fromOffset(touch and 300 or 452, touch and 66 or 92)
+		goPhoto.Visible, goClip.Visible = not touch, not touch
+		goLip.Size = touch and UDim2.new(1, -28, 1, -20) or UDim2.fromOffset(302, 58)
+		goRed.Size = goLip.Size
+		local side = touch and -14 or -18
+		goLip.Position, goRed.Position = UDim2.new(1, side, 0.5, 4), UDim2.new(1, side, 0.5, 0)
+	end
+end
 
 ---------------------------------------------------------------- the card
 local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
@@ -502,6 +514,7 @@ function HuntUi.step(dt)
 		show(false)
 	end
 	if start.Visible then
+		goFit(View.touch())
 		note = note or View.player.PlayerGui:FindFirstChild("Waiting", true)
 		start.Position = UDim2.new(0.5, 0, 1, note and -14 - math.round(note.AbsoluteSize.Y) + (View.touch() and 4 or 0) or -132) -- the card is much lower on a phone; the button hung across your own body there
 		waited += dt

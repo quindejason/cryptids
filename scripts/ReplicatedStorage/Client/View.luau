@@ -387,7 +387,7 @@ View.Spot = {
 	Attack = { -190, -72, 98 }, Ability = { -90, -204, 88 }, Second = { -204, -182, 84 }, Next = { -90, -204, 80 },
 	Tear = { -84, -88, 100 }, Back = { -256, -236, 72 }, -- the Skinwalker as somebody else has their buttons too: its own two make room
 }
-local LEAST = 0.8 -- the smallest button is 54 pixels on the smallest phone, the main ones 80 (0.68 until 29 Dec 2026: a player on a phone found them too small "when you're panicking")
+local LEAST = 0.7 -- the smallest button is 48 pixels on the smallest phone, the main ones 70 (0.8 for a day, then Brady, 30 Dec 2026: "the icons on left and right take too much of the screen up"; 0.68 until 29 Dec 2026: a player on a phone found them too small "when you're panicking")
 function View.thumbs(parent)
 	return View.group(parent, Vector2.new(1, 1), UDim2.fromScale(1, 1), UDim2.fromOffset(340, 340), LEAST)
 end
