@@ -3192,3 +3192,6 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ### 2026-12-30 07:05 ET | bradyf81's Claude (phones)
 - **Small phones:** the goal and the clock step aside while a chest or the call-outs are open (`Client/Hud`), and the climb button too while the call-outs are (`Client/Vault`). They lay over each other. Seen on an iPhone 7, all of it comes back, no script errors.
 - Merged with `step3` 709a498b (version 759).
+
+### 2026-12-30 15:50 ET | bradyf81's Claude (phones)
+**The pop-up slips on phones are smaller** (Brady, 15:44 ET: "Make the button pop ups smaller and we Gucci"), branch `phone2`. In a round 55 points high instead of 84 and only as wide as their words, in the lobby narrower. `promptFits` in `Client/Hud`, `ask.Size` in `Client/Hall`. Seen on a simulated iPhone 7 at a closet, a shrine and a chair, one tap on the slip began the task. Computers as before.
