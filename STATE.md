@@ -12,11 +12,13 @@ For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then 
 
 | Branch | What is written | Tested | Next step |
 |---|---|---|---|
-| `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
-| `gaps` (0ec86523) | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Written as "Not run yet"; a test copy was open at 15:00 ET | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
-| `survivor-hunt` | Survivor tutorial (in the live version, switched off: `Config.HuntWait.School`), a mended Help page (0623ecf2), better bots, then bots that fill real rounds. In work | The first hunt of this branch is live since 793 | [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7 |
-| page video, TikTok cut | New video for the game's page and a vertical one of 45 to 60 s that begins in the chase, plus a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md) |
-| **nobody yet** | Joining a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
+| 1. `survivor-hunt` | **Survivor tutorial**, in the live version but switched off (`Config.HuntWait.School`). Also the Help page's widths, after 791 and not live | Plays to its end by its own test player, twice. Not with a player's own keys, no phone | [`plan/HANDOFF-BOTS.md`](https://github.com/quindejason/cryptids/blob/survivor-hunt/plan/HANDOFF-BOTS.md) on that branch, part 7, "START HERE" |
+| 2. `survivor-hunt` | **Better bots in the hunts**, monster and survivor | Whistle while chasing and shorter pauses are written, not measured | Same file, "START HERE", last paragraph |
+| 3. nothing written yet | **Bots that fill real rounds** and act like real players, in the lobby too. Small print about bots at the end of Help. Not in real rounds before Brady has tried them | | Same file, part 6 |
+| 4. `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
+| 5. `gaps` | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Not finished on the maps: see the newest notes on the branch | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
+| 6. **nobody yet** | **Faster joining:** a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
+| 7. `page-video-2` | Page video, vertical cut of 45 to 60 s that begins in the chase, a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md), newest notes on that branch |
 
 Order for the next version: whatever is tested first. `pullout` and `hear` both touch `Shared/Config`; `hear` and `survivor-hunt` both touch `Game/Hunt`. Older things still open: "Open, for the version after it" below, `step3` (counterplay, off).
 
