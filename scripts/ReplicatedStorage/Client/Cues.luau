@@ -6,7 +6,7 @@
                                          words = nil or false: only the sound. o as below, and o.volume, o.speed, o.work = true: somebody's work, survivors hear it only close by (Sounds.work)
      Cues.heard(position, words, range, o)  only the sign, for what makes its sound by itself (Client/Steps, Client/Breath) or is seen and not heard. A ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
                                          word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
-                                         person never fills the screen. o.near: closer than that no word is needed (9 studs). o.ring: how big, in studs
+                                         person never fills the screen. o.near: closer than that no word is needed (9 studs), and none for what he sees within 40 studs: only a soft ring on the ground (Senses.soft). o.ring: how big, in studs
                                          o.rough: how far beside the spot (else Config.Noise.Rough). o.trail: so many of the last ones stay behind as small rings
      Every noise also has a large arrow on a circle round the middle of the picture, on the side it comes from: above = ahead, below = behind him. It turns along with his eyes (arcOf)
      Cues.word(name)                     the word for a sound of the map: see Known
@@ -254,6 +254,32 @@ end
 function Cues.listens() -- signs are shown on this screen now
 	return View.role() == "Cryptid" and View.phase() == "Hunt" and View.playing() and not View.State:GetAttribute("Ending") and View.smoked() <= 0.3
 end
+-- Does he see that place: in the picture, not far away, nothing in between
+local SEEN = 40 -- studs. Further away somebody is so small that they need the whole sign
+local ray = RaycastParams.new()
+ray.FilterType, ray.IgnoreWater = Enum.RaycastFilterType.Exclude, true
+function Cues.sees(position)
+	local camera = workspace.CurrentCamera
+	local from = camera.CFrame.Position
+	local way = position + Vector3.new(0, 2, 0) - from
+	if way.Magnitude > SEEN or not select(2, camera:WorldToViewportPoint(position)) then
+		return false
+	end
+	ray.FilterDescendantsInstances = View.actors()
+	local hit = workspace:Raycast(from, way, ray)
+	return not hit or (hit.Position - from).Magnitude > way.Magnitude - 4 -- the thing they work at
+end
+-- A soft ring on the ground there, at most one every so often for each (Client/Steps, and below)
+local soft = setmetatable({}, { __mode = "k" })
+function Cues.soft(position, who, color)
+	if who and os.clock() - (soft[who] or 0) < 0.45 then
+		return
+	end
+	if who then
+		soft[who] = os.clock()
+	end
+	Senses.soft(position, color)
+end
 function Cues.heard(position, text, range, o)
 	o = o or {}
 	if not Cues.listens() then
@@ -267,7 +293,15 @@ function Cues.heard(position, text, range, o)
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
-	if far > range or far < (o.near or 9) then
+	if far > range then
+		return
+	end
+	local close = far < (o.near or 9)
+	if close or not (o.seen or o.alarm or o.done or o.slip or o.exact) and Cues.sees(position) then -- he has them before his eyes: the small form, nothing that covers them
+		if not o.trail then -- whoever runs has a ring under each foot already (Client/Steps)
+			local ground = workspace:Raycast(position + Vector3.new(0, 1, 0), Vector3.new(0, -9, 0), ray)
+			Cues.soft(ground and ground.Position + Vector3.new(0, 0.1, 0) or position, nil, o.slip and Hot or nil)
+		end
 		return
 	end
 	local from = position
