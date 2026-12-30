@@ -52,11 +52,10 @@ return function(h, lazy)
 			legs:go(goal, true)
 			if legs:near(4) then
 				legs:halt()
-				w.Bots.climb(a, goal)
-				if not a.overAt then
-					print("SCHOOL no climb from", a.root.Position)
-					a.overAt = now
-				end
+				-- Not w.Bots.climb: the body of a player fell through the ground after it. Real people climb with Client/Vault, and that is played by hand
+				local over = (goal - a.root.Position) * Vector3.new(1, 0, 1)
+				a.root.CFrame = CFrame.lookAlong(goal + over.Unit * 5 + Vector3.new(0, 1.5, 0), over)
+				a.overAt = now
 			end
 		elseif l == "Low" then
 			a.wantLow = true -- or it gets them up again at once
