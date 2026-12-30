@@ -4,7 +4,9 @@
        Server, after RoundBench and Handheld:  require(game.ServerStorage.DevTools.PageVideo:Clone()).server()
        Client:  _G.P = require(game.ReplicatedStorage.PageVideo)
          P.start("Cryptid")  or  P.start("Survivor")     a round with one other person, everybody else out of the picture
-         P.go("count" | "flare" | "sack")                comes back when it is time to start video_capture; the take begins LEAD seconds later
+         P.go("count" | "flare" | "sack")                the first video (30 Dec, 13:18 ET). The second, longer one (Brady, 30 Dec, 15:21 ET):
+         P.go("spot" | "hide" | "hear")                  he counts and chases on, she vaults, goes in and hides, he hears her get out and kills her. "hide" as Survivor
+         P.M.tall(true)                                  the same on its side, for a tall video. P.go comes back when it is time to start video_capture; the take begins LEAD seconds later
          P.log()                                         what happened, second by second
      The others walk along curves: P.trail(name, { points }, run). They sprint, tire and turn by the game's own rules (Game/Actors).
      Places are from the middle of his map, x + 10000. ]]
@@ -25,6 +27,16 @@ P.Spots = {
 	flare = { me = V(-76.5, -2), face = V(-78, -30), it = V(-65, 3), itFace = V(-77, -6),
 		way = { V(-78, -20), V(-80, -34), V(-86, -50), V(-89, -60), V(-99, -61), V(-112, -51), V(-124, -50) }, wall = -54.8, -- the wall runs along this z
 		itWay = { V(-73, -6), V(-77, -18), V(-79, -34), V(-81, -46) } },
+	-- the second video: the house at x 5..24, z 70..88. Front door (10.4, 70), back window (11.3, 88) without a pane, the closet Hide5 at (22, 84) looks west
+	spot = { out = { V(-65, 74.5), V(-69, 72), V(-69.5, 64), V(-75, 56), V(-88, 52), V(-110, 50), V(-135, 49), V(-165, 48) },
+		chase = { V(-46, 55.5), V(-60, 53), V(-80, 52), V(-100, 50), V(-130, 49), V(-160, 48) } },
+	hide = { me = V(-30, 100.5), face = V(-8, 100), it = V(-37, 96.5), itWay = { V(-26, 98.5), V(-16.5, 99) }, i = 5,
+		way = { V(-9, 100), V(-5, 98.5), V(1, 94.5), V(11.3, 94.5), V(11.3, 84.5), V(17.5, 84) }, fence = -8, window = 88,
+		from = V(3, 48), comes = { V(7.8, 60), V(9.5, 66), V(10.4, 70), V(11, 75), V(11.3, 80), V(14.6, 83.4) },
+		leaves = { V(11.3, 80), V(10.6, 72), V(9.6, 66), V(8, 60), V(20, 54) } },
+	hear = { me = V(-16, 54), i = 5, out = V(18, 84), way = { V(4, 54.5), V(24, 55.5), V(40, 54) },
+		runs = { V(13.5, 83), V(11, 78), V(10.5, 71), V(8, 65), V(1, 57), V(-16, 52.5), V(-40, 51), V(-70, 50), V(-110, 50), V(-160, 48) },
+		chase = { V(3, 55.5), V(-16, 53), V(-40, 51), V(-70, 50), V(-110, 50), V(-160, 48) } },
 	sack = { me = V(-55.6, 53), it = V(-48, 53.4), way = { V(-34, 54.5), V(-16, 52), V(0, 48), V(18, 46), V(48, 49) }, myWay = { V(-34, 54), V(-16, 52), V(0, 48), V(18, 46), V(40, 48) } },
 }
 
@@ -252,6 +264,107 @@ function Takes.sack()
 			R.key("Attack", "Cryptid")
 		end },
 	}, 12
+end
+
+-- The second video. His eyes: as count, and then on down the road after her.
+function Takes.spot()
+	local a, b = P.Spots.count, P.Spots.spot
+	M.ask("put", OTHER, a.hidden, a.inside[1])
+	H.go(a.me, a.face)
+	return {
+		{ at = 0, look = a.face, late = 0, calm = 0.9 },
+		{ at = 0.2, call = function() R.key("Ability", "Cryptid") end },
+		{ at = 2.3, call = function() P.trail(OTHER, a.inside, false) end },
+		{ at = 2.8, look = part(OTHER), late = 0.3, calm = 0.55 },
+		{ at = 3.7, call = function() P.trail(OTHER, b.out, true) end },
+		{ at = 4.1, call = function() R.key("Ability", "Cryptid") end },
+		{ at = 4.35, go = b.chase, look = a.turn, calm = 0.35 },
+		{ at = 5.15, look = part(OTHER), late = 0.1, calm = 0.4 },
+	}, 13
+end
+
+-- Her eyes: a look back, over the fence, through the window, into the closet. He comes in, stands before it and goes again.
+function Takes.hide()
+	local s = P.Spots.hide
+	local it = part("Cryptid")
+	M.ask("hold", "Cryptid", true)
+	M.ask("put", "Cryptid", s.it, s.me)
+	H.go(s.me, s.face)
+	local function press(near)
+		return function()
+			local to = os.clock() + 3
+			repeat
+				task.wait()
+			until near(lp.Character.PrimaryPart.Position) or os.clock() > to
+			note("jumps")
+			workspace:SetAttribute("PressVault", os.clock())
+		end
+	end
+	return {
+		{ at = 0, go = s.way, run = true, look = false, late = 0, calm = 0.45 },
+		{ at = 0, call = function() P.trail("Cryptid", s.itWay, true) end },
+		{ at = 0.25, look = it, late = 0.05, calm = 0.3 },
+		{ at = 0.85, look = false, late = 0.03, calm = 0.35 },
+		{ at = 0.4, call = press(function(p) return p.X > 10000 + s.fence - 7 end) },
+		{ at = 1.9, call = press(function(p) return p.X > 10009 and p.Z < s.window + 7 end) },
+		{ at = 2.6, call = function()
+			local h, to = workspace.ActiveMap.Props["Hide" .. s.i], os.clock() + 5
+			repeat
+				task.wait()
+			until ((lp.Character.PrimaryPart.Position - h.Position) * FLAT).Magnitude < 5.5 or os.clock() > to
+			note("closet")
+			M.ask("put", "Cryptid", s.from, s.comes[1]) -- nobody sees him now: the way round the fence isn't in the film
+			H.press(h)
+			note("in")
+			task.wait(0.5)
+			P.trail("Cryptid", s.comes, false)
+			task.wait(1.6)
+			task.spawn(function()
+				local b = Rep.Inputs.Survivor.Breath
+				b:Fire(true)
+				task.wait(3.4)
+				b:Fire(false)
+			end)
+			task.wait(2.6)
+			note("leaves")
+			P.trail("Cryptid", s.leaves, false)
+		end },
+	}, 14
+end
+
+-- His eyes again: he walks by outside, the closet creaks behind him, she runs out of the door. Round, after her, the whistle, the sack.
+function Takes.hear()
+	local s = P.Spots.hear
+	M.ask("bid", OTHER, "Hurt")
+	M.ask("put", OTHER, s.out, s.way[1])
+	H.go(s.me, s.way[1])
+	task.wait(0.6)
+	dev:FireServer("Drill", "Hold") -- not a sound out of the closet until she comes out
+	dev:FireServer("Hide", s.i)
+	local function chest()
+		local p = part(OTHER, "HumanoidRootPart")()
+		return p and p + Vector3.new(0, 1, 0)
+	end
+	return {
+		{ at = 0, go = s.way, look = false, late = 0, calm = 0.7 },
+		{ at = 0.9, call = function()
+			note(tostring(workspace[OTHER]:GetAttribute("Hiding")))
+			dev:FireServer("Drill", "Leave")
+			task.wait(0.05)
+			P.trail(OTHER, s.runs, true)
+		end },
+		{ at = 1.9, go = false, look = chest, late = 0.12, calm = 0.3 },
+		{ at = 2.35, go = s.chase },
+		{ at = 3.6, call = function() R.key("Second", "Cryptid") end },
+		{ at = 5, call = function()
+			local to = os.clock() + 6
+			repeat
+				task.wait()
+			until gap() < 9 or os.clock() > to
+			note("strikes")
+			R.key("Attack", "Cryptid")
+		end },
+	}, 15
 end
 
 function P.go(which)
