@@ -12,7 +12,7 @@
 - If it isn't solid, it doesn't go live.
 
 ## 2. What is built, and where
-Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a map.
+Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everything is code; no uploads, no change to a map.
 
 | File (`scripts/`) | What it does |
 |---|---|
@@ -55,13 +55,16 @@ Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
-1. **Brady's notes on the clip (30 Dec, 12:52 ET), in this order:**
-   1. **The first hunt is a tutorial, not the hunt people play while waiting.** "it should act like a tutorial and on ur screen when u spawn as el silbon each ability should be explained." One ability after the other: icon, its key or button on this device, one short line what it does and when to use it. The next one comes once it was tried, or after a time limit. Then follow the noise, hit, catch. The survivor waits or stays easy until the explaining is done. A short "that's how you hunt", then lobby and tutorial cards. No choice, no Evidence, no "again". The hunts while waiting are the sandbox: no scene, no lessons, straight in.
-   2. **Scene more ominous.** "I don't like the random fucking breathing noise at the start"; "have her sitting on the ground curled up in fright when the whistle happens". No breathing at all. Quiet, only wind in the corn, whistle, she flinches and goes still, a moment, black. Darker, slow push in, stalks in front, 6 to 8 s. The pose from Blender unless one we have fits.
-   3. **Her eyes clip.** Find the cause (face parts, head movement, camera), check close up at every key.
+1. **Brady's opinion of the second clip** (sent 30 Dec, 13:19 ET). His notes on the first one are built, commit `33769227`:
+   - **The first hunt is a tutorial, hunts while waiting are a sandbox.** `Hunt.begin(..., first)` with State `First`; `LESSONS` in `Game/Hunt`, `CARDS` in `Client/HuntUi`: one card for each ability, the next one once it was tried. She sits (`Curled`) until the abilities are done, he is within 13 studs, or she is hit. No hiding places, no flare, skill 0, out of breath after 16 s of a chase. "That's how you hunt!", then the lobby. A sandbox hunt has no scene and no lessons and is there after 2 s.
+   - **Scene:** no breathing, 7.4 s, clips `Curled` and `Heard` (`art/source/survivor/clips.py`).
+   - **Eyes:** the fringe hung through them. `Lift` in `Bots.Builds`, applied by `Bots.hair` after `Avatars.fit`. This place holds hair with a RigidConstraint, not with an AccessoryWeld.
+   - **Frame by frame:** she hopped on the spot where a path wanted a jump that nobody can climb; `Legs` now looks for a way without a jump first (`noJump`).
+   - **Tested in Studio with one player:** the whole tutorial from the scene to the lobby cards, played by `HuntSelf`; the abilities were triggered by a script. A sandbox hunt starting. The cards on Studio's iPhone 7.
+   - **Not run yet:** the last commit (cards name the button on phones: "Tap Count."). **Not tested:** real people, a real phone, a controller, being taken out by a round since these changes.
 2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
 3. A controller: the card, the button and Skip.
-4. Then onto whatever is live by then. It overlaps with `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`. The version of the noise and spectating thread goes first.
+4. Then into the shared place, on top of version 779 or whatever is live by then; the branch already holds 779. Agree on the window with the thread that repairs El Silbón's sack.
 5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
 
 ## 6. Next: bots that fill real rounds (Brady, 30 Dec 2026). Not begun

@@ -67,7 +67,8 @@ end
 -- words under words, so that the middle of the screen stays free (Brady, 29 Dec 2026: "shouldn't have these things leaking into the center of their screen and should instead be
 -- neatly stacked on the side"). It was two and two, 264 wide.
 local COLUMN, HEAD, HINT, ENTRY = 196, 78, 44, 52 -- how wide; level and Evidence; what Evidence is for; one button
-local NARROW = 168 -- the column on a phone, where no keys stand at its end
+local NARROW = 132 -- the column on a phone, where no keys stand at its end. 168 until 30 Dec 2026: held upright it took over a third of the picture (Brady: "shrink the UI on the right")
+local SMALL = 0.86 -- the column on everything else, since the same message
 local WORDS = 56 -- where the words begin, right of the pictures
 local panel = View.frame(gui, { Size = UDim2.fromOffset(COLUMN, HEAD + ENTRY * 4), Visible = false })
 local panelScale = View.make("UIScale", {}, panel)
@@ -75,7 +76,7 @@ View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Left", 40, 0.08
 local levelText = View.say(panel, 28, { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -4, 0, 32), TextXAlignment = Left, TextWrapped = false })
 local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(4, 35), Size = UDim2.new(1, -4, 0, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
-View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
+local sum = View.image(panel, View.Art.Evidence, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, 60), Size = UDim2.fromOffset(34, 34) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
 local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size = UDim2.new(1, -WORDS, 0, 32), TextXAlignment = Left, TextTransparency = 0.1, TextWrapped = false })
 -- What Evidence is for, only until they have the first of it (Brady, 29 Dec 2026: "before they earn any the text that explains how to earn it is good"; no line about the next thing)
 local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
@@ -180,7 +181,10 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 		near.Scale = 0.86
 		over(View.touch() == false)
 	end)
-	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch) -- smaller words and pictures on a phone, but as high as a thumb needs it
+		sign.Size, sign.Position = UDim2.fromOffset(touch and 34 or 42, touch and 34 or 42), UDim2.fromOffset(touch and 20 or 26, ENTRY / 2)
+		text.TextSize, text.Position = touch and 19 or 23, UDim2.fromOffset(touch and 43 or WORDS, 0)
+	end }
 end
 for i, e in ENTRIES do
 	entries[i] = entry(e)
@@ -190,15 +194,18 @@ local function stack() -- where the column stands and how large it is, every fra
 	local top = HEAD + (earnLine.Visible and HINT or 0)
 	local high = top + ENTRY * #entries
 	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
+	levelText.TextSize, money.TextSize, money.Position = touch and 24 or 28, touch and 17 or 21, UDim2.fromOffset(touch and 43 or WORDS, 44)
+	sum.Size, sum.Position = UDim2.fromOffset(touch and 28 or 34, touch and 28 or 34), UDim2.fromOffset(touch and 20 or 26, 60)
 	for i, e in entries do
 		e.button.Position = UDim2.fromOffset(0, top + (i - 1) * ENTRY)
+		e.fit(touch)
 	end
 	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
 		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
 		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, math.min(size.X, size.Y) > 500 and 1 or 0.85)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
 	else
-		panelScale.Scale = math.clamp(View.grow(1180), 0.72, 2.6)
+		panelScale.Scale = math.clamp(View.grow(1180) * SMALL, 0.66, 2.3)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)
 	end
 end
@@ -209,7 +216,6 @@ View.frame(peek, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, B
 local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
 -- Whoever came while a round ran is not in it. They choose, at once and whenever they like: watch it, or walk the hall (Brady, 28 Dec:
 -- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
-local toHall = way(peek, { "Hall", "Back to the lobby", "X", "Run" }, 37) -- while they watch
 -- While they walk the hall, the way to the round is a large eye on the waiting card (Client/Hud asks Purse.canWatch and calls Purse.watch): as a small
 -- line under the entries nobody saw it (Brady, 29 Dec 2026: "make sure it's clear u can spectate while in the lobby and waiting")
 local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 262), Visible = false }))
@@ -233,7 +239,7 @@ local function choose(hall)
 		GuiService.SelectedObject = nil
 	end
 end
-for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true } } do
+for _, c in { { cardWatch, false }, { cardHall, true } } do
 	c[1].button.Activated:Connect(function()
 		choose(c[2])
 	end)
@@ -243,6 +249,22 @@ end
 function Purse.nextIn()
 	local left = View.phase() == "Hunt" and View.left() + 25 -- the results and the way back
 	return left and left <= 300 and "It starts in " .. math.ceil(left / 60) .. " min at most." or "It starts when this round ends."
+end
+-- Whoever watches goes back to the lobby: late, caught or away already (Brady, 30 Dec 2026, 11:22 ET: "make sure u can go back to the lobby when u spectate and it's clear how"). The button is under
+-- the name of whoever they watch (Client/Hud). Caught or away: the server gives them a body in the lobby (Game/Round, goHome), and Purse.step does the rest once it is there
+local watching = false -- only watching a round: then the file has one page, the cases
+local homeAt = -9
+function Purse.leave()
+	if not watching or os.clock() - homeAt < 1.5 then
+		return
+	end
+	homeAt = os.clock()
+	if View.role() == nil then
+		choose(true)
+	else
+		Sounds.play("Type", 0.4)
+		ReplicatedStorage.Remotes.Action:FireServer("Home")
+	end
 end
 function Purse.canWatch() -- they walk the hall while a round runs
 	return View.hall == true and View.round()
@@ -757,7 +779,6 @@ local tabsWide = tabAt - 24
 turn("Shop")
 -- The page lies below Roblox's own buttons (sheetFit). Should its top row ever reach into theirs all the same, the names and the cross keep to the
 -- part of it that is free (GuiService.TopbarInset).
-local watching = false -- only watching a round: then the file has one page, the cases
 local function header()
 	local free, top = GuiService.TopbarInset, GuiService:GetGuiInset().Y
 	local at, size, k = sheet.AbsolutePosition, sheet.AbsoluteSize, math.max(sheetScale.Scale, 0.01)
@@ -1567,8 +1588,10 @@ for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the
 		if UserInputService:GetFocusedTextBox() then
 			return
 		end
-		if lateCard.Visible or (toHall.button.Visible and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
-			if e[3] == "Z" or e[3] == "X" then
+		if lateCard.Visible or (watching and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
+			if not lateCard.Visible then
+				Purse.leave()
+			elseif e[3] == "Z" or e[3] == "X" then
 				choose(e[3] == "X")
 			end
 			return
@@ -1583,6 +1606,13 @@ backAction.Pressed:Connect(function()
 	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
 		Purse.watch()
 		require(script.Parent.Hud).vote() -- the same key for the button in the same place: "Start now", only while it is there
+	end
+end)
+local homeAction = View.make("InputAction", { Name = "Home" }, context) -- the same as X on a gamepad, while they watch
+View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonX }, homeAction)
+homeAction.Pressed:Connect(function()
+	if watching and not open and not lateCard.Visible then
+		Purse.leave()
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it
@@ -1750,12 +1780,12 @@ function Purse.step()
 		GuiService.SelectedObject = cardWatch.button
 	end
 	lateCard.Visible = lateAsk
+	View.asked = lateAsk -- its own way to the lobby is on it: one at a time (Client/Hud)
 	lateWhen.Text = "You're in the next one. " .. Purse.nextIn()
-	toHall.button.Visible = late and chosen
-	local each, step = View.touch() and 60 or 33, View.touch() and 66 or 33 -- as high as a thumb on a phone: they were 24 pixels there
-	peekWay.button.Size, toHall.button.Size, toHall.button.Position = UDim2.fromOffset(250, each), UDim2.fromOffset(250, each), UDim2.fromOffset(0, 4 + step)
-	peek.Size = UDim2.fromOffset(250, 8 + each + (toHall.button.Visible and step or 0))
-	for _, w in { toHall, cardWatch, cardHall } do
+	local each = View.touch() and 60 or 33 -- as high as a thumb on a phone: they were 24 pixels there
+	peekWay.button.Size = UDim2.fromOffset(250, each)
+	peek.Size = UDim2.fromOffset(250, 8 + each)
+	for _, w in { cardWatch, cardHall } do
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end

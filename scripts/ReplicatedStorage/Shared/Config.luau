@@ -145,8 +145,8 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Worked out: 24 s for an ordinary player, 17 s for one who never leaves the middle, 32 s and three misses for one who presses nothing. A last one with four alive: 60, 44, 79 s.
 -- Escape: a last one takes the first number of seconds with one survivor alive, and the second one more for each of the others: 45 s, 60 with four, 75 with seven (Brady, 29 Dec 2026, 22:11 ET:
 -- "the ending task takes too long if u js have one person. Make them a tad bit shorter. But if u have a lobby of like 8 ppl it can be this length or longer ... since hella ppl can all work on it
--- together"). Whoever does it is faster together by Hands on top of that. When somebody dies or leaves, what is done stays and the rest goes quicker (Shared/Jobs). The checks stay five.
-Config.Tasks = { Takes = { 24, 60 }, Escape = { 45, 5 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
+-- together"). Since 30 Dec 2026, 11:22 ET, all of it 15 % shorter: 38, 51, 64 s (Brady: "shorten exit task a little bit like 15%"). Whoever does it is faster together by Hands on top of that. When somebody dies or leaves, what is done stays and the rest goes quicker (Shared/Jobs). The checks stay five.
+Config.Tasks = { Takes = { 24, 60 }, Escape = { 38.25, 4.25 }, Checks = { 3, 5 }, Gap = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.6,
 	Within = { Perfect = 0.018, Good = 0.054, Fine = 0.09 }, Touch = { Perfect = 0.022, Good = 0.066, Fine = 0.11 }, Usual = { Perfect = 0.16, Good = 0.37, Fine = 0.26, Miss = 0.21 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25, Heart = 0.7, Ring = { Perfect = 0.14, Good = 0.52 } }
 do
 	local T, mean = Config.Tasks, 0 -- what a check gives an ordinary player
@@ -203,8 +203,14 @@ Config.Noise = {
 	-- Every bit of a job, times Ear: a quiet one 76 studs, a loud one (noisy in Shared/Jobs) 114. On every map one kind of task is quiet and the other loud (Brady, 30 Dec 2026, 03:55 ET, in houses of 19 studs:
 	-- "diggin and fixing wires ... but tasks like lighting a fire or dynamite", "make one task on a map be 6 and one task on a map be 4"; until then 110 for all).
 	Work = { "Somebody works", 95, Noisy = 142.5 }, -- The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
-	Final = 900,
-	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
+	-- Two maps are large and hard to find one's way on for him: steps and jobs carry so many times further there, jobs about 5 and 7 houses (Brady, 30 Dec 2026, 11:42 ET: "keep hearing same besides the exit
+	-- task ... set task noise back to 4 and 6 for open clear maps like skinwalker or el silbon ... Up hearing a bit for wendigo and bigfoot cuz those maps r huge and hard to navigate as the monsta").
+	-- Not for the last jobs, a miss, or anything about hiding. Config.carries(), read by Client/Steps and Jobs.reach
+	Maps = { Wendigo = 1.2, Bigfoot = 1.2 },
+	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should ... visually indicate that someone is trying to ring the bell or repair the truck"). It was heard on the whole map until 30 Dec 2026,
+	-- 11:22 ET (Brady: "tone down how far u can hear exit task and make it 2 bars"): now as far as somebody runs with Bars whole sprints, 312 studs (Config.final, it goes along with the sprint in F2), whatever is in between.
+	-- The work, a miss, its sign, the line on his screen and the bots all ask there. Final is only the mark by which a noise is known as one of a last job (View.ear)
+	Final = 1000, Bars = 2,
 	-- After: seconds of real work until he knows, so a quick tap fools nobody. Until then it carries like any other job. Stays: he sees the sign so long after the last hand let go.
 	-- Forgets: so much of After is lost for each second nobody is at it: stopping and going on doesn't begin from nothing. Game/Kit (hands), Client/Cues
 	Alarm = { After = 1.5, Stays = 5, Forgets = 0.25 },
@@ -222,6 +228,18 @@ Config.Noise = {
 	Charm = 130, -- somebody uses the thing against this monster. The word: its Short name
 	Done = 330, -- a job is finished (Game/Anywhere). Until 29 Dec 2026 he saw that across the whole map and heard nothing
 }
+function Config.final() -- studs from which he hears the last jobs
+	return Config.Survivor.Sprint * Config.Survivor.SprintSeconds * Config.Noise.Bars
+end
+function Config.carries() -- how many times further steps and ordinary jobs carry on tonight's map
+	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+	return state and Config.Noise.Maps[state:GetAttribute("Cryptid")] or 1
+end
+-- Whoever only hides and never works keeps everybody waiting (Brady, 30 Dec 2026, 11:22 ET: "there needs to be more of a penalty for players js hiding cuz everyone has to wait for them"). Game/Stall.
+-- Both have to be true (Brady, 11:38 ET: "u should only be penalized for hiding if the monster hasn't seen u in the last 30s and u haven't done a task in the last minute", "they don't have to complete it
+-- just try it"): After seconds without trying a task, and Unseen seconds out of his sight. Warn seconds before that one line says so ("Give them a 20s warning"), and nobody is given away without having had
+-- all of them. Then he hears and sees roughly where they are (Rough studs beside it), again every Every seconds until they try one. On = 0: off. The same for everybody, also for the last one alive
+Config.Stall = { On = 1, After = 60, Unseen = 30, Warn = 20, Every = 15, Rough = 24 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers

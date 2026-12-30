@@ -158,6 +158,9 @@ function Kit:task(part, o)
 			if (job or o.counts) and not o.extra and not o.urgent and actor.role == "Survivor" then
 				Purse.job(t, actor)
 			end
+			if job or o.counts or o.urgent then
+				actor.stall = 0 -- Game/Stall
+			end
 			o.done(actor)
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
@@ -361,7 +364,7 @@ function Kit:hands(t, job)
 		end
 		show(a, true)
 	end
-	-- A last one is an alarm: after a moment of real work he hears it wherever he is, and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
+	-- A last one is an alarm: after a moment of real work he hears it from two sprints away (Config.final), and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
 	local toil, till = 0, 0
 	function t.far() -- how far the work on it carries now
 		return part:GetAttribute("Alarm") and Config.Noise.Final or Jobs.reach(job)

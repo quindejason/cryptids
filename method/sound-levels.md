@@ -54,3 +54,5 @@ Measured with an `AudioAnalyzer`, 25 s of each recording. **Ear** = its spectrum
 **The two sliders** (29 Dec 2026): in front of the limiter are two faders in `SoundRack`, `Sound` and `Music`. All numbers here are with both at 100%. Set both to 100 before you measure.
 
 **Checking a voice effect without ears:** `art/source/tools/voice_spectrum.py` draws a recording as a picture. A person is a stack of clean curves. A broken voice is smeared, lower, and full of small steps.
+
+**Monsters' steps, 30 Dec 2026 (version 779):** aim at 0.2 at the ear when near and about 0.1 at 40 to 60 studs (a house is about 20), measured as the loudest 0.3 s; the night bed is 0.012 to 0.03. They fall evenly (`Sounds.tread`), numbers per monster in `Weight`, `Client/Steps`. Before that Bigfoot was at a fifth by 60 studs, under the wind.

@@ -393,7 +393,7 @@ function Anywhere.final(kit, places, done)
 			-- Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map like they can be heard anywhere and visually indicate that someone is trying to ring the bell"
 			onAlarm = function()
 				local him = Actors.cryptid()
-				if him and him.player and os.clock() - warned > 20 then
+				if him and him.player and (him.root.Position - place.part.Position).Magnitude < Config.final() and os.clock() - warned > 20 then
 					Effect:FireClient(him.player, "Announce", "Somebody is at " .. place.title)
 				end
 				warned = os.clock()
@@ -421,7 +421,7 @@ function Anywhere.final(kit, places, done)
 					kit:announce(place.said)
 				end
 				if place.sound then
-					kit:sound(place.sound, place.part, 1.3, 900)
+					kit:sound(place.sound, place.part, 1.3, Config.Noise.Final)
 				end
 				done(place, a)
 			end })
@@ -438,9 +438,9 @@ function Anywhere.final(kit, places, done)
 		end
 		return out
 	end
-	kit.alarm = function() -- where somebody is at one now: a bot goes there, as a player would
+	kit.alarm = function(from) -- where somebody is at one now and he hears it: a bot goes there, as a player would
 		for _, place in places do
-			if place.part:GetAttribute("Alarm") then
+			if place.part:GetAttribute("Alarm") and (place.part.Position - from).Magnitude < Config.final() then
 				return place.part.Position
 			end
 		end

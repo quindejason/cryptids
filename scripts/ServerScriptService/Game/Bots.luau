@@ -465,7 +465,7 @@ function Bots.cryptid(actor, kit)
 		else
 			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
 			local haunts = kit.haunts and kit.haunts() or {}
-			local goal = kit.alarm and kit.alarm() or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			local goal = kit.alarm and kit.alarm(actor.root.Position) or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
 			kit.smelled = nil
 			if counts then
 				Combat.ability(actor)

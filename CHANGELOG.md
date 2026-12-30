@@ -2880,6 +2880,27 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
 - **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
 - **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+
+### 2026-12-30 02:50 ET | bradyf81's Claude (hiding view) | What a hider sees and is told: handed over for the next version, not live yet
+**Commit `a6ffe02a`** (branch `claude/project-thread-jiyk5g`; `git log 87e87440..a6ffe02a` is all of it, on top of `next32`). Brady, 02:01 ET: "add a lil icon thats on when ur pull outable and he can see u in the hiding spot. also when hiding in smth like a pot make it so u can look 360, and when hding in anything u can look in any direction ur hiding spot allows."
+- **Looking round** (`Client/HideEye`, new, and `Client/Hides`): each kind of place has its own limits, measured on the real triangles with the new `DevTools/HideLook`. All the way round in jar, well, ore cart, sleigh, boat, bushes, maize, hay, under things, latrine and others; else to the edge of the last gap. Eyes moved: over the rim in jar, well and ore cart; among the seats in the bus's hold; in the tomb close behind the gap, because the camera cut through the lid there. The tomb's lid stands open 0.4 instead of 0.22 (`Config.Hide.Cracks`), for the hider and for whoever knows of them.
+- **The eye above "Get out"** (`Client/Hides`, `stepKnown`): on exactly while `Shown` is set, no words.
+- **"It heard you hide, but not exactly where"** (`hearsIn` in `Game/Hides`): one line, by the same range as the sign on the monster's screen, 2 studs less.
+- **Not touched:** who is found and when, F2 numbers, maps.
+- **Played, El Silbón's map, no script errors:** closet, bed, jar, well, confessional, latrine, canoe, boat, truck and tomb looked round to their limits; the icon came and went within a frame of `Shown`, on a computer and on a simulated iPhone 17 Pro; the server's line at 25 and 19 studs and not at 50 and 65 (at 35 the monster had its sign and the hider no line: that is the 2 studs).
+- **Not played:** the places of the other five maps (measured, and looked at from the eyes in Edit), a real phone, a controller, two real people, the line itself on a real player's screen.
+
+### 30 Dec 2026, 03:05 ET, Brady's Claude: hiding view measured on all six maps, chest and ore cart corrected
+- **Measured** with `DevTools/HideLook` in Edit, in the shared place: how close the nearest thing is to a hider's eyes, all directions. Not every kind was measured on every map. On Bigfoot's, the Skinwalker's and El Silbón's I left out closets, beds, snow, latrines, roots, hay, jars, wells, chests and costumes.
+- **Chest:** the eyes were 0.10 studs under the lid. `HideEye` Peek.Chest top -0.18 to -0.22, looking up 12 to 6 degrees. **Ore cart:** one on Krampus's map stands with its back in the hillside, 0.08 from the eyes; back 0 to -0.6, now 0.67. Commit af8d8128 on `claude/project-thread-jiyk5g`, not in the shared place yet.
+- **Left as it is:** a fern 0.05 from the eyes in one log on Bigfoot's map (Hide38), and the hay man's pole at 0.10, which is behind the hider and outside how far they can turn.
+- **Untested:** the two corrections are measured, not looked at in a picture or played. Hiding places were played only on El Silbón's map; phones only simulated; no controller, no two real people.
+
+### 30 Dec 2026, 05:25 ET, Brady's Claude: corrected chest and ore cart looked at in the game
+- **Seen in Play** in a test copy of Krampus's map with the scripts of `next32` (da475379), no script errors: the chest looking up and to the left as far as it goes (lid closed over you, the gap in front), the ore cart in the hillside (front, and the rock right behind), hay man, costume, bus, snow shelter and altar at a limit. No camera through a wall in any of these pictures.
+- **How:** the player was put into the places by setting `Hiding` and `HideEye`, not by the prompt.
+- **Now in `next32`:** af8d8128, so the line "not in the shared place yet" in the entry of 03:05 ET is out of date for the branch; version 778 itself I have not opened.
+- **Still not played:** hiding places on the maps of Bigfoot, the Wendigo, the Yeti and the Skinwalker; a real phone, a controller, two real people.
 - **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. Seen, and good. Then with Bigfoot's long goal (445 pixels in a box of 440, now 452, `Client/Hud`) and looking at the ground: signs ahead now stand below the clock, and nearer the middle (that last number, 0.12, not seen yet). **Not seen in Studio yet:** the dark map on a computer, somebody hiding with the new signs, Bigfoot's own map.
 
 ### 2026-12-30 01:50 ET | bradyf81's Claude (tasks and hiding) | The monster no longer hears people all the time: steps and work are told every 3 seconds
@@ -3038,18 +3059,29 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Not touched:** who is found and when, F2 numbers, maps.
 - **Played, El Silbón's map, no script errors:** closet, bed, jar, well, confessional, latrine, canoe, boat, truck and tomb looked round to their limits; the icon came and went within a frame of `Shown`, on a computer and on a simulated iPhone 17 Pro; the server's line at 25 and 19 studs and not at 50 and 65 (at 35 the monster had its sign and the hider no line: that is the 2 studs).
 - **Not played:** the places of the other five maps (measured, and looked at from the eyes in Edit), a real phone, a controller, two real people, the line itself on a real player's screen.
+### 2026-12-30 04:27 ET | bradyf81's Claude (max quality) | Version 778, "Good to publish: 33, cover and hearing": saved in the shared place, NOT published yet
+Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 and 03:36 ET: everything except the big update, out tonight, published by me. The version is ready; only the click is missing: the approval to control the screen had run out and nobody was at the computer. Brady was told. **759 stays live. Until 778 is live nobody touches the shared window, not in Edit either: Publish takes what is open there.**
+- **What it adds to 759, each with its own entry above:** steps and work told in turns every 2.5 s, two at most, also for people the monster sees; running heard from 58 studs, out of breath 38, walking 29, hiding 36; one quiet and one loud kind of task per map (76 and 114); El Silbón's quiet steps and aimed whistle; Brady's speeds (El Silbón, Krampus, Bigfoot 16.4, Wendigo 16, Skinwalker 15.9, Yeti 15.75); the view out of every hiding place; blows at a window only from one's own side; tasks out to the edges; the Yeti's burrow stopped only by solid things and roofs; small fixes for phones.
+- **On the maps (Edit steps, done in the shared place):** `SightBreaks` on Krampus's (45 large, 12 rows), the Skinwalker's (61, 28), the Wendigo's (40, 13) and the Yeti's map (18, 6), El Silbón's before that; `ClearHouses` on Krampus's (10 out), the Skinwalker's (20 out, 7 moved), the Yeti's (38 out, 4 moved), the Wendigo's (24 out), Bigfoot's (13 out, 2 moved); `Pipes` on all six (175, 178, 22, 83, 41, 34 bodies in that order, El Silbón's last). Windows lost: 0 everywhere. **Bigfoot's map has no new cover:** his list isn't finished, don't run `SightBreaks` there.
+- **Checked in the shared place:** `CoverVault` 196 of 196 on the four new maps. Out of sight within 3 s, of 100 runs: Krampus 63 to 81, Skinwalker 27 to 65, Yeti 65 to 79. One whole round with three bots on each map with its houses and props done, no script error on either side:
 
-### 30 Dec 2026, 03:05 ET, Brady's Claude: hiding view measured on all six maps, chest and ore cart corrected
-- **Measured** with `DevTools/HideLook` in Edit, in the shared place: how close the nearest thing is to a hider's eyes, all directions. Not every kind was measured on every map. On Bigfoot's, the Skinwalker's and El Silbón's I left out closets, beds, snow, latrines, roots, hay, jars, wells, chests and costumes.
-- **Chest:** the eyes were 0.10 studs under the lid. `HideEye` Peek.Chest top -0.18 to -0.22, looking up 12 to 6 degrees. **Ore cart:** one on Krampus's map stands with its back in the hillside, 0.08 from the eyes; back 0 to -0.6, now 0.67. Commit af8d8128 on `claude/project-thread-jiyk5g`, not in the shared place yet.
-- **Left as it is:** a fern 0.05 from the eyes in one log on Bigfoot's map (Hide38), and the hay man's pole at 0.10, which is behind the hider and outside how far they can turn.
-- **Untested:** the two corrections are measured, not looked at in a picture or played. Hiding places were played only on El Silbón's map; phones only simulated; no controller, no two real people.
+| Map | Seconds | Got away | Scripts of |
+|---|---|---|---|
+| Krampus | 238 | 0 of 3 | 8fed18f0 |
+| Wendigo | 366 | 0 of 3 | 8fed18f0 |
+| Skinwalker | 253 | 1 of 3 | 8fed18f0 |
+| Yeti | 272 | 2 of 3 | 9ea9bf52 |
+| Bigfoot | 314 | 0 of 3 | ddf85e04 |
+| El Silbón | 217 | 2 of 3 | ddf85e04 |
 
-### 30 Dec 2026, 05:25 ET, Brady's Claude: corrected chest and ore cart looked at in the game
-- **Seen in Play** in a test copy of Krampus's map with the scripts of `next32` (da475379), no script errors: the chest looking up and to the left as far as it goes (lid closed over you, the gap in front), the ore cart in the hillside (front, and the rock right behind), hay man, costume, bus, snow shelter and altar at a limit. No camera through a wall in any of these pictures.
-- **How:** the player was put into the places by setting `Hiding` and `HideEye`, not by the prompt.
-- **Now in `next32`:** af8d8128, so the line "not in the shared place yet" in the entry of 03:05 ET is out of date for the branch; version 778 itself I have not opened.
-- **Still not played:** hiding places on the maps of Bigfoot, the Wendigo, the Yeti and the Skinwalker; a real phone, a controller, two real people.
+- **By hand:** the burrow, 4 dives through posts and thin trees 96 to 102 studs, along 4 houses and at 7 doorways held, came up free every time. The sign on a runner in view, and "Running" at the edge with its arrow for about 2 s after looking away. The climbable window beside the stove in the Wendigo's tank house, in and out. View out of a chest, an ore cart, a costume, a latrine and a stall. The school as the Skinwalker. Lobby loading picture, a round and a hiding place on a simulated small phone.
+- **`Balance.List` against 759:** only the six speeds, `RunFar` 72 (94), `WalkFar` 36 (56), `HideFar` 36 (40). All of them Brady's wishes. A number saved in F2 for one of these no longer counts.
+- **Bots mostly lose these rounds.** It proves nothing about people, but tasks further apart mean more running: worth watching in the first real rounds.
+- **Not tested:** real people, a real phone, a controller, sound by ear, "It heard you hide" (needs a real monster player), whole rounds with the last three commits on the first four maps.
+- **Trap:** every `require` of a fresh copy of `Shared/Climb` in Edit leaves an invisible part named `Probe` in the workspace (`CoverVault`, `VaultRoom`, `WallCheck`). 27 of them were there; removed before saving. Look at the children of the workspace before each save: Maps, Terrain, Lobby, Camera.
+
+### 2026-12-30 12:58 ET | bradyf81's Claude
+**Version 779 is live: hiding rule, monster sounds, back to the lobby, smaller lobby menus.** What is in it, the measurements, what is untested and what is open: `STATE.md`, the entry "LIVE: version 779".
 
 ## 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt): hunt while you wait, on branch `hunt` (149c9b4c), not in the shared place, not live
 - **Why:** Brady, 30 Dec: people who wait should have something fun, against bots that feel real; the first one is the tutorial.
@@ -3058,3 +3090,14 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Not tested:** two real people, a real phone, a controller, sound by ear.
 - **Next:** `plan/HANDOFF-BOTS.md`, also for the bots that fill real rounds.
 - **Second cut the same day (13:10 ET):** the sack was invisible in the first one, because the filming copy had El Silbón's old body. The live game was never wrong and nothing in it changed. All local El Silbón copies have that old body: `method/film-videos.md` says how to repair one. The new text for the page is in `method/PUBLISHING.md`, not on the page yet.
+
+## 2026-12-30 13:25 ET | bradyf81's Claude (bot hunt): the first hunt is a tutorial, on branch `hunt` (33769227), not in the shared place, not live
+- **Why:** Brady, 30 Dec, 12:52 ET: the first hunt has to act like a tutorial that explains each ability, no breathing noise, she sits curled up when the whistle comes, "her eyes r clipping", and frame by frame checks at the end.
+- **What:** one card for each ability, a new scene, hair raised out of the eyes, no more hopping on the spot, no hiding places or flare in the first hunt, out of breath after 16 s. Hunts while waiting start without scene and lessons. Joined with version 779 (one conflict, `Game/Stall`).
+- **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
+- **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
+- **Next:** `plan/HANDOFF-BOTS.md`, part 5.
+
+### 2026-12-30 13:35 ET | bradyf81's Claude
+**Invite friends, built, on branch `invite`, not live.** Where, how and what is untested: `STATE.md`.
+- **On the page (13:18 ET, after Brady's yes):** the new description is live and read back. The video is uploaded and under review by Roblox, up to 48 hours. Title, icon and pictures not touched.

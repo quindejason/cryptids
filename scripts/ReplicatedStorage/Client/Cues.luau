@@ -391,7 +391,7 @@ end
 -- edge of the picture on that side, and beats with the work he hears. It is the one sign that says exactly where: that place is marked on the map for everybody anyway
 local function stepAlarm()
 	for _, part in CollectionService:GetTagged("Alarm") do
-		local text, sign = part:GetAttribute("Alarm"), nil
+		local text, sign = View.ear(Noise.Final, part) > 0 and part:GetAttribute("Alarm"), nil -- too far away: no sign, and one that is up goes
 		for _, h in heard do
 			sign = h.key == part and h or sign
 		end
