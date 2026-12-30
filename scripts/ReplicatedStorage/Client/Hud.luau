@@ -591,6 +591,7 @@ local function setTool(name, shown, text, o)
 		end
 	end
 	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
+		and not (View.calling and name ~= "Call" and name ~= "Ability") -- the call-outs lie over them. The one that opened it closes it
 	lights(b, o.on == true)
 	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
 	if hint or b.hint then
