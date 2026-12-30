@@ -158,6 +158,22 @@ do
 	SEES = false
 	print("the arrow points to the right side: ahead, right, behind, left, and turns along")
 end
+-- Who gets far enough away to hide unheard in the open? Chased from 30 studs, at the monster's speed as published, half a gust all the time. Going in takes 0.3 s in which he comes on
+do
+	local X = version(true)
+	local C, S, far = X.Config, X.Config.Survivor, X.N.Hide[2]
+	for _, id in { "ElSilbon", "Krampus", "Wendigo", "Bigfoot", "Yeti", "Double" } do
+		local info, line = C.Cryptids[id], id .. ":"
+		for _, n in { 2, 5, 7 } do
+			local pace = info.Speed * C.group("Pace", n, id) + (info.Gust or 0) / 2
+			local function ends(used) return 30 + (S.Sprint - pace) * S.SprintSeconds * used - 0.3 * pace end
+			line ..= string.format("   %d survivors %2.0f good, %2.0f decent, %2.0f wasteful", n, ends(1), ends(0.8), ends(0.4))
+			assert(ends(1) > far and ends(0.8) > far, id .. ": a decent player can't get away to hide")
+		end
+		print(line)
+	end
+	print("going into hiding is heard from " .. far .. " studs in the open")
+end
 for _, many in { 2, 4, 7 } do
 	for _, new in { false, true } do
 		local a, b, c, d, G = 0, 0, 0, 0, 24

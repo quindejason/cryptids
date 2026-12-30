@@ -107,7 +107,12 @@ local function walked(char, root, hum, at, mine)
 		Steps.ran[char], Steps.reach[char], Steps.how[char] = os.clock(), reach, how
 		Sounds.told(how .. name, root, others, reach, pitch)
 	else
-		Sounds.at(how .. name, root, others * more, View.ear(far, root, how == "Creep"), pitch)
+		local reach = View.ear(far, root, how == "Creep")
+		Sounds.at(how .. name, root, others * more, reach, pitch)
+		local me = View.char() and View.char().PrimaryPart
+		if his and how == "Creep" and me and char:GetAttribute("Role") == "Survivor" and Cues.listens() and (root.Position - me.Position).Magnitude < reach then -- right beside him: a small faint circle, nothing else
+			Cues.soft((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.1, 0), char, nil, true)
+		end
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
 		Sounds.at("FloorCreak", root, 0.6, View.ear(40, root))

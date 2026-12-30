@@ -329,7 +329,7 @@ end
 function On.Hides(name, position, low)
 	if Cues.listens() then
 		local Hide = View.Config.Noise.Hide
-		Cues.noise(name, position, Hide[1], View.ear(Hide[2] * (low and Hide.Low or 1), position), { volume = low and 0.75 or 1, least = Hide.Off, ring = 26 })
+		Cues.noise(name, position, Hide[1], View.ear(Hide[2] * (low and Hide.Low or 1), position, true), { volume = low and 0.75 or 1, least = Hide.Off, ring = 26 })
 	end
 end
 
