@@ -3250,3 +3250,7 @@ What is live (793) plus nine scripts: `Client/` Cards, HuntUi, KillCam, Odds, Pu
 - **Not tested:** a real phone, controller, two real people, a bought look in a bot hunt, a normal round in the shared place itself.
 ### 2026-12-30 17:18 ET | bradyf81's Claude (shop) | Rule written down: a monster skin is strongest on the hands and the weapon
 Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table of the twelve skins with what each changes in first person and what would make it strong, and a line in STATE.md, "PICK UP HERE". Nothing built.
+
+### 2026-12-30 18:12 ET | bradyf81's Claude (pull-out)
+**Version 795 published at 18:03 ET** on Brady's word; all scripts compared with `survivor-hunt` before. Way back: 793.
+**Branch `ability-hit`, for the version after it, not in the shared place:** what stands around you in dark, shadowed places can be made out (`Client/Night` aroundMe, `Config.Sight.Around`), and a sign for the monster that an ability caught somebody (`Client/Caught`, `Hud.caught`). What is tested and what is missing: STATE.md, "PICK UP HERE".
