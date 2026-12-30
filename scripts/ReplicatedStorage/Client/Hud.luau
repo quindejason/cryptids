@@ -182,7 +182,7 @@ View.text(eye, 25, { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 
 View.plate(eye, { Color = View.InkRed, Fill = View.InkRed, See = 0.88, Grow = -1 }) -- on a phone: red on the paper
 local eyeCap, setEyeKey = View.key(eye, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(124, 4) })
 for name, k in { MouseEnter = 1.12, SelectionGained = 1.12, MouseLeave = 1, SelectionLost = 1 } do
-	eye[name]:Connect(function()
+	View.sign(eye, name):Connect(function()
 		TweenService:Create(eyeNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
 	end)
 end
@@ -402,6 +402,9 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 end)
 local pressed, pressedAt
 promptButton.InputBegan:Connect(function(input)
+	if not View.fresh(input) then -- a finger that walks or looks round came over it
+		return
+	end
 	local own = View.leave or View.pull
 	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
 		own.go()

@@ -68,7 +68,7 @@ local function button(name, words, wide)
 	plate:GetPropertyChangedSignal("Visible"):Connect(look)
 	look()
 	for sign, on in { MouseEnter = true, MouseLeave = false, SelectionGained = true, SelectionLost = false } do
-		b[sign]:Connect(function()
+		View.sign(b, sign):Connect(function()
 			TweenService:Create(under, TweenInfo.new(0.14), { Size = UDim2.new(on and 0.9 or 0.6, 0, 0, 2), BackgroundTransparency = on and 0.1 or 0.45 }):Play()
 		end)
 	end
@@ -384,7 +384,7 @@ shut.Activated:Connect(function()
 	close(true)
 end)
 for sign, clear in { MouseEnter = 0, MouseLeave = 0.15, SelectionGained = 0, SelectionLost = 0.15 } do
-	shut[sign]:Connect(function()
+	View.sign(shut, sign):Connect(function()
 		cross.TextTransparency = clear
 	end)
 end

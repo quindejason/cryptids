@@ -37,7 +37,7 @@ local function inked(b, full) -- a button on paper: full = red ink like "Start n
 	return View.make("UIStroke", { Color = full and View.InkRed or View.Ink, Transparency = full and 0 or 0.45, Thickness = full and 2 or 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 end
 local function press(b, fn)
-	b.MouseEnter:Connect(function()
+	View.over(b):Connect(function()
 		Sounds.play("Type", 0.12)
 	end)
 	b.Activated:Connect(function()
@@ -60,7 +60,7 @@ View.image(goPaper, View.Art.Clip, { Position = UDim2.fromOffset(62, -16), Size 
 View.small(goPaper, 15, { Position = UDim2.fromOffset(142, 18), Size = UDim2.fromOffset(240, 16), TextXAlignment = Left, TextColor3 = View.InkRed, Text = "OPEN CASE" })
 View.text(goPaper, 24, { Position = UDim2.fromOffset(142, 38), Size = UDim2.fromOffset(262, 32), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.InkRed, Text = "Hunt while you wait" })
 for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, SelectionLost = 1 } do
-	go[name]:Connect(function()
+	View.sign(go, name):Connect(function()
 		TweenService:Create(goNear, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = k }):Play()
 	end)
 end

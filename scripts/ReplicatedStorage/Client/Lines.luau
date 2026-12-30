@@ -55,7 +55,7 @@ local function entry(parent, order, listen, choose)
 		local function off()
 			e[field] = false
 		end
-		b.MouseEnter:Connect(on)
+		View.over(b):Connect(on)
 		b.MouseLeave:Connect(off)
 		b.SelectionGained:Connect(on)
 		b.SelectionLost:Connect(off)

@@ -224,10 +224,88 @@ function View.touch()
 	return UserInputService.PreferredInput == Enum.PreferredInput.Touch or View.player:GetAttribute("AsTouch") == true -- AsTouch: to look at the phone screen in Studio
 end
 
+---------------------------------------------------------------- fingers on buttons
+-- Only a touch that BEGINS on a button is meant for it. Roblox also tells every button a finger slides over about it (MouseEnter, AutoButtonColor, and InputBegan with the state
+-- Change), so walking and looking round lit up buttons and pressed the one at the bottom (Brady, 30 Dec 2026). Never connect MouseEnter or read InputBegan of a button without these.
+local fingers = {} -- [touch] = where it began
+UserInputService.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		fingers[input] = Vector2.new(input.Position.X, input.Position.Y)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	fingers[input] = nil
+end)
+function View.fresh(input) -- for InputBegan of a button: a press, not a finger that came sliding
+	return input.UserInputType ~= Enum.UserInputType.Touch or input.UserInputState == Enum.UserInputState.Begin
+end
+function View.meant(button) -- is a finger down that began on it? Always with a mouse or a gamepad
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
+		return true
+	end
+	local p, size = button.AbsolutePosition, button.AbsoluteSize
+	for _, at in fingers do
+		if at.X >= p.X and at.Y >= p.Y and at.X <= p.X + size.X and at.Y <= p.Y + size.Y then
+			return true
+		end
+	end
+	return false
+end
+function View.over(button) -- in place of button.MouseEnter
+	return { Connect = function(_, fn)
+		return button.MouseEnter:Connect(function(...)
+			if View.meant(button) then
+				fn(...)
+			end
+		end)
+	end }
+end
+function View.sign(button, name) -- in place of button[name], for lists of signals
+	return name == "MouseEnter" and View.over(button) or button[name]
+end
+-- In place of AutoButtonColor: with a mouse Roblox does it, on a touch screen a light lies over the button for as long as the finger that began on it is down
+function View.auto(button, on)
+	button:SetAttribute("Lights", on)
+	button.AutoButtonColor = on and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+end
+local function lights(button)
+	local lit
+	local function out()
+		if lit then
+			lit.Visible = false
+		end
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.Touch or not View.fresh(input) or not button:GetAttribute("Lights") then
+			return
+		end
+		if not lit then
+			lit = Instance.new("Frame")
+			lit.Name, lit.Size, lit.ZIndex, lit.BorderSizePixel = "Lit", UDim2.fromScale(1, 1), 0, 0
+			lit.BackgroundColor3, lit.BackgroundTransparency = Color3.fromRGB(236, 226, 204), 0.72
+			local round = button:FindFirstChildOfClass("UICorner")
+			if round then
+				round:Clone().Parent = lit
+			end
+			lit.Parent = button
+		end
+		lit.Visible = true
+		task.delay(0.6, out) -- a thumb that slides off never says so
+	end)
+	button.InputEnded:Connect(out)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		View.auto(button, button:GetAttribute("Lights"))
+	end)
+end
+
 function View.make(class, props, parent)
 	local i = Instance.new(class)
 	for k, v in props do
 		i[k] = v
+	end
+	if i:IsA("GuiButton") and i.AutoButtonColor then
+		View.auto(i, true)
+		lights(i)
 	end
 	i.Parent = parent
 	return i
@@ -445,7 +523,7 @@ function View.plate(button, props)
 		plate.Visible = View.touch()
 	end
 	button.InputBegan:Connect(function(input)
-		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and not pale then
+		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and View.fresh(input) and not pale then
 			down = true
 			draw()
 			task.delay(0.6, up) -- a thumb that slides off never says so

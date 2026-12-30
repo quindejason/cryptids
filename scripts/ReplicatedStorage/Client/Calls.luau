@@ -236,7 +236,7 @@ for i = 1, 8 do
 			over = nil
 		end
 	end
-	b.MouseEnter:Connect(on)
+	View.over(b):Connect(on)
 	b.MouseLeave:Connect(off)
 	b.SelectionGained:Connect(on)
 	b.SelectionLost:Connect(off)
