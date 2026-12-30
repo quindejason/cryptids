@@ -209,13 +209,14 @@ Config.Apart = 8
 -- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
 -- Small: for those who are still too much for two, three and four (Config.Cryptids.<id>.Group = "Small"). Bot rounds of 29 Dec 2026: Bigfoot and the Wendigo caught both of
 -- two every time and were fair against seven, the Skinwalker let three of four go.
+-- Brady, 29 Dec 2026, 22:47 ET: "bring back the old speeds from whatever we had released at 5:30 they too slow now". So speeds and pauses are those of version 722 for everybody: only Bigfoot
+-- and the Wendigo have Small. In 744 El Silbon and the Skinwalker had it too, and Krampus and the Yeti still milder ones (0.91 of the speed with two, up to 7 s slow after a hit).
+-- Rest: times the wait after EVERY ability of every monster (Config.rest), the more survivors the shorter (Brady, the same message: "make their cooldowns get lower the more players there are").
 Config.Group = {
 	Small = { After = { 1.7, 1.7, 1.4, 1.1, 1, 0.94, 0.88 }, Pace = { 0.94, 0.94, 0.96, 0.985, 1, 1.01, 1.02 } },
-	-- Smallest: Krampus caught two, two and three of them with Small as well (29 Dec 2026, 17:25 ET, on the less open maps)
-	Smallest = { After = { 2.1, 2.1, 1.8, 1.2, 1, 0.94, 0.88 }, Pace = { 0.91, 0.91, 0.93, 0.975, 1, 1.01, 1.02 } },
-	Longest = { After = { 2.9, 2.9, 2.5, 1.4, 1, 0.94, 0.88 }, Pace = { 0.91, 0.91, 0.93, 0.975, 1, 1.01, 1.02 } }, -- the Yeti: his leap reaches furthest, so he needs the longest rest after a hit
 	After = { 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88 },
 	Pace = { 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02 },
+	Rest = { 1.3, 1.3, 1.2, 1.1, 1, 0.9, 0.8 },
 }
 Config.Fastest = 18.5 -- no monster on its feet is ever faster, whatever adds up (gust, Hunger, the size of the group): a fresh sprint, 19.5, always gets away. Not for the Yeti under the snow and for leaps
 function Config.group(what, survivors, id)
@@ -223,12 +224,11 @@ function Config.group(what, survivors, id)
 	local list = (own and Config.Group[own] or Config.Group)[what]
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
--- How long his abilities rest, by survivors at the start: times Config.Cryptids.<id>.Few, only where it is written. The powerful ones rest as long as in version 683, what somebody can get out
--- of by themselves comes back sooner: the chain (break it), the Count (stand still), the Wendigo's voices (don't go) (Brady, 29 Dec 2026, 03:33 and 03:35 ET: "things that have any
--- easy way out ... u should lower the cooldown", "keep cooldowns mostly the same ... the more powerful ones can stay"). Nothing rests longer than in 683, for no group
+-- How long his abilities rest, by survivors at the start: Cooldown is the wait with FIVE, Group.Rest does the rest. One list for all monsters, none has its own any more.
+-- Server, button and case file all ask here. Two abilities are never closer than Config.Apart.
 function Config.rest(id, seconds, survivors)
-	local few = Config.Cryptids[id].Few
-	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
+	local list = Config.Group.Rest
+	return seconds * list[math.clamp(survivors or 5, 1, #list)]
 end
 
 Config.Kill = {
@@ -533,7 +533,7 @@ Config.Cryptids = {
 		--   Krampus   16.2  the chain from 34 studs, the list
 		--   Bigfoot   15.8  the slam stops everybody near him, hears runners
 		--   Yeti      15.3  footprints all the time, Whiteout, a dive at 21, the longest leap
-		--   Skinwalker 15.1 the lunge: 22 studs every 30 s, and nobody knows its face
+		--   Skinwalker 15.1 the lunge: 22 studs every 18 to 30 s, and nobody knows its face
 		-- Since 14:54 ET (Brady: "just drop the guys with movement abilities slightly and drop the guys with slow abilities a bit less than the movement abilities but do only slight drops",
 		-- "Make Bigfoot faster than yeti make him about 15.8 since he only has a short range slow while yeti can speed himself up", "Burrow is a bit fast drop that to 21").
 		-- 16.4 until then
@@ -548,8 +548,7 @@ Config.Cryptids = {
 		-- be to stop it: whatever one has to climb over does (Brady, 29 Dec 2026: "blocked by any vaulting height prop or object that fully covers the players body"; 2.5 and 4 until then,
 		-- so logs, crates and rocks let it through). Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
-		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
+		Ability = { Name = "Ground slam", Cooldown = 28, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
 		-- He tracks people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "he finds like markers/footprints left by people that stay for quite a while, and when he finds them, he can use
 		-- scent on them to get a trail leading to that person following the path they took". Always: two prints together here and there (Gap), from Near studs on. The key, on a print he looks at:
 		-- that person's whole way from there. Windup: seconds he sniffs. Seconds: how long he sees the way. Trail: how old prints get. Trail and Near by survivors at the start: with one or two
@@ -578,22 +577,20 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Group = "Longest", -- Config.Group. With Small he caught both of two in 178 s, with Smallest in 277 and 256 and all of three in 341 (29 Dec 2026)
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Few = { 1.9, 1.9, 1.6, 1.2 }, -- Config.rest. 1.6, 1.6, 1.4 until 29 Dec 2026, 18:40 ET
 		-- Only survivors see less in it since 29 Dec 2026 (Brady: "decrease whiteout visibility for players"). Blinds: the air lets them see so many times as far as before, 0.5 is as
 		-- thick as it gets. Snow: how hard it blows in their faces, 1 = the Wendigo's storm. Measured together: the Yeti to about 22 studs (40), a person to 27 (45).
 		-- Sees: he sees so many times as far as they did before
-		Ability = { Name = "Whiteout", Cooldown = 32, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
+		Ability = { Name = "Whiteout", Cooldown = 28, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 32, Paws = 0.5, Dive = 0.86, Speed = 21, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 26, Paws = 0.5, Dive = 0.86, Speed = 21, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
@@ -610,7 +607,6 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
-	Group = "Small", -- Config.Group
 	Speed = 16.7, -- 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
@@ -622,13 +618,12 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Wider = 0.08, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often: 18 s, 10.8 with seven (23 and 13.8 before 29 Dec)
-	Few = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 }, -- Config.rest
-	Ability = { Name = "Count", Cooldown = 18, Pace = 0.35, -- Pace: how much of his speed is left while he counts
+	-- One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026). So he counts often
+	Ability = { Name = "Count", Cooldown = 13, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. Whoever moves while you count is marked, through every wall. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
@@ -654,10 +649,10 @@ Config.Cryptids.Wendigo = {
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 10, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
+	Ability = { Name = "Voices", Cooldown = 7.5, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
-	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
+	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 26, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
 		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. A flare ends it" },
 	Sense = "The harder it storms, the faster you are. Hide before you call: whoever sees you speak knows what you are.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
@@ -675,7 +670,6 @@ Config.Cryptids.Krampus = {
 	Called = "Krampus",
 	Place = "Glockenau, Austria",
 	Year = 1987,
-	Group = "Smallest", -- Config.Group
 	Speed = 16.2, -- 17 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
@@ -691,8 +685,7 @@ Config.Cryptids.Krampus = {
 	-- Worked out, 28 Dec 2026: he walked at them with half his speed while he pulled (Pace 0.5, Reel 7), 15 studs a second together, so everybody was in reach of
 	-- the birch after two seconds, whatever they did. Now it is 10: he needs 3 seconds from 36 studs, 2 from 24. Three good heaves break the chain, and that
 	-- takes 2.5 to 3.5 seconds (DevTools/ChainBench). From close by it is a hit, from far away a contest, and a tree or a friend decides it
-	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
-	Few = { 1.6, 1.6, 1.4, 1.2, 1.1 }, -- 1.3, 1.3, 1.2, 1.15 until 29 Dec 2026, 17:25 ET
+	-- 12 s since 29 Dec 2026 (Brady), 18 before; Group.Rest makes it 16 with two and 10 with seven. Rest: seconds from the end of a catch to the next throw, 14 before
 	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
 		-- A phone gets clearly more (Brady, 29 Dec 2026: "on krampus mobile give more auto aim"): Lock degrees beside somebody it still goes for them. Pull: how much of what the
 		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
@@ -701,7 +694,7 @@ Config.Cryptids.Krampus = {
 			Square = false }, -- true: the square that says Hit, Miss or Too far (Client/Chain). Off until DevTools/ChainBench shows that it is right: 29 Dec 2026 it said Hit twice and missed
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
@@ -717,7 +710,6 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
-	Group = "Small", -- Config.Group
 	Speed = 15.1, -- 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,
@@ -729,12 +721,12 @@ Config.Cryptids.Double = {
 	-- becomes them, Free: seconds it stays them afterwards. Near: studs, closer than that the real one can meet the borrowed one
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
-	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 2.06, Free = 20, Near = 60, Calls = false,
+	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 21, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 2.06, Free = 20, Near = 60, Calls = false,
 		Tip = "Look at somebody until you know their face, then become them. Attack to tear out of their skin" },
 	-- Second (Game/Pounce): down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss
 	-- 22 studs: somebody who sprints straight away is hit from up to 11 studs, a tired one from 16. With 17 it was 5, less than his arm
 	-- Burst: the same out of a borrowed skin. Its Windup is the warning for whoever stands next to it
-	Second = { Name = "Lunge", Icon = "Run", Strikes = true, Cooldown = 30, Windup = 0.3, Air = 0.5, Far = 22, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
+	Second = { Name = "Lunge", Icon = "Run", Strikes = true, Cooldown = 22, Windup = 0.3, Air = 0.5, Far = 22, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
 	Burst = { Windup = 0.5, Air = 0.4, Far = 11, High = 1.8, Touch = 5, Rest = 3 },
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't get through a boarded door, in no shape.",
 	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a boarded door.",
