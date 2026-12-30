@@ -464,6 +464,7 @@ function Beat.flash(text)
 		return -- something else needs the place
 	end
 	now = { o = { word = text, line = "" }, from = os.clock(), waits = 0, at = 0, ends = os.clock() + 0.9 }
+	View.flashing = now.ends + 0.05 -- Client/Vault: "Climb over" waits until it is gone
 	small.Visible, group.Visible = false, true
 	word.Text, line.Text, word.TextColor3 = text, "", Good
 	group.Position = UDim2.fromScale(0.5, 0.76)

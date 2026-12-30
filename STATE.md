@@ -102,6 +102,7 @@
 **The maps less open** (Brady, 29 Dec, 15:19 ET): large things that block the view and rows to climb over on all six maps, `CinemaBuilders/SightBreaks`, a step of `StepThree`. Built and checked in copies, handed over for the next version, not in the shared place by this thread. No real chases yet, and the Wendigo's small map is untried. Numbers: `method/builds/sight-breaks.md`.
 
 **Teaching players to fight back** (Brady, 29 Dec): in `main` with step 3 (PR 51). `plan/TEACHING.md`.
+**Tutorial cards on the first visit, and Help in the lobby** (Brady, 29 Dec, 18:15 ET): six cards on evidence paper with short films, `Client/Cards`. On branch `claude/project-thread-fmh9gj`, handed over for `step3` at 20:56 ET, seen in a test copy on a computer and as an iPhone 7. No films yet for the bandage, hearing people and the second ability. `plan/TEACHING.md`.
 **The lobby explains itself** (Brady, 29 Dec): plain waiting card, offers only after the first finished round, "Inventory" instead of "Looks", one way to close a page, what is next after a round. On branch `claude/project-thread-54mlgb`, handed over for `step3`, not run in Studio. `plan/LOBBY-FIRST-MINUTES.md`.
 
 ## Not tested

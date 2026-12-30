@@ -47,7 +47,7 @@ Art.Shop = {
 	Second = "rbxassetid://99107674782006",
 	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
-Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
+Art.Sold = { -- the finished picture of a card. What is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
 	Fireflies = "rbxassetid://117357178269883",
 	Grave = "rbxassetid://80826963935086",
 	Specimen = "rbxassetid://138055514914688",
@@ -63,6 +63,13 @@ Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures
 	Cast = "rbxassetid://125139164166374",
 	Lamps = "rbxassetid://86361676995230",
 	Ends = "rbxassetid://88001343728120",
+	-- and the earned coats, so that every monster's card is a finished picture (a ViewportFrame draws fur pale and full of dots)
+	RedYeti = "rbxassetid://128993572107538",
+	OldGrey = "rbxassetid://136322633967053",
+	Frozen = "rbxassetid://132103404604678",
+	Postcard = "rbxassetid://139527874421450",
+	Dust = "rbxassetid://139130511820291",
+	OldHide = "rbxassetid://106036716467394",
 }
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
@@ -138,5 +145,23 @@ for name, like in { Bandage = "Person", Cans = "HandBell" } do
 		Art.Cells[name], Art.Sheet[name] = Art.Cells[like], Art.Sheet[like]
 	end
 end
+
+-- The films on the cards of the first visit (Client/Cards, Lessons.Clips): small pictures of real play in rows, shown one after the other. A picture costs nothing to upload,
+-- a video 2,000 Robux. Cell: one picture. Across: how many in a row. Frames: in all. Rate: a second. Then the sheets, in order (each at most 1024 x 1024: Roblox makes
+-- larger ones smaller). Made by tools/clip_sheet.py from a recording, the sheets are in art/ui/clips. A film that is missing here takes its card out (Lessons.cards).
+Art.Clips = {
+	Ring = { Cell = Vector2.new(144, 144), Across = 7, Frames = 20, Rate = 8, "rbxassetid://112062202027243" },
+	Mark = { Cell = Vector2.new(144, 144), Across = 7, Frames = 22, Rate = 8, "rbxassetid://90181819616271" },
+	Fill = { Cell = Vector2.new(144, 144), Across = 7, Frames = 15, Rate = 8, "rbxassetid://128115147646362" },
+	Task = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://78463515111543" },
+	Escape = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 8, "rbxassetid://130969746274510" },
+	VaultFast = { Cell = Vector2.new(256, 144), Across = 4, Frames = 18, Rate = 8, "rbxassetid://133991231273831" },
+	VaultSlow = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://105444279005941" },
+	HideIn = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 7, "rbxassetid://93776768045469" },
+	HideBreath = { Cell = Vector2.new(256, 144), Across = 4, Frames = 28, Rate = 6, "rbxassetid://78144264042512" },
+	Flare = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 6, "rbxassetid://135828424332633" },
+	Power = { Cell = Vector2.new(256, 144), Across = 4, Frames = 27, Rate = 8, "rbxassetid://101571243892265" },
+	Hunt = { Cell = Vector2.new(256, 144), Across = 4, Frames = 24, Rate = 8, "rbxassetid://128946906424524" },
+}
 
 return Art

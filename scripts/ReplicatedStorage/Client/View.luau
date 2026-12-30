@@ -35,6 +35,7 @@ function View.skipped() -- out of the film before the others, and in the Archive
 	return State:GetAttribute("Phase") == "Cutscene" and View.player:GetAttribute("Skipped") == true
 end
 
+-- View.cardsUp: the cards of the first visit are on the screen (Client/Cards): the lobby's columns make room for them
 function View.left()
 	return math.max(0, (State:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow())
 end

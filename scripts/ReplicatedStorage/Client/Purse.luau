@@ -82,7 +82,7 @@ local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size
 local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
 -- The ways into the file: a picture each, its word and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
 -- "change the keybinds for lobby menus", "add a lobby menu for robux shop as well and some other thing"; 28 Dec: a settings menu, icons on the buttons).
-local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
+local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" }, { "Help", "Help", "H", "Help" } } -- page, words, key, picture. Help is no page of the file: the cards of the first visit (Client/Cards)
 local entries = {}
 local function way(parent, e, y) -- one way in: its picture, its words, its key
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(250, 33) }, parent)
@@ -147,6 +147,13 @@ end
 local function entry(e) -- one of the four in the column: the whole width of it can be pressed
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, ENTRY) }, panel)
 	local sign = View.icon(b, e[4], 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, ENTRY / 2) })
+	if not View.Art.Cells[e[4]] then -- Help has no picture of its own yet: a question mark in a ring, in the letters of the page
+		sign.ImageTransparency = 1
+		local ring = View.frame(sign, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34) })
+		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
+		View.make("UIStroke", { Color = View.Bone, Thickness = 2.2 }, ring)
+		View.tag(ring, 25, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
+	end
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
 	local cap, setKey = View.key(b, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
@@ -824,7 +831,7 @@ local function thing(look)
 		end
 		local _, size = model:GetBoundingBox()
 		if size.Y > 0.1 then
-			return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
+			return model, CFrame.lookAt(Vector3.new(size.Y * 0.85, size.Y * 0.43, -size.Y * 1.52), Vector3.zero)
 		end
 		look = Looks.Plain
 	end
@@ -832,7 +839,7 @@ local function thing(look)
 	if pieces then
 		HandLamp.wear(pieces, look)
 		lens.Color = look.beam
-		return model, CFrame.lookAt(Vector3.new(1.45, 0.75, -1.6), Vector3.new(0, 0, 0))
+		return model, CFrame.lookAt(Vector3.new(1.75, 0.9, -2.3), Vector3.new(0, 0, -0.22)) -- all of it in the picture, with air around it: the lens is nearer and looks larger
 	end
 	cylinder(model, 1.15, 0.25, 0.2, look.body, look.metal)
 	for _, z in { -0.08, 0.12, 0.32, 0.72 } do
@@ -895,7 +902,7 @@ local function card(look, i)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
+	local own = View.Art.Sold[look.Key] -- what costs Robux shows the picture it has on Roblox, an earned monster one made the same way (Brady, 29 Dec 2026). Opened, it is the thing itself, to turn
 	if own then
 		View.image(picture, own, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
 	elseif look.Kind == "Titles" or look.Kind == "Catches" and not Shown[look.Key] then
@@ -1489,6 +1496,15 @@ function Purse.shut()
 end
 Choice.changed = Purse.draw
 local function openTo(to) -- a way in: opens the file at that page, goes to it, or shuts the file if it is the page that is open
+	if to == "Help" then -- the cards, over the lobby (Brady, 29 Dec 2026: "a button that's like help button and it lets u look thru the tutorial cards again whenever u want")
+		if not watching then
+			if open then
+				toggle(false)
+			end
+			require(script.Parent.Cards).toggle()
+		end
+		return
+	end
 	if watching and to ~= "Cases" then
 		return
 	end
@@ -1724,7 +1740,7 @@ function Purse.step()
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible and not View.volume, open and shownCard == nil
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy and not View.cardsUp, watch and not open and not lateCard.Visible and not View.volume, open and shownCard == nil
 	View.file = open -- Client/Dev takes its own button off the page
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	-- The entries at the right, the odds at the left (Brady, 28 Dec 2026). While watching, the hint is at the bottom left, clear of Roblox's chat and
