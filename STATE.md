@@ -112,6 +112,7 @@
 **The lobby explains itself** (Brady, 29 Dec): plain waiting card, offers only after the first finished round, "Inventory" instead of "Looks", one way to close a page, what is next after a round. On branch `claude/project-thread-54mlgb`, handed over for `step3`, not run in Studio. `plan/LOBBY-FIRST-MINUTES.md`.
 
 ## Not tested
+- **The free private server for the group's admins** (`Game/Staff`, branch `claude/project-thread-e6tvw7`, not in the place yet): the way there, the way back to the same one, friends by invitation. Only possible live, steps in `MESSAGES.md`, 29 Dec 23:30 ET.
 - A person playing the cryptid: with El Silbón, walking, grabbing, killing and whistling were tried by a Claude with mouse and keyboard. The older four not beyond walking.
 - A teammate saving someone with a flare, since the kills were redone.
 - How the roll, his whistles and the village sound, inside a real round.

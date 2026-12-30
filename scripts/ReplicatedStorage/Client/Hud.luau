@@ -164,6 +164,7 @@ local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDi
 local titleMark = View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1) }) -- the name of the game: Who's Hunting You Tonight? (Brady, 27 Dec)
 local titleSince -- when you came into the lobby: the name greets you and then leaves the hall to itself
 local lobby = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(620, 128))
+Hud.card = lobby -- Client/Staff hangs a tab on its upper edge
 View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1, 1), Rotation = -0.6, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), Size = UDim2.fromOffset(400, 16), TextXAlignment = Left, TextColor3 = View.InkRed })
