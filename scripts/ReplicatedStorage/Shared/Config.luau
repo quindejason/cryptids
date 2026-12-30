@@ -528,8 +528,14 @@ Config.Cryptids = {
 		-- 17 until then: his slam stops everybody near him, and of 28 bots in rounds of four one got away, of 14 in rounds of seven six
 		-- All six side by side, 29 Dec 2026 (Brady: "i think yeti is too fast considering he has a movement ability and a tracking passive plus a trracking ability",
 		-- "the skin walker shouldnt be so dam fast since he has his lunge"): whoever has more to catch or to find people with walks slower.
-		-- 23:43 ET, after 744 was played (Brady: "wendigo was reported to be TOO fast. so maybe speed up the slower guys ... but keep wendigo slow or make him even slower as well as the faster monsters"),
-		-- so they lie closer together. In brackets: until then
+		-- THE RULE since 30 Dec 2026, 00:07 ET (Brady): "top speed ... should always be at most equal to the player's top speed. Monsters without a movement ability their top speed should be 2 less than a
+		-- players top speed (not including when u get hit and get a speed boost) whiel monsters with a movement ability should be able to reach 0.5 less than a players sprinting speed, while their normal
+		-- speed should be 2 less than the players sprinting speed ... u can change depending on the map and how balacned a mosnter is by making some monsters base speed 1.5 less than a players or 3 less".
+		-- With Survivor.Sprint = 19.5: Speed 16.5 to 18, middle 17.5. Everything together (Group.Pace too): 17.5 at the most without a movement ability, 19 with one (Wendigo, Yeti, Skinwalker), never above
+		-- Sprint. Leaps, the lunge and the chain are bursts, not running. All of them at the low end, because in bot rounds hardly anybody got away from them; El Silbon higher, three of three got away.
+		-- With seven: El Silbon 17.44, the others 16.83, the Wendigo with gust and Hunger 18.5 (Fastest). With two and three Group.Pace takes 2.5 to 6 % off, so there they are up to 4 slower than a sprint
+		-- 29 Dec, 23:43 ET, after 744 was played (Brady: "wendigo was reported to be TOO fast. so maybe speed up the slower guys ... but keep wendigo slow or make him even slower as well as the faster monsters"),
+		-- so they lay closer together, in version 750, never live. In brackets: until then
 		--   El Silbon 16.3 (16.7)  counts through walls, a whistle that slows for 3 s. Nothing that carries him to anybody
 		--   Krampus   16.0 (16.2)  the chain from 34 studs, the list
 		--   Bigfoot   16.0 (15.8)  the slam stops everybody near him, hears runners
@@ -539,7 +545,7 @@ Config.Cryptids = {
 		-- Since 14:54 ET (Brady: "just drop the guys with movement abilities slightly and drop the guys with slow abilities a bit less than the movement abilities but do only slight drops",
 		-- "Make Bigfoot faster than yeti make him about 15.8 since he only has a short range slow while yeti can speed himself up", "Burrow is a bit fast drop that to 21").
 		-- 16.4 until then
-		Speed = 16, -- 15.8 was Brady's number, 29 Dec 2026, 14:54 ET, a little more since 23:43 (above). 16.2 until 12:40 (nobody of two and of four got away from him in six bot rounds), then 15.4. Too strong again: the slam first, not his speed
+		Speed = 16.5, -- the rule above. 15.8 was Brady's number, 29 Dec 2026, 14:54 ET. 16.2 until 12:40 (nobody of two and of four got away from him in six bot rounds), then 15.4. Too strong again: the slam first, not his speed
 		Group = "Small", -- Config.Group
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
@@ -579,7 +585,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Speed = 15.6, -- 16.6, then 15.6, then 15.3 for a few hours on 29 Dec 2026, see Bigfoot's
+		Speed = 16.5, -- 16.6, then 15.6, then 15.3 until 30 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
@@ -590,9 +596,10 @@ Config.Cryptids = {
 		-- Sees: he sees so many times as far as they did before
 		Ability = { Name = "Whiteout", Cooldown = 28, Blinds = 0.8, Snow = 1, Sees = 2.2, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		-- Sees: so many times further than the climbers in his own storm. With 1.33 like everywhere it blinded him nearly as much as them
+		-- Speed 19 since 30 Dec 2026, half a stud under a sprint (the rule at Bigfoot's), 21 before.
 		-- Game/Burrow. Paws: until then he can take it back. Dive: seconds until he is under. Speed and Seconds: all in all no faster than walking there
 		-- (0.86 + 5 + 0.45 seconds for 112 studs, on foot 111). Swell, Creep: so long before he bursts out the mound swells, and so fast he goes then. Near, Slow: whoever stands that close when he bursts out. Rest: until he can grab
-		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 26, Paws = 0.5, Dive = 0.86, Speed = 21, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
+		Second = { Name = "Snow Burrow", Short = "Burrow", Icon = "Burrow", Cooldown = 26, Paws = 0.5, Dive = 0.86, Speed = 19, Seconds = 5, Least = 0.5, Swell = 0.3, Creep = 12, Near = 9, Slow = 0.9, Stand = 0.45, Rest = 1, Tip = "Dive under the snow and burst out beside somebody" },
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
@@ -609,7 +616,7 @@ Config.Cryptids.ElSilbon = {
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
-	Speed = 16.3, -- 16.7 until 29 Dec 2026, 23:43 ET. 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
+	Speed = 17.1, -- 16.7 until 30 Dec 2026, see Bigfoot's. 17.44 with seven, the rule says 17.5 at the most. 16.5 until 28 Dec 2026: with bots six and seven of seven got away from him. 17 until 29 Dec, see Bigfoot's
 	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
@@ -643,9 +650,9 @@ Config.Cryptids.Wendigo = {
 	Name = "Wendigo",
 	Place = "Siding Nine, Canada",
 	Year = 1913,
-	Speed = 15.6, -- 16.2 until 29 Dec 2026, 23:43 ET ("TOO fast"). 17, then 16.6 until 29 Dec 2026, see Bigfoot's
+	Speed = 16.5, -- 16.2 until 30 Dec 2026, see Bigfoot's. "TOO fast" (29 Dec, 23:43 ET) was with Gust 1.2 and Hunger 2. 17, then 16.6 until 29 Dec 2026, see Bigfoot's
 	Group = "Small", -- Config.Group
-	Gust = 0.6, -- 1.2 until 29 Dec 2026, 23:43 ET, see Speed. So many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. In a gust he hunts, in a lull he calls. 1.8 until 29 Dec 2026: gust, Hunger and a big group
+	Gust = 0.6, -- 1.2 until 30 Dec 2026, see Speed. So many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. In a gust he hunts, in a lull he calls. 1.8 until 29 Dec 2026: gust, Hunger and a big group
 	-- together were 20.7, faster than a fresh sprint (Brady: "wendigo felt rlly fast"). Config.Fastest holds everything together now
 	Scale = 1,
 	Reach = 11, -- its arms are longer than theirs
@@ -672,7 +679,7 @@ Config.Cryptids.Krampus = {
 	Called = "Krampus",
 	Place = "Glockenau, Austria",
 	Year = 1987,
-	Speed = 16, -- 16.2 until 29 Dec 2026, 23:43 ET. 17 until 29 Dec 2026, see Bigfoot's
+	Speed = 16.5, -- 16.2 until 30 Dec 2026. 17 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
@@ -712,7 +719,7 @@ Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
-	Speed = 15.4, -- 15.1 for a few hours on 29 Dec 2026. 17, then 15.4 until 29 Dec 2026, see Bigfoot's
+	Speed = 16.5, -- 15.1 until 30 Dec 2026. 17, then 15.4 until 29 Dec 2026, see Bigfoot's
 	Scale = 1,
 	Reach = 10,
 	Wide = 1.9,
