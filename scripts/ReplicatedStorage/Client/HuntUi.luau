@@ -231,7 +231,7 @@ local function quarry(dt, on)
 		named_.Text = who.Name
 	end
 	markShown += math.clamp(want - markShown, -dt * 1.6, dt * 2.5)
-	mark.Enabled = part ~= nil and markShown > 0.02
+	mark.Enabled = part and markShown > 0.02 or false
 	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
 	local cam = workspace.CurrentCamera
 	local at = part and cam.CFrame:PointToObjectSpace(part.Position)
