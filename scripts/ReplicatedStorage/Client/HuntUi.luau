@@ -116,6 +116,7 @@ local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = U
 
 local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
 local tries = 0
+local firstTime = false -- has never played: their first hunt is the tutorial
 local played = false -- was in a real round since they came: then nothing begins by itself any more, somebody who just died wants to see what happens (30 Dec 2026)
 local count, newsAt, offered, waited, askedAt = 0, -9, false, 0, -9
 local SAID = { Catch = "Got one!", Away = "You got away!", Work = "Done!", Caught = "Caught! Try again" }
@@ -149,7 +150,7 @@ press(begin, function()
 		askedAt, tries = os.clock(), 4
 		show(false)
 		count = 0
-		remote:FireServer("Begin", side, monster)
+		remote:FireServer("Begin", side, monster, firstTime)
 	end
 end)
 
@@ -179,6 +180,7 @@ local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Si
 local eye = View.icon(mark, "Person", 30, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.62, 0), ImageColor3 = View.Ember })
 local named_ = View.loud(mark, 18, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = View.Ember })
 local unseen, markShown = 0, 0
+local SHOWS = { Find = 0.1, Strike = 0.1, Again = 6 } -- in the tutorial: after so many seconds out of sight
 -- Out of view: the same mark at the side of the screen, on the side one has to turn to (30 Dec 2026: "it should be clear where to go")
 local aside = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(92, 60), 0.8)
 aside.Name, aside.Visible = "Aside", false
@@ -201,7 +203,7 @@ local function quarry(dt, on)
 			local sees = way.Magnitude < 45 and eyeAt.LookVector:Dot(way.Unit) > 0.5 and not workspace:Raycast(eyeAt.Position, way, sightRay)
 			unseen = sees and 0 or unseen + 0.2
 		end
-		want = (View.State:GetAttribute("Lesson") == "Find" and unseen > 0.1 or unseen > 25) and 1 or 0
+		want = unseen > (SHOWS[View.State:GetAttribute("Lesson") or ""] or 25) and 1 or 0
 		mark.Adornee = part
 		named_.Text = who.Name
 	end
@@ -220,14 +222,33 @@ local function quarry(dt, on)
 	end
 end
 
--- What his two powers do: once, at the start of the first hunt
-local POWERS = { ElSilbon = { { "Cryptid.Ability", "Count your bones: whoever moves is marked" }, { "Cryptid.Second", "Whistle at them: it slows them down" } } }
-local powers = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 104), UDim2.fromOffset(560, 64), 0.75)
-powers.Visible = false
-local lines = {}
-for i = 1, 2 do
-	lines[i] = View.loud(powers, 21, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.new(1, 0, 0, 28), Text = "", TextWrapped = false })
+--[[ The first hunt is a tutorial (Brady, 30 Dec 2026, 12:52 ET: "it should act like a tutorial and on ur screen when u spawn as el silbon each ability should be explained"): one card at a time, with
+     the picture that is on its button, the key, and what it is good for. The next one comes when Game/Hunt has seen them do it (State "Lesson"). Hunts while waiting have none of this ]]
+local CARDS = {
+	ElSilbon = {
+		Ability = { 1, "Bone", "Count the bones", "Whoever moves while you count lights up, even through walls", "Cryptid.Ability" },
+		Second = { 2, "Call", "Chilling whistle", "Look at somebody and whistle: the cold makes them slow", "Cryptid.Second" },
+		Attack = { 3, "Attack", "Strike", "Swing the sack at somebody close to you", "Cryptid.Attack" },
+		Find = { nil, "Person", "Now hunt %s", "Follow the sign to them" },
+		Strike = { nil, "Attack", "Get close and strike", "The first hit hurts them", "Cryptid.Attack" },
+		Again = { nil, "Attack", "They run!", "Count to find them, whistle to slow them. The second hit catches", "Cryptid.Attack" },
+		Done = { nil, "Check", "That's how you hunt!", "In a real round everybody else is a player" },
+	},
+}
+local lesson = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 62), UDim2.fromOffset(540, 96), 0.72)
+lesson.Name, lesson.Visible = "Lesson", false
+local lessonPlate = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.22, BorderSizePixel = 0 }, lesson)
+plate(lessonPlate, 11)
+local lessonIcon = View.icon(lessonPlate, "Bone", 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0) })
+local lessonCap, setLessonKey = View.key(lessonPlate, 34, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12) })
+local lessonHead = View.say(lessonPlate, 28, { Position = UDim2.fromOffset(94, 10), Size = UDim2.new(1, -170, 0, 34), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local lessonLine = View.say(lessonPlate, 20, { Position = UDim2.fromOffset(94, 44), Size = UDim2.new(1, -106, 0, 44), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+local lessonDots = {}
+for i = 1, 3 do
+	lessonDots[i] = View.make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16 - (3 - i) * 14, 1, -10), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.Bone, BorderSizePixel = 0 }, lessonPlate)
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lessonDots[i])
 end
+local lessonNow, lessonAt, taughtAt = nil, -9, -99
 local bornAt = -99
 
 local function say(text, color)
@@ -239,7 +260,9 @@ task.spawn(function()
 		task.wait(0.1)
 	end
 	remote.OnClientEvent:Connect(function(what, o)
-		if what == "Got" then
+		if what == "Got" and o.what == "Taught" then
+			taughtAt = os.clock()
+		elseif what == "Got" then
 			count = o.n
 			say((SAID[o.what] or "") .. (o.pay and "  +" .. o.pay .. " Evidence" or ""), o.what == "Caught" and View.Ember or View.Bone)
 			if o.what ~= "Caught" then
@@ -285,18 +308,10 @@ local LINES = {
 	Breath = "Hold {Survivor.Breath}: hold your breath, so it can't hear you",
 	Away = "Something is coming. Run, climb, hide until it loses you",
 	Flare = "When it's close, use your flare: {Survivor.Stun}",
-	Find = "Somebody is out here. Their noises show you where",
-	You = "",
-	Strike = "Get close and strike: {Cryptid.Attack}",
-	Again = "One hit hurts, the second one catches",
-	Ability = "Try your power: {Cryptid.Ability}",
 }
 local WORD = { ["Survivor.Sprint"] = "Run", ["Survivor.Breath"] = "Breath", ["Survivor.Stun"] = "Flare", ["Cryptid.Attack"] = "Attack", ["Cryptid.Ability"] = "Ability" }
 local SHORT = { LeftShift = "Shift", MouseLeftButton = "left click", MouseRightButton = "right click", ButtonR2 = "R2", ButtonL2 = "L2", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", ButtonL1 = "L1", ButtonR1 = "R1", ButtonL3 = "L3" }
-local function named(path)
-	if View.touch() then
-		return "the button at the right"
-	end
+local function bound(path) -- the key it is on, for what they play with right now
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local who, what = string.match(path, "(%w+)%.(%w+)")
 	local inputs = ReplicatedStorage:FindFirstChild("Inputs")
@@ -305,18 +320,25 @@ local function named(path)
 		if b:IsA("InputBinding") and b.KeyCode ~= Enum.KeyCode.Unknown then
 			local name = b.KeyCode.Name
 			if (string.match(name, "^Button") ~= nil or string.match(name, "^DPad") ~= nil) == pad then
-				return SHORT[name] or name
+				return b.KeyCode
 			end
 		end
 	end
-	return WORD[path] or what
+	return nil
+end
+local function named(path)
+	if View.touch() then
+		return "the button at the right"
+	end
+	local code = bound(path)
+	return code and (SHORT[code.Name] or code.Name) or WORD[path] or string.match(path, "%.(%w+)")
 end
 local function teach()
 	local who = View.actors("Survivor")[1]
-	if os.clock() - bornAt < 9 and View.State:GetAttribute("Side") == "Cryptid" and who then
+	if os.clock() - bornAt < 5 and not View.State:GetAttribute("First") and View.State:GetAttribute("Side") == "Cryptid" and who then
 		return "You are " .. (Config.Cryptids[View.State:GetAttribute("Cryptid")] or { Name = "the monster" }).Name .. ". Hunt " .. who.Name
 	end
-	local text = LINES[View.State:GetAttribute("Lesson") or ""]
+	local text = View.State:GetAttribute("Side") == "Survivor" and LINES[View.State:GetAttribute("Lesson") or ""]
 	return text and string.gsub(text, "{([%w%.]+)}", named) or ""
 end
 
@@ -333,22 +355,39 @@ function HuntUi.step(dt)
 	end
 	local film = Opening.step(dt)
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
-	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
+	if inside and phase == "Hunt" and wasPhase ~= "Hunt" then
 		bornAt = now
 	end
 	wasPhase = phase
 	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
-	local list = POWERS[View.State:GetAttribute("Cryptid") or ""]
-	powers.Visible = inside and phase == "Hunt" and now - called > 15 and now - bornAt < 11 and list ~= nil and not HuntUi.open and View.State:GetAttribute("Side") == "Cryptid"
-	if powers.Visible then
-		for i, l in lines do
-			l.Text = (View.touch() and "" or "[" .. named(list[i][1]) .. "]  ") .. list[i][2]
-			l.TextTransparency = math.clamp(now - bornAt - 10, 0, 1)
+	local set = View.State:GetAttribute("First") and CARDS[View.State:GetAttribute("Cryptid") or ""]
+	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
+	local c = set and which and set[which]
+	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and not HuntUi.open and not View.menu
+	if lesson.Visible then
+		if which ~= lessonNow then
+			lessonNow, lessonAt = which, now
+			Sounds.play("Type", 0.5, 1.2)
+			local art = View.Art
+			lessonIcon.Image, lessonIcon.ImageRectOffset = art.Sheet[c[2]] or art.Icons, art.Cells[c[2]]
+			local who = View.actors("Survivor")[1]
+			lessonHead.Text, lessonLine.Text = string.gsub(c[3], "%%s", who and who.Name or "them"), c[4]
+			for i, d in lessonDots do
+				d.Visible, d.BackgroundTransparency = c[1] ~= nil, i <= (c[1] or 0) and 0 or 0.7
+			end
 		end
+		lessonCap.Visible = c[5] ~= nil and not View.touch()
+		if lessonCap.Visible then
+			setLessonKey(bound(c[5]) or Enum.KeyCode.Unknown)
+		end
+		local k = math.clamp((now - lessonAt) / 0.25, 0, 1) -- it slides in, so that a new one is noticed
+		lesson.Position = UDim2.new(0.5, 0, 0, 62 - 26 * (1 - k) ^ 2)
+	else
+		lessonNow = nil
 	end
 	wasInside = inside
 	local soon = left ~= nil and left < H.Least
-	local firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
+	firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	played = played or not View.apart and View.role() ~= nil
 	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
@@ -368,7 +407,7 @@ function HuntUi.step(dt)
 		if tries < 4 and waited > 0.4 and now - askedAt > 2.5 and not View.hunted and firstTime and not played and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
 			-- (Brady, 30 Dec 2026, 12:10 ET: "as soon as they join the game and all the stuff is loaded .. they are greeted with a cutscene"): nobody has to find a button. Back to the lobby is one press
 			tries, askedAt = tries + 1, now -- the server may still be a moment behind with "loaded"
-			remote:FireServer("Begin", H.Sides[1], H.Monsters[1])
+			remote:FireServer("Begin", H.Sides[1], H.Monsters[1], true)
 		end
 	end
 	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
@@ -378,7 +417,7 @@ function HuntUi.step(dt)
 	beginText.Text = inside and "Start again" or "Start"
 	laterText.Text = inside and "Back to lobby" or "Not now"
 	bar.Visible = inside and phase == "Hunt" and not View.menu
-	score.Text = (View.State:GetAttribute("Side") == "Cryptid" and "Caught " or "Escapes ") .. count
+	score.Text = View.State:GetAttribute("First") and "Your first hunt" or (View.State:GetAttribute("Side") == "Cryptid" and "Caught " or "Escapes ") .. count
 	clock.Text = text
 	clock.TextColor3 = left and left < 15 and View.Ember or View.Bone
 	local touch = View.touch()

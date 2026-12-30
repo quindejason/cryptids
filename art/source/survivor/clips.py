@@ -335,6 +335,14 @@ Curled = dict(_sit, long=4.4, loop=True, **{
     "chest": shiver(4.4, (-38, 0, 0), ((.5, .5, .5), (2.4, 0, 0)), 24), "head": shiver(4.4, (-62, 4, 3), ((.7, .9, .5), (2.0, 1.5, 0)), 24),
     "lhand": shiver(4.4, (.16, .82, -1.46), ((.012, .014, 0), (0, .03, 0)), 24), "rhand": shiver(4.4, (-.20, 1.06, -1.42), ((.012, -.014, 0), (0, .03, 0)), 24),
     "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
+# somebody curled up hears him (Client/Opening; Brady, 30 Dec 2026: "sitting on the ground curled up in fright when the whistle happens"): everything pulls together, the head shoots up over the
+# knees, and then nothing moves any more. Not even a breath: only so it looks like listening
+Heard = dict(_sit, long=4.2, **{
+    "hips": [(0, (0, -1.72, .24)), (.14, (0, -1.68, .26)), (.34, (0, -1.71, .31)), (4.2, (0, -1.72, .32))], "turn": [(0, (4, 0, 0)), (.30, (7, 0, 0)), (4.2, (8, 0, 0))],
+    "chest": [(0, (-38, 0, 0)), (.10, (-42, 0, 0)), (.36, (-30, 0, 0)), (.60, (-34, 0, 0)), (4.2, (-35, 0, 0))],
+    "head": [(0, (-62, 4, 3)), (.10, (-60, 3, 2)), (.34, (4, 0, 0)), (.62, (-3, 0, 0)), (4.2, (-5, 0, 0))],
+    "lhand": [(0, (.16, .82, -1.46)), (.12, (.18, .92, -1.40)), (.36, (.20, 1.30, -1.40)), (4.2, (.20, 1.32, -1.39))], "rhand": [(0, (-.20, 1.06, -1.42)), (.12, (-.22, 1.16, -1.36)), (.36, (-.24, 1.54, -1.36)), (4.2, (-.24, 1.56, -1.35))],
+    "lwrist": [(0, (0, 0, 20))], "rwrist": [(0, (0, 0, -20))]})
 Lifted = dict(STANCE, long=2.3, **{
     "lfoot": [(0, (-.36, 0, -.92)), (.55, (-.38, 0, -.92)), (.80, (-.44, .16, -.60)), (1.02, (-.50, 0, -.34), SN), (2.3, (-.50, 0, -.34))], "lsole": [(0, (0, 6, 0)), (.8, (-10, 8, 0)), (1.02, (0, 10, 0)), (2.3, (0, 10, 0))],
     "rfoot": [(0, (.34, 0, -.98)), (1.30, (.36, 0, -.98)), (1.55, (.44, .24, -.42)), (1.82, (.52, 0, .14), SN), (2.3, (.52, 0, .14))], "rsole": [(0, (0, -4, 0)), (1.3, (0, -4, 0)), (1.55, (-14, -8, 0)), (1.82, (0, -14, 0)), (2.3, (0, -14, 0))],
@@ -360,4 +368,4 @@ ALL = {k: v for k, v in dict(globals()).items() if isinstance(v, dict) and "long
 ALL.update(gaits.ALL)
 ALL["Rest"] = {"long": 1, "hips": [(0, (0, -.1, 0))]}
 SETS = {"Ways": list(gaits.ALL), "Still": ["Idle", "LookAround", "LookBehind", "Shift", "Wary", "Winded", "Low", "HurtIdle", "Fall"], "Over": ["VaultFast", "VaultMedium", "VaultSlow"],
-        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted"], "Arm": ["Throw", "Show", "PickUp"]}
+        "Hide": ["HideStand", "HideLow", "HideFlat"], "Work": ["Dig", "Fill", "Turn", "Pull", "Pump", "Slam", "Hands", "Push", "Paint", "Strike", "Shovel", "Comfort", "Steady"], "Lost": ["Curled", "Lifted", "Heard"], "Arm": ["Throw", "Show", "PickUp"]}

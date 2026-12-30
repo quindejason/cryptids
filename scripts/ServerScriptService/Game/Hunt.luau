@@ -149,6 +149,13 @@ end
 -- The first hunt teaches, one thing at a time, by doing it (Brady, 30 Dec 2026, 11:58 ET: "should be kind of like the tutorial"). Each line stays until it was done, or for LONG seconds: nobody hangs
 -- on one. As a survivor nothing hunts them until they can run, climb and hide. The words: Client/HuntUi, by the name in State "Lesson"
 local LONG = 40
+local function tried(h, name, now, after) -- done once, and so many seconds to see what it did
+	h.tried = h.tried or {}
+	if now and not h.tried[name] then
+		h.tried[name] = os.clock()
+	end
+	return h.tried[name] ~= nil and os.clock() - h.tried[name] > after
+end
 local LESSONS = {
 	Survivor = {
 		{ "Work", function(h)
@@ -174,19 +181,27 @@ local LESSONS = {
 			return h.me.flares == 0
 		end },
 	},
+	-- Brady, 30 Dec 2026, 12:52 ET: "on ur screen when u spawn as el silbon each ability should be explained". First the three things he can do, each until it was tried and its effect was seen.
+	-- She stays where she sits meanwhile, and only creeps a little while he counts, so that there is somebody to be marked. Then the hunt itself, without a clock
 	Cryptid = {
+		{ "Ability", function(h)
+			return tried(h, "count", h.me.char:GetAttribute("Counting"), 6.4)
+		end },
+		{ "Second", function(h)
+			return tried(h, "whistle", (h.me.secondAt or 0) > os.clock() + 8, 2.6)
+		end },
+		{ "Attack", function(h)
+			return tried(h, "swing", h.me.swing, 1.2)
+		end },
 		{ "Find", function(h)
-			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 30
+			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 22
 		end },
 		{ "Strike", function(h)
-			return h.bot and h.bot.char:GetAttribute("Hurt") == true
-		end },
+			return h.bot and h.bot.char:GetAttribute("Hurt") == true or h.caughtOne
+		end, "Stays" },
 		{ "Again", function(h)
 			return h.caughtOne
-		end },
-		{ "Ability", function(h)
-			return h.me.abilityAt > os.clock()
-		end },
+		end, "Stays" },
 	},
 }
 local bot
@@ -198,15 +213,27 @@ local function teach(h, dt)
 	h.step = h.step or 1
 	local l = list[h.step]
 	h.stepFor = (h.stepFor or 0) + dt
-	if l and h.stepFor > 1.5 and (l[2](h) or h.stepFor > LONG) then
+	if h.wake and h.bot then
+		local near = (h.bot.root.Position - h.me.root.Position).Magnitude
+		if h.step > 3 or near < 13 or h.bot.char:GetAttribute("Hurt") then -- now she runs. He may also just walk up to her
+			h.wake()
+		elseif h.tried and h.tried.count and not h.crept then
+			h.crept = true
+			h.creep()
+		end
+	end
+	if l and (l[2](h) and h.stepFor > 1.5 or h.stepFor > LONG and l[3] ~= "Stays") then
 		h.step, h.stepFor = h.step + 1, 0
 		l = list[h.step]
 		if l and l[3] == "Bot" and not h.bot then
 			bot(h)
 		end
-		if not l and not h.taught then
-			h.taught, h.first = true, false
+		if (h.side == "Cryptid" and h.step == 4 or not l) and not h.taught then -- his powers were shown: that is not needed twice, even if a round takes him out now
+			h.taught = true
 			require(Game.Teach).learnt(h.player, "Hunt")
+		end
+		if not l and h.side ~= "Cryptid" then
+			h.first = false
 		end
 	end
 	h.w.World.State:SetAttribute("Lesson", l and l[1] or "")
@@ -241,7 +268,7 @@ end
 
 function bot(h, at) -- another one, somewhere else. at: it sits there, and nothing begins before h.wake()
 	local w, gone = h.w, nil
-	local o = { mood = at and "sneak" or nil, skill = skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
+	local o = { mood = at and "sneak" or nil, skill = h.first and 0 or skill(h), at = h.arena.at, r = h.arena.r, inside = function(p)
 		return ((p - h.arena.at) * Vector3.new(1, 0, 1)).Magnitude < h.arena.r - 6
 	end, gone = function()
 		return h.over or gone ~= h.bot
@@ -265,10 +292,34 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 		if at then
 			h.bot.char:SetAttribute("Minded", true) -- its head is turned by the scene
 			pcall(h.bot.root.SetNetworkOwner, h.bot.root, nil)
-			w.Actors.crouch(h.bot, true)
+			h.bot.char:SetAttribute("Working", "Curled") -- on the ground, arms round the knees (Cinema/Acts/Lost, drawn in Blender)
+			h.bot.char:SetAttribute("Seated", true)
 			local b = h.bot
+			local function up()
+				if b.char:GetAttribute("Seated") then
+					b.char:SetAttribute("Seated", nil)
+					b.char:SetAttribute("Working", nil)
+					w.Actors.crouch(b, true)
+				end
+			end
+			h.creep = function() -- a few steps on her knees, away from him
+				up()
+				local from = b.root.Position
+				local away = ((from - h.me.root.Position) * Vector3.new(1, 0, 1)).Unit
+				task.spawn(function()
+					for i = 1, 40 do
+						if not h.wake or h.over or not b.alive then
+							return
+						end
+						b.hum:MoveTo(from + CFrame.Angles(0, math.sin(i / 6) * 0.9, 0):VectorToWorldSpace(away) * 13)
+						task.wait(0.15)
+					end
+					b.hum:MoveTo(b.root.Position)
+				end)
+			end
 			h.wake = function()
 				h.wake = nil
+				up()
 				task.spawn(w.Prey.run, b, h.kit, h.me, o)
 			end
 		else
@@ -351,7 +402,7 @@ local function finish(h, why)
 	w.busy = false
 end
 
-local function begin(player, side, id)
+local function begin(player, side, id, first)
 	local w = world()
 	w.busy = true
 	local State = w.World.State
@@ -408,7 +459,8 @@ local function begin(player, side, id)
 	player.ReplicationFocus = nil
 	w.Combat.chance = nil
 	work(h)
-	h.first = (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
+	h.first = first == true and (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
+	State:SetAttribute("First", h.first or nil) -- the tutorial. Every other hunt is the sandbox: no scene, no lessons
 	local stalks = h.first and side == "Cryptid" and corn(h) or nil
 	if not (h.first and side == "Survivor") then
 		if stalks then -- it looks to where it has to go
@@ -435,7 +487,7 @@ local function begin(player, side, id)
 	if h.over then
 		return
 	end
-	if h.wake then
+	if h.wake and side ~= "Cryptid" then
 		h.wake()
 	end
 	h.me.frozen, h.me.root.Anchored = false, false
@@ -477,6 +529,14 @@ local function next_(h)
 		end
 	else
 		h.caughtOne = true
+		if h.first then -- "that's how you hunt", and back to the lobby, where the cards wait
+			tell(h.player, "Got", { what = "Taught", n = 1 })
+			require(Game.Tally).hunt(h.player, 3)
+			drop(h, a, 7)
+			task.wait(4.5)
+			finish(h, "Taught")
+			return
+		end
 		pay(h, "Catch")
 		drop(h, a, 7)
 		task.wait(H.Next)
@@ -533,7 +593,7 @@ function Hunt.start(r)
 	Hunt.remote = Instance.new("RemoteEvent")
 	Hunt.remote.Name, Hunt.remote.Parent = "Hunt", ReplicatedStorage.Remotes
 	local askedAt = {}
-	Hunt.remote.OnServerEvent:Connect(function(player, what, side, id)
+	Hunt.remote.OnServerEvent:Connect(function(player, what, side, id, first)
 		if what == "Opened" then
 			local h = of[player]
 			if h and h.w.World.State:GetAttribute("Phase") == "Opening" then
@@ -558,7 +618,7 @@ function Hunt.start(r)
 				tell(player, "No", "The next round is about to begin")
 				return
 			end
-			local ok, err = xpcall(begin, debug.traceback, player, side, id)
+			local ok, err = xpcall(begin, debug.traceback, player, side, id, first)
 			if not ok then
 				warn("Hunt: " .. tostring(err))
 				if of[player] then
