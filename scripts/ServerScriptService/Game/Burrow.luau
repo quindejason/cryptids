@@ -99,8 +99,6 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		end
 		c.attackAt = math.max(c.attackAt, now + A.Rest)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
-		c.abilityAt = math.max(c.abilityAt, now + Config.Apart) -- never this and the storm right after each other
-		T.setReady(c, "AbilityReadyAt", c.abilityAt)
 		c.secondAt = now + Config.rest("Yeti", A.Cooldown, require(script.Parent.World).State:GetAttribute("Survivors"))
 		T.setReady(c, "SecondReadyAt", c.secondAt)
 		c.windup = true -- lands, and stands there for a moment

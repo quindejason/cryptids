@@ -240,8 +240,7 @@ end
 -- just try it"): After seconds without trying a task, and Unseen seconds out of his sight. Warn seconds before that one line says so ("Give them a 20s warning"), and nobody is given away without having had
 -- all of them. Then he hears and sees roughly where they are (Rough studs beside it), again every Every seconds until they try one. On = 0: off. The same for everybody, also for the last one alive
 Config.Stall = { On = 1, After = 60, Unseen = 30, Warn = 20, Every = 15, Rough = 24 }
--- One ability is never used right after the other: so many seconds are always in between
-Config.Apart = 8
+-- Using one ability never makes the other one wait (Brady, 30 Dec 2026, 14:14 ET: "does using one ability start a cooldown for the other? if so scrap that"). Until then 8 seconds in between
 -- How strong a monster is against how many, by survivors at the start (State "Survivors"), so it doesn't change when somebody dies. The same for every monster, 1 = the numbers
 -- below (Brady, 29 Dec 2026: "with 2 survivors i win too fast as the monster", "without making it too hard for them with more ppl, make sure the scaling is fair").
 -- After: times the seconds he is slow and can't strike after a hit, a kill and a blow into the air. Pace: times his speed.
@@ -263,7 +262,7 @@ function Config.group(what, survivors, id)
 	return list[math.clamp(survivors or 5, 1, #list)]
 end
 -- How long his abilities rest, by survivors at the start: Cooldown is the wait with FIVE, Group.Rest does the rest. One list for all monsters, none has its own any more.
--- Server, button and case file all ask here. Two abilities are never closer than Config.Apart.
+-- Server, button and case file all ask here.
 function Config.rest(id, seconds, survivors)
 	local list = Config.Group.Rest
 	return seconds * list[math.clamp(survivors or 5, 1, #list)]
@@ -615,10 +614,10 @@ Config.Cryptids = {
 		-- Gap (Brady, the same day at 14:31: "his scent ability is broken cuz he sees like every other foot print of ppl so he can js follow those to see the path they took, make the footprints he
 		-- can see more sparse so that he cant track someone unless he uses scent"): two prints together, and then none of theirs for Near and by chance 25 to 80 studs more along their way. And no
 		-- two pairs, whoever left them, lie closer to each other than Near + Clear: from one he never sees the next. Until then a pair stood every 18 studs
-		-- Apart: seconds between this and the slam. Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
+		-- Heard: studs, his sniffing. Cooldown was 32 while it showed everybody on the whole map
 		-- Colors: one for each survivor, for the whole round. Far apart for every kind of colour blindness too (worked out: at least 31 in Lab, where 10 is already plain to see): blue, orange, white, pink, yellow, cyan, green
 		Second = { Name = "Scent", Icon = "Boots", Cooldown = 20, Tip = "Look at a footprint and sniff: that person's way lights up, all the way to where they are now", Windup = 0.8, Seconds = 8,
-			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Apart = 8, Heard = 100, Colors = {
+			Trail = { 90, 90, 80, 70, 60 }, Near = { 55, 55, 50, 45, 40 }, Gap = { 25, 80 }, Clear = 8, Lights = 80, Hide = 24, Creep = false, Water = false, Step = 3, Nothing = 6, Heard = 100, Colors = {
 			Color3.fromRGB(108, 117, 255), Color3.fromRGB(224, 90, 22), Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 99, 153), Color3.fromRGB(250, 202, 1), Color3.fromRGB(0, 208, 251),
 			Color3.fromRGB(150, 186, 119) } },
 		Sense = "You hear anyone who runs, and any engine.",
@@ -755,7 +754,7 @@ Config.Cryptids.Krampus = {
 			Square = false }, -- true: the square that says Hit, Miss or Too far (Client/Chain). Off until DevTools/ChainBench shows that it is right: 29 Dec 2026 it said Hit twice and missed
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 15, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",

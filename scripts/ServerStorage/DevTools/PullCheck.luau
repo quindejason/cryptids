@@ -4,7 +4,7 @@
      A line for each kind: places, standing points, how many the rule of version 784 took, how many the new one takes, and what refuses the rest. ]]
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local OPEN = { Thicket = true, Stilts = true, Under = true, Truck = true, Log = true }
-local REACH = { Thicket = true, Stilts = true, Under = true, Truck = true, Jar = true, Maize = true, Well = true, Canoe = true, Hay = true } -- as in Game/Hides
+local REACH = { Thicket = true, Stilts = true, Under = true, Truck = true, Jar = true, Maize = true, Well = true, Canoe = true, Hay = true, Log = true, HuntStand = true } -- as in Game/Hides
 local NEAR = 5.5
 local params = RaycastParams.new()
 params.RespectCanCollide = true
@@ -96,9 +96,6 @@ return function(map, Pull, Between, tall, wide)
 					end
 					if (is or was) and not REACH[kind] then
 						local gap = flatLook(part:GetAttribute("Eye"))
-						if kind == "Log" and gap:Dot(dir) < 0 then
-							gap = -gap
-						end
 						if dir:Dot(gap) < 0.64 then
 							k.round += 1
 							local soles = at.Y - tall

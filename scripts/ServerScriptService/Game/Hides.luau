@@ -396,10 +396,9 @@ end
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
 local SLIDE = 3.2
 local ROUND = 26 -- studs per second on its way round the place to the gap, if it stood behind it or beside it
-local RIM = { Thicket = true, Stilts = true, Under = true, Truck = true, Jar = true, Maize = true, Well = true, Canoe = true, Hay = true } -- no walls round them, or open at the top: they come out on its side
-local function gap(h, at) -- the side they come out on otherwise. A log has two ends
-	local look = flatLook(h.part:GetAttribute("Eye"))
-	return h.kind == "Log" and look:Dot(at - h.part.Position) < 0 and -look or look
+local RIM = { Thicket = true, Stilts = true, Under = true, Truck = true, Jar = true, Maize = true, Well = true, Canoe = true, Hay = true, Log = true, HuntStand = true } -- no walls round them, or open at the top: they come out on its side
+local function gap(h) -- the side they come out on otherwise
+	return flatLook(h.part:GetAttribute("Eye"))
 end
 -- What lies over somebody in a low place, a bed or a bunk: how far out its edge is. nil: nothing over them
 local function edge(inside, near)
@@ -425,7 +424,7 @@ end
 function Hides:ways(h, c, a)
 	local here, inside = c.root.Position, a.root.CFrame
 	local off = (here - inside.Position) * Vector3.new(1, 0, 1)
-	local out = RIM[h.kind] and off.Magnitude > 0.5 and off.Unit or gap(h, here)
+	local out = RIM[h.kind] and off.Magnitude > 0.5 and off.Unit or gap(h)
 	local goal = Vector3.new(inside.X, here.Y, inside.Z) + out * Drag.Reach
 	local move = goal - here
 	if move.Magnitude > SLIDE then
@@ -491,8 +490,8 @@ function Hides:rip(h, c)
 	end
 	local here = c.root.Position
 	local off, goes = (here - h.part.Position) * Vector3.new(1, 0, 1), nil
-	if not RIM[h.kind] and off.Magnitude > 0.5 and off.Unit:Dot(gap(h, here)) < 0.64 then -- from behind: round to the gap first, or they came out through the wall
-		goes = Pull.round(h.part, here, gap(h, here), function(from, to)
+	if not RIM[h.kind] and off.Magnitude > 0.5 and off.Unit:Dot(gap(h)) < 0.64 then -- from behind: round to the gap first, or they came out through the wall
+		goes = Pull.round(h.part, here, gap(h), function(from, to)
 			return stands(c, from, to)
 		end)
 	end

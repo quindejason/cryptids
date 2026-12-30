@@ -838,7 +838,7 @@ function Hud.step(dt)
 	local again = two and cooldown(char, "SecondReadyAt") or 0
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
 	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and (two and two.Name ~= "Scent" or View.print ~= nil), wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (takes and View.touch() or under or (View.trail or 0) > os.clock() or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
-	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = counts and 0 or ability, on = counts and View.touch(), icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0 and not (hunting and (char:GetAttribute("Hunger") == "On" or char:GetAttribute("Burrow"))), wait = counts and 0 or ability, on = counts and View.touch(), icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

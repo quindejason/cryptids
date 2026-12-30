@@ -12,7 +12,7 @@ local CHEST, LOW = 1.5, 2.2 -- over the middle of its body, over its soles
 
 -- These stand by themselves and are put together out of large pieces round the box: their walls belong to them, up to so many studs beyond it. Everything else stands in rooms, and there a
 -- piece that is larger than it is the wall of the house
-local SHELL = { Latrine = 5, Snow = 5, Stall = 5, HuntStand = 5, Cart = 5, Boat = 5, Canoe = 5, Bus = 5, Luggage = 5, HayMan = 5, Sleigh = 5, Tent = 6, Log = 8, Tree = 8, Truck = 8, Tower = 5, Hut = 5, OreCart = 5, BeeHouse = 5 }
+local SHELL = { Latrine = 5, Snow = 5, Stall = 5, HuntStand = 5, Cart = 5, Boat = 5, Canoe = 5, Bus = 5, Luggage = 5, HayMan = 5, Sleigh = 5, Tent = 6, Log = 9.5, Tree = 8, Truck = 8, Tower = 5, Hut = 5, OreCart = 5, BeeHouse = 5 }
 local FARTHEST = 2.6 -- from the box to where such a wall is met
 local function over(d, part) -- how far it sticks out beyond the box, to the side
 	local most, half = 0, part.Size / 2
@@ -82,11 +82,11 @@ function Pull.reaches(part, at, feet, near, params)
 	return true
 end
 
-local ROOM, TURN = 2.8, 30 -- studs beside it, and degrees from point to point
-local function ring(part, dir) -- there: as far out as the box goes on that side, and ROOM
+local ROOM, TURN = { 2.8, 4.6, 6.4 }, 30 -- studs beside it (some have thick walls round their box), and degrees from point to point
+local function ring(part, dir, room) -- there: as far out as the box goes on that side, and ROOM
 	local l, half = part.CFrame:VectorToObjectSpace(dir), part.Size / 2
 	local s = math.min(half.X / math.max(math.abs(l.X), 1e-3), half.Z / math.max(math.abs(l.Z), 1e-3))
-	return part.Position * FLAT + dir * (s + ROOM)
+	return part.Position * FLAT + dir * (s + room)
 end
 function Pull.round(part, at, gap, can)
 	local from = (at - part.Position) * FLAT
@@ -95,19 +95,21 @@ function Pull.round(part, at, gap, can)
 	end
 	from = from.Unit
 	local angle = math.deg(math.atan2(from.Z * gap.X - from.X * gap.Z, from:Dot(gap))) -- turns from into gap
-	for _, all in { angle, angle - math.sign(angle == 0 and 1 or angle) * 360 } do
-		local n = math.max(1, math.ceil(math.abs(all) / TURN))
-		local way, last = {}, at
-		for i = 1, n do
-			local p = ring(part, CFrame.Angles(0, math.rad(all * i / n), 0) * from)
-			last = can(last, Vector3.new(p.X, last.Y, p.Z))
-			if not last then
-				break
+	for _, room in ROOM do
+		for _, all in { angle, angle - math.sign(angle == 0 and 1 or angle) * 360 } do
+			local n = math.max(1, math.ceil(math.abs(all) / TURN))
+			local way, last = {}, at
+			for i = 1, n do
+				local p = ring(part, CFrame.Angles(0, math.rad(all * i / n), 0) * from, room)
+				last = can(last, Vector3.new(p.X, last.Y, p.Z))
+				if not last then
+					break
+				end
+				table.insert(way, last)
 			end
-			table.insert(way, last)
-		end
-		if last then
-			return way
+			if last then
+				return way
+			end
 		end
 	end
 	return nil
