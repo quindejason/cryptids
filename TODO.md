@@ -94,3 +94,4 @@
 - [x] Rebuild the roll as a horror scene (23 Dec 2026). Untested: its new sound mix.
 - [x] Describe the game (quindejason, 23 Dec 2026): see Decided in `GAME_GUIDE.md`
 - [x] Set up this repo so every Claude can find its way around (23 Dec 2026)
+- [ ] **Before Loch Ness is played again:** its 89 hiding places have no attribute `In` (all six playable maps have it on every one, checked 29 Dec 2026). `Hides:hears` falls back to the middle of the place since 29 Dec, so nothing breaks, but breath is then heard from the middle and not from where the body lies. Give them `In` the way `CinemaBuilders/MoreHides` does. (speed and review thread, 29 Dec 2026)
