@@ -79,7 +79,7 @@ local function server(o)
 			end
 		end
 	end
-	local Market = { PromptProductPurchaseFinished = signal() }
+	local Market = { PromptProductPurchaseFinished = signal(), PromptGamePassPurchaseFinished = signal() }
 	function Market:PromptProductPurchase(p, id)
 		table.insert(S.prompts, { p = p, id = id })
 	end
@@ -118,7 +118,7 @@ local function server(o)
 	end, BindToClose = function() end }
 	local loaded = {
 		Config = { Pay = { Money = "Evidence", First = 100, Step = 50, Most = 500, Level = 25 }, Cryptids = { Wendigo = {}, Bigfoot = {}, Krampus = {}, Yeti = {}, ElSilbon = {}, Double = {} } },
-		Actors = { list = {} }, Tally = { did = function() end, shop = function() end }, Boards = { start = function() end, set = function() end }, Hall = { start = function() end },
+		Actors = { list = {}, byPlayer = function() end }, Tally = { did = function() end, shop = function() end }, Boards = { start = function() end, set = function() end }, Hall = { start = function() end },
 	}
 	local function req(n)
 		if loaded[n] == nil then
@@ -140,6 +140,9 @@ local function server(o)
 				for _, pack in loaded.Looks.Packs do
 					id += 1
 					pack.Id = id
+					for many, less in pack.Less do
+						less.Id = pack.Id * 10 + many
+					end
 				end
 			end
 		end
@@ -159,10 +162,20 @@ local function server(o)
 		pass(1)
 		return p
 	end
+	function S.leave(p)
+		table.remove(mine, table.find(mine, p))
+		p.Parent = nil
+		Players.PlayerRemoving.fire(p)
+		pass(30)
+	end
 	function S.press(p, ...)
 		pass(1)
 		remote.OnServerEvent.fire(p, ...)
 		pass(3)
+	end
+	function S.finished(p, id)
+		Market.PromptProductPurchaseFinished.fire(p.UserId, id, true)
+		pass(1)
 	end
 	function S.pay(p, id, purchase) -- what Roblox does
 		local is
@@ -251,6 +264,94 @@ do -- Robux
 	S.press(p, "Wear", "Ghost")
 	check("one look for each monster", S.sent[p].skins.Wendigo == "Ember" and S.sent[p].skins.Bigfoot == "Ghost")
 end
+do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
+	local function sets(of) -- every way to have some of it
+		local out = {}
+		for bits = 0, 2 ^ #of - 1 do
+			local owns = {}
+			for i, k in of do
+				owns[k] = bit32.btest(bits, 2 ^ (i - 1)) or nil
+			end
+			table.insert(out, owns)
+		end
+		return out
+	end
+	for _, live in { true, false } do
+		for key in L.Packs do
+			for _, owns in sets(L.Packs[key].Of) do
+				local d = { User_3 = { purse = 0, owns = table.clone(owns) } }
+				local T = server({ disk = d })
+				local q = T.join(3)
+				pass(20)
+				local pack = T.Looks.Packs[key]
+				local gone, worth = T.Looks.missing(pack, owns), T.Looks.worth(pack, owns)
+				T.press(q, "Robux", key, live and pack.Less[#gone] and pack.Less[#gone].Id or pack.Id)
+				local got = T.prompts[1]
+				local what = key .. " missing " .. #gone .. (live and "" or ", cheaper ones not on sale")
+				if #gone < 2 then
+					check("the last one, or nothing, isn't sold as a pack", got == nil, what)
+				elseif live then
+					local one = #gone == #pack.Of and pack or pack.Less[#gone]
+					check("the product for what is missing", got and got.id == one.Id, what)
+					check("cheaper than one by one, and than having less of it", one.Robux < worth and (one == pack or one.Robux < (pack.Less[#gone + 1] or pack).Robux), what)
+				else
+					check("before the switch-over: the whole pack, only while it is cheaper", (got ~= nil) == (worth > pack.Robux) and (not got or got.id == pack.Id), what)
+				end
+				if got then
+					T.pay(q, got.id, "pack")
+					pass(3)
+					local r, all = T.Save.get(q), true
+					for _, k in pack.Of do
+						all = all and r.owns[k]
+					end
+					local less = not live and pack.Less[#gone] -- paid the whole price while the cheaper one isn't on sale: the difference comes back as Evidence
+					check("then all of it is theirs, and Evidence only for what was paid too much", all and r.purse == (less and (pack.Robux - less.Robux) * 5 or 0), what)
+				end
+			end
+		end
+	end
+	local function buyer(owns)
+		local T = server({ disk = { User_3 = { purse = 0, owns = owns or {} } } })
+		local q = T.join(3)
+		pass(20)
+		return T, q, T.Looks.Packs.Cast, function()
+			local r, n = T.Save.get(q), 0
+			for _, k in T.Looks.Packs.Cast.Of do
+				n += r.owns[k] and 1 or 0
+			end
+			return n, r.purse
+		end
+	end
+	local T, q, cast, now = buyer()
+	T.press(q, "Robux", "Cast", cast.Less[2].Id)
+	check("nor does the shop open it for somebody who misses more", T.prompts[1].id == cast.Id)
+	T.pay(q, cast.Less[2].Id, "cheat")
+	check("the product for two gives two, whoever opened its window", now() == 2, now())
+	T, q, cast, now = buyer()
+	T.press(q, "Robux", "Cast")
+	T.pay(q, T.Looks.get("Ember").Id, "single")
+	T.pay(q, cast.Id, "whole")
+	local n, back = now()
+	check("one bought in between: all six, and the difference back", n == 6 and back == (799 - 669) * 5, back)
+	T.pay(q, cast.Id, "again")
+	n, back = now()
+	check("the whole pack twice: everything back", back == (799 - 669) * 5 + 799 * 5, back)
+	T, q, cast, now = buyer({ Ember = true, Ghost = true, Coal = true, BlackIce = true })
+	T.pay(q, T.Looks.get("Straw").Id, "s")
+	T.pay(q, cast.Less[2].Id, "two")
+	n, back = now()
+	check("two paid, one was missing", n == 6 and back == (269 - 199) * 5, back)
+	-- Paid, and Roblox's word is still on its way: a second press opens nothing for the same thing
+	T, q, cast = buyer()
+	T.finished(q, T.Looks.get("Ember").Id)
+	T.press(q, "Robux", "Ember")
+	check("no second window for what was just paid", #T.prompts == 0)
+	T.press(q, "Robux", "Cast", cast.Less[5].Id)
+	check("and the pack already counts it", #T.prompts == 1 and T.prompts[1].id == cast.Less[5].Id)
+	pass(30)
+	T.press(q, "Robux", "Ember")
+	check("if nothing came of it, it can be bought again", #T.prompts == 2)
+end
 do -- the next server
 	local T = server({ disk = disk })
 	local q = T.join(1)
@@ -264,6 +365,82 @@ do -- the next server
 	end
 	T.Purse.dress({ player = q, role = "Cryptid", char = body }, "Wendigo")
 	check("the monster wears it, and what happens at the end", body.worn == "Ember" and body.at.Catch == "Crows")
+end
+do -- a developer borrows every look (Game/Dev), and nothing of it is theirs
+	local d = { User_5 = { purse = 400, owns = { Ranger = true, Night = true }, light = "Ranger", skins = { Title = "Night" } } }
+	local T = server({ disk = d })
+	local q, other = T.join(5), T.join(6)
+	pass(20)
+	local function body()
+		return { at = {}, SetAttribute = function(b, k, v)
+			b.at[k] = v
+		end }
+	end
+	local function same(what)
+		local r, s = T.Save.get(q), T.sent[q]
+		local n = 0
+		for _ in r.owns do
+			n += 1
+		end
+		check("nothing owned, paid or put on for good: " .. what, n == 2 and r.purse == 400 and r.light == "Ranger" and r.skins.Title == "Night" and r.skins.Wendigo == nil and r.skins.Catch == nil)
+		check("the shop shows what is really theirs: " .. what, not s.owns.Ember and s.light == "Ranger" and s.purse == 400)
+	end
+	local worn
+	T.Looks.wear = function(_, key)
+		worn = key
+	end
+	local function night(who, role, id)
+		local b = body()
+		worn = nil
+		T.Purse.dress({ player = who, role = role, char = b }, id)
+		return b.at
+	end
+	local all = 0
+	for _, look in T.Looks.list do
+		check("every look can be borrowed", T.Purse.try(q, look.Key), look.Key)
+		all += 1
+		if look.For then
+			check("the coat in a round", T.Purse.look(q, look.For) == look.Key and night(q, "Cryptid", look.For) and worn == look.Key, look.Key)
+		elseif look.Kind == "Lights" then
+			check("the light in a round", night(q, "Survivor", "Yeti").Lamp == look.Key, look.Key)
+		elseif look.Kind == "Catches" then
+			check("what happens at a catch", night(q, "Cryptid", "Yeti").Catch == look.Key, look.Key)
+		else
+			check("the title in the lobby", q.at.Title == look.Name, look.Key)
+		end
+	end
+	check("all 35", all == 35, all)
+	same("borrowed")
+	check("one of each kind at a time", #string.split(q.at.DevLooks, " ") == 9, q.at.DevLooks)
+	check("nobody else gets any", T.Purse.look(other, "Wendigo") == nil and night(other, "Survivor", "Yeti").Lamp == nil and other.at.DevLooks == nil)
+	T.press(other, "Look", "Ember")
+	T.press(other, "Try", "Ember")
+	check("a screen can't ask the shop for it", T.Purse.look(other, "Wendigo") == nil)
+	check("no such look, nor the townspeople's lantern", not T.Purse.try(q, "Town") and not T.Purse.try(q, "nonsense") and not T.Purse.try(q, 5))
+	T.Purse.try(q, "Drowned")
+	check("pressed again: off", T.Purse.look(q, "Double") == nil)
+	T.press(q, "Robux", "Ember")
+	check("what is borrowed can still be bought", #T.prompts == 1 and T.prompts[1].id == T.Looks.get("Ember").Id)
+	T.Purse.try(q, nil)
+	check("back to their own", q.at.DevLooks == "" and night(q, "Survivor", "Yeti").Lamp == "Ranger" and q.at.Title == "Night shift" and T.Purse.look(q, "Wendigo") == nil)
+	same("given back")
+	T.Purse.try(q, "Frozen")
+	T.Purse.try(q, "Crows")
+	T.Purse.try(q, "Signal")
+	T.pay(q, T.Looks.get("Ember").Id, "try1")
+	pass(3)
+	check("really bought while borrowing: theirs, and on", T.Save.get(q).owns.Ember and T.Purse.look(q, "Wendigo") == "Ember")
+	check("the other things stay borrowed", night(q, "Cryptid", "Yeti").Catch == "Crows" and T.Save.get(q).skins.Catch == nil)
+	T.press(q, "Wear", "", "Light")
+	check("their own choice counts at once", night(q, "Survivor", "Yeti").Lamp == nil)
+	T.press(q, "Buy", "Pages")
+	check("paid with Evidence as always", T.Save.get(q).purse == 50 and night(q, "Cryptid", "Yeti").Catch == "Pages")
+	T.Purse.try(q, "Moths2")
+	T.leave(q)
+	local U = server({ disk = d })
+	local again = U.join(5)
+	pass(20)
+	check("gone after leaving, what was bought is there", U.Save.get(again).owns.Ember and not U.Save.get(again).owns.Moths2 and U.Save.get(again).skins.Catch == "Pages" and U.Purse.look(again, "Wendigo") == "Ember")
 end
 do -- each product by its own id, for somebody who has nothing yet: exactly what it says, and nothing else
 	local n = 0

@@ -88,7 +88,7 @@ local function server(o)
 		DataStoreService = { GetDataStore = function()
 			return { UpdateAsync = function() end }
 		end },
-		ReplicatedStorage = { State = State, Shared = { Config = "Config" } },
+		ReplicatedStorage = { State = State, Shared = { Config = "Config", Balance = "Balance" } },
 	}
 	local Actors = { list = {} }
 	function Actors.byPlayer(p)
@@ -125,7 +125,7 @@ local function server(o)
 		return { Name = k }
 	end })
 	local Tally = SOURCE(g, { Parent = { Actors = "Actors" } }, function(n)
-		return ({ Config = { Order = {} }, Actors = Actors })[n]
+		return ({ Config = { Order = {} }, Balance = { tried = function() return false end }, Actors = Actors })[n]
 	end, task_, { clock = function()
 		return clock
 	end }, { AnalyticsCustomFieldKeys = field }, function(...)
