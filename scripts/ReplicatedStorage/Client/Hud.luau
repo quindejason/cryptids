@@ -53,7 +53,7 @@ local steps = {}
 for i = 1, 4 do
 	steps[i] = View.frame(head, { Size = UDim2.fromOffset(26, 4), LayoutOrder = i + 1, BackgroundTransparency = 0 })
 end
-local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 30), LayoutOrder = 2, TextXAlignment = Right, TextYAlignment = Top })
+local goal = View.say(inner, 24, { Size = UDim2.fromOffset(452, 30), LayoutOrder = 2, TextXAlignment = Right, TextYAlignment = Top })
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
 list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 -- What is counted is a tally, stroke by stroke as in a notebook: pale while it is open, full once it is done. (They were small outlined
@@ -740,10 +740,10 @@ function Hud.step(dt)
 			goalAt = os.clock()
 			task.spawn(function() -- AutomaticSize sometimes kept one line for a text of two, and the second was cut off
 				local ask = Instance.new("GetTextBoundsParams")
-				ask.Text, ask.Font, ask.Size, ask.Width = text, goal.FontFace, 24, 436
+				ask.Text, ask.Font, ask.Size, ask.Width = text, goal.FontFace, 24, 450
 				local ok, size = pcall(TextService.GetTextBoundsAsync, TextService, ask)
 				if goal.Text == text then
-					goal.Size = UDim2.fromOffset(440, ok and math.ceil(size.Y) + 2 or #text > 40 and 58 or 30)
+					goal.Size = UDim2.fromOffset(452, ok and math.ceil(size.Y) + 2 or #text > 40 and 58 or 30)
 				end
 			end)
 		end
