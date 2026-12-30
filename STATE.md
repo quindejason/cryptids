@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**Bots: the hunt while you wait (branch `hunt`, not live) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
+
 **Live: version 759, since 30 Dec, between 01:27 and 01:45 ET. Scripts: `dd6f03f8`, `main` has them too. All six monsters are in the draw.** What comes next and how to install a change: "CARRY ON HERE" in [`method/builds/step-three.md`](method/builds/step-three.md).
 - **SAVED, READY: version 779, "Good to publish: 34, hiding rule and monster sounds"** (30 Dec, 12:45 ET; scripts `65bbc242`, branch `next33`). It replaces 778, which never went live. Way back: 759. **To finish:** in the Studio window with the shared place File > Publish to Roblox (never Publish As), then the version list must say `published: true` for the newest one, then merge `next33` into `main` and `step3`. **Until then nobody touches the shared window.** What it adds to 759, besides all of 778:
   - Hearing as in 778; steps and tasks 1.2 times as far for the monster on the Wendigo's and Bigfoot's maps (`Noise.Maps`). The last tasks: heard from two full sprints away (312 studs, `Config.final`), 15 % shorter.
