@@ -256,7 +256,7 @@ end
 function Odds.step(covered, dt) -- covered: a page is open (Client/Purse, Client/Menu)
 	local phase = View.phase()
 	local lobby = now ~= nil and (phase == "Waiting" or phase == "Countdown")
-	panel.Visible = lobby and not covered
+	panel.Visible = lobby and not covered and not View.ending
 	rows.Visible = View.Config.Fresh.Offers or View.fresh == false -- first the chance alone, then what changes it
 	dusk.Visible = panel.Visible
 	if now then

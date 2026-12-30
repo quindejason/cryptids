@@ -1798,7 +1798,7 @@ function Purse.step()
 	local now = os.clock()
 	local dt = math.min(now - hallAt, 0.1)
 	hallAt = now
-	if View.apart then -- in a hunt of their own (Client/Worlds): nothing of the hall
+	if View.apart or View.ending then -- in a hunt of their own (Client/Worlds), or what comes after the first one still runs (Client/Ending): nothing of the hall
 		panel.Visible, peek.Visible, lateCard.Visible, sheet.Visible = false, false, false, false
 		context.Enabled, Purse.open = false, false
 		Hall.step(dt, true) -- quiet: what it offered a moment ago ("Join the group") goes, and its key with it

@@ -19,7 +19,7 @@ local Config = View.Config
 
 local Ending = { on = false }
 local V3 = Vector3.new
-local AT = V3(-160, -420, 0) -- far under the lobby
+local AT = V3(0, -40, 30) -- right under the lobby. Far away from it everything stayed black: Studio showed that light needs about two seconds after a jump of the camera, there and back (30 Dec 2026)
 local WHO = { { "Wendigo", 1.5, 0.78 }, { "Krampus", 2.4, 0.66 }, { "Bigfoot", 3.15, 0.54 }, { "Double", 3.75, 0.46 } } -- who, when, how long. Only those who are in the game right now
 local TITLE, LOBBY, LONG = 4.65, 5.9, 7.6 -- the name hits; the lobby comes up behind it; over
 local gui = View.screen("Ending", 70, true)
@@ -63,10 +63,10 @@ local function wall(size, at)
 end
 local function build()
 	room = View.make("Folder", { Name = "Ending" }, workspace)
-	for _, s in { 1, -1 } do -- a black box, open nowhere: the night above must not shine in
-		wall(V3(120, 60, 2), AT + V3(0, 20, 60 * s))
-		wall(V3(2, 60, 120), AT + V3(60 * s, 20, 0))
-		wall(V3(120, 2, 120), AT + V3(0, 20 + 30 * s, 0))
+	for _, s in { 1, -1 } do -- a black box, open nowhere: the lobby above must not shine in
+		wall(V3(84, 32, 2), AT + V3(0, 3, 6 + 20 * s))
+		wall(V3(2, 32, 42), AT + V3(41 * s, 3, 6))
+		wall(V3(84, 2, 42), AT + V3(0, 3 + 15 * s, 6))
 	end
 	for i, w in list() do
 		local b = Looks.body(w[1])
@@ -77,7 +77,7 @@ local function build()
 			end
 			b.PrimaryPart.Anchored = true
 			b:SetAttribute("Pose", w[1] == "Double" and "Wait" or "Still")
-			local at = AT + V3((i - 2.5) * 26, 0, 0)
+			local at = AT + V3((i - 2.5) * 17, 0, 0)
 			b:PivotTo(CFrame.lookAt(at, at + V3(i % 2 == 0 and 0.35 or -0.35, 0, 1)))
 			b.Parent = room
 			local mid, size = b:GetBoundingBox()
@@ -110,7 +110,7 @@ function Ending.start()
 	if Ending.on then
 		return
 	end
-	Ending.on, Ending.skip = true, false
+	Ending.on, Ending.skip, View.ending = true, false, true -- View.ending: what belongs to the lobby waits (Client/Purse, Odds, Hud)
 	t, shown, titled, land = 0, nil, false, nil
 	local ok = pcall(build)
 	if not ok then -- never without a way back
@@ -122,7 +122,7 @@ function Ending.stop()
 	if not Ending.on then
 		return
 	end
-	Ending.on, t = false, nil
+	Ending.on, t, View.ending = false, nil, false
 	clear()
 	Eyes.shot = nil
 	logo.Visible = false
