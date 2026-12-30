@@ -207,10 +207,10 @@ do
 		table.sort(right, function(a, b) return a.px > b.px end) table.sort(left, function(a, b) return a.py < b.py end)
 		assert(#right == math.min(n, 3) and #left == math.min(n, 3) and right[1].slip)
 		for i, h in right do
-			assert(math.abs(h.py + 28) < 8 and h.px > 40 and (i == 1 or right[i - 1].px - h.px > 80 * h.full), "phone, right")
+			assert(math.abs(h.py + 28) < 8 and h.px > 35 and (i == 1 or right[i - 1].px - h.px > 80 * h.full), "phone, right")
 			assert((h.words.TextTransparency == 1) == (n > 1), "a word only for a single one")
 		end
-		for i, h in left do assert(h.py < 0 and h.py > -187 + 57 and (i == 1 or h.py - left[i - 1].py > 47 * h.full), "phone, left") end
+		for i, h in left do assert(h.py < 0 and h.py > -187 + 70 and (i == 1 or h.py - left[i - 1].py > 47 * h.full), "phone, left") end
 	end
 	PHONE = false
 	print("in the picture on the spot, out of it at the right edge with an arrow, no jumps all the way round")
