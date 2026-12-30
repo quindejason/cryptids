@@ -181,10 +181,11 @@ Config.Noise = {
 	-- lets make it every 3s", "the constant hearing is bad and too easy to track ppl with it"; until then a circle at every foot and a sign that went along). Every: seconds from one turn to the next, for each
 	-- person and each place. Most: so many at a time, feet and work together, the nearest ("can hear multiple things at once which isnt necessary"). In between there is no sound either. Whom he sees has the same turns (Brady, 03:53 ET, Client/Cues.due, Client/Noises)
 	Every = 2.5, Most = 2, -- 3 until 30 Dec 2026, 02:34 ET (Brady: "okay lets do 2.5 then lowk")
-	-- In the open, times Ear: running 75 studs (38 in version 753), walking 45. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
+	-- In the open, times Ear, since 30 Dec 2026, 03:55 ET (Brady, in widths of a house of El Silbon's village, 19 studs: "drop running to 3, walking to 1.5 running with no stamina tk 2"): running 58 studs, without
+	-- breath 38, walking 29. Before that 75, 56, 45, and 38 for running in version 753. Both are sliders, and a number saved there no longer counts when it changes here. Rough: how far beside the spot, as below but little. Tired: so much of the range for whoever
 	-- runs without breath (Survivor.Jog). Creeping: only right beside him
-	Run = { "Running", 94, Tired = 0.75, Rough = 0.08 },
-	Walk = { "Walking", 56, Rough = 0.08 },
+	Run = { "Running", 72, Tired = 0.66, Rough = 0.08 },
+	Walk = { "Walking", 36, Rough = 0.08 },
 	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
 	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
 	Breath = { "Breathing", 16 },

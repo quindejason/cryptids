@@ -2999,3 +2999,9 @@ Brady, 03:53 ET: "if he can see them there should stil be an icon so that if he 
 - **On Sallow Fork** only survivors have signs, the townspeople have none, so signs tell the Skinwalker who is a survivor in the crowd, now also while it looks at them.
 - **Files:** `Client/Cues`, `Client/Noises`, a comment in `Shared/Config`. No number changed.
 - **Checked outside Studio:** `hearing_test` (seen, a glimpse, turns, at most two). Not tested in Studio.
+
+### 2026-12-30 03:56 ET, Brady's Claude (thread "tasks and hiding"): running and walking are heard less far
+Brady, 03:55 ET, counted in houses of El Silbón's village (19 studs wide): "drop running to 3, walking to 1.5 running with no stamina tk 2".
+- **In the open, with "Hears" at 0.8:** running 58 studs (was 75), out of breath 38 (56), walking 29 (45). `Config.Noise.Run` 72, `Tired` 0.66, `Walk` 36.
+- **F2:** "Running is heard from" and "Walking is heard from" say 72 and 36 now ("times that" 0.8). A number saved there before no longer counts.
+- **Checked outside Studio:** `hearing_test`, `balance_test`. Not tested in Studio.
