@@ -197,7 +197,7 @@ function Ending.step(dt)
 				local last = i == #cast
 				Sounds.play("Flashlight", 0.7, 0.62)
 				Sounds.play("LowHit", last and 0.95 or 0.55, last and 0.8 or 0.94 + 0.05 * i)
-				if last or i == 1 then
+				if (last or i == 1) and c.id ~= "ElSilbon" then -- his roar is the whistle, and that was the one over the cages. No whistle in here
 					Sounds.play(c.id .. "Roar", 0.3)
 				end
 			end
