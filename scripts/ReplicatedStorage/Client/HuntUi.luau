@@ -184,7 +184,6 @@ local aside = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45),
 aside.Name, aside.Visible = "Aside", false
 local asideEye = View.icon(aside, "Person", 30, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), ImageColor3 = View.Ember })
 local asideWay = View.loud(aside, 18, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 24), Text = "", TextColor3 = View.Ember, TextWrapped = false })
-local turnBy = 0
 local sightRay = RaycastParams.new()
 sightRay.FilterType = Enum.RaycastFilterType.Exclude
 local looked = 0
@@ -210,9 +209,6 @@ local function quarry(dt, on)
 	mark.Enabled = part ~= nil and markShown > 0.02
 	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
 	local cam = workspace.CurrentCamera
-	if part and os.clock() < turnBy then -- the scene has moved the lens: he comes to looking at the stalks where it sits
-		View.turnTo = (part.Position - cam.CFrame.Position) * Vector3.new(1, 0, 1) -- Client/Eyes does it: here, after Cinema/Hands, it would not last
-	end
 	local at = part and cam.CFrame:PointToObjectSpace(part.Position)
 	local _, seen = cam:WorldToViewportPoint(part and part.Position or Vector3.zero)
 	aside.Visible = mark.Enabled and not seen
@@ -339,7 +335,6 @@ function HuntUi.step(dt)
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
 	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
 		bornAt = now
-		turnBy = wasPhase == "Opening" and now + 0.35 or 0
 	end
 	wasPhase = phase
 	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")

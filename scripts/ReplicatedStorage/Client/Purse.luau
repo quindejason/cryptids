@@ -1741,6 +1741,7 @@ function Purse.step()
 	if View.apart then -- in a hunt of their own (Client/Worlds): nothing of the hall
 		panel.Visible, peek.Visible, lateCard.Visible, sheet.Visible = false, false, false, false
 		context.Enabled, Purse.open = false, false
+		Hall.step(dt, true) -- quiet: what it offered a moment ago ("Join the group") goes, and its key with it
 		return
 	end
 	local late = mine ~= nil and View.round() and View.role() == nil -- came while a round ran: not in it

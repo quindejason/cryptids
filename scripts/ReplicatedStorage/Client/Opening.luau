@@ -33,11 +33,6 @@ end
 local function set(body, head)
 	local look, params = body.PrimaryPart.CFrame.LookVector * V3(1, 0, 1), RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { body, View.char() }
-	for _, p in workspace:GetPartBoundsInRadius(head.Position, 14) do
-		if p.Name == "MaizeRow" then -- see part
-			params:AddToFilter(p)
-		end
-	end
 	local best, score
 	for _, a in { 35, -35, 20, -20, 55, -55, 75, -75, 100, -100 } do
 		local way = CFrame.Angles(0, math.rad(a), 0):VectorToWorldSpace(look)
@@ -58,15 +53,27 @@ local function part(shut) -- the stalks between the lens and them stay away on t
 	if not shut then
 		return
 	end
-	local params = OverlapParams.new()
-	params.MaxParts = 200
 	local head, eye = shut.head, shut.head + shut.way * (shut.far + 0.5)
-	for _, p in workspace:GetPartBoundsInBox(CFrame.lookAt((head + eye) / 2, eye), V3(2.4, 3, (eye - head).Magnitude), params) do
-		if p.Name == "MaizeRow" then
-			p.LocalTransparencyModifier = 1
-			table.insert(cut, p)
+	for _, p in shut.rows do
+		for i = 0, 6 do
+			local at = p.CFrame:PointToObjectSpace(head:Lerp(eye, i / 6))
+			if math.abs(at.X) < p.Size.X / 2 + 0.7 and math.abs(at.Z) < p.Size.Z / 2 + 0.7 then
+				p.LocalTransparencyModifier = 1
+				table.insert(cut, p)
+				break
+			end
 		end
 	end
+end
+
+local function rows(head) -- no query finds the maize (CanQuery is off), so it is looked for by hand
+	local out, map = {}, workspace:FindFirstChild("ActiveMap")
+	for _, p in map and map:GetDescendants() or {} do
+		if p.Name == "MaizeRow" and p:IsA("BasePart") and (p.Position - head).Magnitude < 20 then
+			table.insert(out, p)
+		end
+	end
+	return out
 end
 
 local function stop(skipped)
@@ -100,7 +107,7 @@ function Opening.step(dt)
 				stop(true)
 				return 1
 			end
-			part({ head = head.Position, way = shot.way, far = shot.far })
+			part({ rows = rows(head.Position), head = head.Position, way = shot.way, far = shot.far })
 			lamp = View.make("Part", { Name = "Moon", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.new(head.Position + shot.way * 3 + shot.way:Cross(V3(0, 1, 0)) * 3.5 + V3(0, 3.5, 0)) }, workspace)
 			View.make("PointLight", { Color = Color3.fromRGB(176, 196, 232), Brightness = 1.5, Range = 15, Shadows = false }, lamp)
 			breath = Sounds.at("Pant", head, 0.5, 60, 1.05)
@@ -108,6 +115,12 @@ function Opening.step(dt)
 		return 1
 	end
 	if not (head and shot) or done then
+		-- In the dark the lens already goes where his eyes will be, turned to the stalks: the camera carries on from there. Turned later it springs back, on a phone within one frame
+		local me = View.char() and View.char().PrimaryPart
+		local way = me and body and body.PrimaryPart and (body.PrimaryPart.Position - me.Position) * V3(1, 0, 1)
+		if way and way.Magnitude > 1 then
+			Eyes.shot = CFrame.lookAlong(me.Position + V3(0, 1.5, 0), way)
+		end
 		return 1
 	end
 	t += dt

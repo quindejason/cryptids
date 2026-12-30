@@ -302,12 +302,6 @@ function Eyes.step(dt)
 			end
 		elseif alive then
 			setMode("Cryptid")
-			if View.turnTo and not Eyes.shot then -- after the scene of the first hunt (Client/HuntUi)
-				if View.turnTo.Magnitude > 1 then
-					camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, View.turnTo)
-				end
-				View.turnTo = nil
-			end
 			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
 			-- In a kill the server has put it in its place (Combat.startKill). Its body must not follow the mouse then: the whole
 			-- picture turned with it, and at the end the one it had caught lay beside it (Brady, 26 Dec).
