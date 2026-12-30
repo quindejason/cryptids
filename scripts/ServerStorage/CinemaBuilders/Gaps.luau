@@ -5,17 +5,22 @@
          require(ServerStorage.CinemaBuilders.Gaps:Clone())(workspace.Maps.ElSilbon)         -- some minutes: start it with task.spawn. A second time it finds only what it left
          require(ServerStorage.CinemaBuilders.Gaps:Clone())(workspace.Maps.ElSilbon, true)   -- only says what it would do (it puts everything back)
 
-     1. A loose thing (a tree, a rock, a crate, a stack; never a house, a task, a chest, a hiding place or what stands on one) goes up to MOVE studs aside, the shortest way
+     1. A loose thing (a tree, a rock, a crate, a stack; never a house, a task, a chest, a hiding place or what stands on one) goes up to 5 studs aside, the shortest way
         after which no gap is left round it. It keeps its height above the ground, and touches nothing it hasn't touched before.
-     2. Can't it go anywhere, something that is on the map already (PLUG) is put into the gap, so that everybody sees it is shut. Never an unseen wall.
-     3. What is left is named.
+     2. In a room full of things a small one (OUT) goes. It is kept in ServerStorage.Backup_2026-12-30_Gaps.
+     3. Can't it go anywhere, something that is on the map already (PLUG) is put into the gap, so that everybody sees it is shut. Never an unseen wall.
+     4. What is left is named.
      Each thing it moved has the attribute GapMoved (from where), each it put there GapPlug: a second run takes the plugs away first. ]]
 local ServerStorage = game:GetService("ServerStorage")
 local Finder = require(ServerStorage.DevTools.Gaps:Clone())
 local V3, UP, FLAT = Vector3.new, Vector3.yAxis, Vector3.new(1, 0, 1)
-local MOVE, LOOSE = 5, 9 -- so far at most; a loose thing's solid part is no wider
+local LOOSE, SET, TREE = 20, 20, 45 -- a loose thing's solid part is no wider, a table with its chairs, a tree with its branches
+local FAR = { 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 }
 local NEAR = 3.5 -- so much room stays round tasks, chests, hiding places and starts
-local FIXED = { "Limbs", "Bridge", "Train", "Tower", "Sign", "Line", "Border", "Fence", "Wall", "Dock", "Pier", "Boat", "Lorry", "Truck", "Bus", "Den", "Mine", "Track", "Rail", "Topple", "Tunnel" }
+local OUT = { "Chair", "Stool", "Sacks", "Trunk", "Crate", "Jars", "JarBig", "Saddle", "WaterStand", "Baggage", "Basket", "Barrel", "Bucket", "SchoolDesk" } -- a room does without
+local FIXED = { "Limbs", "Border", "Roof", "Floor", "Bridge", "Fence", "Wall", "Track", "Rails", "Lorry", "Truck", "Topple", "Tunnel", "Post", "Stair", "Step", "Ladder", "Hearth", "Stove", "Chimney", "Oven", "Pipe" }
+local STAY = { ElSilbon = { "Plaza" }, Bigfoot = { "Bunkhouse1" }, Double = { "SupperShed", "Fair" }, Krampus = { "Workshop" } } -- the films play there, on these very chairs
+local SOFT = { Banana = true }
 local PLUG = { "Boulder", "Rock", "LogStack", "WoodPile", "Barrel", "CrateStack", "Crate", "Sacks", "Hay", "Stump" }
 
 return function(map, dry)
@@ -32,6 +37,19 @@ return function(map, dry)
 			d:Destroy()
 		end
 	end
+	-- The leaves of a banana had bodies as thin as a finger, which nobody sees and which held people. A leaf gives way
+	local leaves = {}
+	for _, p in map.Scenery:FindFirstChild("Limbs") and map.Scenery.Limbs:GetChildren() or {} do
+		local of = p:IsA("BasePart") and p.CanCollide and Finder.tree(p, map)
+		if of and SOFT[of.Name] then
+			p.CanCollide = false
+			table.insert(leaves, p)
+		end
+	end
+	local ok, spots = pcall(function()
+		return require(ServerStorage.CinemaBuilders.FilmSpots:Clone())
+	end)
+	local films = ok and spots[map.Name] or {}
 	local things, guard = {}, {}
 	for _, p in map:GetDescendants() do
 		if p:IsA("BasePart") then
@@ -65,6 +83,12 @@ return function(map, dry)
 		return lo, hi
 	end
 	local function guarded(lo, hi, near) -- something players use stands there
+		for _, k in near >= NEAR and films or {} do
+			local p = centre + V3(k[1], 0, k[2])
+			if p.X > lo.X - 2 and p.X < hi.X + 2 and p.Z > lo.Z - 2 and p.Z < hi.Z + 2 then
+				return true
+			end
+		end
 		for _, p in guard do
 			local d = (p.Position - (lo + hi) / 2) * FLAT
 			local s = (hi - lo) / 2
@@ -74,19 +98,46 @@ return function(map, dry)
 		end
 		return false
 	end
+	local function room(lo, hi) -- how far the nearest thing somebody uses is, NEAR at most
+		local best = NEAR
+		local m, s = (lo + hi) / 2, (hi - lo) / 2
+		for _, p in guard do
+			local d = p.Position - m
+			if p.Position.Y > lo.Y - 6 and p.Position.Y < hi.Y + 4 then
+				best = math.min(best, math.max(math.abs(d.X) - s.X, math.abs(d.Z) - s.Z))
+			end
+		end
+		return best
+	end
 	local function loose(t)
-		if not t or #t.solid == 0 or #t.parts > 40 or not t.key:find("%.Scenery%.") then
+		if not t or #t.solid == 0 or #t.parts > 40 or not t.key:find("%.Scenery[%.#]") then
 			return false
 		end
 		if t.loose == nil then
 			t.loose = true
 			for _, w in FIXED do
-				if t.key:find(w) or t.solid[1].Name:find(w) or t.parts[1].Name:find(w) then
-					t.loose = false
+				for _, p in t.parts do
+					if p.Name:find(w) or p.Parent.Name == w or #p.Name > 3 and p.Parent ~= map.Scenery and p.Parent.Name:find(p.Name, 1, true) == 1 then -- a house carries the name of its folder
+						t.loose = false
+					end
 				end
 			end
 			local lo, hi = bounds(t.solid)
-			if hi.X - lo.X > LOOSE or hi.Z - lo.Z > LOOSE or guarded(lo, hi, 0.5) then
+			for _, p in t.parts do
+				t.seat = t.seat or p.Name == "Chair" or p.Name == "Stool"
+				t.set = t.set or p.Name:find("Table") ~= nil or p.Name:find("Desk") ~= nil
+			end
+			local most = hi.Y - lo.Y > 14 and TREE or t.set and t.seat and SET or LOOSE
+			for _, name in STAY[map.Name] or {} do
+				t.loose = t.loose and t.at.Name ~= name
+			end
+			for _, k in films do -- somebody stands or sits there in a film
+				local p = centre + V3(k[1], 0, k[2])
+				if p.X > lo.X - 2.5 and p.X < hi.X + 2.5 and p.Z > lo.Z - 2.5 and p.Z < hi.Z + 2.5 then
+					t.loose = false
+				end
+			end
+			if hi.X - lo.X > most or hi.Z - lo.Z > most or most ~= TREE and guarded(lo, hi, 0.5) then
 				t.loose = false
 			end
 		end
@@ -96,11 +147,36 @@ return function(map, dry)
 	local q = Finder.rays(map)
 	local over = OverlapParams.new()
 	over.FilterType, over.FilterDescendantsInstances, over.RespectCanCollide = Enum.RaycastFilterType.Include, { map }, true
+	local function company(t) -- what stands on it or is a part of it without saying so: plates, a candle, the crown of a tree
+		if t.with then
+			return t.with
+		end
+		t.with = {}
+		local lo, hi = bounds(t.parts)
+		local tall = hi.Y - lo.Y > 14
+		for _, o in things do
+			if o ~= t and #o.parts < 12 and o.at == t.at then
+				local a, b = bounds(o.parts)
+				local m = (a + b) / 2
+				local on = not tall and a.Y > lo.Y + 0.3 and a.Y < hi.Y + 0.4 and m.X > lo.X and m.X < hi.X and m.Z > lo.Z and m.Z < hi.Z and (b - a).Magnitude < (hi - lo).Magnitude
+				local crown = tall and not o.parts[1]:GetAttribute("Unit") and ((m - (lo + hi) / 2) * FLAT).Magnitude < 1.5 and #o.solid == 0
+				if on or crown then
+					for _, p in o.parts do
+						table.insert(t.with, p)
+					end
+				end
+			end
+		end
+		return t.with
+	end
 	local function touches(t)
 		local out = {}
 		for _, p in t.solid do
 			for _, other in workspace:GetPartsInPart(p, over) do
-				if not table.find(t.parts, other) then
+				if p.Name:find("Boulder") and other.Name:find("Boulder") or other:FindFirstAncestor("Border") then
+					continue -- two rocks may lean on each other, a tree may stand in the unseen edge
+				end
+				if not table.find(t.parts, other) and not table.find(company(t), other) then
 					out[other] = true
 				end
 			end
@@ -111,6 +187,19 @@ return function(map, dry)
 		for _, p in t.parts do
 			p.CFrame += by
 		end
+		for _, p in company(t) do
+			p.CFrame += by
+		end
+	end
+	local function walled(t, mid, by) -- a wall between here and there
+		local f = RaycastParams.new()
+		f.FilterDescendantsInstances, f.RespectCanCollide, f.IgnoreWater = t.parts, true, true
+		for _, h in { 1, 3 } do
+			if workspace:Raycast(mid + UP * h, by * FLAT, f) then
+				return true
+			end
+		end
+		return false
 	end
 	local function around(t) -- gaps this thing is one side of
 		local lo, hi = bounds(t.solid)
@@ -149,15 +238,17 @@ return function(map, dry)
 			return a:Dot(away) > b:Dot(away)
 		end)
 		local had = around(t)
-		for far = 0.5, MOVE, 0.5 do
+		local best, fewest = nil, had -- not all of them, but fewer
+		local free = room(lo, hi)
+		for _, far in FAR do
 			for _, d in dirs do
 				rest()
 				local by = d * far
-				if guarded(lo + by, hi + by, NEAR) then
+				if room(lo + by, hi + by) < free - 0.01 or guarded(lo + by, hi + by, 0.5) then -- no nearer to it than it is
 					continue
 				end
 				local h, on = floor(t, lo + by, hi + by)
-				if not h or math.abs(h - h0) > 1.5 or on.Name ~= on0.Name then
+				if not h or math.abs(h - h0) > 1.5 or on.Name ~= on0.Name or walled(t, (mid * FLAT) + UP * h0, by) then
 					continue
 				end
 				by += UP * (h - h0)
@@ -169,13 +260,20 @@ return function(map, dry)
 						break
 					end
 				end
-				if ok and around(t) == 0 then
-					return by, had
+				local n = ok and around(t)
+				if n == 0 then
+					return by
 				end
 				shift(t, -by)
+				if n and n < fewest then
+					best, fewest = by, n
+				end
 			end
 		end
-		return nil
+		if best then
+			shift(t, best)
+		end
+		return best
 	end
 
 	local plugs -- the kinds there are, tallest first
@@ -208,6 +306,14 @@ return function(map, dry)
 	local function shut(g)
 		if not plugs then
 			kinds()
+		end
+		if workspace:Raycast(g.at + UP * 6, UP * 60, q) then -- in a house nobody heaps up sacks between a table and a chair
+			return nil
+		end
+		for _, key in { g.a, g.b } do
+			if things[key] and (things[key].parts[1].Name:find("Chair") or things[key].parts[1].Name:find("Table")) then
+				return nil
+			end
 		end
 		for _, k in plugs do
 			if k.wide < g.wide * 0.9 or k.wide > g.wide + 4 then
@@ -256,61 +362,131 @@ return function(map, dry)
 		return nil
 	end
 
-	Finder.run(map)
-	local todo = table.clone(Finder.found)
-	local moved, closed, left, undo = {}, {}, {}, {}
-	local function say(g)
-		local p = g.at - centre
-		return string.format("%.1f at %d, %d (%s | %s)", g.wide, p.X, p.Z, Finder.short(g.a), Finder.short(g.b))
-	end
-	for _, g in todo do
-		rest()
-		local now = Finder.scan(map, V3(g.at.X - 3, g.at.Y - 3, g.at.Z - 3), V3(g.at.X + 3, g.at.Y + 9, g.at.Z + 3), q)
-		local there
-		for _, s in now do
-			if s.a == g.a and s.b == g.b or s.a == g.b and s.b == g.a then
-				there = s
-			end
+	local keep -- what goes is kept
+	local function out(t)
+		if not loose(t) or t.set or t.key:find("SightBreaks") or t.key:find("Yards") then
+			return nil
 		end
-		if not there then
-			continue -- went with one before
-		end
-		local a, b = things[g.a], things[g.b]
-		local by, who
-		for _, t in { a, b } do
-			by = t and aside(t, g)
-			if by then
-				who = t
-				break
-			end
-		end
-		if by then
-			table.insert(undo, function()
-				shift(who, -by)
-			end)
-			if not dry then
-				for _, p in who.parts do
-					p:SetAttribute("GapMoved", (p:GetAttribute("GapMoved") or V3(0, 0, 0)) + by)
+		local name
+		for _, p in t.parts do
+			for _, w in OUT do
+				if p.Name:find(w) then
+					name = p.Name
 				end
 			end
-			table.insert(moved, string.format("%.1f studs: %s", by.Magnitude, say(g)))
-			continue
 		end
-		local name, f = shut(g)
-		if name then
-			table.insert(closed, name .. ": " .. say(g))
-			table.insert(undo, function()
-				f:Destroy()
-			end)
-		else
-			table.insert(left, say(g))
+		if not name then
+			return nil
+		end
+		if not keep then
+			keep = ServerStorage:FindFirstChild("Backup_2026-12-30_Gaps") or Instance.new("Folder")
+			keep.Name, keep.Parent = "Backup_2026-12-30_Gaps", ServerStorage
+		end
+		local f = Instance.new("Folder")
+		f.Name = map.Name .. "_" .. name
+		f.Parent = keep
+		local was = {}
+		for _, list in { t.parts, company(t) } do
+			for _, p in list do
+				was[p] = p.Parent
+				p.Parent = f
+			end
+		end
+		t.solid = {}
+		return name, function()
+			for p, at in was do
+				p.Parent = at
+			end
+			f:Destroy()
 		end
 	end
+
+	Finder.run(map)
+	local count = #Finder.found
+	local moved, closed, gone, left, undo = {}, {}, {}, {}, {}
+	local function called(key)
+		local t = things[key]
+		for _, p in t and t.parts or {} do
+			if p.Name ~= "Solid" and p.Name ~= "Flame" and p.Name ~= "Limb" then
+				return Finder.short(key) .. " " .. p.Name
+			end
+		end
+		return Finder.short(key)
+	end
+	local function say(g)
+		local p = g.at - centre
+		return string.format("%.1f at %d, %d (%s | %s)", g.wide, p.X, p.Z, called(g.a), called(g.b))
+	end
+	local function stands(g) -- still there after what came before it?
+		for _, s in Finder.scan(map, V3(g.at.X - 3, g.at.Y - 3, g.at.Z - 3), V3(g.at.X + 3, g.at.Y + 9, g.at.Z + 3), q) do
+			if s.a == g.a and s.b == g.b or s.a == g.b and s.b == g.a then
+				return true
+			end
+		end
+		return false
+	end
+	for pass = 1, 4 do -- 1 and 2: aside. 3: what a room does without goes, or the gap is filled. 4: once more aside, there is more room now
+		if pass > 1 then
+			Finder.run(map)
+		end
+		for _, g in table.clone(Finder.found) do
+			rest()
+			if not stands(g) then
+				continue
+			end
+			local pair = { things[g.a], things[g.b] }
+			local done = false
+			if pass ~= 3 then
+				for _, t in pair do
+					local by = aside(t, g)
+					if by then
+						done = true
+						table.insert(undo, function()
+							shift(t, -by)
+						end)
+						if not dry then
+							for _, p in t.parts do
+								p:SetAttribute("GapMoved", (p:GetAttribute("GapMoved") or V3(0, 0, 0)) + by)
+							end
+						end
+						table.insert(moved, string.format("%.1f studs: %s", by.Magnitude, say(g)))
+						break
+					end
+				end
+			else
+				for _, t in pair do
+					local text = say(g)
+					local name, back = out(t)
+					if name then
+						done = true
+						table.insert(undo, back)
+						table.insert(gone, name .. ": " .. text)
+						break
+					end
+				end
+				if not done then
+					local name, f = shut(g)
+					if name then
+						table.insert(closed, name .. ": " .. say(g))
+						table.insert(undo, function()
+							f:Destroy()
+						end)
+					end
+				end
+			end
+		end
+	end
+	Finder.run(map)
+	for _, g in Finder.found do
+		table.insert(left, say(g))
+	end
 	if dry then
+		for _, p in leaves do
+			p.CanCollide = true
+		end
 		for i = #undo, 1, -1 do
 			undo[i]()
 		end
 	end
-	local after = dry and "" or Finder.run(map)
-	return string.format("Gaps %s%s: %d found. Moved %d, closed %d, left %d\nMOVED\n%s\nCLOSED\n%s\nLEFT\n%s\n%s", map.Name, dry and " (dry)" or "", #todo, #moved, #closed, #left, table.concat(moved, "\n"), table.concat(closed, "\n"), table.concat(left, "\n"), after:match("^[^\n]*") or "")
+	return string.format("Gaps %s%s: %d leaves without a body, then %d found. Moved %d, taken out %d, closed %d, left %d\nMOVED\n%s\nOUT\n%s\nCLOSED\n%s\nLEFT\n%s", map.Name, dry and " (dry)" or "", #leaves, count, #moved, #gone, #closed, #left, table.concat(moved, "\n"), table.concat(gone, "\n"), table.concat(closed, "\n"), table.concat(left, "\n"))
 end

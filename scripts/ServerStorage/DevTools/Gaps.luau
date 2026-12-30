@@ -6,11 +6,11 @@
          G.run(workspace.Maps.ElSilbon)     -- half a minute to two minutes. Text, and G.found = { { at, wide, a, b, feet } }, the narrowest first
 
      Everywhere a foot can stand it looks to both sides, in eight directions and at three heights of a body, by real collision. A gap: something solid on both sides, facing each other,
-     from TIGHT to WIDE apart. Wider: a survivor (2 wide) and every monster (2.2 to 2.4, Config.Girth) walk through with half a stud to spare on each side. Tighter: nobody tries.
+     from TIGHT to WIDE apart. Wider: a survivor (2 wide) and every monster (2.2 to 2.4, Config.Girth) walk through with room to spare. Tighter: half a body, nobody tries.
      Left out: two parts of one thing (a door, a window, the legs of a table), and what has no ground in the middle.
      CinemaBuilders/Gaps opens or closes what this finds. ]]
 local V3, UP, FLAT = Vector3.new, Vector3.yAxis, Vector3.new(1, 0, 1)
-local G = { found = {}, TIGHT = 0.7, WIDE = 3.4 }
+local G = { found = {}, TIGHT = 1.2, WIDE = 3 }
 local STEP = 1
 local HIGH = { 2, 3.2, 4.6 } -- over the ground. Lower is stepped over (Config.Hop)
 local WAYS = {}
@@ -27,10 +27,79 @@ local function rest()
 end
 
 -- The thing a part belongs to: one key for a tree with its solid box, a table with its legs, a whole house
+local trees, whose = {}, setmetatable({}, { __mode = "k" }) -- map -> its trees; a branch -> its tree
+function G.tree(limb, map)
+	if not trees[map] then
+		trees[map] = {}
+		for _, d in map.Scenery:GetDescendants() do
+			if d:IsA("MeshPart") and d.CanCollide and d.Size.Y > 7 and d.Parent.Name ~= "Limbs" then
+				table.insert(trees[map], d)
+			end
+		end
+	end
+	local best, far
+	for _, d in trees[map] do
+		local n = ((d.Position - limb.Position) * FLAT).Magnitude
+		if n < 14 and (not far or n < far) then
+			best, far = d, n
+		end
+	end
+	return best
+end
+
+-- A chair belongs to the table it stands at: a table with its chairs is one thing, and nobody takes the space between them for a way
+local sets = {} -- map -> key of a chair -> key of its table
+local function seats(map)
+	if sets[map] then
+		return sets[map]
+	end
+	local out, of = {}, {} -- of: folder -> { chairs, tables }
+	for _, p in map.Scenery:GetDescendants() do
+		local n = p:IsA("BasePart") and p:GetAttribute("Unit")
+		local chair = n and (p.Name == "Chair" or p.Name == "Stool")
+		if chair or n and (p.Name:find("Table") or p.Name:find("Desk") and p.Name ~= "SchoolDesk") then
+			local f = of[p.Parent] or { {}, {} }
+			of[p.Parent] = f
+			table.insert(f[chair and 1 or 2], p)
+		end
+	end
+	for _, f in of do
+		for _, c in f[1] do
+			local best, far
+			for _, t in f[2] do
+				local d = t.CFrame:PointToObjectSpace(c.Position)
+				local e = Vector3.new(math.max(0, math.abs(d.X) - t.Size.X / 2), 0, math.max(0, math.abs(d.Z) - t.Size.Z / 2)).Magnitude
+				if math.abs(d.Y) < 6 and e < 3.2 and (not far or e < far) then
+					best, far = t, e
+				end
+			end
+			if best then
+				out[c.Parent:GetFullName() .. "#" .. c:GetAttribute("Unit")] = best.Parent:GetFullName() .. "#" .. best:GetAttribute("Unit")
+			end
+		end
+	end
+	sets[map] = out
+	return out
+end
+
 function G.key(p, map)
 	local at = p.Parent
+	if at.Name == "Limbs" then
+		whose[p] = whose[p] or G.tree(p, map) or p
+		if whose[p] ~= p then
+			return G.key(whose[p], map)
+		end
+	end
+	local props = map:FindFirstChild("Props")
+	if props and p:IsDescendantOf(props) then
+		while p.Parent ~= props do
+			p = p.Parent
+		end
+		return p:GetFullName(), p
+	end
 	if p:GetAttribute("Unit") then
-		return at:GetFullName() .. "#" .. p:GetAttribute("Unit"), at
+		local key = at:GetFullName() .. "#" .. p:GetAttribute("Unit")
+		return seats(map)[key] or key, at
 	end
 	if at:IsA("Model") and at ~= map then
 		return at:GetFullName(), at
