@@ -96,16 +96,19 @@ local screens = {} -- what plays now: { { window, word, films = { { clip, sheets
 local function sheetOf(clip)
 	return math.max(1, math.floor(1024 / clip.Cell.Y)) * clip.Across -- pictures on one sheet
 end
+local function pictureOf(clip, t) -- counted from the first one of its first sheet
+	return (clip.From or 0) + math.min(clip.Frames - 1, math.floor(t * clip.Rate))
+end
 local function show(s)
 	local f = s.films[s.at]
 	local clip, each = f.clip, sheetOf(f.clip)
-	local n = math.min(clip.Frames - 1, math.floor(s.t * clip.Rate))
+	local n = pictureOf(clip, s.t)
 	local on, i = n // each + 1, n % each
 	-- Every sheet stays visible, the one that plays lies on top: a picture that was never visible is only unpacked when it appears, and the window was black for half a second
 	for k, image in f.sheets do
 		image.ZIndex = k == on and 2 or 1
 	end
-	f.sheets[on].ImageRectOffset = Vector2.new(i % clip.Across * clip.Cell.X, i // clip.Across * clip.Cell.Y)
+	f.sheets[on].ImageRectOffset = Vector2.new((i % clip.Across + 0.5) * clip.Cell.X - f.size.X / 2, i // clip.Across * clip.Cell.Y)
 	for k, other in s.films do
 		other.fit.ZIndex = k == s.at and 2 or 1
 	end
@@ -149,11 +152,11 @@ local function play(info, box)
 		end
 		for _, one in films do
 			local clip = Art.Clips[one[1]]
-			local f = { clip = clip, sheets = {}, word = one[2] }
+			local f = { clip = clip, sheets = {}, word = one[2], size = clip.Cell * (1 - (clip.Cut or 0) / clip.Cell.Y) }
 			f.fit = View.frame(glass, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
 			View.make("UIAspectRatioConstraint", { AspectRatio = clip.Cell.X / clip.Cell.Y }, f.fit)
 			for k, id in ipairs(clip) do
-				f.sheets[k] = View.image(f.fit, id, { Size = UDim2.fromScale(1, 1), ImageRectSize = clip.Cell })
+				f.sheets[k] = View.image(f.fit, id, { Size = UDim2.fromScale(1, 1), ImageRectSize = f.size })
 			end
 			table.insert(s.films, f)
 		end
@@ -164,7 +167,7 @@ end
 local function roll(dt)
 	for _, s in screens do
 		local f = s.films[s.at]
-		local on = math.min(f.clip.Frames - 1, math.floor((s.t + dt) * f.clip.Rate)) // sheetOf(f.clip) + 1
+		local on = pictureOf(f.clip, s.t + dt) // sheetOf(f.clip) + 1
 		if f.sheets[on].IsLoaded or (s.wait or 0) > 4 then
 			s.t += dt
 		else -- it waits on the picture it has until the next sheet is here, so a slow connection never shows an empty window
