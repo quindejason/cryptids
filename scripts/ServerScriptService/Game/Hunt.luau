@@ -104,6 +104,7 @@ local function addSurvivor(h, char, player, cf)
 	local a = h.w.Actors.add(char, "Survivor", player, player and player.DisplayName or char.Name)
 	char:SetAttribute("World", h.w.name)
 	h.w.Avatars.night(char)
+	require(Game.Purse).dress(a, h.id) -- the light they chose. The hunt's own Purse is SILENT, so it is the real one
 	round.place(a, cf)
 	return a
 end
@@ -118,6 +119,7 @@ local function addMonster(h, player, cf)
 	body.Parent = workspace
 	local a = h.w.Actors.add(body, "Cryptid", player, player and player.DisplayName or "Bot")
 	a.scale = body:GetScale()
+	require(Game.Purse).dress(a, h.id) -- the colours of their look (Looks.body only has those with a body of their own), and what happens at a catch
 	round.place(a, cf)
 	return a
 end

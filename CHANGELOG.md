@@ -3231,3 +3231,6 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 
 ### 2026-12-30 17:06 ET | bradyf81's Claude (pull-out) | LIVE: version 793 (= 791, "Good to publish: 39")
 Brady, 17:03 ET: "Publish 791". Published from the shared Studio window, the version list says `published: true` for 793. 792 and 793 look like Team Create's own saves while test switches were set and removed after 791; before publishing all 269 scripts the game runs were compared with `survivor-hunt` 066400fe: equal but for a comment in `Game/Stuck` that is only in the repo. `main` has these scripts now. Way back: 786. **Open:** older servers need a restart (Brady), nobody has looked at it in a live server yet.
+
+### 2026-12-30 17:14 ET | bradyf81's Claude (shop) | Branch `hunt-looks`: everything one wears shows in a bot hunt too
+Brady, 30 Dec, 17:10 ET: "Do cosmetics work In bot hunts?" Until now only in part: six monster looks showed (those with a body of their own), the coloured ones, the lights and the effects at a catch didn't, because a hunt has its own, silent `Purse`. `Game/Hunt` now asks the real `Purse.dress` for both sides, as `Game/Round` does. On top of `survivor-hunt` at `7f7fa538`. **Read from the code, not run in Studio.** To see: F2, "Cosmetics", press "Dry season" and "A murder of crows", then a hunt as El Silbón and one kill.
