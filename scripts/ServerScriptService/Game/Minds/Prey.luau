@@ -1,5 +1,6 @@
 --[[ The survivor a player hunts while they wait (plan/BOT-HUNT.md). It works, looks over its shoulder, runs, climbs, hides and holds its breath, and makes mistakes like somebody who is afraid.
        Prey.run(actor, kit, monster, { skill = 0 to 1, inside = function(place), at = middle, r = how far from it, gone = function() })
+       more: mood = the one it begins in, hides = false: it never goes into a hiding place (Brady: when bots fill up real rounds). It knows nothing of Game/Hunt: kit is any round's
      It thinks ten times a second and is always in one of these moods (actor.mood, for tests):
        calm    goes to a piece of work and does it, looks round now and then
        wary    heard or half saw something: stands still, looks there, then goes on, sneaks off or hides
@@ -105,7 +106,7 @@ function Prey.run(a, kit, c, o)
 				add(down.Position + Vector3.new(0, 1, 0))
 			end
 		end
-		for _, h in kit.hides.all do
+		for _, h in o.hides ~= false and kit.hides.all or {} do
 			if not h.who then
 				add(h.part:GetAttribute("Out").Position + Vector3.new(0, 1, 0), h)
 			end

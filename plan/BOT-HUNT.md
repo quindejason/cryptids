@@ -15,3 +15,22 @@ Old `Game/Bots` stay as they are for the test rounds.
 
 ## A sandbox, not a match
 Brady, 30 Dec 2026, 11:53 ET: *"make sure they don't make it too hard, it should feel like a fun sandbox type area to test out monsters and not frustrating or too difficult for new players"*. So: no clock but the next round's, no losing screen. Caught somebody: another one is out there a moment later. Got caught: straight back in. Another monster or the other side at any time. The bots feel real and make generous mistakes. Difficulty rises gently with what one has done in this visit, and if in doubt not at all.
+
+## State of the work (30 Dec 2026, about 12:30 ET), for whoever carries on
+Branch `hunt`, based on `next33`. Not in the shared place, not live. **First release (coordinator, usage is short): the player is El Silbón against a survivor bot.** Playing the survivor and the other four monsters are written but untested: `Config.HuntWait.Sides` and `.Monsters` switch them on.
+
+**Tried in Studio, in a test copy, one player:** a first visit starts by itself after loading (scene in the corn, whistle, black, powers and name on screen, mark on the survivor); the button and its card; a hunt next to a running bot round (bodies and map of the other world lose role and name on this screen, and get them back after); the pull-out 3 s before a round; the tutorial cards after the hunt; about three minutes of bot against bot without one stuck moment or script error.
+**Not tried:** two real players in two hunts at once, a controller, a real phone, streaming on a weak phone.
+
+**Brady's rules for it:** a sandbox, never too hard. The first hunt teaches; the cards come after it, in the lobby. A real round always comes first, and says so. The opening scene is short and makes you want to play.
+
+| File | What |
+|---|---|
+| `Game/Hunt` | One hunt a player: begin, lessons, catch, next survivor, pull-out |
+| `Game/World`, `Game/Quiet`, `Game/Arena` | A clone of the Game modules for each hunt with its own State; what those may not reach; the piece of map |
+| `Game/Minds` | The bots: `Legs` walks, `Senses` sees and hears, `Prey` the survivor, `Stalker` the monster |
+| `Client/Worlds`, `Client/HuntUi`, `Client/Opening` | Which world this screen shows, buttons and lines, the scene |
+
+**Tests:** attributes on `ServerScriptService.Game` in a copy: `TestHold` keeps the lobby waiting, `HuntSelf` lets the other mind play the player's body, so two bots play each other. `Mood` and `Dbg` on the bodies say what they think (Studio only). A copy made from somebody else's test place may still carry `TestWatch` or others: look first.
+
+**Next, asked for by Brady (30 Dec 2026):** the survivor bot fills real rounds up to 5 when too few people are there. `Prey.run` only needs an actor, a kit and the monster, and takes `hides = false` (never hide in a real round).

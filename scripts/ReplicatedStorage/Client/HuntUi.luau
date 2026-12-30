@@ -4,7 +4,6 @@
        in the hunt     one line at the top: what one has done, and when the next real round comes. N (or the line itself) opens the card again
      The first hunts say what to do, one line at a time, and each line goes as soon as it was done. ]]
 local GuiService = game:GetService("GuiService")
-local PromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -317,10 +316,6 @@ function HuntUi.step(dt)
 		show(false)
 	end
 	local film = Opening.step(dt)
-	local prompts = not (inside and phase ~= "Hunt") -- in the scene and in the dark nothing may be offered, least of all by the lobby
-	if PromptService.Enabled ~= prompts then
-		PromptService.Enabled = prompts
-	end
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
 	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
 		bornAt = now
