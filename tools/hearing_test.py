@@ -251,8 +251,7 @@ do
 			local pace = info.Speed * C.group("Pace", n, id) + (info.Gust or 0) / 2
 			local function ends(used) return 30 + (S.Sprint - pace) * S.SprintSeconds * used - 0.3 * pace end
 			line ..= string.format("   %d survivors %2.0f good, %2.0f decent, %2.0f wasteful", n, ends(1), ends(0.8), ends(0.4))
-			-- a stud of room: the Wendigo in a half gust that never stops, against seven, leaves 39.4 (its speed of 30 Dec 2026)
-			assert(ends(1) > far and ends(0.8) > far - 1, id .. ": a decent player can't get away to hide")
+			assert(ends(1) > far and ends(0.8) > far, id .. ": a decent player can't get away to hide")
 		end
 		print(line)
 	end
