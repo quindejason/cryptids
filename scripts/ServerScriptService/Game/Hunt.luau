@@ -55,7 +55,7 @@ local function world()
 		w[name] = require(folder[name])
 	end
 	w.Bots.vaulted = w.Actions.Vault
-	w.Prey, w.Stalker = require(folder.Minds.Prey), require(folder.Minds.Stalker)
+	w.Prey, w.Stalker, w.Lure = require(folder.Minds.Prey), require(folder.Minds.Stalker), require(folder.Minds.Lure)
 	table.insert(worlds, w)
 	return w
 end
@@ -183,20 +183,19 @@ local LESSONS = {
 		end },
 	},
 	-- Brady, 30 Dec 2026, 12:52 ET: "on ur screen when u spawn as el silbon each ability should be explained". First the three things he can do, each until it was tried and its effect was seen.
-	-- She stays where she sits meanwhile, and only creeps a little while he counts, so that there is somebody to be marked. Then the hunt itself, without a clock
+	-- 14:12 ET, after he had played it: "i used my counting, and then i went and attacked the bot before even using chilling whistle". So each power comes when it is its turn (LOCKED below):
+	-- he counts, and she creeps a little so that there is somebody to be marked; he walks up to her; she runs, always just ahead of him (Minds/Lure), and only the whistle slows her down; then
+	-- the first hit, and from there on it is the hunt itself, without a clock
 	Cryptid = {
 		{ "Ability", function(h)
 			return tried(h, "count", h.me.char:GetAttribute("Counting"), 6.4)
 		end },
-		{ "Second", function(h)
-			return tried(h, "whistle", (h.me.secondAt or 0) > os.clock() + 8, 2.6)
-		end },
-		{ "Attack", function(h)
-			return tried(h, "swing", h.me.swing, 1.2)
-		end },
 		{ "Find", function(h)
-			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 22
-		end },
+			return h.bot and h.bot.alive and (h.bot.root.Position - h.me.root.Position).Magnitude < 21
+		end, "Stays" },
+		{ "Second", function(h)
+			return h.cold
+		end, "Stays" },
 		{ "Strike", function(h)
 			return h.bot and h.bot.char:GetAttribute("Hurt") == true or h.caughtOne
 		end, "Stays" },
@@ -205,6 +204,51 @@ local LESSONS = {
 		end, "Stays" },
 	},
 }
+local LOCKED = { Ability = "Second Attack", Find = "Second Attack", Second = "Attack" } -- what he can't do yet, by lesson. Client/Hud doesn't show it either (attribute Locked)
+local function lock(h, lesson)
+	local me, now = h.me, os.clock()
+	local what = LOCKED[lesson or ""] or ""
+	local was = me.char:GetAttribute("Locked") or ""
+	for name, at in { Attack = "attackAt", Second = "secondAt" } do
+		if string.find(what, name) then
+			me[at] = now + 3600
+			me.char:SetAttribute(name .. "ReadyAt", workspace:GetServerTimeNow() + 3600)
+		elseif string.find(was, name) then -- its turn: ready at once
+			me[at] = 0
+			me.char:SetAttribute(name .. "ReadyAt", 0)
+		end
+	end
+	if was ~= what then
+		me.char:SetAttribute("Locked", what ~= "" and what or nil)
+	end
+end
+-- The whistle in its lesson: it is ready again as soon as one went past her, after a while it is no longer waited for, and the cold stays on her until she was hit
+local function whistle(h, lesson)
+	local me, b, now = h.me, h.bot, os.clock()
+	if not b or not b.alive then
+		return
+	end
+	me.easy = (lesson == "Second" or lesson == "Strike") and b or nil
+	if lesson == "Second" then
+		if (me.secondAt or 0) > now + 1 then
+			h.blew = h.blew or now
+			if b.slowUntil > now then
+				h.cold = true
+			elseif now - h.blew > 3 then
+				h.blew, me.secondAt = nil, 0
+				me.char:SetAttribute("SecondReadyAt", 0)
+			end
+		end
+		h.cold = h.cold or h.stepFor > 60 -- whoever can't find the key isn't held up for ever
+	elseif lesson == "Strike" and not b.char:GetAttribute("Hurt") then
+		b.slowUntil = math.max(b.slowUntil, now + 0.5)
+		local clock = workspace:GetServerTimeNow()
+		if (b.char:GetAttribute("ChilledUntil") or 0) < clock + 0.5 then
+			b.char:SetAttribute("ChilledUntil", clock + 1.5)
+			b.char:SetAttribute("SlowedUntil", clock + 1.5)
+		end
+	end
+end
 local bot
 local function teach(h, dt)
 	local list = h.first and LESSONS[h.side]
@@ -219,7 +263,7 @@ local function teach(h, dt)
 	end
 	if h.wake and h.bot then
 		local near = (h.bot.root.Position - h.me.root.Position).Magnitude
-		if h.step > 3 or near < 13 or h.bot.char:GetAttribute("Hurt") then -- now she runs. He may also just walk up to her
+		if h.step > 2 or h.bot.char:GetAttribute("Hurt") then -- now she runs
 			h.wake()
 		elseif h.tried and h.tried.count and not h.crept then
 			h.crept = true
@@ -241,6 +285,10 @@ local function teach(h, dt)
 		end
 	end
 	h.w.World.State:SetAttribute("Lesson", l and l[1] or "")
+	if h.side == "Cryptid" then
+		lock(h, l and l[1])
+		whistle(h, l and l[1])
+	end
 end
 
 local function corn(h) -- the opening scene (Client/Opening): a place between the stalks, not too near to where he stands
@@ -326,7 +374,13 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 			h.wake = function()
 				h.wake = nil
 				up()
-				task.spawn(w.Prey.run, b, h.kit, h.me, o)
+				task.spawn(function()
+					w.Actors.crouch(b, false)
+					w.Lure.run(b, h.me, { inside = o.inside, gone = o.gone, slowed = function()
+						return h.cold == true
+					end })
+					w.Prey.run(b, h.kit, h.me, o)
+				end)
 			end
 		else
 			task.spawn(w.Prey.run, h.bot, h.kit, h.me, o)

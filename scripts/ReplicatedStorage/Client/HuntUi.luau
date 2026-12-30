@@ -181,7 +181,7 @@ local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Si
 local eye = View.icon(mark, "Person", 30, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.62, 0), ImageColor3 = View.Ember })
 local named_ = View.loud(mark, 18, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = View.Ember })
 local unseen, markShown = 0, 0
-local SHOWS = { Find = 0.1, Strike = 0.1, Again = 6 } -- in the tutorial: after so many seconds out of sight
+local SHOWS = { Find = 0.1, Second = 0.1, Strike = 0.1, Again = 6 } -- in the tutorial: after so many seconds out of sight
 -- Out of view: the same mark at the side of the screen, on the side one has to turn to (30 Dec 2026: "it should be clear where to go")
 local aside = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(92, 60), 0.8)
 aside.Name, aside.Visible = "Aside", false
@@ -228,10 +228,9 @@ end
 local CARDS = {
 	ElSilbon = {
 		Ability = { 1, "Bone", "Count the bones", "Whoever moves lights up for you, through walls", "Cryptid.Ability", "Tap Count. " },
-		Second = { 2, "Call", "Chilling whistle", "Aim it at somebody. The cold slows them", "Cryptid.Second", "Tap Whistle. " },
-		Attack = { 3, "Attack", "Strike", "Swing your sack at whoever is close", "Cryptid.Attack", "Tap Attack. " },
-		Find = { nil, "Person", "Now hunt %s", "Follow the sign to them" },
-		Strike = { nil, "Attack", "Get close and strike", "The first hit hurts them", "Cryptid.Attack" },
+		Find = { nil, "Person", "Go to %s", "Follow the sign" },
+		Second = { 2, "Call", "Chilling whistle", "%s outruns you. Look at them and whistle, the cold slows them", "Cryptid.Second", "Tap Whistle. " },
+		Strike = { 3, "Attack", "Now hit %s", "Get close and swing your sack", "Cryptid.Attack", "Tap Attack. " },
 		Again = { nil, "Attack", "They run!", "Count, whistle, hit once more to catch", "Cryptid.Attack" },
 		Done = { nil, "Check", "That's how you hunt!", "In a real round everybody else is a player" },
 	},
@@ -372,7 +371,9 @@ function HuntUi.step(dt)
 			local art = View.Art
 			lessonIcon.Image, lessonIcon.ImageRectOffset = art.Sheet[c[2]] or art.Icons, art.Cells[c[2]]
 			local who = View.actors("Survivor")[1]
-			lessonHead.Text, lessonLine.Text = string.gsub(c[3], "%%s", who and who.Name or "them"), (UserInputService.PreferredInput == Enum.PreferredInput.Touch and c[6] or "") .. c[4] -- no key to show there: the button by its name
+			local name = who and who.Name or "Somebody"
+			lessonHead.Text = (string.gsub(c[3], "%%s", name))
+			lessonLine.Text = (UserInputService.PreferredInput == Enum.PreferredInput.Touch and c[6] or "") .. (string.gsub(c[4], "%%s", name)) -- no key to show there: the button by its name
 			for i, d in lessonDots do
 				d.Visible, d.BackgroundTransparency = c[1] ~= nil, i <= (c[1] or 0) and 0 or 0.7
 			end
