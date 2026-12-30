@@ -154,10 +154,10 @@ function R.show(film) -- the picture stands still at this second, to look at it.
 		end)
 	end
 end
--- Without captions and narrator. The narrator is every sound called Told.. in Shared/Audio.
+-- Without captions and narrator. The narrator is every sound called Told.. in Shared/Audio, in the roll RollOpen and Name..
 local told = {}
 for name, takes in require(game.ReplicatedStorage.Shared.Audio) do
-	if string.sub(name, 1, 4) == "Told" then
+	if string.sub(name, 1, 4) == "Told" or name == "RollOpen" or string.match(name, "^Name%u") then
 		for _, take in takes do
 			told["rbxassetid://" .. take[1]] = true
 		end

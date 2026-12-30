@@ -11,19 +11,21 @@
 local P = { LEAD = 3 }
 local Run, Rep = game:GetService("RunService"), game.ReplicatedStorage
 local FLAT = Vector3.new(1, 0, 1)
-local OTHER = "Elena" -- the bot that is directed
+local OTHER = "Elena" -- the bot that is directed: whoever is first in this round (people)
 local NAME = "Juno"
 local function V(x, z, y)
 	return Vector3.new(10000 + x, y or 3, z)
 end
 
--- Where everything happens. Scouted from the map of 30 Dec 2026, look at each one in the copy before the first take.
+-- Where everything happens, as in the finished video (map of 30 Dec 2026).
 P.Spots = {
-	count = { me = V(-61, 55), face = V(-61, 66), hidden = V(-66, 69), inside = { V(-63, 70), V(-58, 71) }, out = { V(-53, 66), V(-49, 59), V(-38, 53), V(-14, 50), V(16, 47) },
-		chase = { V(-50, 55), V(-34, 53), V(-6, 50), V(20, 48) } },
-	flare = { me = V(-34, 27), face = V(-60, 14), it = V(-14, 30), way = { V(-52, 20), V(-64, 19) }, wall = V(-71, 14), over = { V(-76, 1), V(-84, -12), V(-86, -30) },
-		itWay = { V(-24, 28), V(-40, 24), V(-54, 20) } },
-	sack = { me = V(-58, 53), it = V(-44, 53), way = { V(-28, 55), V(-10, 51), V(8, 47), V(26, 47), V(48, 50) }, myWay = { V(-28, 54), V(-10, 51), V(8, 47), V(26, 47) } },
+	count = { me = V(-43.8, 62.5), face = V(-51.5, 74, 4.5), hidden = V(-51, 75), inside = { V(-53, 75.5), V(-55.5, 75) },
+		out = { V(-65, 74.5), V(-69, 72), V(-69.5, 64), V(-75, 56), V(-88, 52), V(-110, 50) },
+		chase = { V(-46, 55.5), V(-60, 53), V(-80, 52), V(-100, 50) }, turn = V(-72, 52, 5) },
+	flare = { me = V(-76.5, -2), face = V(-78, -30), it = V(-65, 3), itFace = V(-77, -6),
+		way = { V(-78, -20), V(-80, -34), V(-86, -50), V(-89, -60), V(-99, -61), V(-112, -51), V(-124, -50) }, wall = -54.8, -- the wall runs along this z
+		itWay = { V(-73, -6), V(-77, -18), V(-79, -34), V(-81, -46) } },
+	sack = { me = V(-56.5, 53), it = V(-48, 53.4), way = { V(-34, 54.5), V(-16, 52), V(0, 48), V(18, 46), V(48, 49) }, myWay = { V(-34, 54), V(-16, 52), V(0, 48), V(18, 46), V(40, 48) } },
 }
 
 local function spline(list) -- one point for every stud of a soft curve through them (Catmull-Rom)
@@ -45,6 +47,7 @@ if Run:IsServer() then
 		script:Clone().Parent = Rep
 		local ask = Instance.new("RemoteEvent")
 		ask.Name = "PageAsk"
+		game.ServerScriptService.Game:SetAttribute("TestWatch", nil) -- left over from bot rounds: then nobody but bots plays
 		local mine = {}
 		ask.OnServerEvent:Connect(function(_, name, list, run)
 			local m = workspace:FindFirstChild(name)
@@ -82,6 +85,13 @@ if Run:IsServer() then
 				hum:Move(dir.Magnitude > 0.05 and dir.Unit or off.Unit)
 			end)
 		end)
+		Run.Heartbeat:Connect(function() -- a staged Cryptid's body belongs to the player beside him, then the server can't walk him
+			local it = workspace:FindFirstChild("Cryptid")
+			local root = it and it:GetAttribute("Staged") and it.PrimaryPart
+			if root and not root.Anchored and root:GetNetworkOwner() then
+				root:SetNetworkOwner(nil)
+			end
+		end)
 		ask.Parent = Rep
 		return "ready"
 	end
@@ -106,7 +116,7 @@ local function part(name, which)
 	end
 end
 local function gap()
-	local a, b = part(OTHER, "HumanoidRootPart")(), lp.Character.PrimaryPart
+	local a, b = part(OTHER or "Cryptid", "HumanoidRootPart")(), lp.Character.PrimaryPart
 	return a and b and ((a - b.Position) * FLAT).Magnitude or math.huge
 end
 
@@ -129,6 +139,12 @@ end
 
 local function people()
 	local n = 0
+	OTHER = nil
+	for _, m in workspace:GetChildren() do
+		if m:GetAttribute("Role") == "Survivor" and m ~= lp.Character then
+			OTHER = OTHER or m.Name
+		end
+	end
 	for _, m in workspace:GetChildren() do -- whoever isn't in the film stands far off
 		if m:GetAttribute("Role") == "Survivor" and m ~= lp.Character then
 			M.ask("hold", m.Name, true)
@@ -137,6 +153,9 @@ local function people()
 				M.ask("put", m.Name, V(-230 + 6 * n, -190), V(-200, -190))
 			end
 		end
+	end
+	if not OTHER then
+		return
 	end
 	M.ask("dress", OTHER, { HairAccessory = "553722174", Shirt = 144076358, Pants = 129458426, Skin = Color3.fromRGB(122, 84, 60) })
 	M.ask("bid", OTHER, "=" .. NAME)
@@ -149,7 +168,7 @@ local function watch(seconds)
 	task.spawn(function()
 		local was = {}
 		while os.clock() - t0 < seconds do
-			for who, m in { me = lp.Character, it = workspace:FindFirstChild("Cryptid"), her = workspace:FindFirstChild(OTHER) } do
+			for who, m in { me = lp.Character, it = workspace:FindFirstChild("Cryptid"), her = OTHER and workspace:FindFirstChild(OTHER) } do
 				for _, a in { "Counting", "SeenUntil", "Sprinting", "Hurt", "VaultFor", "Casting", "BeingKilled", "Alive", "Slowed", "Flares" } do
 					local v = m and m:GetAttribute(a)
 					if m and was[who .. a] ~= v then
@@ -164,20 +183,22 @@ local function watch(seconds)
 end
 
 local Takes = {}
+P.Takes = Takes
 
 -- His eyes: down on his knees over the sack, right before a house. Inside somebody can't keep still any more, lights up behind the wall, and he is up and after her.
 function Takes.count()
 	local s = P.Spots.count
-	M.ask("put", OTHER, s.hidden, s.face)
+	M.ask("put", OTHER, s.hidden, s.inside[1])
 	H.go(s.me, s.face)
 	return {
-		{ at = 0, look = s.face + Vector3.new(0, 1.5, 0), late = 0, calm = 0.9 },
+		{ at = 0, look = s.face, late = 0, calm = 0.9 },
 		{ at = 0.2, call = function() R.key("Ability", "Cryptid") end },
-		{ at = 2.6, call = function() P.trail(OTHER, s.inside, false) end },
+		{ at = 2.5, call = function() P.trail(OTHER, s.inside, false) end },
 		{ at = 3.0, look = part(OTHER), late = 0.3, calm = 0.55 },
-		{ at = 4.0, call = function() P.trail(OTHER, s.out, true) end },
-		{ at = 4.2, call = function() R.key("Ability", "Cryptid") end }, -- he stops counting: the game's own way out of it
-		{ at = 4.5, go = s.chase, calm = 0.35 },
+		{ at = 3.9, call = function() P.trail(OTHER, s.out, true) end },
+		{ at = 4.3, call = function() R.key("Ability", "Cryptid") end }, -- he stops counting: the game's own way out of it
+		{ at = 4.55, go = s.chase, look = s.turn, calm = 0.35 },
+		{ at = 5.35, look = part(OTHER), late = 0.1, calm = 0.35 },
 	}, 11
 end
 
@@ -186,27 +207,29 @@ function Takes.flare()
 	local s = P.Spots.flare
 	dev:FireServer("Flare")
 	M.ask("hold", "Cryptid", true)
-	M.ask("put", "Cryptid", s.it, s.me)
+	M.ask("put", "Cryptid", s.it, s.itFace)
 	H.go(s.me, s.face)
+	local function it() -- his chest, not his hat
+		local p = part("Cryptid")()
+		return p and p - Vector3.new(0, 1.5, 0)
+	end
 	return {
 		{ at = 0, go = s.way, run = true, look = false, late = 0, calm = 0.45 },
 		{ at = 0, call = function() P.trail("Cryptid", s.itWay, false) end },
-		{ at = 0.9, look = part("Cryptid"), late = 0.05, calm = 0.25 },
-		{ at = 1.75, call = function() R.key("Stun") end },
-		{ at = 2.7, go = { s.wall, table.unpack(s.over) }, look = false, late = 0.05, calm = 0.3 },
-		{ at = 3.0, call = function()
-			local to = os.clock() + 2.5
-			repeat -- one press, when it is within reach. The game goes over it when she gets there
+		{ at = 0.55, look = it, late = 0.05, calm = 0.3 },
+		{ at = 1.5, call = function() R.key("Stun") end }, -- he has to be within 26 studs, or it says that the flare missed
+		{ at = 2.1, look = false, late = 0.03, calm = 0.35 },
+		{ at = 2.15, call = function()
+			local to = os.clock() + 3
+			repeat -- one press, when the wall is within reach. The game goes over it when she gets there
 				task.wait()
-			until ((s.wall - lp.Character.PrimaryPart.Position) * FLAT).Magnitude < 9 or os.clock() > to
+			until math.abs(lp.Character.PrimaryPart.Position.Z - s.wall) < 8.5 or os.clock() > to
 			workspace:SetAttribute("PressVault", os.clock())
 		end },
-		{ at = 5.4, look = part("Cryptid"), late = 0.1, calm = 0.4 },
-		{ at = 6.2, look = false, late = 0.05 },
 	}, 9
 end
 
--- His eyes again: close behind her, the whistle, the cold slows her, the sack.
+-- Give the whistle its 30 seconds before the next take. His eyes again: close behind her, the whistle, the cold slows her, the sack.
 function Takes.sack()
 	local s = P.Spots.sack
 	M.ask("bid", OTHER, "Hurt")

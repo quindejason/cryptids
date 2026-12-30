@@ -3025,3 +3025,7 @@ Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (house
 - **Unchanged:** last jobs (whole map), finished tasks, missed checks, hiding, breathing, creeping. No number of F2.
 - **Files:** `Shared/Config`, `Shared/Jobs`, `Game/Kit`, `Scenarios/Bigfoot`, `Scenarios/ElSilbon`.
 - **Checked outside Studio:** `hearing_test`, `task_ends_test`, `lessons_test`, `escape_test`. Not tested in Studio.
+
+**The gameplay video for the game's page is filmed and cut (26.5 seconds), not on the page yet** (Brady, 30 Dec 03:14 ET). The roll landing on El Silbón, him counting and seeing somebody through the wall, flare and vault from the player's eyes, whistle and sack. Real takes from a copy of the game, no narrator, no "Bot", no account name. It goes on the page once this night's version is live.
+- **For the next film:** `DevTools/PageVideo` holds the finished places and times, and gives a staged Cryptid's body to the server so that he walks. `FilmRecord`, `R.clean(true)`, silences the roll's narrator too. `method/film-videos.md`, "The video for the game's page".
+- **Checked:** the finished file, picture by picture at the cuts, the vault, the blow and the sack, and its sound by measuring. After that the times were copied from the takes into `PageVideo`; that file itself was not run again. Nothing here is in the shared place.
