@@ -1,5 +1,5 @@
 """icons_menu.png: the pictures at the lobby's menu entries that icons.png doesn't have (Brady, 28 Dec 2026: "Icons on the buttons").
-Three cells of 128 in a row: Tag (the shop), Folder (the case files), Gear (the settings). The looks use the Flashlight of icons.png.
+Four cells of 128 in a row: Tag (the shop), Folder (the case files), Gear (the settings), People (invite friends, 30 Dec 2026). The looks use the Flashlight of icons.png.
 White on nothing, flat, as the first sheet: the game tints them.
   python art/ui/icons_menu.py OUTFOLDER
 Needs Pillow. Asset: Shared/Art (Art.Sheet)."""
@@ -60,8 +60,25 @@ def gear():
     return im
 
 
+def people():
+    im, d = cell()
+
+    def one(x, y, k, gap):  # a head and shoulders; gap: the dark line round whoever stands in front
+        r, w, h = 0.135 * W * k, 0.235 * W * k, 0.30 * W * k
+        g = 0.035 * W * gap
+        for grow, fill in ((g, 0), (0, 255)) if gap else ((0, 255),):
+            d.ellipse([x - r - grow, y - r - grow, x + r + grow, y + r + grow], fill=fill)
+            top = y + r + 0.045 * W * k
+            d.rounded_rectangle([x - w - grow, top - grow, x + w + grow, top + h * 2], w * 0.8 + grow, fill=fill)
+
+    one(0.66 * W, 0.33 * W, 0.86, 0)
+    one(0.36 * W, 0.40 * W, 1.0, 1)
+    d.rectangle([0, 0.82 * W, W, W], fill=0)
+    return im
+
+
 sheet = Image.new("RGBA", (N * 4, N), (255, 255, 255, 0))
-for i, make in enumerate((tag, folder, gear)):
+for i, make in enumerate((tag, folder, gear, people)):
     a = make().resize((N, N), Image.LANCZOS)
     sheet.paste(Image.merge("RGBA", (Image.new("L", (N, N), 255),) * 3 + (a,)), (i * N, 0))
 sheet.save(os.path.join(OUT, "icons_menu.png"))
