@@ -4,6 +4,13 @@
 
 ## PICK UP HERE
 
+**Newest, 30 Dec, 18:12 ET: version 795 is LIVE** (18:03 ET, Brady: "Publish 795", `published: true`, way back 793). What is in it: `CHANGELOG.md`, 17:53 ET. Where this page still says 793, read 795. Not checked in a live server.
+
+**For the version after 795: branch `ability-hit`** (made from `survivor-hunt` = the scripts of 795). Nothing of it is in the shared place.
+- **Dark places** (Brady: "make sure that u can rlly actually see things around u even in the shadowed dark areas"): `aroundMe` in `Client/Night`, numbers `Config.Sight.Around`, compare with attribute `NoAround` on Lighting. Looked at on El Silbón's map as the monster, before/after picture sent, Brady has not answered. **Missing:** as a survivor with and without the flashlight, the other five maps (snow maps may get too bright), whether people in corn stay masked, a run at full speed.
+- **Sign that an ability caught somebody** (Brady: "I like ur idea go for it", "make sure it doesn't highlight them thru walls"): `Client/Caught`, `Hud.caught`. Outline that drains over exactly the effect's time, "2 hit" on the button, one deep sound; not the mark of a blow, not for Krampus's chain or the Skinwalker's leap. **Tested:** El Silbón's whistle with the real key on two people, and a wall put in between (goes out, comes back). **Missing:** Bigfoot's slam and the Yeti's whiteout (written, not run), phone, bot hunt and first hunt, how the sound feels.
+- Then: scripts into the shared place, the usual rounds, save, Brady's yes.
+
 For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
 
 **Brady wants all of it done today, 30 Dec, nothing left for later** (15:32 ET).
