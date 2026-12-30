@@ -197,6 +197,12 @@ local function nextRound(p)
 	end, 42)
 	mark(go, true)
 	View.small(r, 14, { Size = UDim2.fromOffset(300, 42), Text = "Ends the round that is running, for everybody on this server", TextXAlignment = Left, TextTransparency = 0.4 })
+	r = row(p, "", 6)
+	button(r, "Play the first hunt", 306, function() -- what somebody sees who is here for the first time (Game/Hunt)
+		game:GetService("ReplicatedStorage").Remotes.Hunt:FireServer("Begin", "Cryptid", "ElSilbon", true)
+		Dev.toggle(false)
+	end)
+	View.small(r, 14, { Size = UDim2.fromOffset(300, 28), Text = "The tutorial for new players. Works in the lobby", TextXAlignment = Left, TextTransparency = 0.4 })
 end
 
 local function thisRound(p)

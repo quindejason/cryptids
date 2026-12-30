@@ -465,7 +465,7 @@ local function begin(player, side, id, first)
 	player.ReplicationFocus = nil
 	w.Combat.chance = nil
 	work(h)
-	h.first = first == true and (player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true
+	h.first = first == true and ((player:GetAttribute("Taught_Hunt") or 0) == 0 and player:GetAttribute("TaughtKnown") == true or player:GetAttribute("Dev") == true) -- Dev: F2 > "Play the first hunt"
 	State:SetAttribute("First", h.first or nil) -- the tutorial. Every other hunt is the sandbox: no scene, no lessons
 	local stalks = h.first and side == "Cryptid" and corn(h) or nil
 	if not (h.first and side == "Survivor") then
