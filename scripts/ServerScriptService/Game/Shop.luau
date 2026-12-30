@@ -46,7 +46,9 @@ function Shop.owns(player, passId)
 			if ok then
 				known.yes = yes == true
 			else
-				known.at = os.clock() - 25 -- Roblox didn't answer: again in 5 s, not in 30
+				if os.clock() > (known.soon or 0) then
+					known.at -= 25 -- Roblox didn't answer: again in 5 s, not in 30. Just bought: in 3 s anyway
+				end
 			end
 		end)
 	end
@@ -92,9 +94,11 @@ function Shop.start()
 		local mine = passes[player]
 		if bought and mine then
 			-- Never believed by itself: a cheat can send this signal without buying. It only means: ask Roblox now, and often for a minute
-			local known = mine[passId] or { yes = false }
-			known.at, known.soon = -1e9, os.clock() + 60
-			mine[passId] = known
+			local known, now = mine[passId] or { yes = false }, os.clock()
+			if now > (known.soon or 0) - 57 then -- nor more than once in 3 s: a cheat that sends a thousand would use up what the server may ask Roblox
+				known.at, known.soon = -1e9, now + 60
+				mine[passId] = known
+			end
 		end
 	end)
 	MarketplaceService.ProcessReceipt = receipt
