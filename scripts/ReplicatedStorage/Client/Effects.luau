@@ -88,7 +88,7 @@ function On.Sound(name, position, volume, range, speed, says, done) -- says: fal
 	for _, part in work and {} or CollectionService:GetTagged("Worked") do -- a winch, a bell: what turns or rings while somebody works at it
 		work = work or part:IsA("BasePart") and (part.Position - position).Magnitude < 3
 	end
-	local p = Cues.noise(name, position, words, View.ear(range, position), { volume = volume, speed = speed, exact = everywhere, work = work, done = done, near = done and 0 or nil, ring = done and 44 or nil })
+	local p = Cues.noise(name, position, words, View.ear(range, position), { volume = volume, speed = speed, exact = everywhere, work = work, done = done })
 	if says and not done then
 		for old in works do
 			if not old.Parent then
@@ -330,7 +330,7 @@ end
 function On.Hides(name, position, low)
 	if Cues.listens() then
 		local Hide = View.Config.Noise.Hide
-		Cues.noise(name, position, Hide[1], View.ear(Hide[2] * (low and Hide.Low or 1), position, true), { volume = low and 0.75 or 1, least = Hide.Off, ring = 26 })
+		Cues.noise(name, position, Hide[1], View.ear(Hide[2] * (low and Hide.Low or 1), position, true), { volume = low and 0.75 or 1, least = Hide.Off })
 	end
 end
 
@@ -338,7 +338,7 @@ end
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if it is one of the last jobs
 	local far = View.ear(loud or Slip[2], position)
-	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 44, slip = true, stay = View.Config.Noise.Stay + 1 })
+	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, slip = true, stay = View.Config.Noise.Stay + 1 })
 end
 
 function On.Box(part, name, list)

@@ -8,7 +8,6 @@ local View = require(script.Parent.View)
 local Cues = require(script.Parent.Cues)
 local Steps = require(script.Parent.Steps)
 local Noise = View.Config.Noise
-local STEP = 0.7 -- so long ago their last foot may be: walking they come slowly
 
 local Noises = {}
 local at = {}
@@ -21,7 +20,7 @@ function Noises.step()
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
 		local o = Steps.how[s] == "Step" and Noise.Walk or Noise.Run
-		if s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and s.PrimaryPart and now - (at[s] or 0) > o.Again and now - (Steps.ran[s] or 0) < STEP then
+		if s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and s.PrimaryPart and (Steps.ran[s] or 0) > (at[s] or 0) and now - (at[s] or 0) > o.Again then -- a new foot
 			at[s] = now
 			Cues.moves(s, o, Steps.reach[s] or 0) -- as far as that very foot was heard
 		end

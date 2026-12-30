@@ -196,7 +196,7 @@ function Breath.out(char, kind, heard, range, held)
 		much = HIS[kind] or HIS.Out
 		where, volume, loud, far = at, much[1] + (much[2] - much[1]) * (held or 0), 1, math.max(range, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.05)
 		puff(at, hungry and 3.4 or 1.6)
-		Cues.heard(at, Noise[gasp and "Gasp" or kind == "Go" and "Go" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
+		Cues.heard(at, Noise[gasp and "Gasp" or kind == "Go" and "Go" or "Breath"][1], 1e4, { key = char, exact = true, loud = gasp and Noise.Gasp[2] or kind == "Go" and Noise.Go[2] or Noise.Breath[2] })
 	elseif not mine then
 		where, volume, far = head, 0.6, gasp and Noise.Gasp[2] or kind == "Go" and Noise.Go[2] or Noise.Breath[2]
 	end

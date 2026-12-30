@@ -187,11 +187,11 @@ Config.Noise = {
 	-- read them each time. Ear stays 0.8, or a number that Brady saved in the menu no longer counts.
 	Ear = 0.8, Past = { 1, 0.8, 0.65 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 3.5, Creep = 10, -- Creep: real studs, Ear has no part in it, and past a large thing nothing is left (Brady, 00:54 ET: crouch walking "should be close to silent unless very close to the monster"). A slow climb too
 	-- Whoever moves and can be heard has an orange circle on the ground, again and again as they go, in view or not (Brady, 30 Dec 2026, 00:39 ET: "my hearing for running and tracking players is so bad",
-	-- 00:48 ET: "if they are moving and making noise while they move thats audible it does the orange circle thing that follows them frequently"). Again: seconds from one to the next, each stays for three
-	-- of them. Rough: how far beside the spot if he can't see them, as below but little, or the trail runs the wrong way. Tired: so much of the range for whoever runs without breath (Survivor.Jog).
+	-- 00:48 ET: "if they are moving and making noise while they move thats audible it does the orange circle thing that follows them frequently"). One for every foot, at most every Again seconds (01:03 ET: "a pulsing circle
+	-- happens every time there is a noise"). Rough: how far beside the spot if he can't see them, as below but little, or the trail runs the wrong way. Tired: so much of the range for whoever runs without breath (Survivor.Jog).
 	-- One sign with an arrow for each person, which goes along. Creeping makes none of it
-	Run = { "Running", 94, Tired = 0.75, Rough = 0.08, Again = 0.6 },
-	Walk = { "Walking", 56, Rough = 0.08, Again = 0.9 },
+	Run = { "Running", 94, Tired = 0.75, Rough = 0.08, Again = 0.2 },
+	Walk = { "Walking", 56, Rough = 0.08, Again = 0.2 },
 	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
 	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
 	Breath = { "Breathing", 16 },

@@ -94,7 +94,7 @@ local function walked(char, root, hum, at, mine)
 		return
 	end
 	if his and at and char:GetAttribute("Role") == "Town" and Cues.listens() and Cues.sees(root.Position) then -- the townspeople he sees make the same circles as survivors (Client/Noises), so a circle
-		Cues.soft((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.1, 0), char) -- never says who is who
+		Cues.foot((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.12, 0), View.ear(far, root)) -- never says who is who
 	end
 	local more = SOFT[name] or 1
 	if mine then
@@ -111,7 +111,7 @@ local function walked(char, root, hum, at, mine)
 		Sounds.at(how .. name, root, others * more, reach, pitch)
 		local me = View.char() and View.char().PrimaryPart
 		if his and how == "Creep" and me and char:GetAttribute("Role") == "Survivor" and Cues.listens() and (root.Position - me.Position).Magnitude < reach then -- right beside him: a small faint circle, nothing else
-			Cues.soft((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.1, 0), char, nil, true)
+			Cues.foot((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.12, 0), reach)
 		end
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then

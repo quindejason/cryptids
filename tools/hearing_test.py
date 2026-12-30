@@ -8,12 +8,13 @@ def files(commit):
     get = (lambda p: subprocess.run(["git", "show", commit + ":" + P + p], cwd=root, capture_output=True, text=True, check=True).stdout) if commit else (lambda p: (root / P / p).read_text())
     cues = get("Client/Cues.luau")
     a, b = cues.index("local heard = {}"), cues.index("-- Whom he sees through walls (SeenUntil")
-    c, d = cues.index("-- Two signs on top of each other"), cues.index("---------------------------------------------------------------- every frame")
+    c, d = cues.index("-- Where a sign belongs now" if "-- Where a sign belongs now" in cues else "-- Two signs on top of each other"), cues.index("---------------------------------------------------------------- every frame")
     m = cues.find("-- Somebody moves and is heard")
     moves = cues[m:cues.index("function Cues.word")] if m > 0 else ""
     return get("Shared/Config.luau"), cues[a:b] + moves + cues[c:d] + "\nCues.shown, Cues.step = heard, stepHeard\nreturn Cues"
 body = r"""
 local NOW = 0
+local FORCE, LINE, group = 0, 0.79, { Visible = false }
 local SEES, SOFT = false, 0 -- nobody stands before his eyes, unless a check says so
 local V = {} V.__index = V
 local function v(x, y, z) return setmetatable({ X = x, Y = y, Z = z }, V) end
@@ -37,12 +38,12 @@ local function version(new)
 	local Config = (new and CONFIG_NEW or CONFIG_OLD)(any)
 	local function gui() return setmetatable({ AbsoluteSize = { X = 300, Y = 86 }, Scale = 1, Parent = any, Destroy = function() end, FindFirstChildOfClass = function() return { Scale = 1 } end }, { __index = function() return nil end }) end
 	local View = { Config = Config, Bone = any, Black = any, role = function() return "Cryptid" end, phase = function() return "Hunt" end, playing = function() return true end, smoked = function() return 0 end, touch = function() return false end, edge = function() return 0 end, actors = function() return {} end,
-		State = { GetAttribute = function() end }, char = function() return { GetAttribute = function() end } end, frame = gui, make = gui, group = gui, say = gui, tag = gui, loud = gui }
-	local Senses = { ring = function() end, soft = function() SOFT += 1 end }
+		State = { GetAttribute = function() end }, char = function() return { GetAttribute = function() end } end, frame = gui, make = gui, group = gui, say = gui, tag = gui, loud = gui, icon = gui, setIcon = function() end, grow = function() return 1 end }
+	local Senses = { ring = function() end, soft = function() SOFT += 1 end, pulse = function(_, force) SOFT += 1 FORCE = force end }
 	local gui = { AbsoluteSize = { X = 1920, Y = 1080 } }
 	local Middle, Sounds, Known, Cues, CollectionService = any, any, any, {}, any
 	local run = (new and CUES_NEW or CUES_OLD)
-	local C = run(os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, any)
+	local C = run(os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, any, any, group, LINE)
 	return { C = C, N = Config.Noise, Config = Config, look = function(p, y) me, yaw = p, y camera.CFrame.Position, camera.CFrame.LookVector, camera.CFrame.RightVector = p, v(math.sin(y), 0, -math.cos(y)), v(math.cos(y), 0, math.sin(y)) end, new = new }
 end
 local R = 260 -- a map is about 520 wide
@@ -112,51 +113,88 @@ local function round(seed, many, new)
 	local gap = 0 for i = 2, #stamps do gap = math.max(gap, stamps[i] - stamps[i - 1]) end
 	return made / (LONG / 60), seen / LONG, full, #stamps > 0 and gap or LONG
 end
--- The arrow lies on the side the noise comes from, and turns along when he turns
+-- Where the signs stand (Brady, 30 Dec 2026, 01:01 ET): in the picture on the spot without an arrow, else at the edge with one that points there
 do
 	local X = version(true)
-	local N6 = X.N.Hide.Off
-	for _, turned in { 0, 1, 2.5, -2 } do
-		for name, w in { ahead = { 0, -90 }, right = { math.pi / 2, 0 }, behind = { math.pi, 90 }, left = { -math.pi / 2, -180 } } do
-			X.look(v(5, 0, 5), turned)
-			table.clear(X.C.shown)
-			local a = turned + w[1]
-			X.C.heard(v(5 + math.sin(a) * 50, 0, 5 - math.cos(a) * 50), name, 80, { exact = true })
-			X.C.step()
-			local got = X.C.shown[1].arc.Rotation
-			assert(math.abs((got - w[2] + 180) % 360 - 180) < 0.1, name .. " lies at " .. got)
-			X.look(v(5, 0, 5), turned + math.pi / 2) -- a quarter turn to the right: it moves a quarter to the left
-			X.C.step()
-			assert(math.abs((X.C.shown[1].arc.Rotation - w[2] + 90 + 180) % 360 - 180) < 0.1, name .. " doesn't turn along")
+	local W, H = 1920, 1080
+	local wide = math.atan(math.tan(math.rad(35)) * W / H)
+	local function put(a, name, o) X.C.heard(v(math.sin(a) * 50, 0, -math.cos(a) * 50), name, 80, o or { exact = true }) return X.C.shown[#X.C.shown] end
+	X.look(v(0, 0, 0), 0)
+	for deg = -180, 180, 5 do
+		table.clear(X.C.shown)
+		local a = math.rad(deg)
+		local h = put(a, "it") X.C.step()
+		if math.abs(a) < wide * 0.93 then
+			assert(h.out == false and h.arrow.Visible == false and (deg == 0 or (h.px > 0) == (deg > 0)), "in the picture " .. deg)
+		elseif math.abs(a) > wide then
+			assert(h.out == "Side" and h.arrow.Visible and math.abs(h.px) > W * 0.42 and (math.abs(deg) == 180 or (h.px > 0) == (deg > 0)), "at the edge " .. deg)
+			assert((math.cos(math.rad(h.turn)) > 0) == (h.dir > 0) and h.py < H * 0.26, "points outwards " .. deg)
 		end
 	end
-	-- Before his eyes: only a soft ring. A miss, or further off: the whole sign
-	X.look(v(0, 0, 0), 0) SEES = true
-	for _, t in { { 20, {}, 0, 1 }, { 5, {}, 0, 1 }, { 60, {}, 1, 0 }, { 20, { slip = true }, 1, 0 }, { 5, { slip = true }, 0, 1 }, } do
-		table.clear(X.C.shown) SOFT = 0
-		X.C.heard(v(0, 0, -t[1]), "it", 80, t[2])
-		assert(#X.C.shown == t[3] and SOFT == t[4], "seen at " .. t[1])
+	-- he turns all the way round, both ways: from the spot to the edge and back once each, and never a jump but to the other side
+	for _, way in { 1, -1 } do
+		table.clear(X.C.shown)
+		local h = put(0, "it") h.stay = 1e9
+		local changes, sides, last, lastout, lastdir = 0, 0, nil, nil, nil
+		for i = 0, 720 do
+			NOW += 1 / 60 X.look(v(0, 0, 0), way * i / 720 * 2 * math.pi) X.C.step()
+			if lastout ~= nil and h.out ~= lastout then changes += 1 elseif lastdir and lastdir ~= 0 and h.dir ~= lastdir then sides += 1
+			elseif last then assert(math.abs(h.px - last) < 60, "jumps at " .. i) end
+			last, lastout, lastdir = h.px, h.out, h.dir
+		end
+		assert(changes == 2 and sides == 1, "changes " .. changes .. ", sides " .. sides)
+	end
+	X.look(v(0, 0, 0), 0)
+	-- right at the border he trembles: no flicker
+	table.clear(X.C.shown)
+	local h = put(wide, "it") h.stay = 1e9
+	local flips, was = 0, nil
+	for i = 1, 200 do NOW += 1 / 60 X.look(v(0, 0, 0), (i % 2) * 0.02 + 0.01) X.C.step() if was ~= nil and was ~= h.out then flips += 1 end was = h.out end
+	assert(flips <= 1, "flickers " .. flips)
+	X.look(v(0, 0, 0), 0)
+	-- seven on the right: four rows, none on another, the miss is among them
+	table.clear(X.C.shown)
+	for i = 1, 7 do put(math.rad(80 + 14 * i), "n" .. i, { exact = true, key = i, slip = i == 7 or nil }) end
+	NOW += 1 X.C.step()
+	local rows = {} for _, h in X.C.shown do if h.row then table.insert(rows, h) end end
+	table.sort(rows, function(a, b) return a.ty < b.ty end)
+	assert(#rows == 4 and X.C.shown[7].row and not X.C.shown[1].box.Visible == not X.C.shown[1].row, "rows " .. #rows)
+	for i = 2, 4 do assert(rows[i].ty - rows[i - 1].ty > 47.9, "on each other") end
+	-- before his eyes: the icon without the word. Every noise at the same place says so again and keeps it there
+	SEES = true
+	table.clear(X.C.shown)
+	local h = put(0.3, "work", {}) NOW += 0.5 X.C.step()
+	assert(h.eyes == false and h.words.TextTransparency < 0.5, "50 studs away: with the word")
+	table.clear(X.C.shown)
+	X.C.heard(v(5, 0, -20), "work", 80, {}) h = X.C.shown[1] NOW += 0.5 X.C.step()
+	assert(h.eyes and h.box.Visible and h.words.TextTransparency == 1 and not h.arrow.Visible and h.at.X == 5, "before his eyes: only the icon, right there")
+	for _ = 1, 5 do NOW += 3 X.C.heard(v(5, 0, -20), "work", 80, {}) assert(#X.C.shown == 1 and h.beat == NOW) X.C.step() end
+	X.look(v(0, 0, 0), 2) X.C.step() assert(h.out and h.arrow.Visible, "he turns away: the arrow, at once")
+	X.look(v(0, 0, 0), 0) NOW += 9 X.C.step() assert(#X.C.shown == 0, "and it goes")
+	-- somebody runs from the left to the right: a circle for each foot, one icon that goes after them every other second
+	SEES, SOFT = false, 0
+	local who, moved, at = {}, 0, nil
+	for i = 1, 30 do
+		NOW += 0.3
+		who.PrimaryPart = { Position = v(-40 + 3 * i, 0, -30) }
+		X.C.moves(who, X.N.Run, 75) X.C.step()
+		assert(#X.C.shown == 1 and SOFT == i, "a circle for each foot, one icon")
+		if at ~= X.C.shown[1].at then moved += 1 at = X.C.shown[1].at end
+	end
+	assert(moved >= 4 and moved <= 6, "the icon moved " .. moved)
+	X.C.moves(who, X.N.Walk, 20) assert(SOFT == 30, "out of hearing: nothing")
+	-- the louder and the nearer, the stronger
+	local function strong(far, range) X.C.foot(v(0, 0, -far), range) return FORCE end
+	assert(strong(5, 200) > strong(5, 110) and strong(5, 110) > strong(5, 75) and strong(5, 75) > strong(5, 45) and strong(5, 45) > strong(5, 10) and strong(5, 75) > strong(60, 75))
+	print(string.format("how strong, beside him and at the end: miss %.2f %.2f, work %.2f %.2f, running %.2f %.2f, walking %.2f %.2f, creeping %.2f", strong(5, 200), strong(195, 200), strong(5, 110), strong(105, 110), strong(5, 75), strong(70, 75), strong(5, 45), strong(42, 45), strong(5, 10)))
+	SEES = true
+	for far = 2, 40 do -- somebody hides: always with the word, never right on the place
+		table.clear(X.C.shown)
+		X.C.heard(v(0, 0, -far), "Somebody hides", 45, { least = X.N.Hide.Off })
+		assert(#X.C.shown == 1 and not X.C.shown[1].eyes and (X.C.shown[1].at - v(0, 0, -far)).Magnitude > X.N.Hide.Off - 0.01, "hides at " .. far)
 	end
 	SEES = false
-	table.clear(X.C.shown) SOFT = 0
-	local who = {} -- somebody runs from the left to the right: a circle each time, one sign, and it goes along
-	for i = 1, 20 do
-		NOW += X.N.Run.Again
-		who.PrimaryPart = { Position = v(-30 + 3 * i, 0, -30) }
-		X.C.moves(who, X.N.Run, 75)
-		for _ = 1, 40 do X.C.step() end
-		assert(#X.C.shown == 1 and SOFT == i and (X.C.shown[1].at - who.PrimaryPart.Position).Magnitude < 6, "goes along")
-	end
-	who.PrimaryPart = { Position = v(0, 0, -25) } SEES = true NOW += 0.6 X.C.moves(who, X.N.Run, 75) NOW += 0.5 X.C.step()
-	assert(#X.C.shown == 0 and SOFT == 21, "before his eyes only the circle")
-	NOW += 0.6 X.C.moves(who, X.N.Walk, 20) assert(SOFT == 21, "out of hearing: nothing")
-	for far = 2, 40 do -- somebody hides: always the whole sign, never right on the place
-		table.clear(X.C.shown) SOFT = 0
-		X.C.heard(v(0, 0, -far), "Somebody hides", 45, { least = N6 })
-		assert(#X.C.shown == 1 and SOFT == 0 and (X.C.shown[1].at - v(0, 0, -far)).Magnitude > N6 - 0.01, "hides at " .. far)
-	end
-	SEES = false
-	print("the arrow points to the right side: ahead, right, behind, left, and turns along")
+	print("in the picture on the spot, out of it at the right edge with an arrow, no jumps all the way round")
 end
 -- Who gets far enough away to hide unheard in the open? Chased from 30 studs, at the monster's speed as published, half a gust all the time. Going in takes 0.3 s in which he comes on
 do
@@ -188,7 +226,7 @@ out = []
 for tag, commit in (("OLD", before), ("NEW", None)):
     config, cues = files(commit)
     out.append("local CONFIG_%s = (function() return %s end)()" % (tag, fn("local Color3, Vector3, Vector2, CFrame, Enum, UDim2, script, workspace, game = any, any, any, any, any, any, any, any, any\n" + config, "any")))
-    out.append("local CUES_%s = %s" % (tag, fn(cues, "os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, Enum")))
+    out.append("local CUES_%s = %s" % (tag, fn(cues, "os, View, Senses, gui, Middle, Cues, ReplicatedStorage, workspace, Vector3, UDim2, UDim, Color3, Sounds, Known, CollectionService, any, RaycastParams, Enum, Vector2, group, LINE")))
 f = pathlib.Path(tempfile.mkdtemp()) / "all.luau"
 f.write_text("\n".join(out) + body)
 r = subprocess.run(["luau", str(f)], capture_output=True, text=True); print((r.stdout + r.stderr).strip()[-2500:]); raise SystemExit(r.returncode)

@@ -2919,3 +2919,9 @@ Brady, 30 Dec, 00:34 to 00:41 ET, after playing 753 as the monster. A small vers
 - **Crouching** brings stamina back no faster (`Config.Survivor.Low` 1.5 > 1).
 - **Fixed on the way:** every sign left a scale behind in `View.group`'s list, for as long as the game ran.
 - **Checked outside Studio:** `hearing_test`, `balance_test` (286), `escape_test`, `rest_test`, `lessons_test`, everything compiles. **Not tested:** nothing has run in Studio yet; how it looks, a phone, the sound far away.
+
+### 2026-12-30 01:09 ET | bradyf81's Claude (tasks and hiding) | Signs of noises: at the spot when it is in the picture, at the edge with an arrow when it isn't, one circle for every noise
+Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the ground, and wants the rest as described in `ART_DIRECTION.md` ("Signs of noises"). Replaces the arrow on a circle round the middle, the circles every 0.6 and 0.9 s and the circle on the ground under a piece of work, all from the entry before. Still on top of 753.
+- **Files:** `Client/Cues` (`place`, `stack`, `force`, `foot`, `moves`), `Client/Senses` (`pulse`, at most 28 at once, used again and again; the weakest gives way), `Client/Noises`, `Client/Steps`, `Client/Effects`, `Client/Breath` (new in the list), `Shared/Config` (`Again`).
+- **Seen in Studio before this change:** 7 bots, the Yeti's map, no script errors, arrows on the right side; creeping has faint circles at 5 studs and nothing at 15; hiding shows from 36 and 38 studs, not from 44 and 46.
+- **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Not tested in Studio yet:** the look, a phone, the dark map, frames with seven running.
