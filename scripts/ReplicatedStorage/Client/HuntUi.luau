@@ -179,6 +179,12 @@ local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Si
 local eye = View.icon(mark, "Person", 30, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.62, 0), ImageColor3 = View.Ember })
 local named_ = View.loud(mark, 18, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = View.Ember })
 local unseen, markShown = 0, 0
+-- Out of view: the same mark at the side of the screen, on the side one has to turn to (30 Dec 2026: "it should be clear where to go")
+local aside = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(92, 60), 0.8)
+aside.Name, aside.Visible = "Aside", false
+local asideEye = View.icon(aside, "Person", 30, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), ImageColor3 = View.Ember })
+local asideWay = View.loud(aside, 18, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 24), Text = "", TextColor3 = View.Ember, TextWrapped = false })
+local turnBy = 0
 local sightRay = RaycastParams.new()
 sightRay.FilterType = Enum.RaycastFilterType.Exclude
 local looked = 0
@@ -203,6 +209,20 @@ local function quarry(dt, on)
 	markShown += math.clamp(want - markShown, -dt * 1.6, dt * 2.5)
 	mark.Enabled = part ~= nil and markShown > 0.02
 	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
+	local cam = workspace.CurrentCamera
+	if part and os.clock() < turnBy then -- the scene has moved the lens: he comes to looking at the stalks where it sits
+		local at = cam.CFrame.Position
+		cam.CFrame = CFrame.lookAt(at, Vector3.new(part.Position.X, at.Y, part.Position.Z))
+	end
+	local at = part and cam.CFrame:PointToObjectSpace(part.Position)
+	local _, seen = cam:WorldToViewportPoint(part and part.Position or Vector3.zero)
+	aside.Visible = mark.Enabled and not seen
+	if aside.Visible then
+		local right = at.X > 0
+		aside.Position = UDim2.new(right and 1 or 0, right and -70 or 70, 0.42, 0)
+		asideEye.ImageTransparency, asideWay.TextTransparency = 1 - markShown, 1 - markShown
+		asideWay.Text = right and who.Name .. "  >" or "<  " .. who.Name
+	end
 end
 
 -- What his two powers do: once, at the start of the first hunt
@@ -320,6 +340,7 @@ function HuntUi.step(dt)
 	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
 	if inside and phase == "Hunt" and wasPhase ~= "Hunt" and View.State:GetAttribute("Lesson") and View.State:GetAttribute("Lesson") ~= "" and count == 0 then
 		bornAt = now
+		turnBy = wasPhase == "Opening" and now + 0.35 or 0
 	end
 	wasPhase = phase
 	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
