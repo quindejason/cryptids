@@ -30,6 +30,18 @@ local function rest()
 	end
 end
 
+local TREES = { "^Oak", "^Poplar", "^Sycamore", "^Mango", "^Banana", "^Larch", "^Birch", "^Redwood", "^Fir", "^Pine", "^Beech", "^Willow" } -- their leaves are no wall
+local TRUNK = 3 -- so far from the middle of a tree it is its trunk
+
+function V.leaf(part, p)
+	for _, name in TREES do
+		if part.Name:find(name) then
+			return ((p - part.Position) * FLAT).Magnitude > TRUNK
+		end
+	end
+	return false
+end
+
 local CELL = 8
 local function drawn(map, P)
 	local grid, n = {}, 0
@@ -175,6 +187,14 @@ function V.run(map, o)
 			kinds[k].deep, kinds[k].at = deep, at
 		end
 	end
+	local windows = 0
+	for _, v in V.places do
+		-- a window: a wall on both sides and above it
+		local open, side = v.front * FLAT + UP * (v.sill + 1.3) + v.into * math.min(v.thick / 2, 0.6), v.into:Cross(UP)
+		local l, r = workspace:Raycast(open, side * 8, down), workspace:Raycast(open, -side * 8, down)
+		v.window = l ~= nil and r ~= nil and l.Distance + r.Distance <= 8 and workspace:Raycast(open, UP * 5.7, down) ~= nil
+		windows += v.window and 1 or 0
+	end
 	for _, v in V.places do
 		local foot = v.land.Y - v.tall
 		local a, b = -0.3, v.thick + 1.7
@@ -193,7 +213,7 @@ function V.run(map, o)
 					if tris then
 						local tall, up, lo, hi = cut(tris, box[1], box[2])
 						if up > 1 then -- lower than that the feet go over it: a rock drawn a little wider than it is
-							if tall > worst then
+							if tall > worst and not V.leaf(p, box[1] * ((lo + hi) / 2)) then
 								worst, drawn = tall, { box[1], lo, hi, box == boxes[2] }
 							end
 						end
@@ -242,7 +262,7 @@ function V.run(map, o)
 	for _, n in P.unread do
 		unread += n
 	end
-	return string.format("VaultRoom, %s: %d places to climb from %d spots, %d drawn parts, %d meshes unread, %d findings\n", map.Name, #V.places, spots, many, unread, #V.found) .. table.concat(out, "\n")
+	return string.format("VaultRoom, %s: %d places to climb, %d of them windows, from %d spots, %d drawn parts, %d meshes unread, %d findings\n", map.Name, #V.places, windows, spots, many, unread, #V.found) .. table.concat(out, "\n")
 end
 
 return V

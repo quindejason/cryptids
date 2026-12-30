@@ -18,7 +18,6 @@ local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local TALL = 8.5 -- over the floor: as high as a monster that stoops
 local SMALL, RISE = 4.5, 2
 local CELL = 0.7
-
 return function(map, dry)
 	local function clear()
 		for _, d in map:GetDescendants() do
@@ -34,6 +33,12 @@ return function(map, dry)
 	local Room = require(ServerStorage.DevTools.VaultRoom:Clone())
 	local P = require(ServerStorage.DevTools.PlayAudit:Clone())
 	local before = Room.run(map)
+	local windows = {}
+	for _, v in Room.places do
+		if v.window then
+			table.insert(windows, v)
+		end
+	end
 	local down = RaycastParams.new()
 	down.FilterType, down.RespectCanCollide, down.IgnoreWater = Enum.RaycastFilterType.Include, true, true
 	down.FilterDescendantsInstances = { map, workspace.Terrain }
@@ -126,7 +131,7 @@ return function(map, dry)
 		local rows = {}
 		for _, e in mine.at do
 			local under = workspace:Raycast(Vector3.new(e.p.X, e.lo + 0.2, e.p.Z), -UP * (e.lo - e.top + 2), down)
-			if e.hi - e.lo > 0.6 and under and under.Instance ~= workspace.Terrain then -- something upright, above something solid
+			if e.hi - e.lo > 0.6 and not Room.leaf(part, e.p) and under and under.Instance ~= workspace.Terrain then -- something upright, above something solid
 				rows[e.x] = rows[e.x] or {}
 				table.insert(rows[e.x], e)
 				e.from = under.Position.Y
@@ -180,9 +185,9 @@ return function(map, dry)
 				local cf, lo, hi = f.drawn[1], f.drawn[2], f.drawn[3]
 				local up = cf.Position.Y + hi.Y
 				local from = f.drawn[4] and cf.Position.Y + lo.Y or f.front.Y -- where they would stand: only as far down as it is drawn
+				local mid = cf * ((lo + hi) / 2)
 				if up - from > 0.6 then
 					local size = (hi - lo):Max(Vector3.one * 0.4)
-					local mid = cf * ((lo + hi) / 2)
 					box(cf.Rotation + mid * FLAT + UP * (up + from) / 2, Vector3.new(size.X, up - from, size.Z), f.part)
 					more += 1
 				end
@@ -194,6 +199,18 @@ return function(map, dry)
 		up()
 		after = Room.run(map)
 	end
+	-- windows that can't be climbed any more: has to be looked at
+	local lost = {}
+	for _, w in windows do
+		local still = false
+		for _, v in Room.places do
+			still = still or ((v.front - w.front) * FLAT).Magnitude < 4 and math.abs(v.sill - w.sill) < 1 and v.into:Dot(w.into) > 0.7
+		end
+		if not still then
+			local at = w.front * FLAT + UP * w.sill - map.WorldPivot.Position
+			table.insert(lost, string.format("%.0f %.1f %.0f into %.0f %.0f", at.X, at.Y, at.Z, w.into.X, w.into.Z))
+		end
+	end
 	local said, count = {}, 0
 	for name, n in made do
 		count += n
@@ -203,5 +220,5 @@ return function(map, dry)
 	if dry then
 		clear()
 	end
-	return string.format("Pipes, %s: %d bodies%s. %s\nBEFORE %s\nAFTER %s", map.Name, count, dry and " would be made" or " made", table.concat(said, ", "), before, after)
+	return string.format("Pipes, %s: %d bodies%s. %s\nWINDOWS LOST %d: %s\nBEFORE %s\nAFTER %s", map.Name, count, dry and " would be made" or " made", table.concat(said, ", "), #lost, table.concat(lost, "; "), before, after)
 end
