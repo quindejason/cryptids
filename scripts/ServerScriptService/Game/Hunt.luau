@@ -278,7 +278,7 @@ function bot(h, at) -- another one, somewhere else. at: it sits there, and nothi
 		return h.over or gone ~= h.bot
 	end }
 	if h.side == "Cryptid" then
-		local names = { "Ruth", "Walter", "Elena", "Tomas", "June", "Harold", "Ines", "Clyde", "Pearl" }
+		local names = { "Ruth", "Walter", "Elena", "Tomas", "June", "Harold", "Ines", "Clyde" }
 		table.remove(names, table.find(names, h.name) or 0) -- not the one who was just caught
 		h.name = names[rng:NextInteger(1, #names)]
 		local char = w.Bots.person(at and "Pearl" or h.name, at and 2) -- the scene was looked at with this one

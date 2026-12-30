@@ -226,9 +226,9 @@ end
      the picture that is on its button, the key, and what it is good for. The next one comes when Game/Hunt has seen them do it (State "Lesson"). Hunts while waiting have none of this ]]
 local CARDS = {
 	ElSilbon = {
-		Ability = { 1, "Bone", "Count the bones", "Whoever moves lights up for you, through walls", "Cryptid.Ability" },
-		Second = { 2, "Call", "Chilling whistle", "Aim it at somebody. The cold slows them", "Cryptid.Second" },
-		Attack = { 3, "Attack", "Strike", "Swing your sack at whoever is close", "Cryptid.Attack" },
+		Ability = { 1, "Bone", "Count the bones", "Whoever moves lights up for you, through walls", "Cryptid.Ability", "Tap Count. " },
+		Second = { 2, "Call", "Chilling whistle", "Aim it at somebody. The cold slows them", "Cryptid.Second", "Tap Whistle. " },
+		Attack = { 3, "Attack", "Strike", "Swing your sack at whoever is close", "Cryptid.Attack", "Tap Attack. " },
 		Find = { nil, "Person", "Now hunt %s", "Follow the sign to them" },
 		Strike = { nil, "Attack", "Get close and strike", "The first hit hurts them", "Cryptid.Attack" },
 		Again = { nil, "Attack", "They run!", "Count, whistle, hit once more to catch", "Cryptid.Attack" },
@@ -371,7 +371,7 @@ function HuntUi.step(dt)
 			local art = View.Art
 			lessonIcon.Image, lessonIcon.ImageRectOffset = art.Sheet[c[2]] or art.Icons, art.Cells[c[2]]
 			local who = View.actors("Survivor")[1]
-			lessonHead.Text, lessonLine.Text = string.gsub(c[3], "%%s", who and who.Name or "them"), c[4]
+			lessonHead.Text, lessonLine.Text = string.gsub(c[3], "%%s", who and who.Name or "them"), (UserInputService.PreferredInput == Enum.PreferredInput.Touch and c[6] or "") .. c[4] -- no key to show there: the button by its name
 			for i, d in lessonDots do
 				d.Visible, d.BackgroundTransparency = c[1] ~= nil, i <= (c[1] or 0) and 0 or 0.7
 			end
