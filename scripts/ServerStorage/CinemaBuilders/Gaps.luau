@@ -19,7 +19,7 @@ local FAR = { 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 }
 local NEAR = 3.5 -- so much room stays round tasks, chests, hiding places and starts
 local OUT = { "Chair", "Stool", "Sacks", "Trunk", "Crate", "Jars", "JarBig", "Saddle", "WaterStand", "Baggage", "Basket", "Barrel", "Bucket", "SchoolDesk" } -- a room does without
 local FIXED = { "Border", "Roof", "Floor", "Bridge", "Fence", "Wall", "Track", "Rails", "Lorry", "Truck", "Topple", "Tunnel", "Post", "Stair", "Step", "Ladder", "Hearth", "Stove", "Chimney", "Oven", "Pipe" }
-local STAY = { ElSilbon = { "Plaza" }, Bigfoot = { "Bunkhouse1" }, Double = { "SupperShed", "Fair" }, Krampus = { "Workshop" } } -- the films play there, on these very chairs
+local STAY = { ElSilbon = { "Plaza" }, Bigfoot = { "Bunkhouse1", "Fuel" }, Double = { "SupperShed", "Fair" }, Krampus = { "Workshop" } } -- the films play there, on these very chairs. Fuel: moving its drums made the shed tighter
 local GONE = { Double = { { -210.3, -149.5 } } } -- a body with nothing drawn: a post in the open door of the mill, the monster did not get in
 local SOFT = { Banana = true }
 local PLUG = { "Boulder", "Rock", "LogStack", "WoodPile", "Barrel", "CrateStack", "Crate", "Sacks", "Hay", "Stump" }
