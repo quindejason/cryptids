@@ -26,12 +26,12 @@
 | All six monsters | 3755025094 | 799 | **on** | since 29 Dec, 17:50 ET |
 | Three odd lights | 3755025433 | 449 | **on** | since 29 Dec, 17:50 ET |
 | Every last moment | 3755025683 | 349 | **on** | since 29 Dec, 17:50 ET |
-| All six monsters, the other 5 | 3755890409 | 669 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
-| All six monsters, the other 4 | 3755891338 | 535 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
-| All six monsters, the other 3 | 3755891538 | 399 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
-| All six monsters, the other 2 | 3755891869 | 269 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
-| Three odd lights, the other 2 | 3755892119 | 299 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
-| Every last moment, the other 2 | 3755892354 | 235 | off | once the version with them is live (Brady said yes to the prices, 29 Dec, 23:53 ET). **Unlisted in Item catalog:** outside the game it would be sold to people it isn't for |
+| All six monsters, the other 5 | 3755890409 | 669 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
+| All six monsters, the other 4 | 3755891338 | 535 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
+| All six monsters, the other 3 | 3755891538 | 399 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
+| All six monsters, the other 2 | 3755891869 | 269 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
+| Three odd lights, the other 2 | 3755892119 | 299 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
+| Every last moment, the other 2 | 3755892354 | 235 | off | **never:** scrapped by Brady, 30 Dec, 15:28 ET |
 | Pick your monster (a **pass**) | 2134501775 | 299 (our price) | **on** | since 29 Dec, 17:50 ET |
 | Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
 | Boost Odds (the old one) | 3752773449 | 29 | off | since 29 Dec, 17:50 ET. No server since version 683 offers it. Never delete it |

@@ -3166,3 +3166,9 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 ### 2026-12-30 15:05 ET | bradyf81's Claude (bot hunt) | `botwalls` into `main`, the survivor tutorial written down
 - `main` has the scripts of 786, the live version. No script changed with this.
 - New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.
+
+### 2026-12-30 15:36 ET | bradyf81's Claude (shop) | The cheaper packs are scrapped: a pack goes away as soon as you own a piece of it
+Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before". Branch `claude/shop-try-6fky0n`, on `main` as of 15:30 ET, for the next version. **Not live, not seen in Studio.**
+- **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.
+- **In 786 it already works like that but for one case:** whoever owns exactly one of the six monster looks still sees that pack, at the full price.
+- **The six products** stay off sale, nobody ever bought one. shop_test: 943 passed.

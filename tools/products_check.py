@@ -17,10 +17,6 @@ def wanted():
         m = re.search(r'Name = "([^"]+)".*Robux = (\d+), Id = (\d+)', line)
         if m:
             yield OTHER.get(m[1], m[1]), int(m[2]), int(m[3])
-    names = dict(re.findall(r'^\t(\w+) = \{ Name = "([^"]+)".*Of = \{', looks, re.M))
-    for pack, less in re.findall(r"^Looks\.Packs\.(\w+)\.Less = (.+)$", looks, re.M):  # the packs for whoever has some of it already
-        for many, price, i in re.findall(r"\[(\d)\] = \{ Robux = (\d+), Id = (\d+) \}", less):
-            yield f"{names[pack]}, the other {many}", int(price), int(i)
     config = open(os.path.join(SHARED, "Config.luau"), encoding="utf-8").read()
     steps = re.findall(r"\{ Id = (\d+), Price = (\d+), Times", config)
     for n, (i, price) in enumerate(steps, 1):
