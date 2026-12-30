@@ -185,8 +185,8 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch) -- on a phone a small square like the round buttons: its picture and below it its word
 		b.Size = touch and UDim2.fromOffset(CELL, CELL_HIGH) or UDim2.new(1, 0, 0, ENTRY)
-		sign.Size, sign.Position = UDim2.fromOffset(touch and 28 or 42, touch and 28 or 42), touch and UDim2.new(0.5, 0, 0, 18) or UDim2.fromOffset(26, ENTRY / 2)
-		text.TextSize, text.Position, text.Size = touch and 12 or 23, touch and UDim2.new(0, 0, 1, -19) or UDim2.fromOffset(WORDS, 0), touch and UDim2.new(1, 0, 0, 13) or UDim2.new(1, -WORDS, 1, 0)
+		sign.Size, sign.Position = UDim2.fromOffset(touch and 26 or 42, touch and 26 or 42), touch and UDim2.new(0.5, 0, 0, 16) or UDim2.fromOffset(26, ENTRY / 2)
+		text.TextSize, text.Position, text.Size = touch and 12 or 23, touch and UDim2.new(0, 0, 1, -22) or UDim2.fromOffset(WORDS, 0), touch and UDim2.new(1, 0, 0, 13) or UDim2.new(1, -WORDS, 1, 0)
 		text.TextXAlignment = touch and Enum.TextXAlignment.Center or Left
 		if ask then
 			ask.TextSize = touch and 17 or 25
