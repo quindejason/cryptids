@@ -3240,3 +3240,11 @@ Brady, 30 Dec, 17:10 ET: "Do cosmetics work In bot hunts?" Until now only in par
 - "Hunt while you wait": 245 by 53 pixels instead of 325 by 66, only the red button on a strip of paper (`goFit` in `Client/HuntUi`).
 - The lobby's right side: one column as before, rows 35 pixels high, about 12% shorter (`LOW` and `stack` in `Client/Purse`). Two and two was tried and turned down.
 - Seen on a simulated iPhone 7 with the odds menu open and on a computer (as before), no new script errors. No real phone.
+
+## 2026-12-30 17:53 ET, bradyf81's Claude (bot hunt): version 795 saved, "Good to publish: 40", not live
+What is live (793) plus nine scripts: `Client/` Cards, HuntUi, KillCam, Odds, Purse; `Game/` Arena, Hunt; `Game/Minds/` Legs, Lure. Way back: 793. No Balance number changed.
+- **First hunt, after Brady played it (17:16 ET):** the prompts follow the player (cancelled or overtaken: the next one at once), she runs one easy way and is easier to catch, the camera at the end comes round to the front of the monster, about 60 more props.
+- **Phones (branch `phone3`):** smaller hunt button, icons and odds menu in the lobby. The buttons in a round are as they are live (Brady, 17:32 ET).
+- **Coloured looks, lights and catch effects** show in bot hunts too (branch `hunt-looks`). **Help page:** the words stay in their boxes.
+- **Tested:** in a local copy three whole first hunts, two of them with the mark cancelled and straight to her, looked at frame by frame; a normal round as El Silbon (hit, whistle) and as a survivor (sprint, light, flare, crouch). In the shared place the first hunt with real keys up to the first hit, no script errors, 18 scripts compared afterwards.
+- **Not tested:** a real phone, controller, two real people, a bought look in a bot hunt, a normal round in the shared place itself.
