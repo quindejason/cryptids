@@ -485,7 +485,7 @@ local function begin(player, side, id, first)
 	end
 	player:SetAttribute("Hunting", w.name) -- the screen goes dark and turns to this hunt
 	round.out(player)
-	h.arena = Arena.take(id)
+	h.arena = Arena.take(id, first == true and side == "Cryptid" and "Field" or nil)
 	if h.over then
 		if h.arena then
 			h.arena:free()
@@ -510,7 +510,7 @@ local function begin(player, side, id, first)
 	if h.over then
 		return
 	end
-	local from = spot(h, nil, 0, 0)
+	local from = h.arena.start or spot(h, nil, 0, 0)
 	if side == "Cryptid" then
 		h.me = addMonster(h, player, from)
 		wear(player, h.me.char)
@@ -533,7 +533,7 @@ local function begin(player, side, id, first)
 	if h.first and side == "Survivor" then
 		School.start(h, { spot = spot, monster = addMonster, work = work, place = round.place, drop = drop, away = got })
 	else
-		if stalks then -- it looks to where it has to go
+		if stalks and not h.arena.start then -- it looks to where it has to go
 			local near = spot(h, stalks.Position, 42, 58).Position
 			round.place(h.me, CFrame.lookAt(near, Vector3.new(stalks.X, near.Y, stalks.Z)))
 		end

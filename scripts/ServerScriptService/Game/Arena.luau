@@ -1,6 +1,7 @@
 --[[ A small piece of a map for a hunt (Game/Hunt): its ground and what stands on it, copied to a place of its own far from every map. So hunts never meet each other or the running round,
      whatever map that has.
        Arena.take(id)   -> arena, or nil. Waits while it is built the first time. arena.map (props, points and scenery like a map), .at (the middle, on the ground), .r (how far it goes)
+       Arena.take(id, "Field")   the first hunt's own place: an open field with a patch of maize in it, made of the map's plants and things (below, field). arena.start: where the hunter stands
        arena:free()     when the hunt is over
      Everything is done in slices of a few milliseconds: a round may be running on the same server. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -183,7 +184,122 @@ local function close(map, at)
 	hedge(map, folder, at)
 end
 
-local function build(id, slot)
+-- The first hunt's place (Brady, 30 Dec 2026, 15:12 ET: "make the area u do it in more open, with like a pretty open map and a corn field the bot is hiding in that she runs out of once u mark her and start
+-- chasing"). El Silbón's map is a village in flooded country and has no such field, so it is laid out here: he stands in the west, the maize is before him, and behind it she has 80 studs of open grass to run.
+-- Round it the same thick maize as everywhere (hedge), and over that one sees a wind pump, big trees and a house with a light in it.
+local START, CORN = -70, { x0 = -38, x1 = -8, z = 25 } -- studs from the middle, east is plus
+local function thing(source, folder, name) -- the pieces of one thing: what has this name and stands together
+	local from = source.Scenery:FindFirstChild(folder)
+	local first = from and from:FindFirstChild(name)
+	if not first then
+		return nil
+	end
+	local m = Instance.new("Model")
+	m.Name = name
+	for _, d in from:GetChildren() do
+		if d.Name == name and d:IsA("BasePart") and ((d.Position - first.Position) * FLAT).Magnitude < 12 then
+			d:Clone().Parent = m
+		end
+	end
+	return m
+end
+local function field(source, map, at)
+	local rng = Random.new(12)
+	local T = workspace.Terrain
+	local wide = (R + MORE + 40) * 2
+	T:FillBlock(CFrame.new(at - V3(0, 8, 0)), V3(wide, 16, wide), Enum.Material.Grass)
+	breathe()
+	for i = 1, 14 do -- low rises far out, so that the land doesn't end like a table
+		local p = at + CFrame.Angles(0, i / 14 * math.pi * 2, 0).LookVector * (R + MORE + 24)
+		T:FillBall(p - V3(0, 58 - rng:NextNumber(5, 11), 0), 58, Enum.Material.Grass)
+		breathe()
+	end
+	T:FillBlock(CFrame.new(at + V3(START + 14, -1.9, 0)), V3(34, 4, 7), Enum.Material.Ground) -- a trodden way to the maize
+	local scenery = Instance.new("Folder")
+	scenery.Name = "Scenery"
+	for _, name in { "Props", "Points" } do -- there, and empty
+		local f = Instance.new(source[name].ClassName)
+		f.Name = name
+		for _, d in source[name]:GetChildren() do
+			if d:IsA("Folder") then
+				local g = Instance.new("Folder")
+				g.Name = d.Name
+				g.Parent = f
+			end
+		end
+		f.Parent = map
+	end
+	local function stand(m, x, z, turn, size) -- its lowest point on the ground
+		if not m then
+			return
+		end
+		if size then
+			m:ScaleTo(size)
+		end
+		local cf, box = m:GetBoundingBox()
+		m.WorldPivot = CFrame.new(cf.Position - V3(0, box.Y / 2, 0))
+		m:PivotTo(CFrame.new(at + V3(x, -0.3, z)) * CFrame.Angles(0, math.rad(turn), 0))
+		m.Parent = scenery
+		breathe()
+	end
+	local row = source.Scenery:FindFirstChild("MaizeRow", true)
+	if row then
+		local upright = row.CFrame.Rotation
+		local base = select(2, upright:ToOrientation())
+		for x = CORN.x0, CORN.x1, 5.9 do
+			for z = -CORN.z, CORN.z, 7.4 do
+				local c = row:Clone()
+				c.Size = row.Size * rng:NextNumber(0.98, 1.16)
+				c.CFrame = CFrame.new(at + V3(x + rng:NextNumber(-0.7, 0.7), c.Size.Y / 2 - 0.35, z + rng:NextNumber(-0.8, 0.8))) * CFrame.Angles(0, math.pi / 2 + rng:NextInteger(0, 1) * math.pi + rng:NextNumber(-0.08, 0.08) - base, 0) * upright
+				c.Parent = scenery
+			end
+			breathe()
+		end
+	end
+	local grass = source.Scenery:FindFirstChild("Grass")
+	local kinds = {}
+	for _, name in { "GrassDry", "GrassLow", "Scrub" } do
+		local g = grass and grass:FindFirstChild(name)
+		if g and g:IsA("BasePart") then
+			table.insert(kinds, g)
+		end
+	end
+	for i = 1, #kinds > 0 and 260 or 0 do
+		local g = kinds[i % 12 == 0 and #kinds or i % 2 + 1] or kinds[1]
+		local way, r = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * (R + 30)
+		local c = g:Clone()
+		c.Size = g.Size * rng:NextNumber(0.8, 1.35)
+		c.CanCollide = false
+		c.CFrame = CFrame.new(at + V3(math.cos(way) * r, c.Size.Y / 2 - 0.3, math.sin(way) * r)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * g.CFrame.Rotation
+		c.Parent = scenery
+		breathe()
+	end
+	stand(thing(source, "Field", "Scarecrow"), CORN.x1 + 7, -CORN.z - 4, 70)
+	stand(thing(source, "RanchYard", "WindPump"), 74, -78, 30)
+	stand(thing(source, "RanchYard", "RainTree"), 20, -106, 0)
+	stand(thing(source, "RanchYard", "RainTree"), 104, 34, 130, 1.15)
+	stand(thing(source, "RanchYard", "RainTree"), -64, 88, 250)
+	stand(thing(source, "Causeway", "Ceiba"), -96, -58, 40)
+	local house = source.Scenery:FindFirstChild("FieldHouse")
+	stand(house and house:IsA("Model") and house:Clone(), 58, 96, 215)
+	for i = 1, 9 do -- glow-worms over the grass
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "Glowworms", true, false, false, false, 1, V3(34, 4, 34)
+		p.Position = at + V3(((i - 1) % 3 - 1) * 50, 3, ((i - 1) // 3 - 1) * 50)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = 5, NumberRange.new(3, 6), NumberRange.new(0.3, 1.1), Vector2.new(180, 180)
+		e.Shape, e.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
+		e.Size = NumberSequence.new(0.22)
+		e.Color, e.LightEmission, e.LightInfluence, e.Brightness = ColorSequence.new(Color3.fromRGB(226, 226, 120)), 1, 0, 2
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.1), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(0.7, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		e.Parent = p
+		p.Parent = scenery
+	end
+	scenery.Parent = map
+end
+
+local function build(id, slot, kind)
 	local source = ServerStorage.Maps:FindFirstChild(id)
 	if not source then
 		return nil
@@ -192,6 +308,26 @@ local function build(id, slot)
 	local at = middles[id]
 	if not at then
 		return nil
+	end
+	if kind == "Field" then
+		local goal = ORIGIN + V3((slot - 1) * APART, 0, 0)
+		budget = os.clock() + SLICE
+		local map = Instance.new("Model")
+		map.Name = "HuntMap"
+		for name, v in source:GetAttributes() do
+			map:SetAttribute(name, v)
+		end
+		map:SetAttribute("Id", id)
+		field(source, map, goal)
+		map.WorldPivot = CFrame.new(goal)
+		map.Parent = workspace
+		close(map, goal)
+		breathe()
+		pcall(Low.sort, map)
+		breathe()
+		pcall(Large.mark, map, id)
+		map.Parent = nil
+		return map, goal
 	end
 	local goal = ORIGIN + V3((slot - 1) * APART, 0, 0)
 	local by = V3(math.round((goal.X - at.X) / 4) * 4, 0, math.round((goal.Z - at.Z) / 4) * 4) -- whole pieces of ground
@@ -268,30 +404,31 @@ local function pour(from, to)
 	end
 end
 
-function Arena.take(id)
+function Arena.take(id, kind)
 	local slot, mine
 	for i, a in slots do -- one that stands ready
-		if not a.busy and a.id == id then
+		if not a.busy and a.id == id and a.kind == kind then
 			slot, mine = i, a
 			break
 		end
 	end
 	if not mine then
 		for i, a in slots do -- or was for another monster
-			if not a.busy then
+			if not a.busy and a.kind == kind then -- the ground of a field reaches further than a piece of a map
 				slot, mine = i, a
 				break
 			end
 		end
 		slot = slot or #slots + 1
-		mine = setmetatable({ id = id, r = R, busy = true }, Arena)
+		mine = setmetatable({ id = id, kind = kind, r = R, busy = true }, Arena)
 		slots[slot] = mine
-		local map, at = build(id, slot)
+		local map, at = build(id, slot, kind)
 		if not map then
 			mine.busy = false
 			return nil
 		end
 		mine.whole, mine.at = map, at
+		mine.start = kind == "Field" and CFrame.lookAt(at + V3(START, 0, 0), at) or nil
 	end
 	mine.busy = true
 	local map = Instance.new("Model") -- everything as it was before the last hunt
