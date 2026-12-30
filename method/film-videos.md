@@ -76,3 +76,12 @@ Brady: *"make the vid longer ... show more chasing from the monsters perspective
 - **Page, planned:** roll 4.5 s, `spot` 7.5, `hide` 9, `hear` 9.
 - **Sound:** the roll's whistle fades out over the cut, `spot` has none, the next one is the attack in `hear`.
 - **State:** the takes are written from the floor plan, not played yet. The roll is kept from the first video.
+
+**State, 30 Dec 2026, 17:05 ET: filmed, cut, shown to Brady. Nothing uploaded, waits for a yes in the video thread.**
+- Files on the PC, `cryptids-pagevideo/`: `page2.mp4` (30.0 s, full quality), `cryptids-page-video-new.mp4` (the same under 10 MB, for the upload), `tiktok.mp4` (33 s, upright), `clean.mp4` (45 s, wide). Takes in `rec/`, cut with `cut2.sh`.
+- After the yes: dashboard, remove the first video, upload `cryptids-page-video-new.mp4`, keep the tab in front until it says uploaded (`method/PUBLISHING.md`). The review starts anew, 1 of 3 uploads is left then.
+- The cut of the page video, file and seconds: roll2 7.3-11.4 (whistle fades 1.5 s, the name has to be seen), spot1 6.35-13.2, hide5 2.75-6.9 and 8.1-11.5, hear8 9.6-21.0.
+- The takes in `DevTools/PageVideo` hold the values that worked. After writing them into the file they were checked with the Luau check only, not played again.
+- Learned: a copy made from somebody else's test copy brings their test scripts along (`ServerScriptService.T2` had switched the bots' minds off, they ran backwards). Look into ServerScriptService and StarterPlayerScripts first, and clear every `Test...` attribute on `Game`.
+- The whistle in `hear` hits by the luck of the hand. Film it in a loop and stop at the first clean catch; give it 22 s between two tries.
+- Upright: `P.M.tall(true, { hud = 0.86, words = 1.35 })` after `P.start`, turn the recording a quarter afterwards (`transpose=1`).

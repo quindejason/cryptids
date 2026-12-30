@@ -31,12 +31,12 @@ P.Spots = {
 	spot = { out = { V(-65, 74.5), V(-69, 72), V(-69.5, 64), V(-75, 56), V(-88, 52), V(-110, 50), V(-135, 49), V(-165, 48) },
 		chase = { V(-46, 55.5), V(-60, 53), V(-80, 52), V(-100, 50), V(-130, 49), V(-160, 48) } },
 	hide = { me = V(-30, 100.5), face = V(-8, 100), it = V(-37, 96.5), itWay = { V(-26, 98.5), V(-16.5, 99) }, i = 5,
-		way = { V(-9, 100), V(-5, 98.5), V(1, 94.5), V(11.3, 94.5), V(11.3, 84.5), V(17.5, 84) }, fence = -8, window = 88,
+		way = { V(-9, 100), V(-5, 98.5), V(1, 94.5), V(11.3, 94.5), V(11.3, 84.5), V(20.2, 84) }, fence = -8, window = 88,
 		from = V(3, 48), comes = { V(7.8, 60), V(9.5, 66), V(10.4, 70), V(11, 75), V(11.3, 80), V(14.6, 83.4) },
 		leaves = { V(11.3, 80), V(10.6, 72), V(9.6, 66), V(8, 60), V(20, 54) } },
-	hear = { me = V(-16, 54), i = 5, out = V(18, 84), way = { V(4, 54.5), V(24, 55.5), V(40, 54) },
-		runs = { V(13.5, 83), V(11, 78), V(10.5, 71), V(8, 65), V(1, 57), V(-16, 52.5), V(-40, 51), V(-70, 50), V(-110, 50), V(-160, 48) },
-		chase = { V(3, 55.5), V(-16, 53), V(-40, 51), V(-70, 50), V(-110, 50), V(-160, 48) } },
+	hear = { me = V(4.6, 54), i = 5, out = V(18, 84), way = { V(20, 54.5), V(40, 55.5), V(56, 54) }, -- me: 2 and he runs into her, 5 and she gets away
+		runs = { V(18.5, 83.8), V(15.5, 81.8), V(13.4, 78.5), V(12.4, 74), V(11.7, 69), V(10, 63), V(3, 57), V(-12, 53), V(-28, 51), V(-42, 54), V(-56, 50.5), V(-70, 50), V(-110, 50), V(-160, 48) },
+		chase = { V(20, 55), V(-6, 53.5), V(-40, 51), V(-70, 50), V(-110, 50), V(-160, 48) } },
 	sack = { me = V(-55.6, 53), it = V(-48, 53.4), way = { V(-34, 54.5), V(-16, 52), V(0, 48), V(18, 46), V(48, 49) }, myWay = { V(-34, 54), V(-16, 52), V(0, 48), V(18, 46), V(40, 48) } },
 }
 
@@ -290,23 +290,48 @@ function Takes.hide()
 	M.ask("hold", "Cryptid", true)
 	M.ask("put", "Cryptid", s.it, s.me)
 	H.go(s.me, s.face)
-	local function press(near)
+	local function press(near) -- the key again and again until she is on her way over: too early it does nothing
 		return function()
-			local to = os.clock() + 3
+			local me, to = lp.Character, os.clock() + 6
 			repeat
 				task.wait()
-			until near(lp.Character.PrimaryPart.Position) or os.clock() > to
-			note("jumps")
-			workspace:SetAttribute("PressVault", os.clock())
+			until near(me.PrimaryPart.Position) or os.clock() > to
+			for i = 1, 14 do
+				workspace:SetAttribute("PressVault", os.clock() + i)
+				task.wait(0.1)
+				if me:GetAttribute("VaultFor") then
+					return
+				end
+			end
+			note("never got over")
 		end
 	end
+	local function lamp(on)
+		if (lp.Character:GetAttribute("LightOn") == true) ~= on then
+			R.key("Flashlight")
+		end
+	end
+	lamp(true)
 	return {
 		{ at = 0, go = s.way, run = true, look = false, late = 0, calm = 0.45 },
 		{ at = 0, call = function() P.trail("Cryptid", s.itWay, true) end },
 		{ at = 0.25, look = it, late = 0.05, calm = 0.3 },
 		{ at = 0.85, look = false, late = 0.03, calm = 0.35 },
-		{ at = 0.4, call = press(function(p) return p.X > 10000 + s.fence - 7 end) },
-		{ at = 1.9, call = press(function(p) return p.X > 10009 and p.Z < s.window + 7 end) },
+		{ at = 0.4, call = press(function(p) return p.X > 10000 + s.fence - 4.5 end) },
+		{ at = 1.2, call = press(function(p) return p.X > 10008.5 and p.Z < s.window + 4.5 end) },
+		{ at = 3.2, look = V(21.6, 83.8, 5), late = 0.03, calm = 0.4 }, -- the closet's door: in a tall picture its button is out of sight otherwise
+		{ at = 3.4, call = function() -- a lamp behind the slats blinds
+			local to = os.clock() + 3
+			repeat
+				task.wait()
+			until lp.Character:GetAttribute("Hiding") or os.clock() > to
+			task.wait(0.35)
+			lamp(false)
+		end },
+		{ at = 4.8, look = function()
+			local p = it()
+			return p and p.Z > 70 and p - Vector3.new(0, 1.5, 0) or V(11, 79, 5.6)
+		end, late = 0.15, calm = 0.8 },
 		{ at = 2.6, call = function()
 			local h, to = workspace.ActiveMap.Props["Hide" .. s.i], os.clock() + 5
 			repeat
@@ -314,7 +339,7 @@ function Takes.hide()
 			until ((lp.Character.PrimaryPart.Position - h.Position) * FLAT).Magnitude < 5.5 or os.clock() > to
 			note("closet")
 			M.ask("put", "Cryptid", s.from, s.comes[1]) -- nobody sees him now: the way round the fence isn't in the film
-			H.press(h)
+			H.press(h, 0.8)
 			note("in")
 			task.wait(0.5)
 			P.trail("Cryptid", s.comes, false)
@@ -353,14 +378,19 @@ function Takes.hear()
 			task.wait(0.05)
 			P.trail(OTHER, s.runs, true)
 		end },
-		{ at = 1.9, go = false, look = chest, late = 0.12, calm = 0.3 },
-		{ at = 2.35, go = s.chase },
-		{ at = 3.6, call = function() R.key("Second", "Cryptid") end },
-		{ at = 5, call = function()
-			local to = os.clock() + 6
+		{ at = 2, go = false, look = chest, late = 0.12, calm = 0.3 },
+		{ at = 2.4, go = s.chase },
+		{ at = 4.5, call = function() R.key("Second", "Cryptid") end },
+		{ at = 4.65, look = function() -- a little ahead of her: the whistle goes where he looks when it ends
+			local r = workspace[OTHER].PrimaryPart
+			return r and r.Position + Vector3.new(0, 1, 0) + r.AssemblyLinearVelocity * FLAT * 0.38
+		end, late = 0, calm = 0 },
+		{ at = 5.75, look = chest, late = 0.05, calm = 0.45 },
+		{ at = 5.8, call = function()
+			local to = os.clock() + 4.5
 			repeat
 				task.wait()
-			until gap() < 9 or os.clock() > to
+			until gap() < 8.2 or os.clock() > to
 			note("strikes")
 			R.key("Attack", "Cryptid")
 		end },
