@@ -211,8 +211,7 @@ local function quarry(dt, on)
 	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
 	local cam = workspace.CurrentCamera
 	if part and os.clock() < turnBy then -- the scene has moved the lens: he comes to looking at the stalks where it sits
-		local at = cam.CFrame.Position
-		cam.CFrame = CFrame.lookAt(at, Vector3.new(part.Position.X, at.Y, part.Position.Z))
+		View.turnTo = (part.Position - cam.CFrame.Position) * Vector3.new(1, 0, 1) -- Client/Eyes does it: here, after Cinema/Hands, it would not last
 	end
 	local at = part and cam.CFrame:PointToObjectSpace(part.Position)
 	local _, seen = cam:WorldToViewportPoint(part and part.Position or Vector3.zero)
