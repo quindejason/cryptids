@@ -433,8 +433,8 @@ end)
 local function promptFits()
 	local touch, room = View.touch(), gui.AbsoluteSize
 	local sizes = promptBox.UIScale
-	local least = touch and (View.hunting() and 1 or 0.7) or 0.7 -- in the lobby there is nothing to panic about, and it stood across a third of a phone
-	if sizes:GetAttribute("Least") ~= least then -- somebody who has to hide has no time to aim: 84 pixels high at the least (a player's words, 29 Dec 2026)
+	local least = touch and 0.66 or 0.7 -- 55 pixels high on a phone
+	if sizes:GetAttribute("Least") ~= least then -- 84 pixels high from 29 Dec 2026 on; Brady, 30 Dec: "Make the button pop ups smaller". The thing itself can be tapped too (Client/Taps)
 		sizes:SetAttribute("Least", least)
 		View.rescale()
 	end
@@ -444,8 +444,9 @@ local function promptFits()
 		promptCap.BackgroundColor3 = View.Black
 	end
 	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
+	promptObject.TextSize, promptObject.Size = touch and 18 or 16, UDim2.fromOffset(0, touch and 20 or 17) -- 12 points on a phone, still to be read
 	local scale = sizes.Scale
-	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 116, 230, 520) or 520
+	local wide = touch and math.clamp(promptWords.AbsoluteSize.X / scale + 100, 190, 520) or 520
 	local x, y = room.X / 2, 0.79
 	if touch then
 		x = math.min(x, room.X - View.edge() - 8 - wide * scale / 2)

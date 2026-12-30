@@ -3200,3 +3200,6 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 - **Scripts, three:** `Shared/Looks` (`Looks.offer`, no `Less` any more), `Client/Purse` (no tag, no steps), `Game/Purse`. No upload, no edit step.
 - **In 786 it already works like that but for one case:** whoever owns exactly one of the six monster looks still sees that pack, at the full price.
 - **The six products** stay off sale, nobody ever bought one. shop_test: 943 passed.
+
+### 2026-12-30 15:50 ET | bradyf81's Claude (phones)
+**The pop-up slips on phones are smaller** (Brady, 15:44 ET: "Make the button pop ups smaller and we Gucci"), branch `phone2`. In a round 55 points high instead of 84 and only as wide as their words, in the lobby narrower. `promptFits` in `Client/Hud`, `ask.Size` in `Client/Hall`. Seen on a simulated iPhone 7 at a closet, a shrine and a chair, one tap on the slip began the task. Computers as before.
