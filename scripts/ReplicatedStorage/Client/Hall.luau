@@ -6,6 +6,9 @@
      Nobody is asked while they watch a round or are picked for one.
 
      The notices (tag HallSign, attribute Ask: "Group" or "Plus"; the words are Shared/Files.Signs). Close to one the same line asks.
+     Since 29 Dec 2026 (Brady: "have a big button ON THE SIGN ... Rather than a thing on ur screen") such a sign carries its own button
+     (the card's child "Button", CinemaBuilders/HallSigns): a click or a tap on it or on the board opens Roblox's own question, from as far
+     as where people come in. No line on the screen for it any more. Close to it E or X does the same, and the button shows that key.
      "Join the group" shows Roblox's own question; whether they are in it, and what they get for it, the server finds out by itself.
      Whoever is in the group, or is a member of Roblox Plus already, is not asked.
 
@@ -40,7 +43,7 @@ local Files = require(ReplicatedStorage.Shared.Files)
 local Hall = { busy = false }
 local V3, CF = Vector3.new, CFrame.new
 local NEAR = 7 -- studs: so close to a seat it is offered
-local NEARSIGN = 10 -- a sign from further away: its button is there before one stands against the board
+local NEARSIGN = 12 -- a sign from further away: its key is there before one stands against the board (10 until the large signs of 29 Dec 2026)
 local GLIDE = 0.32 -- seconds a man takes from square to square
 local NAMES = { P = "Pawn", N = "Knight", B = "Bishop", R = "Rook", Q = "Queen", K = "King" }
 local ORDER = "QRBNP" -- how the taken men are laid out, the heavy ones first
@@ -605,25 +608,68 @@ local function plus(player) -- are they a member already? Then that sign asks no
 	end)
 	return ok and has == true
 end
-local function clickable(card, kind)
-	local click = clicks[card]
-	if not click then
-		card.CanQuery = true
-		click = View.make("ClickDetector", { MaxActivationDistance = 0 }, card)
-		clicks[card] = click
-		click.MouseClick:Connect(function()
-			if not View.role() and click.MaxActivationDistance > 0 then
-				Sounds.play("Type", 0.4)
-				if kind == "Group" then
-					join()
-				elseif remote then
-					remote:FireServer("Plus")
-				end
-			end
-		end)
+local FAR = 32 -- studs from which a sign can be pressed: from where people come in. It was 18
+local pulses = {} -- the button's face -> the tween that makes it breathe
+local function hit(card, kind) -- the sign is pressed: by a click, a finger or the key
+	if View.role() then
+		return
 	end
+	Sounds.play("Type", 0.4)
+	local b = card:FindFirstChild("Button")
+	local home = b and b:GetAttribute("Home")
+	if typeof(home) == "CFrame" then -- it goes in and comes out again
+		b.CFrame = home * CF(0, 0, b.Size.Z * 0.6)
+		game:GetService("TweenService"):Create(b, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = home }):Play()
+	end
+	if kind == "Group" then
+		join()
+	elseif remote then
+		remote:FireServer("Plus")
+	end
+end
+local function clickable(card, kind, near)
+	local button = card:FindFirstChild("Button")
 	local wants = kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer)
-	click.MaxActivationDistance = wants and 18 or 0
+	for _, part in { card:FindFirstChild("Press") or card } do -- Press: the unseen plate in front of the whole board (CinemaBuilders/HallSigns)
+		local click = clicks[part]
+		if not click then
+			part.CanQuery = true
+			click = View.make("ClickDetector", { MaxActivationDistance = 0 }, part)
+			clicks[part] = click
+			click.MouseClick:Connect(function()
+				if click.MaxActivationDistance > 0 then
+					hit(card, kind)
+				end
+			end)
+		end
+		click.MaxActivationDistance = wants and FAR or 0
+	end
+	local fill = button and button:FindFirstChild("Face") and button.Face:FindFirstChild("Fill")
+	if not fill then
+		return -- an older sign: the line on the screen asks
+	end
+	-- the button's face: what it does, or that there is nothing left to do. Close by, with keys: which key
+	local sign = Files.Signs[kind]
+	local key = wants and near and not View.touch()
+	fill.Words.Text = wants and sign.Press or sign.Done
+	fill.Words.TextTransparency = wants and 0 or 0.35
+	fill.Words.Position, fill.Words.Size = UDim2.fromScale(key and 0.2 or 0.08, 0.14), UDim2.fromScale(key and 0.72 or 0.84, 0.72)
+	fill.Edge.Transparency = wants and 0 or 0.7
+	fill.Key.Visible = key
+	fill.Key.Text = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "X" or "E"
+	local pulse = pulses[fill]
+	if wants and not pulse and not GuiService.ReducedMotionEnabled then -- it breathes, so that the eye finds it
+		fill.BackgroundTransparency = 0
+		pulse = game:GetService("TweenService"):Create(fill, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundColor3 = fill.BackgroundColor3:Lerp(Color3.new(1, 1, 1), 0.38) })
+		pulses[fill] = pulse
+		pulse:Play()
+	elseif not wants then
+		if pulse then
+			pulse:Cancel()
+			pulses[fill] = nil
+		end
+		fill.BackgroundTransparency = 0.6
+	end
 end
 -- The round lamps over the signs swing a little on their hooks, and their light breathes with it. Only for eyes that are in the hall
 local swings = {}
@@ -674,10 +720,13 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end
 	elseif offered and remote then
 		remote:FireServer("Sit", offered)
-	elseif notice == "Group" then
-		join()
-	elseif notice == "Plus" and remote then
-		remote:FireServer("Plus")
+	elseif notice == "Group" or notice == "Plus" then
+		for _, s in CollectionService:GetTagged("HallSign") do
+			if s:GetAttribute("Ask") == notice then
+				hit(s, notice) -- the key presses the sign's button too
+				break
+			end
+		end
 	elseif (notice == "Knock" or notice == "Type") and remote and knockOn then
 		remote:FireServer(notice, knockOn)
 	end
@@ -897,17 +946,18 @@ function Hall.step(dt, quiet)
 			if kind == "Group" then
 				groupCard(s)
 			end
-			clickable(s, kind)
+			clickable(s, kind, notice == kind)
 		end
 	end
 	notice = nil
+	local onSign = false -- the notice has its own button: nothing on the screen
 	if free and not seat and not offered and remote then -- a notice that has something to ask
 		local me, best = Players.LocalPlayer, NEARSIGN
 		for _, s in CollectionService:GetTagged("HallSign") do
 			local kind = s:GetAttribute("Ask")
 			local d = (s.Position - root.Position).Magnitude
 			if d < best and (kind == "Group" and not groupHas() or kind == "Plus" and not plus(me)) then
-				best, notice = d, kind
+				best, notice, onSign = d, kind, s:FindFirstChild("Button") ~= nil
 			end
 		end
 	end
@@ -932,7 +982,7 @@ function Hall.step(dt, quiet)
 		end
 	end
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
+	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil and not onSign) or false
 	if notice then
 		askWords.Text = notice == "Knock" and "Knock on the glass" or notice == "Type" and "Type a line" or Files.Signs[notice].Ask
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)

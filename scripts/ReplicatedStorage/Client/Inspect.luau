@@ -9,10 +9,12 @@
        Inspect.turn(x, y)          by so many degrees     Inspect.near(k)   1.1 = a tenth nearer
        Inspect.act()               what the button under it does: it roars, the lamp goes on or off, the catch plays again
        Inspect.word()              what that button says, or nil
+       Inspect.ready()             whether all of it is loaded and has been drawn: until then Client/Purse holds its picture before it
        Inspect.step(dt)            every frame, after the eyes
      The thing never turns: a monster would take steps. You go round it, and the room, its lamps and its walls come along, which looks the same. ]]
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
@@ -29,7 +31,7 @@ local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loo
 local Inspect = {}
 local V3, CF, ANG, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 local rgb = Color3.fromRGB
-local AT = V3(-110, -90, 0) -- the roll's hall is at 70 (Cinema/Roll)
+local AT = V3(-110, -90, 170) -- well behind the roll's hall. That one waits at x -95, z 0 while the lobby counts down (Cinema/Reel), and stood in the middle of this room
 local HALF = math.tan(rad(30)) -- Client/Eyes looks with 60 degrees
 local CATCH = 4.4 -- seconds until a catch may begin again
 local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
@@ -251,6 +253,13 @@ function Inspect.show(look, open)
 	wide = open or 1
 	goal.yaw, goal.pitch, goal.zoom, still = turned or 0.3, 0.06, 1, 0
 	yaw, pitch, zoom = goal.yaw - 0.9, 0.16, 0.86 -- the camera comes round to it
+	local this = it
+	task.spawn(function()
+		if model and look.Kind ~= "Titles" then
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { model, room })
+		end
+		this.loaded = os.clock()
+	end)
 	if not Inspect.on then
 		Inspect.on = true
 		GuiService.TouchControlsEnabled = false
@@ -277,6 +286,10 @@ end
 function Inspect.near(k)
 	goal.zoom = math.clamp(goal.zoom * k, 0.75, 2.6)
 	still = 0
+end
+function Inspect.ready()
+	local now = os.clock()
+	return it ~= nil and (it.loaded ~= nil and now - it.loaded > 0.2 or now - it.at > 6) -- a moment after it is loaded: it has to be drawn. After six seconds in any case
 end
 function Inspect.busy() -- a catch is playing
 	return it ~= nil and it.playing ~= nil
@@ -335,6 +348,7 @@ function Inspect.step(dt)
 	if not (Inspect.on and it) then
 		return
 	end
+	local seen = Inspect.ready()
 	if it.playing then
 		it.playing += dt
 		if it.victim and it.playing > (it.look.Key == "Burnt" and 0.15 or it.look.Key == "Closed" and 0.7 or 3.2) then -- there it gets up as ash, or the cover is shut on them
@@ -348,7 +362,7 @@ function Inspect.step(dt)
 			end
 			it.wait = not Shown[it.look.Key] and 0.8 or nil -- those with nothing to show in between go on by themselves
 		end
-	elseif it.wait then
+	elseif it.wait and seen then
 		it.wait -= dt
 		if it.wait <= 0 then
 			it.wait = nil
@@ -366,7 +380,7 @@ function Inspect.step(dt)
 	if still > 3 and not GuiService.ReducedMotionEnabled then -- slowly round by itself
 		goal.yaw += dt * 0.22 * math.min(1, still - 3)
 	end
-	local k = 1 - math.exp(-dt * 9)
+	local k = seen and 1 - math.exp(-dt * 9) or 0 -- the camera waits where it begins while the picture is before it
 	yaw += (goal.yaw - yaw) * k
 	pitch += (goal.pitch - pitch) * k
 	zoom += (goal.zoom - zoom) * k

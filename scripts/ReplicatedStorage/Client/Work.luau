@@ -478,6 +478,17 @@ end
 
 ---------------------------------------------------------------- your own
 local now
+-- When the checks come (Brady, 29 Dec 2026, 17:32 ET: "3 skill checks per normal task and 5 for an escape task"): spread over what is left of the bar, each a good deal sooner or later than
+-- even, so nobody taps along. Several at one task share its checks, rounded up: two people have two each. Whoever takes it over half done has half of them.
+-- spent: by the thing, so that stopping and starting again brings no new ones. No weak keys, see pumped
+local spent = {}
+local function plan(w)
+	local s, job = w.spent, w.job
+	local left = math.min(s.left, math.ceil(job.checks / math.max(1, w.part:GetAttribute("Crew") or 1)) - s.n)
+	-- what the checks themselves will give is left out, or somebody who hits them all is done before the last one
+	local rest = math.max(0, 1 - w.far - left * T.Gives.Good * job.worth) / (left + 1)
+	w.next = left < 1 and 2 or math.min(w.far + rest * (0.7 + 0.6 * math.random()), 1 - 3.4 * job.alone) -- time enough to press it before the bar is full
+end
 local function over()
 	if now then
 		Beat.stop(now.beat)
@@ -517,12 +528,27 @@ function Work.show(part, name)
 	over()
 	local char = View.char()
 	local far = char and char:GetAttribute("WorkDone") or 0
-	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
+	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9, plans = 0 }
+	local s = spent[part]
+	if not s or far < s.far - 0.02 then -- the first time here, or it is a new task on the same thing
+		for p in spent do -- of a map that is gone
+			if not p:IsDescendantOf(workspace) then
+				spent[p] = nil
+			end
+		end
+		s = { n = 0, left = math.ceil(job.checks * (1 - far) - 0.05), far = far }
+		spent[part] = s
+	end
+	w.spent = s
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade, late) -- nil: missed, late: let go by
+	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, ready = function()
+		return w.next ~= nil and w.far >= w.next
+	end, press = function(grade, late) -- nil: missed, late: let go by
 		if now ~= w then
 			return
-		elseif grade then
+		end
+		s.n, s.left, w.next, w.plans = s.n + 1, s.left - 1, nil, os.clock() + 0.5 -- by then the bar has what it was worth
+		if grade then
 			Action:FireServer("Work", "step", grade)
 		else
 			w.missed = os.clock()
@@ -534,7 +560,10 @@ end
 -- How far it is, and which part of a last one: its title, a deep hit and a breath before the next one, which comes a little quicker
 local function far(w, char)
 	w.far = char:GetAttribute("WorkDone") or w.far
-	w.beat.left = w.far
+	w.beat.left, w.spent.far = w.far, w.far
+	if not w.next and os.clock() > w.plans then
+		plan(w)
+	end
 	w.beat.loud = os.clock() - w.missed < 1
 	if not w.job.final then
 		return

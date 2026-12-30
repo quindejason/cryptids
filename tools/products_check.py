@@ -46,6 +46,20 @@ def ask(i):
             time.sleep(2 * (t + 1))
     raise SystemExit(f"{i}: {last}")
 
+def pictures():  # what the shop's cards show (Art.Sold) has to be the picture on Roblox
+    looks = open(os.path.join(SHARED, "Looks.luau"), encoding="utf-8").read()
+    art = open(os.path.join(SHARED, "Art.luau"), encoding="utf-8").read()
+    if "Art.Sold = {" not in art:
+        return {}
+    sold = dict(re.findall(r'\t(\w+) = "rbxassetid://(\d+)"', art[art.index("Art.Sold = {"):].split("\n}")[0]))
+    out = {}
+    for line in looks.splitlines():
+        m, k = re.search(r"Robux = \d+, Id = (\d+)", line), re.search(r'Key = "(\w+)"|^\t(\w+) = \{', line)
+        if m:
+            out[int(m[1])] = int(sold.get(k[1] or k[2], 0))
+    return out
+
+shown = pictures()
 bad, seen = 0, set()
 print(f"{'product':22}{'id':>12}{'code':>6}{'Roblox':>8}  sale  icon")
 for name, price, i in [*wanted(), *passes()]:
@@ -63,6 +77,7 @@ for name, price, i in [*wanted(), *passes()]:
     elif d.get("UniverseId") != GAME: wrong.append("belongs to another game")
     if sale and there != price: wrong.append("other price")
     if not d.get("DisplayIconImageAssetId"): wrong.append("no icon")
+    if i in shown and shown[i] != d.get("DisplayIconImageAssetId"): wrong.append("the shop shows another picture")
     if "--onsale" in sys.argv and not sale: wrong.append("not on sale")
     bad += bool(wrong)
     print(f"{name:22}{i:>12}{price:>6}{there if sale else '-':>8}  {'ON ' if sale else 'off'}   {d.get('DisplayIconImageAssetId') or '-'}  {'; '.join(wrong)}")

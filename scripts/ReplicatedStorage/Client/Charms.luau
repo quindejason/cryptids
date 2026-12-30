@@ -502,7 +502,7 @@ end
 function Charms.use(who, id, at, time)
 	if who and who.Parent and Use[id] then
 		if who.PrimaryPart and Cues.listens() then -- he hears that it is used, and reads what it is. Its own sounds come on top
-			Cues.noise(id == "Krampus" and "DinnerBell" or "Swing", who.PrimaryPart, C[id].Short, View.ear(View.Config.Noise.Charm), { key = who, ring = 26, exact = true })
+			Cues.noise(id == "Krampus" and "DinnerBell" or "Swing", who.PrimaryPart, C[id].Short, View.ear(View.Config.Noise.Charm, who.PrimaryPart), { key = who, ring = 26, exact = true })
 		end
 		Use[id](who, at, time)
 	end

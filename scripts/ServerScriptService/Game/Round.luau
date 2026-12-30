@@ -13,6 +13,7 @@ local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
 local Low = require(script.Parent.Low)
+local Large = require(ReplicatedStorage.Shared.Large)
 local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
@@ -356,6 +357,7 @@ function Round.playOne()
 		map.Parent = workspace
 		Crags.raise(map)
 		Low.sort(map)
+		Large.mark(map, id)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)
@@ -480,7 +482,7 @@ function Round.playOne()
 		local function near(at)
 			return (at - from).Magnitude <= close + 0.1
 		end
-		local open = math.min(Config.Stun.Open, flares // 2)
+		local open = math.max(Config.Stun.Open, math.round(flares / 3))
 		for i = 1, flares - open do
 			if not (i == 1 and close and kit.boxes:put("Flare", near) or kit.boxes:put("Flare")) then
 				open += 1 -- a map without anything to open

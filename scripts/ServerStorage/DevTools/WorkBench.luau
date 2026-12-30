@@ -225,7 +225,7 @@ function B.person(kind, spread, n, pace)
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
 	return string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. a whole task with these in %.1f s, longest wait %.2f, %d presses",
-			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, 1 / (worth / all / ((T.Every[1] + T.Every[2]) / 2) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
+			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, T.Alone[1] * (1 - T.Checks[1] * worth / all), longest, presses)
 end
 -- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
 -- B.run({ function() return B.person("bounce", 0.09, 20) end, .. })
