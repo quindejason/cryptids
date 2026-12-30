@@ -243,7 +243,7 @@ local LESSONS = {
 		lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow = true, false, false, false, false
 		lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 214, 150)
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Parent = 46, 5, Color3.fromRGB(255, 196, 120), lamp
+		light.Range, light.Brightness, light.Color, light.Parent = 46, 2.6, Color3.fromRGB(255, 196, 120), lamp
 		lamp.Parent = h.arena.map
 		mark(h, best + V3(0, 4, 0), "Escape")
 	end, done = function(h, t)
