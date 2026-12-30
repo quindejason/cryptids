@@ -45,6 +45,7 @@ Balance.List = {
 	{ id = "Sight", at = { "Sight", "More" }, name = "Sees further in bad weather, times", from = 1, to = 3, step = 0.05, side = "Monster" },
 	{ id = "Ear", at = { "Noise", "Ear" }, name = "Hears and sees signs, times", from = 0.3, to = 3, step = 0.05, side = "Monster" },
 	{ id = "RunFar", at = { "Noise", "Run", 2 }, name = "Running is heard from (times that)", from = 20, to = 200, step = 2, side = "Monster" },
+	{ id = "WalkFar", at = { "Noise", "Walk", 2 }, name = "Walking is heard from (times that)", from = 10, to = 150, step = 2, side = "Monster" },
 	{ id = "HideFar", at = { "Noise", "Hide", 2 }, name = "Going into hiding is heard from (times that)", from = 10, to = 150, step = 2, side = "Monster" },
 	{ id = "PastOne", at = { "Noise", "Past", 2 }, name = "Behind a house or big rock, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },
 	{ id = "PastTwo", at = { "Noise", "Past", 3 }, name = "Behind two of them, times", from = 0.1, to = 1, step = 0.05, side = "Monster" },

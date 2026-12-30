@@ -10,7 +10,7 @@ local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
 local Noise = View.Config.Noise
 
-local Steps = { reach = setmetatable({}, { __mode = "k" }), ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's running foot was last heard here (Client/Noises), reach: how far that one carried
+local Steps = { how = setmetatable({}, { __mode = "k" }), reach = setmetatable({}, { __mode = "k" }), ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's foot was last heard here, walking or running (Client/Noises), reach: how far that one carried, how: "Run" or "Step"
 -- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
 local Ground = {}
 for name, list in {
@@ -89,22 +89,22 @@ local function walked(char, root, hum, at, mine)
 	local how = char:GetAttribute("Crouch") and "Creep" or (char:GetAttribute("Sprinting") or his and run) and "Run" or "Step"
 	local own, others, far = table.unpack(Noise.Feet[how])
 	if his then -- how he hears them
-		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) or how == "Step" and 42 or Noise.Creep
+		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) or how == "Step" and Noise.Walk[2] or Noise.Creep
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
-	if his and at and not mine and how ~= "Creep" and not char:GetAttribute("CryptidId") and Cues.listens() and Cues.sees(root.Position) then -- whoever walks about before his eyes: a soft ring under the foot. The townspeople too, so it
+	if his and at and char:GetAttribute("Role") == "Town" and Cues.listens() and Cues.sees(root.Position) then -- the townspeople he sees make the same circles as survivors (Client/Noises), so a circle
 		Cues.soft((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.1, 0), char) -- never says who is who
 	end
 	local more = SOFT[name] or 1
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
-	elseif how == "Run" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
+	elseif how ~= "Creep" and char:GetAttribute("Role") == "Survivor" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
 		local reach = View.ear(far, root)
 		if reach <= 0 then
 			return
 		end
-		Steps.ran[char], Steps.reach[char] = os.clock(), reach
+		Steps.ran[char], Steps.reach[char], Steps.how[char] = os.clock(), reach, how
 		Sounds.told(how .. name, root, others, reach, pitch)
 	else
 		Sounds.at(how .. name, root, others * more, View.ear(far, root, how == "Creep"), pitch)
