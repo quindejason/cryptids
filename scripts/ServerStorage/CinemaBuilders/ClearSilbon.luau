@@ -33,12 +33,12 @@ local LIST = {
 		{ "School", "SchoolDesk", 118.2, -27, again = true }, { "School", "SchoolDesk", 118.2, -20.5, 119.7, -21.6, 0, again = true }, { "School", "SchoolDesk", 118.2, -14, 119.7, -12.9, 0, again = true },
 		{ "School", "MapChart", 121.3, -9.4, by = { 0, -3.5 } }, { "RanchHand", "Table", 22.4, 76, 22.4, 74.7, 0, again = true }, { "Chapel", "TableSmall", -131.8, -38 },
 		-- gaps in the houses: the teacher's desk with its chest away from the board, the pews up to the wall, the trunk away from the desk, a chair away from the bar
-		{ "School", "TeacherDesk", 110, -32.2, by = { 0, 1.2 } }, { "Props", "Box7", by = { 0, 1.2 } }, { "Ranch", "Trunk", -229.4, 31, by = { -1.9, 0 } }, { "Props", "Box11", by = { -1.9, 0 } },
+		{ "School", "TeacherDesk", 110, -32.2, by = { 0, 1.2 } }, { "Props", "Box7", by = { 0, 1.2 } }, { "Ranch", "Trunk", -229.4, 31, by = { -1.9, 0 } }, { "Props", "Box11", by = { -1.9, 0 } }, { "Ranch", "TeacherDesk", -224.6, 26.6, by = { 0, -0.7 } }, { "Props", "Box12", by = { 0, -0.7 } },
 		{ "Chapel", "Pew", -115.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -104.4, -14.5, by = { 0, 0.85 } }, { "Chapel", "Pew", -115.4, -29.5, by = { 0, -0.85 } }, { "Chapel", "Pew", -104.4, -29.5, by = { 0, -0.85 } },
-		{ "Chapel", "Font", -94.4, -28.6, by = { 2.5, 0 } }, { "Caney", "Chair", 3.6, -36.1 }, { "Plaza", "Chair", 39.1, 2.6, by = { 1.4, 0 } }, { "Plaza", "Cuatro", 37, 2.7, by = { 1.4, 0 } },
+		{ "Chapel", "Font", -94.4, -28.6, by = { 2.5, 0 } }, { "Caney", "Chair", 3.6, -36.1 }, { "Plaza", "Chair", 39.1, 2.6, by = { 1.4, 0 } }, { "Plaza", "Chair", 38.4, -1.8, by = { 2.1, 0 } }, { "Plaza", "Maracas", 38.2, -1.9, by = { 2.1, 0 } }, { "Plaza", "Cuatro", 37, 2.7, by = { 1.4, 0 } },
 		-- gaps outside
 		{ "Yards", "Jars", -14.6, 94.8, by = { 0, -1.6 } }, { "Yards", "Baskets", -80, 60.6, -149.9, 97, 30 }, { "Yards", "LogStack", -62, 100, by = { 2, 0 } }, { "Yards", "Oven", -98, 104.6, by = { 0, 0.6 } },
-		{ "Yards", "Sacks", 24, 96, by = { -1.9, 0 } }, { "Causeway", "GraveCross", 0, -161, by = { -1.3, 0 } }, { "Graveyard", "TombArch", 171.2, -173.6, by = { 0, 1.2 } },
+		{ "Yards", "Sacks", 24, 96, by = { -1.9, 0 } }, { "Causeway", "GraveCross", 0, -161, by = { -1.3, 0 } }, { "Graveyard", "TombArch", 171.2, -173.6, by = { 0, 3.1 } },
 		{ "Graveyard", "YardWall", 192, -181.8, by = { 0, -1.2 } }, { "Graveyard", "YardWallLow", 217.1, -171, by = { 1.9, 0 } }, { "RanchYard", "Trough", -204, 80.6, by = { 0, 1.4 } }, { "", "Canoe", 206, -72, by = { 0, -1.6 } },
 	},
 }
