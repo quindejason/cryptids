@@ -16,7 +16,9 @@
      29 Dec 2026, 18:30 (Brady: "make the signs larger advertising what u get, and have a big button ON THE SIGN that can be tapped by a mobile
      player or clicked by a mouse that gives the pop up. Rather than a thing on ur screen"): a sign that gives something (Ask) is BIG times the
      size, the same stand and lamp, only larger. The lower third of its board is one button, a part of its own that stands out of the board:
-     the card's child "Button", its words in the SurfaceGui "Face" (labels "Words" and "Key"). Client/Hall presses it, lights it and writes it. ]]
+     the card's child "Button", its words in the SurfaceGui "Face" (labels "Words" and "Key"). Client/Hall presses it, lights it and writes it.
+     20:13 (Brady: "Let ppl click on the play chess button and it teleports them to the chess tanle"): the games' sign has such a button too
+     (Ask = "Chess"). It gives nothing, so it stays the small size; Game/Hall seats whoever presses it at a free table. ]]
 local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
 local MapKit = require(ServerStorage.CinemaBuilders.MapKit)
@@ -102,7 +104,7 @@ return function(where, lobby)
 		if not cf then
 			continue
 		end
-		local k = sign.Ask and BIG or 1
+		local k = sign.Size or sign.Ask and BIG or 1 -- Size: a sign with a button that stays small (the games: no room for more beside the case)
 		local marks = f:raise("SignStand", cf, { s = k })
 		for _, m in marks.hook or {} do
 			if not lamp(kind, m[1], model, k) then
