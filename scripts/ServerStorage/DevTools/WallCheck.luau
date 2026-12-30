@@ -141,7 +141,7 @@ function W.map(map, step)
 					for _, up in { V.Over + 0.4, V.Over - 0.5 } do
 						for _, off in { -0.5, -0.2, 0.2, 0.5 } do
 							local d = middle + off
-							if d > 0.1 and d < v.thick - 0.1 then
+							if d > 0.1 and d < v.thick - 0.35 then -- thick is measured in steps of 0.3
 								local body = v.front + v.into * d + UP * (v.sill + up)
 								local free, clear = not workspace:Raycast(him + UP * 1.5, body - him, solid), not workspace:Raycast(other + UP * 1.5, body - other, solid)
 								local a, b = Between.wall(him, body, solid), Between.wall(other, body, solid)

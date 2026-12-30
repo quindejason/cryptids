@@ -31,6 +31,9 @@ local function framed(p, normal, params)
 	local side = into:Cross(UP)
 	for _, deep in { 0.2, 0.7, 1.3 } do -- the board of a sill sticks out, the wall itself comes a little behind it
 		local at = p + into * deep + UP * 1.3
+		if workspace:Raycast(at - into * (deep + 0.5), into * (deep + 0.5), params) then -- no opening: in there it is the inside of a stump, with walls all round
+			return false
+		end
 		local l = workspace:Raycast(at, side * FRAME, params)
 		local r = l and workspace:Raycast(at, -side * FRAME, params)
 		if r and l.Distance + r.Distance <= FRAME and workspace:Raycast(at, UP * (LINTEL - 1.3), params) then
