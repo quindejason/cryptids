@@ -8,7 +8,7 @@ require(ReplicatedStorage.Shared.Balance) -- the sliders of the F2 menu change C
 local Avatars = require(script.Parent.Avatars)
 local Apart = require(script.Parent.Apart)
 local Storm = require(ReplicatedStorage.Shared.Storm)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 local Actors = { list = {}, onDeath = nil }
 

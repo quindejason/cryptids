@@ -191,13 +191,8 @@ local function find(map)
 		end
 	end
 end
-workspace.ChildAdded:Connect(function(c)
-	if c.Name == "ActiveMap" then
-		task.delay(1, find, c)
-	end
+View.onMap(function(c)
+	task.delay(1, find, c)
 end)
-if View.map() then
-	task.spawn(find, View.map())
-end
 
 return Boxes

@@ -8,7 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 local FLAT = Vector3.new(1, 0, 1)
 
 return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)

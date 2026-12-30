@@ -13,7 +13,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local DEEP = require(ReplicatedStorage.Shared.Config).Water.Shut
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 local Terrain = workspace.Terrain
 local V3 = Vector3.new
 local FLAT = V3(1, 0, 1)

@@ -99,6 +99,8 @@ local function interest(char)
 		return camera.Position
 	elseif char == View.char() then
 		return camera.Position + camera.LookVector * 70
+	elseif char:GetAttribute("Gaze") then -- a bot of a hunt looks at what it knows of, not at whoever is near behind a wall (Game/Minds)
+		return char:GetAttribute("Gaze")
 	end
 	local best, near = nil, 75
 	for _, s in View.actors("Survivor") do

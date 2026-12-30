@@ -7,8 +7,8 @@ local Actors = require(script.Parent.Parent.Actors)
 local Anywhere = require(script.Parent.Parent.Anywhere)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Naughty = require(script.Parent.Parent.Naughty)
-local State = game:GetService("ReplicatedStorage").State
-local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
+local State = require(script.Parent.Parent.World).State
+local Effect = require(script.Parent.Parent.World).Effect
 
 local AGAIN = 7 -- seconds until a present that got lost lies there again
 

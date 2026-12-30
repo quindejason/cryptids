@@ -17,6 +17,12 @@ There is no tool and no permission for it over the cloud, so it is clicked in St
 3. File > **Publish to Roblox**. Never Publish As. Give the screen back at once.
 4. Ask Roblox: `GET /assets/v1/assets/<place>/versions?maxPageSize=4`. The newest tested version must say `published: true`.
 
+## After every new monster or real content: tell the players
+Brady, 30 Dec 2026, 12:04 ET: "I wanna give them a notification whenever we update with a new monster or content". Not for small fixes.
+1. Only once the version is live and was looked at.
+2. Creator Hub > Engagement > Events & Updates > Create Event or Update > the link to the old updates page > text of at most 60 characters > Preview > Send. It goes to everybody who has notifications on, and only one goes out every 3 days.
+3. Brady says yes to the wording first. The bot hunt is meant to be the first one.
+
 ## After, the same day: the text on the game's page
 **Brady, 27 Dec 2026, about the description: "Yes keep updating it as we update the game".** Part of every publish, not an extra.
 1. Open a new server and see that the new version really runs.

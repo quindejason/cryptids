@@ -618,7 +618,7 @@ return function(centre, name, only)
 		Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Color = ColorSequence.new(rgb(255, 226, 180)), LightInfluence = 1,
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(0.7, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, dust)
 	for i = 1, 10 do
-		put("SpawnLocation", { Name = "Spawn" .. i, Size = V3(3, 0.2, 3), CFrame = at(((i - 1) % 5 - 2) * 4.4, 0.1, 22.5 + math.floor((i - 1) / 5) * 5), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0 }, lobby)
+		put("SpawnLocation", { Name = "Spawn" .. i, Size = V3(3, 0.2, 3), CFrame = at(((i - 1) % 5 - 2) * 4.4, 0.1, ((i - 1) % 5 % 4 == 0 and 19.5 or 22.5) + math.floor((i - 1) / 5) * 5), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0 }, lobby)
 	end
 
 	for _, n in rooms do

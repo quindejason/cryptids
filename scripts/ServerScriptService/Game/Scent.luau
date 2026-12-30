@@ -21,8 +21,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
-local Effect = ReplicatedStorage.Remotes.Effect
-local State = ReplicatedStorage.State
+local Effect = require(script.Parent.World).Effect
+local State = require(script.Parent.World).State
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Scent = {}

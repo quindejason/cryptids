@@ -13,7 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Acts = require(script.Parent.Parent.Shared.Acts)
 local Config = require(script.Parent.Parent.Shared.Config)
-local State = ReplicatedStorage:WaitForChild("State")
+local State = require(script.Parent:WaitForChild("View")).State
 
 local Gait = {}
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
@@ -613,7 +613,7 @@ function Gait.step(g, dt, blow)
 	local H = tilt * ANG(0, hipYaw, 0) * turnOf(P[2]) * ANG(0, 0, -0.07 * limp)
 	local C = tilt * ANG(0, hipYaw * 0.22, 0) * turnOf(P[2]) * turnOf(P[3]) * ANG(wind - 0.1 * g.spent - g.dip * -0.25 + (moving and pitch * 0.12 or pitch * 0.2) - 0.13 * g.hurt * (moving and 1 or 0) - 0.08 * limp, 0, 0.07 * g.hurt * (moving and 1 or 0))
 	local gaze = clamp(pitch, -1.1, 1.1) * 0.75
-	follow(g, "headYaw", char:GetAttribute("Working") and char:GetAttribute("HeadYaw") or 0, 12, dt)
+	follow(g, "headYaw", (char:GetAttribute("Working") or char:GetAttribute("Minded")) and char:GetAttribute("HeadYaw") or 0, 12, dt)
 	local HD = ANG(0, g.headYaw * 0.9, 0) * ANG(gaze, 0, 0) * turnOf(P[4]) * ANG(-0.05 * g.spent - wind * 0.5, 0, 0)
 
 	---- arms

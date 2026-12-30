@@ -13,7 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Actors = require(script.Parent.Actors)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local SKY = 45 -- nothing within so many studs above: that is the open sky
 
@@ -66,7 +66,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady, hurt, kill (Game
 			c.char:SetAttribute(name, nil)
 		end
 		c.char:SetAttribute("Gliding", false)
-		c.abilityAt = os.clock() + Config.rest("Mothman", A.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors"))
+		c.abilityAt = os.clock() + Config.rest("Mothman", A.Cooldown, require(script.Parent.World).State:GetAttribute("Survivors"))
 		T.setReady(c, "AbilityReadyAt", c.abilityAt)
 	end
 

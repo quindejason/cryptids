@@ -12,8 +12,8 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Actors = require(script.Parent.Parent.Actors)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.Parent.World).State
+local Effect = require(script.Parent.Parent.World).Effect
 local FLAT = Vector3.new(1, 0, 1)
 
 local WALK, HURRY = 13, 19 -- how fast a goat follows

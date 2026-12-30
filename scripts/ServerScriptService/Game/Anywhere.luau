@@ -41,8 +41,8 @@ local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 -- What is heard where one of them is done, and what the monster reads there, by its icon: { word, sound, volume, speed }. says = "..." in the list of kinds wins. Everybody hears it from
 -- Config.Noise.Done studs; he sees the sign only as far as he hears it (Brady, 29 Dec 2026: "any noise indicator u get is smth u can ACTUALLY hear in game")
 local DONE = {

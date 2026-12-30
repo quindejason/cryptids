@@ -10,7 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Config = require(ReplicatedStorage.Shared.Config)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 local Vote = {}
 local running = false

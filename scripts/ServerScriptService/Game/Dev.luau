@@ -22,7 +22,7 @@ local Combat = require(script.Parent.Combat)
 local Everywhere = require(script.Parent.Everywhere)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 local Game = script.Parent
 
 local GROUP, RANK = 607989950, 254

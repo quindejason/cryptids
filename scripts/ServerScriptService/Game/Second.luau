@@ -13,8 +13,8 @@ local Actors = require(script.Parent.Actors)
 local Purse = require(script.Parent.Purse)
 local Spots = require(script.Parent.Spots)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 local C = Config.Second
 
 local PLACES = 14 -- worked out at the start of the hunt, and more than anybody needs

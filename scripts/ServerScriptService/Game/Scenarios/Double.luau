@@ -19,7 +19,7 @@ local Spots = require(Game.Spots)
 local Ward = require(Game.Ward)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Art = require(ReplicatedStorage.Shared.Art)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.Parent.World).State
 
 local NAMES = {
 	Church = "Church", StockBarn = "Stock barn", Store = "Store", Barn = "Barn", Tipple = "Tipple", Homestead = "Homestead", Mill = "Mill", School = "School",

@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Breath = require(script.Parent.Breath)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 	local Hunger = {}

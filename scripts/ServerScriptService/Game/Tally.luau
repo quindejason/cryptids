@@ -31,7 +31,7 @@ local RunService = game:GetService("RunService")
 local Balance = require(ReplicatedStorage.Shared.Balance)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 
 local Tally = { real = false, touched = false, sent = {} }
 local LEAST = 45 -- seconds. Shorter, and somebody only left
@@ -206,6 +206,10 @@ Tally.round = safe(function(id)
 			p.begun += 1
 			trip.of[a] = { player = a.player, p = p }
 			first(a.player, p.begun == 1 and 3 or p.begun == 2 and 6 or 7)
+			if p.hunt then -- they waited with a hunt, and stayed for this
+				Tally.hunt(a.player, 4)
+				p.hunt, p.huntId = nil, nil
+			end
 			funnel(a.player, "Round", trip.id, 1, "Film starts", fields(trip.monster, "Role - " .. (a.role == "Cryptid" and "Monster" or "Survivor"), before(p)))
 		end
 	end
@@ -362,6 +366,19 @@ local function paid(player)
 	local p = player and people[player]
 	if p and p.asked then
 		Tally.shop(player, "Bought", p.asked.what, p.asked.pays)
+	end
+end
+
+-- Hunt while you wait (Game/Hunt): offered, begun, a first success, and then the thing it is for: they play a real round (begin, below)
+local HUNT = { "Offered", "Begun", "First success", "Plays a round" }
+function Tally.hunt(player, step, scene) -- scene: how the opening of a first hunt went (Client/Opening). Whoever leaves during it never gets to "Begun"
+	local p = people[player]
+	if p and step > (p.hunt or 0) then
+		if step > 1 and (p.hunt or 0) < 1 then
+			Tally.hunt(player, 1)
+		end
+		p.hunt, p.huntId = step, p.huntId or HttpService:GenerateGUID(false)
+		funnel(player, "Hunt while waiting", p.huntId, step, HUNT[step], step == 2 and scene and fields("Scene - " .. scene) or step == 1 and fields("Came - " .. (hall and "Lobby" or "Middle of a round"), before(p), "People there - " .. #Players:GetPlayers()) or nil)
 	end
 end
 

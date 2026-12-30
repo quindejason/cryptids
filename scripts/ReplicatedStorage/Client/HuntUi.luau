@@ -1,0 +1,447 @@
+--[[ "Hunt while you wait" on the screen (Brady, 30 Dec 2026; plan/BOT-HUNT.md). Few words, big pictures:
+       the button      in the hall and while watching a round
+       the card        monster or survivor, and which monster. Opens by itself once for somebody who has never played and can't get in right away
+       in the hunt     one line at the top: what one has done, and when the next real round comes. N (or the line itself) opens the card again
+     The first hunts say what to do, one line at a time, and each line goes as soon as it was done. ]]
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local View = require(script.Parent.View)
+local Sounds = require(script.Parent.Sounds)
+local Opening = require(script.Parent.Opening)
+local Config = View.Config
+local H = Config.HuntWait
+
+local HuntUi = { open = false }
+local remote
+task.spawn(function()
+	remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Hunt")
+end)
+
+local gui = View.screen("Hunt", 60)
+local black = View.make("Frame", { Name = "Dark", Size = UDim2.fromScale(1, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 1, BorderSizePixel = 0 }, View.screen("HuntDark", 58, true))
+local loads = View.say(black, 26, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 40), Text = "", TextTransparency = 1 })
+
+local PLATE = Color3.fromRGB(12, 11, 10)
+local function plate(b, radius)
+	View.make("UICorner", { CornerRadius = UDim.new(0, radius or 9) }, b)
+	return View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+end
+local function press(b, fn)
+	b.MouseEnter:Connect(function()
+		Sounds.play("Type", 0.12)
+	end)
+	b.Activated:Connect(function()
+		Sounds.play("Type", 0.4)
+		fn()
+	end)
+end
+
+---------------------------------------------------------------- the button
+local start = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -132), UDim2.fromOffset(330, 58), 0.8)
+local note -- the card with who is still missing (Client/Hud)
+local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(126, 28, 22), BackgroundTransparency = 0.08 }, start)
+plate(go)
+View.image(go, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(36, 36) })
+View.say(go, 27, { Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -96, 1, 0), TextWrapped = false, Text = "Hunt while you wait" })
+local goCap, setGoKey = View.key(go, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
+setGoKey(Enum.KeyCode.N)
+
+---------------------------------------------------------------- the card
+local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
+card.Visible = false
+local sheet = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.06, BorderSizePixel = 0, Active = true }, card)
+plate(sheet, 14)
+local title = View.say(sheet, 32, { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 40), Text = "Hunt while you wait" })
+local when = View.say(sheet, 19, { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 26), Text = "", TextTransparency = 0.25 })
+local side, monster = H.Sides[1], H.Monsters[1]
+local up = (#H.Sides > 1 and 0 or 114) + (#H.Monsters > 1 and 0 or 84) -- nothing to choose: a smaller card
+local begin, sides, faces = nil, {}, {}
+local function paint()
+	for name, b in sides do
+		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = name == side and View.Ember or View.Bone, name == side and 0 or 0.6, name == side and 2.6 or 1.2
+		b.button.BackgroundTransparency = name == side and 0.72 or 0.9
+	end
+	for id, b in faces do
+		b.stroke.Color, b.stroke.Transparency, b.stroke.Thickness = id == monster and View.Ember or View.Bone, id == monster and 0 or 0.7, id == monster and 2.4 or 1
+	end
+end
+for i, o in #H.Sides > 1 and { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a survivor", "Run" } } or {} do
+	local b = View.make("TextButton", { Name = o[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(i == 1 and 26 or 318, 90), Size = UDim2.fromOffset(276, 96), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9 }, sheet)
+	local stroke = plate(b)
+	if o[3] == "Claws" then
+		View.image(b, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 18, 0.5, 0), Size = UDim2.fromOffset(56, 56) })
+	else
+		View.icon(b, o[3], 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) })
+	end
+	View.say(b, 25, { Position = UDim2.fromOffset(74, 0), Size = UDim2.new(1, -82, 1, 0), Text = o[2], TextWrapped = true })
+	sides[o[1]] = { button = b, stroke = stroke }
+	press(b, function()
+		side = o[1]
+		paint()
+	end)
+end
+for i, id in #H.Monsters > 1 and H.Monsters or {} do
+	local n = #H.Monsters
+	local wide = (568 - (n - 1) * 10) / n
+	local b = View.make("TextButton", { Name = id, Text = "", AutoButtonColor = true, Position = UDim2.fromOffset(26 + (i - 1) * (wide + 10), 204), Size = UDim2.fromOffset(wide, 62), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.92 }, sheet)
+	local stroke = plate(b)
+	View.say(b, 19, { Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), Text = Config.Cryptids[id].Called or Config.Cryptids[id].Name, TextWrapped = true })
+	faces[id] = { button = b, stroke = stroke }
+	press(b, function()
+		monster = id
+		paint()
+	end)
+end
+begin = View.make("TextButton", { Name = "Begin", Text = "", Position = UDim2.fromOffset(26, 288 - up), Size = UDim2.fromOffset(360, 60), BackgroundColor3 = Color3.fromRGB(126, 28, 22), AutoButtonColor = true }, sheet)
+plate(begin)
+local beginText = View.say(begin, 28, { Size = UDim2.fromScale(1, 1), Text = "Start" })
+local later = View.make("TextButton", { Name = "Later", Text = "", Position = UDim2.fromOffset(400, 288 - up), Size = UDim2.fromOffset(194, 60), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9, AutoButtonColor = true }, sheet)
+plate(later)
+local laterText = View.say(later, 24, { Size = UDim2.fromScale(1, 1), Text = "Not now" })
+paint()
+card.Size = UDim2.fromOffset(620, 372 - up)
+
+---------------------------------------------------------------- in the hunt
+local bar = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(430, 40), 0.7)
+bar.Visible = false
+local strip = View.make("TextButton", { Name = "Menu", Text = "", Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.3, AutoButtonColor = true }, bar)
+plate(strip)
+local score = View.say(strip, 19, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 130, 1, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local clock = View.say(strip, 18, { Position = UDim2.fromOffset(140, 0), Size = UDim2.new(1, -186, 1, 0), Text = "", TextWrapped = false, TextTransparency = 0.15 })
+local barCap, setBarKey = View.key(strip, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
+setBarKey(Enum.KeyCode.N)
+local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0), Size = UDim2.fromOffset(700, 60), Text = "", TextTransparency = 1 })
+local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
+
+local called, endedAt, ended = -99, -99, nil -- told of a real round; when the last hunt was over, and why
+local tries = 0
+local firstTime = false -- has never played: their first hunt is the tutorial
+local played = false -- was in a real round since they came: then nothing begins by itself any more, somebody who just died wants to see what happens (30 Dec 2026)
+local count, newsAt, offered, waited, askedAt = 0, -9, false, 0, -9
+local SAID = { Catch = "Got one!", Away = "You got away!", Work = "Done!", Caught = "Caught! Try again" }
+
+local function show(on)
+	HuntUi.open = on
+	card.Visible = on
+	if on or View.apart then
+		View.free = on or nil
+	end
+	if on and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = begin
+	elseif not on and GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(card) then
+		GuiService.SelectedObject = nil
+	end
+end
+press(go, function()
+	show(true)
+end)
+press(strip, function()
+	show(not HuntUi.open)
+end)
+press(later, function()
+	show(false)
+	if View.apart then
+		remote:FireServer("Leave")
+	end
+end)
+press(begin, function()
+	if remote and os.clock() - askedAt > 1 then
+		askedAt, tries = os.clock(), 4
+		show(false)
+		count = 0
+		remote:FireServer("Begin", side, monster, firstTime)
+	end
+end)
+
+local keys = View.make("InputContext", { Name = "HuntKeys", Priority = 900 }, gui)
+local key = View.make("InputAction", { Name = "Hunt" }, keys)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.N }, key)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadDown }, key)
+key.Pressed:Connect(function()
+	if (start.Visible or bar.Visible) and not UserInputService:GetFocusedTextBox() then
+		show(not HuntUi.open)
+	end
+end)
+
+local skip = View.make("TextButton", { Name = "Skip", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -8), Size = UDim2.fromOffset(120, 48), Visible = false }, gui)
+local skipCap, setSkipKey = View.key(skip, 24, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0) })
+setSkipKey(Enum.KeyCode.E)
+View.say(skip, 19, { Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -34, 1, 0), Text = "Skip", TextTransparency = 0.2 })
+skip.Activated:Connect(Opening.pressed)
+local skipKeys = View.make("InputContext", { Name = "OpeningKeys", Priority = 2200, Sink = true, Enabled = false }, gui)
+local skipKey = View.make("InputAction", { Name = "Skip" }, skipKeys)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.E }, skipKey)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonA }, skipKey)
+skipKey.Pressed:Connect(Opening.pressed)
+
+-- Who is hunted: a mark over them, through walls, until they are in sight. Later only for somebody who can't find anybody
+local mark = View.make("BillboardGui", { Name = "Quarry", AlwaysOnTop = true, Size = UDim2.fromOffset(150, 60), StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0), LightInfluence = 0, MaxDistance = 400, Enabled = false, ResetOnSpawn = false }, View.player:WaitForChild("PlayerGui"))
+local eye = View.icon(mark, "Person", 30, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.62, 0), ImageColor3 = View.Ember })
+local named_ = View.loud(mark, 18, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = View.Ember })
+local unseen, markShown = 0, 0
+local SHOWS = { Find = 0.1, Strike = 0.1, Again = 6 } -- in the tutorial: after so many seconds out of sight
+-- Out of view: the same mark at the side of the screen, on the side one has to turn to (30 Dec 2026: "it should be clear where to go")
+local aside = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(92, 60), 0.8)
+aside.Name, aside.Visible = "Aside", false
+local asideEye = View.icon(aside, "Person", 30, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), ImageColor3 = View.Ember })
+local asideWay = View.loud(aside, 18, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 24), Text = "", TextColor3 = View.Ember, TextWrapped = false })
+local sightRay = RaycastParams.new()
+sightRay.FilterType = Enum.RaycastFilterType.Exclude
+local looked = 0
+local function quarry(dt, on)
+	local who = on and View.actors("Survivor")[1]
+	local part = who and who.PrimaryPart
+	local want = 0
+	if part then
+		looked += dt
+		if looked > 0.2 then
+			looked = 0
+			local eyeAt = workspace.CurrentCamera.CFrame
+			local way = part.Position - eyeAt.Position
+			sightRay.FilterDescendantsInstances = { who, View.char() }
+			local sees = way.Magnitude < 45 and eyeAt.LookVector:Dot(way.Unit) > 0.5 and not workspace:Raycast(eyeAt.Position, way, sightRay)
+			unseen = sees and 0 or unseen + 0.2
+		end
+		want = unseen > (SHOWS[View.State:GetAttribute("Lesson") or ""] or 25) and 1 or 0
+		mark.Adornee = part
+		named_.Text = who.Name
+	end
+	markShown += math.clamp(want - markShown, -dt * 1.6, dt * 2.5)
+	mark.Enabled = part ~= nil and markShown > 0.02
+	eye.ImageTransparency, named_.TextTransparency = 1 - markShown, 1 - markShown
+	local cam = workspace.CurrentCamera
+	local at = part and cam.CFrame:PointToObjectSpace(part.Position)
+	local _, seen = cam:WorldToViewportPoint(part and part.Position or Vector3.zero)
+	aside.Visible = mark.Enabled and not seen
+	if aside.Visible then
+		local right = at.X > 0
+		aside.Position = UDim2.new(right and 1 or 0, right and -70 or 70, View.touch() and 0.33 or 0.42, 0) -- on a phone above the round buttons
+		asideEye.ImageTransparency, asideWay.TextTransparency = 1 - markShown, 1 - markShown
+		asideWay.Text = right and who.Name .. "  >" or "<  " .. who.Name
+	end
+end
+
+--[[ The first hunt is a tutorial (Brady, 30 Dec 2026, 12:52 ET: "it should act like a tutorial and on ur screen when u spawn as el silbon each ability should be explained"): one card at a time, with
+     the picture that is on its button, the key, and what it is good for. The next one comes when Game/Hunt has seen them do it (State "Lesson"). Hunts while waiting have none of this ]]
+local CARDS = {
+	ElSilbon = {
+		Ability = { 1, "Bone", "Count the bones", "Whoever moves lights up for you, through walls", "Cryptid.Ability", "Tap Count. " },
+		Second = { 2, "Call", "Chilling whistle", "Aim it at somebody. The cold slows them", "Cryptid.Second", "Tap Whistle. " },
+		Attack = { 3, "Attack", "Strike", "Swing your sack at whoever is close", "Cryptid.Attack", "Tap Attack. " },
+		Find = { nil, "Person", "Now hunt %s", "Follow the sign to them" },
+		Strike = { nil, "Attack", "Get close and strike", "The first hit hurts them", "Cryptid.Attack" },
+		Again = { nil, "Attack", "They run!", "Count, whistle, hit once more to catch", "Cryptid.Attack" },
+		Done = { nil, "Check", "That's how you hunt!", "In a real round everybody else is a player" },
+	},
+}
+local lesson = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 62), UDim2.fromOffset(540, 96), 0.72)
+lesson.Name, lesson.Visible = "Lesson", false
+local lessonPlate = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = PLATE, BackgroundTransparency = 0.22, BorderSizePixel = 0 }, lesson)
+plate(lessonPlate, 11)
+local lessonIcon = View.icon(lessonPlate, "Bone", 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0) })
+local lessonCap, setLessonKey = View.key(lessonPlate, 34, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12) })
+local lessonHead = View.say(lessonPlate, 28, { Position = UDim2.fromOffset(94, 10), Size = UDim2.new(1, -170, 0, 34), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local lessonLine = View.say(lessonPlate, 20, { Position = UDim2.fromOffset(94, 44), Size = UDim2.new(1, -106, 0, 44), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+local lessonDots = {}
+for i = 1, 3 do
+	lessonDots[i] = View.make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16 - (3 - i) * 14, 1, -10), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = View.Bone, BorderSizePixel = 0 }, lessonPlate)
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lessonDots[i])
+end
+local lessonNow, lessonAt, taughtAt = nil, -9, -99
+local bornAt = -99
+
+local function say(text, color)
+	news.Text, news.TextColor3 = text, color or View.Bone
+	newsAt = os.clock()
+end
+task.spawn(function()
+	while not remote do
+		task.wait(0.1)
+	end
+	remote.OnClientEvent:Connect(function(what, o)
+		if what == "Got" and o.what == "Taught" then
+			taughtAt = os.clock()
+		elseif what == "Got" then
+			count = o.n
+			say((SAID[o.what] or "") .. (o.pay and "  +" .. o.pay .. " Evidence" or ""), o.what == "Caught" and View.Ember or View.Bone)
+			if o.what ~= "Caught" then
+				Sounds.play("Type", 0.5, 1.4)
+			end
+		elseif what == "Soon" then
+			called = os.clock()
+			show(false)
+			Sounds.play("Bell", 0.5)
+			say("A real round is starting. You're in it!", View.Ember)
+		elseif what == "Over" then
+			View.hunted = true
+			endedAt, ended = os.clock(), o
+		elseif what == "No" and tries < 4 and not View.hunted and os.clock() - askedAt < 1.5 and tries > 0 then
+			return -- it asks again by itself
+		elseif what == "No" then
+			say(o or "Not right now")
+		end
+	end)
+end)
+
+-- How long until the real round, from its own state
+local function nextRound()
+	local R = View.Round
+	local phase, left = R:GetAttribute("Phase"), math.max(0, (R:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow())
+	if phase == "Countdown" then
+		return string.format("Next round in %d s", math.ceil(left)), left
+	elseif phase == "Waiting" then
+		return "Waiting for more people", nil
+	elseif phase == "Results" then
+		return "The round is over", left
+	end
+	return "You're in the next round", nil
+end
+HuntUi.nextRound = nextRound
+
+-- The first hunt teaches (Game/Hunt decides what is next, State "Lesson"). In braces: a key, by what they play with. On a phone: the button with that word on it
+local LINES = {
+	Work = "Go to the marked place and work there",
+	Run = "Hold {Survivor.Sprint} to run. Your breath runs out",
+	Climb = "Run at a fence or a crate: you climb over it",
+	Hide = "Find a closet or bushes and hide in there",
+	Breath = "Hold {Survivor.Breath}: hold your breath, so it can't hear you",
+	Away = "Something is coming. Run, climb, hide until it loses you",
+	Flare = "When it's close, use your flare: {Survivor.Stun}",
+}
+local WORD = { ["Survivor.Sprint"] = "Run", ["Survivor.Breath"] = "Breath", ["Survivor.Stun"] = "Flare", ["Cryptid.Attack"] = "Attack", ["Cryptid.Ability"] = "Ability" }
+local SHORT = { LeftShift = "Shift", MouseLeftButton = "left click", MouseRightButton = "right click", ButtonR2 = "R2", ButtonL2 = "L2", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", ButtonL1 = "L1", ButtonR1 = "R1", ButtonL3 = "L3" }
+local function bound(path) -- the key it is on, for what they play with right now
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local who, what = string.match(path, "(%w+)%.(%w+)")
+	local inputs = ReplicatedStorage:FindFirstChild("Inputs")
+	local action = inputs and inputs:FindFirstChild(who) and inputs[who]:FindFirstChild(what)
+	for _, b in action and action:GetChildren() or {} do
+		if b:IsA("InputBinding") and b.KeyCode ~= Enum.KeyCode.Unknown then
+			local name = b.KeyCode.Name
+			if (string.match(name, "^Button") ~= nil or string.match(name, "^DPad") ~= nil) == pad then
+				return b.KeyCode
+			end
+		end
+	end
+	return nil
+end
+local function named(path)
+	if View.touch() then
+		return "the button at the right"
+	end
+	local code = bound(path)
+	return code and (SHORT[code.Name] or code.Name) or WORD[path] or string.match(path, "%.(%w+)")
+end
+local function teach()
+	local who = View.actors("Survivor")[1]
+	if os.clock() - bornAt < 5 and not View.State:GetAttribute("First") and View.State:GetAttribute("Side") == "Cryptid" and who then
+		return "You are " .. (Config.Cryptids[View.State:GetAttribute("Cryptid")] or { Name = "the monster" }).Name .. ". Hunt " .. who.Name
+	end
+	local text = View.State:GetAttribute("Side") == "Survivor" and LINES[View.State:GetAttribute("Lesson") or ""]
+	return text and string.gsub(text, "{([%w%.]+)}", named) or ""
+end
+
+local dark, wasInside, wasPhase = 0, false, nil
+function HuntUi.step(dt)
+	local now = os.clock()
+	local phase, round = View.phase(), View.Round:GetAttribute("Phase")
+	local text, left = nextRound()
+	local inside = View.apart == true
+	local watching = not inside and (round == "Hunt" or round == "HeadStart") and (View.role() == nil or View.alive() == false or View.out())
+	local lobby = #H.Sides > 0 and not inside and (round == "Waiting" or round == "Countdown" or watching)
+	if inside and not wasInside then
+		show(false)
+	end
+	local film = Opening.step(dt)
+	skip.Visible, skipKeys.Enabled, skipCap.Visible = film ~= nil and film < 0.9, film ~= nil, not View.touch()
+	if inside and phase == "Hunt" and wasPhase ~= "Hunt" then
+		bornAt = now
+	end
+	wasPhase = phase
+	quarry(dt, inside and phase == "Hunt" and View.State:GetAttribute("Side") == "Cryptid")
+	local set = View.State:GetAttribute("First") and CARDS[View.State:GetAttribute("Cryptid") or ""]
+	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
+	local c = set and which and set[which]
+	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and not HuntUi.open and not View.menu
+	if lesson.Visible then
+		if which ~= lessonNow then
+			lessonNow, lessonAt = which, now
+			Sounds.play("Type", 0.5, 1.2)
+			local art = View.Art
+			lessonIcon.Image, lessonIcon.ImageRectOffset = art.Sheet[c[2]] or art.Icons, art.Cells[c[2]]
+			local who = View.actors("Survivor")[1]
+			lessonHead.Text, lessonLine.Text = string.gsub(c[3], "%%s", who and who.Name or "them"), (UserInputService.PreferredInput == Enum.PreferredInput.Touch and c[6] or "") .. c[4] -- no key to show there: the button by its name
+			for i, d in lessonDots do
+				d.Visible, d.BackgroundTransparency = c[1] ~= nil, i <= (c[1] or 0) and 0 or 0.7
+			end
+		end
+		lessonCap.Visible = c[5] ~= nil and not View.touch()
+		if lessonCap.Visible then
+			setLessonKey(bound(c[5]) or Enum.KeyCode.Unknown)
+		end
+		local k = math.clamp((now - lessonAt) / 0.25, 0, 1) -- it slides in, so that a new one is noticed
+		lesson.Position = UDim2.new(0.5, 0, 0, 62 - 26 * (1 - k) ^ 2)
+	else
+		lessonNow = nil
+	end
+	wasInside = inside
+	local soon = left ~= nil and left < H.Least
+	firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
+	played = played or not View.apart and View.role() ~= nil
+	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
+	go.Active = start.Visible
+	if HuntUi.open and not inside and (not lobby or soon) then
+		show(false)
+	end
+	if start.Visible then
+		note = note or View.player.PlayerGui:FindFirstChild("Waiting", true)
+		start.Position = UDim2.new(0.5, 0, 1, note and -36 - math.round(note.AbsoluteSize.Y) or -132) -- the card is much lower on a phone; the button hung across your own body there
+		waited += dt
+		if not offered and (played or not firstTime) then -- a first visit begins by itself, right below
+			offered = true
+			if remote then
+				remote:FireServer("Offered")
+			else
+				offered = false
+			end
+		end
+		if tries < 4 and waited > 0.4 and now - askedAt > 2.5 and not View.hunted and firstTime and not played and remote and (left == nil or left > H.Least + 10) then -- never played, and has to wait: it is offered once, before the cards of the first visit
+			-- (Brady, 30 Dec 2026, 12:10 ET: "as soon as they join the game and all the stuff is loaded .. they are greeted with a cutscene"): nobody has to find a button. Back to the lobby is one press
+			tries, askedAt = tries + 1, now -- the server may still be a moment behind with "loaded"
+			remote:FireServer("Begin", H.Sides[1], H.Monsters[1], true)
+		end
+	end
+	-- The cards (Client/Cards) wait for the first hunt, or until it was turned down, or while there is no time for one
+	View.huntFirst = firstTime and not played and not inside and not View.hunted and lobby and not soon and (tries < 4 or HuntUi.open or now - askedAt < 3) or nil
+	when.Text = text
+	title.Text = firstTime and (#H.Sides == 1 and "Try being the monster" or "Learn it in a small hunt") or "Hunt while you wait"
+	beginText.Text = inside and "Start again" or "Start"
+	laterText.Text = inside and "Back to lobby" or "Not now"
+	bar.Visible = inside and phase == "Hunt" and not View.menu
+	score.Text = View.State:GetAttribute("First") and "Your first hunt" or (View.State:GetAttribute("Side") == "Cryptid" and "Caught " or "Escapes ") .. count
+	clock.Text = text
+	clock.TextColor3 = left and left < 15 and View.Ember or View.Bone
+	local touch = View.touch()
+	goCap.Visible, barCap.Visible = not touch, not touch
+	-- into it and out of it through the dark
+	local pulled = ended == "Round" and now - endedAt < 1.6 -- never out of it without a word
+	local want = film or (inside and phase ~= "Hunt" or now - askedAt < 0.8 or pulled) and 1 or 0
+	dark += math.clamp(want - dark, -dt * 2.2, dt * 5)
+	if film then
+		dark = film
+	end
+	black.BackgroundTransparency = 1 - dark
+	loads.TextTransparency = 1 - dark
+	loads.Text = pulled and "A real round is starting. You're in it!" or inside and phase == "HuntLoads" and "Getting the hunt ready" or ""
+	local t = now - called < 15 and inside and 0 or now - newsAt -- that a real round starts stays there until it takes them out
+	news.TextTransparency = t < 2.2 and 0 or math.min(1, (t - 2.2) * 2)
+	local stroke = news:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Transparency = math.max(0.1, news.TextTransparency)
+	end
+	tip.Text = bar.Visible and not HuntUi.open and t > 2.6 and teach() or ""
+end
+
+return HuntUi

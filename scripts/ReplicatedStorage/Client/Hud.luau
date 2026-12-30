@@ -164,6 +164,7 @@ local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDi
 local titleMark = View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1) }) -- the name of the game: Who's Hunting You Tonight? (Brady, 27 Dec)
 local titleSince -- when you came into the lobby: the name greets you and then leaves the hall to itself
 local lobby = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(620, 128))
+lobby.Name = "Waiting" -- Client/HuntUi puts its button right above it
 View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1, 1), Rotation = -0.6, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), Size = UDim2.fromOffset(400, 16), TextXAlignment = Left, TextColor3 = View.InkRed })
@@ -705,6 +706,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
+	showCase = showCase and not View.apart -- a hunt while one waits has neither tasks to count nor a clock (Client/HuntUi)
 	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)

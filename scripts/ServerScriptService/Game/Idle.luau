@@ -16,7 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
-local State = ReplicatedStorage.State
+local State = require(script.Parent.World).State
 local studio = RunService:IsStudio()
 
 local Idle = {}

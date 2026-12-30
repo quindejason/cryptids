@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 
 local Naughty = {}
 local kit = nil -- this round's
@@ -85,7 +85,7 @@ function List.start(c)
 	named = onList()
 	local seconds = #named > 0 and S.Seconds or 2.2 -- nobody on it: he only looks at the paper (act "List")
 	reads = os.clock() + seconds
-	c.secondAt = os.clock() + Config.rest("Krampus", S.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors")) + (#named > 0 and seconds or 0)
+	c.secondAt = os.clock() + Config.rest("Krampus", S.Cooldown, require(script.Parent.World).State:GetAttribute("Survivors")) + (#named > 0 and seconds or 0)
 	local ends, names = workspace:GetServerTimeNow() + seconds, {}
 	for i, a in named do
 		a.char:SetAttribute("SeenUntil", math.max(ends, a.char:GetAttribute("SeenUntil") or 0)) -- Client/Senses

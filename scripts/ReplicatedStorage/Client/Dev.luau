@@ -253,7 +253,13 @@ local function thisRound(p)
 		end)
 	end
 	buttons("GO TO", 5, { { "Next goal", 105, "Go", "Goal" }, { "Next thing", 105, "Go", "Item" }, { "Monster", 105, "Go", "Monster" }, { "Next person", 110, "Go", "Person" }, { "The start", 105, "Go", "Start" } })
-	View.small(p, 14, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
+	local hunt = row(p, "BOT HUNT", 6)
+	button(hunt, "Play the first hunt", 170, function() -- what somebody sees who is here for the first time (Game/Hunt)
+		game:GetService("ReplicatedStorage").Remotes.Hunt:FireServer("Begin", "Cryptid", "ElSilbon", true)
+		Dev.toggle(false)
+	end)
+	View.small(hunt, 14, { Size = UDim2.fromOffset(300, 28), Text = "The tutorial for new players. Works in the lobby", TextXAlignment = Left, TextTransparency = 0.4 })
+	View.small(p, 14, { LayoutOrder = 7, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
 		Text = "Do this part for us: the real mission runs, only without the walking. Everything is ready: no waiting for sprint, flare, attack and ability." })
 end
 

@@ -18,8 +18,8 @@ local Combat = require(script.Parent.Combat)
 local Hearth = require(script.Parent.Hearth)
 local Pack = require(ReplicatedStorage.Shared.Pack)
 local Tally = require(script.Parent.Tally)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 local C = Config.Charms
 local FLAT = Vector3.new(1, 0, 1)
 local LEFT = { [0] = "That was the last flash", "One flash left", "Two flashes left" }

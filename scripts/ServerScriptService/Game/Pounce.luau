@@ -12,7 +12,7 @@ local Spring = require(ReplicatedStorage.Shared.Spring)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Disguise = require(script.Parent.Disguise)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.World).Effect
 local FLAT = Vector3.new(1, 0, 1)
 local LATE = 0.3 -- seconds: a player's body arrives here late
 

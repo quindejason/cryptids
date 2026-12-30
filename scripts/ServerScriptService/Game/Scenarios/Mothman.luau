@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Scenarios = script.Parent
 local Actors = require(Scenarios.Parent.Actors)
 local Leave = require(Scenarios.Parent.Leave)
-local Effect = ReplicatedStorage.Remotes.Effect
+local Effect = require(script.Parent.Parent.World).Effect
 
 local HOLDS = 45 -- how long the others have, once somebody is over
 local Warm = Color3.fromRGB(255, 206, 140)

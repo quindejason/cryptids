@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
+local Invite = require(script.Parent.Invite)
 local Crows = require(script.Parent.Crows)
 local Ash = require(script.Parent.Ash)
 local CaseFile = require(script.Parent.CaseFile)
@@ -82,7 +83,7 @@ local money = View.tag(panel, 21, { Position = UDim2.fromOffset(WORDS, 44), Size
 local earnLine = View.tag(panel, 16, { Position = UDim2.fromOffset(4, HEAD), Size = UDim2.new(1, -4, 0, HINT - 4), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2, Text = "Play to earn it,\nspend it in the Shop", Visible = false })
 -- The ways into the file: a picture each, its word and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
 -- "change the keybinds for lobby menus", "add a lobby menu for robux shop as well and some other thing"; 28 Dec: a settings menu, icons on the buttons).
-local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" }, { "Help", "Help", "H", "Help" } } -- page, words, key, picture. Help is no page of the file: the cards of the first visit (Client/Cards)
+local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Inventory", "Z", "Chest" }, { "Cases", "Case files", "C", "Folder" }, { "Invite", "Invite", "G", "People" }, { "Settings", "Settings", "V", "Gear" }, { "Help", "Help", "H", "Help" } } -- page, words, key, picture. Help is no page of the file: the cards of the first visit (Client/Cards). Invite is none either: Roblox's own window (Client/Invite, which has its key too)
 local entries = {}
 local function way(parent, e, y) -- one way in: its picture, its words, its key
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(250, 33) }, parent)
@@ -181,8 +182,9 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 		near.Scale = 0.86
 		over(View.touch() == false)
 	end)
-	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch) -- smaller words and pictures on a phone, but as high as a thumb needs it
-		sign.Size, sign.Position = UDim2.fromOffset(touch and 34 or 42, touch and 34 or 42), UDim2.fromOffset(touch and 20 or 26, ENTRY / 2)
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch, half) -- smaller words and pictures on a phone, but as high as a thumb needs it. half: only its picture, two in a row
+		text.Visible, b.Size = not half, UDim2.new(half and 0.5 or 1, 0, 0, ENTRY)
+		sign.Size, sign.Position = UDim2.fromOffset(touch and 34 or 42, touch and 34 or 42), half and UDim2.fromScale(0.5, 0.5) or UDim2.fromOffset(touch and 20 or 26, ENTRY / 2)
 		text.TextSize, text.Position = touch and 19 or 23, UDim2.fromOffset(touch and 43 or WORDS, 0)
 	end }
 end
@@ -192,13 +194,24 @@ end
 local function stack() -- where the column stands and how large it is, every frame it is seen
 	local size, touch = gui.AbsoluteSize, View.touch()
 	local top = HEAD + (earnLine.Visible and HINT or 0)
-	local high = top + ENTRY * #entries
+	-- Six since the invitation. On a phone Settings and Help share the last row, without words: with six rows every button would be too low for a thumb
+	local rows, shown = 0, {}
+	for i, e in entries do
+		e.button.Visible = e.page ~= "Invite" or Invite.can
+		local half = touch and Invite.can and (e.page == "Settings" or e.page == "Help")
+		if e.button.Visible then
+			rows += (half and e.page == "Help") and 0 or 1
+			shown[i] = { rows, half }
+		end
+	end
+	local high = top + ENTRY * rows
 	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
 	levelText.TextSize, money.TextSize, money.Position = touch and 24 or 28, touch and 17 or 21, UDim2.fromOffset(touch and 43 or WORDS, 44)
 	sum.Size, sum.Position = UDim2.fromOffset(touch and 28 or 34, touch and 28 or 34), UDim2.fromOffset(touch and 20 or 26, 60)
-	for i, e in entries do
-		e.button.Position = UDim2.fromOffset(0, top + (i - 1) * ENTRY)
-		e.fit(touch)
+	for i, at in shown do
+		local e = entries[i]
+		e.button.Position = UDim2.new(at[2] and e.page == "Help" and 0.5 or 0, 0, 0, top + (at[1] - 1) * ENTRY)
+		e.fit(touch, at[2])
 	end
 	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
 		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
@@ -1532,6 +1545,10 @@ function Purse.shut()
 end
 Choice.changed = Purse.draw
 local function openTo(to) -- a way in: opens the file at that page, goes to it, or shuts the file if it is the page that is open
+	if to == "Invite" then
+		Invite.ask()
+		return
+	end
 	if to == "Help" then -- the cards, over the lobby (Brady, 29 Dec 2026: "a button that's like help button and it lets u look thru the tutorial cards again whenever u want")
 		if not watching then
 			if open then
@@ -1581,7 +1598,10 @@ shutAction.Pressed:Connect(function()
 		toggle(false)
 	end
 end)
-for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the lobby, none of them Roblox's own. It was L alone
+for _, e in ENTRIES do -- Z, X, C (and G, which Client/Invite listens to): side by side under the left hand, free in the lobby, none of them Roblox's own. It was L alone
+	if e[1] == "Invite" then
+		continue
+	end
 	local action = View.make("InputAction", { Name = e[1] }, context)
 	View.make("InputBinding", { KeyCode = Enum.KeyCode[e[3]] }, action)
 	action.Pressed:Connect(function()
@@ -1745,6 +1765,12 @@ function Purse.step()
 	local now = os.clock()
 	local dt = math.min(now - hallAt, 0.1)
 	hallAt = now
+	if View.apart then -- in a hunt of their own (Client/Worlds): nothing of the hall
+		panel.Visible, peek.Visible, lateCard.Visible, sheet.Visible = false, false, false, false
+		context.Enabled, Purse.open = false, false
+		Hall.step(dt, true) -- quiet: what it offered a moment ago ("Join the group") goes, and its key with it
+		return
+	end
 	local late = mine ~= nil and View.round() and View.role() == nil -- came while a round ran: not in it
 	lateFor = late and lateFor + dt or 0
 	if not late then
@@ -1790,6 +1816,7 @@ function Purse.step()
 		w.setKey(w.key)
 	end
 	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy and not View.cardsUp, watch and not open and not lateCard.Visible and not View.volume, open and shownCard == nil
+	Invite.step(panel.Visible)
 	View.file = open -- Client/Dev takes its own button off the page
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	-- The entries at the right, the odds at the left (Brady, 28 Dec 2026). While watching, the hint is at the bottom left, clear of Roblox's chat and

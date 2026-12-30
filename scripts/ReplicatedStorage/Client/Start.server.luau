@@ -7,6 +7,7 @@ end
 local Client = script.Parent
 require(Client:WaitForChild("Keys"))
 local View = require(Client:WaitForChild("View"))
+local Worlds = require(Client:WaitForChild("Worlds"))
 local Bodies = require(Client:WaitForChild("Bodies"))
 local Boxes = require(Client:WaitForChild("Boxes"))
 local Work = require(Client:WaitForChild("Work"))
@@ -148,6 +149,7 @@ end)
 -- that it still hangs 15 studs behind the body: the edge marks said 10 m for somebody right in front of the claws, what was behind the monster
 -- counted as in front of it, and its own light hung behind its back (28 Dec 2026).
 RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8, function(dt)
+	Worlds.step(dt)
 	Night.step(dt)
 	Story.step(dt)
 	Warn.step(dt)

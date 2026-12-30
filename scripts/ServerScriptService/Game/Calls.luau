@@ -13,8 +13,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local Storm = require(ReplicatedStorage.Shared.Storm)
 local Save = require(script.Parent.Save)
-local State = ReplicatedStorage.State
-local Effect = ReplicatedStorage.Remotes.Effect
+local State = require(script.Parent.World).State
+local Effect = require(script.Parent.World).Effect
 
 local FAR, AGAIN = 150, 2 -- studs on a still night, seconds of silence after a call before the same player can call again (Brady, 29 Dec 2026, was 4)
 local Bots = { Ruth = "WomanA", Walter = "ManA", Elena = "WomanB", Tomas = "ManB", June = "WomanC", Harold = "ManC", Ines = "WomanA", Clyde = "ManA", Pearl = "WomanB" }
