@@ -93,7 +93,7 @@ function Caught.step(dt)
 			local left = math.clamp((ends - t) / w.full, 0, 1)
 			local pulse = kind.shiver and 0.12 * math.sin(os.clock() * 34) * left or 0
 			w.skin.Enabled = w.show > 0.02
-			w.skin.OutlineTransparency = 1 - w.show * math.clamp(0.15 + 0.85 * left + pulse, 0, 1)
+			w.skin.OutlineTransparency = 1 - w.show * math.clamp(0.3 + 0.7 * left + pulse, 0, 1)
 			w.skin.FillTransparency = 1 - w.show * (1 - kind.much) * left
 			if w.dust then
 				w.dust.Rate = w.sees and 16 * left or 0

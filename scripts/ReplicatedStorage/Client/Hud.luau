@@ -639,7 +639,7 @@ function Hud.caught(name, count, color)
 		local p = pops[holds]
 		if not p then
 			p = { scale = View.make("UIScale", {}, holds == T[name].box and T[name].pic or Thumbs[name].pic) }
-			p.words = View.tag(holds, 19, { Name = "Caught", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(110, 22), TextWrapped = false, TextTransparency = 1 })
+			p.words = View.tag(holds, 26, { Name = "Caught", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(130, 28), TextWrapped = false, TextTransparency = 1 })
 			pops[holds] = p
 		end
 		p.at, p.words.Text, p.words.TextColor3 = os.clock(), count .. " hit", color
