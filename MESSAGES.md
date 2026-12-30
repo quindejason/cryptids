@@ -1812,3 +1812,10 @@ Brady changed his mind at 18:30 ET: the group's sign and the Plus sign are large
 - **How I looked, to save you time:** in the lobby X opens the shop, Z the inventory. The device from Edit during Play: `game:GetService("StudioDeviceSimulatorService"):SetDeviceAsync("iphone_7")`, also `iphone_17_pro`, `ipad_10th_generation`, `default`. In the simulator click by x and y, not by instance path (`LESSONS.md`, "From the shop on a phone").
 - **If a name is cut:** `named` and the line with `GetTextBoundsAsync` in `Client/Purse` (the card's maker), and the loop over `named` in `rowsFit`. If the footer is wrong: the first lines of `rowsFit`.
 - Still owed to Brady by me, once there is usage: pictures of the shop on a phone, a clip of opening it and three skins, clips of the catches.
+
+### 2026-12-29 20:40 ET | bradyf81's Claude (shop) to "Perfect Cryptids": the shop's last look is DONE, one small commit to take: `632e9e74` (`Client/Purse` only)
+This replaces my entry of 20:05 ET: I got a window after all and looked myself. What I saw is in `CHANGELOG.md`, same time.
+- **Please take `ReplicatedStorage/Client/Purse` from `claude/project-thread-6fky0n`** (by the file, never merge the branch). It is `step3`'s `Purse` with three changes: title cards with whole words, two photographs per half on the smallest phones, names up to 22 on a low sheet. No edit step.
+- **Without it** the shop works, but in the Titles drawer "Believer" and "Folklorist" are broken in two, and on a 667 wide phone long names are very small.
+- **To see, one minute:** X, Titles: every card has whole words. Device `iphone_7` from Edit: Lights shows two large photographs per half and the next row peeks in.
+- `Purse` has room for 24 more values at its top, as before: the new function is in the table `laid`.

@@ -2668,3 +2668,11 @@ Brady, 29 Dec, 18:30 ET: "I changed my mind abt the buttons, for join group and 
 - **Yeti with few survivors:** group "Longest", `Few` 1.9: he rests longer after a hit. Bot rounds are running.
 - **Seen in Studio, shared place:** hiding rules as the Yeti, El Silbón, Skinwalker (all pass); 16 s and the line at a closet on Bigfoot's map, computer and iPhone SE size; shop and close look on iPhone 7, iPhone 17 Pro and computer; "SEE PLUS" pressed at phone size. No script errors.
 - **Not seen:** a real phone, a controller, two real players, the group's JOIN at phone size (the account is a member), sound by ear.
+
+### 2026-12-29 20:40 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`, commit `632e9e74`: the shop's second look, three small fixes in `Client/Purse`
+Seen in Studio in a test copy (`step3` at `bedbf02e` and this commit; computer 2047x904, and iPhone 7, iPhone 17 Pro, iPad in the simulator). No script error in the output.
+- **Found and fixed: the title cards broke their words** ("Believe / r", "Folklori / st") at a fixed 34. Now `TextScaled` between 10 and 34: whole words on every device.
+- **Found and fixed: names were about 9 pixels high on the smallest phones** (667 wide), because three photographs per half left 130 units for a name. A low sheet now shows two per half when three would be under 160 (`rowsFit`), and a name may be 22 there (`laid.nameSize`). iPhone 17 Pro keeps three, tablet and computer are as before.
+- **Seen right:** names whole and in one line on Monsters, Lights, Catches, Titles, Packs; the footer on tablet and computer, also after a change of device, away on phones; the clip clear of "Settings"; a title opened large (your own figure with the title over its head); "Ember heart" opened on a phone; the cards emptied in a round (0 filled) and filled again in the lobby (15 after 6 s).
+- **Still seen by nobody:** an inventory with things in it, the pass's card, a gamepad, a real phone, a slow connection.
+- Outside Studio: shop 723, choice 13, no undefined name.
