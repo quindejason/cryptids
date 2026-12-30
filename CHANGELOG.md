@@ -2985,5 +2985,5 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
 
-## 2026-12-30 04:25 ET, bradyf81's Claude (page video)
+## 2026-12-30 03:20 ET, bradyf81's Claude (page video)
 The video for the game's page is planned and its film script written: new `DevTools/PageVideo`, `art/source/page-video/patch.py`, one optional step (`EXTRA`) in `art/source/tools/stage_copy.sh`, notes in `method/film-videos.md`. Only for a copy to film in, nothing for the shared place. The Luau check is clean, nothing has run in Studio, nothing is filmed.
