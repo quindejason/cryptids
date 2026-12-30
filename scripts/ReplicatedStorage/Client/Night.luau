@@ -342,6 +342,44 @@ local function liftOn(monster, eye, dt)
 		l.light.Enabled = l.light.Brightness > 0.01
 	end
 end
+-- What stands around you in the shadows can be made out as well: fences, walls, crates, trunks (Brady, 30 Dec 2026: "it js gets rlly hard to see obstacles and players in darker areas when ur
+-- running" and "Make sure that u can rlly actually see things around u even in the shadowed dark areas"). The own light of a monster reaches 14 studs ahead, that is less than a second at a run, and
+-- beside it there was nothing. So where no lamp and no moon comes, the light from everywhere counts for more (that shows shadows without making lit places brighter) and a wide soft light hangs over you, a
+-- little to one side, so that things have a bright and a dark face. It follows quickly: whoever runs is somewhere else in a second. In plants nothing changes, there people hide.
+-- Off for a comparison: attribute NoAround on Lighting. Numbers: Config.Sight.Around
+local around = View.make("PointLight", { Range = 60, Brightness = 0, Color = rgb(150, 166, 200), Shadows = false, Enabled = false },
+	View.make("Part", { Name = "Around", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
+local shade = { at = 0, want = 0, much = 0 }
+local SPOTS = { Vector3.zero, Vector3.new(0, 0, -16), Vector3.new(0, 0, -34), Vector3.new(13, 0, -10), Vector3.new(-13, 0, -10) }
+local function shaded(eye) -- how dark it is here and where I look: 0 in the light of lamps, a little in the moon, 1 where neither comes
+	survey()
+	local _, turn = eye:ToOrientation()
+	local flat, moon, sum = CFrame.new(eye.Position) * CFrame.Angles(0, turn, 0), Lighting:GetMoonDirection(), 0
+	local skip = View.actors()
+	table.insert(skip, View.char())
+	bare.FilterDescendantsInstances = skip
+	for _, o in SPOTS do
+		local p = flat * o
+		local hidden = moon.Y < 0.1 or workspace:Raycast(p, moon * 160, bare) ~= nil
+		sum += (1 - lit(p)) * (hidden and 1 or 0.6)
+	end
+	return sum / #SPOTS
+end
+local function aroundMe(eye, role, dt) -- returns how much, 0 to 1
+	local on = role and View.playing() and not Eyes.shot and not look.indoors and not Lighting:GetAttribute("NoAround")
+	if not on then
+		shade.want = 0
+	elseif os.clock() > shade.at then
+		shade.at = os.clock() + 0.2
+		shade.want = shaded(eye) * (role == "Cryptid" and Config.Sight.Around.Monster or Config.Sight.Around.Survivor) * (1 - now.dawn)
+	end
+	shade.much = View.ease(shade.much, shade.want, 3, dt)
+	local way = eye.RightVector * Vector3.new(1, 0, 1)
+	around.Parent.CFrame = CFrame.new(eye.Position + Vector3.new(0, 9, 0) + eye.LookVector * Vector3.new(1, 0, 1) * 10 + way * 7)
+	around.Brightness = Config.Sight.Around.Light * shade.much * (look.near or 1)
+	around.Enabled = around.Brightness > 0.01
+	return shade.much
+end
 local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
 local GLOW = 1.3
@@ -656,12 +694,16 @@ function Night.step(dt)
 	local bare = own and not lit and View.hunting() and not Eyes.shot and not look.indoors
 	local was = used
 	used = View.ease(used, bare and 1 or 0, bare and 0.8 or 5, dt)
+	local wasDark = shade.much
+	local dark = aroundMe(camera.CFrame, role, dt)
 	if monster and now.hunger <= 0.004 then
 		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft
 	end
-	if used > 0.004 or was > 0.004 then
-		local times = 1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)
-		grade.Contrast = look.contrast - Config.Sight.Soft * used -- a hard picture turns whatever is dim into nothing
+	if used > 0.004 or was > 0.004 or dark > 0.004 or wasDark > 0.004 then
+		local times = (1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)) * (1 + (Config.Sight.Around.Air - 1) * (dark > 0.004 and dark or 0))
+		if not monster then
+			grade.Contrast = look.contrast - Config.Sight.Soft * math.max(used, dark) -- a hard picture turns whatever is dim into nothing
+		end
 		Lighting.Ambient = more(look.ambient:Lerp(rgb(74, 78, 92), now.dawn), times)
 		Lighting.OutdoorAmbient = more(look.outdoor:Lerp(rgb(126, 128, 142), now.dawn), times)
 	end
