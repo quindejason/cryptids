@@ -151,6 +151,35 @@ local function use(prompt)
 	end)
 end
 
+-- One that is in reach but not on the screen, because something else is nearer. Roblox holds only a prompt that is shown (tried 30 Dec 2026), so for a moment the others reach nowhere
+-- on this screen, and it comes up by itself
+local busy = false
+local function useOther(prompt, root)
+	local quiet = {}
+	busy = true
+	for p in prompts do
+		local part = p ~= prompt and p.Enabled and place(p)
+		if part and part:IsA("BasePart") and (part.Position - root.Position).Magnitude <= p.MaxActivationDistance + 4 then
+			quiet[p] = p.MaxActivationDistance
+			p.MaxActivationDistance = 0
+		end
+	end
+	task.spawn(function()
+		local since = os.clock()
+		while current ~= prompt and os.clock() - since < 0.6 do
+			task.wait()
+		end
+		if current == prompt then
+			use(prompt)
+			task.wait(prompt.HoldDuration + 0.3)
+		end
+		for p, reach in quiet do
+			p.MaxActivationDistance = reach
+		end
+		busy = false
+	end)
+end
+
 ---------------------------------------------------------------- the tap
 Taps.strike = nil -- Client/Controls
 Taps.near = nil -- Client/Cues: who stands in reach in front of the monster
@@ -190,7 +219,9 @@ local function tap(at, quick)
 		elseif char.PrimaryPart and ProximityPromptService.Enabled and not char:GetAttribute("Hiding") then
 			local other, reach = under(at, char)
 			if other and reach then
-				use(other)
+				if not busy then
+					useOther(other, char.PrimaryPart)
+				end
 			elseif other and not Taps.stick(at) and Taps.far then
 				Taps.far()
 			end

@@ -1078,17 +1078,24 @@ function Hall.step(dt, quiet)
 	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil and not onSign) or false
 	if notice then
 		askWords.Text = notice == "Knock" and "Knock on the glass" or notice == "Type" and "Type a line" or Files.Signs[notice].Ask
-		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
+		askKey(View.touch() and "Tap" or pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif offered then
 		local k = offered:GetAttribute("Kind")
 		local four = offered:GetAttribute("Play") == "Four"
 		askWords.Text = four and (k == "White" or k == "Black") and "Play four in a row" or k == "White" and "Play white" or k == "Black" and "Play black" or "Sit down"
-		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
+		askKey(View.touch() and "Tap" or pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif seat then
 		askWords.Text = "Stand up"
-		askKey(pad and Enum.KeyCode.ButtonB or Enum.KeyCode.Space)
+		askKey(View.touch() and "Tap" or pad and Enum.KeyCode.ButtonB or Enum.KeyCode.Space)
 	end
-	askCap.Visible = not View.touch()
+	if View.touch() then -- a red stamp, as on the slip in a round (Client/Hud)
+		askCap.BackgroundColor3, askCap.BackgroundTransparency = View.InkRed, 0.05
+	else
+		askCap.BackgroundColor3 = View.Black
+	end
+	local go = View.huntButton -- "Hunt while you wait": the slip lay on its upper edge on a phone (seen 30 Dec 2026)
+	local top = go and go.Active and go.AbsolutePosition.Y - gui.AbsolutePosition.Y
+	ask.Position = UDim2.new(0.5, 0, 0, math.min(gui.AbsoluteSize.Y * 0.785 - 36, top and top - 12 or math.huge))
 	context.Enabled = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
 end
 

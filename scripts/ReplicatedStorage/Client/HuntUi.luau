@@ -63,7 +63,7 @@ View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goLip)
 local goRed = View.frame(goPaper, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 0), Size = UDim2.fromOffset(302, 58), BackgroundColor3 = View.InkRed, BackgroundTransparency = 0 })
 View.make("UICorner", { CornerRadius = UDim.new(0, 10) }, goRed)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.4 }, goRed)
-local goWords = View.text(goRed, 25, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -62, 1, 0), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.Bone, Text = "Hunt while you wait" })
+local goWords = View.text(goRed, 23, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -56, 1, 0), TextXAlignment = Left, TextWrapped = false, TextColor3 = View.Bone, Text = "Hunt while you wait" })
 go.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch and View.began(input) then
 		goRed.Position = UDim2.new(1, -18, 0.5, 3) -- it goes down onto its lip
@@ -82,6 +82,7 @@ for name, k in { MouseEnter = 1.05, SelectionGained = 1.05, MouseLeave = 1, Sele
 end
 local goCap, setGoKey = View.key(goRed, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
 setGoKey(Enum.KeyCode.N)
+View.huntButton = go -- Client/Hall keeps its slip clear of it
 
 ---------------------------------------------------------------- the card
 local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
