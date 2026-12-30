@@ -2838,6 +2838,12 @@ Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base spee
 - **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
 - **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.
 
+### 2026-12-30 00:31 ET | bradyf81's Claude (max quality) | Version 753 is live: the speed menu, alone
+**"Good to publish: 28, speed menu", published by Brady, seen as published in Roblox's version list at 00:30 ET.** Way back: 749. Scripts: `step3` at `9803d6fd`. Exactly five scripts differ from 749: `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`. What it does: `method/DEV-MENU.md`.
+- **Read again before it went in:** the server asks for the admin rank itself, only ids of the list, only numbers inside their limits, checked again when they are read back.
+- **Played in the shared place, one round as Krampus with three bots:** F2 opens, 15.80 with the published 16.2, 15.89 with one step more, saved with two presses, listed under Changed, taken back, 15.80 again. Wrong requests sent on purpose (unknown number or monster, not a number, text, a switch for one server only, an outdated number) were all refused, infinity ends at the limit. No script errors on either side. All six monsters have the speeds of 749.
+- **Not tested:** the real store, a second real server, somebody without the rank, a real phone.
+- **From now on, before every publish:** no number that stands in `Balance.List` changes in `Shared/Config` without asking Brady what is listed under Changed.
 ## 2026-12-30 01:20 ET, bradyf81's Claude (skill checks): nobody is thrown out of a task by a check
 **Why:** Brady: "It kicks my friend out of the task every time theres a skill check in yeti and idk if this is the case int he other ones". The friend is on a PC, and it "happens even when he doesnt do the skil check".
 - **What was found.** A check by itself never ended a task in version 753: in Studio four tasks on the Yeti's map went on through checks nobody pressed. Things that did: **a click with the right button with Roblox's "Click to Move" on (seen: "50% SAVED" after 0.2 s)**, and from the code a movement key touched for 0.2 s or a worn stick, `E` pressed for the check (`E` was "Cancel"), somebody else pressing the same prompt after 30 s, the volume key V beside Space. **Which of them it was for the friend is not known.** All of them are closed, on all maps, because all tasks run through the same code.
@@ -2865,3 +2871,71 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Files:** `Client/Cues` (`place`, `stack`, `force`, `foot`, `moves`), `Client/Senses` (`pulse`, at most 28 at once, used again and again; the weakest gives way), `Client/Noises`, `Client/Steps`, `Client/Effects`, `Client/Breath` (new in the list), `Shared/Config` (`Again`).
 - **Seen in Studio before this change:** 7 bots, the Yeti's map, no script errors, arrows on the right side; creeping has faint circles at 5 studs and nothing at 15; hiding shows from 36 and 38 studs, not from 44 and 46.
 - **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. That fix has not been seen in Studio yet, nor the dark map or somebody hiding with the new signs.
+
+### 2026-12-30 01:46 ET | bradyf81's Claude (max quality) | Version 759 is live: hearing, noise signs and tasks that a check can't end
+**Saved 01:24 ET as "Good to publish: 31, hearing and tasks", published by Brady between 01:27 and 01:45 ET.** Scripts `dd6f03f8` = 753 plus the hearing version (`3366518f`, thirteen scripts) and the task fix (`2f3808ed`: `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally`). `main` has the same scripts. Way back: 753. No number of F2 > Balance that was on the page in 753 differs, no speed changed.
+- **One clash between the two,** in `Game/Kit`, the line that sends the noise of a missed check: the loudness is the hearing version's (the same for every job), the rest the task fix's.
+- **Checked in the shared place, Krampus's map, with real key presses:** two missed checks and one met, each time still at the task; E during a check counts as the press for it (11 % more); left with E and by walking away, back in, the progress was kept; a hit ends it at once. The hearing version alone, as Krampus against 5 bots: arrow and word for somebody behind him, circles for whoever is in view, "Somebody hides" from 23 to 30 studs and nothing from 42 on. No script errors in either round, all 249 scripts compile.
+- **Checked in test copies by the threads that built it:** the new signs on the Yeti's map, a simulated small phone.
+- **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
+- **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
+- **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+- **Checked outside Studio:** `tools/hearing_test.py` turns all the way round both ways (one change at each border, no jumps, no flicker), seven signs on one side (four rows, none on another, the miss always among them), one circle for each foot. **Seen in Studio** (snow map, 7 bots, no script errors): people in view, a task, a miss, seven out of view, a slow full turn without flicker. An icon could lie on the dot in the middle: fixed, not seen again yet. 17.2 ms a frame with seven standing, 17.5 with seven moving. **Phone (iPhone 7 simulated):** the rows at the right lay on the goal and the task list. Now one row there, between the goal and the buttons, up to three side by side, and only a single one has its word; the words at the edges win over words in the picture. Seen, and good. Then with Bigfoot's long goal (445 pixels in a box of 440, now 452, `Client/Hud`) and looking at the ground: signs ahead now stand below the clock, and nearer the middle (that last number, 0.12, not seen yet). **Not seen in Studio yet:** the dark map on a computer, somebody hiding with the new signs, Bigfoot's own map.
+
+### 2026-12-30 01:50 ET | bradyf81's Claude (tasks and hiding) | The monster no longer hears people all the time: steps and work are told every 3 seconds
+Brady, 01:44 ET, after playing 759 with friends: "the constant hearing is bad and too easy to track ppl with it". On top of 759 (`dd6f03f8`) and `a49746d5` (the phone clean-ups).
+- **Walking, running and work:** for each person or place one icon, one circle and two or three steps of sound every 3 s, at the place where they were then. Nothing follows them, and in between there is no sound either. Whoever stops gets no new one, the last one fades.
+- **At most two at a time**, feet and work together, the nearest (Claude's number: "can hear multiple things at once which isnt necessary").
+- **People he sees within 40 studs** have no sign for walking, running, climbing or work, and sound as they do to anybody. When he loses sight of them it takes 3 s until he is told again (Claude's choice: that is the moment to get away).
+- **At once, as before:** a miss, a finished job, going into hiding, a climb out of view, the last jobs of a map.
+- **F2 > Balance > All monsters:** "Steps and work are told again after" (3 s) and "Steps and work, at most so many at once" (2). No number that was there before has changed, so what Brady saved still counts.
+- **The townspeople** of Sallow Fork lose their circles too and sound like people in view, so nothing says who is who.
+- **Files:** `Client/Cues`, `Client/Noises`, `Client/Steps`, `Client/Start`, `Client/Hud`, `Shared/Config`, `Shared/Balance`.
+- **Checked outside Studio:** `hearing_test` (turns, stopping, seven runners, in view and out of it), `balance_test` 290, `escape_test`, `rest_test`, `lessons_test`, `task_ends_test`. **Not tested in Studio yet.**
+
+### 2026-12-30 01:58 ET, Brady's Claude (thread "tasks and hiding"): El Silbón's steps can be heard, his cold whistle is long and narrow
+Brady, 01:55 ET, after a round with him: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet. Increase the range of el silbon slow ability but make it less wide ... so they have to aim it".
+- **Steps:** volume 0.7 and gone at 50 studs, before that 0.5 and 22 (`Client/Steps`). His seven notes are as they were.
+- **Chilling Whistle:** a strip straight ahead of him, 70 studs long, 6 wide in front of him and 12 at the end. Before that 38 studs all around him. It goes where he looks when the whistle ends. Whoever runs across has to be led by about 10 studs at 30. Something solid still stops it, stepping aside does too. Time, slowness and cooldown are unchanged, and so is every number that F2 shows.
+- **He sees where it will go:** two pale lines on the ground while he whistles, on his own screen only. They end at walls. The mist everybody sees fills exactly that strip.
+- **Texts:** his tip, the sign CHILLED, both lines in his case file, the line that names his button.
+- **Bots** use it from 15 to 42 studs and aim a few degrees off.
+- **Files:** `Game/Chill`, `Client/Chill`, `Client/Effects`, `Client/Steps`, `Client/Warn`, `Client/Cues`, `Shared/Config`, `Shared/Files`, `tools/chill_test.py`.
+- **Checked outside Studio:** `chill_test`. **Not tested in Studio yet**, and how loud the steps are has not been measured.
+
+### 2026-12-30 02:08 ET, Brady's Claude (thread "tasks and hiding"): every monster averages El Silbón's speed
+Brady, 02:02 ET: "set up every monster to have an average speed of el silbon speed ... weight the speed boosted speed 20% and their normal speed 80%".
+- **On foot, `Speed` in `Shared/Config` only:** El Silbón 16.7 (stays), Krampus 16.7 (was 16.2), Bigfoot 16.7 (was 15.8), Wendigo 16.3 (was 16.2; 18.3 with Hunger), Yeti 15.6 (was 15.3; 21 under the snow), Skinwalker 16.2 (was 15.1).
+- **The Skinwalker is Claude's reading:** its lunge lasts half a second, so the 80/20 rule would leave it 9.9. It counts for what it brings over its cooldown, about half a stud a second.
+- **Unchanged:** ability speeds, cooldowns, the factors for small and large groups, the 18.5 that nobody on foot passes.
+- **Before publishing:** what Brady saved in F2 as "Normal speed" for these five no longer counts, because Config says something new.
+- **Checked outside Studio:** `rest_test` works the averages out. `hearing_test`: chased from 30 studs, a decent player still gets far enough to hide unheard (40 studs) from all six. The tightest is the Wendigo in a gust against seven, 39.4, so that check now allows one stud. Not played.
+
+### 2026-12-30 02:10 ET, Brady's Claude (thread "tasks and hiding"): El Silbón a little slower, and the averages with him
+Brady, 02:04 ET: "lower el silbon speed slightly and then do the same with the averages". Same rule as in the entry before, these numbers replace its numbers, which were never live.
+- **El Silbón 16.4** (was 16.7), **Krampus 16.4** (16.2), **Bigfoot 16.4** (15.8), **Wendigo 16** (16.2; 18 with Hunger), **Yeti 15.3** (as it was; 21 under the snow), **Skinwalker 15.9** (15.1).
+- **Before publishing:** a "Normal speed" saved in F2 no longer counts for anybody but the Yeti, whose number in Config is the one that is live.
+- **Hiding:** with these a decent player gets past the 40 studs from all six (Wendigo against seven: 41), so the stud of room in `hearing_test` is out again.
+- **El Silbón's steps, measured in Edit** (scale of `method/sound-levels.md`, the night is 13): on grass 26, 19, 11, 4 at 5, 10, 20, 30 studs; on wood 34, 23, 13, 6. Before: 13, 6, 1, 0.
+- **Checked outside Studio:** `rest_test`, `hearing_test`, `balance_test`. Not played.
+
+### 2026-12-30 02:12 ET, Brady's Claude (thread "tasks and hiding"): the Yeti at 15.75
+Brady, 02:07 ET: "lowk yeti can be a bit faster cuz his burrowing doesnt work everywhere so bump him to 15.75". The rule gave 15.3.
+- **Yeti 15.75**, the other five as in the entry before. A "Normal speed" saved in F2 now counts for none of the six any more.
+- **F2:** "Normal speed" moves in steps of 0.05 (was 0.1), because 15.75 would have become 15.8 as soon as somebody touched the slider.
+- **Checked outside Studio:** `rest_test`, `balance_test`, `hearing_test`. Not played.
+### 2026-12-30 02:15 ET | bradyf81's Claude (maps) | El Silbón's map: cover tall enough to lose him, room in the houses
+Brady, 01:44 to 01:57 ET: too hard to lose him, also on the way to the last task; "el silbon cant get thru here and neitehr can players without vaulting" (the midwife's house); buildings too crowded, "like the school building". On top of `dd6f03f8` (759). No speeds and no other numbers changed.
+- **Cover:** 54 large pieces and 30 rows to climb over instead of the 20 and 15 of before, now also in the flooded north, on the islands, in the east and around the last tasks. All of it 9 studs tall or more except the washing (7.4 to 8.3): his camera looks over anything lower. Why and how: `method/builds/sight-breaks.md`, last section.
+- **Houses:** 41 pieces of furniture out, 6 to the wall. School: three desks along the outer wall instead of seven in the middle. Midwife: the table along the wall.
+- **Files:** new `CinemaBuilders/SightList`, `CinemaBuilders/ClearRooms`, `tools/chase`; changed `CinemaBuilders/SightBreaks`, `CinemaBuilders/StepThree` (step "rooms" before "view").
+- **To put it in:** the four scripts, then in Edit `ClearRooms` and `SightBreaks` on `workspace.Maps.ElSilbon` (or StepThree's two steps). About 20 seconds.
+- **Checked in a copy, in Edit:** `CoverCheck` for survivors and for him: 0 new places where somebody is shut in or can't get out. No log pile floats. `Blocked`: nothing new before a hiding place, chest or door. Ten of 94 pieces found no room and were left out (the answer names them). Pictures at player height, inside four houses and from above.
+- **Not tested:** nothing has been PLAYED with it (Roblox was open). No real chase, no phone frame rate (951 parts instead of 302 on this map). The local copy doesn't load the bark picture; same model and material as the piles that are live.
+
+
+### 2026-12-30 02:20 ET, Brady's Claude (thread "tasks and hiding"): going into hiding is heard from 36 studs
+Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hiding: "okay set it to 36 then".
+- **`Config.Noise.Hide` 36** (was 40). With a sprint of 19 a decent player, chased from 30 studs, gets 38 studs or more away from all six, also with seven survivors, so the chance to hide unheard stays what it was. The sprint in Config stays 19.5: 19 is Brady's saved number.
+- **F2:** a "Going into hiding is heard from" saved before this no longer counts.
+- **Checked outside Studio:** `hearing_test`, now with a sprint of 19, `balance_test`. Not played.

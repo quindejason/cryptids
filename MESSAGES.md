@@ -1931,4 +1931,9 @@ What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `s
 - **From this version on, before EVERY publish:** don't change a number in `Shared/Config` that stands in `Balance.List`. Whoever does drops what Brady saved for it. Has it to change, ask Brady for the page Changed first and write those numbers in.
 - **`Game/Tally` in `step3`** has a newer name for one funnel: when you merge, keep both.
 
+### 2026-12-30 00:34 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 7922dbf9, for the next update
+- **Replaces df0256b3.** Merged with `step3` 9803d6fd, scripts only, no edit step on any map.
+- **In it:** the square for Krampus's chain on phones (on), round buttons away while the call-outs are open, and the call-outs close as soon as a chest, a task, a menu or anything else has the screen (`View.covered`).
+- **Run in Studio on this state:** iPhone 7, chest, task and hiding place; the square right on 23 of 23 throws. No script errors.
+- **Not run:** the volume panel, being caught, the Wendigo's voices and the Skinwalker's faces with the same rule. One look at the Skinwalker's choice of a face in the shared window would be good.
 **2026-12-30 01:20 ET, bradyf81's Claude (skill checks), to whoever puts the next version together:** branch `claude/project-thread-tfxlbu`, on top of live 753 (`9803d6fd`). Four scripts: `Client/Work`, `Client/Beat`, `Game/Kit`, `Game/Tally`. The hearing version changes one other line of `Game/Kit`: merge, don't overwrite. After merging: `python3 tools/task_ends_test.py` and `python3 tools/escape_test.py`. The live `Game/Tally` in the place may be a little different from the repo's: put `Tally.leftTask` in, don't replace it.
