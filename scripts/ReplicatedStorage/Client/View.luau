@@ -199,7 +199,12 @@ end
 local scales = {}
 local function rescale()
 	local s = math.clamp(View.grow(), 0.5, 1.8)
-	for _, scale in scales do
+	for i = #scales, 1, -1 do
+		local scale = scales[i]
+		if not scale.Parent then -- its group is gone: every sign of a noise left one behind (30 Dec 2026)
+			table.remove(scales, i)
+			continue
+		end
 		scale.Scale = math.max(s, View.touch() and scale:GetAttribute("Thumb") or scale:GetAttribute("Least") or 0) * (scale:GetAttribute("Times") or 1)
 	end
 end
@@ -278,10 +283,10 @@ end
 
 -- Ivory letters straight on the picture, for everything during the hunt: say for words, tag for small labels. The typewriter
 -- (text, small) belongs to paper and to the films.
-local function edged(l)
-	local line = View.make("UIStroke", { Color = View.Black, Thickness = 1.2 }, l)
+local function edged(l, wide, much)
+	local line = View.make("UIStroke", { Color = View.Black, Thickness = wide or 1.2 }, l)
 	local function fade() -- comes and goes with the letters
-		line.Transparency = 0.55 + 0.45 * l.TextTransparency
+		line.Transparency = 1 - (much or 0.45) * (1 - l.TextTransparency)
 	end
 	fade()
 	l:GetPropertyChangedSignal("TextTransparency"):Connect(fade)
@@ -289,6 +294,9 @@ local function edged(l)
 end
 function View.say(parent, size, props)
 	return edged(label(parent, View.Serif, size, props))
+end
+function View.loud(parent, size, props) -- to be read at once, on snow as well as at night: a thick dark edge (the signs of noises, Client/Cues)
+	return edged(label(parent, View.SerifBold, size, props), 2.6, 0.9)
 end
 function View.tag(parent, size, props)
 	return edged(label(parent, View.SerifBold, size, props))

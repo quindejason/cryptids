@@ -173,6 +173,7 @@ function Hides:enter(h, a)
 	local now = os.clock()
 	local inside, eye = h.part:GetAttribute("In"), h.part:GetAttribute("Eye")
 	local c = Actors.cryptid()
+	Effect:FireAllClients("Hides", (h.kind == "Closet" or h.kind == "Latrine") and "FloorCreak" or "Rustle", h.part.Position, a.crouch == true) -- he may hear it (Client/Effects). That is no "it knows"
 	h.who, a.hidden, a.found, a.frozen, a.sprintHeld = a, h, nil, true, false
 	h.since = now
 	if not h.grid then -- where they could run to if they are dragged out: ready long before anybody needs it

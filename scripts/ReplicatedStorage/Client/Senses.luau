@@ -1,5 +1,4 @@
 -- What only the cryptid can see. Each one hunts in its own way. And what a light in the yard shows the survivors.
-local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Hop = require(game:GetService("ReplicatedStorage").Shared.Hop)
 local View = require(script.Parent.View)
@@ -19,24 +18,59 @@ local function glow(target, color, fill)
 	return h
 end
 
--- A ring of sound that spreads and fades. Only Client/Cues asks for one, together with its word.
-local function ring(position, size)
-	local at = View.make("Attachment", { WorldPosition = position }, workspace.Terrain)
-	local b = View.make("BillboardGui", { Adornee = at, AlwaysOnTop = true, Size = UDim2.fromScale(2, 2), LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
-	local f = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.94, 0.94), BackgroundTransparency = 1 }, b)
-	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-	local s = View.make("UIStroke", { Color = Color3.fromRGB(255, 190, 110), Thickness = 3 }, f)
-	local info = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(b, info, { Size = UDim2.fromScale(size, size) }):Play()
-	local t = TweenService:Create(s, info, { Transparency = 1 })
-	t.Completed:Once(function()
-		b:Destroy()
-		at:Destroy()
-	end)
-	t:Play()
+Senses.Orange = Color3.fromRGB(255, 164, 66) -- every noise, on snow as in the dark (Client/Cues)
+-- A foot is heard: one circle that spreads flat on the ground there and is gone (Brady, 30 Dec 2026, 01:03 ET: "if someone is running you see lil pulsing circles at their feet that are making noise").
+-- force: 0 to 1, how strong (Client/Cues). They are used again and again, MOST at once: then the weakest gives way, so what is near and loud is never missing
+local MOST, LONG = 28, 0.75
+local pulses = {}
+function Senses.pulse(position, force, far)
+	local p
+	for _, o in pulses do
+		if not o.born then
+			p = o
+			break
+		end
+	end
+	if not p and #pulses >= MOST then
+		for _, o in pulses do
+			if o.force < (p and p.force or force) then
+				p = o
+			end
+		end
+		if not p then
+			return
+		end
+	elseif not p then
+		p = {}
+		p.part = View.make("Part", { Name = "Pulse", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, workspace)
+		p.gui = View.make("SurfaceGui", { Adornee = p.part, Face = Enum.NormalId.Top, AlwaysOnTop = true, LightInfluence = 0, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, ResetOnSpawn = false }, gui.Parent)
+		p.ring = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 2 }, p.gui)
+		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, p.ring)
+		p.line = View.make("UIStroke", { Color = Senses.Orange }, p.ring)
+		p.under = View.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, p.ring)
+		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, p.under)
+		p.dark = View.make("UIStroke", { Color = View.Black }, p.under) -- on snow the ring alone was gone
+		table.insert(pulses, p)
+	end
+	local size = math.max(4 + 8 * force, far * 0.26 * (0.6 + 0.6 * force)) -- larger far away, or it is only a line there
+	p.born, p.force = os.clock(), force
+	p.part.Size, p.part.Position = Vector3.new(size, 0.05, size), position
+	p.gui.PixelsPerStud = 168 / size
+	p.line.Thickness, p.dark.Thickness = 4 + 8 * force, 9 + 11 * force
+	p.ring.Size, p.line.Transparency, p.dark.Transparency = UDim2.fromScale(0.2, 0.2), 1, 1
+	p.gui.Enabled = true
 end
-
-Senses.ring = ring
+local function stepPulses()
+	for _, p in pulses do
+		local t = p.born and (os.clock() - p.born) / LONG
+		if t and t >= 1 then
+			p.born, p.gui.Enabled = nil, false
+		elseif t then
+			local wide, strong = 0.2 + 0.65 * (1 - (1 - t) ^ 2), math.min(1, p.force * 1.25) * (1 - t ^ 3)
+			p.ring.Size, p.line.Transparency, p.dark.Transparency = UDim2.fromScale(wide, wide), 1 - strong, 1 - 0.55 * strong
+		end
+	end
+end
 
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
@@ -133,6 +167,7 @@ function Hunt.Chupacabra()
 end
 
 function Senses.step()
+	stepPulses()
 	local used = {}
 	local id = View.State:GetAttribute("Cryptid")
 	local on = View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()

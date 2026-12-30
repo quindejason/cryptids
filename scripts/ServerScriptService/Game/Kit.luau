@@ -256,7 +256,7 @@ function Kit:hands(t, job)
 			return
 		end
 		w.slip = now
-		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or job.loud)
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, final and t.far() or nil)
 		if self.onSlip then -- somebody keeps a list (Game/Naughty)
 			self.onSlip(a)
 		end
