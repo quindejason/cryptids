@@ -193,7 +193,10 @@ Config.Noise = {
 	Go = { "Breathing out", 19, 27 },
 	Gasp = { "A gasp", 34 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
-	Slip = { "Somebody slips up", 250, Loud = 1.6 }, -- a missed check, at every job alike. Loud: times as loud for him as other noises (4 dB)
+	-- Going into a hiding place (Brady, 30 Dec 2026, 00:47 ET: "if you hear someone hide it gives you an indicator for a sound that they just hid"). 45 studs in the open, Low: so much of it for whoever
+	-- creeps in. It gives the area, never the place (Off: at least so many studs beside it), and it is not knowing: he still can't drag them out (Game/Hides)
+	Hide = { "Somebody hides", 56, Low = 0.34, Off = 6 },
+	Slip = { "Somebody slips up", 250, Loud = 1.6 }, -- a missed check, at every job alike
 	Work = { "Somebody works", 138 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").

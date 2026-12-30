@@ -326,6 +326,14 @@ function On.Work(part, name)
 	require(script.Parent.Work).show(part, name)
 end
 
+-- Somebody goes into a hiding place (Game/Hides): the monster hears that, and roughly where. The others don't, and whoever hides makes their own sound (Client/Hides)
+function On.Hides(name, position, low)
+	if Cues.listens() then
+		local Hide = View.Config.Noise.Hide
+		Cues.noise(name, position, Hide[1], View.ear(Hide[2] * (low and Hide.Low or 1), position), { volume = low and 0.75 or 1, least = Hide.Off, ring = 26 })
+	end
+end
+
 -- Somebody's hand slipped at their work (Shared/Jobs).
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if it is one of the last jobs

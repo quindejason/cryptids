@@ -105,6 +105,7 @@ end
 -- The arrow lies on the side the noise comes from, and turns along when he turns
 do
 	local X = version(true)
+	local N6 = X.N.Hide.Off
 	for _, turned in { 0, 1, 2.5, -2 } do
 		for name, w in { ahead = { 0, -90 }, right = { math.pi / 2, 0 }, behind = { math.pi, 90 }, left = { -math.pi / 2, -180 } } do
 			X.look(v(5, 0, 5), turned)
@@ -125,6 +126,11 @@ do
 		table.clear(X.C.shown) SOFT = 0
 		X.C.heard(v(0, 0, -t[1]), "it", 80, t[2])
 		assert(#X.C.shown == t[3] and SOFT == t[4], "seen at " .. t[1])
+	end
+	for far = 2, 40 do -- somebody hides: always the whole sign, never right on the place
+		table.clear(X.C.shown) SOFT = 0
+		X.C.heard(v(0, 0, -far), "Somebody hides", 45, { least = N6 })
+		assert(#X.C.shown == 1 and SOFT == 0 and (X.C.shown[1].at - v(0, 0, -far)).Magnitude > N6 - 0.01, "hides at " .. far)
 	end
 	SEES = false
 	print("the arrow points to the right side: ahead, right, behind, left, and turns along")
