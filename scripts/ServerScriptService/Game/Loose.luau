@@ -143,7 +143,7 @@ local function params(group)
 end
 
 function Loose.clear(c, at)
-	local girth = Config.Girth[c.char:GetAttribute("CryptidId")] or Config.Girth.Any
+	local girth = math.max(c.char:GetAttribute("Slim") or 0, Config.Girth[c.char:GetAttribute("CryptidId")] or Config.Girth.Any) + 0.1
 	local feet = at.Y - c.root.Size.Y / 2 - c.hum.HipHeight
 	local top = c.char:GetAttribute("Passes") or Config.Stoop
 	probe.Size, probe.CFrame = V3(girth, top - STEP - 0.1, girth), CFrame.new(at.X, feet + (top + STEP) / 2 + 0.05, at.Z)
