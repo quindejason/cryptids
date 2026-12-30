@@ -87,7 +87,7 @@ Brady: *"make the vid longer ... show more chasing from the monsters perspective
 - Upright: `P.M.tall(true, { hud = 0.86, words = 1.35 })` after `P.start`, turn the recording a quarter afterwards (`transpose=1`).
 
 **Not approved yet: Brady's changes, 30 Dec 2026, 17:03 ET. In work.** "At the end of the first scene the player js stops … for the start of the vid show El Silbón starting his counting ability, then the chase lasting around 7S and then before the survivor is about to vault it cuts to the survivor perspective and continues from there, no weird cuts or stops that show it's bot gameplay."
-1. No roll at the start. The video opens on the count, from the first moment of the ability.
+1. The roll stays, Brady 17:04 ET: "the roulette is one of the most important parts". Page video (30 s): starts halfway through it, every clip as short as needed. TikTok and wide (up to 60 s): most of it, landing on El Silbón. Then his count from the first moment of the ability.
 2. One chase of about 7 s in his view, nobody ever stops. The runner's path goes on well past the cut.
 3. The cut to her view is just before the fence at x -8, z 100: same place, direction, speed and distance. So his chase has to END where the take `hide` begins: out of the house of the count by the front door (-69.5, 64), round its west side (x about -79), then east along the back lane (z 95 to 100) to the fence. In `hide` she starts at a sprint and he at the distance he had in the last frame of his take.
 4. The rest as it was: in by the window, the closet, he comes and goes, then `hear`.
