@@ -71,20 +71,44 @@ local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 
 local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false })
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
 -- Two kinds of work in any order (Game/Anywhere): a picture for each, and a box for every one of them. "Person,1,4;Flame,0,4"
+-- What is done is yellow, and a row that is done says so and stays bright (Brady, 29 Dec 2026, 23:43 ET: "make it more clear a task is complete on the top right by highlighting it
+-- yellow"). Until then it was the same pale stroke, only fuller, and a finished row faded away. The same yellow as the signs of the ways out (Client/Marks): these rows are gone when those come
+local DONE = Color3.fromRGB(255, 206, 72)
 local jobs, jobRows = View.frame(inner, { Size = UDim2.fromOffset(440, 58), LayoutOrder = 3, Visible = false }), {}
 for i = 1, 2 do
 	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
+	r.BackgroundColor3 = DONE -- a finished row lies on a stripe as from a yellow marker pen, without an edge where it begins
+	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 1), NumberSequenceKeypoint.new(0.75, 0.66), NumberSequenceKeypoint.new(1, 0.6) }) }, r)
 	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
-	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 99 }), boxes = {}, got = 0, at = -9 } -- the pictures stand under each other at the right, and the strokes fill up from there
+	local q = { row = r, icon = View.icon(r, "Flame", 26, { LayoutOrder = 99 }), boxes = {}, got = 0, at = -9, word = View.tag(r, 18, { LayoutOrder = 1, Text = "DONE", TextColor3 = DONE, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, Visible = false }) } -- the pictures stand under each other at the right, and the strokes fill up from there
 	for k = 1, 14 do -- the most any mission asks for (14 people in the snow, the Wendigo with seven survivors)
 		q.boxes[k] = tally(r, 20 - k, 16)
 	end
 	jobRows[i] = q
 end
-local jobText
+local jobText, jobsTill = nil, 0 -- the last one of all is still seen to turn yellow, for STAY seconds, before the rows go
+local STAY = 3
 local function showJobs(text)
-	jobs.Visible = text ~= ""
-	if text ~= jobText then
+	if text == "" and jobText and jobText ~= "" and View.phase() == "Hunt" then
+		local left = 0
+		for _, q in jobRows do
+			left += q.need and q.need - q.got or 0
+		end
+		if left <= 1 then
+			for _, q in jobRows do
+				q.at, q.got = q.need and q.got < q.need and os.clock() or q.at, q.need or q.got
+				for k, b in q.boxes do
+					b.BackgroundTransparency = k <= q.got and 0 or 0.75
+				end
+			end
+			jobsTill = os.clock() + STAY
+		end
+		jobText = ""
+	elseif text ~= "" then
+		jobsTill = 0
+	end
+	jobs.Visible = text ~= "" or os.clock() < jobsTill
+	if text ~= jobText or text == "" and os.clock() >= jobsTill then
 		jobText = text
 		for _, q in text == "" and jobRows or {} do -- the next round begins with its own number
 			q.need, q.gone = nil, nil
@@ -108,10 +132,11 @@ local function showJobs(text)
 			end
 		end
 	end
-	for _, q in jobRows do -- what has just been done glows for a moment, and what is finished steps back
+	for _, q in jobRows do -- what has just been done glows red for a moment, then it is yellow
 		local new = math.clamp(1 - (os.clock() - q.at) / 1.6, 0, 1)
-		local over = q.need and q.got >= q.need and new == 0
-		q.icon.ImageColor3, q.icon.ImageTransparency = View.Bone:Lerp(View.Ember, new), over and 0.55 or 0
+		local over = q.need ~= nil and q.need > 0 and q.got >= q.need
+		q.icon.ImageColor3, q.word.Visible = (over and DONE or View.Bone):Lerp(View.Ember, new), over
+		q.row.BackgroundTransparency = over and 0 or 1
 		local fade = q.gone and (os.clock() - q.gone) / 1.6 or 1
 		for k = fade < 1 and q.from + 1 or 1, fade < 1 and q.till or 0 do
 			q.boxes[k].Visible, q.boxes[k].BackgroundTransparency = true, fade
@@ -123,10 +148,7 @@ local function showJobs(text)
 			end
 		end
 		for k, b in q.boxes do
-			b.BackgroundColor3 = k == q.got and View.Bone:Lerp(View.Ember, new) or View.Bone
-			if k <= q.got then
-				b.BackgroundTransparency = over and 0.5 or 0
-			end
+			b.BackgroundColor3 = k == q.got and DONE:Lerp(View.Ember, new) or k < q.got and DONE or View.Bone
 		end
 	end
 end
@@ -480,6 +502,10 @@ local function showPrompt()
 	local begun = current:GetAttribute("Job") == true and current:GetAttribute("Work") or 0 -- somebody has begun it: it goes on from there (Game/Kit)
 	if begun > 0 then
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
+	end
+	local needs, thing = current:GetAttribute("Needs"), current:FindFirstAncestorWhichIsA("BasePart")
+	if current:GetAttribute("Job") == true and thing and (thing:GetAttribute("Crew") or 0) > 0 and not (needs and needs == View.char():GetAttribute("Carrying")) then -- somebody is at it: two are faster (Config.Tasks.Hands)
+		promptText.Text, promptObject.Text, promptObject.Visible = "Help them", "Faster together. " .. math.floor(begun * 100) .. "% done", true
 	end
 	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
 	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone

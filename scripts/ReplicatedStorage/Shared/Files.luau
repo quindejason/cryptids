@@ -33,7 +33,7 @@ Files.Wendigo = {
 	Passive = "The harder the storm blows, the faster it is.",
 	Unique = "It never speaks where you can see it. Whoever sees it call knows what it is.",
 	Live = {
-		"When it shrieks, hold your breath.",
+		"When it shrieks, hold your breath. You can at a task too, it only goes slower.",
 		"Ask who is calling before you go there. A flare ends its hunger.",
 	},
 	Goal = {

@@ -48,7 +48,9 @@ local Clock = (function()
 end)()
 local WORK, Kit = {}, {} Kit.__index = Kit
 """ + hands + """
-function Kit:sound() end function Kit:hint() end function Kit:announce(t) self.said = t end function Kit:everyTick(f) table.insert(self.ticks, f) end
+local rang, slipped = {}, {} -- how far each noise of the work and each miss was heard
+Effect.FireAllClients = function(_, what, _, _, _, far) if what == "Slip" then table.insert(slipped, far or Config.Noise.Slip[2]) end end
+function Kit:sound(_, _, _, far) table.insert(rang, far) end function Kit:hint() end function Kit:announce(t) self.said = t end function Kit:everyTick(f) table.insert(self.ticks, f) end
 local spent = {}
 """ + plan + """
 local n = 0
@@ -67,9 +69,9 @@ local function run(name, o)
 	kit:hands(t, job)
 	local crew, screens, rest = {}, {}, {}
 	for i = 1, o.crew or 1 do
-		local a = { char = thing(), player = not o.bots and { UserId = i } or nil, root = { Position = v3(), AssemblyLinearVelocity = v3() } }
-		if job.many or i == 1 then t.join(a) crew[i] = a end
-		screens[i] = { part = part, job = job, far = 0, plans = 0, spent = { n = 0, left = job.checks, far = 0 } }
+		local a = { char = thing(), player = not o.bots and { UserId = i } or nil, root = { Position = v3(), AssemblyLinearVelocity = v3() }, holding = i <= (o.holds or 0) }
+		t.join(a) crew[i] = a
+		screens[i] = { part = part, job = job, far = 0, plans = 0, crew = 1, spent = { n = 0, left = job.checks, far = 0 } }
 	end
 	local w0, steps, checks, last, least = clock, 0, 0, 0, 99
 	local passed, before = {}, 0
@@ -79,6 +81,7 @@ local function run(name, o)
 		for i, a in crew do
 			local w = screens[i]
 			w.far = a.char:GetAttribute("WorkDone") or w.far
+			w.crew = math.max(1, a.char:GetAttribute("WorkCrew") or 1)
 			if a.player and t.active then
 				if not w.next and clock > w.plans then plan(w) end
 				if w.next and w.far >= w.next then
@@ -116,17 +119,16 @@ ok(#finals == 7, "all the escape tasks are here: " .. #finals)
 
 print("escape task, one person at it: alive, ordinary, all perfect, nothing pressed; everybody at it")
 for alive = 1, 7 do
-	State:SetAttribute("Longer", 1)
 	local want = 40 + 5 * alive
 	local a, checks, least = mean("TruckStart", { alive = alive, hit = usual })
 	local p, c, l = mean("TruckStart", { alive = alive, hit = perfect }, 60)
 	local none = run("TruckStart", { alive = alive, hit = never })
 	near(a, want, 2.5, alive .. " alive") near(checks, 5, 0.1, "five checks") ok(l > Config.Tasks.Gap, "room between two checks: " .. l)
-	local all = Jobs.TruckStart.many and mean("TruckStart", { alive = alive, crew = alive, hit = usual }, 60)
-	print(string.format("  %d   %.0f s   %.0f s   %.0f s   %s   (checks %.1f, closest two %.1f s)", alive, a, p, none, all and string.format("%.0f s", all) or "one at a time", checks, l))
+	local all = mean("TruckStart", { alive = alive, crew = alive, hit = usual }, 60)
+	print(string.format("  %d   %.0f s   %.0f s   %.0f s   %s   (checks %.1f, closest two %.1f s)", alive, a, p, none, string.format("%.0f s", all), checks, l))
 	ok(none <= Config.Clock.Try, "fits into what the clock leaves for it") ok(want <= Config.Clock.Out, "somebody who begins at zero can finish")
 	for _, name in finals do near(Jobs[name].seconds, want, 0.01, name) ok(Jobs[name].checks == 5, name) end
-	for _, name in plain do near(Jobs[name].seconds, 24 * (Jobs[name].longer or 1), 0.01, name .. " doesn't change") end
+	for _, name in plain do near(Jobs[name].seconds, 28 * Config.Tasks.Longer[alive] * (Jobs[name].longer or 1), 0.01, name) end
 	near(mean("TruckStart", { alive = alive, bots = true, hit = never }, 1), want, 0.3, "a bot")
 end
 -- somebody dies at half: the first half at the old speed, the second at the new one, and the bar doesn't jump
@@ -135,9 +137,75 @@ for _, d in { { 7, 6 }, { 7, 1 }, { 2, 1 } } do
 	near(s, (80 + 5 * (d[1] + d[2])) / 2, 0.5, d[1] .. " to " .. d[2])
 	print(string.format("  %d alive, %d from half of it on: %.0f s", d[1], d[2], s))
 end
--- a normal task is as long as before
-State:SetAttribute("Longer", 1.3) near(Jobs.Winch.seconds, 24 * 1.3, 0.01, "seven: a task") near(Jobs.TruckStart.seconds, 40 + 5 * State:GetAttribute("Alive"), 0.01, "but not the last one") State:SetAttribute("Longer", 1)
-for _, alive in { 1, 7 } do near(mean("Winch", { alive = alive, hit = usual }), 24, 1.2, "a normal task") end
+-- every plain task: longer with more alive, and quicker with every pair of hands
+print("task, ordinary people: alive, one, two, three, four at it, nothing pressed")
+local last = 0
+for alive = 1, 7 do
+	local took = {}
+	for crew = 1, 4 do took[crew] = mean("Winch", { alive = alive, crew = crew, hit = usual }) end
+	near(took[1], 28 * Config.Tasks.Longer[alive], 2, "alone") ok(took[1] > last, "longer with one more") last = took[1]
+	ok(took[2] < took[1] * 0.68 and took[3] < took[2] * 0.85 and took[4] < took[3], "help helps " .. took[2] / took[1])
+	print(string.format("  %d   %.0f s   %.0f s   %.0f s   %.0f s   %.0f s", alive, took[1], took[2], took[3], took[4], (run("Winch", { alive = alive, hit = never }))))
+end
+for _, name in plain do if Jobs[name].own then continue end -- every one of them can be done by three. Bones: below
+	local one, three = mean(name, { alive = 4, hit = usual }, 40), mean(name, { alive = 4, crew = 3, hit = usual }, 40)
+	ok(three < one * 0.6, name .. " with three: " .. three .. " against " .. one)
+end
+-- a breath that is held at the work (Game/Breath): half as fast, and only for whoever holds it
+do
+	local none, one = run("Winch", { alive = 3, hit = never }), run("Winch", { alive = 3, hit = never, holds = 1 })
+	near(one, none / Config.Breath.Work, 0.3, "holding their breath all the way")
+	local two, half = run("Winch", { alive = 3, crew = 2, hit = never }), run("Winch", { alive = 3, crew = 2, hit = never, holds = 1 })
+	near(half, two / 0.75, 0.3, "one of two holds it")
+	near(run("Winch", { alive = 3, bots = true, hit = never, holds = 1 }), 2 * run("Winch", { alive = 3, bots = true, hit = never }), 0.3, "a bot")
+	print(string.format("breath held all the way, three alive, nothing pressed: %.0f s instead of %.0f. One of two holds it: %.0f instead of %.0f", one, none, half, two))
+end
+-- what the monster hears of it: how often and from how far. A miss carries as far at every job
+print("noise in the open, three alive, ordinary people: by one, by three")
+for _, name in { "Winch", "Calm", "Boards", "Wires" } do
+	local said = {}
+	for _, crew in { 1, 3 } do
+		table.clear(rang) table.clear(slipped)
+		mean(name, { alive = 3, crew = crew, hit = usual }, 100)
+		for _, far in rang do near(far * Config.Noise.Ear, 65, 0.5, name .. ": the work") end
+		for _, far in slipped do near(far, 140, 0.01, name .. ": a miss") end
+		table.insert(said, string.format("%.1f noises and %.1f misses", #rang / 100, #slipped / 100))
+	end
+	print("  " .. name .. ": " .. table.concat(said, ", "))
+end
+-- what is needed: whoever has it is at it, others help with empty hands. gone: they walk off with it in the middle
+for _, name in { "Present", "Bone" } do
+	local function start(givers)
+		State:SetAttribute("Alive", 4)
+		local kit, part, done = setmetatable({ ticks = {} }, Kit), thing(), {}
+		part.Position, part.IsDescendantOf = v3(), function() return true end
+		local t = { o = { job = name, can = function(a) return a.has end }, part = part, prompt = thing(), active = true }
+		function t.allowed(a) if a.has then return true end for b in t.workers do if b ~= a and b.has then return true end end return false end
+		function t.perform(a) if t.allowed(a) then table.insert(done, a) a.has = nil end end
+		kit:hands(t, Jobs[name])
+		local people = {}
+		for i = 1, 3 do people[i] = { has = i <= givers, char = thing(), player = { UserId = i }, root = { Position = v3(), AssemblyLinearVelocity = v3() } } end
+		return kit, t, people, done, part
+	end
+	local kit, t, p, done, part = start(1)
+	t.join(p[2]) ok(not t.workers[p[2]], "nobody to help yet")
+	t.join(p[1]) t.join(p[2]) t.join(p[3]) ok(part:GetAttribute("Crew") == 3 and p[2].char:GetAttribute("WorkCrew") == 3, name .. ": all three")
+	ok(p[1].char:GetAttribute("WorkSlot") == 1 and p[3].char:GetAttribute("WorkSlot") == 3, "their places")
+	local from = clock
+	repeat clock += 0.1 for _, f in kit.ticks do f(0.1) end until #done > 0 or clock - from > 100
+	ok(#done == 1 and done[1] == p[1] and not next(t.workers) and part:GetAttribute("Crew") == nil, name .. ": done once, by the one who had it")
+	near(clock - from, 28 * 1.3 / 0.7625 / 3 ^ 0.75, 3, name .. " with three, nothing pressed")
+	kit, t, p, done = start(1) t.join(p[1]) t.join(p[2])
+	for _ = 1, 100 do clock += 0.1 for _, f in kit.ticks do f(0.1) end end
+	t.quit(p[1]) clock += 0.1 for _, f in kit.ticks do f(0.1) end
+	ok(not t.workers[p[2]] and #done == 0, name .. ": it is gone, so nobody can go on")
+	local kept = p[1].char t.join(p[1]) ok((kept:GetAttribute("WorkDone") or 0) > 0.2, name .. ": what is done stays")
+	kit, t, p, done = start(2) t.join(p[1]) t.join(p[2]) t.join(p[3]) -- two who have one
+	ok(p[1].char:GetAttribute("WorkCrew") + p[2].char:GetAttribute("WorkCrew") == (name == "Bone" and 3 or 6), name .. ": bones are one for each, the third helps one of them")
+	from = clock
+	repeat clock += 0.1 for _, f in kit.ticks do f(0.1) end until name == "Bone" and #done == 2 or name ~= "Bone" and #done == 1 or clock - from > 100
+	ok(#done == (name == "Bone" and 2 or 1) and not next(t.workers), name .. ": two of them")
+end
 State:SetAttribute("Alive", 0) near(Jobs.TruckStart.seconds, 45, 0.01, "nobody left") State:SetAttribute("Alive", nil) near(Jobs.TruckStart.seconds, 45, 0.01, "in the lobby")
 State:SetAttribute("Alive", 12) near(Jobs.TruckStart.seconds, 75, 0.01, "never more than seven")
 

@@ -484,7 +484,7 @@ local now
 local spent = {}
 local function plan(w)
 	local s, job = w.spent, w.job
-	local left = math.min(s.left, math.ceil(job.checks / math.max(1, w.part:GetAttribute("Crew") or 1)) - s.n)
+	local left = math.min(s.left, math.ceil(job.checks / w.crew) - s.n)
 	-- what the checks themselves will give is left out, or somebody who hits them all is done before the last one
 	local rest = math.max(0, 1 - w.far - left * T.Gives.Good * job.worth) / (left + 1)
 	w.next = left < 1 and 2 or math.min(w.far + rest * (0.7 + 0.6 * math.random()), 1 - 3.4 * job.alone) -- time enough to press it before the bar is full
@@ -528,7 +528,7 @@ function Work.show(part, name)
 	over()
 	local char = View.char()
 	local far = char and char:GetAttribute("WorkDone") or 0
-	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9, plans = 0 }
+	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9, plans = 0, crew = 1 }
 	local s = spent[part]
 	if not s or far < s.far - 0.02 then -- the first time here, or it is a new task on the same thing
 		for p in spent do -- of a map that is gone
@@ -561,11 +561,13 @@ end
 local function far(w, char)
 	w.far = char:GetAttribute("WorkDone") or w.far
 	w.beat.left, w.spent.far = w.far, w.far
+	w.crew = math.max(1, char:GetAttribute("WorkCrew") or 1) -- so many are at it together (Game/Kit)
 	if not w.next and os.clock() > w.plans then
 		plan(w)
 	end
 	w.beat.loud = os.clock() - w.missed < 1
 	if not w.job.final then
+		w.beat.title = w.crew > 1 and w.crew .. " AT IT: FASTER" or nil
 		return
 	end
 	local at = Jobs.part(w.job, w.far)
@@ -625,6 +627,52 @@ local function closer(char, root, hum, way, dt)
 	end
 end
 
+-- Several at one thing: whoever came first stays, the others go round it until nobody stands in anybody (WorkSlot, Game/Kit). ROOM: studs from middle to middle.
+-- front: that job is only done from the side `face` (Game/Kit), so nobody goes further round than that
+local ROOM, ROUND = 2.1, 5
+local function beside(char, root, at, dt)
+	local slot = char:GetAttribute("WorkSlot") or 1
+	if slot == 1 then
+		return
+	end
+	local flat = V3(1, 0, 1)
+	local out = (root.Position - at) * flat
+	if out.Magnitude < 0.3 then
+		return
+	end
+	local side, near = V3(-out.Z, 0, out.X).Unit, nil
+	for _, other in workspace:GetChildren() do
+		local place = other ~= char and other:GetAttribute("WorkAt")
+		if place and other.PrimaryPart and (place - at).Magnitude < 1 and (other:GetAttribute("WorkSlot") or 1) < slot then
+			local off = (root.Position - other.PrimaryPart.Position) * flat
+			if off.Magnitude < ROOM and (not near or off.Magnitude < near.Magnitude) then
+				near = off
+			end
+		end
+	end
+	if not near then
+		return
+	end
+	local way = near:Dot(side)
+	local dir = side * (math.abs(way) < 0.05 and (slot % 2 == 0 and 1 or -1) or math.sign(way)) -- away from them. Both on one spot: one goes left, the next one right
+	local go = ROUND * dt
+	local to = out + dir * go
+	local part, job = now and now.part, now and now.job
+	if job and job.front and part.CFrame:VectorToObjectSpace(to.Unit):Dot(job.face) < 0.2 then
+		return
+	end
+	ahead.FilterDescendantsInstances = { char }
+	local tall = char:FindFirstChildOfClass("Humanoid").HipHeight + root.Size.Y / 2
+	for _, up in { 0.6, -1.2 } do
+		if workspace:Raycast(root.Position + V3(0, up, 0), dir * (go + 1), ahead) then
+			return
+		end
+	end
+	if workspace:Raycast(root.Position + dir * (go + 0.6), V3(0, -tall - 1.2, 0), ahead) then
+		root.CFrame += dir * go
+	end
+end
+
 -- The handle of a blasting box (tag Pumped, Scenarios/Yeti): it is where the hands of whoever pumps are, so they never let go of it, on nobody's screen and at no height.
 -- The moves are Pump and Slam (art/source/survivor/clips.py). Attribute Bar: so high the bar is over the pivot of the handle. LOW: as far as it goes down, PUMPS: studs a second
 local LOW, PUMPS = -1.55, 7
@@ -641,14 +689,16 @@ local function pumped(dt)
 		if not rest or not handle:IsDescendantOf(workspace) then
 			continue
 		end
-		local want, held = handle:GetAttribute("Down") and LOW or 0, false
+		local want, held, first = handle:GetAttribute("Down") and LOW or 0, false, 99 -- first: with several at it the bar goes with whoever came first
 		local turn = nil
 		for _, char in workspace:GetChildren() do
 			local how = char:GetAttribute("Working")
 			local at = (how == "Pump" or how == "Slam") and char:GetAttribute("WorkAt")
-			if at and ((at - rest.Position) * V3(1, 0, 1)).Magnitude < 2 then
+			local slot = char:GetAttribute("WorkSlot") or 1
+			if at and slot < first and ((at - rest.Position) * V3(1, 0, 1)).Magnitude < 2 then
 				local l, r = char:FindFirstChild("LeftHand"), char:FindFirstChild("RightHand")
 				if l and r then
+					first = slot
 					local to = rest:PointToObjectSpace(char:GetPivot().Position) -- the bar turns across whoever is at it, whichever side they came from
 					turn = math.atan2(to.X, to.Z)
 					turn = (turn + pi / 2) % pi - pi / 2
@@ -703,6 +753,7 @@ function Work.step(dt)
 				root.CFrame = CF(root.Position) * CFrame.Angles(0, yaw, 0)
 			end
 			closer(char, root, hum, way, math.min(dt, 0.1))
+			beside(char, root, at, math.min(dt, 0.1))
 		end
 	elseif turned then
 		turned.AutoRotate, turned, yaw = true, nil, nil

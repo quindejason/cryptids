@@ -171,7 +171,7 @@ local function advance(player, kit)
 	busy = true
 	local stage, goal = State:GetAttribute("Stage"), State:GetAttribute("Objective")
 	local untilTime, idle = os.clock() + 30, 0
-	while round.kit() == kit and State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and os.clock() < untilTime and idle < 40 do
+	while round.kit() == kit and State:GetAttribute("Stage") == stage and (State:GetAttribute("Objective") == goal or kit.opened) and os.clock() < untilTime and idle < 40 do
 		idle += 1
 		local people = Actors.survivors()
 		local me = Actors.byPlayer(player)
@@ -207,7 +207,7 @@ local function advance(player, kit)
 		task.wait(0.12)
 	end
 	busy = false
-	if State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and round.kit() == kit then
+	if State:GetAttribute("Stage") == stage and (State:GetAttribute("Objective") == goal or kit.opened) and round.kit() == kit then
 		say(player, "That is all I can do here. The rest needs time, or somebody who walks")
 	end
 end

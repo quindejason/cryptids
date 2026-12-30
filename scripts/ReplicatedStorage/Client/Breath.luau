@@ -5,6 +5,8 @@
        breathe out. Out of air: a gasp, and the bar fills again, red until you can hold it once more.
        The monster: hears each breath the server says it hears, and sees where it was: a white puff, the ring and the word (Client/Cues), all from the same message.
      Space also climbs (Client/Vault). While your breath counts, it only climbs if you are walking toward what is there.
+     At a task (View.tapping) Space is the key of the checks, so there it is the one that runs (Shift, nobody runs there), and on a phone the button stands over the round one, where the
+     lamp is otherwise: one thumb holds it, the other taps the checks anywhere. What fills by itself is slower meanwhile (Config.Breath.Work, Game/Kit). Brady, 29 Dec 2026, 23:54 ET.
      Breath.over = you are about to climb something: the key belongs to that (set by Client/Vault) ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -42,10 +44,11 @@ View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, thumb)
 local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, thumb)
 View.tag(thumb, 19, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -10, 0, 60), Text = "Hold your breath" })
 key:WaitForChild("Touch").UIButton = thumb
+local run = Inputs.Survivor:WaitForChild("Sprint")
 
 ---------------------------------------------------------------- the key
 local told, spent, was, counted = false, false, false, nil
-local pressing, triedUntil = false, 0
+local pressing, triedUntil, working = false, 0, false
 
 -- How much air there is on this very frame: the server only says when something changes
 local function air(char)
@@ -61,9 +64,15 @@ function Breath.step(dt)
 		Breath.hush(counted)
 	end
 	counted = counts and char or nil
-	local down = counts and not View.tapping and not Breath.over and key:GetState() == true
+	local work = View.tapping ~= nil
+	local with = work and not View.touch() and run or key -- the key that holds it now
+	if work ~= working then -- another key from here on: one that is down already, because they ran up to it, doesn't count
+		working, spent = work, with:GetState() == true
+		thumb.Position, thumb.Size = View.at(work and "Hush" or "Main"), View.wide(work and "Hush" or "Main")
+	end
+	local down = counts and not (Breath.over and not work) and with:GetState() == true
 	local now = os.clock()
-	if not key:GetState() then
+	if not with:GetState() then
 		spent = false
 	end
 	local holding = counts and char:GetAttribute("Holding") == true
@@ -92,7 +101,7 @@ function Breath.step(dt)
 		fill.BackgroundColor3 = (rest and much < 0.6 or holding and much < 0.25) and View.Red or View.Bone
 		-- In a hiding place it stays out of the gap you look through. On a phone "Get out" is a plate down there: the bar stands right over it, and the round button says the words already
 		local touch = View.touch()
-		group.Position = touch and View.leave and View.promptTop and UDim2.new(0.5, 0, 0, View.promptTop - 24) or UDim2.fromScale(0.5, View.leave and 0.895 or 0.665)
+		group.Position = touch and View.leave and View.promptTop and UDim2.new(0.5, 0, 0, View.promptTop - 24) or touch and work and View.beatTop and UDim2.fromOffset(View.beatTop.X, View.beatTop.Y - 26) or UDim2.fromScale(0.5, View.leave and 0.895 or 0.665)
 		-- That it doesn't work yet is only said when they try, for a moment (Brady, 29 Dec 2026, 18:51 ET). Until then the bar alone fills up again
 		local tired = rest and much < 0.6
 		if tired and down and not pressing then
@@ -101,12 +110,12 @@ function Breath.step(dt)
 		pressing = down
 		local tried = tired and now < triedUntil
 		words.Visible = holding or tried or not tired and not touch
-		words.Text = holding and "Don't let go" or tried and "Catching your breath" or "Hold your breath"
+		words.Text = holding and (work and "The work is slower" or "Don't let go") or tried and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
-		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
+		setKey(with[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 	end
-	thumb.Visible = counts and View.touch() and not View.tapping
+	thumb.Visible = counts and View.touch()
 	thumb.BackgroundTransparency, edge.Transparency = holding and 0.3 or 0.6, holding and 0 or 0.3
 end
 

@@ -253,7 +253,7 @@ function Cues.heard(position, text, range, o)
 		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
 	for _, h in heard do -- one of the last jobs: the sign of the alarm stands there already, and every turn, pull and shovelful that he hears makes it beat (stepAlarm)
-		if h.alarm and not (o.key or o.done) and (h.from - from).Magnitude < 14 then
+		if h.alarm and not (o.key or o.done or o.slip) and (h.from - from).Magnitude < 14 then
 			h.beat = os.clock()
 			return
 		end
@@ -261,7 +261,7 @@ function Cues.heard(position, text, range, o)
 	for i = #heard, 1, -1 do -- a job is done there: that is the one thing the place says now
 		local h = heard[i]
 		if not (o.key or h.key) and (h.from - from).Magnitude < 14 then
-			if o.done then
+			if o.done or o.slip and not h.done then -- a miss: it takes the place of the work, and of the miss before it
 				h.box:Destroy()
 				table.remove(heard, i)
 			elseif h.done and os.clock() - h.since < 1.5 then
@@ -276,7 +276,9 @@ function Cues.heard(position, text, range, o)
 		end
 	end
 	for _, h in heard do
-		if not o.key and h.text == text and (h.from - from).Magnitude < 14 then -- the same thing goes on: the old sign fades as it is, and the next noise after that makes a new one
+		if h.slip and (h.from - from).Magnitude < 14 and not (o.key or o.done or o.slip) and os.clock() - h.since < 2 then -- somebody has just slipped there: nothing beside that for a moment
+			return
+		elseif not o.key and h.text == text and (h.from - from).Magnitude < 14 then -- the same thing goes on: the old sign fades as it is, and the next noise after that makes a new one
 			return
 		end
 	end
@@ -289,18 +291,18 @@ function Cues.heard(position, text, range, o)
 	for i = 1, 2 do
 		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
-		arcs[i] = View.make("UIStroke", { Color = o.seen and Hot or View.Bone, Thickness = 1.5 }, ring)
+		arcs[i] = View.make("UIStroke", { Color = (o.seen or o.slip) and Hot or View.Bone, Thickness = o.slip and 2.5 or 1.5 }, ring)
 		if o.seen then -- rings mean a noise. Whom he sees has a dot
 			ring.Visible = i == 1
 			ring.BackgroundColor3, ring.BackgroundTransparency = Hot, 0
 		end
 	end
 	table.insert(heard, {
-		key = o.key, done = o.done, seen = o.seen, alarm = o.alarm, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
-		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
+		key = o.key, done = o.done, seen = o.seen, alarm = o.alarm, slip = o.slip, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		words = View.say(box, o.slip and 22 or 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
 	})
-	if o.seen then
+	if o.seen or o.slip then
 		heard[#heard].words.TextColor3 = Hot
 	end
 	if #heard > 7 then
@@ -357,7 +359,7 @@ function Cues.noise(name, where, text, range, o)
 	elseif not (text and Cues.listens()) then
 		return Sounds.at(name, where, o.volume, range, o.speed)
 	end
-	local p = Sounds.told(name, where, o.volume, range, o.speed)
+	local p = Sounds.told(name, where, o.volume, range, o.speed, o.slip and Noise.Slip.Loud)
 	if p then -- no sound, no sign
 		Cues.heard(typeof(where) == "Vector3" and where or where.Position, text, range, o)
 	end
@@ -428,7 +430,7 @@ local function stepHeard()
 		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 1.8) / 1.8, 0, 1))
 		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
-		local beat = h.alarm and math.clamp(1 - (os.clock() - (h.beat or h.since)) / 0.9, 0, 1) or nil
+		local beat = (h.alarm or h.slip) and math.clamp(1 - (os.clock() - (h.beat or h.since)) / 0.9, 0, 1) or nil
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and (beat and 1 - 0.85 * beat or 0.35) or 0))
 			if beat and n == 2 then -- the outer ring goes out from it

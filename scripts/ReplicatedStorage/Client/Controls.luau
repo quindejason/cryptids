@@ -193,10 +193,11 @@ function Controls.step()
 
 	View.running = toggled -- for its button (Client/Hud)
 
-	-- A place that needs something shows itself only to whoever carries it.
+	-- A place that needs something shows itself only to whoever carries it, and to everybody while somebody is at it: they can help (Game/Kit)
 	local carrying = playing and role == "Survivor" and View.char():GetAttribute("Carrying") or nil
 	for _, prompt in CollectionService:GetTagged("Needs") do
-		local on = carrying == prompt:GetAttribute("Needs")
+		local part = prompt:FindFirstAncestorWhichIsA("BasePart")
+		local on = carrying == prompt:GetAttribute("Needs") or playing and role == "Survivor" and part ~= nil and (part:GetAttribute("Crew") or 0) > 0
 		if prompt.Enabled ~= on then
 			prompt.Enabled = on
 		end

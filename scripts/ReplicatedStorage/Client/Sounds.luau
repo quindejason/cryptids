@@ -190,13 +190,14 @@ local LEVEL = {
 	Pour = 0.139, Dig = 0.075, Knock = 0.079, FlareLit = 0.172, FuseFit = 0.09, Collapse = 0.217, DoorSafe = 0.129, HouseCreak = 0.16, DinnerBell = 0.175,
 }
 -- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
-function Sounds.told(name, where, volume, range, speed)
+-- much: times as loud as anything else (Config.Noise.Slip)
+function Sounds.told(name, where, volume, range, speed, much)
 	if range <= 0 then
 		return nil
 	end
 	local level = (LEVEL[name] or 0.1) * EAR
-	local least = L.Edge * (1 + L.Wind * Sounds.wind)
-	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
+	local least = L.Edge * (1 + L.Wind * Sounds.wind) * (much or 1)
+	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1) * (much or 1), least / 0.5)
 	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
 	local air = away(where, far)
 	dip(air, 1.2)

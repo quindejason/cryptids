@@ -517,7 +517,7 @@ function Round.playOne()
 				kit:scatter(name, 1, map.Points.Flares)
 			end
 		end
-		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
+		if count <= Config.Stun.Gift then -- everybody has something in their hand from the start
 			for _, s in Actors.survivors() do
 				Pack.give(s, "Flare")
 			end

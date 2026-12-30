@@ -329,7 +329,7 @@ end
 local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
 	local far = View.ear(loud or Slip[2], position, true)
-	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 26 })
+	Cues.noise(name, position, Slip[1], far, { volume = who == View.player.UserId and 0.7 or 1.2, work = true, ring = 44, slip = true, stay = Slip.Stay })
 end
 
 function On.Box(part, name, list)

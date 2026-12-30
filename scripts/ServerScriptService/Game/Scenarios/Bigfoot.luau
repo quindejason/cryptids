@@ -25,7 +25,6 @@ local FAULTS = {
 	{ "PumpHose", "HoseSpot", "Fit the hose", "It dies. The hose is still off" },
 	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
-local BIG = 5 -- from so many survivors on the winches are heavy, for several hands
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
 local function show(model, on)
@@ -70,7 +69,6 @@ end
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
 	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }) -- more jams than pumps: they are what dams the creek. 9 places of each on the map
-	local big = kit.n >= BIG
 	Anywhere.scent(kit)
 	Scent.new(kit) -- his second ability: from now on it remembers where they walk
 
@@ -197,7 +195,7 @@ return function(kit)
 			continue
 		end
 		winch.Lever:SetAttribute("Rest", winch.Lever.CFrame) -- Client/Work turns it
-		work(winch, 1, "Log jam", "Logs", { { part = winch, job = big and "WinchHeavy" or "Winch", action = "Turn the winch",
+		work(winch, 1, "Log jam", "Logs", { { part = winch, job = "Winch", action = "Turn the winch",
 			step = function()
 				kit:sound("Crank", winch, 1, 170)
 			end,

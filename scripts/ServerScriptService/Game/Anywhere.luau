@@ -54,10 +54,8 @@ local DONE = {
 -- How many, by survivors at the start, 1 to 7: of the kind that matters most on the map, and of the other one. Brady, 29 Dec 2026: "it should go back to being 1.5x tasks times
 -- the number of playres, but make it so liek theres more of the more important task, like in wendigo there should be more ppl to find than fires to light", and "wait not
 -- including the monster". So 1.5 for each survivor, rounded up: 3, 5, 6, 8, 9, 11 for 2 to 7 (an hour before it was 7 to 14).
--- LONGER: so much longer a job is in a big lobby: 23 s for 2 to 4, then 25, 27 and 30 s with seven. Brady, the same night: "making them maybe slightly longer with more players".
--- Set at the start, also when somebody leaves. The last one goes by how many are alive (Config.Tasks.Escape)
+-- How long one takes goes by how many are alive: Config.Tasks.Longer, and Escape for the last one
 local MANY = { { 1, 1 }, { 2, 1 }, { 3, 2 }, { 4, 2 }, { 5, 3 }, { 6, 3 }, { 7, 4 } }
-local LONGER = { 1, 1, 1, 1, 1.09, 1.17, 1.3 }
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local UNSEEN = 45 -- a place that isn't needed any more closes when nobody is that near
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
@@ -87,7 +85,6 @@ function Anywhere.new(kit, text, kinds)
 	local n = Anywhere.staying(kit) -- one may have left during the film
 	local self = setmetatable({ kit = kit, kinds = kinds, n = n, spares = SPARES }, Anywhere)
 	local many = count(kinds, n)
-	State:SetAttribute("Longer", LONGER[math.clamp(n, 1, #LONGER)]) -- Shared/Jobs
 	for i, k in kinds do
 		k.got = 0
 		k.need = many[i]
