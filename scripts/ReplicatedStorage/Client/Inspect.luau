@@ -31,7 +31,7 @@ local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loo
 local Inspect = {}
 local V3, CF, ANG, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 local rgb = Color3.fromRGB
-local AT = V3(-110, -90, 0) -- the roll's hall is at 70 (Cinema/Roll)
+local AT = V3(-110, -90, 170) -- well behind the roll's hall. That one waits at x -95, z 0 while the lobby counts down (Cinema/Reel), and stood in the middle of this room
 local HALF = math.tan(rad(30)) -- Client/Eyes looks with 60 degrees
 local CATCH = 4.4 -- seconds until a catch may begin again
 local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
