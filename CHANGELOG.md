@@ -2840,3 +2840,6 @@ Brady, 29 Dec, 23:43 to 23:54 ET, eight messages after 744 and 749. Branch `clau
 ## 2026-12-29 23:58 ET, bradyf81's Claude (thumbnails): YOU VS 7 on the game's page
 - **YOU VS 7 replaces WHO DID YOU GET?**, fifth on the game's page and in the five for Roblox home (Brady, 23:18 ET, let Claude pick). Seen live through Roblox's public list, approved. Nothing else on the dashboard changed, nothing in the open place touched, not published.
 - The other three new pictures are for ads only. Ids and the way back: `art/ui/README.md`. New lesson about "Delete" on the dashboard: `LESSONS.md`.
+
+### 2026-12-30 00:11 ET | bradyf81's Claude (tasks and hiding) | The speeds of the entry before this one are taken out again
+Brady, 30 Dec, 00:10 ET: "dont worry about changing speeds, just keep them as they are and ill try them out and make my own adjustments". On `claude/project-thread-id1r0r` all speeds, the Wendigo's Gust and Hunger and the Yeti's burrow are those of 749, also instead of the numbers of `055dca68` on `step3`. Everything else stays: helping, lengths, list, exits, flare, fade, hearing, breath. New since then: whoever still holds Shift when they leave a task runs at once (`Game/Breath`). Not run in Studio yet.
