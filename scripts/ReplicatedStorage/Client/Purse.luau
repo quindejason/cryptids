@@ -68,7 +68,7 @@ end
 -- words under words, so that the middle of the screen stays free (Brady, 29 Dec 2026: "shouldn't have these things leaking into the center of their screen and should instead be
 -- neatly stacked on the side"). It was two and two, 264 wide.
 local COLUMN, HEAD, HINT, ENTRY = 196, 78, 44, 52 -- how wide; level and Evidence; what Evidence is for; one button
-local NARROW = 132 -- the column on a phone, where no keys stand at its end. 168 until 30 Dec 2026: held upright it took over a third of the picture (Brady: "shrink the UI on the right")
+local CELL, CELL_HIGH = 58, 50 -- on a phone two and two, 46 by 40 pixels each. A column of five rows until 30 Dec 2026 (Brady: "the icons on left and right take too much of the screen up")
 local SMALL = 0.86 -- the column on everything else, since the same message
 local WORDS = 56 -- where the words begin, right of the pictures
 local panel = View.frame(gui, { Size = UDim2.fromOffset(COLUMN, HEAD + ENTRY * 4), Visible = false })
@@ -148,12 +148,13 @@ end
 local function entry(e) -- one of the four in the column: the whole width of it can be pressed
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, ENTRY) }, panel)
 	local sign = View.icon(b, e[4], 42, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(26, ENTRY / 2) })
+	local ask
 	if not View.Art.Cells[e[4]] then -- Help has no picture of its own yet: a question mark in a ring, in the letters of the page
 		sign.ImageTransparency = 1
-		local ring = View.frame(sign, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34) })
+		local ring = View.frame(sign, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.81, 0.81) })
 		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
 		View.make("UIStroke", { Color = View.Bone, Thickness = 2.2 }, ring)
-		View.tag(ring, 25, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
+		ask = View.tag(ring, 25, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
 	end
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(WORDS, 0), Size = UDim2.new(1, -WORDS, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = e[2] })
@@ -182,41 +183,47 @@ local function entry(e) -- one of the four in the column: the whole width of it 
 		near.Scale = 0.86
 		over(View.touch() == false)
 	end)
-	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch, half) -- smaller words and pictures on a phone, but as high as a thumb needs it. half: only its picture, two in a row
-		text.Visible, b.Size = not half, UDim2.new(half and 0.5 or 1, 0, 0, ENTRY)
-		sign.Size, sign.Position = UDim2.fromOffset(touch and 34 or 42, touch and 34 or 42), half and UDim2.fromScale(0.5, 0.5) or UDim2.fromOffset(touch and 20 or 26, ENTRY / 2)
-		text.TextSize, text.Position = touch and 19 or 23, UDim2.fromOffset(touch and 43 or WORDS, 0)
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3], fit = function(touch) -- on a phone a small square like the round buttons: its picture and below it its word
+		b.Size = touch and UDim2.fromOffset(CELL, CELL_HIGH) or UDim2.new(1, 0, 0, ENTRY)
+		sign.Size, sign.Position = UDim2.fromOffset(touch and 26 or 42, touch and 26 or 42), touch and UDim2.new(0.5, 0, 0, 16) or UDim2.fromOffset(26, ENTRY / 2)
+		text.TextSize, text.Position, text.Size = touch and 12 or 23, touch and UDim2.new(0, 0, 1, -22) or UDim2.fromOffset(WORDS, 0), touch and UDim2.new(1, 0, 0, 13) or UDim2.new(1, -WORDS, 1, 0)
+		text.TextXAlignment = touch and Enum.TextXAlignment.Center or Left
+		if ask then
+			ask.TextSize = touch and 17 or 25
+		end
 	end }
 end
 for i, e in ENTRIES do
 	entries[i] = entry(e)
 end
-local function stack() -- where the column stands and how large it is, every frame it is seen
+local function stack() -- where they stand and how large they are, every frame they are seen
 	local size, touch = gui.AbsoluteSize, View.touch()
-	local top = HEAD + (earnLine.Visible and HINT or 0)
-	-- Six since the invitation. On a phone Settings and Help share the last row, without words: with six rows every button would be too low for a thumb
-	local rows, shown = 0, {}
-	for i, e in entries do
+	local head, row = touch and 34 or HEAD, touch and CELL_HIGH or ENTRY
+	local top = head + (earnLine.Visible and (touch and 30 or HINT) or 0)
+	local shown = 0
+	for _, e in entries do
 		e.button.Visible = e.page ~= "Invite" or Invite.can
-		local half = touch and Invite.can and (e.page == "Settings" or e.page == "Help")
 		if e.button.Visible then
-			rows += (half and e.page == "Help") and 0 or 1
-			shown[i] = { rows, half }
+			local column = touch and shown % 2 or 0
+			e.button.Position = UDim2.fromOffset(column * CELL, top + (touch and shown // 2 or shown) * row)
+			e.fit(touch)
+			shown += 1
 		end
 	end
-	local high = top + ENTRY * rows
-	panel.Size = UDim2.fromOffset(touch and NARROW or COLUMN, high)
-	levelText.TextSize, money.TextSize, money.Position = touch and 24 or 28, touch and 17 or 21, UDim2.fromOffset(touch and 43 or WORDS, 44)
-	sum.Size, sum.Position = UDim2.fromOffset(touch and 28 or 34, touch and 28 or 34), UDim2.fromOffset(touch and 20 or 26, 60)
-	for i, at in shown do
-		local e = entries[i]
-		e.button.Position = UDim2.new(at[2] and e.page == "Help" and 0.5 or 0, 0, 0, top + (at[1] - 1) * ENTRY)
-		e.fit(touch, at[2])
+	local high = top + row * (touch and math.ceil(shown / 2) or shown)
+	panel.Size = UDim2.fromOffset(touch and CELL * 2 or COLUMN, high)
+	-- On a phone level and Evidence share one line
+	levelText.TextSize, levelText.Size, levelTrack.Position = touch and 17 or 28, UDim2.new(touch and 0.5 or 1, -4, 0, touch and 22 or 32), UDim2.fromOffset(4, touch and 26 or 35)
+	money.TextSize, money.Position = touch and 16 or 21, touch and UDim2.new(0.5, 26, 0, 0) or UDim2.fromOffset(WORDS, 44)
+	money.Size = touch and UDim2.new(0.5, -26, 0, 22) or UDim2.new(1, -WORDS, 0, 32)
+	if mine then
+		money.Text = touch and tostring(mine.purse) or mine.purse .. " " .. P.Money
 	end
-	if touch then -- from the upper edge down to Roblox's jump button, which is 90 or 210 high (their own sizes)
-		local jump = math.min(size.X, size.Y) > 500 and 210 or 90
-		panelScale.Scale = math.clamp((size.Y - jump - 18) / high, 0.5, math.min(size.X, size.Y) > 500 and 1 or 0.85)
-		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 10)
+	sum.Size, sum.Position = UDim2.fromOffset(touch and 22 or 34, touch and 22 or 34), touch and UDim2.new(0.5, 12, 0, 11) or UDim2.fromOffset(26, 60)
+	earnLine.TextSize, earnLine.Position, earnLine.Size = touch and 12 or 16, UDim2.fromOffset(4, head), UDim2.new(1, -4, 0, (touch and 30 or HINT) - 4)
+	if touch then -- in the upper corner, far above Roblox's jump button
+		panelScale.Scale = math.min(size.X, size.Y) > 500 and 1.1 or 0.8
+		panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -10, 0, 8)
 	else
 		panelScale.Scale = math.clamp(View.grow(1180) * SMALL, 0.66, 2.3)
 		panel.AnchorPoint, panel.Position = Vector2.new(1, 0.5), UDim2.new(1, -math.round(20 * panelScale.Scale), 0.46, 0)

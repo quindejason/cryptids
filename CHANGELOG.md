@@ -3234,3 +3234,9 @@ Brady, 17:03 ET: "Publish 791". Published from the shared Studio window, the ver
 
 ### 2026-12-30 17:14 ET | bradyf81's Claude (shop) | Branch `hunt-looks`: everything one wears shows in a bot hunt too
 Brady, 30 Dec, 17:10 ET: "Do cosmetics work In bot hunts?" Until now only in part: six monster looks showed (those with a body of their own), the coloured ones, the lights and the effects at a catch didn't, because a hunt has its own, silent `Purse`. `Game/Hunt` now asks the real `Purse.dress` for both sides, as `Game/Round` does. On top of `survivor-hunt` at `7f7fa538`. **Read from the code, not run in Studio.** To see: F2, "Cosmetics", press "Dry season" and "A murder of crows", then a hunt as El Silbón and one kill.
+### 2026-12-30 17:28 ET | bradyf81's Claude (phones)
+**Smaller on phones** (Brady, 17:17 ET, on the live version: "Hunt while u wait is too big rn and the icons on left and right take too much of the screen up"), branch `phone3`, from `survivor-hunt` d990f720.
+- "Hunt while you wait": 216 by 48 pixels instead of 325 by 66, only the red button on a strip of paper (`goFit` in `Client/HuntUi`).
+- The lobby's side: two and two in the upper corner, each 46 by 40 with its word under the picture; level and Evidence share one line (`stack` in `Client/Purse`).
+- In a round: the round buttons at 0.7 instead of 0.8 (`LEAST` in `Client/View`, the smallest is 48 pixels), what you carry at the left 0.7 instead of 0.88 (`Client/Held`).
+- Seen on a simulated iPhone 7 in the lobby and as a survivor, Case files opens by a tap, no new script errors, `tools/thumbs.py` clean. The numbers for computers are the old ones, not looked at again. No real phone.
