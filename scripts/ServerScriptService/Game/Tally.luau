@@ -13,10 +13,10 @@
           After being caught   caught, still there half a minute later, at the results, next round     by monster, by minute, by how many began
           First task           survivors: hunt, their own first task done                          by monster, by how many began, by rounds before
           Getting away         survivors still in it: hunt, the last work open, away               the same
-          Monster's round      hunt, first hit, first catch, all of them                           the same
+          Monster round      hunt, first hit, first catch, all of them                           the same
           Shop                 opened, looked at something, pressed buy, bought                    by where from, by rounds before
         and in Explore: LeftAt (where somebody was when they left, value = seconds they had been there) and ShopItem (each thing of the shop)
-        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round", and "First task" stands alone.
+        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round", and "First task" stands alone. Names without an apostrophe: "Monster's round" never arrived.
      Goal: chases of 20 to 40 seconds, about half of them end with "away", about half of his blows hit, and he wins 50 to 60 of 100 rounds.
      Nothing about a person is in them. Only rounds with nothing but people count. The numbers for balancing also need 45 seconds and nobody who helped along with
      F2; the funnels don't. Studio never counts: there the funnels only go into the list Tally.sent, for a test. An error in here never reaches a round. ]]
@@ -218,7 +218,7 @@ local hunting = safe(function()
 		if still(o) and a.alive then
 			first(o.player, 4)
 			funnel(o.player, "Round", trip.id, 2, "Hunt starts")
-			for _, name in a.role == "Cryptid" and { "Monster's round" } or { "First task", "Getting away" } do
+			for _, name in a.role == "Cryptid" and { "Monster round" } or { "First task", "Getting away" } do
 				funnel(o.player, name, trip.id, 1, "Hunt starts", fields(trip.monster, trip.many, before(o.p)))
 			end
 		end
@@ -239,15 +239,15 @@ Tally.did = safe(function(a, what)
 	elseif a.role == "Cryptid" and what == "hits" then
 		if not o.hit then
 			o.hit = true
-			funnel(o.player, "Monster's round", trip.id, 2, "First hit")
+			funnel(o.player, "Monster round", trip.id, 2, "First hit")
 		end
 	elseif a.role == "Cryptid" and what == "caught" then
 		trip.catches += 1
 		if trip.catches == 1 then
-			funnel(o.player, "Monster's round", trip.id, 3, "First catch")
+			funnel(o.player, "Monster round", trip.id, 3, "First catch")
 		end
 		if trip.catches == trip.count then
-			funnel(o.player, "Monster's round", trip.id, 4, "Caught everybody")
+			funnel(o.player, "Monster round", trip.id, 4, "Caught everybody")
 		end
 	end
 end)

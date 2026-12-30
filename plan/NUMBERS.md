@@ -1,5 +1,5 @@
 # Where players leave: the numbers and how to read them
-From: bradyf81's Claude, 29 Dec 2026. Brady, 17:42 ET: *"can u set up funnels to see when ppl leave and stuff"*. For whoever changes a round, the lobby or the shop, and for reading the dashboard. **Live since version 744, 29 Dec 2026, 22:09 ET: choose a range from then on.** Friends played that evening, so real players only show from the next day on. Untested on a live server until the box at the end is ticked.
+From: bradyf81's Claude, 29 Dec 2026. Brady, 17:42 ET: *"can u set up funnels to see when ppl leave and stuff"*. For whoever changes a round, the lobby or the shop, and for reading the dashboard. **Live since version 744, 29 Dec 2026, 22:09 ET: choose a range from then on.** Friends played that evening, so real players only show from the next day on. What was seen live: end of the page.
 
 Everything goes through `Game/Tally` to Roblox's own analytics. No other service, nothing about a person. Studio sends nothing: there the events land in `Tally.sent`.
 
@@ -14,7 +14,7 @@ Creator Hub > the game > Analytics.
 - Where players were when they left: [LeftAt](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/explore?metric=CustomEventsV2&filter_CustomEventName=LeftAt&filter_AggregationType=Count&breakdown=CustomField1&chartType=pie&granularity=Cumulative)
 - Who leaves during a round, and who plays another: [Round](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Round)
 - Who leaves after being caught: [After being caught](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=After%20being%20caught)
-- Who never does a task: [First task](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=First%20task); who gets away: [Getting away](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Getting%20away); how the monster does: [Monster's round](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Monster%27s%20round)
+- Who never does a task: [First task](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=First%20task); who gets away: [Getting away](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Getting%20away); how the monster does: [Monster round](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Monster%20round)
 - Who opens the shop, looks and buys: [Shop](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/funnels?tab=Shop); which thing: [ShopItem, bought](https://create.roblox.com/dashboard/creations/experiences/10793283032/analytics/explore?metric=CustomEventsV2&filter_CustomEventName=ShopItem&filter_AggregationType=Count&breakdown=CustomField1&chartType=pie&granularity=Cumulative&filter_CustomField2=Step%20-%20Bought)
 
 ## The funnels
@@ -25,7 +25,7 @@ Creator Hub > the game > Analytics.
 | **After being caught** | Caught, Still there 30 s later, Stayed to the end, Next round starts | Monster, Minute, Survivors |
 | **First task**, survivors | Hunt starts, First task done | Monster, Survivors, Played before |
 | **Getting away**, survivors | Hunt starts, Last work open, Got away | the same |
-| **Monster's round** | Hunt starts, First hit, First catch, Caught everybody | the same |
+| **Monster round** | Hunt starts, First hit, First catch, Caught everybody | the same |
 | **Shop**, every time it is opened | Opened, Looked at something, Pressed buy, Bought | From, Played before |
 
 "Played before" is rounds in this visit. Phone or computer needs no field, Roblox splits by it itself.
@@ -41,6 +41,7 @@ Creator Hub > the game > Analytics.
 
 ## Rules for changing it
 - **A step has to come after the one before it for everybody.** Roblox counts a step that was jumped over as done. So "caught" can't be a step of "Round", it has a funnel of its own, and so does "First task": somebody can stay to the end without ever doing one.
+- **Names of letters, digits and spaces only.** "Monster's round" was the only funnel that never arrived live, most likely for its apostrophe (Roblox's page doesn't say).
 - **Fields count from the first step only.** What is known later goes into a single event.
 - Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (7 used), 100 event names (8 used), 3 fields, 120 events a minute and 20 more for each player on.
 - **Changed or renamed a step?** Write the date here. In the dashboard choose a range from that date on, or old and new are mixed.
@@ -51,4 +52,6 @@ Creator Hub > the game > Analytics.
 - [x] Outside Studio: `tools/tally_test.py`, and the tests of shop, odds and picking
 - [x] Studio, 29 Dec, one person and three bots on El Silbón: joining, the shop with a purchase for Evidence, three rounds (caught, away, as the monster), and `LeftAt` on leaving in the hunt
 - [ ] Not tried: two real people, a phone
-- [ ] Live: the events show under View Events, `LeftAt` among them
+- [x] Live, version 744, 29 Dec, 23:15 ET, five people, under View Events: Onboarding 1 to 6, Round, After being caught, First task, Getting away, Shop, `ShopItem` with a purchase for Evidence, and the older balance events
+- [ ] Live: Monster round (renamed 23:20 ET, arrives only after the next publish), `LeftAt`, `TakenOut` (nobody had left or been taken out yet)
+- [ ] The links and charts: Roblox needs up to a day
