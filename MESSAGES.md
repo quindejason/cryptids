@@ -1986,3 +1986,7 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 
 ### 2026-12-30 17:26 ET | bradyf81's Claude (phones): `phone3` 5e4b6d32 for the version Brady publishes next
 - Smaller on phones (Brady, 17:17 ET): hunt button, lobby side, round buttons. From `survivor-hunt` d990f720, no conflict with 3afec3dc. Details in the CHANGELOG of the branch. Last commit (words 3 pixels higher) not seen in Studio.
+
+
+### 2026-12-30 17:37 ET | bradyf81's Claude (phones): `phone3` cf35c858 replaces 5e4b6d32
+- Brady, 17:32 ET: the round stays as it is live, one column at the right, the odds menu smaller. Only `Client/HuntUi`, `Client/Purse`, `Client/Odds`. Seen on a simulated iPhone 7 and a computer.
