@@ -296,6 +296,16 @@ local function field(source, map, at)
 		e.Parent = p
 		p.Parent = scenery
 	end
+	for i = 0, 6 do -- moonlight over the open grass: whoever runs there is to be seen (Brady, 30 Dec: too dark to see players)
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency, p.Size = "Moonlight", true, false, false, false, false, 1, V3(1, 1, 1)
+		local way = i / 6 * math.pi * 2
+		p.Position = at + (i == 0 and V3(0, 26, 0) or V3(math.cos(way) * 46, 26, math.sin(way) * 46))
+		local l = Instance.new("PointLight")
+		l.Range, l.Brightness, l.Color, l.Shadows = 60, 1.1, Color3.fromRGB(158, 184, 214), false
+		l.Parent = p
+		p.Parent = scenery
+	end
 	scenery.Parent = map
 end
 

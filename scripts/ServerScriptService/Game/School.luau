@@ -15,7 +15,6 @@ local Climb = require(ReplicatedStorage.Shared.Climb)
 local School = {}
 local V3, FLAT = Vector3.new, Vector3.new(1, 0, 1)
 local GRACE = 4.5 -- seconds he stands over them
-local rng = Random.new()
 
 local function flat(a, b)
 	return ((a - b) * FLAT).Magnitude
