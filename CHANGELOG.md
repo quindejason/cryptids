@@ -3168,11 +3168,13 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 - New wish of Brady (14:59 ET): a survivor tutorial after the monster's, replays in Help, no more tutorial cards. What exists for it and what is missing: `plan/HANDOFF-BOTS.md`, part 7. Nothing of it is built.
 
 ### 2026-12-30 15:14 ET | bradyf81's Claude (phones)
-**Brady's phone notes from version 786** (15:06 ET), branch `phone2` = `main` of 786 plus the open rest of `phone` (the entries from last night follow this one's list). **Not run in Studio yet.**
+**Brady's phone notes from version 786** (15:06 ET), branch `phone2` = `main` of 786 plus the open rest of `phone` (the entries from last night follow below). Run in Studio, see the end of this list.
 - **No button lights up or presses under a finger that slides over it.** One rule in `Client/View`: `began`, `over`, `sign`, `auto`; every place that listened to `MouseEnter` uses it. The prompt at the bottom and `View.plate` were pressed by a sliding finger too.
 - **"Hunt while you wait" is a red button** with a lip on the paper, with its key on a computer; it goes down when pressed. Only `go` in `Client/HuntUi`.
 - **Tap the thing itself:** a tap may last 0.55 s and wander 26 pixels (a blow and the skill checks stay at 0.32 s and 16). The thing under the finger counts, not only the nearest one with the prompt. In sight but too far: "Step closer to use it". In the lobby: chairs, notices, the glass, the typewriter.
-- **The pop-up button is a torn slip of paper** with ink and a red stamp "Tap" (`View.slip`), in rounds and in the lobby.
+- **The pop-up button is a torn slip of paper** with ink and a red stamp "Tap" (`View.slip`), in rounds and in the lobby. There it stands clear of the hunt's button.
+- **Run in Studio, simulated iPhone 7 with touches, Krampus' map:** a finger drawn over the lobby's menu and over all round buttons, as survivor and as monster: nothing lit, nothing pressed (Roblox did send `MouseEnter` and `InputBegan` with state Change, that was the cause). Presses still work. A tap on a chair sat down on it, on a haystack hid in it, on the thing that was not the nearest used it, on one 18 studs away said "Step closer to use it"; a tap as the monster struck. No script errors.
+- **Not tested:** a real phone, two fingers at once, a gamepad, the notices, the glass and the typewriter by tap, the hunt itself behind the button (my copy had no `Game/Minds`).
 
 ### 2026-12-29 23:30 ET | bradyf81's Claude (phones)
 **The chain's square on phones is on, and the call-outs are clean.** Brady, 29 Dec 22:11: "give them an indicator of when the chain will hit and when it would miss", phones only.
