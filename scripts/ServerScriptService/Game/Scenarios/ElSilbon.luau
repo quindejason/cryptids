@@ -205,8 +205,8 @@ return function(kit)
 			t.remove()
 		end
 		t = kit:task(chime, { action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
-			step = function() -- whichever it is, it gives him his next note
-				kit:sound("Bell", chime, 0.55, 170, 1.3 * Notes[math.min(jobs.kinds[2].got + 1, 7)])
+			step = function(_, _, far) -- whichever it is, it gives him his next note
+				kit:sound("Bell", chime, 0.55, far, 1.3 * Notes[math.min(jobs.kinds[2].got + 1, 7)])
 			end,
 			done = function()
 				open[chime]()

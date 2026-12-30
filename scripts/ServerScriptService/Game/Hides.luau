@@ -26,6 +26,7 @@ local Ward = require(script.Parent.Ward)
 local Drag = require(ReplicatedStorage.Shared.Drag)
 local Large = require(ReplicatedStorage.Shared.Large)
 local Effect = ReplicatedStorage.Remotes.Effect
+local State = ReplicatedStorage.State
 
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Truck",
@@ -150,6 +151,16 @@ local function watches(c, a)
 	return d < H.Far and dot > H.Front and Combat.clearView(c, a)
 end
 
+-- Did it hear them get in? The same question its own screen asks (On.Hides in Client/Effects, Cues.listens), so that nobody is told what isn't so. It gets an area from that, and can't drag
+-- anybody out for it (Brady, 30 Dec 2026, 02:01 ET). A bot doesn't listen to it. 2 studs less: its camera is not quite where its body is
+local function hearsIn(c, at, low)
+	if not (c and c.player and c.alive) or State:GetAttribute("Phase") ~= "Hunt" or State:GetAttribute("Ending") or ((c.char:GetAttribute("Smoked") or 0) - workspace:GetServerTimeNow()) / 1.2 > 0.3 then
+		return false
+	end
+	local N = Config.Noise.Hide
+	return (at - c.root.Position).Magnitude < Large.carries(N[2] * (low and N.Low or 1), c.root.Position, at) - 2
+end
+
 local function flatLook(cf)
 	local look = cf.LookVector * Vector3.new(1, 0, 1)
 	return look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
@@ -173,7 +184,8 @@ function Hides:enter(h, a)
 	local now = os.clock()
 	local inside, eye = h.part:GetAttribute("In"), h.part:GetAttribute("Eye")
 	local c = Actors.cryptid()
-	Effect:FireAllClients("Hides", (h.kind == "Closet" or h.kind == "Latrine") and "FloorCreak" or "Rustle", h.part.Position, a.crouch == true) -- he may hear it (Client/Effects). That is no "it knows"
+	local low = a.crouch == true
+	Effect:FireAllClients("Hides", (h.kind == "Closet" or h.kind == "Latrine") and "FloorCreak" or "Rustle", h.part.Position, low) -- he may hear it (Client/Effects). That is no "it knows"
 	h.who, a.hidden, a.found, a.frozen, a.sprintHeld = a, h, nil, true, false
 	h.since = now
 	if not h.grid then -- where they could run to if they are dragged out: ready long before anybody needs it
@@ -194,8 +206,13 @@ function Hides:enter(h, a)
 		end
 		return false
 	end
+	local heard = hearsIn(c, h.part.Position, low) -- as it was at that moment, before anybody has moved on
 	if not look() then
-		task.delay(0.18, look)
+		task.delay(0.18, function()
+			if not look() and heard and h.who == a and os.clock() >= h.known then
+				self.kit:hint(a, "It heard you hide, but not exactly where")
+			end
+		end)
 	end
 	a.stayed = a.stayed or 0
 	show(h, now < h.known)

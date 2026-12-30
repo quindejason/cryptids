@@ -26,7 +26,8 @@ local Odds = {}
 local ROBUX = utf8.char(0xE002)
 local Left = Enum.TextXAlignment.Left
 local WIDE, ROW = 300, 92 -- a row. On a phone:
-local LOW = { Wide = 236, Row = 61 }
+local LOW = { Wide = 226, Row = 60, Head = 44 }
+local SMALL = 0.86 -- everywhere else (Brady, 30 Dec 2026: "on the left put it in the bottom left and try to make it smaller")
 local looks = {} -- how each row is laid out: called with true on a phone
 local now -- what the server said last
 local price = {} -- each boost: what this player would pay, or nil
@@ -58,21 +59,26 @@ local rowFlow = View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrd
 local function fit()
 	local size = workspace.CurrentCamera.ViewportSize
 	local touch = View.touch()
-	head.Size = touch and UDim2.fromOffset(LOW.Wide, 92) or UDim2.fromOffset(WIDE, 122)
-	title.TextSize, big.TextSize, under.TextSize = touch and 17 or 18, touch and 46 or 72, touch and 15 or 17
-	big.Position, big.Size = UDim2.fromOffset(-2, touch and 21 or 22), UDim2.new(1, 0, 0, touch and 48 or 74)
-	under.Position = UDim2.fromOffset(0, touch and 69 or 96)
+	head.Size = touch and UDim2.fromOffset(LOW.Wide, LOW.Head) or UDim2.fromOffset(WIDE, 122)
+	title.Position, title.Size, title.TextWrapped = touch and UDim2.fromOffset(112, 2) or UDim2.new(), touch and UDim2.new(1, -112, 0, 40) or UDim2.new(1, 0, 0, 24), touch -- on a phone beside the number, in two lines
+	under.Visible = not touch
+	title.TextSize, big.TextSize, under.TextSize = touch and 16 or 18, touch and 38 or 72, 17
+	big.Position, big.Size = UDim2.fromOffset(-2, touch and 0 or 22), UDim2.new(1, 0, 0, touch and 44 or 74)
+	under.Position = UDim2.fromOffset(0, 96)
 	flow.Padding, rowFlow.Padding = UDim.new(0, touch and 6 or 14), UDim.new(0, touch and 4 or 8)
 	rows.Size = UDim2.fromOffset(touch and LOW.Wide or WIDE, 0)
 	for _, lay in looks do
 		lay(touch)
 	end
 	if touch then
-		local stick = math.min(size.X, size.Y) > 500 and 260 or 140 -- what Roblox's thumbstick takes at the bottom
-		scale.Scale = math.clamp((size.Y - 58 - stick) / (92 + 6 + LOW.Row * 2 + 4), 0.6, math.min(size.X, size.Y) > 500 and 1 or 0.72) -- 0.81 on a small phone and 0.9 on a common one until 29 Dec 2026: "on mobile it's p big too at least in the lobby"
-		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(14, 58) -- under Roblox's own buttons, over the thumbstick
+		-- At the lower left (Brady, 30 Dec 2026, with pictures of a phone: Roblox's open chat lay right across it). The chat ends a bit above the middle, held upright or not: from there down, and a
+		-- place for the left thumb stays free under it. Upright there is more room, so it stands lower, above the waiting card
+		local tablet, high = math.min(size.X, size.Y) > 500, LOW.Head + 6 + LOW.Row * 2 + 4
+		scale.Scale = tablet and 1 or 0.72
+		local free = tablet and 230 or size.Y > size.X and 0.24 * size.Y or math.max(size.Y * 0.55 - high * 0.72, 70)
+		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, 14, 1, -math.round(free))
 	else
-		scale.Scale = math.clamp(View.grow(1180), 0.8, 2.6)
+		scale.Scale = math.clamp(View.grow(1180) * SMALL, 0.7, 2.3)
 		-- at the bottom: Roblox's chat and Discord's list of voices lie on the upper left (Brady, 29 Dec 2026)
 		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(20 * scale.Scale), 1, -math.round(26 * scale.Scale))
 	end

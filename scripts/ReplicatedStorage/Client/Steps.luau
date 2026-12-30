@@ -6,11 +6,13 @@ local Bodies = require(script.Parent.Bodies)
 local Gait = require(script.Parent.Gait)
 local Eyes = require(script.Parent.Eyes)
 local Cues = require(script.Parent.Cues)
+local Noises = require(script.Parent.Noises)
 local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
 local Noise = View.Config.Noise
 
-local Steps = { how = setmetatable({}, { __mode = "k" }), reach = setmetatable({}, { __mode = "k" }), ran = setmetatable({}, { __mode = "k" }) } -- ran: when somebody else's foot was last heard here, walking or running (Client/Noises), reach: how far that one carried, how: "Run" or "Step"
+local Steps = {}
+local heard = setmetatable({}, { __mode = "k" }) -- when somebody's foot last came down here, walking or running, told or not
 -- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
 local Ground = {}
 for name, list in {
@@ -22,17 +24,21 @@ for name, list in {
 		Ground[m] = name
 	end
 end
--- The weight behind each cryptid's step: which sound, how loud, how far, how deep, how much it shakes the ground.
+-- The weight behind each cryptid's step: which sound, how loud beside you, how far, how loud there (levels as in method/sound-levels.md), how deep, how much it shakes the ground.
+-- Goal (Brady, 30 Dec 2026: "monsters like Bigfoot I had a hard time hearing come up on me"): clearly heard 60 studs away, that is 3.5 to 4 seconds before he is there.
+-- own: how loud whoever plays it hears its feet. Until then a third of it, under the same ground sound as everybody's ("the footsteps sound like the normal roblox footsteps").
+-- with: what else moves now and then: sound, on how many steps, share of the loudness, on which ground (nil = everywhere), mine = only its player hears it.
 local Weight = {
-	Chupacabra = { "StepClaw", 0.42, 80, 1.15, 0 },
-	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
-	Bigfoot = { "StepBare", 0.8, 110, 1, 0.13 }, -- bare feet, sixteen inches long
-	Yeti = { "StepDeep", 1, 130, 1, 0.16 },
-	ElSilbon = { "StepSilbon", 0.5, 22, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- hardly to be heard, and only from very close (Brady, 26 Dec 2026). His whistle is what they get (Client/Score)
-	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
-	Double = { "StepDouble", 0.5, 50, 0.9, 0 }, -- hands and feet, light and quick
-	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
-	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
+	Chupacabra = { "StepClaw", 0.13, 90, 0.022, 1.15, 0, own = 0.05 },
+	Mothman = { "StepClaw", 0.1, 75, 0.02, 0.78, 0, own = 0.05 },
+	Bigfoot = { "StepBare", 0.2, 125, 0.03, 1, 0.13, own = 0.075, with = { "Twig", 1 / 6, 0.7, { Grass = true, Dirt = true, Mud = true } } }, -- bare feet, sixteen inches long. He doesn't walk around branches
+	Yeti = { "StepDeep", 0.2, 125, 0.034, 1, 0.16, own = 0.075 },
+	-- quiet, but to be heard when he comes near (Brady, 30 Dec 2026: "Make sure el silbon footsteps makee sum nise, just make them pretty quiet"). From 26 Dec until then 0.5 and 22: next to nothing
+	ElSilbon = { "StepSilbon", 0.7, 50, nil, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" }, own = 0.03, with = { "BonePick", 1 / 5, 0.9, nil, mine = true } }, -- his whistle is what they get (Client/Score). The bones in his sack only he hears
+	Wendigo = { "StepSnow", 0.1, 105, 0.02, 0.72, 0, own = 0.05, with = { "BonePick", 1 / 5, 0.6 } }, -- slow, and nothing but bones: it is starving. Its recording is 1.6 times as loud as LEVEL says: 0.105 at 66 studs with 0.15
+	Double = { "StepDouble", 0.14, 90, 0.022, 0.9, 0, own = 0.055 }, -- hands and feet, light and quick. As somebody else it has their feet
+	LochNess = { "BellySlide", 0.12, 110, 0.02, 1, 0.1, own = 0.05, swim = "Stroke" }, -- wet weight over stones, once with every heave
+	Krampus = { "StepHeavy", 0.17, 115, 0.03, 1.05, 0.08, own = 0.06, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
 local gone = 0
 local down = RaycastParams.new()
@@ -89,29 +95,34 @@ local function walked(char, root, hum, at, mine)
 	local how = char:GetAttribute("Crouch") and "Creep" or (char:GetAttribute("Sprinting") or his and run) and "Run" or "Step"
 	local own, others, far = table.unpack(Noise.Feet[how])
 	if his then -- how he hears them
-		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) or how == "Step" and Noise.Walk[2] or Noise.Creep
+		others, far = how == "Run" and 0.75 or how == "Step" and 0.6 or 0.35, how == "Run" and Noise.Run[2] * (tired and Noise.Run.Tired or 1) * View.Config.carries() or how == "Step" and Noise.Walk[2] * View.Config.carries() or Noise.Creep
 	elseif not mine and crowded(char, root.Position) then
 		return
 	end
-	if his and at and char:GetAttribute("Role") == "Town" and Cues.listens() and Cues.sees(root.Position) then -- the townspeople he sees make the same circles as survivors (Client/Noises), so a circle
-		Cues.foot((hit and hit.Position or at - Vector3.new(0, 0.8, 0)) + Vector3.new(0, 0.12, 0), View.ear(far, root)) -- never says who is who
-	end
 	local more = SOFT[name] or 1
+	local person = char:GetAttribute("Role") == "Survivor"
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
-	elseif how ~= "Creep" and char:GetAttribute("Role") == "Survivor" and Cues.listens() then -- it has a sign: to be heard as far as that is seen
-		local reach = View.ear(far, root)
-		if reach <= 0 then
+	elseif his and how ~= "Creep" and (person or char:GetAttribute("Role") == "Town") then
+		local reach, told = 0, "Near" -- the townspeople sound like survivors he sees, so nothing says who is who
+		if person and Cues.listens() then
+			heard[char], reach = os.clock(), View.ear(far, root)
+			told = Noises.foot(char, how == "Run" and Noise.Run or Noise.Walk, reach)
+		end
+		if told == "Told" then -- it has a sign: to be heard as far as that is seen
+			Sounds.told(how .. name, root, others, reach, pitch)
+		elseif told then
+			local feet = Noise.Feet[how]
+			Sounds.at(how .. name, root, feet[2] * more, feet[3], pitch)
+		end
+		if told ~= "Near" then
 			return
 		end
-		Steps.ran[char], Steps.reach[char], Steps.how[char] = os.clock(), reach, how
-		Sounds.told(how .. name, root, others, reach, pitch)
 	else
 		local reach = View.ear(far, root, how == "Creep")
 		Sounds.at(how .. name, root, others * more, reach, pitch)
-		local me = View.char() and View.char().PrimaryPart
-		if his and how == "Creep" and me and char:GetAttribute("Role") == "Survivor" and Cues.listens() and (root.Position - me.Position).Magnitude < reach then -- right beside him: a small faint circle, nothing else
-			Cues.foot((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.12, 0), reach)
+		if his and how == "Creep" and person and Cues.listens() and not Cues.sees(root.Position) and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < reach and Cues.due("Feet", char, 0) then
+			Cues.foot((hit and hit.Position or root.Position - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.12, 0), reach) -- right beside him and not seen: a small faint circle, nothing else
 		end
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
@@ -142,25 +153,40 @@ function Bodies.onStep(char, foot, position, speed)
 		return
 	end
 	local mine = char == View.char()
-	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1) * (mine and 0.3 or 1)
+	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1)
 	local _, name = under(position + Vector3.new(0, 0.8, 0), 2.2)
 	local pitch = math.random(94, 106) / 100
+	local level, edge = weight[2] * force, weight[4]
+	if mine then -- its feet make room for what it listens for
+		level = weight.own * force * (Sounds.listening() and 0.5 or 1)
+		edge = level / 2
+	elseif edge then
+		edge *= force
+	end
+	local with = weight.with
+	if with and (mine or not with.mine) and (not with[4] or with[4][name]) and math.random() < with[2] then
+		Sounds.tread(with[1], root, level * with[3], edge * with[3], weight[3], pitch)
+	end
 	if weight.soft then -- one faint step, and nothing under it
-		if not mine then
-			Sounds.at(weight.soft[name] or weight[1], root, weight[2], weight[3], pitch)
+		local sound = weight.soft[name] or weight[1]
+		if mine then
+			Sounds.tread(sound, root, level, edge, weight[3], pitch)
+		else
+			Sounds.at(sound, root, weight[2], weight[3], pitch)
 		end
 		return
 	end
-	Sounds.at(foot.side == 1 and weight.hoof or weight[1], root, weight[2] * force, weight[3], weight[4] * pitch)
+	Sounds.tread(foot.side == 1 and weight.hoof or weight[1], root, level, edge, weight[3], weight[5] * pitch)
 	if weight.bells then -- they swing with every step. When he stands still there is nothing to hear
-		Sounds.at(weight.bells, root, (0.35 + 0.65 * force) * (mine and 0.5 or 1), 110, math.random(96, 104) / 100)
+		Sounds.tread(weight.bells, root, level * 0.7, edge * 0.8, weight[3], math.random(96, 104) / 100)
 	end
-	Sounds.at("Step" .. name, root, 0.6 * force, 90, (weight[5] > 0 and 0.72 or 0.86) * pitch)
+	local ground = mine and 0.25 or 0.4 -- the ground under it, never as loud as the foot itself
+	Sounds.tread("Step" .. name, root, level * ground, edge * ground, weight[3], (weight[6] > 0 and 0.72 or 0.86) * pitch)
 	if name == "Wood" and math.random() < 0.2 then
-		Sounds.at("FloorCreak", root, 0.8 * force, 60, 0.8)
+		Sounds.at("FloorCreak", root, 0.8 * force * (mine and 0.3 or 1), 60, 0.8)
 	end
-	if weight[5] > 0 and not mine then
-		Eyes.shake = math.max(Eyes.shake, weight[5] * force * math.clamp(1 - distance / 48, 0, 1))
+	if weight[6] > 0 and not mine then
+		Eyes.shake = math.max(Eyes.shake, weight[6] * force * math.clamp(1 - distance / 48, 0, 1))
 	end
 end
 
@@ -183,7 +209,7 @@ local function further()
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
 		local root = s.PrimaryPart
-		if root and now - (made[s] or 0) > SILENT and now - (Steps.ran[s] or 0) > SILENT and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and not s:GetAttribute("BeingKilled")
+		if root and now - (made[s] or 0) > SILENT and now - (heard[s] or 0) > SILENT and s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and not s:GetAttribute("BeingKilled")
 			and not s:GetAttribute("VaultFor") and root.AssemblyLinearVelocity.Magnitude > 6 and runs(s, root) then
 			made[s] = now
 			local hum = s:FindFirstChildOfClass("Humanoid")

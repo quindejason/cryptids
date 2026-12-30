@@ -1,10 +1,10 @@
 --[[ El Silbón's second ability, the Chilling Whistle (Brady, 28 Dec 2026: "I like chilling whistle, it's like Bigfoot stomp a lil"): the one that helps him catch
      somebody. Counting is the one that finds them.
-       He whistles, long and cold, and walks on a little slower meanwhile (Windup, Pace; once begun it goes through). Then the cold runs over the ground from him,
-       Wave studs a second, out to Range. Whoever it reaches is slow for Slow seconds.
+       He whistles, long and cold, and walks on a little slower meanwhile (Windup, Pace; once begun it goes through). Then the cold runs over the ground straight
+       ahead of him, where he looks at that moment, Wave studs a second, out to Range: a long narrow strip (Config.chill). Whoever it reaches is slow for Slow seconds.
        Something solid between him and them stops it, like Bigfoot's slam. So does a hiding place, a truck, a train.
-     Good for closing the last gap, and wasted on somebody far away or behind a wall.
-     Numbers: Config.Cryptids.ElSilbon.Second. What it looks and sounds like: Client/Chill, from Effect "Second" (he begins) and "Chill" (it goes out). ]]
+     Good for somebody who runs away out of his arm's reach. He has to aim it, a little ahead of whoever runs across, and it is wasted on somebody behind a wall.
+     Numbers: Config.Cryptids.ElSilbon.Second. What it looks and sounds like: Client/Chill, from Effect "Second" (he begins) and "Chill" (it goes out, from where and which way). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
@@ -27,16 +27,30 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		return false
 	end
 
+	-- Which way it goes. His player: where his own screen says he looks (Combat.point). His body as the server sees it is behind while he turns: 8 degrees when he follows somebody who runs
+	-- across, so the cold went past them although the lines on the ground stood right (played on 30 Dec 2026). A bot: at whoever it whistled for, more or less far ahead of them and a few degrees off, like anybody
+	local function way(c)
+		local look, mark = c.root.CFrame.LookVector * FLAT, not c.player and c.chills
+		look = c.player and c.sight and c.sight.look * FLAT or look
+		c.chills, c.sight = nil, nil
+		if mark and mark.root.Parent then
+			local to = (mark.root.Position - c.root.Position) * FLAT
+			to += mark.root.AssemblyLinearVelocity * FLAT * (to.Magnitude / A.Wave * (0.3 + math.random() * 0.7))
+			look = CFrame.Angles(0, math.rad((math.random() - math.random()) * 8), 0) * to
+		end
+		return look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
+	end
+
 	local function out(c)
-		local from, began, had = c.root.Position, os.clock(), {}
-		Effect:FireAllClients("Chill", c.char, from)
+		local from, ahead, began, had = c.root.Position, way(c), os.clock(), {}
+		Effect:FireAllClients("Chill", c.char, from, ahead)
 		while os.clock() - began < A.Range / A.Wave and Combat.live do
 			local far = (os.clock() - began) * A.Wave
 			for _, s in Actors.survivors() do
-				local off = s.root.Position - from
-				if not had[s] and (off * FLAT).Magnitude <= far and math.abs(off.Y) < 25 then
+				local along, within = Config.chill(from, ahead, s.root.Position)
+				if not had[s] and along <= far then -- the front is at them now: whoever steps into the strip behind it is spared
 					had[s] = true
-					if not (s.hidden or s.aboard or s.beingKilled or s.safe or s.char:GetAttribute("Seat")) then
+					if within and math.abs(s.root.Position.Y - from.Y) < 25 and not (s.hidden or s.aboard or s.beingKilled or s.safe or s.char:GetAttribute("Seat")) then
 						local clock = workspace:GetServerTimeNow()
 						if open(from, s) then
 							s.slowUntil = math.max(s.slowUntil, os.clock() + A.Slow)
@@ -55,6 +69,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 	function Chill.start(c)
 		local o = T.begins(c)
 		local now = os.clock()
+		o.aims, c.sight = true, nil
 		c.mods.chill = { add = (A.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = now + A.Windup + A.Stand }
 		c.attackAt = math.max(c.attackAt, now + A.Windup + A.Stand)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
@@ -83,7 +98,8 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		end
 		for _, s in Actors.survivors() do
 			local d = (s.root.Position - c.root.Position).Magnitude
-			if d > 13 and d < 28 and s.char:GetAttribute("Sprinting") and not s.beingKilled and not s.hidden and open(c.root.Position, s) then
+			if d > 15 and d < 42 and s.char:GetAttribute("Sprinting") and not s.beingKilled and not s.hidden and open(c.root.Position, s) then
+				c.chills = s
 				return Combat.second(c)
 			end
 		end

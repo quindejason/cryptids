@@ -39,3 +39,13 @@ In a test copy, in Edit: `StepThree`, then `DevTools/CoverCheck`: it walks the m
 
 **What was tried, 29 Dec 2026:** CoverCheck on all six full maps, nothing new LOST or TRAP. On Bigfoot's the pocket at -309, 76 became narrow, so it is in `NEVER` now. The few new HELD lines on the Yeti's and the Skinwalker's map lie 30 studs and more from any new piece. Paths on the Skinwalker's map 50 of 60 with and without, on the Wendigo's 59 of 60 with and without, 0.2 to 0.4 % longer. One whole round of bots on each of these two, no script errors, one survivor away each time. Bigfoot's small map: one bush near the bank, nothing solid.
 **Not tried:** real players, a real phone's frame rate, the Wendigo's small map (the copy had no SidingBank kit), rounds on the other four maps by this thread.
+
+## 30 Dec 2026: El Silbón's map worked out piece by piece, and cover tall enough for his camera
+Brady, 01:44 ET, after playing 759: "maps are still to oopen ... its so hard to lose him once hes on u", also on the way to the last task.
+- **Why nobody lost him:** (1) A monster is seen from 15 studs behind and, for him, 9.8 studs up (12 looking down a little). Over a log deck 5.6 tall he goes on seeing whoever ran behind it. (2) The flooded north, the islands and the east had almost no cover: the search never builds in water. (3) One corner is not enough: 2.5 s unseen at his 16.7 needs a second piece behind the first.
+- **Rule for every map: cover reaches 9 studs and more over the ground.** Check it with a bright block 5 studs tall behind the piece, seen from 11 studs up.
+- **How:** `CinemaBuilders/SightList` names every piece (kind, x, z, degrees), found with `tools/chase`. `SightBreaks` lays a list as it is and names what had no room; maps without a list are searched as before. Kinds: `NAMED` in `SightBreaks` (log jams, reeds in two tiers that one wades through, maize, washing).
+- **Simulated chases** (35 studs ahead, full sprint, he always knows the way; not real players): a random way loses him 32 > 44 %, caught 52 > 42 %, some way out exists 90 > 99 %; near the last tasks 36 > 50 % and 56 > 44 %.
+- **Numbers of his that were tried in the same way** (still at eye level, so only as a comparison): his speed 16.7 > 15.5 gave 4 points, a longer sprint nothing, `Config.Chase.Lose` 2.5 > 2.0 gave 6. Nothing changed, Brady decides.
+- **Rooms:** `CinemaBuilders/ClearSilbon`: 41 things out, 6 to the wall. No passage under 3.4 studs is left in his houses (measured from the parts). Hiding places, chests and tasks untouched. What went is in `ServerStorage.Backup_2026-12-30_Rooms`.
+- **Order:** `ClearSilbon`, `SightBreaks`, then `Pipes` if it is there. `SightBreaks` takes its old pieces away itself.

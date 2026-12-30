@@ -187,8 +187,18 @@ local LEVEL = {
 	StepSnow = 0.06, HideOut = 0.108, HideGo = 0.098, HideGasp = 0.12, HideIn = 0.122, Swing = 0.12, LogDrop = 0.117, FloorCreak = 0.058, GateSqueal = 0.148, Lever = 0.136, HoodSlam = 0.175, Breaker = 0.115,
 	Static = 0.187, DynamiteSet = 0.106, DynamiteBox = 0.122, Plunger = 0.146, FireWhoosh = 0.146, FireOut = 0.157, Pickup = 0.099, RockFall = 0.156, TruckStart = 0.278, Bell = 0.235, Clank = 0.144,
 	Splash = 0.218, Twig = 0.103, Snap = 0.145, Gasp = 0.139, Bones = 0.115, Boom = 0.23, WorkSpark = 0.111, PlankDrop = 0.064, Rustle = 0.092, Crank = 0.102, Ratchet = 0.114, SheetPull = 0.086,
+	StepBare = 0.256, StepDeep = 0.225, StepHeavy = 0.178, StepHoof = 0.159, BellsStep = 0.122, StepDouble = 0.112, StepSilbon = 0.051, StepSilbonGrass = 0.053, StepSilbonWood = 0.07, StepClaw = 0.12,
+	StepGrass = 0.09, StepDirt = 0.111, StepWood = 0.114, StepFloor = 0.14, StepStone = 0.125, StepMud = 0.11, StepMetal = 0.11, StepWater = 0.1, BonePick = 0.098, -- measured 30 Dec 2026, but claw, mud, metal, water
 	Pour = 0.139, Dig = 0.075, Knock = 0.079, FlareLit = 0.172, FuseFit = 0.09, Collapse = 0.217, DoorSafe = 0.129, HouseCreak = 0.16, DinnerBell = 0.175,
 }
+-- The monster's own feet and what goes with them (Client/Steps). Until 30 Dec 2026 they faded like everything else: at 60 studs a fifth was left, under the wind and under your own feet, and Brady had a
+-- hard time to hear Bigfoot come. Now every stretch takes the same share. level: beside you, edge: at the end of the range, both as in method/sound-levels.md
+function Sounds.tread(name, where, level, edge, range, speed)
+	return Sounds.at(name, where, level / ((LEVEL[name] or 0.12) * EAR), range, speed, falls(edge / level, range, range))
+end
+function Sounds.listening() -- a noise that tells the monster something plays right now
+	return os.clock() < dips
+end
 -- For the monster, together with its sign (Client/Cues.noise): medium beside it, never more, and at the end of the sign's range still clearly over the wind.
 function Sounds.told(name, where, volume, range, speed)
 	if range <= 0 then
@@ -197,7 +207,7 @@ function Sounds.told(name, where, volume, range, speed)
 	local level = (LEVEL[name] or 0.1) * EAR
 	local least = L.Edge * (1 + L.Wind * Sounds.wind)
 	local near = math.max(L.Near * math.clamp(volume or 1, 0.75, 1), least / 0.5)
-	local far = range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
+	local far = range == View.Config.Noise.Final and View.Config.final() or range >= View.Config.Noise.Loud and L.Wide or range -- what the whole map hears is faint at the far end of the map, not at 900 studs
 	local air = away(where, far)
 	dip(air, 1.2)
 	local me = View.char() and View.char().PrimaryPart

@@ -148,7 +148,7 @@ end
 
 function Actors.byPlayer(player)
 	for _, a in Actors.list do
-		if a.player == player then
+		if a.player == player and not a.home then -- home: back in the lobby (Round, goHome)
 			return a
 		end
 	end
@@ -251,7 +251,7 @@ end
 function Actors.clear()
 	for _, a in Actors.list do
 		a.died:Disconnect()
-		if not a.player then
+		if not a.player or a.home then
 			a.char:Destroy()
 		end
 	end

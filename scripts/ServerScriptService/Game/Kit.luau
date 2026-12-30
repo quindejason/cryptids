@@ -158,6 +158,9 @@ function Kit:task(part, o)
 			if (job or o.counts) and not o.extra and not o.urgent and actor.role == "Survivor" then
 				Purse.job(t, actor)
 			end
+			if job or o.counts or o.urgent then
+				actor.stall = 0 -- Game/Stall
+			end
 			o.done(actor)
 		elseif t.active and behind(actor) and actor.role == "Survivor" then
 			self:hint(actor, "Go round to the front")
@@ -361,10 +364,10 @@ function Kit:hands(t, job)
 		end
 		show(a, true)
 	end
-	-- A last one is an alarm: after a moment of real work he hears it wherever he is, and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
+	-- A last one is an alarm: after a moment of real work he hears it from two sprints away (Config.final), and sees which place it is, for as long as somebody is at it (Config.Noise.Alarm, Client/Cues)
 	local toil, till = 0, 0
 	function t.far() -- how far the work on it carries now
-		return part:GetAttribute("Alarm") and Config.Noise.Final or Config.Noise.Work[2]
+		return part:GetAttribute("Alarm") and Config.Noise.Final or Jobs.reach(job)
 	end
 	local function alarm(dt, busy)
 		local A, now = Config.Noise.Alarm, os.clock()
@@ -388,7 +391,7 @@ function Kit:hands(t, job)
 		for _, s in job.stages do
 			if k <= s.n then
 				if s.sound then
-					self:sound(s.sound, part, final and 1.1 or 0.75, final and t.far() or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
+					self:sound(s.sound, part, final and 1.1 or 0.75, final and t.far() or Jobs.reach(job), final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
 				end
 				return
 			end
@@ -429,11 +432,11 @@ function Kit:hands(t, job)
 			t.step, t.top[whose] = n, n
 			if o.step then
 				if n == from + 1 then
-					o.step(n, all)
+					o.step(n, all, t.far())
 				else -- a check can be worth two pieces: one after the other, or two bells ring as one
 					task.delay(0.17 * (n - from - 1), function()
 						if t.active then
-							o.step(n, all)
+							o.step(n, all, t.far())
 						end
 					end)
 				end

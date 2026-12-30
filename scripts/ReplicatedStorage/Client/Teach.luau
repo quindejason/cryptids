@@ -324,7 +324,7 @@ local function stepTip(dt)
 	tipAll.GroupTransparency = View.ease(tipAll.GroupTransparency, on and 0 or 1, 7, dt)
 	tip.Visible = tipAll.GroupTransparency < 0.98
 	local size = gui.AbsoluteSize
-	tip.Position = UDim2.new(0.5, 0, 1, -40 - 92 * math.clamp(View.grow(), View.touch() and 0.8 or 0.5, 1.8)) -- right above the name (Client/Hud, watch)
+	tip.Position = UDim2.new(0.5, 0, 1, -40 - 134 * math.clamp(View.grow(), View.touch() and 0.8 or 0.5, 1.8)) -- right above the name (Client/Hud, watch)
 end
 
 ---------------------------------------------------------------- the card in the lobby
