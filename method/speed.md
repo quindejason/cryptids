@@ -25,3 +25,19 @@ Started 29 Dec 2026 (Brady: "optimization for older slower devices"). Rule for a
 2. Several rounds in a row: does memory grow?
 3. Joining and loading time, network traffic.
 4. A real phone.
+
+## Code review, 29 Dec 2026 (read, not played)
+Read in full: `Game/` Round, Combat, Save, Shop, Kit (checks), Purse (asks), Choice, Hall, Odds, Calls, Teach, Skip, Vote, Tally, Hides, Breath, Leave, Dev (who may), and everything that changed between version 722 and the update of 29 Dec. The server checks what clients send (types, NaN, how often), a purchase is granted only once it is written down, and a record is never written back whole. Nothing found that crashes, loses a save or a purchase, or breaks a round.
+
+Fixed on this branch (none run in Studio yet):
+- `Actions.Vault` told everybody about every request, as often as a client sent it. Now at most one every 0.15 s.
+- `Hides:hears` threw for a hiding place without `In` (only Loch Ness has such), ten times a second, and that stopped `kit:step`.
+- The roll preloaded every monster body, also the ones that can't be drawn. Now only tonight's pool.
+
+For somebody to decide:
+1. **Where a player stands is whatever their own device says.** The server checks blows and tasks against it, but not how fast somebody moves: a cheat can run faster or jump across the map. A check of speed on the server (pull back who moves more than a body can) is possible, and risky: vaults, the truck, being dragged and falls all move a body fast. Not before it is tested with seven people.
+2. `Asks.Prefs` and `Asks.Wear` (Game/Purse) each write to the store. One a client every 0.2 s is let through, the store gathers them for 2 s. A cheat could use up the server's writes, and purchases would then wait. Cure: not more than one change of settings every few seconds for each player.
+3. `Shop.owns` asks Roblox every 5 s, for every player and pass, whether they own it. With seven players that is a lot of asking for something that changes once. Cure: believe `PromptGamePassPurchaseFinished` at once, and ask again once a minute.
+4. The place holds about twenty old copies of maps in ServerStorage (`Backup_2026-12-..`), 223,711 things in all. Every live server loads them. Clients don't. They are backups, so nobody deletes them without quindejason: moving them into a place of their own would make servers start faster and use less memory.
+5. `Low` in the settings turns the sky's shadows off. To be looked at in Play: whether that shows somebody who hides in a shadow.
+6. `workspace.DescendantAdded` in `Client/Prompts` and `Client/Controls` runs for every one of the 6,000 to 14,000 things of a map as it arrives. Cheap each time, to be measured as a whole when a map comes in.
