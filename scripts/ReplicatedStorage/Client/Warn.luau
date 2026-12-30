@@ -215,7 +215,9 @@ function Warn.step(dt)
 	end
 	small = View.ease(small, name and (read and 1 or 0) or small, 7, dt)
 	whole.Scale = View.touch() and 1.25 - 0.2 * small or 1 - 0.3 * small -- a phone is small enough already
-	sign.Position = UDim2.fromScale(0.5, 0.33 - (screen.X / screen.Y > 1.55 and 0.18 or 0) * small) -- on a square screen the job is in the way up there
+	local top = disc.AbsolutePosition.Y - sign.Position.Y.Offset
+	local under = View.lessonLow and math.max(0, View.lessonLow + 10 - top) or 0 -- the card of a tutorial hangs up there (Client/HuntUi): below it, not behind it
+	sign.Position = UDim2.new(0.5, 0, 0.33 - (screen.X / screen.Y > 1.55 and 0.18 or 0) * small, under) -- on a square screen the job is in the way up there
 	local beat = (name == "Freeze" or name == "Caught" or name == "Marked") and not GuiService.ReducedMotionEnabled and 0.75 + 0.25 * math.cos((os.clock() - since) * 9) or 1
 	ringLine.Transparency = 1 - beat
 	strength = View.ease(strength, s and s.edge or 0, s and 12 or 4, dt)

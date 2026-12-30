@@ -313,7 +313,7 @@ local CARDS = {
 local SCHOOL = {
 	Hide = { 1, "Hide", "He's coming. Hide!", "Follow the sign and get in there", nil },
 	Breath = { 1, "Hide", "Don't move", "He's walking past. Hold your breath so he can't hear you", "Survivor.Breath", "Hold the Breath button. " },
-	Run = { 2, "Run", "He's gone. Run!", "Get out and sprint. You run out of breath, so save some", "Survivor.Sprint", "Hold Run. " },
+	Run = { 2, "Run", "He's gone. Run!", "Get out and sprint. You run out of breath, so save some", "Survivor.Sprint", "Tap Run. " },
 	Climb = { 3, "Climb", "Vault over it", "Sprint at it and climb. He has to go around", "Survivor.Breath", "Just run at it. " },
 	Low = { 4, "Crouch", "Now sneak", "Crouch and walk. You make no noise and he loses your tracks", "Survivor.Crouch", "Tap Crouch. " },
 	Work = { 5, "Chime", "Do a task", "Tasks are how you win. Hit the skill checks, a miss is loud" },
@@ -467,6 +467,7 @@ function HuntUi.step(dt)
 	local which = set and (now - taughtAt < 6 and "Done" or View.State:GetAttribute("Lesson"))
 	local c = set and which and set[which]
 	lesson.Visible = c ~= nil and inside and phase == "Hunt" and now - called > 15 and (View.leaving or 0) < 0.35 and not HuntUi.open and not View.menu
+	View.lessonLow = lesson.Visible and lesson.AbsolutePosition.Y + lesson.AbsoluteSize.Y or nil
 	if lesson.Visible then
 		if which ~= lessonNow then
 			lessonNow, lessonAt = which, now

@@ -5,6 +5,8 @@
        Flare   he comes. Whoever he reaches isn't hurt: he stands over them until the flare goes off (Now), after GRACE seconds by itself
        Out     he is blind, the way out is lit. He comes after them. Reached: got away
      Nobody can lose it: one blow hurts and gives a burst of speed as always, every other one only pushes them on (me.spare, Game/Combat).
+     It follows the player (Brady, 30 Dec 2026, 17:16 ET, a rule for every tutorial: "have the tutorial lace itself with the player rather than forcing the player into a specific pace"). A lesson is over
+     the moment it was done, even if that was before its turn (credit), or when they are already at the next one. None waits for a time.
        School.start(h, t)     when the bodies stand. t = { spot, monster, work, place, tell, over } from Game/Hunt
        School.step(h, dt)     ten times a second. Writes State Lesson, Mark (a place to go to) and MarkSays
      This monster is told where they are: it is a scene. The bots of every other hunt only know what they see and hear. ]]
@@ -83,7 +85,7 @@ local function stroll(h)
 	task.spawn(function()
 		local l, tick, i, since = legs(h, c), 0, 1, os.clock()
 		c.mods.stroll = { add = -5, untilTime = os.clock() + 60 }
-		while h.bot == c and c.char.Parent and not h.over and points[i] do
+		while h.bot == c and c.char.Parent and not h.over and points[i] and not h.school.hunting do
 			local dt = RunService.Heartbeat:Wait()
 			l:step(dt)
 			tick += dt
@@ -93,6 +95,7 @@ local function stroll(h)
 				l:go(points[i])
 				if l:near(7) or l.lost and os.clock() - since > 3 or os.clock() - since > 14 then
 					i, since = i + 1, os.clock()
+					h.school.by = i > 2 -- past them
 				end
 			end
 		end
@@ -106,6 +109,7 @@ local function hunts(h) -- he comes for them
 		h.bot = h.monster(h, nil, h.spot(h, h.me.root.Position, 48, 70))
 	end
 	local c = h.bot
+	h.school.hunting, c.mods.stroll = true, nil -- he may still be walking by
 	c.frozen, c.root.Anchored = false, false
 	task.spawn(h.w.Stalker.run, c, h.kit, h.me, { skill = 0.15, at = h.arena.at, r = h.arena.r, inside = function(p)
 		return inside(h, p, 6)
@@ -135,9 +139,27 @@ local function spare(h, c) -- instead of a blow
 	return h.school.lesson ~= "Out"
 end
 
+local function credit(h) -- what they have done by now, in whatever lesson
+	local me = h.me
+	if me.hidden then
+		return
+	end
+	h.ran = (h.ran or 0) + (me.char:GetAttribute("Sprinting") and 0.1 or 0)
+	h.low = (h.low or 0) + (me.crouch and me.hum.MoveDirection.Magnitude > 0.1 and 0.1 or 0)
+	h.school.over = h.school.over or me.overAt
+end
+local function did(h, name)
+	if name == "Climb" then
+		return h.school.over ~= nil and os.clock() > h.school.over
+	elseif name == "Low" then
+		return (h.low or 0) > 1.6
+	end
+	return (h.did or 0) > 0
+end
+
 local LESSONS = {
 	{ "Hide", enter = function(h)
-		mark(h, h.school.out + V3(0, 3, 0), "Hide")
+		mark(h, h.school.door or h.school.out + V3(0, 3, 0), "Hide") -- on the thing itself: whoever stood on the sign had it behind them, and E did nothing
 	end, done = function(h)
 		return h.me.hidden ~= nil
 	end },
@@ -147,30 +169,37 @@ local LESSONS = {
 		h.bot.frozen, h.bot.root.Anchored = false, false
 		stroll(h)
 	end, done = function(h, t)
-		return h.school.passed or t > 24
+		return h.school.passed or h.school.by and flat(h.bot.root.Position, h.school.out) > 20 or not h.me.hidden or t > 24 -- they came out by themselves: then they run
 	end },
-	{ "Run", enter = away, done = function(h)
-		h.ran = (h.ran or 0) + (h.me.char:GetAttribute("Sprinting") and 0.1 or 0)
-		return h.ran > 1.2
+	{ "Run", enter = function(h)
+		mark(h, h.school.fence, "Vault")
+		local c = h.bot
+		task.spawn(function() -- nobody sees him vanish: he walks on until he is far away
+			while c and h.bot == c and not h.over and not h.school.hunting and not h.school.passed and flat(c.root.Position, h.me.root.Position) < 60 do
+				task.wait(0.2)
+			end
+			if c and h.bot == c and not h.over and not h.school.hunting then
+				away(h)
+			end
+		end)
+	end, done = function(h)
+		return not h.me.hidden and (h.ran > 1.2 or h.school.fence and flat(h.me.root.Position, h.school.fence) < 7 or did(h, "Climb") or did(h, "Low")) -- in there nobody can do the next one
 	end },
 	{ "Climb", enter = function(h)
-		h.me.overAt = nil
 		mark(h, h.school.fence, "Vault")
 	end, done = function(h, t)
-		h.school.over = h.school.over or h.me.overAt
-		return h.school.over ~= nil and os.clock() > h.school.over or not h.school.fence or t > 45
+		return did(h, "Climb") or did(h, "Low") or not h.school.fence or t > 45
 	end },
 	{ "Low", enter = function(h)
-		mark(h)
+		h.work(h, h.me.root.Position) -- the job is there already, so they sneak towards something
+		mark(h, h.school.job and h.school.job.Position, "Task") -- on the thing itself: it hangs over their head, and its button only shows to whoever looks at it
 	end, done = function(h)
-		h.low = (h.low or 0) + (h.me.crouch and h.me.hum.MoveDirection.Magnitude > 0.1 and 0.1 or 0)
-		return h.low > 1.6
+		return did(h, "Low") or did(h, "Work")
 	end },
 	{ "Work", enter = function(h)
-		h.work(h, h.me.root.Position)
-		mark(h, h.school.job and h.school.job.Position + V3(0, 3, 0), "Task")
+		mark(h, h.school.job and h.school.job.Position, "Task")
 	end, done = function(h, t)
-		return (h.did or 0) > 0 or not h.school.job or t > 90
+		return did(h, "Work") or not h.school.job or t > 90
 	end },
 	{ "Flare", enter = function(h)
 		mark(h)
@@ -214,7 +243,7 @@ local LESSONS = {
 		lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow = true, false, false, false, false
 		lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 214, 150)
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Parent = 46, 5, Color3.fromRGB(255, 196, 120), lamp
+		light.Range, light.Brightness, light.Color, light.Parent = 46, 2.6, Color3.fromRGB(255, 196, 120), lamp
 		lamp.Parent = h.arena.map
 		mark(h, best + V3(0, 4, 0), "Escape")
 	end, done = function(h, t)
@@ -231,7 +260,7 @@ function School.start(h, t)
 		return spare(h, c)
 	end
 	-- The hiding place with a job and a fence near it. They wake a short run away from it
-	local best, score
+	local best, score, door
 	for _, hide in h.kit.hides.all do
 		local out = hide.part:GetAttribute("Out")
 		if out and inside(h, out.Position, 20) then
@@ -241,13 +270,27 @@ function School.start(h, t)
 			end
 			local s = -math.abs(near - 30) - flat(out.Position, h.arena.at) * 0.3
 			if not score or s > score then
-				best, score = out.Position, s
+				best, score, door = out.Position, s, hide.part.Position
 			end
 		end
 	end
-	h.school.out = best or h.arena.at
+	h.school.out, h.school.door = best or h.arena.at, door
 	h.school.fence = fence(h, h.school.out)
-	h.place(h.me, CFrame.lookAt(h.spot(h, h.school.out, 22, 32).Position, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
+	-- They wake where they see its front: from the side of an outhouse there is nothing to press (Shared/Sight)
+	local wake, most = nil, nil
+	local front = door and ((h.school.out - door) * FLAT).Unit or V3(0, 0, 1)
+	for _ = 1, 10 do
+		local at = h.spot(h, h.school.out, 22, 32)
+		local eye, sees = at.Position + V3(0, 4, 0), h.school.out + V3(0, 3, 0)
+		local s = ((eye - sees) * FLAT).Unit:Dot(front) + (h.w.Combat.cast(eye, sees - eye) and 0 or 1)
+		if not most or s > most then
+			wake, most = at.Position, s
+		end
+	end
+	if door then
+		h.school.door = door + front * math.min(2.5, flat(h.school.out, door) / 2) -- the sign on its door
+	end
+	h.place(h.me, CFrame.lookAt(wake, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
 end
 
 function School.step(h, dt)
@@ -260,7 +303,8 @@ function School.step(h, dt)
 	end
 	local l = LESSONS[s.at]
 	s.t += dt
-	if s.at == 0 or l and s.t > 1 and l.done(h, s.t) then
+	credit(h)
+	while s.at == 0 or l and l.done(h, s.t) do
 		s.at, s.t = s.at + 1, 0
 		l = LESSONS[s.at]
 		s.lesson = l and l[1]
@@ -270,6 +314,9 @@ function School.step(h, dt)
 			s.ended = true
 			mark(h)
 			h.away(h)
+		end
+		if s.at == #LESSONS or s.lesson == "Breath" or s.lesson == "Flare" then
+			break -- somebody has just been put there
 		end
 	end
 	if s.lesson == "Flare" or s.lesson == "Out" then

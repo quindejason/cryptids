@@ -1,6 +1,6 @@
 --[[ What comes after the first hunt, or after the survivor's tutorial if they play that as well (Brady, 30 Dec 2026, 15:12 ET: "each cage from the roulette should be flashed, with a spotlight overhead that
      flashes on, shows the cage with the monster inside shadowed, and then flashes off and on again and the cage has a new monster and does so in a cinematic way fast for all of them and then it shuts off again
-     and it's like who's hunting you tonight?"). Black, and his whistle. A lamp from above: one glass bay of the roll (ReelHall, Cinema/Reel), a black shape in it. Off, on: another one. Quicker and quicker, the
+     and it's like who's hunting you tonight?"). Black, and not a sound of his (Brady, 30 Dec, 18:40: "the whistling is still in the background during the fade to black and intro flashing part"). A lamp from above: one glass bay of the roll (ReelHall, Cinema/Reel), a black shape in it. Off, on: another one. Quicker and quicker, the
      last one stays. Black, nothing. Then the name of the game, and behind it the lobby comes up while the camera sinks down to where one stands.
      Never more than three lights a second (people get seizures from that), and each swells and dies instead of flashing.
        Ending.ready()     while the last lesson still runs: their pictures are fetched, so that nobody stands there white
@@ -16,7 +16,6 @@ local Eyes = require(script.Parent.Eyes)
 local Bodies = require(script.Parent.Bodies)
 local Sounds = require(script.Parent.Sounds)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
-local Whistle = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("Whistle"))
 local Reel = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("Reel"))
 local Config = View.Config
 
@@ -64,7 +63,6 @@ function Ending.ready()
 	end)
 end
 
-local whistled = false
 local function ease(k)
 	k = math.clamp(k, 0, 1)
 	return k * k * (3 - 2 * k)
@@ -144,7 +142,7 @@ function Ending.start()
 		return
 	end
 	Ending.on, Ending.skip, View.ending = true, false, true -- View.ending: what belongs to the lobby waits (Client/Purse, Odds, Hud)
-	t, shown, whistled, titled, land = 0, 0, false, false, nil
+	t, shown, titled, land = 0, 0, false, nil
 	local ok = pcall(build)
 	if not ok then -- never without a way back
 		Ending.stop()
@@ -180,10 +178,6 @@ function Ending.step(dt)
 		return nil
 	end
 	local dark = 1
-	if not whistled then
-		whistled = true
-		Whistle(Sounds)
-	end
 	if t < TITLE - 0.3 then
 		local k = GuiService.ReducedMotionEnabled and 0 or math.clamp(t / TITLE, 0, 1)
 		Eyes.shot = CFrame.lookAt(AT + V3(1.6 - 3.2 * k, 4.4, 23 - 6 * k), AT + V3(0, 7.4 + 0.5 * k, 0)) -- slowly in, all the way: one lamp, one bay, only who stands in it is another one
