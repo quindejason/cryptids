@@ -140,9 +140,6 @@ local function server(o)
 				for _, pack in loaded.Looks.Packs do
 					id += 1
 					pack.Id = id
-					for many, less in pack.Less do
-						less.Id = pack.Id * 10 + many
-					end
 				end
 			end
 		end
@@ -276,37 +273,26 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 		end
 		return out
 	end
-	for _, live in { true, false } do
-		for key in L.Packs do
-			for _, owns in sets(L.Packs[key].Of) do
-				local d = { User_3 = { purse = 0, owns = table.clone(owns) } }
-				local T = server({ disk = d })
-				local q = T.join(3)
-				pass(20)
-				local pack = T.Looks.Packs[key]
-				local gone, worth = T.Looks.missing(pack, owns), T.Looks.worth(pack, owns)
-				T.press(q, "Robux", key, live and pack.Less[#gone] and pack.Less[#gone].Id or pack.Id)
-				local got = T.prompts[1]
-				local what = key .. " missing " .. #gone .. (live and "" or ", cheaper ones not on sale")
-				if #gone < 2 then
-					check("the last one, or nothing, isn't sold as a pack", got == nil, what)
-				elseif live then
-					local one = #gone == #pack.Of and pack or pack.Less[#gone]
-					check("the product for what is missing", got and got.id == one.Id, what)
-					check("cheaper than one by one, and than having less of it", one.Robux < worth and (one == pack or one.Robux < (pack.Less[#gone + 1] or pack).Robux), what)
-				else
-					check("before the switch-over: the whole pack, only while it is cheaper", (got ~= nil) == (worth > pack.Robux) and (not got or got.id == pack.Id), what)
+	for key in L.Packs do
+		for _, owns in sets(L.Packs[key].Of) do
+			local d = { User_3 = { purse = 0, owns = table.clone(owns) } }
+			local T = server({ disk = d })
+			local q = T.join(3)
+			pass(20)
+			local pack = T.Looks.Packs[key]
+			T.press(q, "Robux", key)
+			local got = T.prompts[1]
+			if next(owns) then
+				check("whoever has a piece isn't offered the pack", got == nil, key)
+			else
+				check("the whole pack, cheaper than one by one", got and got.id == pack.Id and pack.Robux < T.Looks.worth(pack, owns), key)
+				T.pay(q, got.id, "pack")
+				pass(3)
+				local r, all = T.Save.get(q), true
+				for _, k in pack.Of do
+					all = all and r.owns[k]
 				end
-				if got then
-					T.pay(q, got.id, "pack")
-					pass(3)
-					local r, all = T.Save.get(q), true
-					for _, k in pack.Of do
-						all = all and r.owns[k]
-					end
-					local less = not live and pack.Less[#gone] -- paid the whole price while the cheaper one isn't on sale: the difference comes back as Evidence
-					check("then all of it is theirs, and Evidence only for what was paid too much", all and r.purse == (less and (pack.Robux - less.Robux) * 5 or 0), what)
-				end
+				check("then all of it is theirs, and no Evidence", all and r.purse == 0, key)
 			end
 		end
 	end
@@ -323,34 +309,29 @@ do -- a pack gets cheaper with what they have (Brady, 29 Dec 2026)
 		end
 	end
 	local T, q, cast, now = buyer()
-	T.press(q, "Robux", "Cast", cast.Less[2].Id)
-	check("nor does the shop open it for somebody who misses more", T.prompts[1].id == cast.Id)
-	T.pay(q, cast.Less[2].Id, "cheat")
-	check("the product for two gives two, whoever opened its window", now() == 2, now())
-	T, q, cast, now = buyer()
 	T.press(q, "Robux", "Cast")
 	T.pay(q, T.Looks.get("Ember").Id, "single")
 	T.pay(q, cast.Id, "whole")
 	local n, back = now()
-	check("one bought in between: all six, and the difference back", n == 6 and back == (799 - 669) * 5, back)
+	check("one bought in between: all six, the other five are still worth the price", n == 6 and back == 0, back)
 	T.pay(q, cast.Id, "again")
 	n, back = now()
-	check("the whole pack twice: everything back", back == (799 - 669) * 5 + 799 * 5, back)
+	check("the whole pack twice: everything back", back == 799 * 5, back)
 	T, q, cast, now = buyer({ Ember = true, Ghost = true, Coal = true, BlackIce = true })
 	T.pay(q, T.Looks.get("Straw").Id, "s")
-	T.pay(q, cast.Less[2].Id, "two")
+	T.pay(q, cast.Id, "whole")
 	n, back = now()
-	check("two paid, one was missing", n == 6 and back == (269 - 199) * 5, back)
+	check("the whole price, one was missing: the difference back", n == 6 and back == (799 - 199) * 5, back)
 	-- Paid, and Roblox's word is still on its way: a second press opens nothing for the same thing
 	T, q, cast = buyer()
 	T.finished(q, T.Looks.get("Ember").Id)
 	T.press(q, "Robux", "Ember")
 	check("no second window for what was just paid", #T.prompts == 0)
-	T.press(q, "Robux", "Cast", cast.Less[5].Id)
-	check("and the pack already counts it", #T.prompts == 1 and T.prompts[1].id == cast.Less[5].Id)
+	T.press(q, "Robux", "Cast")
+	check("and the pack already counts it", #T.prompts == 0)
 	pass(30)
 	T.press(q, "Robux", "Ember")
-	check("if nothing came of it, it can be bought again", #T.prompts == 2)
+	check("if nothing came of it, it can be bought again", #T.prompts == 1)
 end
 do -- the next server
 	local T = server({ disk = disk })

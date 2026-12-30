@@ -23,19 +23,9 @@ Nothing here gives more light, speed, odds or information. What you buy for Robu
 | What happens round somebody you caught | Case closed 99, Burnt to ash 149, A murder of crows 199 | |
 | Packs | All six monsters 799 (1194 one by one), Three odd lights 449 (597), Every last moment 349 (447) | |
 
-A pack is offered only while it is cheaper than the pieces you still miss.
+**Whoever has a piece of a pack isn't offered the pack any more** (Brady, 30 Dec 2026, 15:28 ET: *"We can lowk scrap the packs for players that own one btw. Packs can js go away like they did before"*). This replaces the cheaper packs for people who own a part (29 Dec, 20:30 ET). The six products made for them stay off sale for good (`ROBUX-PRODUCTS.md`). Version 786 still shows All six monsters at the full 799 to whoever owns exactly one of them; the version with branch `claude/shop-try-6fky0n` (30 Dec) doesn't.
 
-**A pack costs less for whoever has some of it** (Brady, 29 Dec 2026, 20:30 ET: *"make sure ppl can't buy the same skin multiple times, so a pack gets cheaper if they already own one of the skins in it, so they aren't wasting their money"*). Roblox products have one price for everybody, so every step is a product of its own (`Looks.Packs.<name>.Less`). **Brady said yes to these prices on 29 Dec, 23:53 ET.** The six products are made and off sale (`ROBUX-PRODUCTS.md`):
-
-| Pack | whole | 5 missing | 4 | 3 | 2 | 1 |
-|---|---|---|---|---|---|---|
-| All six monsters | 799 | 669 | 535 | 399 | 269 | no pack, the look alone (199) |
-| Three odd lights | 449 | | | | 299 | no pack |
-| Every last moment | 349 | | | | 235 | no pack |
-
-- Always less than the missing ones one by one, also if those are the cheapest. `tools/shop_test.py` goes through every combination.
-- While a step isn't on sale nothing changes for players: the whole pack is offered as long as it is the cheaper way.
-- **Nobody pays twice:** what is owned isn't offered, what was just paid counts as owned for 25 s until it is written down, and if two devices buy at the same moment, what was paid too much comes back as Evidence (5 for each Robux). A cheat who opens the window of a cheaper step gets only as many looks as that step is for.
+- **Nobody pays twice:** what is owned isn't offered, what was just paid counts as owned for 25 s until it is written down, and if two devices buy at the same moment, what was paid too much comes back as Evidence (5 for each Robux).
 
 | For Evidence | Items | Price |
 |---|---|---|
