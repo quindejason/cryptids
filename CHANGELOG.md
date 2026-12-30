@@ -3068,3 +3068,10 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 
 ### 2026-12-30 12:58 ET | bradyf81's Claude
 **Version 779 is live: hiding rule, monster sounds, back to the lobby, smaller lobby menus.** What is in it, the measurements, what is untested and what is open: `STATE.md`, the entry "LIVE: version 779".
+
+## 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt): hunt while you wait, on branch `hunt` (149c9b4c), not in the shared place, not live
+- **Why:** Brady, 30 Dec: people who wait should have something fun, against bots that feel real; the first one is the tutorial.
+- **What:** the player as El Silbón against a survivor bot, a first-time scene, four lessons, the tutorial cards after it, being taken out 3 s before a real round. The survivor's side and four more monsters are written and switched off.
+- **Tested in a Studio copy with one player:** first visit, PC and small phone picture, entering while a round runs and after dying, leaving at three moments, being taken out and playing the round, two hunts beside a running round (the second with a stand-in), 60 frames a second, no script errors.
+- **Not tested:** two real people, a real phone, a controller, sound by ear.
+- **Next:** `plan/HANDOFF-BOTS.md`, also for the bots that fill real rounds.

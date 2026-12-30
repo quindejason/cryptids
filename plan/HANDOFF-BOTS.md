@@ -46,11 +46,21 @@ Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a
 - About four minutes of bot against bot: a catch, the next survivor, all four lessons to the end, no stuck moment, no script error.
 - A hunt beside a running bot round: the other world's bodies lose role and map on this screen and get them back. The server keeps 60 frames a second.
 - Being taken out 3 s before a round, and playing that round. Somebody who joins right before a round goes into the round.
+- Leaving while it loads, in the scene and in the hunt; the tutorial cards come after it.
+- Two hunts at once beside a running bot round, the second with a stand-in for its player: 50 s, two bodies each that never got mixed up, one caught and replaced, 60 frames a second, longest pause 27 ms.
+- The notice "A real round is starting. You're in it!" stays up from the call until they are taken out, nothing else in its place.
+- The off switch `Config.HuntWait.Sides = {}`: no scene, no button, the tutorial cards come as before.
+- Studio's small phone (iPhone 7): scene, buttons, marks. The game is landscape only.
+
+**Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
 
 ## 5. Open, in this order
-1. The opening scene: the face is free of leaves now, and after it you look at the corn. See it once more, on a small phone too.
-2. Two hunts at once beside a running round. Studio with one player can't show that: Test > Server & Clients.
-3. Leaving early; pictures on a phone, upright and sideways; a controller.
+1. **Brady's notes on the clip (30 Dec, 12:52 ET), in this order:**
+   1. **The first hunt is a tutorial, not the hunt people play while waiting.** "it should act like a tutorial and on ur screen when u spawn as el silbon each ability should be explained." One ability after the other: icon, its key or button on this device, one short line what it does and when to use it. The next one comes once it was tried, or after a time limit. Then follow the noise, hit, catch. The survivor waits or stays easy until the explaining is done. A short "that's how you hunt", then lobby and tutorial cards. No choice, no Evidence, no "again". The hunts while waiting are the sandbox: no scene, no lessons, straight in.
+   2. **Scene more ominous.** "I don't like the random fucking breathing noise at the start"; "have her sitting on the ground curled up in fright when the whistle happens". No breathing at all. Quiet, only wind in the corn, whistle, she flinches and goes still, a moment, black. Darker, slow push in, stalks in front, 6 to 8 s. The pose from Blender unless one we have fits.
+   3. **Her eyes clip.** Find the cause (face parts, head movement, camera), check close up at every key.
+2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
+3. A controller: the card, the button and Skip.
 4. Then onto whatever is live by then. It overlaps with `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`. The version of the noise and spectating thread goes first.
 5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
 
