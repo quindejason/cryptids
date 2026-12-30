@@ -85,12 +85,12 @@ local function build()
 			local tall = size.Y
 			local face = head and head:IsA("BasePart") and head.Position or mid.Position + V3(0, tall * 0.33, 0)
 			local lamps = {}
-			for _, l in { { V3(tall * 0.5, tall * 0.35, -tall * 0.45), Color3.fromRGB(150, 180, 230), 5 }, { V3(-tall * 0.55, tall * 0.1, tall * 0.5), Color3.fromRGB(255, 96, 52), 2.6 } } do -- cold from behind, embers from the side
+			for _, l in { { V3(tall * 0.5, tall * 0.35, -tall * 0.45), Color3.fromRGB(150, 180, 230), 3.6 }, { V3(-tall * 0.55, tall * 0.1, tall * 0.5), Color3.fromRGB(255, 96, 52), 2.6 } } do -- cold from behind, embers from the side
 				local p = View.make("Part", { Name = "Lamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V3(0.2, 0.2, 0.2), Position = face + l[1] }, room)
 				table.insert(lamps, { View.make("PointLight", { Color = l[2], Brightness = 0, Range = tall * 1.6, Shadows = false }, p), l[3] })
 			end
 			Bodies.extra[b] = true
-			table.insert(cast, { id = w[1], from = w[2], long = w[3], body = b, face = face, tall = tall, lamps = lamps })
+			table.insert(cast, { home = b:GetPivot(), id = w[1], from = w[2], long = w[3], body = b, head = head and head:IsA("BasePart") and head or nil, face = face, tall = tall, lamps = lamps })
 		end
 	end
 end
@@ -159,10 +159,16 @@ function Ending.step(dt)
 				Sounds.play("LowHit", 0.7)
 				Sounds.play(c.id .. "Roar", 0.34)
 			end
-			local far = math.max(c.tall * (0.95 - 0.2 * k), 4)
+			for _, o in cast do -- one at a time: from close by the next one stood at the side of the picture
+				o.body:PivotTo(CFrame.new(o.home.Position.X, AT.Y - (o == c and 0 or 200), o.home.Position.Z) * o.home.Rotation)
+			end
+			local far = math.max(c.tall * (0.72 - 0.2 * k), 4)
+			local face = c.head and c.head.Position or c.face -- where the head is in the pose it has by now
+			c.seen = c.seen and c.seen:Lerp(face, 0.2) or face
+			face = c.seen
 			local still = GuiService.ReducedMotionEnabled
-			local eye = c.face + V3((i % 2 == 0 and 0.28 or -0.28) * far, -c.tall * 0.12, far)
-			Eyes.shot = CFrame.lookAt(eye, c.face - V3(0, c.tall * 0.1, 0))
+			local eye = face + V3((i % 2 == 0 and 0.28 or -0.28) * far, -c.tall * 0.1, far)
+			Eyes.shot = CFrame.lookAt(eye, face - V3(0, c.tall * 0.07, 0))
 			local up = still and 1 or (k < 0.12 and k / 0.12 or k > 0.2 and k < 0.27 and 0.35 or 1) -- the light stumbles once
 			for _, l in c.lamps do
 				l[1].Brightness = l[2] * up

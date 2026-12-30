@@ -229,6 +229,7 @@ local function whistle(h, lesson)
 		return
 	end
 	me.easy = (lesson == "Second" or lesson == "Strike") and b or nil
+	me.near = (lesson == "Strike" or lesson == "Again") and b or nil -- Game/Combat, finish: a blow that nearly reaches her counts
 	if lesson == "Second" then
 		if (me.secondAt or 0) > now + 1 then
 			h.blew = h.blew or now
