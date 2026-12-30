@@ -366,17 +366,19 @@ local Thumbs = {
 
 -- Prompts
 local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
-local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
+local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = true, Text = "", Visible = false }, promptBox)
+-- On a phone it looks like the round buttons beside it (thumb, above): paper is for the lobby (Brady, 30 Dec 2026: "in a game keep it in the same style as the rest of the mobile buttons")
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, promptButton)
+local promptEdge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.62, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Enabled = false }, promptButton)
 local promptShade = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
 View.shade(promptShade, "Soft")
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-local promptCap, setPromptKey = View.key(promptRow, 32, {})
+local _, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
 list(promptWords, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local promptText = View.say(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
 local promptObject = View.tag(promptWords, 16, { Size = UDim2.fromOffset(0, 17), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.3, LayoutOrder = 1 })
-View.slip(promptButton, { promptText, promptObject }, { View.Ink, View.InkRed }, { promptShade })
 local promptBar, promptFill = View.bar(promptButton, UDim2.new(0.5, -110, 0, 64), UDim2.fromOffset(220, 3), View.Bone)
 local current, holdStart
 
@@ -438,11 +440,7 @@ local function promptFits()
 		sizes:SetAttribute("Least", least)
 		View.rescale()
 	end
-	if touch then -- a red stamp on the slip
-		promptCap.BackgroundColor3, promptCap.BackgroundTransparency = View.InkRed, 0.05
-	else
-		promptCap.BackgroundColor3 = View.Black
-	end
+	promptButton.BackgroundTransparency, promptEdge.Enabled, promptShade.Visible = touch and 0.6 or 1, touch, not touch
 	promptRow.Size = UDim2.new(1, 0, 0, touch and 82 or 62)
 	promptObject.TextSize, promptObject.Size = touch and 18 or 16, UDim2.fromOffset(0, touch and 20 or 17) -- 12 points on a phone, still to be read
 	local scale = sizes.Scale
@@ -502,7 +500,7 @@ local function showPrompt()
 		promptObject.Text, promptObject.Visible = math.floor(begun * 100) .. "% done", true
 	end
 	promptBar.Size, promptBar.Position = UDim2.fromOffset(220, begun > 0 and 6 or 3), UDim2.new(0.5, -110, 0, View.touch() and 74 or 64)
-	promptFill.BackgroundColor3 = View.touch() and (begun > 0 and Color3.fromRGB(46, 112, 84) or View.InkRed) or begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptFill.BackgroundColor3 = begun > 0 and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
 	local fraction = 0
