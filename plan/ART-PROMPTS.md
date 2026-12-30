@@ -489,19 +489,21 @@ Brady, 29 Dec 2026: *"research the most effective Roblox thumbnails, especially 
 - Not allowed in thumbnails: heavy bloodshed, violent contact, guns pointed at anybody, "horrifying characters" (disfigured, exposed organs, bleeding eyes, open wounds), gambling in use, a roulette wheel with a ball too. The picture has to show the game as it is (Thumbnails page). Ads: no deceptive claims, no extreme violence, no button-like icons that don't work, English only ([Advertising Standards](https://en.help.roblox.com/hc/en-us/articles/13722260778260-Advertising-Standards)).
 - From YouTube, not Roblox, read second hand: over 300,000 successful videos of 2025, thumbnails with and without a face did about equally well, several faces did better than one ([Search Engine Journal](https://www.searchenginejournal.com/do-faces-help-youtube-thumbnails-heres-what-the-data-says/563944/)).
 
-**Seen, not proof** (first pictures of 30 games on Roblox, players at that moment; players don't come from the picture alone)
+**Seen, not proof** (up to three pictures each of 31 games on Roblox, players at that moment; players don't come from the picture alone)
+- **The closest and strongest: THE BLEAK** (73,659 playing, one player hunts up to nine others). Two of its three pictures are seen through the **monster's own hands** in a corridor, people in bright orange run from them. That is the reason why 10a comes first. Its "CLICK TO GRAB" labels are not for our ads: button-like icons that don't work are against the ad rules.
+- **Our own experience:** Brady's FNAF Company pictures "did very well on ads": dark, first person with a flashlight, one huge tilted face, one color mood. So the dark El Silbón in the corn (`game/thumbnail3_el_silbon_corn.jpg`) belongs into the same test.
 - The big old names can afford mood and a logo: Forsaken (63,274), DOORS (11,712), The Mimic (3,202), Pressure (1,635). People know them already. We are not known, so our picture has to explain the game.
 - Smaller or newer games of our kind explain it in one look, and many are bright: untitled monkey game (38,829) shows the **monster's own hands** reaching for a screaming player; Mouse Hide & Seek (39,144) shows one huge hunter and one tiny prey and changes only the prey between its pictures; MM2 of The Monsters (13,978) a giant monster over a crowd of scared Roblox faces; Fatal Baboons (11,565) says BE THE MONSTER; Who is the killer? (8,649) says YOU ARE KILLER with a red arrow.
 - THATS NOT AUNTIE (39,841) and Horror Stories (57,437): one realistic, close face in the dark works too. That is what our corn picture does.
 - Survive the Monster Roulette (425) shows Krampus in a tube room with "WHO IS NEXT?". It looks like our tube pictures. One more reason for something else than tubes.
-- Brightness, measured: the middle of the 30 is 24 of 100, 13 of our 15 ad pictures are between 10 and 18. Dark is no mistake (99 Nights, 186,896 players: 11), but all of ours look alike in a row, so a test between them teaches little. Two of the new ones are bright on purpose.
+- Brightness, measured: the middle of 30 first pictures (without THE BLEAK) is 24 of 100, 13 of our 15 ad pictures are between 10 and 18. Dark is no mistake (99 Nights, 186,896 players: 11), but all of ours look alike in a row, so a test between them teaches little. Two of the new ones are bright on purpose.
 
 **Opinion, found everywhere and without numbers:** few words, one idea, strong contrast, faces. Blogs that promise "what the data shows" had no data in them.
 
 ### How to use
 A **new ChatGPT chat for each prompt**, with its one reference picture attached. The four are in the project's library, folder `cryptids-ads/prompts-2026-12-29/`: `ref-1-hands.jpg`, `ref-2-you-vs-7.jpg`, `ref-3-behind-him.jpg`, `ref-4-nobody-knows.jpg`. On top our monster and its map, below the Roblox players of our earlier pictures.
 
-**Test:** all four next to today's five in one campaign with the goal "All plays", judged by cost per play and play time, not by clicks alone. If only one can be made first: number 1.
+**Test:** all four next to today's five and the corn picture in one campaign with the goal "All plays", judged by cost per play and play time, not by clicks alone. If only one can be made first: number 1.
 
 ### 10a. YOU'RE THE MONSTER (test this first)
 Why: the only one where nobody can miss who the viewer is, and pulling somebody out of a closet is a real move in the game. El Silbón.
