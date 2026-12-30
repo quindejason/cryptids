@@ -3218,3 +3218,9 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 - **Hit after a pull, a monster that strikes 0.1 s after it can:** El Silbón 12 of 12, Krampus 11 of 14 (missed at a confessional, an ore cart, snow), Skinwalker 5 of 5, Bigfoot 4 of 4, Yeti 7 of 7, Wendigo 5 of 5.
 - **Played in the shared place with real input, El Silbón's map, with bots, no script errors:** as the monster attack, count, whistle, walking; as a survivor on a simulated iPhone 7 hide, get out, crouch, run, light, flare and the start of the chime task, one tap each.
 - **Not tested:** a real phone, several real players, the survivor's round with a keyboard, a normal round with real input on the other five maps, the light on the maps of Bigfoot, the Yeti and the Wendigo, fences with other monsters than El Silbón, the first hunt in the lobby with the stagger, the shop with these packs.
+
+### 2026-12-30 17:00 ET | bradyf81's Claude (bot hunt), branch `survivor-hunt` | Version 791: the first hunt after Brady's notes of 16:28 ET
+**Saved as "Good to publish: 39", not live.** It is 789 (pulling out, packs, phones) plus this branch at 066400fe. Way back: 789. Nobody publishes before Brady says yes to 791.
+- **Hits on time, a bot that turns smoothly, a farm at night in place of the arena, survivor's tutorial switched off** (`Config.HuntWait.School`). How and why: `plan/HANDOFF-BOTS.md`, part 7. No number of `Balance` changed.
+- **Tested:** the whole first hunt from joining to the lobby, twice more from Help, normal rounds as Bigfoot, El Silbon and a survivor with real clicks and keys. No script errors. **Not tested:** phone, controller, a real round that starts during the ending, two real people.
+- **After it, on the branch only:** the Help page's words stay in their boxes, "How you win" shows its two tasks.
