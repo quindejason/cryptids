@@ -1,12 +1,16 @@
 --[[ Is there a wall between two people? For every blow and every catch of every monster (Game/Combat, Game/Pounce, Game/Hides), and for the line that says he could
      strike (Client/Cues). Brady, 29 Dec 2026: "i shouldnt be able to get someone thru a wall if they vaulted thru a window and were at the end of the vault".
-       Between.wall(from, to, params)   from, to: the middle of the two bodies (their root parts). params: a RaycastParams that leaves out both of them.
-                                        nil = nothing in the way, or "wall", "window"
+       Between.wall(from, to, params, late)   from: the monster, to: the survivor, the middle of the two bodies (their root parts). params: a RaycastParams that leaves out
+                                        both of them. nil = nothing in the way, or "wall", "window". late: see below
        Between.window(from, to, params) only the second of the two, for somebody who sits inside something solid (Game/Hides): true or false
      One ray from chest to chest is not enough. It goes through a gap between two planks, and through every open window. So:
        wall     the ray at the height of the chest hits something, or it only gets through a slit narrower than an arm is thick
        window   between them something stands higher than the floor on either side, with a frame round the opening above it: a wall to the left, to the right and over it.
-                Whoever has the sill behind them is on the other side. Somebody still ON the sill can be reached from both sides
+                Whoever has the sill behind them is on the other side. Somebody still ON the sill belongs to the side the middle of their body is on, counted from the
+                middle of the wall (Brady, 30 Dec 2026: "hits only count if the player is more on the side of the window the swing came from"). So the same step takes them
+                away from the one in front of the window and hands them to one behind it
+     late     where they are NOW, on the server, after a blow that was judged by what the monster's screen showed: there somebody ON the sill is still in reach of both. The
+                middle is asked of the picture he struck at, and the end of the sill of the truth (Game/Combat, inReach)
      A crate, a log or a fence is no wall: he reaches over it, as before. Otherwise nobody could be caught who runs round a stone.
      DevTools/WallCheck tries it on every window of a map. ]]
 local Between = {}
@@ -36,7 +40,65 @@ local function framed(p, normal, params)
 	return false
 end
 
-function Between.wall(from, to, params)
+-- Somebody ON the sill of a window: is the middle of their body past the middle of the wall?
+local DEEP, SLICE = 3.6, 0.15 -- studs into the wall that are looked at, and how fine
+local function over(from, to, params)
+	local flat = (to - from) * FLAT
+	if flat.Magnitude < 1 then
+		return false
+	end
+	local ahead = flat.Unit
+	local under = workspace:Raycast(to + UP * CHEST, -UP * 12, params)
+	local ground = workspace:Raycast(from + UP * CHEST, -UP * 12, params)
+	if not under or not ground or under.Position.Y - ground.Position.Y < SILL then
+		return false
+	end
+	-- back from them towards the monster, to the front of what they are on
+	local sill = under.Position.Y
+	local start = to * FLAT + UP * (sill - 0.2)
+	local hit
+	for d = 0.4, math.min(DEEP, flat.Magnitude), 0.4 do
+		hit = workspace:Raycast(start - ahead * d, ahead * 0.5, params)
+		if hit then
+			break
+		end
+	end
+	if not hit or (hit.Normal * FLAT).Magnitude < 0.3 then
+		return false
+	end
+	local into = -(hit.Normal * FLAT).Unit
+	if into:Dot(ahead) < 0.2 then
+		return false
+	end
+	-- how wide it is open, slice by slice: the wall is where it is narrowest. In a passage it is as narrow everywhere, and that is no window
+	local side = into:Cross(UP)
+	local front = hit.Position * FLAT + side * (to - hit.Position):Dot(side) + UP * (sill + 1.3)
+	local wide, least = {}, FRAME
+	for i = 0, math.ceil((DEEP + 0.6) / SLICE) do
+		local at = front + into * (i * SLICE - 0.6)
+		local l, r = workspace:Raycast(at, side * FRAME, params), workspace:Raycast(at, -side * FRAME, params)
+		wide[i] = l and r and l.Distance + r.Distance or 99
+		least = math.min(least, wide[i])
+	end
+	local first, last
+	for i = 0, #wide do
+		if wide[i] <= least + 0.5 and wide[i] <= FRAME then
+			first, last = first or i, i
+		elseif first then
+			break
+		end
+	end
+	if not first or first == 0 or last == #wide then
+		return false
+	end
+	local middle = front + into * ((first + last) / 2 * SLICE - 0.6)
+	if not workspace:Raycast(middle, UP * (LINTEL - 1.3), params) then
+		return false
+	end
+	return (to - middle):Dot(into) > 0
+end
+
+function Between.wall(from, to, params, late)
 	local a = from + UP * CHEST
 	local way = to - from
 	if way.Magnitude < 0.05 then
@@ -53,7 +115,7 @@ function Between.wall(from, to, params)
 			return "wall"
 		end
 	end
-	return Between.window(from, to, params) and "window" or nil
+	return (Between.window(from, to, params) or not late and over(from, to, params)) and "window" or nil
 end
 
 function Between.window(from, to, params)
