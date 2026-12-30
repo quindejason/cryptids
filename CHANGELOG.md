@@ -3248,3 +3248,5 @@ What is live (793) plus nine scripts: `Client/` Cards, HuntUi, KillCam, Odds, Pu
 - **Coloured looks, lights and catch effects** show in bot hunts too (branch `hunt-looks`). **Help page:** the words stay in their boxes.
 - **Tested:** in a local copy three whole first hunts, two of them with the mark cancelled and straight to her, looked at frame by frame; a normal round as El Silbon (hit, whistle) and as a survivor (sprint, light, flare, crouch). In the shared place the first hunt with real keys up to the first hit, no script errors, 18 scripts compared afterwards.
 - **Not tested:** a real phone, controller, two real people, a bought look in a bot hunt, a normal round in the shared place itself.
+### 2026-12-30 17:18 ET | bradyf81's Claude (shop) | Rule written down: a monster skin is strongest on the hands and the weapon
+Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table of the twelve skins with what each changes in first person and what would make it strong, and a line in STATE.md, "PICK UP HERE". Nothing built.

@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-30 17:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-30 17:55 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## PICK UP HERE
 
@@ -8,17 +8,19 @@ For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then 
 
 **Brady wants all of it done today, 30 Dec, nothing left for later** (15:32 ET).
 
-**Live: version 793** (next section). `main` has its scripts. **The open pieces, each on a branch of its own.** None of them is in the shared place, it holds exactly what is live. Fetch a branch, merge `main` into it, never rebase or force-push it.
+**Live: version 793** (next section). `main` has its scripts. **The open pieces, each on a branch of its own.** **Saved in the shared place, not live: version 795, "Good to publish: 40"** (branch `next` = `survivor-hunt`): the first hunt after Brady played it, smaller lobby on phones, looks in the bot hunts. It waits for Brady's yes; what is in it, tested and untested: newest entry of `CHANGELOG.md` on `next`. After publishing merge `next` into `main`. Put nothing else into the shared place before that. Fetch a branch, merge `main` into it, never rebase or force-push it.
 
 | Branch | What is written | Tested | Next step |
 |---|---|---|---|
-| 1. `survivor-hunt` | **Survivor tutorial**, in the live version but switched off (`Config.HuntWait.School`). Also the Help page's widths, after 791 and not live | Plays to its end by its own test player, twice. Not with a player's own keys, no phone | [`plan/HANDOFF-BOTS.md`](https://github.com/quindejason/cryptids/blob/survivor-hunt/plan/HANDOFF-BOTS.md) on that branch, part 7, "START HERE" |
+| 1. `survivor-hunt` | **Survivor tutorial**, in the live version but switched off (`Config.HuntWait.School`) | Plays to its end by its own test player, twice. Not with a player's own keys, no phone | [`plan/HANDOFF-BOTS.md`](https://github.com/quindejason/cryptids/blob/survivor-hunt/plan/HANDOFF-BOTS.md) on that branch, part 7, "START HERE" |
 | 2. `survivor-hunt` | **Better bots in the hunts**, monster and survivor | Whistle while chasing and shorter pauses are written, not measured | Same file, "START HERE", last paragraph |
 | 3. nothing written yet | **Bots that fill real rounds** and act like real players, in the lobby too. Small print about bots at the end of Help. Not in real rounds before Brady has tried them | | Same file, part 6 |
 | 4. `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
 | 5. `gaps` | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Not finished on the maps: see the newest notes on the branch | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
 | 6. **nobody yet** | **Faster joining:** a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
 | 7. `page-video-2` | Page video, vertical cut of 45 to 60 s that begins in the chase, a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md), newest notes on that branch |
+| 8. `hunt-looks` | **All cosmetics show in bot hunts** (coloured looks, lights, effects at a catch; Brady, 30 Dec, 17:10 ET), two lines in `Game/Hunt`, on top of `survivor-hunt`. **And `claude/shop-try-6fky0n`:** a pack goes away for whoever has a piece of it (Brady, 15:28 ET), three scripts | Nothing run in Studio. shop_test 943 passed for the packs | Join both, then F2, "Cosmetics": "Dry season" and "A murder of crows", a hunt as El Silbón, one kill |
+| 9. **nobody yet** | **Every monster skin is strongest on the hands and the weapon**, because that is what its owner sees (Brady, 30 Dec, 17:11 ET). Table of all twelve and what each needs: [`plan/SHOP.md`](plan/SHOP.md), "The owner sees the hands and the weapon most" | Only the scarecrow seen in first person | Start with Krampus's chain, which no skin changes. Show Brady first-person pictures before and after |
 
 Order for the next version: whatever is tested first. `pullout` and `hear` both touch `Shared/Config`; `hear` and `survivor-hunt` both touch `Game/Hunt`. Older things still open: "Open, for the version after it" below, `step3` (counterplay, off).
 
@@ -26,7 +28,7 @@ Order for the next version: whatever is tested first. `pullout` and `hear` both 
 
 **How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). **A Claude that picks this up publishes nothing until Brady says yes to that version.** Then check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
 
-**Waits for Brady:** the restart of servers older than 793; opinions on crouch, films and the monsters' own sounds.
+**Waits for Brady:** yes or no to version 795; the restart of servers older than 793; opinions on crouch, films and the monsters' own sounds.
 
 ## Read this first
 
