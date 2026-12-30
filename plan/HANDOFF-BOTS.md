@@ -96,21 +96,14 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 - Three bots are modelled on people of the team; details with Brady.
 - **Where to begin:** today's round bots are `Game/Bots` (`Bots.survivor`, `Bots.cryptid`), started in `Game/Round`. The new minds take an actor, a kit and the other body, and know nothing of the hunt. Missing for a real round: a survivor mind that does tasks over a whole map with others beside it, a monster mind that chooses between several people and knows all six monsters' abilities, both sides of the mission's end. Known weakness: `Stalker` stands still too long while it searches.
 
-## 7. The survivor tutorial, and no more tutorial cards (Brady, 30 Dec 2026, 14:59 ET). Not begun, after Monday's reset
-**Brady's words:** "scrap tutorial cards all togehter. After the monster tutorial, there's a pop up that says like, learn how to play as a survivor next? Or smth, and you can click play, or you can click lobby to js go straight to the lobby. And if you click play then u do another similar tutorial bot round where you get hunted and you are taught how to hide, sprint, vault, crouch, do tasks, and flare. And clicking the help menu instead of popping up cards gives u the option to replay the survivor tutorial or monster tutorial."
+## 7. The survivor tutorial, and no more tutorial cards (Brady, 30 Dec 2026, 14:59 and 15:02 ET). In work, branch `survivor-hunt`
+**Brady's words:** "scrap tutorial cards all togehter. After the monster tutorial, there's a pop up that says like, learn how to play as a survivor next? Or smth, and you can click play, or you can click lobby to js go straight to the lobby. And if you click play then u do another similar tutorial bot round where you get hunted and you are taught how to hide, sprint, vault, crouch, do tasks, and flare. And clicking the help menu instead of popping up cards gives u the option to replay the survivor tutorial or monster tutorial." And: "same thing at the end of the survivor tutorial u should feel excited to play the game. Nah please build this new tutorial IMMEDIATELY and perfect the monster and bot ai, and then build bots that fill real rounds. And make sure the bots that fill real rounds act like real players in the lobby and stuff too."
 
-**Proposed by us, Brady may change it:** they can't lose it (caught: the flare saves them); it ends with them getting away; what the cards say about each monster's counterplay stays readable in Help.
+**Written (30 Dec, 15:10 ET), NOT RUN in Studio yet:**
+- `Game/School`: the eight steps Hide, Breath (he walks past), Run, Climb, Low, Work, Flare (Now: he stands over them), Out. Its head tells how it works. Hooks: `me.spare` in `Game/Combat` (no blow, a flare from any side counts), `told` in `Minds/Stalker` (this one monster is told where they are), `work(h, near)` in `Game/Hunt`.
+- State `Mark` and `MarkSays`: the sign one follows. Words: `SCHOOL` in `Client/HuntUi`.
+- After the monster's tutorial Phase `Ask`: `ask` in `Client/HuntUi`, Play = "Begin", Lobby = "Lobby". 25 s without an answer: lobby. `Client/Ending` comes after whichever tutorial was the last.
+- `Client/Cards` is the Help page now: replay both, what helps against each monster. Nothing pops up by itself.
+- F2 > This round > "Survivor tutorial". Test: attribute `SchoolSelf` = true (or "Lazy": never throws the flare) on `ServerScriptService.Game`, `DevTools/SchoolSelf` plays it and prints the steps.
 
-**What exists** (written before the first release, switched off, **never run in Studio with a player**):
-- `LESSONS.Survivor` in `Game/Hunt`: Work, Run, Climb (vault), Hide, Breath, Away, Flare, each done when they did it. The bot monster comes only at "Away". Their sentences: `LINES` in `Client/HuntUi`.
-- `Minds/Stalker`: the monster that hunts them, by eyes and ears only; skill 0 is the gentlest.
-- `Config.HuntWait.Sides`: add "Survivor" to switch the side on. It then also shows up in the menu of "Hunt while you wait": decide whether both go live together.
-- From the monster's tutorial, to be used again: scene (`Client/Opening`), paper cards (`CARDS`, `scrap`), locked powers (`LOCKED`), the ending (`Client/Ending`).
-
-**What is missing:**
-1. A crouch lesson, and Brady's order (hide, sprint, vault, crouch, tasks, flare); paper cards instead of lines; the place to go marked for each lesson.
-2. The question after the monster's tutorial, "Learn how to survive next?", Play or Lobby, on paper, for a mouse, a finger and a controller. Where: after the kill, before `Client/Ending`; the ending then comes after whichever tutorial is the last one.
-3. Can't lose: today being caught starts the hunt again (`next_` in `Game/Hunt`). Instead the monster takes hold of them, the flare frees them. Then the way out opens and they get away; today the survivor's side has no exit.
-4. The Help entry (`Client/Purse`, `Cards.toggle`) opens a page: replay the monster's tutorial, replay the survivor's tutorial, and each monster's counterplay to read (words in `Shared/Lessons`). Replaying needs `Begin` with "first" for somebody who isn't new, only from the lobby, and it ends when a round begins.
-5. Then `Client/Cards` no longer comes by itself. Somebody who is taken out of a tutorial by a real round gets the offer again in the next lobby (`Game/Teach`: count both tutorials).
-6. Test: `Minds/Stalker` against a real player's body, both tutorials in a row, phone, a round that begins in each of them. The arena is El Silbón's map; it needs a hiding place, a fence and a task inside the piece (`Game/Arena` leaves out what is near the edge).
+**Next, in this order:** 1. run it (copy: `tools/test_place.py`), fix, look at every card on the computer and a phone. 2. A version for Brady. 3. Both bots better: measure `HuntSelf` rounds of the monster bot against the survivor bot on all lessons of part 3. 4. Part 6, bots that fill real rounds, also acting like players in the lobby. The one line of small print about bots belongs at the end of the new Help page.
