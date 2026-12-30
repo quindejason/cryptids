@@ -1,12 +1,39 @@
 # Current state
 
-**As of 2026-12-30 04:27 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-30 15:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+
+## PICK UP HERE
+
+For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
+
+**Brady wants all of it done today, 30 Dec, nothing left for later** (15:32 ET).
+
+**Live: version 786** (next section). `main` has its scripts. **The open pieces, each on a branch of its own.** Nothing of them is in the shared place. Fetch a branch, merge `main` into it, never rebase or force-push it.
+
+| Branch | What is written | Tested | Next step |
+|---|---|---|---|
+| `pullout` (4d0c442d) | Pulling hiders out from every side (`Game/Pull`), survivor staggers 1.5 s and the monster strikes again after 1 s, no hop over a fence while attacking, whoever hides unseen is never marked, no names of the missing on the Skinwalker's map, F2 > Cosmetics. Rules: its `method/shared-rules.md` | Plays were still going on at 15:00 ET. Its commit 46bb8862 (stagger, missing names) says "not run yet"; look at the newest entries on the branch | `DevTools/PullCheck` on all six maps, a normal round with real key presses, then the shared place |
+| `hear` | The chimes of the bot hunt ring (they had no sound and so no sign), tasks carry 98 and 134 studs, a hunt hears by its own map, `DevTools/HearCheck` | Luau check only. **Nothing run in Studio yet** | How to run its checks: [`method/hearing-check.md`](https://github.com/quindejason/cryptids/blob/hear/method/hearing-check.md) on that branch |
+| `gaps` (0ec86523) | Finds gaps that look like a way and hold you (`DevTools/Gaps`), opens or fills them (`CinemaBuilders/Gaps`), and a net for whoever is wedged (`Client/Wedge`). How to use it: top of each file | Written as "Not run yet"; a test copy was open at 15:00 ET | Run the finder on El Silbón's map, look at what the builder moves, then the other five |
+| `survivor-hunt` (e708a720) | Survivor tutorial, the first hunt's open field and new ending, better bots, then bots that fill real rounds. Being built now | See there | [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7 |
+| `phone2` (c549d92d) | Brady's phone notes: no button lights up under a sliding finger, tap the thing itself, a paper slip as pop-up, the red hunt button; also the chain square and the rest of `phone` | Finished, played on a simulated iPhone 7 until 15:32 ET, no script errors. No real phone | Into the next version. Only `Client/Cards` conflicts with `survivor-hunt`: keep theirs, with `View.sign(b, sign):Connect` in place of `b[sign]:Connect` |
+| `claude/shop-try-6fky0n` (2e33c368) | Packs: whoever owns a piece isn't offered the pack any more. **The cheaper packs are scrapped**; `pullout` still holds their older version, so join this one after it | See the branch | Join with `pullout`, one look at the shop |
+| page video, TikTok cut | New video for the game's page and a vertical one of 45 to 60 s that begins in the chase, plus a clean wide one. In work | | [`method/film-videos.md`](method/film-videos.md) |
+| **nobody yet** | Joining a brand new server takes about 10 s | | Measure how much of that is our place loading, then cut it down: [`method/speed.md`](method/speed.md) |
+
+Order for the next version: whatever is tested first. `pullout` and `hear` both touch `Shared/Config`; `hear` and `survivor-hunt` both touch `Game/Hunt`. Older things still open: "Open, for the version after it" below, `step3` (counterplay, off).
+
+**The shared Studio place: one Claude at a time.** Say in writing that you take it and when you are out (on Brady's computer in the list of windows, else in `MESSAGES.md`). Never open it twice, don't press Play in it for long tests: test in a local copy (`tools/test_place.py base.rbxlx out.rbxlx`). Only the one who holds it saves, and saves a finished state only, with a name such as "Good to publish: 38".
+
+**How a version goes live:** scripts of the branch into the shared place, read back and compared; **one normal round with real key presses (attack, ability, flare, task), once as monster and once as survivor**, and a bot round without script errors; save; then publish as in [`method/PUBLISHING.md`](method/PUBLISHING.md). **A Claude that picks this up publishes nothing until Brady says yes to that version.** Then check `published: true` in the version list, then merge the branch into `main` and write the way back, tested and untested into `CHANGELOG.md`. No number of `Balance.List` in `Shared/Config` may change. The bot rounds alone missed that no player could act in 779 to 785.
+
+**Waits for Brady:** the restart of servers older than 786; opinions on crouch, films and the monsters' own sounds.
 
 ## Read this first
 
 **LIVE: version 786, "Good to publish: 37", since 30 Dec 2026, 14:58 ET** (published on Brady's word, `published: true`). It is 785 (bot hunt with better walking and a visible edge, new crouch) plus the repair of normal rounds. **Versions 779, 784 and 785 are broken: in normal rounds no player could act** (`Game/Stuck` wrote `a.home`, which `Game/Round` reads as "gone back to the lobby"). Way back: 759, nothing between. Servers from before need a restart, asked for by Brady, see `CHANGELOG.md`. **Lesson: play every version with real key presses in a normal round, a round of bots alone doesn't show this.**
 
-**Bots.** The hunt while you wait is live. Next to build, after the usage reset of 4 Jan: a survivor tutorial after the monster's, then no more tutorial cards (Brady, 30 Dec). Then bots that fill real rounds. Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7.
+**Bots.** The hunt while you wait is live. In work: a survivor tutorial after the monster's, then no more tutorial cards (Brady, 30 Dec). Then bots that fill real rounds. Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md), parts 5 to 7.
 
 **Crouch (live since 786):** new pose and sneaking walk, and no more low and fast. What was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Brady: "Crouch is better".
 
