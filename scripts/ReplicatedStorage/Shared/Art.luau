@@ -47,7 +47,7 @@ Art.Shop = {
 	Second = "rbxassetid://99107674782006",
 	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
 }
-Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
+Art.Sold = { -- the finished picture of a card. What is sold for Robux, by its key in Shared/Looks: the pictures the products have on Roblox (art/ui/products). tools/products_check.py compares them
 	Fireflies = "rbxassetid://117357178269883",
 	Grave = "rbxassetid://80826963935086",
 	Specimen = "rbxassetid://138055514914688",
@@ -63,6 +63,13 @@ Art.Sold = { -- what is sold for Robux, by its key in Shared/Looks: the pictures
 	Cast = "rbxassetid://125139164166374",
 	Lamps = "rbxassetid://86361676995230",
 	Ends = "rbxassetid://88001343728120",
+	-- and the earned coats, so that every monster's card is a finished picture (a ViewportFrame draws fur pale and full of dots)
+	RedYeti = "rbxassetid://128993572107538",
+	OldGrey = "rbxassetid://136322633967053",
+	Frozen = "rbxassetid://132103404604678",
+	Postcard = "rbxassetid://139527874421450",
+	Dust = "rbxassetid://139130511820291",
+	OldHide = "rbxassetid://106036716467394",
 }
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset

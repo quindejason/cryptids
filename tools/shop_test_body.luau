@@ -187,6 +187,10 @@ do -- what stands in the list
 		local ways = (look.Cost and 1 or 0) + (look.Level and 1 or 0) + (look.Robux and 1 or 0)
 		check("exactly one way to get it", ways == 1, look.Key)
 		check("a name and a line", look.Name and look.Line)
+		check("a monster's card is a finished picture", not look.For or PICTURES[look.Key], look.Key)
+		for group, c in look.rich or {} do
+			check("a deep coat is one a skin can have, and has a fair one beside it", look.tint[group] and math.max(c[1], c[2], c[3]) == 1, look.Key)
+		end
 	end
 	for key, pack in L.Packs do
 		check("a pack isn't named like a look", keys[key] == nil)

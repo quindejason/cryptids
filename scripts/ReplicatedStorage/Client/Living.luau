@@ -403,8 +403,40 @@ function Living.took(monster, victim)
 	return true
 end
 
+-- The earned looks with a deep colour (Looks.Monsters[..].rich): the same rule as below, only the colour of the coat
+local coats = setmetatable({}, { __mode = "k" }) -- body -> { how much of it shows, its skins }
+local function twoCoats(me, eye)
+	for _, body in CollectionService:GetTagged("TwoCoats") do
+		local root = body:IsDescendantOf(workspace) and body.PrimaryPart
+		if not root then
+			continue
+		end
+		local c = coats[body]
+		if not c then
+			c = { shown = -1, skins = {} }
+			for _, d in body:GetDescendants() do
+				if d:IsA("SurfaceAppearance") and d:GetAttribute("Rich") and d:GetAttribute("Fair") then
+					table.insert(c.skins, { d, d:GetAttribute("Rich"), d:GetAttribute("Fair") })
+				end
+			end
+			if #c.skins == 0 then -- its colours are still on the way
+				continue
+			end
+			coats[body] = c
+		end
+		local whole = (body == me or body.Name == "MonsterHands" or not body:GetAttribute("Role")) and 1 or 1 - smooth(NEAR, FAR, (root.Position - eye).Magnitude)
+		if math.abs(whole - c.shown) > 0.02 or whole ~= c.shown and (whole == 0 or whole == 1) then
+			c.shown = whole
+			for _, s in c.skins do
+				s[1].Color = s[3]:Lerp(s[2], whole)
+			end
+		end
+	end
+end
+
 function Living.step(dt)
 	local me, eye = View.char(), workspace.CurrentCamera.CFrame.Position
+	twoCoats(me, eye)
 	for _, body in CollectionService:GetTagged("LivingLook") do
 		if not bodies[body] and (body:IsDescendantOf(workspace) or body:FindFirstAncestorWhichIsA("ViewportFrame")) then
 			known(body)
