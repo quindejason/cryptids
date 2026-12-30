@@ -2889,3 +2889,9 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Not touched:** who is found and when, F2 numbers, maps.
 - **Played, El Silbón's map, no script errors:** closet, bed, jar, well, confessional, latrine, canoe, boat, truck and tomb looked round to their limits; the icon came and went within a frame of `Shown`, on a computer and on a simulated iPhone 17 Pro; the server's line at 25 and 19 studs and not at 50 and 65 (at 35 the monster had its sign and the hider no line: that is the 2 studs).
 - **Not played:** the places of the other five maps (measured, and looked at from the eyes in Edit), a real phone, a controller, two real people, the line itself on a real player's screen.
+
+### 30 Dec 2026, 03:05 ET, Brady's Claude: hiding view measured on all six maps, chest and ore cart corrected
+- **Measured** with `DevTools/HideLook` in Edit, in the shared place: how close the nearest thing is to a hider's eyes, all directions. Not every kind was measured on every map. On Bigfoot's, the Skinwalker's and El Silbón's I left out closets, beds, snow, latrines, roots, hay, jars, wells, chests and costumes.
+- **Chest:** the eyes were 0.10 studs under the lid. `HideEye` Peek.Chest top -0.18 to -0.22, looking up 12 to 6 degrees. **Ore cart:** one on Krampus's map stands with its back in the hillside, 0.08 from the eyes; back 0 to -0.6, now 0.67. Commit af8d8128 on `claude/project-thread-jiyk5g`, not in the shared place yet.
+- **Left as it is:** a fern 0.05 from the eyes in one log on Bigfoot's map (Hide38), and the hay man's pole at 0.10, which is behind the hider and outside how far they can turn.
+- **Untested:** the two corrections are measured, not looked at in a picture or played. Hiding places were played only on El Silbón's map; phones only simulated; no controller, no two real people.
