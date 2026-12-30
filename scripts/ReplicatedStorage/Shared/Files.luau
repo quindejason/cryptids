@@ -48,13 +48,13 @@ Files.ElSilbon = {
 	Lore = "He killed his father. For that he was whipped, cursed, and made to carry the bones for ever: his father's, and those of everybody he has taken since. The sack never gets empty.",
 	Abilities = {
 		Count = "He stops and counts his bones. You get a moment to freeze. Then whoever moves is marked, and he sees them through every wall.",
-		["Chilling Whistle"] = "A cold whistle. Whoever is close and in the open is slow for a moment. A wall between you stops it.",
+		["Chilling Whistle"] = "A cold whistle, straight ahead of him. It reaches far, but it is narrow. Whoever it meets is slow for a moment. Step aside, or get behind a wall.",
 	},
 	Passive = "He whistles seven notes, the same tune, all night.",
 	Unique = "The tallest of them all. He has to bend down to look into a window.",
 	Live = {
 		"Stand still while he counts. A faint whistle means he is close.",
-		"A wall between you stops the cold whistle.",
+		"His cold whistle only goes straight ahead. Step aside, or get behind a wall.",
 	},
 	Goal = {
 		"Carry his father's bones from the doorsteps to a grave, or ring a chime and give him back a note. In any order.",

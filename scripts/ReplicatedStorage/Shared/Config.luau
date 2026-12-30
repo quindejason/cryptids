@@ -341,6 +341,14 @@ Config.Charms = {
 	},
 }
 
+-- El Silbón's cold: from is where he whistled, ahead the flat way he looked. Returns how far along that line a place is, and whether it lies in the cold's way
+function Config.chill(from, ahead, at)
+	local A, off = Config.Cryptids.ElSilbon.Second, (at - from) * Vector3.new(1, 0, 1)
+	local along = off:Dot(ahead)
+	local wide = A.Wide[1] + (A.Wide[2] - A.Wide[1]) * math.clamp(along / A.Range, 0, 1)
+	return along, along > 0 and along <= A.Range and (off - ahead * along).Magnitude <= wide
+end
+
 function Config.charm(id) -- what tonight's monster can't stand, nil as long as that is off
 	return Config.Charms.On > 0 and Config.Charms[id or ""] or nil
 end
@@ -653,9 +661,12 @@ Config.Cryptids.ElSilbon = {
 	Ability = { Name = "Count", Cooldown = 13, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. Whoever moves while you count is marked, through every wall. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
+	-- Range: how far the cold runs, straight ahead of him. Wide: how far to either side of that line it reaches, right in front of him and at the end of it (Config.chill).
+	-- Brady, 30 Dec 2026, 01:55 ET: "Increase the range of el silbon slow ability but make it less wide ... a skinner area but longer range so they have to aim it but its not better to js attack".
+	-- Until then it ran 38 studs all around him. Somebody who sprints straight away is reached from 47 studs, somebody who runs across at 30 studs has moved 10 when it gets there: he has to aim ahead of them.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
-		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 70, Wide = { 3, 6 }, Wave = 60, Slow = 3, Stand = 0.3,
+		Tip = "A cold whistle, far and narrow. Aim it: whoever it reaches is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",

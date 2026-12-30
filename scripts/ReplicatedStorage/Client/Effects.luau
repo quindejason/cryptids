@@ -853,8 +853,8 @@ function On.Second(monster, id)
 		cast[monster] = Sounds.at("SilbonLoud", rootOf(monster), 1.2, 140, 0.6)
 	end
 end
-function On.Chill(monster, from)
-	Chill.out(monster, from)
+function On.Chill(monster, from, ahead)
+	Chill.out(monster, from, ahead)
 	shakeFrom(from, 45, 0.35)
 end
 On.Breath = Breath.out
