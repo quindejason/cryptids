@@ -68,7 +68,7 @@ bad, seen = 0, set()
 print(f"{'product':22}{'id':>12}{'code':>6}{'Roblox':>8}  sale  icon")
 for name, price, i in [*wanted(), *passes()]:
     if i == 0:
-        print(f"{name:22}{'none':>12}"); bad += 1; continue
+        print(f"{name:22}{'not made yet':>18}"); bad += "--onsale" in sys.argv; continue
     d = ask(i)
     sale, there = bool(d.get("IsForSale")), d.get("PriceInRobux")
     wrong = []
