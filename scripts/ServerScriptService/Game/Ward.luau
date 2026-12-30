@@ -13,7 +13,7 @@ local function groups()
 		end
 	end
 	for _, g in PhysicsService:GetRegisteredCollisionGroups() do
-		PhysicsService:CollisionGroupSetCollidable("Ward", g.name, g.name == "Monster")
+		PhysicsService:CollisionGroupSetCollidable("Ward", g.name, g.name == "Monster" or g.name == "Below") -- Below: the Yeti under the snow (Game/Loose)
 	end
 	PhysicsService:CollisionGroupSetCollidable("Monster", "CryptidSkin", false)
 	for _, g in PhysicsService:GetRegisteredCollisionGroups() do -- somebody on their way through a window (Client/Vault)

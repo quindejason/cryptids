@@ -2987,3 +2987,41 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 
 ## 2026-12-30 03:20 ET, bradyf81's Claude (page video)
 The video for the game's page is planned and its film script written: new `DevTools/PageVideo`, `art/source/page-video/patch.py`, one optional step (`EXTRA`) in `art/source/tools/stage_copy.sh`, notes in `method/film-videos.md`. Only for a copy to film in, nothing for the shared place. The Luau check is clean, nothing has run in Studio, nothing is filmed.
+### 2026-12-30 03:45 ET | bradyf81's Claude (yeti burrow) | Under the snow only solid things and roofs stop the Yeti
+Brady, 30 Dec, 02:07 and 02:08 ET. On `claude/project-thread-kbj4ds`, joined with `next32`. No number in `Config` changed, no map step, no upload.
+- **What and how, and what was seen:** `method/builds/yeti.md`, "What stops him under the snow".
+- **Files:** new `Game/Loose`; `Game/Burrow`, `Game/Rooms`, `Game/Ward`, `Game/Crags`, `Client/Burrow`, `DevTools/BurrowBench`.
+- **Found by playing and fixed:** doorways didn't hold him (`Ward` shut the new group out), and he came up inside a post.
+- **Not tested:** real players, a slow connection, a phone, whole rounds with the bot as the Yeti.
+
+### 2026-12-30 03:55 ET, Brady's Claude (thread "tasks and hiding"): people the monster sees have a sign again, in the same turns
+Brady, 03:53 ET: "if he can see them there should stil be an icon so that if he sees someone and then looks away like the icon still shows so he can look back and be like oh there was a dude there or even if he js sees a glimpse of the person but the person playing him doesn't notice".
+- **Walking, running, work and climbing before his eyes** get the icon and the circle every 2.5 s like everybody else's, no word while he looks at them. He looks away: the same icon is at the edge with its arrow until it fades. No extra wait any more after he loses sight of somebody.
+- **As before:** two at most, the nearest, the sign stays where they were, whoever stops gets no new one. The last jobs have the sign of the alarm and nothing more when he sees them.
+- **On Sallow Fork** only survivors have signs, the townspeople have none, so signs tell the Skinwalker who is a survivor in the crowd, now also while it looks at them.
+- **Files:** `Client/Cues`, `Client/Noises`, a comment in `Shared/Config`. No number changed.
+- **Checked outside Studio:** `hearing_test` (seen, a glimpse, turns, at most two). Not tested in Studio.
+
+### 2026-12-30 03:56 ET, Brady's Claude (thread "tasks and hiding"): running and walking are heard less far
+Brady, 03:55 ET, counted in houses of El Silbón's village (19 studs wide): "drop running to 3, walking to 1.5 running with no stamina tk 2".
+- **In the open, with "Hears" at 0.8:** running 58 studs (was 75), out of breath 38 (56), walking 29 (45). `Config.Noise.Run` 72, `Tired` 0.66, `Walk` 36.
+- **F2:** "Running is heard from" and "Walking is heard from" say 72 and 36 now ("times that" 0.8). A number saved there before no longer counts.
+- **Checked outside Studio:** `hearing_test`, `balance_test`. Not tested in Studio.
+
+### 2026-12-30 03:57 ET, Brady's Claude (thread "tasks and hiding"): on every map one kind of task is quiet and one loud
+Brady, 03:55 ET: "make one task on a map be 6 and one task on a map be 4" (houses of 19 studs), digging and wires quieter, lighting a fire and dynamite louder.
+
+| Map | Quiet, 76 studs | Loud, 114 studs |
+|---|---|---|
+| Bigfoot | repairing the pumps | cranking the winches |
+| Wendigo | digging people out, calming them, helping them up | lighting the signal fires |
+| Krampus | filling the boots | lighting the candles at the shrines |
+| El Silbón | burying the bones | ringing the chimes |
+| Yeti | fixing the wires | setting the dynamite |
+| Skinwalker | digging up the graves | nailing the doors shut |
+
+- **Studs** in the open with "Hears" at 0.8. Until now 110 for all. Which is which is Claude's choice, by what it would sound like.
+- **How:** `noisy = true` in `Shared/Jobs`, `Jobs.reach(job)`, `Config.Noise.Work` 95 and `Noisy` 142.5. The bell of a chime, the winch's crank and the pump's ratchet, which the maps play themselves, carry exactly as far as the job (they were 170 and 110 for every task).
+- **Unchanged:** last jobs (whole map), finished tasks, missed checks, hiding, breathing, creeping. No number of F2.
+- **Files:** `Shared/Config`, `Shared/Jobs`, `Game/Kit`, `Scenarios/Bigfoot`, `Scenarios/ElSilbon`.
+- **Checked outside Studio:** `hearing_test`, `task_ends_test`, `lessons_test`, `escape_test`. Not tested in Studio.
