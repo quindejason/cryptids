@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local studio = RunService:IsStudio()
 local Config = require(ReplicatedStorage.Shared.Config)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Arena = require(script.Parent.Arena)
@@ -235,6 +236,9 @@ function bot(h) -- another one, somewhere else
 		task.spawn(w.Prey.run, h.bot, h.kit, h.me, o)
 	else
 		task.spawn(w.Stalker.run, h.bot, h.kit, h.me, o)
+	end
+	if studio and Game:GetAttribute("HuntSelf") then -- tests: the player's body is played by the other mind, two bots against each other
+		task.spawn((h.side == "Cryptid" and w.Stalker or w.Prey).run, h.me, h.kit, h.bot, o)
 	end
 end
 

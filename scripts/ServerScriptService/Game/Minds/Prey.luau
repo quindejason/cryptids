@@ -18,6 +18,7 @@ local Senses = require(script.Parent.Senses)
 local Prey = {}
 local FLAT, EYE = Vector3.new(1, 0, 1), Vector3.new(0, 1.5, 0)
 local rng = Random.new()
+local studio = RunService:IsStudio() -- there a test can read what it is up to
 
 local function flat(a, b)
 	return ((a - b) * FLAT).Magnitude
@@ -40,6 +41,9 @@ function Prey.run(a, kit, c, o)
 		if mood ~= name then
 			mood, since, plan, goal = name, now, nil, nil
 			a.mood = name
+			if studio then
+				a.char:SetAttribute("Mood", name)
+			end
 			if name ~= "sneak" and a.crouch then
 				a.wantLow = false
 				Actors.crouch(a, false)

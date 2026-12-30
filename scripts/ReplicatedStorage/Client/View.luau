@@ -11,6 +11,7 @@ View.player = Players.LocalPlayer
 -- What every module reads: a copy of the state of the round, or of one's own hunt while one waits (Client/Worlds). View.Round is always the round's
 View.Round = ReplicatedStorage:WaitForChild("State")
 View.State = Instance.new("Configuration")
+View.State.Name, View.State.Parent = "Followed", ReplicatedStorage
 do
 	local from, link
 	function View.follow(state)

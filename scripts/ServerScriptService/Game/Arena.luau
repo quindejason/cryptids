@@ -126,6 +126,7 @@ local function ground(at, by)
 			local a = lo + V3(x * step, 0, z * step)
 			local region = Region3.new(a, a + V3(step, 64, step))
 			local got = terrain:ReadVoxelChannels(region, 4, names)
+			got.Size = nil -- it comes along when read, and is refused when written
 			terrain:WriteVoxelChannels(Region3.new(a + by, a + V3(step, 64, step) + by), 4, got)
 			breathe()
 		end

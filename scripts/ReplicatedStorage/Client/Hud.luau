@@ -697,6 +697,7 @@ function Hud.step(dt)
 
 	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
 	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
+	showCase = showCase and not View.apart -- a hunt while one waits has neither tasks to count nor a clock (Client/HuntUi)
 	case.Visible, clock.Visible = showCase, showCase and (phase == "HeadStart" or phase == "Hunt") and not (View.warnTop and View.warnTop < clock.AbsolutePosition.Y + 34 * clock.UIScale.Scale)
 	local bar = GuiService.TopbarInset -- what is free of Roblox's top row. If something of theirs stands at the right end one day, all of this goes below it
 	case.Position = UDim2.new(1, -26, 0, bar.Width > 0 and bar.Max.X < workspace.CurrentCamera.ViewportSize.X - 110 and bar.Max.Y + 6 or 18)

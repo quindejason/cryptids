@@ -1,7 +1,7 @@
 --[[ "Hunt while you wait" on the screen (Brady, 30 Dec 2026; plan/BOT-HUNT.md). Few words, big pictures:
        the button      in the hall and while watching a round
        the card        monster or survivor, and which monster. Opens by itself once for somebody who has never played and can't get in right away
-       in the hunt     one line at the top: what one has done, and when the next real round comes. H (or the line itself) opens the card again
+       in the hunt     one line at the top: what one has done, and when the next real round comes. N (or the line itself) opens the card again
      The first hunts say what to do, one line at a time, and each line goes as soon as it was done. ]]
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,10 +41,10 @@ end
 local start = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -132), UDim2.fromOffset(330, 58), 0.8)
 local go = View.make("TextButton", { Name = "Go", Text = "", Size = UDim2.fromScale(1, 1), AutoButtonColor = true, BackgroundColor3 = Color3.fromRGB(126, 28, 22), BackgroundTransparency = 0.08 }, start)
 plate(go)
-View.icon(go, "Claws", 40, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0) }).Visible = View.Art.Cells.Claws ~= nil
-View.say(go, 27, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -60, 1, 0), TextWrapped = false, Text = "Hunt while you wait" })
+View.image(go, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(36, 36) })
+View.say(go, 27, { Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -96, 1, 0), TextWrapped = false, Text = "Hunt while you wait" })
 local goCap, setGoKey = View.key(go, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0) })
-setGoKey(Enum.KeyCode.H)
+setGoKey(Enum.KeyCode.N)
 
 ---------------------------------------------------------------- the card
 local card = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(620, 372), 0.55)
@@ -67,7 +67,9 @@ end
 for i, o in { { "Cryptid", "Be the monster", "Claws" }, { "Survivor", "Be a survivor", "Run" } } do
 	local b = View.make("TextButton", { Name = o[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(i == 1 and 26 or 318, 90), Size = UDim2.fromOffset(276, 96), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9 }, sheet)
 	local stroke = plate(b)
-	if View.Art.Cells[o[3]] then
+	if o[3] == "Claws" then
+		View.image(b, View.Art.Claws, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 18, 0.5, 0), Size = UDim2.fromOffset(56, 56) })
+	else
 		View.icon(b, o[3], 62, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) })
 	end
 	View.say(b, 25, { Position = UDim2.fromOffset(74, 0), Size = UDim2.new(1, -82, 1, 0), Text = o[2], TextWrapped = true })
@@ -105,7 +107,7 @@ plate(strip)
 local score = View.say(strip, 19, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 130, 1, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 local clock = View.say(strip, 18, { Position = UDim2.fromOffset(140, 0), Size = UDim2.new(1, -186, 1, 0), Text = "", TextWrapped = false, TextTransparency = 0.15 })
 local barCap, setBarKey = View.key(strip, 24, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
-setBarKey(Enum.KeyCode.H)
+setBarKey(Enum.KeyCode.N)
 local news = View.loud(gui, 40, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0), Size = UDim2.fromOffset(700, 60), Text = "", TextTransparency = 1 })
 local tip = View.loud(gui, 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.new(0.9, 0, 0, 40), Text = "" })
 
@@ -148,7 +150,7 @@ end)
 
 local keys = View.make("InputContext", { Name = "HuntKeys", Priority = 900 }, gui)
 local key = View.make("InputAction", { Name = "Hunt" }, keys)
-View.make("InputBinding", { KeyCode = Enum.KeyCode.H }, key)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.N }, key)
 View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadDown }, key)
 key.Pressed:Connect(function()
 	if (start.Visible or bar.Visible) and not UserInputService:GetFocusedTextBox() then
@@ -239,7 +241,7 @@ local function teach()
 	return text and string.gsub(text, "{([%w%.]+)}", named) or ""
 end
 
-local dark = 0
+local dark, wasInside = 0, false
 function HuntUi.step(dt)
 	local now = os.clock()
 	local phase, round = View.phase(), View.Round:GetAttribute("Phase")
@@ -247,6 +249,10 @@ function HuntUi.step(dt)
 	local inside = View.apart == true
 	local watching = not inside and (round == "Hunt" or round == "HeadStart") and (View.role() == nil or View.alive() == false or View.out())
 	local lobby = not inside and (round == "Waiting" or round == "Countdown" or watching)
+	if inside and not wasInside then
+		show(false)
+	end
+	wasInside = inside
 	local soon = left ~= nil and left < H.Least
 	local firstTime = View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	start.Visible = lobby and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true

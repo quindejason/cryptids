@@ -17,6 +17,7 @@ local Senses = require(script.Parent.Senses)
 local Stalker = {}
 local FLAT = Vector3.new(1, 0, 1)
 local rng = Random.new()
+local studio = RunService:IsStudio() -- there a test can read what it is up to
 local function flat(a, b)
 	return ((a - b) * FLAT).Magnitude
 end
@@ -39,6 +40,9 @@ function Stalker.run(a, kit, s, o)
 		if mood ~= name then
 			mood, since, goal, spots = name, now, nil, nil
 			a.mood = name
+			if studio then
+				a.char:SetAttribute("Mood", name)
+			end
 		end
 	end
 	local function floor(at)
