@@ -274,7 +274,6 @@ local function field(source, map, at)
 		c.Parent = scenery
 		breathe()
 	end
-	stand(thing(source, "Field", "Scarecrow"), CORN.x0 + 6, -CORN.z - 9, 70) -- beside the way he takes: before, he walked through it
 	stand(thing(source, "RanchYard", "WindPump"), 74, -78, 30)
 	stand(thing(source, "RanchYard", "RainTree"), 20, -106, 0)
 	stand(thing(source, "RanchYard", "RainTree"), 104, 34, 130, 1.15)
