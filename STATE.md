@@ -77,7 +77,7 @@
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |
 | Eyes that shine back | **Taken out** of the hunt. `Client/Glint` is still there, because the roll uses it. |
 | Bots | In Studio, and on a live server when a developer asks for them, so one person can try a whole round |
-| Dev menu | **New since 25 Dec.** F2, for the admin rank of Zesty Bacon Studios. `method/DEV-MENU.md` |
+| Dev menu | F2 (phone: DEV), for the admin rank of Zesty Bacon Studios. `method/DEV-MENU.md`. **30 Dec, branch `claude/project-thread-yw78w0`, not live yet:** page Balance changes speeds and abilities for the whole game without publishing. Before every publish after that: leave those numbers in `Shared/Config` alone, or Brady's saved ones are dropped |
 | Tools for whoever works in Studio | **New.** `ServerStorage.DevTools.Preview`: look at any moment of a film while editing, export scripts, and more |
 
 `GAME_GUIDE.md` says how each part works and what every script is for.

@@ -2808,3 +2808,13 @@ Brady, 29 Dec, 22:28 ET: "the cards still have low quality videos like why does 
 - **Looked at on Roblox's dashboard** (View Events, version 744, five people): everything arrives except the funnel "Monster's round". Its monster hit and caught three, and not one of its steps came in. The apostrophe is the only thing that sets it apart. That is my reading, Roblox's page says nothing about it.
 - **Changed:** it is called "Monster round" (`Game/Tally`, `plan/NUMBERS.md`). `tools/tally_test.py` checks that every name has only letters, digits and spaces.
 - **Not seen yet:** `LeftAt` and `TakenOut` live, because nobody had left or been taken out.
+
+### 2026-12-30 00:27 ET | bradyf81's Claude (monster speeds) | F2 > Balance changes speeds and abilities for the whole game, without publishing
+Brady, 30 Dec, 00:08 ET: *"add to the dev menu a way to modify mosnter base speeds and theri ability speeds for the entire game without needing to publisha neew version every time"*. 00:10 ET: Brady sets the speeds personally, Claude leaves them as they are. On `claude/project-thread-yw78w0`, made from the live version 749 (`a80153d0`). **No number of the game is changed.**
+- **How it is used and how it works:** `method/DEV-MENU.md`, "Balance". Try on this server, "Use in the whole game" with two presses, Changed takes it back. All running servers within seconds, new ones when they start.
+- **Safe:** only the admin rank, asked again on the server; limits for every number; if the store is down the game plays as published; a test copy never touches the real numbers.
+- **Files:** `Shared/Balance`, `Client/Dev`, `Game/Dev`, `Game/Tally`, new `Game/Everywhere`, `tools/balance_test.py`.
+- **Seen in Studio (Krampus's map, 3 bots):** every page of Balance opens, at PC size and with the phone's buttons; - and +, slider, saving with two presses, Changed. Krampus's real speed followed at once: 16.4 tried = 15.99 with three survivors, 18 = 17.55, 25 = 18.5 (the limit), back = 15.80. No script errors. **Fixed on the way:** the page stopped at Bigfoot's `Creep = false`, which is no number.
+- **Outside Studio:** `tools/balance_test.py` 274 passed (several make-believe servers, lost messages, store down), `tools/tally_test.py` 286 passed.
+- **Not seen:** the real store and a second real server (can't be done in Studio), a real phone, typing on a real keyboard (the box took a number that was put in by script).
+- **Older than this:** on the page Next round, START IT NOW stands a little over the lower edge of the panel. Not touched.

@@ -79,6 +79,7 @@ for _, o in A.Balance.List do for _, id in o.own and A.Config.Order or { "" } do
 end end
 for _, w in { { "Gust", "Wendigo" }, { "HungerAdd", "Wendigo" }, { "BurrowSpeed", "Yeti" }, { "LungeFar", "Double" }, { "ChainSpeed", "Krampus" }, { "WhistlePace", "ElSilbon" }, { "SlamSpeed", "Bigfoot" }, { "SecondCooldown", "Bigfoot" } } do ok(A.Balance.published(w[1], w[2]) ~= nil, w[1] .. " is there") end
 ok(A.Balance.published("Gust", "Yeti") == nil and A.Balance.published("WhistleSlow", "Yeti") == nil, "only who has it")
+ok(A.Balance.published("BurrowCreep", "Bigfoot") == nil and A.Balance.published("BurrowCreep", "Yeti") ~= nil, "Creep = false is no number")
 
 A.Balance.set("Speed", "Wendigo", 15.8) ok(A.speed("Wendigo") == 15.8 and B.speed("Wendigo") == W, "a try stays on its server")
 ok(A.Balance.tried() and not B.Balance.tried(), "and is known as one")

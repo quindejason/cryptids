@@ -128,7 +128,7 @@ for _, o in Balance.List do
 			continue
 		end
 		local t, k = place(o, monster)
-		if t and t[k] ~= nil then
+		if t and type(t[k]) == "number" then -- (false: this monster goes without it, such as Creep of Bigfoot)
 			local key = keyOf(o, monster)
 			built[key], names[key] = t[k], { o, monster }
 		end
