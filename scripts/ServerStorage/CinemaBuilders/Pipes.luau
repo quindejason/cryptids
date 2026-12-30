@@ -185,6 +185,7 @@ return function(map, dry)
 				local cf, lo, hi = f.drawn[1], f.drawn[2], f.drawn[3]
 				local up = cf.Position.Y + hi.Y
 				local from = f.drawn[4] and cf.Position.Y + lo.Y or f.front.Y -- where they would stand: only as far down as it is drawn
+				lo = Vector3.new(lo.X, lo.Y, math.max(lo.Z, hi.Z - 0.8)) -- only where a body first comes to it: along a railing it would close the window beside it
 				local mid = cf * ((lo + hi) / 2)
 				if up - from > 0.6 then
 					local size = (hi - lo):Max(Vector3.one * 0.4)
