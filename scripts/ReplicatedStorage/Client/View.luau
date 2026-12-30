@@ -90,6 +90,13 @@ function View.smoked()
 	return c and math.clamp(((c:GetAttribute("Smoked") or 0) - workspace:GetServerTimeNow()) / 1.2, 0, 1) or 0
 end
 
+-- Is this one shown to me through walls right now (SeenUntil: the count, the list, a light)? One question for the outline, the sign at the edge and the number he reads while he counts, so that they
+-- always agree (Brady, 30 Dec 2026: "sometimes it says one marked when counting but no one is marked"). Not somebody in a hiding place it doesn't know of: there is nothing to be seen there
+function View.marked(a)
+	return a:GetAttribute("Alive") == true and (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and not a:GetAttribute("Rest")
+		and not (a:GetAttribute("Hiding") and not a:GetAttribute("Shown")) and View.smoked() < 0.3
+end
+
 function View.alive()
 	local c = View.player.Character
 	return c ~= nil and c:GetAttribute("Alive") == true

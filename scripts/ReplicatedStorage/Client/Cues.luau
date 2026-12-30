@@ -157,7 +157,7 @@ local function moment(char, id)
 		end
 		local n = 0
 		for _, s in View.actors("Survivor") do
-			n += s:GetAttribute("Alive") and (s:GetAttribute("SeenUntil") or 0) > t and 1 or 0
+			n += View.marked(s) and 1 or 0
 		end
 		if View.touch() then -- to stop there is the button
 			return "Ability", n > 0 and n .. " marked" or "Whoever moves now is marked", nil, math.clamp((to - t) / math.max(0.1, to - from), 0, 1), n > 0, true
@@ -372,7 +372,7 @@ local marked = setmetatable({}, { __mode = "k" })
 local function stepMarked(char)
 	local t = workspace:GetServerTimeNow()
 	for _, s in View.actors("Survivor") do
-		local til = s:GetAttribute("SeenUntil") or 0
+		local til = View.marked(s) and s:GetAttribute("SeenUntil") or 0
 		local root = s:FindFirstChild("HumanoidRootPart")
 		if not root or til == marked[s] then
 			continue
@@ -571,6 +571,7 @@ local function stack(dir, size)
 	end
 end
 
+local FARSEEN = 70
 local said, order = {}, {} -- the words that stand in the picture already
 local function stepHeard(dt)
 	dt = dt or 1 / 60
@@ -621,7 +622,7 @@ local function stepHeard(dt)
 		local x, y = h.tx + h.dx, h.ty + h.dy
 		h.px, h.py = x, y
 		local show = not full and (h.out ~= "Side" or h.row)
-		if not h.out and (h.seen or h.alarm and h.away < 16) then -- their outline is enough. The alarm: he stands before it
+		if not h.out and (h.seen and h.away < FARSEEN or h.alarm and h.away < 16) then -- their outline is enough, unless it is a few dots far away. The alarm: he stands before it
 			show = false
 		end
 		h.box.Visible = show
