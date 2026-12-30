@@ -2984,3 +2984,21 @@ Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to
 - **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
 - **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
 **Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
+
+## 2026-12-30 03:05 ET, bradyf81's Claude (cover): tall and wide cover on four more maps, every piece tried for climbing
+Brady, 02:22 ET: "most maps need more tall and wide cover as a general matter to crouch beind and hide"; 02:27 ET: check "if they are vaultable if they are meant to and not vaultable if they are not meant to".
+- **Worked out piece by piece** (`CinemaBuilders/SightList`): Krampus 9303c5ba, Skinwalker fd34f230, Wendigo 471444a4, Yeti c469e2b6. "Before" is each map with none of this cover, "after" with it; computed, not real players, and measured from the monster's camera, not its eyes:
+
+| Map | Lost within 3 s, of 100 runs | Again within 3 s more | Tall / low | Vault test |
+|---|---|---|---|---|
+| El Silbón | 44 > 63 | 38 > 59 | 54 / 30 | 53 of 53 (31 are reeds, maize, washing) |
+| Krampus | 64 > 83 | 58 > 81 | 48 / 12 | 60 of 60 |
+| Skinwalker | 26 > 66 | 18 > 63 | 62 / 29 | 63 of 63 (28 are corn) |
+| Wendigo | 47 > 69 | 38 > 64 | 50 / 14 | 64 of 64 |
+| Yeti | 65 > 83 | 60 > 80 | 19 / 6 | 25 of 25 |
+| Bigfoot, DRAFT, not built in | 46 > 74 | 36 > 69 | 58 / 20 | 32 of 33 (45 are bushes) |
+
+- **Fixed on the way:** young trees could be climbed through the hip-high trunk (it reaches up into the branches now), rows on slopes or half sunk in the snow worked from one side only, notches in rock pairs, bee houses and rock pairs that held somebody.
+- **New tool:** `DevTools/CoverVault`, the vault test. Both checks ran on the final lists, in Edit, in test copies.
+- **Not tried by this thread:** a Play on these four maps, a phone's frame rate (the Skinwalker's map has 644 parts of cover), the Wendigo's small map, the Yeti's burrow between the new pieces.
+- **Bigfoot:** the draft list is in `method/builds/sight-breaks.md`. Until it is in `SightList`, don't run `SightBreaks` on his map: it would search anew.
