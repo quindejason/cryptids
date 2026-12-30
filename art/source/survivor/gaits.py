@@ -92,13 +92,13 @@ Walk.update({
 # sneaking. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root. The drawn hips stay .46 above it, or the legs fold up completely and
 # it looks like a heap on the ground (Brady, 30 Dec 2026: "it looks dumb when ppl r crouching"). Hips behind the feet, a flat back leaning over them, eyes ahead, elbows in, short steps, level head
 CROUCH = 1.16
-Creep = dict(long=1, loop=True, low=CROUCH, **legs(.50, 9, -1.04, .80, .56, (6, -30), [(.25, .52, .32, -28, .02), (.55, -.24, .36, -14, .05), (.82, -.92, .20, 6, .02)]))
+Creep = dict(long=1, loop=True, low=CROUCH, **legs(.50, 9, -1.12, 1.00, .54, (6, -30), [(.25, .52, .32, -28, .02), (.55, -.24, .36, -14, .05), (.82, -1.02, .20, 6, .02)]))
 Creep.update({
     "hips": add(wave((0, .46, .42), (0, .025, 0), .30, 2), wave((0, 0, 0), (-.08, 0, 0), .30)),
     "turn": add(wave((-23, 0, 0), (0, -6, 0), .98), wave((0, 0, 0), (0, 0, -2.5), .15)),
     "chest": add(wave((-24, 0, 0), (0, 9, 0), .02), wave((0, 0, 0), (-1, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, 2), .18)),
     "head": add(wave((-3, 0, 0), (0, 1.5, 0), .05), wave((0, 0, 0), (-.8, 0, 0), .18, 2)),
-    "larm": add(wave((20, 30, 4), (-11, -4, .5), .02)), "rarm": add(wave((20, 30, 4), (11, 4, -.5), .02)),
+    "larm": add(wave((26, 8, 0), (-11, -2, .5), .02)), "rarm": add(wave((26, 8, 0), (11, 2, -.5), .02)),
     "lelbow": add(wave((66,), (-7,), .08)), "relbow": add(wave((66,), (7,), .08)),
     "lknee": [(0, 6)], "rknee": [(0, 6)],
 })

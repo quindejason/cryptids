@@ -3082,3 +3082,11 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
 - **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
 - **Next:** `plan/HANDOFF-BOTS.md`, part 5.
+
+### 2026-12-30 14:40 ET | bradyf81's Claude (crouch) | branch `crouch`: a crouch that reads as sneaking, and nobody is low and fast at once
+- **Why:** Brady, 30 Dec, 14:03 and 14:04 ET: "the crouch animation needs to be fixed", "i mean the position", "it looks dumb when ppl r crouching"; 14:06: "this guy looked like he was crouching and moving so fast".
+- **What was wrong:** hips almost on the ground and both legs folded up completely, so it was a heap; elbows out and arms in front of the chest; ankles that the legs couldn't reach (off by up to 0.36 studs) and heels 0.14 in the ground.
+- **What:** `Creep` (`gaits.py`) and `Low` (`clips.py`) drawn new, `Cinema/Acts/Ways` and `Still` exported. The root is lowered as before (1.16), box and speeds are the same. The head is at 4.2 to 4.3 studs, it was 3.9 to 4.1.
+- **Low and fast:** the bursts of speed (hurt +8, rescued +6, `a.mods`) were added to the crouching speed too: 14.5 studs a second while low. Now a burst gets them up once, and whoever crouches again meanwhile creeps at 6.5. `Game/Actors`, the loop over `a.mods`.
+- **Tested in Studio** on flat ground without a map, four figures, old beside new, the real `Game/Actors` and `Client/Gait`: creeping 6.5; sprint gets them up within 0.25 s; crouching out of a sprint 6.5 after 0.15 s; hurt while crouching: up, 18.5; crouching again in the burst: 6.5. **Outside Studio** (`survivor/test`, works again with today's `Gait`; new scenes `low`, `lowstairs`, `lowslope`): no sliding feet and none in the ground on the flat, four body types.
+- **Not tested:** the last change (steps 3.9 studs a stride instead of 3.3, so they don't patter) only outside Studio; a whole round, real players, the lamp in the hand on a map, own first person view. Stairs: a leg can miss its step by up to 0.24 studs, before it was 0.54.

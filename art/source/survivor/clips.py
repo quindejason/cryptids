@@ -83,7 +83,7 @@ Low = dict(long=3.6, loop=True, low=CROUCH, **{
     "lfoot": [(0, (-.56, 0, -.46))], "lsole": [(0, (0, 10, 0))], "rfoot": [(0, (.54, .10, .52))], "rsole": [(0, (-20, -10, 0))], "lknee": [(0, 8)], "rknee": [(0, 8)],
     "hips": loop(3.6, wave((.02, .36, .48), (.025, 0, .015), .1), wave((0, 0, 0), (0, .014, 0), .35, 2)), "turn": loop(3.6, wave((-23, -5, 0), (0, 1.5, .5), .1)),
     "chest": loop(3.6, wave((-22, 4, 0), (0, 2, -.5), .18), wave((0, 0, 0), (1.4, 0, 0), .35, 2)), "head": loop(3.6, wave((-2, 0, 0), (0, 9, .8), .3)),
-    "larm": loop(3.6, wave((21, 32, 4), (1.5, 1, .5), .3)), "lelbow": loop(3.6, wave((70,), (2.5,), .4)), "rarm": loop(3.6, wave((16, 28, 4), (1.5, 1, .5), .8)), "relbow": loop(3.6, wave((62,), (2.5,), .85))})
+    "larm": loop(3.6, wave((30, 10, 0), (1.5, 1, .5), .3)), "lelbow": loop(3.6, wave((70,), (2.5,), .4)), "rarm": loop(3.6, wave((22, 6, 0), (1.5, 1, .5), .8)), "relbow": loop(3.6, wave((58,), (2.5,), .85))})
 # a hand on the wound, the weight on the good leg
 HurtIdle = dict(long=2.2, loop=True, **{
     "lfoot": [(0, (-.60, .05, -.26))], "lsole": [(0, (-12, 18, 0))], "rfoot": [(0, (.46, 0, .14))], "rsole": [(0, (0, -12, 0))], "lknee": [(0, 6)], "rknee": [(0, 10)],

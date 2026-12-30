@@ -4,6 +4,8 @@
 
 ## Read this first
 
+**Crouch (branch `crouch`, on top of `hunt`, not live):** new pose and sneaking walk, and no more low and fast. Ready to be merged into the next version; what was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
+
 **Bots: the hunt while you wait (branch `hunt`, not live) and bots that fill real rounds (next).** Everything a new Claude needs: [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md).
 
 **Live: version 779, since 30 Dec 2026, 12:55 ET (version list: `published: true`). Scripts `65bbc242`, `main` has them. Way back: 759.** Servers already running keep the old version until they empty. The shared window is free again. Before it: **version 759 was live since 30 Dec, between 01:27 and 01:45 ET. Scripts: `dd6f03f8`, `main` has them too. All six monsters are in the draw.** What comes next and how to install a change: "CARRY ON HERE" in [`method/builds/step-three.md`](method/builds/step-three.md).
