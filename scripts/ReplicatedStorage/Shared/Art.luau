@@ -89,9 +89,9 @@ Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
 for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
--- At the lobby's menu entries (art/ui/icons_menu.png, drawn by icons_menu.py): the shop, the case files, the settings
-for i, name in { "Tag", "Folder", "Gear" } do
-	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://72259399580921"
+-- At the lobby's menu entries (art/ui/icons_menu.png, drawn by icons_menu.py): the shop, the case files, the settings, the invitation
+for i, name in { "Tag", "Folder", "Gear", "People" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://135862002569558"
 end
 -- How loud: the two sliders (art/ui/icons_volume.png)
 for i, name in { "Sound", "Music" } do
