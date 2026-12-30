@@ -3002,3 +3002,18 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 - **`Config.Noise.Hide` 36** (was 40). With a sprint of 19 a decent player, chased from 30 studs, gets 38 studs or more away from all six, also with seven survivors, so the chance to hide unheard stays what it was. The sprint in Config stays 19.5: 19 is Brady's saved number.
 - **F2:** a "Going into hiding is heard from" saved before this no longer counts.
 - **Checked outside Studio:** `hearing_test`, now with a sprint of 19, `balance_test`. Not played.
+## 30 Dec 2026, 02:25 ET: El Silbón's map: doors, windows and gaps (Brady's Claude, "Make monsters easier to lose")
+- **Brady, 02:13 ET:** "make sure none of these props get in the way of a window or door, and that they dont block the player or monster from running between two thigns that look runnable too. Dont just fix teh school btw check all buildings for clutter."
+- **`ClearRooms` is called `ClearSilbon` now,** because the clearing of the other five maps has a file of the same name. It also works on a map where the version of 02:15 has already run.
+- **All 15 buildings gone through, every door and window on both sides** (Widow, Baker, Harpist, Midwife, RanchHand, RadioShop, School, Ferryman, Ranch, FieldHouse, Chapel, CheeseHouse, Caney, Vault, FisherHut). In the way were: two school desks and the school's map (now two desks and the map between the windows, the third desk is out), the ranch hand's table (moved), a table in the chapel (out). What still stands near a barred window is a hiding place or a chest.
+- **Gaps between 0.9 and 3.4 studs, indoors and out, that join two open places: 34, now 11,** and those are corners behind an open door leaf, a sill or 3.4 wide. Moved a little or shut: pews, font, teacher's desks with their chests, trunk, chairs on the stage, jars, baskets, a log stack, oven, sacks, a grave cross, a tomb, two yard walls, trough, canoe.
+- **Six invisible walls out:** the Solid boxes of three stacks at the dance hall and beside it whose pictures were gone. These are LIVE today. Found by: a `Unit` with Solids and nothing drawn (leave out `SightBreaks`, it numbers its own).
+- **Tools:** `tools/chase/openings.py`, `slits.py`. **Checked** in the copy in Edit, with pictures; nobody is shut in anywhere new. **Not played.**
+
+### 2026-12-30 02:26 ET, Brady's Claude (thread "tasks and hiding"): the cold whistle played, and it goes where he looks
+**Played in a copy at 02:19 ET** (his map, PC, bots, no script errors; the scripts of 01e6b818 with hiding at 36): hit at 20, 45 and 65 studs straight ahead, missed at 75, 8 studs to the side and behind him, a wall stops it, a flare ends it. The lines show for the whole whistle and are gone with it. The sign CHILLED fits. Hiding is heard at 33 studs and not at 39. His steps run with 0.7 and 50 studs.
+- **Found:** whoever keeps turning to follow somebody had the cold go out about 8 degrees behind the lines, so leading a runner by the right amount missed (6 of 6 at 30 studs).
+- **Fixed:** while he whistles his screen tells the server where he looks (the same way as Krampus's chain, `Point`), and the cold goes there. The lines follow the camera too.
+- **The lines** lie closer to rough ground (a piece every 2.5 studs instead of 5) and get fainter further away.
+- **Files:** `Game/Chill`, `Game/Round` (Actions.Point), `Client/Chill`.
+- **Not tested:** this fix in Studio, the lines on a phone.
