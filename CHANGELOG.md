@@ -3112,3 +3112,6 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in the shared place, one player in Studio:** the first hunt from the scene to the lobby cards (played by `HuntSelf`, abilities triggered by a script); being taken out of it by a round (told 6 s before, in the lobby at 3 s, then in the draw); a sandbox hunt with a hit, a catch and the next survivor; the F2 button pressed with the mouse; a normal round on El Silbon's map up to the hunt; the signs from the spawn. No script errors. All 263 scripts of ReplicatedStorage and ServerScriptService have the repo's checksum. Config: only `HuntWait` is new. Test attributes removed.
 - **Not tested:** several real players, a real phone, a controller, a real invitation, the other five maps in this version, a picture of the new camera side (Studio was minimized; measured: 3 rows of maize behind her in the run after the change).
 - **Known:** the mind that plays the monster in tests (`Minds/Stalker`) stands still when it has lost somebody. Players never meet it.
+
+## 2026-12-30 14:05 ET | bradyf81's Claude (bot hunt): version 784 is LIVE, `hunt` is in `main`
+- Published by Brady. Brady on the hunt while waiting: "actually pretty fun and works well", but "it js runs into walls sometimes". In work on branch `botwalls`.
