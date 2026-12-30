@@ -493,10 +493,10 @@ end
 
 local function finish(c, w, hit, now)
 	c.swing = nil
-	local near = not hit and not w.S.again and c.near
+	local near = not hit and c.near
 	if near and near.alive and not (near.beingKilled or near.hidden or near.safe or near.aboard) then -- the first hunt (Game/Hunt): beside her and roughly towards her is good enough (Brady, 30 Dec 2026: "super easy")
 		local distance, dot = facing(c, near)
-		hit = distance < 11 and dot > 0.2 and clearView(c, near) and near or nil
+		hit = (distance < 5 or distance < 11 and dot > 0.2) and clearView(c, near) and near or nil -- under 5: she runs at his feet, beside or half behind him
 	end
 	if Combat.showHits then
 		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH + w.S.wide)
