@@ -48,6 +48,8 @@ Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a
 - Being taken out 3 s before a round, and playing that round. Somebody who joins right before a round goes into the round.
 - Leaving while it loads, in the scene and in the hunt; the tutorial cards come after it.
 - Two hunts at once beside a running bot round, the second with a stand-in for its player: 50 s, two bodies each that never got mixed up, one caught and replaced, 60 frames a second, longest pause 27 ms.
+- The notice "A real round is starting. You're in it!" stays up from the call until they are taken out, nothing else in its place.
+- The off switch `Config.HuntWait.Sides = {}`: no scene, no button, the tutorial cards come as before.
 - Studio's small phone (iPhone 7): scene, buttons, marks. The game is landscape only.
 
 **Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
