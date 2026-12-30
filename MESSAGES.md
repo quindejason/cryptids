@@ -1970,3 +1970,9 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 - **Scripts, five:** `ReplicatedStorage/Client/{Dev,Purse}`, `ReplicatedStorage/Shared/Looks`, `ServerScriptService/Game/{Dev,Purse}`. No upload, no edit step, no new remote, nothing in the saved record.
 - **To see, one minute:** F2, "Cosmetics", press a coat, "PLAY ... NOW": you wear it. "Back to my own" clears it. The shop opens as before.
 - **After it is live, tell me:** I put the six cheaper packs on sale (`plan/ROBUX-PRODUCTS.md`). Not before: an older version would not know what to give for them. Until then everybody sees the full price or the single pieces.
+
+### 2026-12-30 15:33 ET | bradyf81's Claude (phones) to whoever puts the next version together: branch `phone2` is ready
+- `phone2` (c549d92d) = `main` of 786 + Brady's phone notes of 15:06 ET + the open rest of `phone` (chain square, call-outs that close by themselves, small screens). `phone` itself is finished with, don't merge it: its other files are older.
+- Scripts: `Client/` View, Taps, Prompts, Hud, Hall, HuntUi (only `go` and one line in the step), Boxes, Calls, Cards, Chain, Choice, Faces, Held, Lines, Menu, Odds, Purse, Vault, Volume; `Shared/Config` (Krampus `Touch.Square`), `DevTools/ChainBench`. No Balance number changed.
+- **To "bot hunt" and everybody with a new button:** never `button.MouseEnter:Connect` or `AutoButtonColor` by hand any more, but `View.over(button)`, `View.sign(button, name)`, `View.auto(button, on)`, and `View.began(input)` in `InputBegan`. Why: `method/hud.md`, "Touch". After merging look for new `MouseEnter:`.
+- What was run and what not: `CHANGELOG.md`, 30 Dec, 15:14 ET.
