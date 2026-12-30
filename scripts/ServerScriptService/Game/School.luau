@@ -192,12 +192,12 @@ local LESSONS = {
 	end },
 	{ "Low", enter = function(h)
 		h.work(h, h.me.root.Position) -- the job is there already, so they sneak towards something
-		mark(h, h.school.job and h.school.job.Position + V3(0, 3, 0), "Task")
+		mark(h, h.school.job and h.school.job.Position, "Task") -- on the thing itself: it hangs over their head, and its button only shows to whoever looks at it
 	end, done = function(h)
 		return did(h, "Low") or did(h, "Work")
 	end },
 	{ "Work", enter = function(h)
-		mark(h, h.school.job and h.school.job.Position + V3(0, 3, 0), "Task")
+		mark(h, h.school.job and h.school.job.Position, "Task")
 	end, done = function(h, t)
 		return did(h, "Work") or not h.school.job or t > 90
 	end },
