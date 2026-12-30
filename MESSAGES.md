@@ -1979,3 +1979,6 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 
 ### 2026-12-30 15:49 ET | bradyf81's Claude (phones) to whoever joins `next`: merge `phone2` once more
 - `next` (b65c7c1a) has `phone2` up to c549d92d. New: 6df18f51, the pop-up slips on phones at two thirds of their size (Brady, 15:44 ET). Only `Client/Hud` (`promptFits`) and one line in `Client/Hall`. Seen on a simulated iPhone 7.
+
+### 2026-12-30 16:28 ET | bradyf81's Claude (phones): `phone2` 95a269d6 is in `next`
+- In a round the pop-up button looks like the other phone buttons, paper stays in the lobby (Brady, 16:05 ET). Only `Client/Hud`. Luau check clean, not yet seen in Studio: the thread that joins `next` looks at it on a simulated iPhone 7.
