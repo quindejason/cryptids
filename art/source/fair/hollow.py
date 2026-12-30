@@ -386,15 +386,11 @@ def School():
     cone(h, 0, 0, top + 4.9, top + 9, 2.0, .7)
     h.s.tube([(0, 0, top + 4.4), (0, 0, top + 4.0), (0, 0, top + 3.2), (0, 0, top + 2.5), (0, 0, top + 2.2)], [.2, .55, .72, .95, 1.15], dye("Paint", (112, 92, 54), .1), 14)
     h.steps((0, -D / 2 - .2, 0), 0, 7, F, 0)
-    for i in range(3):
-        for y in (-5.4, 0, 5.4):
-            x = 9.6 - i * 5.4
-            if (i, y) not in ((0, -5.4), (0, 0), (1, 5.4)):  # seven were a maze for everybody (Brady, 30 Dec 2026)
-                continue
-            h.s.box((1.9, 3.4, .2), (x, y, F + 2.7), h.w.floor, Y(-5)); h.s.box((1.2, 3.4, .2), (x + 2.0, y, F + 1.6), h.w.floor)
-            for e in (-1.4, 1.4):
-                h.s.box((2.9, .2, .2), (x + .8, y + e, F + .15), IRON); h.s.box((.2, .2, 2.6), (x - .3, y + e, F + 1.35), IRON); h.s.box((.2, .2, 1.5), (x + 2, y + e, F + .8), IRON)
-            h.solid((x + .7, y, F + 1.4), (3.4, 3.4, 2.8))
+    for x, y in ((9.6, -5.0), (9.6, 1.9), (3.2, -1.4)):  # seven were a maze for everybody (Brady, 30 Dec 2026): 3 studs free round each now, none before the door or the low window
+        h.s.box((1.9, 3.4, .2), (x, y, F + 2.7), h.w.floor, Y(-5)); h.s.box((1.2, 3.4, .2), (x + 2.0, y, F + 1.6), h.w.floor)
+        for e in (-1.4, 1.4):
+            h.s.box((2.9, .2, .2), (x + .8, y + e, F + .15), IRON); h.s.box((.2, .2, 2.6), (x - .3, y + e, F + 1.35), IRON); h.s.box((.2, .2, 1.5), (x + 2, y + e, F + .8), IRON)
+        h.solid((x + .7, y, F + 1.4), (3.4, 3.4, 2.8))
     h.s.box((.2, 10, 4.4), (-W / 2 + .75, 0, F + 5.6), dye("Paint", (38, 48, 42), .06)); h.s.box((.5, 10.4, .3), (-W / 2 + .9, 0, F + 3.3), h.w.trim)
     h.mark("board", (-W / 2 + .9, 0, F + 5.6), 90, (10, .1, 4.4))
     h.put("Desk", (-9.4, 4.6, F), 90); h.put("Closet", (-W / 2 + 2.3, -D / 2 + 2.8, F), 90); h.put("Chest", (W / 2 - 2, D / 2 - 3, F), -90)
