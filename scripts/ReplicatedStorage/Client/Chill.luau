@@ -105,7 +105,7 @@ local function frozen(s)
 	burst:Emit(36)
 	cloud:Emit(8)
 	Sounds.at("IceCrack", root, 1, 120)
-	local skin = View.make("Highlight", { Adornee = s, FillColor = Color3.fromRGB(150, 206, 255), FillTransparency = 0.45, OutlineColor = Color3.fromRGB(226, 242, 255), OutlineTransparency = 0.35, DepthMode = Enum.HighlightDepthMode.Occluded }, s)
+	local skin = View.make("Highlight", { Adornee = s, FillColor = Color3.fromRGB(150, 206, 255), FillTransparency = 0.68, OutlineColor = Color3.fromRGB(226, 242, 255), OutlineTransparency = 0.35, DepthMode = Enum.HighlightDepthMode.Occluded }, s)
 	Debris:AddItem(burst, 2)
 	return { skin, cloud }
 end
