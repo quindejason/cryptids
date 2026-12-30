@@ -16,7 +16,8 @@ local V3, CF = Vector3.new, CFrame.new
 local FLAT, UP = V3(1, 0, 1), Vector3.yAxis
 local GOAL, SPRINT, ROUND = 3, 19.5, 1.17
 local GRID, FAR = 12, 100
-local EYE, HEAD, CHEST = 7.5, 5, 3
+local HEAD, CHEST = 5, 3
+local EYES = { ElSilbon = 9.8, Wendigo = 9.8, Krampus = 9.3, Yeti = 9.1, Bigfoot = 8.9, Double = 7.6 } -- how high each one's camera floats (legs + 1.5 + Config's Camera.Up), not its eyes: what that looks over hides nobody (30 Dec 2026)
 local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local AIM = 2 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
@@ -116,10 +117,9 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 local FREE = {
 	Exit = { 28, 22 }, Work = { 10, 8 }, Hide = { 8, 6 }, Box = { 8, 6 }, Start = { 11, 8 }, Item = { 2.5, 2 }, Mouth = { 10, 6 }, Film = { 6, 4 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 7, 5 },
 }
-local CLOSER = { -- maps that are full of small things: a little nearer, else nothing finds room. ROOM stays everywhere
-	Wendigo = { Bank = { 19, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
-	Bigfoot = { Bank = { 21, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
-}
+local NEAR_ = { Exit = { 20, 16 }, Work = { 8, 7 }, Hide = { 6.5, 5 }, Box = { 6.5, 5 }, Other = { 5, 4 } } -- Brady, 30 Dec 2026: more to hide behind, near the last tasks too. ROOM stays everywhere
+local CLOSER = { Krampus = NEAR_, Yeti = NEAR_, Double = NEAR_, Wendigo = table.clone(NEAR_), Bigfoot = table.clone(NEAR_) }
+CLOSER.Wendigo.Bank, CLOSER.Bigfoot.Bank = { 19, 15 }, { 21, 15 }
 local NEVER = { Bigfoot = { { -309, 76 } }, Yeti = { { -104, -180 }, { -80, -180 } } } -- x, z. Pockets DevTools/Reach found (HELD) with something of ours before them; the roof of his cave
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
@@ -405,7 +405,7 @@ return function(map, o)
 		local function hidden(p, q) -- p sees nothing of q?
 			local way = ((q - p) * FLAT).Unit
 			local side = V3(-way.Z, 0, way.X)
-			local a, b = p + UP * EYE, q + UP * HEAD
+			local a, b = p + UP * (EYES[id] or 9), q + UP * HEAD
 			for _, r in { { a, b }, { a, b + side * 1.6 }, { a, b - side * 1.6 }, { a + side * 5, b }, { a - side * 5, b }, { a, q + UP * CHEST } } do
 				if not workspace:Raycast(r[1], r[2] - r[1], sight) then
 					return false
