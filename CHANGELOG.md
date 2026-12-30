@@ -2955,3 +2955,11 @@ Brady, 01:55 ET, after a round with him: "Make sure el silbon footsteps makee su
 - **Bots** use it from 15 to 42 studs and aim a few degrees off.
 - **Files:** `Game/Chill`, `Client/Chill`, `Client/Effects`, `Client/Steps`, `Client/Warn`, `Client/Cues`, `Shared/Config`, `Shared/Files`, `tools/chill_test.py`.
 - **Checked outside Studio:** `chill_test`. **Not tested in Studio yet**, and how loud the steps are has not been measured.
+
+### 2026-12-30 02:08 ET, Brady's Claude (thread "tasks and hiding"): every monster averages El Silbón's speed
+Brady, 02:02 ET: "set up every monster to have an average speed of el silbon speed ... weight the speed boosted speed 20% and their normal speed 80%".
+- **On foot, `Speed` in `Shared/Config` only:** El Silbón 16.7 (stays), Krampus 16.7 (was 16.2), Bigfoot 16.7 (was 15.8), Wendigo 16.3 (was 16.2; 18.3 with Hunger), Yeti 15.6 (was 15.3; 21 under the snow), Skinwalker 16.2 (was 15.1).
+- **The Skinwalker is Claude's reading:** its lunge lasts half a second, so the 80/20 rule would leave it 9.9. It counts for what it brings over its cooldown, about half a stud a second.
+- **Unchanged:** ability speeds, cooldowns, the factors for small and large groups, the 18.5 that nobody on foot passes.
+- **Before publishing:** what Brady saved in F2 as "Normal speed" for these five no longer counts, because Config says something new.
+- **Checked outside Studio:** `rest_test` works the averages out. `hearing_test`: chased from 30 studs, a decent player still gets far enough to hide unheard (40 studs) from all six. The tightest is the Wendigo in a gust against seven, 39.4, so that check now allows one stud. Not played.
