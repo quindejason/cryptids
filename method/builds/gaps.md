@@ -7,7 +7,7 @@ The builder looks for a way for each gap, and that takes long (Bigfoot 30 minute
 
 `return require(ServerStorage.CinemaBuilders.GapsList:Clone())(workspace.Maps.ElSilbon)` (while editing, seconds, one map each)
 
-It answers with counts and **names each piece it did not find** (moved or gone since the copy of 30 Dec 15:14; Bigfoot's copy is of 03:38). Those stay where they are. More than a handful not found: run the builder on that map instead. Expected: El Silbón 382 moved, 28 out, 70 bodies gone, 8 plug pieces; Skinwalker 115, 0, 1, 5; Bigfoot 382, 0, 0, 16. **GapsList itself has not been run in Studio yet.**
+It answers with counts and **names each piece it did not find** (moved or gone since the copy of 30 Dec 15:14; the copies of Bigfoot, Krampus, Yeti and Wendigo are of 03:00 to 03:40, before the emptier houses went live). Those stay where they are. More than a handful not found: run the builder on that map instead. Expected: El Silbón 382 moved, 28 out, 70 bodies gone, 8 plug pieces; Skinwalker 115, 0, 1, 5; Bigfoot 382, 0, 0, 16; Krampus 363, 0, 0, 72; Yeti 133, 0, 0, 8; Wendigo: count the lines of its list. **GapsList itself has not been run in Studio yet.**
 
 A new list from two saved copies: `python method/tools/gaps_moves.py before.rbxlx after.rbxlx Krampus out.json`, then from the repo's folder `python method/tools/gaps_data.py out.json`.
 
@@ -31,14 +31,16 @@ A map without its terrain gives far too few gaps and 0 % in Rooms: look whether 
 | El Silbón | 97 | 39 | in a copy, list written: 17 windows before and after, rooms as before |
 | Skinwalker | 94 | 61 | in a copy, list written: 20 windows before and after; the monster gets into the mill now (11 % of its floor before, 38 % after): an unseen post stood in its open door |
 | Bigfoot | 175 | 79, 26 of them at the edge | in a copy, list written: 8 windows before and after, rooms as before (67 / 62 %) but the fuel shed, which got tighter: its drums are taken off the list |
-| Krampus, Yeti, Wendigo | not counted with ground | | not run |
+| Krampus | 161 | 113 | in a copy, list written: 17 windows before and after, rooms as before (64 / 56 %) |
+| Yeti | 56 | 39 | in a copy, list written: 5 windows before and after, rooms as before (62 / 50 %) |
+| Wendigo | 129 | 80 | in a copy, list written: 6 windows before and after, rooms as before (67 / 66 %) |
 
 What is left is mostly indoors, beside closets, stoves and beds that don't move, and round the trucks of the landslides.
 
 `Client/Wedge` is the net under it: who pushes one way and the other for 0.9 seconds and doesn't move is put back to where they walked a moment ago. Survivors and players who are the monster. **Not run in Studio yet.**
 
-## Next
-1. `GapsList` on an untouched copy of El Silbón, Skinwalker and Bigfoot: nothing NOT FOUND, windows as before, a few pictures.
-2. Builder on Krampus, Yeti and Wendigo with their ground, checks, lists.
-3. `Client/Wedge` in a Play: walk into a corner and push both ways.
-4. Hand over to whoever puts the next version together. Nothing of this is in the shared place.
+## Next (paused 30 Dec 17:10 ET for usage, everything is on branch `gaps`)
+1. `GapsList` on a fresh copy of the newest place, map by map: read NOT FOUND, count the windows (`#WallCheck.windows(map, 4)`: 17, 20, 8, 17, 5, 6 for El Silbon, Skinwalker, Bigfoot, Krampus, Yeti, Wendigo) and look at pictures. Many not found: run the builder on that map, it needs one to four minutes (Bigfoot longer).
+2. Pictures of the final state: only one row of rocks and one well were looked at. Look at each map's outdoor moves, above all the pieces that were put there (`Scenery.GapPlugs`), 72 of them on Krampus's map.
+3. `Client/Wedge` in a Play: walk into a corner and push both ways, as a survivor and as the monster. It moves the player, so check that it never fires in a kill, a vault or a hiding place.
+4. Then into the next version. Nothing of this is in the shared place, and nobody has walked these maps since.

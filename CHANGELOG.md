@@ -3082,3 +3082,10 @@ Branch `next32`, scripts of `ddf85e04` (251). On top of live 759. Brady, 03:22 a
 - **Tested in a Studio copy with one player:** the whole tutorial to the lobby cards (a bot played El Silbón, a script triggered the abilities), the start of a sandbox hunt, the cards on Studio's iPhone 7, no script errors.
 - **Not tested:** the last commit (cards name the button on phones), real people, a real phone, a controller, being taken out by a round since these changes.
 - **Next:** `plan/HANDOFF-BOTS.md`, part 5.
+
+### 2026-12-30 17:06 ET | bradyf81's Claude (collisions): gaps that hold you, on branch `gaps`, not in the shared place, not live
+- **Why:** Brady, 30 Dec: "i got stuck between a tree and a wall, seriously make sure all walkable gaps that look like they have enough space for a player or mosnter have space for both".
+- **What:** a finder for gaps 1.2 to 3.0 studs wide (`DevTools/Gaps`), a builder that moves loose things or fills the gap (`CinemaBuilders/Gaps`), its result as lists that go in within seconds (`GapsList`, `Gaps<map>`), and a net for whoever is wedged anyway (`Client/Wedge`).
+- **Run in copies while editing:** gaps found and left: El Silbon 97/39, Skinwalker 94/61, Bigfoot 175/79, Krampus 161/113, Yeti 56/39, Wendigo 129/80. No window lost, rooms as open as before. The rest is mostly beside furniture that stays.
+- **Not tested:** `GapsList` and `Client/Wedge` have never run in Studio; hardly any pictures; nobody has walked the maps.
+- **Next:** `method/builds/gaps.md`, last part.
