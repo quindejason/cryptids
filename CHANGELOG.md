@@ -2965,3 +2965,22 @@ Brady lowers the survivors' sprint to 19 in F2 and said at 02:17 ET, about hidin
 
 ### 2026-12-30 02:38 ET | bradyf81's Claude (max quality) | Steps and work are told again every 2.5 seconds
 Brady, 02:34 ET: "okay lets do 2.5 then lowk". `Config.Noise.Every` 3 > 2.5, the slider "Steps and work are told again after" in F2 changes it. Not played with the new number yet.
+
+### 2026-12-30 02:50 ET | bradyf81's Claude (tasks to the edges) | Tasks reach every side and corner of the map
+Brady, 02:32 ET: "spread out tasks as much as possible like so ppl have to go to like every edge and corner of the map". Only `Anywhere.choose` in `Game/Anywhere` changed: which of the standing places it is tonight. Number of tasks, one spare of each kind, `Config` and the scenarios are as before.
+**Worked out, 500 rounds before and 2000 after for each map with 2, 4 and 7 survivors** (`tools/spread_test.py`, straight ways times 1.2). From the four corners and four sides to the nearest task, on average, in studs, 2 / 4 / 7 survivors:
+| Map | Before | Now | Walked by each, before | Now |
+|---|---|---|---|---|
+| Krampus | 117 / 91 / 76 | 100 / 80 / 70 | 337 / 385 / 411 | 392 / 413 / 409 |
+| El Silbón | 109 / 99 / 92 | 100 / 94 / 88 | 382 / 319 / 320 | 465 / 426 / 395 |
+| Skinwalker | 159 / 113 / 94 | 116 / 99 / 91 | 366 / 395 / 446 | 435 / 453 / 470 |
+| Yeti | 73 / 53 / 43 | 70 / 49 / 42 | 261 / 297 / 287 | 307 / 279 / 277 |
+| Bigfoot (2: small map) | 117 / 125 / 100 | 102 / 116 / 86 | 363 / 458 / 399 | 325 / 457 / 430 |
+
+- **The gain is largest with 2 survivors and small with 7:** then nearly every place is used already. What limits it now is where places stand, not which are chosen.
+- **Time:** nobody in the way, 28 to 46 s a task, 13 studs a second: 2.5 to 3.0 minutes with 2, 3.0 to 3.6 with 4, 3.6 to 4.1 with 7, at the most 0.3 more than before. The limits (10, 11, 12) hold. Hiding and being chased are not in it.
+- **Under 140 studs from the start:** never without need on Bigfoot's map; on El Silbón's (start in the middle) 4 of 13 with seven, as before, and on the Yeti's 3.8 instead of 4.3. Krampus with seven 0.3 a round instead of 0.02. Never under 96.
+- **Slightly worse:** the two closest of a kind on the Yeti's map with seven are 81 studs apart instead of 94, on Bigfoot's 147 instead of 157.
+- **The Wendigo is unchanged:** his lost and his fires already lie 25 to 50 studs from the edge, and pushing them further out only made the ways longer.
+- **Corners and sides no place is near (120 studs or more), for a later update:** El Silbón north 164, south-west 174, south-east 159. Skinwalker north-west 135, south-west 121, south-east 140. Bigfoot west 135, south-west 128.
+**Untested:** not run in a round. The code compiles, and the calls it makes were tried on the real parts of all five maps in Edit.
