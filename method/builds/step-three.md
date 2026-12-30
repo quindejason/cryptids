@@ -6,15 +6,13 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: the next update, state of 29 Dec 2026, 21:10 ET
-**Goal (Brady): everything of tonight in one update, published before the playtest at 22:25 ET, only when all of it is final. What doesn't work is fixed first.**
-1. **In the shared place (scripts of `step3` at `31202d70`, pack 175), not published:** phones, hiding with 16 s, muffled sound, the round's clock, vote, flares, milder monsters against 2 and 3, lobby signs and the chess seat, shop with the last pictures, tutorial cards, a task heard over 50 studs. Last clean save: 738 (before pack 175).
-2. **Newer on `step3`, not in the place yet:** `Client/Cards` of `e4528ee8` (the first film is there before the cards open). Base for the next pack: `31202d70`.
-3. **Still missing:** AFK, branch `claude/project-thread-8i69cc`. Join it only after its second entry in `MESSAGES.md`. `Config.Idle.On = 0` switches it off; Brady's coordinator said it may go in switched off if it isn't tested by 21:30.
-4. **Seen tonight without script errors:** all six maps in both roles (walk, both abilities, hit and kill, one task each), cards and shop on a computer and an iPhone 7 in the simulator, Postcard red on Krampus seen by a survivor at 9 and 26 studs. **Not yet:** the own hands in that coat, a round with 7 on the new Yeti map (running at 21:08), a last short look at all six with everything in.
-5. **Then:** clean state (`method/PUBLISHING.md`; no Test attributes on `ServerScriptService.Game`, `Config.Wait.People` in Studio is 6), save as "Good to publish: 20".
-6. **Publish** needs one press on Allow for the whole screen, which works from Brady's phone. Tell the coordinator first, then ask.
-7. Then: version number to the coordinator, `STATE.md`, date line in `method/PUBLISHING.md`, `step3` into `main`.
+## CARRY ON HERE: the next update, state of 2026-12-29 21:40 ET
+**Whole and saved: version 740, "Good to publish: 20", scripts of `step3` at `64205777`, clean state checked. Not published yet.**
+1. **Only this may still come before the publish:** sharper clips for the tutorial cards (`Art.Clips` in `Shared/Art`, maybe `Client/Cards`), branch `claude/project-thread-fmh9gj`. Take them by file, `Shared/Art` also holds the shop's changes. Base for the pack: `64205777`. Look at the cards on a computer and an iPhone 7, save again. If they don't come in time, 740 goes out as it is.
+2. **Publish** needs one press on Allow for the whole screen, which works from Brady's phone. Tell the coordinator first, then ask.
+3. Then: version number to the coordinator, `STATE.md`, date line in `method/PUBLISHING.md`, `step3` into `main`.
+4. **After it, still tonight:** a second small update with the speed work (thread "Make Cryptids run on older devices").
+What was seen and what wasn't: `CHANGELOG.md`, same time.
 
 ## How to put a change after 722 into the place
 1. The place has the scripts of `a9e8270e` (722). On `step3`, all committed: `COMMITTED=1 python art/source/tools/push.py a9e8270e packN.rbxm; git reset -q`. Upload the pack as a Model of the group (assets API).
@@ -33,9 +31,9 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 |---|---|---|
 | Bigfoot | yes | against 2: 1/279, 1/315, 1/402; 3: 2/262; 7: 2/574. He stays at 15.8 |
 | Wendigo | yes | not yet (counterplay played one) |
-| Krampus | yes | 2: 0/347 |
-| Yeti | yes | 2: 0/288 |
-| El Silbón | yes | 2: 0/312 |
-| Skinwalker | yes | 2: 0/271 |
+| Krampus | yes | old numbers 2: 0/347. Milder ones 2: 0/193, 1/410; 3: 1/403 |
+| Yeti | yes | old numbers 2: 0/288. Milder ones 2: 2/290, 0/413, 0/471; 3: 0/408, 3/285; 7: 3/376 |
+| El Silbón | yes | old numbers 2: 0/312. Milder ones 2: 0/341; 3: 2/316 |
+| Skinwalker | yes | old numbers 2: 0/271. Milder ones 3: 2/274 |
 
 **Known and left:** in one of four takes of Krampus's kill the clothes of the person in his basket hung beside him for 0.4 s. The cause isn't found.

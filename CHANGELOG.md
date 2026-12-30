@@ -2711,3 +2711,14 @@ Brady, 20:15 ET: *"can u also add smth that kicks ppl either out of the game ent
 - **Fixed on the way:** the pointer that is let go when somebody gets a new body was reported as a move of the mouse, and they counted as back at once.
 - **Outside Studio:** `tools/idle_test.py` 40, `tools/vote_test.py` 66.
 - **Not tested:** a controller, typing in the chat for long, three real players with one away, the other five maps, together with the tutorial cards. **Known:** the ring of the sign lies on the small words "TIME LEFT" for the monster on a computer; the time itself is free.
+
+### 2026-12-29 21:40 ET | bradyf81's Claude (max quality) | Tonight's update is whole in the shared place: version 740, "Good to publish: 20", not published yet
+Scripts of `step3` at `64205777`. Only sharper clips for the tutorial cards may still come before the publish.
+- **Joined since 19:07:** the tutorial cards (e4528ee8), the shop's last pictures and coats (f5e1fe3e, taken by file), the chess sign, the AFK rule (64205777).
+- **Doing a task is heard over 50 studs in the open, 30 behind one large thing, 20 behind two** (Brady, 20:52 ET: "Seems good but drop doing a task in the open down to 50"). `Config.Noise.Work` 62.5, times `Ear` 0.8. Missed checks, final tasks and running stay.
+- **Fixed: "Climb over" lay under the green DONE** for about a second after a task beside something low. `Client/Beat` says until when DONE stands (`View.flashing`), `Client/Vault` waits for it. Measured: DONE from 22.15 to 23.08 s, "Climb over" from 23.13 s.
+- **Fixed: the Skinwalker's row of faces lay across his own buttons on a phone.**
+- **Yeti against 2 and 3:** 5 more bot rounds, 5 of 12 got away (before: nobody). **7 on his new map:** 3 of 7, 376 s.
+- **Seen in the shared place with everything in, no script errors on client or server:** all six as the monster (walk, both abilities, hit, kill), one task on every map; AFK as a survivor on Bigfoot's map and as the Wendigo; somebody with the cards open gets into the round; Postcard red on Krampus from both sides.
+- **Not seen:** a real phone, a controller, two real players, a live server, sound by ear.
+- **Known, small:** the lobby's outlined chairs shine faintly through the results page of a monster who was taken out for being away.

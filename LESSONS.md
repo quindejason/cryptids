@@ -320,3 +320,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 ## From the clock for people who are away (29 Dec 2026, seen in Studio)
 - **Letting the pointer go counts as moving the mouse.** When the camera leaves first person because of a new body, `InputChanged` reports a `MouseMovement` nobody made. Whoever asks "is somebody there?" ignores the mouse for a second around `CharacterAdded` and `CharacterRemoving`.
 - **What is only held down sends no events:** a key, a finger, a stick. Ask for it (`GetKeysPressed`, `GetGamepadState`, `Humanoid.MoveDirection`), or a player who runs straight on looks away.
+
+## From putting tonight's update together (29 Dec 2026, each one seen)
+- **`TestPeace` freezes the monster, also when you are it.** A test of hits as the monster needs it off (`H.round(id, "Cryptid", 3, false)`).
+- **Survivor bots carry a flare and use it when you put them in front of you.** The first blow of a test is therefore often no hit: strike again, the second one lands.
+- **After `H.stand` wait 0.3 s before `H.ask("victim")`,** or the server still has the monster at the old place and the blow misses.
+- **In Edit `require` returns the version from earlier in the session,** also after a new script was installed. Clone the ModuleScript and require the clone, or copy its fields into the old table, before a builder or a film preview runs.
+- **A bot monster never wears a coat from the shop** (`Purse.dress` is for players). To see one: `require(game.ReplicatedStorage.Shared.Looks).wear(body, "Postcard")` on the server during Play.
+- **Someone taken out for being away stays away until an input,** so a test that starts a round by script alone waits for ever. Press a key first.
