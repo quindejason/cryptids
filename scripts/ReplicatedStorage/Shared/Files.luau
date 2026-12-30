@@ -154,7 +154,10 @@ Files.Signs = {
 	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group", Press = "JOIN", Done = "JOINED" },
 	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
 	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus", Press = "SEE PLUS", Done = "YOU'RE A MEMBER" },
-	Chess = { Title = "PLAY CHESS", Line = "OR FOUR IN A ROW", Small = "ALONE OR TOGETHER" }, -- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall)
+	-- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall).
+	-- 20:13 the same day: "Let ppl click on the play chess button and it teleports them to the chess tanle". So it has a button like the two
+	-- that give something, and stays the small size (Size): it stands 3 studs from a glass case. The words around the button are Claude's
+	Chess = { Line = "PLAY CHESS", Small = "OR FOUR IN A ROW", Ask = "Take a seat", Press = "TAKE A SEAT", Done = "TABLES FULL", Size = 1 },
 }
 
 function Files.of(id)

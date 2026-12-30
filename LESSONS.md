@@ -304,4 +304,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Where the mouse tool clicks in the world:** `Camera:WorldToScreenPoint`, not `WorldToViewportPoint` (58 px apart). `mouseButtonClick` often isn't taken by a `ClickDetector`: move there, wait, `mouseButtonDown`, 120 ms, `mouseButtonUp`.
 - **A lamp that is made larger piece by piece needs its `At` scaled too,** or whatever moves the pieces puts them back at the small lamp's places.
 - **A staged copy of the place has none of the uploaded kits in `ServerStorage.ForgeKit`.** Fetch the one you need with `game:GetObjects("rbxassetid://...")` and `Forge.sort` it before a builder runs.
-
+- **Tapping the world in the phone simulator:** `mouseButtonClick` is a tap for a `ClickDetector` there; a separate down and up is not (`InputBegan` comes, no `TouchTap`). On a computer it is the other way round. Position: `WorldToScreenPoint` + (62, 20) on an iPhone 17 Pro.
+- **A `Highlight` that is clear at night in a round can't be seen in the bright hall.** Judge it in the light it is used in; an outline at 0.5 transparency was nothing there.
