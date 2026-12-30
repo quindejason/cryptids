@@ -2939,3 +2939,7 @@ Brady, 01:01 and 01:03 ET, after the first pictures: likes the circles on the gr
 - **Not checked:** a real phone, a controller, two real people at one task, the task fix on the other five maps, sound by ear.
 - **For the next one who looks at pictures:** Studio's `screen_capture` leaves out what is drawn on top of the world (a SurfaceGui with AlwaysOnTop: the circles on the ground). Look at the real Studio window.
 - **754, 755 and 756 were saved by nobody who says so,** each a few minutes after new scripts went in; 757 and 758 are older states of this version. None of them is to be published.
+
+### 2026-12-30 07:05 ET | bradyf81's Claude (phones)
+- **Small phones:** the goal and the clock step aside while a chest or the call-outs are open (`Client/Hud`), and the climb button too while the call-outs are (`Client/Vault`). They lay over each other. Seen on an iPhone 7, all of it comes back, no script errors.
+- Merged with `step3` 709a498b (version 759).
