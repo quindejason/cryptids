@@ -3218,3 +3218,8 @@ Brady, 30 Dec, 15:28 ET: "We can lowk scrap the packs for players that own one b
 - **Hit after a pull, a monster that strikes 0.1 s after it can:** El Silbón 12 of 12, Krampus 11 of 14 (missed at a confessional, an ore cart, snow), Skinwalker 5 of 5, Bigfoot 4 of 4, Yeti 7 of 7, Wendigo 5 of 5.
 - **Played in the shared place with real input, El Silbón's map, with bots, no script errors:** as the monster attack, count, whistle, walking; as a survivor on a simulated iPhone 7 hide, get out, crouch, run, light, flare and the start of the chime task, one tap each.
 - **Not tested:** a real phone, several real players, the survivor's round with a keyboard, a normal round with real input on the other five maps, the light on the maps of Bigfoot, the Yeti and the Wendigo, fences with other monsters than El Silbón, the first hunt in the lobby with the stagger, the shop with these packs.
+
+### 2026-12-30 16:55 ET | bradyf81's Claude (pull-out) | 791, "Good to publish: 39" = 789 + the first hunt. This is the one to publish
+**Saved, not published, waits for Brady's yes to 791.** Scripts = branch `survivor-hunt` (066400fe), read back: all 54 that differ from `main` are equal. Way back: 786, or 789 without the first hunt.
+- **After joining, in the shared place, real keys, as a survivor on El Silbón's map:** the chime task starts and can be left, run, call, flare; no script errors. The bot hunt's Claude played Bigfoot with real clicks and a survivor's round there, and the first hunt began by itself.
+- **Not tested:** phone and controller in the first hunt, the cage scene after it, a real round that begins during its ending, two real people. The survivor tutorial is in, switched off (`Config.HuntWait.School`).
