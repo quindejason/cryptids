@@ -18,7 +18,7 @@ local LOOSE, SET, TREE = 20, 20, 45 -- a loose thing's solid part is no wider, a
 local FAR = { 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 }
 local NEAR = 3.5 -- so much room stays round tasks, chests, hiding places and starts
 local OUT = { "Chair", "Stool", "Sacks", "Trunk", "Crate", "Jars", "JarBig", "Saddle", "WaterStand", "Baggage", "Basket", "Barrel", "Bucket", "SchoolDesk" } -- a room does without
-local FIXED = { "Limbs", "Border", "Roof", "Floor", "Bridge", "Fence", "Wall", "Track", "Rails", "Lorry", "Truck", "Topple", "Tunnel", "Post", "Stair", "Step", "Ladder", "Hearth", "Stove", "Chimney", "Oven", "Pipe" }
+local FIXED = { "Border", "Roof", "Floor", "Bridge", "Fence", "Wall", "Track", "Rails", "Lorry", "Truck", "Topple", "Tunnel", "Post", "Stair", "Step", "Ladder", "Hearth", "Stove", "Chimney", "Oven", "Pipe" }
 local STAY = { ElSilbon = { "Plaza" }, Bigfoot = { "Bunkhouse1" }, Double = { "SupperShed", "Fair" }, Krampus = { "Workshop" } } -- the films play there, on these very chairs
 local GONE = { Double = { { -210.3, -149.5 } } } -- a body with nothing drawn: a post in the open door of the mill, the monster did not get in
 local SOFT = { Banana = true }
@@ -117,7 +117,7 @@ return function(map, dry)
 		return best
 	end
 	local windows = require(ServerStorage.DevTools.WallCheck:Clone()).windows(map, 4)
-	local function before(lo, hi) -- how much of it stands where somebody climbs in or out of a window: 0 is none
+	local function blocks(lo, hi) -- how much of it stands where somebody climbs in or out of a window: 0 is none
 		local m, s = (lo + hi) / 2, (hi - lo) / 2
 		local most = 0
 		for _, w in windows do
@@ -262,12 +262,12 @@ return function(map, dry)
 		local had = around(t)
 		local best, fewest = nil, had -- not all of them, but fewer
 		local free = room(lo, hi)
-		local inway = before(lo, hi)
+		local inway = blocks(lo, hi)
 		for _, far in FAR do
 			for _, d in dirs do
 				rest()
 				local by = d * far
-				if room(lo + by, hi + by) < free - 0.01 or guarded(lo + by, hi + by, 0.5) or before(lo + by, hi + by) > inway + 0.01 then -- no nearer to it than it is
+				if room(lo + by, hi + by) < free - 0.01 or guarded(lo + by, hi + by, 0.5) or blocks(lo + by, hi + by) > inway + 0.01 then -- no nearer to it than it is
 					continue
 				end
 				local h, on = floor(t, lo + by, hi + by)
@@ -369,7 +369,7 @@ return function(map, dry)
 				f.Parent = folder
 				t.key = Finder.key(t.solid[1], map)
 				local lo, hi = bounds(t.solid)
-				if not guarded(lo, hi, NEAR) and before(lo, hi) == 0 and around(t) == 0 then
+				if not guarded(lo, hi, NEAR) and blocks(lo, hi) == 0 and around(t) == 0 then
 					local still = Finder.scan(map, V3(g.at.X - 3, g.at.Y - 2, g.at.Z - 3), V3(g.at.X + 3, g.at.Y + 8, g.at.Z + 3), q)
 					local left = false
 					for _, s in still do

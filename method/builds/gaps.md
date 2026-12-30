@@ -19,8 +19,8 @@ A map without its terrain gives far too few gaps and 0 % in Rooms: look whether 
 ## State
 | Map | Found | Left | Run |
 |---|---|---|---|
-| El Silbón | 97 | 42 | in a copy, checks not read yet |
-| Skinwalker | 95 | 62 | in a copy, checks not read yet |
+| El Silbón | 97 | 43 | in a copy: 17 windows before and after, rooms as before |
+| Skinwalker | 94 | 62 | in a copy: 20 windows before and after; the monster gets into the mill now (11 % of its floor before, 38 % after): an unseen post stood in its open door |
 | Bigfoot, Krampus, Yeti, Wendigo | not counted with ground | | not run |
 
 What is left is mostly indoors, beside closets, stoves and beds that don't move, and round the trucks of the landslides.
@@ -28,4 +28,4 @@ What is left is mostly indoors, beside closets, stoves and beds that don't move,
 `Client/Wedge` is the net under it: who pushes one way and the other for 0.9 seconds and doesn't move is put back to where they walked a moment ago. Survivors and players who are the monster. **Not run in Studio yet.**
 
 ## Next
-Read the checks of the first two maps, look at pictures, run the other four, try Wedge in a Play, then hand over to whoever puts the next version together. Nothing of this is in the shared place.
+Trees with branches could not move until 15:42 ET (`FIXED` had "Limbs" in it): run El Silbón and the Skinwalker once more with that, then the other four, look at pictures, try Wedge in a Play, then hand over to whoever puts the next version together. Nothing of this is in the shared place.
