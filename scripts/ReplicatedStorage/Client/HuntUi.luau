@@ -496,7 +496,7 @@ function HuntUi.step(dt)
 	local soon = left ~= nil and left < H.Least
 	firstTime = #H.Sides > 0 and View.fresh == true and View.player:GetAttribute("TaughtKnown") == true and (View.player:GetAttribute("Taught_Hunt") or 0) == 0
 	played = played or not View.apart and View.role() ~= nil
-	start.Visible = lobby and not Ending.on and not toEnd and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
+	start.Visible = lobby and dark < 0.1 and not Ending.on and not toEnd and not soon and not HuntUi.open and not View.menu and not View.file and not View.cardsUp and View.player:GetAttribute("Loaded") == true
 	go.Active = start.Visible
 	if HuntUi.open and not inside and (not lobby or soon) then
 		show(false)
