@@ -272,14 +272,14 @@ function Cues.sees(position)
 end
 -- A soft ring on the ground there, at most one every so often for each (Client/Steps, and below)
 local soft = setmetatable({}, { __mode = "k" })
-function Cues.soft(position, who, color)
+function Cues.soft(position, who, color, faint)
 	if who and os.clock() - (soft[who] or 0) < 0.45 then
 		return
 	end
 	if who then
 		soft[who] = os.clock()
 	end
-	Senses.soft(position, color)
+	Senses.soft(position, color, faint and 4 or nil, nil, faint)
 end
 function Cues.heard(position, text, range, o)
 	o = o or {}
@@ -298,9 +298,9 @@ function Cues.heard(position, text, range, o)
 		return
 	end
 	local close = far < (o.near or 9)
-	if not o.least and (close or not (o.seen or o.alarm or o.done or o.slip or o.exact) and Cues.sees(position)) then -- he has them before his eyes: the small form, nothing that covers them
+	if not o.least and (close or o.quiet or not (o.seen or o.alarm or o.done or o.slip or o.exact) and Cues.sees(position)) then -- he has them before his eyes: the small form, nothing that covers them
 		local ground = workspace:Raycast(position + Vector3.new(0, 1, 0), Vector3.new(0, -9, 0), ray)
-		Cues.soft(ground and ground.Position + Vector3.new(0, 0.1, 0) or position, nil, o.slip and Hot or nil)
+		Cues.soft(ground and ground.Position + Vector3.new(0, 0.1, 0) or position, nil, o.slip and Hot or nil, o.quiet)
 		return
 	end
 	local from = position

@@ -45,15 +45,15 @@ Senses.ring = ring
 
 -- The small form, for whoever he can see anyway: a soft ring flat on the ground under a foot or a piece of work, no word, no arrow (Brady, 30 Dec 2026, 00:44 ET: "it should show visual indicators
 -- even if you can see the person doing it, maybe lesser tho but still show smth"). Client/Cues says when
-function Senses.soft(position, color, size, long) -- size: studs across at its widest. long: seconds until it is gone
+function Senses.soft(position, color, size, long, faint) -- faint: hardly there, for somebody who creeps. size: studs across at its widest. long: seconds until it is gone
 	local p = View.make("Part", { Name = "SoftRing", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(size or 7, 0.05, size or 7), Position = position }, workspace)
 	local s = View.make("SurfaceGui", { Adornee = p, Face = Enum.NormalId.Top, AlwaysOnTop = true, LightInfluence = 0, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 168 / (size or 7),  ResetOnSpawn = false }, gui.Parent)
 	local f = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.25, 0.25), BackgroundTransparency = 1, ZIndex = 2 }, s)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-	local line = View.make("UIStroke", { Color = color or Senses.Orange, Thickness = 8, Transparency = 0 }, f)
+	local line = View.make("UIStroke", { Color = color or Senses.Orange, Thickness = 8, Transparency = faint and 0.55 or 0 }, f)
 	local under = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, f)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, under)
-	local dark = View.make("UIStroke", { Color = View.Black, Thickness = 14, Transparency = 0.45 }, under)
+	local dark = View.make("UIStroke", { Color = View.Black, Thickness = 14, Transparency = faint and 0.8 or 0.45 }, under)
 	local info = TweenInfo.new(long or 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In) -- it stays strong and goes at the end
 	TweenService:Create(f, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.85, 0.85) }):Play()
 	TweenService:Create(dark, info, { Transparency = 1 }):Play()
