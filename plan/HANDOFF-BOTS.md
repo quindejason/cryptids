@@ -1,0 +1,78 @@
+# Handover: the bots (30 Dec 2026)
+
+**For a Claude that knows nothing of this.** Two pieces of work: **the hunt while you wait** (built, branch `hunt`, not live) and **bots that fill real rounds** (not begun). First `git pull`, `CLAUDE.md`, `STATE.md`, `CLAIMS.md`. Design and reasons in full: `plan/BOT-HUNT.md` on branch `hunt`.
+
+## 1. What Brady wants
+**The hunt while you wait.** Whoever has to wait (in the lobby, came late, dead) hunts a bot in a small piece of map.
+- "A fun sandbox type area to test out monsters", never too hard or frustrating for new players. The bots have to feel real.
+- A new player's first hunt works like a tutorial. The tutorial cards still come once, in the lobby after it.
+- A real round always goes first: they are told, and taken out.
+- The first hunt opens with a short scene, by itself, once everything is loaded: a survivor crouched and frightened in the corn, the whistle, black, then you are El Silbón, are told what your powers do and whom you hunt, and it is clear where to go. Short, and it should make them excited.
+- **First release, kept small because usage is short:** only the player as El Silbón against a survivor bot. The survivor's side and the other four monsters are written, untested and switched off (`Config.HuntWait.Sides`, `.Monsters`).
+- If it isn't solid, it doesn't go live.
+
+## 2. What is built, and where
+Branch `hunt`, based on `next33`. Everything is code; no uploads, no change to a map.
+
+| File (`scripts/`) | What it does |
+|---|---|
+| `ServerScriptService/Game/Hunt` | One hunt a player: begin, lessons, catch, next survivor, being taken out |
+| `Game/World`, `Game/Quiet` | A clone of the Game modules for every hunt, with its own `State`. `Quiet` stands in for what a hunt may not reach (Evidence, statistics) |
+| `Game/Arena` | Cuts a piece of map (radius 84) and puts it far away, in slices |
+| `Game/Minds/Legs` | Walking: paths, turning, getting unstuck, keeping clear of the other body |
+| `Game/Minds/Senses` | What a bot can know: only what it sees and hears |
+| `Game/Minds/Prey` | The survivor: calm, wary, flee, hide, sneak |
+| `Game/Minds/Stalker` | The monster: roam, check, chase, search |
+| `ReplicatedStorage/Client/Worlds` | Which world this screen shows: map, bodies, marks |
+| `Client/HuntUi`, `Client/Opening` | Buttons, lines and marks; the opening scene |
+| Small additions | `Round`, `Teach`, `Tally`, `Config`, `Cards`, `Hud`, `Controls`, `View` |
+
+**The numbers:** `Config.HuntWait`. `Skill = { first, most, step }`: 0.1 in somebody's first hunt, 0.06 more for each one caught, never above 0.55. `Tell` 12 and `Back` 3 are the seconds before a round in which they are told and taken out. `Least` 20: no hunt begins with less than that left. Inside the bots everything hangs on `skill` (0 to 1): how fast they notice, how good their second thoughts are, how much breath they waste.
+
+**What a bot may never do:** know where somebody is without having seen or heard them.
+
+## 3. How to run it
+1. `py tools/test_place.py <base.rbxlx> <new.rbxlx>` puts the scripts of this branch into a copy of the place. The base is any local copy of the shared place. Never work in the shared place itself, and never open it twice.
+2. Open the copy in Studio. In Edit: `workspace.StreamingEnabled = true` (a file has it off), and attributes on `ServerScriptService.Game`:
+   - `TestHold`: the lobby waits for ever. `TestBots`: a real round with bots starts. `TestWatch`: only bots play it. `TestRole` = `Survivor` or `Cryptid`: what you are in it.
+   - `HuntSelf`: the other mind plays the player's body too, so two bots play each other.
+   - A copy keeps the attributes of whoever made it. Read them first: an old `TestWatch` cost an hour here.
+3. Play. The first hunt begins by itself; the button is N. `Mood` and `Dbg` on the bots' bodies tell what they think (Studio only).
+4. After each edit run the Luau check. One finding is old and not ours: `Purse.luau:65`, `s.chaser`.
+5. A Studio picture doesn't show marks that lie on top of everything (`AlwaysOnTop`). Ask for their place on the screen instead.
+
+## 4. Tested so far (one player, El Silbón, on a computer)
+- A first visit from loading to the hunt; the button and its card; entering while a round runs, and after dying in one.
+- About four minutes of bot against bot: a catch, the next survivor, all four lessons to the end, no stuck moment, no script error.
+- A hunt beside a running bot round: the other world's bodies lose role and map on this screen and get them back. The server keeps 60 frames a second.
+- Being taken out 3 s before a round, and playing that round. Somebody who joins right before a round goes into the round.
+- Leaving while it loads, in the scene and in the hunt; the tutorial cards come after it.
+- Two hunts at once beside a running bot round, the second with a stand-in for its player: 50 s, two bodies each that never got mixed up, one caught and replaced, 60 frames a second, longest pause 27 ms.
+- The notice "A real round is starting. You're in it!" stays up from the call until they are taken out, nothing else in its place.
+- The off switch `Config.HuntWait.Sides = {}`: no scene, no button, the tutorial cards come as before.
+- Studio's small phone (iPhone 7): scene, buttons, marks. The game is landscape only.
+
+**Not tested:** two real people, a real phone, a controller, weak devices with streaming, sound by ear.
+
+## 5. Open, in this order
+1. **Brady's notes on the clip (30 Dec, 12:52 ET), in this order:**
+   1. **The first hunt is a tutorial, not the hunt people play while waiting.** "it should act like a tutorial and on ur screen when u spawn as el silbon each ability should be explained." One ability after the other: icon, its key or button on this device, one short line what it does and when to use it. The next one comes once it was tried, or after a time limit. Then follow the noise, hit, catch. The survivor waits or stays easy until the explaining is done. A short "that's how you hunt", then lobby and tutorial cards. No choice, no Evidence, no "again". The hunts while waiting are the sandbox: no scene, no lessons, straight in.
+   2. **Scene more ominous.** "I don't like the random fucking breathing noise at the start"; "have her sitting on the ground curled up in fright when the whistle happens". No breathing at all. Quiet, only wind in the corn, whistle, she flinches and goes still, a moment, black. Darker, slow push in, stalks in front, 6 to 8 s. The pose from Blender unless one we have fits.
+   3. **Her eyes clip.** Find the cause (face parts, head movement, camera), check close up at every key.
+2. If the PC has the memory for three Studios: two real clients, Test > Server & Clients.
+3. A controller: the card, the button and Skip.
+4. Then onto whatever is live by then. It overlaps with `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`. The version of the noise and spectating thread goes first.
+5. After it is live and checked: the update notification (`method/PUBLISHING.md`). Ask Brady before sending; proposed text "Be the monster right now. New bot hunts are here!"
+
+## 6. Next: bots that fill real rounds (Brady, 30 Dec 2026). Not begun
+**Order: the bot hunt, then the monster bot, then filling rounds.** Brady tries the bots in the hunt first. No bot goes into a real round before Brady says they are good. The bar is "immaculate".
+- **Why:** somebody alone on a server mostly never got to play (3 of 14 did).
+- Bots fill a round up to 5 when too few people are there. Real people take their places from the next round on.
+- All bots vote "Start now" by themselves, so starting is up to the real players.
+- **As survivors they never hide** (`hides = false` in `Prey.run`), so that the monster can finish when only bots are left. They make mistakes, and the real players have to matter.
+- They move, act and look like people: ordinary, varied avatars and believable made-up names. Check that no real Roblox account has the name. Never the name or avatar of a real person without their yes. No tag over the head, no notice in the round, no pretended chat.
+- One honest line at the very end of the Help menu, readable: "*Empty spots may be filled by bots."
+- **A bot can be the monster.** Bots are in the draw for real (`Game/Odds`), and the percentage shown is the true one, never made up: Boosts on that number are sold. The Boost button stays hidden while only one real player is there.
+- Bots get no Evidence, statistics, leaderboard places or badges, and don't count as players in `Game/Tally` (our addition).
+- Three bots are modelled on people of the team; details with Brady.
+- **Where to begin:** today's round bots are `Game/Bots` (`Bots.survivor`, `Bots.cryptid`), started in `Game/Round`. The new minds take an actor, a kit and the other body, and know nothing of the hunt. Missing for a real round: a survivor mind that does tasks over a whole map with others beside it, a monster mind that chooses between several people and knows all six monsters' abilities, both sides of the mission's end. Known weakness: `Stalker` stands still too long while it searches.

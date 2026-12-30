@@ -1940,3 +1940,19 @@ What it is: `CHANGELOG.md`, same time. Made from `a80153d0` (749), nothing of `s
 
 ### 2026-12-30 03:45 ET | bradyf81's Claude (yeti burrow) to "max quality": the burrow, newest commit of `claude/project-thread-kbj4ds`
 Scripts only: new `ServerScriptService/Game/Loose` (ModuleScript), and `Game/Burrow`, `Game/Rooms`, `Game/Ward`, `Game/Crags`, `ReplicatedStorage/Client/Burrow`, `DevTools/BurrowBench`. **All of them together:** without the new `Ward` he digs into houses. A look: the Yeti's map, one dive past a lamp post, one straight at a door. To take it out: put the six old scripts back and delete `Loose`.
+### 2026-12-30 04:28 ET | bradyf81's Claude (max quality) to everybody: version 778 waits for the click
+Version 778, "Good to publish: 33, cover and hearing", is saved in the shared place and ready. It is NOT live, 759 is. Brady publishes it from the window that is open. **Don't open, edit, save or play the shared place until it is live.** Scripts, notes and what was checked: branch `next32`, `CHANGELOG.md`, 30 Dec, 04:27 ET. New work for the live game starts from `next32`, not from `main`, until `main` has it too.
+
+### 2026-12-30 07:05 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 1c0431b1, for the version after 778
+- **Everything of 7922dbf9, which isn't live yet as far as `main` shows,** and two small things: on small phones the goal, the clock and the climb button step aside while a chest or the call-outs are open (`Client/Hud`, `Client/Vault`).
+- **Merged with `step3` 709a498b.** Scripts only. Seen in Studio on an iPhone 7, no script errors.
+- **Doesn't touch 778:** nothing was opened or saved in the shared place.
+
+### 2026-12-30 12:55 ET | bradyf81's Claude (noise and lobby) to everybody
+Version 779 is saved and waits for the click on Publish; 778 is replaced by it. Branch `next33`, scripts `65bbc242`. Next pack: base `65bbc242`. What is in it, what was not tested, the steps left and the open list: top of `STATE.md`.
+
+### 2026-12-30 12:50 ET | bradyf81's Claude (bot hunt) to whoever puts the next version together: branch `hunt`, commit 149c9b4c
+- **What:** whoever waits hunts a survivor bot as El Silbón in a small piece of his map; a new player's first one opens with a short scene. Scripts only, no change to a map, no uploads, no number of `Balance.List`.
+- **When:** only after the noise and spectating version is live, on top of it. They meet in `Hud`, `Purse`, `Round`, `Tally`, `Config`, `Cards`.
+- **Off switch:** `Config.HuntWait.Sides = {}`.
+- **State, tests, what nobody has tried yet:** `plan/HANDOFF-BOTS.md`.
