@@ -250,7 +250,7 @@ local function field(source, map, at)
 		end
 		f.Parent = map
 	end
-	local function stand(m, x, z, turn, size) -- its lowest point on the ground
+	local function stand(m, x, z, turn, size, sinks) -- its lowest point on the ground. sinks: so much of it goes under, for the houses: they were built over water, their floor stood in the air here
 		if not m then
 			return
 		end
@@ -259,7 +259,7 @@ local function field(source, map, at)
 		end
 		local cf, box = m:GetBoundingBox()
 		m.WorldPivot = CFrame.new(cf.Position - V3(0, box.Y / 2, 0))
-		m:PivotTo(CFrame.new(at + V3(x, high(x, z) - 0.3, z)) * CFrame.Angles(0, math.rad(turn), 0))
+		m:PivotTo(CFrame.new(at + V3(x, high(x, z) - 0.3 - (sinks or 0), z)) * CFrame.Angles(0, math.rad(turn), 0))
 		m.Parent = scenery
 		breathe()
 	end
@@ -318,8 +318,8 @@ local function field(source, map, at)
 	-- What stands there stands together, as on a farm: folder, name, x, z, turn, size. Beyond the fence, only to look at (Brady, 30 Dec: "not that u actually interact with")
 	for _, p in {
 		-- the yard in the east, where the track goes: he sees it over her the whole way
-		{ "RanchYard", "WindPump", 112, -20, 30 }, { "RanchYard", "Tank", 104, -27, 0 }, { "RanchYard", "Trough", 95, -20, 20 }, { "RanchYard", "OxCart", 97, 24, 40 }, { "Lorry", "Truck", 107, 1, 100 },
-		{ "Street", "Well", 96, 36, 0 }, { "Street", "LightPole", 91, 13, 0 }, { "Street", "LightPole", 122, 20, 0 }, { "Yards", "Crate", 101, 29, 25 }, { "RanchYard", "RainTree", 134, -6, 130, 1.15 }, { "RanchYard", "Mango", 122, 48, 0 },
+		{ "RanchYard", "WindPump", 112, -20, 30 }, { "RanchYard", "Tank", 104, -27, 0 }, { "RanchYard", "Trough", 95, -20, 20 }, { "RanchYard", "OxCart", 91, 9, 40 }, { "Lorry", "Truck", 107, 1, 100 },
+		{ "Street", "Well", 88, 52, 0 }, { "Street", "LightPole", 91, 13, 0 }, { "Street", "LightPole", 113, -7, 0 }, { "Yards", "Crate", 87, 21, 25 }, { "RanchYard", "RainTree", 134, -6, 130, 1.15 }, { "RanchYard", "Mango", 122, 48, 0 },
 		-- the old graves under the big tree in the north-west, beside the way he comes
 		{ "Causeway", "Ceiba", -108, -52, 40 }, { "Graveyard", "TombArch", -93, -34, 70 }, { "Graveyard", "GraveCross", -88, -26, 0 }, { "Graveyard", "GraveCross", -96, -24, 15 }, { "Graveyard", "GraveCross", -90, -16, -10 },
 		-- a crib and wood at the maize in the south-west
@@ -330,9 +330,9 @@ local function field(source, map, at)
 		stand(thing(source, p[1], p[2]), p[3], p[4], p[5], p[6])
 	end
 	local other = source.Scenery:FindFirstChild("RanchHand")
-	stand(other and other:IsA("Model") and other:Clone(), 118, -52, 250)
+	stand(other and other:IsA("Model") and other:Clone(), 96, -46, 250, nil, 4.9)
 	local house = source.Scenery:FindFirstChild("FieldHouse")
-	stand(house and house:IsA("Model") and house:Clone(), 128, 34, 250)
+	stand(house and house:IsA("Model") and house:Clone(), 102, 31, 250, nil, 1.8)
 	-- wire where no maize stands: there one sees out over the land, and why it ends there
 	for _, f in { { -56, 58 }, { 126, 206 } } do
 		local a = math.rad(f[1])

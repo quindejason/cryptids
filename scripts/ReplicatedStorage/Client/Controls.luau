@@ -47,11 +47,15 @@ local function throw(char, id, them, S)
 			end
 		end
 		Action:FireServer("Struck", root.CFrame, list)
-		local lesson = View.State:GetAttribute("First") and View.State:GetAttribute("Lesson")
-		if (lesson == "Strike" or lesson == "Again") and list[1] then
-			Effects.touched(char, list[1][1])
-		end
 	end)
+	local lesson = View.State:GetAttribute("First") and View.State:GetAttribute("Lesson")
+	if (lesson == "Strike" or lesson == "Again") and them[1] then
+		task.delay(S.strike - 0.07, function() -- there the sack goes across the one in front of me
+			if not (char:GetAttribute("Stunned") or char:GetAttribute("Killing")) then
+				Effects.touched(char, them[1])
+			end
+		end)
+	end
 end
 -- The second blow follows by itself when the first hit nobody (the Wendigo). The server says so.
 function Effects.again(char, low)
