@@ -29,13 +29,16 @@ for i=1,29 do clock+=1 Shop.owns(p,7) end assert(asks==1)
 MP.PromptGamePassPurchaseFinished.fire(p,7,true)
 assert(not Shop.owns(p,7),"a fake signal gave the pass"); assert(asks==2)
 -- real purchase
-truth=true MP.PromptGamePassPurchaseFinished.fire(p,7,true)
+clock+=4 truth=true MP.PromptGamePassPurchaseFinished.fire(p,7,true)
 assert(Shop.owns(p,7)); local n=asks
 for i=1,200 do clock+=1 assert(Shop.owns(p,7)) end assert(asks==n)
 -- never asked before, bought, Roblox answers late
 truth=false MP.PromptGamePassPurchaseFinished.fire(p,8,true) assert(not Shop.owns(p,8)) clock+=4 truth=true assert(Shop.owns(p,8))
 -- error: retried in 5 s
 fail=true truth=true assert(not Shop.owns(p,9)) n=asks clock+=6 fail=false assert(Shop.owns(p,9))
+-- many faked signals in a row: Roblox is asked once, also while it does not answer
+asks=0 fail=false truth=false clock+=100 for i=1,500 do MP.PromptGamePassPurchaseFinished.fire(p,11,true) Shop.owns(p,11) end assert(asks==1)
+asks=0 fail=true clock+=4 MP.PromptGamePassPurchaseFinished.fire(p,11,true) for i=1,10 do Shop.owns(p,11) end assert(asks==1)
 print("shop ok")
 '''
 out=os.path.join(tempfile.mkdtemp(),'s.luau')

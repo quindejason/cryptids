@@ -6,10 +6,10 @@ Branch `step3`. Brady, 14:38 ET: *"by tn I want this game ready to be published 
 **Switched off:** everything that falls (`Config.Topples.On` = 0, trees too), the monster items (`Config.Charms.On`), the string of cans (`Config.Helpers.Strings`).
 **State, 2026-12-29 17:30 ET: LIVE as version 722, "19 beta", since 17:30 ET.** Ways back: 713, 683. 714 to 721 are automatic saves of half-built maps.
 
-## CARRY ON HERE: state of 2026-12-29 22:11 ET
+## CARRY ON HERE: state of 2026-12-29 22:22 ET
 **Version 744 is live, scripts of `step3` at `556b662a`. The shared place is that version, nothing unsaved.**
 1. **Bigfoot is out of `Config.Ready` until his freeze is understood.** What is known: `STATE.md`, first lines. Not tried in the shared place: a win with the truck's closing film, then two minutes in the lobby. That was the fifth case in the other copy. Look at the device simulator and the graphics level there too.
-2. **Second small update, the same night:** the speed work (thread "Make Cryptids run on older devices"). Base for the pack: `556b662a`.
+2. **Second small update, the same night.** Joined in `step3` at `56e6e7b9`, not run in Studio yet: the escape task by survivors alive (`Config.Tasks.Escape`) and the speed work (`method/speed.md`). Uploaded as a pack: Model 118342757066676, base `556b662a`, label `2026-12-29_step5a`. **Not installed.** Still to come: larger prompts and an easier chain on phones (thread of the phones). To check after installing: `Jobs.TruckStart.seconds` = 40 + 5 times `Alive`; a Wendigo round and one other with sound; colours in the draw; the settings page keeps what is set; buying with Evidence.
 3. **Brady's notes from the playtest of 29 Dec, 22:25 ET,** first of all when they come.
 4. Tell the coordinator before a publish, wait for the answer, then ask for the screen: one press on Allow, which works from Brady's phone. With the screen: `open_application` first if the desktop is in front, then File > Publish.
 What was seen and what wasn't: `CHANGELOG.md`, 29 Dec, 21:40 ET and the entry of this publish.
