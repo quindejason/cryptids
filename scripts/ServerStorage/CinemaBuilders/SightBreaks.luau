@@ -48,8 +48,8 @@ local function field(piece, size, cols, rows, dx, dz)
 	return list
 end
 local young = { "young spruces", 18, 11, { { "BlackYoung", -6.4, -1.4, 10, 1.3, 0.3 }, { "BlackYoung", -2.6, 2.6, 80, 1.15, 0.3 }, { "BlackYoung", 1.4, -2.2, 200, 1.35, 0.3 }, { "BlackYoung", 5, 2.2, 140, 1.2, 0.3 }, { "BlackYoung", 8, -2, 290, 1.1, 0.3 } } } -- close together, their snow down to the ground
-local firs = { "snowy firs", 20, 11, { { "SpruceYoung", -5.6, -0.8, 20, 1, 0.4 }, { "SpruceYoung", -0.2, 1.2, 130, 0.92, 0.4 }, { "SpruceYoung", 5.4, -1, 250, 1.06, 0.4 } } }
-local twofirs = { "two snowy firs", 14, 10, { { "SpruceYoung", -2.4, -0.5, 60, 1, 0.4 }, { "SpruceYoung", 2.6, 0.7, 200, 0.9, 0.4 } } }
+local firs = { "snowy firs", 20, 11, { { "SpruceYoung", -5.6, -0.8, 20, 1, 0.4 }, { "SpruceYoung", -0.2, 1.2, 130, 0.92, 0.4 }, { "SpruceYoung", 5.4, -1, 250, 1.06, 0.4 } }, max = 7 }
+local twofirs = { "two snowy firs", 14, 10, { { "SpruceYoung", -2.4, -0.5, 60, 1, 0.4 }, { "SpruceYoung", 2.6, 0.7, 200, 0.9, 0.4 } }, max = 11 }
 local thicket = { "undergrowth", 30, 12, { { "Thicket", -7, 0, 0, V3(1.12, 1.35, 1.12), 0.3 }, { "Thicket", 7, 0.6, 180, V3(1.18, 1.4, 1.18), 0.3 }, { "Sapling", 0, -1, 40, 0.9, 0.3 } }, soft = true }
 local bushes = { "undergrowth", 18, 12, { { "Thicket", 0, 0, 0, V3(1.15, 1.4, 1.15), 0.3 }, { "Sapling", 4, 1, 70, 0.8, 0.3 } }, soft = true }
 local TALL = {
@@ -74,10 +74,10 @@ end
 local LOW = {
 	Bigfoot = { row("Fence", 12.2, 2), row("SawLog", 26, 1, 0.76, 0.15, 4), row("LumberLow", 16.6, 1, 1, 0.05, 2.5) },
 	ElSilbon = { row("Rails", 8, 3, V3(1, 0.88, 1), 0.1), row("LogStack", 9, 2, 1, 0.1, 2.6), row("WireFence", 8, 3) },
-	Krampus = { row("Fence", 8, 3), row("StoneWall", 8, 3, 1, -0.1), row("LogSnow", 25, 1, V3(0.96, 1.3, 1.2), 0, 5) },
+	Krampus = { row("Fence", 8, 3), row("StoneWall", 8, 3, 1, -0.1) },
 	Yeti = { row("FieldWall", 12, 2), row("IceLow", 10.2, 2, 1, 0.1, 3.2), row("Mani", 11.8, 2, V3(1, 1, 0.8), 0.1, 3.4) },
 	Double = { row("Fence", 12.2, 2), row("SawLog", 26, 1, 0.76, 0.15, 4), row("WoodPile", 9.8, 2, 1, 0, 2.7) },
-	Wendigo = { row("SnowFence", 12.2, 2), row("LogSnow", 25, 1, V3(0.96, 1.3, 1.2), 0, 5), row("SplitPile", 9.8, 2, V3(1, 0.95, 1), 0.2, 3) },
+	Wendigo = { row("SnowFence", 12.2, 2), row("SplitPile", 9.8, 2, V3(1, 0.95, 1), 0.2, 3) },
 }
 local KEEP = {} -- where the films and closings happen: x, z, x, z from the middle of the map (written by tools/film_spots.py)
 local ok, spots_ = pcall(function()
@@ -609,6 +609,13 @@ return function(map, o)
 				end
 			end
 		end
+		for i = -1, which == 2 and 1 or -2 do -- on a slope one side of a row is too high and the other nearly level with the ground
+			local a = workspace:Raycast(cf * V3(i * long * 0.4, 30, 4), V3(0, -70, 0), land)
+			local c = workspace:Raycast(cf * V3(i * long * 0.4, 30, -4), V3(0, -70, 0), land)
+			if not a or not c or math.abs(a.Position.Y - c.Position.Y) > 1.7 then
+				return no("a slope")
+			end
+		end
 		if lies(cf, long, deep) then
 			return no("something lies there")
 		end
@@ -672,6 +679,10 @@ return function(map, o)
 		local low_ = key:sub(1, 1) == "R"
 		for _, d in folder:GetDescendants() do -- which piece it is, and whether one is meant to climb it (DevTools/CoverVault asks)
 			if d:IsA("BasePart") and not d:GetAttribute("Piece") then
+				if not low_ and not d:IsA("MeshPart") and d.CanCollide and math.min(d.Size.X, d.Size.Z) < 2 and d.Size.Y < 9 and math.abs(d.CFrame.UpVector.Y) > 0.9 then
+					d.CFrame += UP * (9 - d.Size.Y) / 2 -- a young tree's trunk ends at the hip: nobody climbs through a tree
+					d.Size = V3(d.Size.X, 9, d.Size.Z)
+				end
 				d:SetAttribute("Piece", #made)
 				d:SetAttribute("Over", low_)
 				d:SetAttribute("Line", cf)
