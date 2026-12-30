@@ -3195,3 +3195,6 @@ Branch `claude/shop-try-6fky0n`, now on top of `main` (version 749) with the spe
 
 ### 2026-12-30 15:50 ET | bradyf81's Claude (phones)
 **The pop-up slips on phones are smaller** (Brady, 15:44 ET: "Make the button pop ups smaller and we Gucci"), branch `phone2`. In a round 55 points high instead of 84 and only as wide as their words, in the lobby narrower. `promptFits` in `Client/Hud`, `ask.Size` in `Client/Hall`. Seen on a simulated iPhone 7 at a closet, a shrine and a chair, one tap on the slip began the task. Computers as before.
+
+### 2026-12-30 16:08 ET | bradyf81's Claude (phones)
+**In a round the pop-up button looks like the other phone buttons, not like paper** (Brady, 16:05 ET: "in a game keep it in the same style as the rest of the mobile buttons"), branch `phone2`. Dark, see-through, a thin ivory edge, ivory words, same small size; it lights up under the finger that began on it. Only `Client/Hud`. The lobby keeps the paper slip and the red hunt button.
