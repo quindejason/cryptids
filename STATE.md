@@ -8,6 +8,8 @@
 
 **Crouch (in version 785, not live):** new pose and sneaking walk, and no more low and fast. What was tested and what not: `CHANGELOG.md`, 30 Dec, 14:40 ET. Waits for Brady's opinion.
 
+**Don't publish 785: in 779, 784 and 785 no player can attack, use an ability or throw a flare in a normal round** (`Game/Stuck` wrote a place into `a.home`, which means "gone back to the lobby" to `Round` and `Actors.byPlayer`). Fixed in `7e64f08d`; the thread "pull-out" saves a new version with it on top of 785 (30 Dec, 14:50 ET). Publish that one.
+
 **Saved, not live: version 785, "Good to publish: 36, better first hunt and bot, cosmetics page"** (30 Dec, 14:47 ET; scripts: branch `botwalls`). Waits for Brady's click on Publish; way back: 784. It adds: the bot no longer runs into walls, the first hunt in Brady's order with an easy whistle and first hit, an ending with the other monsters and the name of the game, "Hunt while you wait" on the lobby's paper, a maize field as the edge of the hunt, F2 > Cosmetics, the new crouch. Not in it: `pullout`, `hear`, `gaps`. Tested and not tested: `CHANGELOG.md`, 30 Dec, 14:55 ET.
 
 **Live: version 784, "Good to publish: 35, bot hunt and invite friends"** (published by Brady 30 Dec, before 14:02 ET; version list: `published: true`; `main` has its scripts). Way back: 779. It adds to 779: the first hunt as a tutorial for new players, "Hunt while you wait", the invite button, F2 > This round > "Play the first hunt", outer lobby spawns clear of the signs. Tested and not tested: `CHANGELOG.md`, 30 Dec, 13:50 ET. **In work since:** the bot runs into walls (branch `botwalls`, bot hunt thread); pulling hiders out, a hop over a fence while attacking, dark spots (another thread).
