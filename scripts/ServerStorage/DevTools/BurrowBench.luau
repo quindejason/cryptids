@@ -252,6 +252,7 @@ function B.run(list, o)
 		local start, began = root.Position, os.clock()
 		Inputs.Cryptid.Second:Fire(true)
 		task.delay(0.1, Inputs.Cryptid.Second.Fire, Inputs.Cryptid.Second, false)
+		local holds = {}
 		local under, still, way, last, deepest, dived, stopped = 0, 0, 0, root.Position, 0, false, false
 		while os.clock() - began < 9 do
 			local dt = RunService.PreRender:Wait()
@@ -264,6 +265,17 @@ function B.run(list, o)
 				local moved = ((root.Position - last) * FLAT).Magnitude
 				way += moved
 				still += moved < 5 * dt and dt or 0
+				if moved < 5 * dt and under > 0.3 then -- what holds him
+					local feel = OverlapParams.new()
+					feel.FilterType, feel.FilterDescendantsInstances, feel.RespectCanCollide, feel.CollisionGroup = Enum.RaycastFilterType.Exclude, { char }, true, "Below"
+					local shins = char:FindFirstChild("Shins") or root
+					for _, d in workspace:GetPartBoundsInBox(CFrame.new(shins.Position + ahead * 0.8), Vector3.new(3.4, 5.2, 3.4), feel) do
+						if not d:IsA("Terrain") then
+							local q = d.Position - middle
+							holds[("%s/%s %.1fx%.1fx%.1f @%.0f,%.0f"):format(d.Parent.Name, d.Name, d.Size.X, d.Size.Y, d.Size.Z, q.X, q.Z)] = true
+						end
+					end
+				end
 				local g = workspace:Raycast(root.Position + UP * 40, UP * -120, down)
 				deepest = math.max(deepest, g and g.Position.Y - (root.Position.Y - root.Size.Y / 2 - hum.HipHeight) or 0)
 				if p.stop and under > p.stop and not stopped then
@@ -290,10 +302,17 @@ function B.run(list, o)
 		if dived then
 			task.wait(0.35) -- the server puts him beside a post, then his own computer has to hear of it
 		end
+		if still > 0.4 then
+			local list = {}
+			for name in holds do
+				table.insert(list, name)
+			end
+			why ..= " HELD BY " .. table.concat(list, "; ", 1, math.min(#list, 3))
+		end
 		local body = OverlapParams.new()
-		body.FilterType, body.FilterDescendantsInstances, body.RespectCanCollide = Enum.RaycastFilterType.Exclude, { char }, true
+		body.FilterType, body.FilterDescendantsInstances, body.RespectCanCollide, body.CollisionGroup = Enum.RaycastFilterType.Exclude, { char }, true, "Monster"
 		local inside = {}
-		for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 1, 0), Vector3.new(2.4, 5, 2.4), body) do
+		for _, part in workspace:GetPartsInPart(char:FindFirstChild("Shins") or root, body) do
 			if not part:IsA("Terrain") then
 				inside[part.Name] = true
 			end
