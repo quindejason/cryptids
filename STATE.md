@@ -11,7 +11,8 @@ Where this page still says 793 or 795 is live, read 798.
 - **Sign that an ability caught somebody:** `Client/Caught`, `Hud.caught`. Whistle, slam and whiteout seen with real keys, whistle also with a wall in between. **Missing:** phone, how the sound feels.
 - **Whistle nerf** (Brady, 18:40 ET): Range 66.5, Wide 3 to 3.75, five lines across the body and three have to be free (`Game/Chill` open). Tested: wall, half behind an edge, thin post, low wall.
 - **Survivor tutorial** and Brady's notes on the first hunt from `survivor-hunt` 80c3087f. Played whole by its own test player in the mix.
-- **Next:** look at the new light on the Wendigo's, Krampus's, Skinwalker's and Bigfoot's maps, a real phone, two real players, a hunt while you wait. Branch `better-bots` is not in it and not played with the tutorial yet.
+- **FIRST: Brady played the survivor tutorial in 798 (30 Dec, 19:29 ET), two changes.** "I would js make the task shorter so ppl don't think the game is boring. Oh also for the holding breath part it should have the monster stand in front and listen until the player actually holds their breath, therefore making them do it". So: (1) the task of the tutorial only, not of normal rounds; (2) he stops in front of the hiding place, listens, and walks on only once the breath is really held. Both in `Game/School` (`LESSONS`: Breath, Work). In work on branch `tutorial-notes` by the bot hunt thread; look there how far it is.
+- **Next:** look at the new light on the Wendigo's, Krampus's, Skinwalker's and Bigfoot's maps, a real phone, two real players, a hunt while you wait. Branch `better-bots` is not in it; the tutorial has been played whole with it (19:16 ET).
 
 For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
 
