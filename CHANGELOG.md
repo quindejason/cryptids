@@ -3267,3 +3267,19 @@ Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table
 
 ### 2026-12-30 19:24 ET | bradyf81's Claude (pull-out)
 **Version 798 published** on Brady's yes (`published: true`). Way back: 795. Contents and what is untested: entry above. `ability-hit` merged into `main`.
+
+### 2026-12-30 19:39 ET | bradyf81's Claude (bot hunt) | Survivor tutorial: he listens until you hold your breath, short task. Branch `tutorial-notes`, for the next version
+- **Breath** (Brady, 19:29 ET): `Game/School` `stroll`: he comes to the door, stands and listens. On he goes after 1.8 s of held breath in one go (`HELD`), or after 120 s (`NEVER`, a key that doesn't work). Until then attribute `Stays` on the body: no way out, no "Get out", no "FOUND", no limit on hiding (`Game/Hides`, `Game/Actions`, `Client/Hides`).
+- **Task:** `quick` in `Game/Kit` `hands`, only from `Game/Hunt` with a school: one check is worth three, 7 s instead of 24.
+- **Run twice whole on a computer in a local copy** (script, E and Space real keys): he stood there for 28 s with no breath held, E did nothing, on he went 3 s after Space was held. Task done after two checks. No script errors. **Not tested:** phone, controller.
+
+### 2026-12-30 19:49 ET | bradyf81's Claude (bot hunt) | Tutorials show the button, being pressed. Branch `tutorial-notes`, for the next version
+Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a pop up shows with the button u need to press to do the thing the tutorial is asking u to do and it shows an [animation] of like the button clicking with a lil pulse".
+- New `Client/Press`. Computer and controller: the key at two thirds of the height, "Press to" or "Hold to" and what for, goes down every 1.15 s (held keys 2.3 s) with a ring going out. It goes down as well when the player presses it. The small hint for the same key goes meanwhile. For what is offered at a thing ("Hide", "Get out", the task) that prompt's own key does it.
+- Phone: the real round button swells by 12 % with a ring (`Client/Hud`, `Breath`, `Vault`), or the plate of the prompt.
+- Which one and when: `toPress` in `Client/HuntUi`. Only while it would do something: no "run" while they run, "swing" only within 18 studs, "flare" only at NOW.
+- In the tutorial nobody is "found" in their hiding place (`unfound`, `Game/Hides`): the red eye told them to run while he listened.
+- **Played whole on a computer** (script, real E and Space): survivor tutorial twice, no script errors, pop-ups logged at every step. First hunt: seen at "Count the bones" only, on a computer and in the phone view in Studio. **Not tested:** whistle and hit in the first hunt with it, a real phone, a controller's picture.
+
+### 2026-12-30 19:59 ET | bradyf81's Claude (pull-out)
+**Version 800 saved, "Good to publish: 42", not live.** 798 + `tutorial-notes` (12 scripts, all compared with branch `next799`). Two fixes on top in `Client/HuntUi`: no "press to count" while he counts (seen in the shared place), a shorter line for the breath, the old one ran under the Space key (the new one not looked at). Tests: monster tutorial to its end with real keys, survivor tutorial by its own test player with the breath held by the real key, both in a local copy, no script errors from the game. To test a first hunt in Studio: `TestBots = false` and `TestHold = true` on `ServerScriptService.Game`, then fire `Remotes.Hunt` "Begin".
