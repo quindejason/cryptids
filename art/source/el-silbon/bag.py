@@ -17,7 +17,7 @@ import sack as S0
 from rig import BAG, FIST, dress
 
 S = S0.S
-AROUND, PIC = 44, 1024
+AROUND, PIC = 44, 2048
 NECK = 6                                       # so many rows from the rope down are neck
 SPLIT = 2.35                                   # from here on the rows go round the bottom instead of down
 KNOT = S0.KNOT
@@ -51,11 +51,14 @@ def line(P, s):
 
 
 def pleat(a, s):
-    """-1..1: round ridges, sharp valleys. Some die out, some split on the way down."""
-    a = a + .16 * noise(a / (2 * np.pi) * 6, s * 1.3, 5, 6) * S(.1, .8, s)
+    """-1..1: folds of gathered cloth. No two are as wide or as deep as each other, some die out, some split on the way down."""
+    w = a / (2 * np.pi)
+    a = a + .30 * np.sin(a + .8) + .17 * np.sin(2 * a + 2.1) + .10 * np.sin(3 * a + .4)          # wide ones and narrow ones
+    a = a + .20 * noise(w * 6, s * 1.6 + 3, 5, 6) * S(.05, .7, s)
     p = np.abs(np.sin(a * PLEATS / 2 + .5 * np.sin(2 * a))) ** .75
     q = np.abs(np.sin(a * 7 / 2 + 1.1 + .4 * np.sin(3 * a))) ** .8
-    return 2 * (p * (1 - .55 * S(.5, 1.5, s)) + q * .55 * S(.5, 1.5, s)) - 1.05
+    each = 1 + .32 * noise(w * 9, s * 1.1, 6, 9)
+    return (2 * (p * (1 - .55 * S(.5, 1.5, s)) + q * .55 * S(.5, 1.5, s)) - 1.05) * each
 
 
 class Shape:
@@ -183,8 +186,9 @@ def heal(r):
 
 
 T_ROWS = np.concatenate([np.linspace(0, .3, 7)[:-1], np.linspace(.3, 1.2, 14)[:-1], np.linspace(1.2, SPLIT, 13)[:-1], np.linspace(SPLIT, SPLIT + .97, 12)])
-V_AT = lambda t: .02 + .78 * np.interp(t, [0, .3, 1.2, SPLIT, SPLIT + 1], [0, .11, .42, .70, 1])        # more of the picture for what he sees himself
-T_AT = lambda v: np.interp((v - .02) / .78, [0, .11, .42, .70, 1], [0, .3, 1.2, SPLIT, SPLIT + 1])
+BODY, TAIL_V, TAIL_H, ROPE_V = .73, .755, .16, .965                                  # the picture from below: the sack, the end he holds, the rope
+V_AT = lambda t: .01 + BODY * np.interp(t, [0, .3, 1.2, SPLIT, SPLIT + 1], [0, .11, .42, .70, 1])        # more of the picture for what he sees himself
+T_AT = lambda v: np.interp((v - .01) / BODY, [0, .11, .42, .70, 1], [0, .3, 1.2, SPLIT, SPLIT + 1])
 
 # what his fist holds, from inside the neck down and out below his little finger
 TAIL = np.array([(-.62, .02, 9.31), KNOT, (-.582, -.35, 9.235), (-.582, -.43, 9.20), FIST, (-.565, -.72, 8.80), (-.55, -.78, 8.62), (-.54, -.82, 8.42)])
@@ -218,18 +222,53 @@ def rope_line():
     c, d = np.array((-.582, -.385, 9.22)), unit(np.array((.0, -.90, -.42)))
     n = unit(np.array([1., 0, 0]) - d * d[0])
     b = np.cross(d, n)
-    w = np.linspace(0, 6 * np.pi, 49)
+    w = np.linspace(0, 6 * np.pi, 127)
     coil = c + d * ((w / (6 * np.pi) - .5) * .15)[:, None] + (n * np.cos(w)[:, None] + b * np.sin(w)[:, None]) * (.158 + .012 * np.sin(2.3 * w))[:, None]
     ends = []
     k = c - n * .21 + np.array((0, 0, .02))
     for x, y, z in ((-.10, -.05, -.42), (-.16, .10, -.30)):
-        t = np.linspace(0, 1, 7)[:, None]
+        t = np.linspace(0, 1, 15)[:, None]
         ends.append(k + np.array((x, y, 0)) * np.sin(t * 1.5) + np.array((0, 0, z)) * t ** 1.4 + np.array((0, 0, .05)) * np.sin(np.pi * t))
-    knot = k + .055 * np.array([(np.cos(q) * .9, np.sin(2 * q), np.sin(q)) for q in np.linspace(0, 2 * np.pi, 13)])
+    knot = k + .055 * np.array([(np.cos(q) * .9, np.sin(2 * q), np.sin(q)) for q in np.linspace(0, 2 * np.pi, 25)])
     return [coil, knot] + ends
 
 
-def tube(P, r, sides=6):
+def loose():
+    """Lines and thickness of what has come undone."""
+    rng = np.random.default_rng(4)
+    ropes, out = rope_line(), []
+    for i, many in ((0, 46), (1, 8), (2, 9), (3, 8)):
+        L = ropes[i]
+        d = unit(np.gradient(L, axis=0))
+        mid = L.mean(0)
+        for _ in range(many):
+            j = rng.integers(2, len(L) - 1)
+            o = unit((L[j] - mid) * (1 if i == 0 else 0) + rng.normal(0, .12 if i == 0 else 1, 3))
+            o = unit(o - d[j] * (o @ d[j]))
+            long, w = rng.uniform(.04, .10), np.linspace(0, 1, 4)[:, None]
+            out.append((L[j] + o * .030 + (d[j] * rng.choice((-1, 1)) * .8 * w + o * (.55 * w + .25 * w * w)) * long + np.array((0, 0, -.35)) * long * w * w, rng.uniform(.0035, .006)))
+    for i in (2, 3):                                                     # the ends of the rope come apart
+        L = ropes[i]
+        e = unit(L[-1] - L[-2])
+        for _ in range(11):
+            w = np.linspace(0, 1, 4)[:, None]
+            side = rng.normal(0, 1, 3)
+            side = unit(side - e * (side @ e))
+            out.append((L[-1] - e * .03 + side * .016 + (e * w + side * .45 * w * w) * rng.uniform(.06, .14), rng.uniform(.005, .008)))
+    a = rng.uniform(0, 2 * np.pi, 34)
+    hem, up = tail_at(np.ones(34), a), tail_at(np.full(34, .93), a)
+    for p, q in zip(hem, up):
+        e, w = unit(p - q), np.linspace(0, 1, 4)[:, None]
+        side = rng.normal(0, .35, 3)
+        out.append((p - e * .03 + (e * w + side * w * w + np.array((0, 0, -.4)) * w * w) * rng.uniform(.05, .17), rng.uniform(.0035, .0065)))
+    return out
+
+
+LAY = 36                                       # turns of the rope's strands in 5 studs
+SIDES = 9
+
+
+def tube(P, r, sides=SIDES):
     d = unit(np.gradient(P, axis=0))
     n = np.zeros_like(d)
     x = np.array([.3, .5, .81])
@@ -237,6 +276,9 @@ def tube(P, r, sides=6):
         x = unit(x - d[i] * (x @ d[i]))
         n[i] = x
     w = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    if np.ndim(r) == 0:                             # three strands, laid round each other, never quite even
+        far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        r = r * (1 + .13 * np.cos(3 * w[None] + 2 * np.pi * LAY / 5 * far[:, None]) + .06 * np.sin(far * 9)[:, None])[..., None]
     V = P[:, None] + r * (n[:, None] * np.cos(w)[None, :, None] + np.cross(d, n)[:, None] * np.sin(w)[None, :, None])
     return V
 
@@ -275,74 +317,145 @@ def picture(name, a, data=False):
     return im
 
 
-def paint(shape, src, out, name):
-    """Own pictures: rows of the picture = v from below, columns = round the sack."""
-    H, W = src.shape[:2]
-    v = (np.arange(PIC) + .5) / PIC
-    u = (np.arange(PIC) + .5) / PIC
-    # the old colours, half as fine: the old picture isn't finer
-    n = PIC // 2
-    vv, uu = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
-    keep = vv[:, 0] < .80
-    t, a = np.clip(T_AT(vv[keep]), 0, SPLIT + .97), uu[keep] * 2 * np.pi
-    r, tri, uv = shape.old(t, a)
-    x, y = np.clip((uv[..., 0] * W).astype(int), 0, W - 1), np.clip((uv[..., 1] * H).astype(int), 0, H - 1)
-    col = src[y, x].copy()
-    col[tri < 0] = np.nan
-    for i in range(3):
-        col[..., i] = heal(col[..., i])
-    from numpy import repeat
-    old = np.zeros((n, n, 3))
-    old[:keep.sum()] = col
-    old[keep.sum():] = col[-1:]
-    # up to full size, soft
-    f = (np.arange(PIC) + .5) / 2 - .5
-    i0, w = np.floor(f).astype(int), f - np.floor(f)
-    A = old[np.clip(i0, 0, n - 1)] * (1 - w)[:, None, None] + old[np.clip(i0 + 1, 0, n - 1)] * w[:, None, None]
-    A = A[:, i0 % n] * (1 - w)[None, :, None] + A[:, (i0 + 1) % n] * w[None, :, None]
-    V, U = np.meshgrid(v, u, indexing="ij")
-    T, an = T_AT(V), U * 2 * np.pi
-    cloth = np.nanmedian(col[(t > 1.6) & (t < 3)].reshape(-1, 3), 0)
-    body = V < .80
-    # neck and hem: the colour of the bag, with stains, worn on the ridges and dark in the valleys
-    pl = np.where(body, pleat(an, np.minimum(T, SPLIT)), 0)
-    tail_u = np.clip((V - .82) / .11, 0, 1.25)
-    ang2 = U * 2 * np.pi
-    wave = np.cos(HEM / 3 * ang2 + .7) * .55 + np.cos(HEM / 3 * ang2 * 2 + 1 + 1.6 * np.sin(ang2)) * .45
-    pl = np.where(body, pl, wave * S(.3, 1, tail_u))
-    cloud = .5 * noise(U * 6, V * 14, 21, 6) + .3 * noise(U * 14, V * 30, 22, 14) + .2 * noise(U * 40, V * 80, 23, 40)
-    plain = cloth * (1.02 + .30 * cloud)[..., None]
-    k = (S(.9, 1.7, T) * body)[..., None]
-    C = plain * (1 - k) + A * k
-    shade = 1 + (.34 * np.clip(pl, -1, 1) + .06) * np.where(body, 1 - S(1.3, 2.3, T), 1)
-    shade *= np.where(body, .62 + .38 * S(0, .22, T), 1)                    # dark where the rope pulls it in
-    C = C * shade[..., None]
-    # weave: coarse sackcloth, thread over thread, uneven
-    around = 230
-    girth = np.where(body, np.interp(T, [0, .3, 1.2, SPLIT, SPLIT + 1], [.22, .5, .75, 1, .55]), .45)
-    nu = around * U + .35 * noise(U * 30, V * 40, 31, 30)
-    nv = V * 300 + .35 * noise(U * 40, V * 30, 32, 40)
+def soft(a, px):
+    """Blurred by px points; goes round at the sides."""
+    f = lambda n: np.exp(-2 * (np.pi * np.fft.fftfreq(n) * px) ** 2)
+    g = np.fft.fft2(a, axes=(0, 1)) * (f(a.shape[0])[:, None] * f(a.shape[1])[None]).reshape(a.shape[:2] + (1,) * (a.ndim - 2))
+    return np.fft.ifft2(g, axes=(0, 1)).real
+
+
+def look(im, y, x):
+    """im at y, x (points), soft; x goes round."""
+    H, W = im.shape[:2]
+    y = np.clip(y, 0, H - 1.001)
+    i, j = np.floor(y).astype(int), np.floor(x).astype(int)
+    fy, fx = (y - i)[..., None], (x - j)[..., None]
+    at = lambda p, q: im[np.minimum(p, H - 1), q % W]
+    return (at(i, j) * (1 - fx) + at(i, j + 1) * fx) * (1 - fy) + (at(i + 1, j) * (1 - fx) + at(i + 1, j + 1) * fx) * fy
+
+
+THREADS = 34                                                                    # in a stud, everywhere the same
+
+
+def weave_at(U, s, girth, seed):
+    """Coarse sackcloth, thread over thread, as fine on the narrow neck as on the bag: where the girth shrinks another number of threads takes over."""
+    counts = np.array([24, 36, 54, 80, 120, 180, 230])
+    want = np.interp(np.log(np.clip(girth * THREADS, 24, 230)), np.log(counts), np.arange(len(counts))) + .45 * noise(U * 9, s * 7, seed, 9)
+    pick = np.clip(np.round(want), 0, len(counts) - 1).astype(int)
+    nu = counts[pick] * U + .42 * noise(U * 24, s * 9, seed + 1, 24)
+    nv = THREADS * s + .42 * noise(U * 18, s * 7, seed + 2, 18) + .8 * noise(U * 4, s * 2, seed + 3, 4)
     over = (np.floor(nu) + np.floor(nv)) % 2
-    h1, h2 = np.sin(np.pi * (nu % 1)) ** .7, np.sin(np.pi * (nv % 1)) ** .7
+    h1, h2 = np.abs(np.sin(np.pi * (nu % 1))) ** .7, np.abs(np.sin(np.pi * (nv % 1))) ** .7
     thread = np.where(over > .5, h1 * (.72 + .28 * h2), h2 * (.72 + .28 * h1))
-    thick = 1 + .25 * noise(np.floor(nu) * .9, V * 9, 33) + .25 * noise(np.floor(nv) * .9, U * 12, 34)
-    weave = thread * thick
-    C = C * (.66 + .44 * weave)[..., None]
-    # rope: the strip at the top
-    rope = V > .955
-    lay = .5 + .5 * np.sin(2 * np.pi * (U * 90 + (V - .955) / .045 * 2))
-    straw = np.array(cloth) * (1.12, 1.06, .95)
-    C = np.where(rope[..., None], straw * (.62 + .5 * lay)[..., None], C)
-    # heights for the normal map
-    h = .010 * weave * (1 - .3 * k[..., 0]) + .014 * cloud
-    h = np.where(rope, .02 * lay, h)
-    size_u = np.where(body, 2 * np.pi * np.interp(T, [0, .3, 1.2, SPLIT, SPLIT + 1], [.14, .34, .72, 1.05, .5]), 1.1)
-    size_v = np.where(body, 6.0, 9.)
+    return thread * (1 + .30 * noise(np.floor(nu) * .9, s * 5, seed + 4) + .30 * noise(np.floor(nv) * .9, U * 12, seed + 5))
+
+
+def paint(shape, src, out, name):
+    """Own pictures: rows of the picture = v from below, columns = round the sack.
+    The neck and the end in his fist are made of the bag's own painted cloth (30 Dec, Brady: "starts out too cartoonish and gets realistic rlly fast"):
+    pieces of it, as large as on the bag, laid over each other with soft ragged edges, so stains, dirt and wear go on up to the rope."""
+    H, W = src.shape[:2]
+    n = 512
+    vv, uu = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing="ij")
+    keep = vv[:, 0] < .01 + BODY
+    t, a = np.clip(T_AT(vv[keep]), 0, SPLIT + .97), uu[keep] * 2 * np.pi
+    had = out + "/" + name + "_old.npy"                                         # the slow part: kept
+    if os.path.exists(had):
+        col = np.load(had)
+    else:
+        r, tri, uv = shape.old(t, a)
+        x, y = np.clip((uv[..., 0] * W).astype(int), 0, W - 1), np.clip((uv[..., 1] * H).astype(int), 0, H - 1)
+        col = src[y, x].copy()
+        col[tri < 0] = np.nan
+        for i in range(3):
+            col[..., i] = heal(col[..., i])
+        np.save(had, col)
+    rows = keep.sum()
+    v = (np.arange(PIC) + .5) / PIC
+    V, U = np.meshgrid(v, v, indexing="ij")
+    T, an = T_AT(V), U * 2 * np.pi
+    body, rope = V < .01 + BODY + .012, V > ROPE_V - .005
+    tail_u = np.clip((V - TAIL_V) / TAIL_H, 0, 1.25)
+    A = look(col, np.clip(V * n - .5, 0, rows - 1), U * n - .5)
+    s = np.where(body, np.where(T > SPLIT, SPLIT + (T - SPLIT) * 1.4, T), 5 + 1.3 * tail_u)              # studs along it
+    ring = np.interp(T, [0, .3, .75, 1.2, SPLIT, SPLIT + 1], [1.75, 3.2, 4.6, 5.3, 6.4, 3.4])           # studs round it, folds and all
+    girth = np.where(body, ring, np.interp(tail_u, [0, .3, .6, 1], [1.1, 1.0, 1.1, 2.0]))
+
+    # --- the bag's cloth, carried on
+    lum = col.mean(-1)
+    good = (t[:, 0] > 1.30) & (t[:, 0] < 2.75)
+    mid = np.median(lum[good])
+    calm = col * np.minimum(1, (mid * 1.75) / np.maximum(lum, 1e-4))[..., None]                          # bones and stitches stay on the bag
+    C, total = np.zeros(V.shape + (3,)), np.zeros(V.shape)
+    rng = np.random.default_rng(12)
+    lo, hi = 1.38, 2.62
+    for i in range(12):
+        c = (i % 6) / 6 + rng.uniform(-.04, .04)
+        d = (U - c + .5) % 1 - .5
+        win = np.clip(1 - np.abs(d) / .30, 0, 1) ** .5
+        turn = rng.uniform(-.35, .35)
+        x, y = d * girth, s + rng.uniform(0, 9)
+        x, y = x * np.cos(turn) - (y % 50) * np.sin(turn) * .2, y + x * np.sin(turn)
+        y = np.abs((y / (hi - lo)) % 2 - 1) * (hi - lo) + lo                                              # there and back again
+        px = (rng.uniform(0, 1) + x / 6.2) * n
+        w = win * np.exp(5.5 * (noise(U * 7, s * 2.6, 60 + i, 7) + .45 * noise(U * 19, s * 7, 80 + i, 19)))
+        C += look(calm, V_AT(y) * n - .5, px) * w[..., None]
+        total += w
+    C /= total[..., None]
+    k = S(.55, 1.75, T + .42 * noise(U * 5, T * 2.2, 41, 5) + .16 * noise(U * 17, T * 7, 42, 17)) * body              # a long, ragged change
+    near = soft(np.where(body[..., None], A, C), 60)
+    C = C * (1 - .5 * k[..., None]) + C / np.maximum(soft(C, 60), .01) * near * .5 * k[..., None]
+    C = C * (1 - k[..., None]) + A * k[..., None]
+
+    # --- folds: dark and dirty deep down, worn pale along the top, with creases running along them
+    wave = np.cos(HEM / 3 * an + .7) * .55 + np.cos(HEM / 3 * an * 2 + 1 + 1.6 * np.sin(an)) * .45
+    pl = np.clip(np.where(body, pleat(an, np.minimum(T, SPLIT)), wave * (.45 + .55 * S(.3, 1, tail_u))), -1.2, 1.2)
+    far = np.where(body, 1 - S(.9, 2.2, T), 1)
+    lean = .5 * noise(U * 8, s * 1.5, 44, 8)
+    crease = np.zeros_like(U)
+    for q, (cu, cs, amp) in enumerate(((22, 1.3, .5), (41, 2.4, .32), (77, 4.0, .22))):
+        r = 1 - np.abs(noise((U * cu + lean) % cu, s * cs, 45 + q, cu)) * 2
+        crease += amp * np.clip(r, 0, 1) ** 5
+    wrinkle = np.clip(1 - np.abs(noise(U * 9 , s * 9 + 1.6 * noise(U * 6, s * 2, 49, 6), 48, 9)) * 2.4, 0, 1) ** 4      # across them, a few
+    wrinkle *= S(-.1, .5, noise(U * 6, s * 2.2, 50, 6))
+    deep = np.clip(-pl - .15 + .25 * noise(U * 13, s * 3, 51, 13), 0, 1) ** 1.3
+    top = np.clip(pl - .35 + .35 * noise(U * 15, s * 6, 52, 15), 0, 1)
+    shade = 1 + far * (.10 * pl - .50 * deep + .20 * top) - (.12 + .24 * far) * crease - .16 * far * wrinkle
+    shade *= np.where(body, .55 + .45 * S(0, .20, T + .05 * noise(U * 12, T * 9, 53, 12)), 1)            # dark where the rope pulls it in
+    C = C * np.clip(shade, .2, 1.5)[..., None]
+    # his hand's grease and dirt round the grip, dust higher up
+    grip = np.where(body, 1 - S(.0, .55, T), 1 - .7 * S(.55, .95, tail_u)) * np.clip(.55 + .8 * noise(U * 6, s * 4, 54, 6) + .4 * noise(U * 21, s * 13, 55, 21), 0, 1)
+    C = C * (1 - .42 * grip[..., None] * np.array((.85, .97, 1.08)))
+    spots = np.clip(noise(U * 34, s * 13, 56, 34) + .5 * noise(U * 90, s * 33, 57, 90) - .62, 0, 1) * far
+    C = C * (1 - 1.1 * np.clip(spots, 0, .6))[..., None]
+    weave = weave_at(U, s, girth, 31)
+    worn = np.clip(.75 + .5 * noise(U * 11, s * 4, 58, 11), .3, 1.1)                                       # here you see the threads, there they are matted
+    C = C * (1 + worn * .40 * (weave - .62))[..., None]
+    grain = noise(U * 512, V * 700, 59) * .5 + noise(U * 256, V * 256, 60) * .5
+    C = C * (1 + .07 * grain)[..., None]
+
+    # --- rope: three strands of straw, dirty in the grooves, with loose fibres and the bag's colours
+    rv = (V - ROPE_V) / (1 - ROPE_V)
+    turn = U * LAY + rv * 3 + .5
+    st = turn % 1
+    strand = np.sin(np.pi * st) ** .55
+    fibre = noise(turn * 9 % 256, (U * LAY - rv * 1.5) * 3.1, 62) * .55 + noise(turn * 21 % 256, U * LAY * 5, 63) * .45
+    base = np.median(col[good].reshape(-1, 3), 0) * np.array((1.16, 1.07, .92))
+    Rp = base * ((.30 + .78 * strand) * (1 + .38 * fibre) * (1 + .30 * noise(U * 23, rv * 2, 64, 23) + .2 * noise(np.floor(turn) * 1.7, rv * 0, 65)))[..., None]
+    C = np.where(rope[..., None], Rp, C)
+
+    # --- heights for the normal map, in studs
+    fine = C.mean(-1)
+    fine = np.clip((fine - soft(fine, 7)) / max(fine.mean(), .01), -.6, .6)
+    h = .007 * weave * worn - .020 * far * crease - .012 * far * wrinkle + .010 * fine * (1 - .5 * k)
+    h = np.where(rope, .016 * strand + .005 * fibre, h)
+    size_v = np.where(body, np.gradient(T_AT(v))[:, None] * PIC * np.where(T > SPLIT, 1.4, 1), np.where(rope, .23 / (1 - ROPE_V), 1.3 / TAIL_H))
+    size_u = np.where(rope, 5., girth)
     hu = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 * PIC / size_u
-    hv = np.gradient(h, axis=0) * PIC / size_v
-    N = np.stack([-hu * .55, -hv * .55, np.ones_like(h)], -1)
+    hv = np.gradient(h, axis=0) * PIC / np.maximum(size_v, .5)
+    N = np.stack([-hu * .8, -hv * .8, np.ones_like(h)], -1)
     N = unit(N) * .5 + .5
-    R = np.clip(.97 - .06 * weave, 0, 1)
+    R = np.clip(.97 - .05 * weave - .16 * np.where(rope, 0, grip), 0, 1)                                      # greasy where he holds it
     ims = []
     for n_, q, data in (("color", C, False), ("normal", N, True), ("rough", R, True)):
         im = picture(name + "_" + n_ + ".png", q, data)
@@ -412,16 +525,23 @@ def main(out, src=None, name="Sack"):
     ut, at = np.meshgrid(u, np.linspace(0, 2 * np.pi, cols, endpoint=False), indexing="ij")
     Q = tail_at(ut, at).reshape(-1, 3)
     f, k = grid(len(u), cols, n)
-    V.append(Q); F += f; UV += uv(k, .82 + .11 * u, cols)
+    V.append(Q); F += f; UV += uv(k, TAIL_V + TAIL_H * u, cols)
     n += len(Q)
     more = len(Q)
     ropes = n                                                            # closed all round, needs no back
     for i, L in enumerate(rope_line()):
         q = tube(L, .036 if i != 1 else .042)
-        f, k = grid(len(L), 6, n)
+        f, k = grid(len(L), SIDES, n)
         V.append(q.reshape(-1, 3)); F += f
         long = np.linalg.norm(np.diff(L, axis=0), axis=1).sum()
-        UV += [[(b * long / 5 / (len(L) - 1), .96 + .035 * c / 6) for b, c in e] for e in k]
+        UV += [[(b * long / 5 / (len(L) - 1), ROPE_V + (1 - ROPE_V) * c / SIDES) for b, c in e] for e in k]
+        n += q.size // 3
+        more += q.size // 3
+    for L, r in loose():                                                 # frayed: fibres out of the rope, threads out of the hem
+        q = tube(L, np.linspace(r, r * .35, len(L))[:, None, None], 3)
+        f, k = grid(len(L), 3, n)
+        V.append(q.reshape(-1, 3)); F += f
+        UV += [[(.13 * b + .1 * n % 1, ROPE_V + (1 - ROPE_V) * (.4 + .06 * c)) for b, c in e] for e in k]
         n += q.size // 3
         more += q.size // 3
     V = np.concatenate(V)
