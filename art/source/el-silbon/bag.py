@@ -18,6 +18,7 @@ from rig import BAG, FIST, dress
 
 S = S0.S
 AROUND, PIC = 44, 1024
+NECK = 6                                       # so many rows from the rope down are neck
 SPLIT = 2.35                                   # from here on the rows go round the bottom instead of down
 KNOT = S0.KNOT
 C0 = np.array([KNOT, (-.64, .10, 9.32), (-.86, .50, 8.86), (-1.05, .84, 8.02), (-1.10, .98, 7.4), (-1.10, .98, 6.2)])     # the new middle: it lies ON the shoulder
@@ -414,6 +415,7 @@ def main(out, src=None, name="Sack"):
     V.append(Q); F += f; UV += uv(k, .82 + .11 * u, cols)
     n += len(Q)
     more = len(Q)
+    ropes = n                                                            # closed all round, needs no back
     for i, L in enumerate(rope_line()):
         q = tube(L, .036 if i != 1 else .042)
         f, k = grid(len(L), 6, n)
@@ -425,13 +427,24 @@ def main(out, src=None, name="Sack"):
     V = np.concatenate(V)
     tail = np.r_[np.zeros(len(V) - more, bool), np.ones(more, bool)]
     tt, aa = np.r_[np.concatenate(tt), np.zeros(more)], np.r_[np.concatenate(aa), np.zeros(more)]
+    lined = ~tail & (tt > T_ROWS[NECK - 1] - 1e-6)                      # the neck has cloth on both sides, the dark begins below it
+    # One-sided cloth: seen from inside, the bag would come through its lining when he opens it (30 Dec, Studio).
+    # Only what has no lining gets a back of its own: the end he holds and the neck.
+    hem = (tail | (tt < T_ROWS[NECK] + 1e-6)) & (np.arange(len(V)) < ropes)
+    back = [i for i, q in enumerate(F) if all(hem[x] for x in q)]
+    twin = {x: len(V) + i for i, x in enumerate(sorted({x for i in back for x in F[i]}))}
+    front = len(F)
+    F += [[twin[x] for x in F[i][::-1]] for i in back]
+    UV += [UV[i][::-1] for i in back]
+    old = list(twin)
+    V, tail, tt, aa, lined = np.r_[V, V[old]], np.r_[tail, tail[old]], np.r_[tt, tt[old]], np.r_[aa, aa[old]], np.r_[lined, np.zeros(len(old), bool)]
     for q in ("Sack", "SackInside"):
         bpy.data.objects.remove(bpy.data.objects[q])
     new = make("Sack", V, F, UV, cloth)
     # the dark inside: the bag alone, a little smaller, looking in
-    m = ~tail
-    keep = {i for i in np.nonzero(m)[0]}
-    fi = [q[::-1] for q in F if all(x in keep for x in q)]
+    m = lined
+    keep = {int(x): i for i, x in enumerate(np.nonzero(m)[0])}
+    fi = [[keep[x] for x in q[::-1]] for q in F[:front] if all(x in keep for x in q)]
     nor = np.array([v.normal[:] for v in new.data.vertices])
     dark = bpy.data.materials.get("SackInside") or bpy.data.materials.new("SackInside")
     ins = make("SackInside", V[m] - nor[m] * .035, fi, [[(.5, .5)] * len(q) for q in fi], dark)
