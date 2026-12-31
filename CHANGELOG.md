@@ -3290,3 +3290,7 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 ### 2026-12-30 20:23 ET | bradyf81's Claude (pull-out) | Whistle: you see where it ends. Branch `whistle-end`, for the next version
 - `Client/Chill`: a bright line across the far end while he whistles, the edges stay visible. `Game/Chill`: the first hunt no longer turns the whistle by up to 90 degrees or lets it through walls; 25 degrees off is still helped.
 - **Tested in a local copy with the real key:** bot round with 800's scripts: 62 hit, 69 missed, 110 missed, at 58 studs 3 aside hit and 5 aside missed, half wall hit, whole wall missed. With the change: the line seen in a bot round; first hunt 45 degrees off missed, 8 degrees off hit; normal round 62 hit, 69 missed. No script errors. **Not tested:** phone, a wall in the first hunt, the bot as El Silbón.
+
+### 2026-12-30 20:30 ET | bradyf81's Claude (pull-out) | The whistle opens up like a cone. Branch `whistle-end`, for the next version
+- `Config.chillWide`: one place for how wide the cold is, used by the hit and by what is drawn. A straight cone from his own mouth always looks like parallel or closing lines on his screen; it has to widen faster than the distance grows.
+- **Tested** in a bot round with the real key (local copy): at 60 studs 6.8 aside hit, 9 missed; at 25 studs 1.8 hit, 3.5 missed. No script errors. **Not tested:** the bot as El Silbon with it, a phone.
