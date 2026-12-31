@@ -71,6 +71,7 @@ end
 
 -- He comes to the hiding place, stands in front of it and listens. He walks on only when they have held their breath (Brady, 30 Dec 2026, 19:29 ET: "it should have the monster stand in front and listen
 -- until the player actually holds their breath, therefore making them do it"). Until then they can't get out either
+local LONG = require(game:GetService("ReplicatedStorage").Shared.Config).Hide.Long
 local HELD, NEVER = 1.8, 120 -- seconds in one go; and after so many he goes all the same: a key that doesn't work
 local function stroll(h)
 	local c, out = h.bot, h.school.out
@@ -96,7 +97,7 @@ local function stroll(h)
 				tick = 0
 				if i == 1 then
 					local there = flat(c.root.Position, points[1])
-					h.school.listens = h.school.listens or (there < 3 or there < 14 and l.lost or os.clock() - since > 14) and os.clock() or nil
+					h.school.listens = h.school.listens or (there < 3 or os.clock() - since > (l.lost and 6 or 14)) and os.clock() or nil
 					if h.school.listens then
 						l:halt()
 						l:look(h.school.door)
@@ -326,6 +327,10 @@ function School.step(h, dt)
 	local l = LESSONS[s.at]
 	s.t += dt
 	credit(h)
+	if h.me.stays and h.me.hidden and (h.me.char:GetAttribute("OutAt") or 0) - workspace:GetServerTimeNow() < LONG - 2 then -- Hides puts nobody out while he listens
+		h.me.stayed = 0
+		h.me.char:SetAttribute("OutAt", workspace:GetServerTimeNow() + LONG)
+	end
 	while s.at == 0 or l and l.done(h, s.t) do
 		s.at, s.t = s.at + 1, 0
 		l = LESSONS[s.at]
