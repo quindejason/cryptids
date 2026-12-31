@@ -279,6 +279,7 @@ function School.start(h, t)
 		h[name] = fn
 	end
 	h.school = { at = 0, t = 0 }
+	h.me.unfound = true -- nobody is found in their hiding place here (Game/Hides)
 	h.me.spare = function(c)
 		return spare(h, c)
 	end

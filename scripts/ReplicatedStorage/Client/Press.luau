@@ -93,7 +93,7 @@ function Press.ask(name, code, how, words, action)
 	if shows ~= name then
 		shows, since = name, os.clock()
 	end
-	verb.Text, what.Text = how, words
+	verb.Text, what.Text = how .. " to", words
 	setKey(code)
 	holder.Size = cap.Size
 	local k = math.clamp((os.clock() - since) / 0.2, 0, 1) -- it comes up from below

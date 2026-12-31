@@ -106,6 +106,7 @@ function Breath.step(dt)
 		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not View.pops and not holding and not (rest and much < 0.6)
 		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
+		group.Visible = group.Visible and (words.Visible or bar.Visible) -- never an empty band
 	end
 	thumb.Visible = counts and View.touch() and not View.tapping
 	Press.pulse(thumb, View.press == "Breath" and not holding)

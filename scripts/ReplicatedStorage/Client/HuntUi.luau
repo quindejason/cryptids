@@ -340,14 +340,14 @@ end
 local lessonNow, lessonAt, taughtAt = nil, -9, -99
 -- What there is to press for it right now (Client/Press): the button, its key, press or hold, the words. Nothing while it would do nothing
 local PRESS = {
-	Ability = { "Ability", "Cryptid.Ability", "Press", "Count the bones" },
-	Second = { "Second", "Cryptid.Second", "Press", "Whistle" },
-	Attack = { "Attack", "Cryptid.Attack", "Press", "Swing your sack" },
-	Breath = { "Breath", "Survivor.Breath", "Hold", "Hold your breath" },
-	Sprint = { "Sprint", "Survivor.Sprint", "Hold", "Run" },
-	Climb = { "Climb", "Survivor.Breath", "Press", "Climb over" },
-	Crouch = { "Crouch", "Survivor.Crouch", "Press", "Crouch" },
-	Flare = { "Stun", "Survivor.Stun", "Press", "Throw your flare" },
+	Ability = { "Ability", "Cryptid.Ability", "Press", "count the bones" },
+	Second = { "Second", "Cryptid.Second", "Press", "whistle" },
+	Attack = { "Attack", "Cryptid.Attack", "Press", "swing your sack" },
+	Breath = { "Breath", "Survivor.Breath", "Hold", "stop breathing" },
+	Sprint = { "Sprint", "Survivor.Sprint", "Hold", "run" },
+	Climb = { "Climb", "Survivor.Breath", "Press", "climb over" },
+	Crouch = { "Crouch", "Survivor.Crouch", "Press", "crouch" },
+	Flare = { "Stun", "Survivor.Stun", "Press", "throw your flare" },
 }
 local function toPress(which, flees, char)
 	if not char or not char.PrimaryPart then
@@ -526,7 +526,7 @@ function HuntUi.step(dt)
 	else
 		lessonNow = nil
 	end
-	local need = lesson.Visible and now - lessonAt > 0.4 and View.playing() and toPress(which, flees, View.char()) or nil
+	local need = lesson.Visible and (which == "Now" or now - lessonAt > 0.4) and View.playing() and toPress(which, flees, View.char()) or nil
 	local p = need and PRESS[need]
 	if p then
 		local who, what = string.match(p[2], "(%w+)%.(%w+)")
