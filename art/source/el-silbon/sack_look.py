@@ -28,7 +28,7 @@ PALM = act.body().p["RightWrist"] + np.array(CARRY["turn"]).T @ (np.array(act.SP
 
 
 def start(out):
-    bpy.ops.wm.open_mainfile(filepath=out + "/sack.blend")
+    bpy.ops.wm.open_mainfile(filepath=out + "/" + os.environ.get("BLEND", "bag.blend"))
     act.fast(None, None, None, None)
     bpy.ops.mesh.primitive_plane_add(size=60)
     fl = bpy.data.materials.new("floor")

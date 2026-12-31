@@ -17,7 +17,7 @@ N = 8
 KNOT = np.array((-.58, -.24, 9.27))                  # where it is tied up: behind that comes the end he holds
 PATH = np.array([KNOT, (-.66, .12, 9.26), (-.92, .52, 8.62), (-1.10, .86, 7.80), (-1.16, .97, 7.2), (-1.16, .97, 6.3)])   # its middle, from the mouth to the bottom
 AT = (.0, 1.25)                                      # how far down the two rings of bones sit
-OPEN = (1.10, 1.02)                                  # and how wide they are when it is open
+OPEN = (1.05, .56)                                   # and how wide they are when it is open
 
 
 def S(a, b, x):

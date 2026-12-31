@@ -114,13 +114,16 @@ class Game:
         s.scripts, s.mods = scripts, {}
         s.world = X.World()
         s.world.CurrentCamera = Thing("Camera", "Camera")
+        s.world.Gravity = 196.2
+        s.world.Spherecast = lambda *_: None
         s.world.GetServerTimeNow = lambda *_: 0.
         s.world.Blockcast = lambda *_: None
         s.world.boxes.append(Box(V3(4000, 4, 4000), V3(0, -2, 0)))
         s.G = X.base(s.world, {"ReplicatedStorage": Thing("Folder", "ReplicatedStorage")})
         s.G["CFrame"].fromRotationBetweenVectors, s.G["setmetatable"], s.G["script"] = between, setmeta, None
         s.G["math"].tanh, s.G["math"].atan, s.G["math"].fmod = math.tanh, math.atan, math.fmod
-        s.G["game"].GetService("ReplicatedStorage").Client = Mod(scripts + "/Client")
+        for n in ("Client", "Shared", "Cinema"):
+            setattr(s.G["game"].GetService("ReplicatedStorage"), n, Mod(scripts + "/" + n))
         s.G["ipairs"] = lambda t, *_: [(i, t[i]) for i in range(1, L.ln(t) + 1)]
         s.G["Instance"] = X.NS(new=lambda c, *_: Thing(c))
 

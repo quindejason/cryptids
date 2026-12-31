@@ -57,7 +57,7 @@ VIEW = {
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
-    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (1.00, -.80, -1.37, -.20, .95, .23, .627, .305, -.717, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (0, 0, 0, 50, 40, 0), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.86, -.78, -1.50, -.20, .95, .23, .627, .305, -.717, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (0, 0, 0, 50, 40, 0), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
              "Held": (0, 0, 0), "Lead": (0, 0, 0), "Exact": (0, 0, 0), "SackDir": (.12, -.66, .74), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir; Lead and Exact as in moves.py
     "Bag": ("Sack", "Sack1"), "Keep": ("Sack", "SackInside"),   # the sack itself, the one on his body: it has its weight here too (Client/Sack) and opens for the counting
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},

@@ -609,7 +609,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		w.root = root
 		w.lies = ang(o[4], o[5], o[6]) -- over his shoulder it is turned around his fist, so that it leaves the picture behind him
 		w.fist = self.fist * (c.turn:Inverse() * (sim.rest[1] - c.at * size)) + V3(o[1], o[2], o[3]) * size
-		w.grip, w.slip = self.fist.Rotation * c.turn:Inverse(), 0.4 + 0.4 * told -- his fist turns the neck and the loose end, not the bag behind his back
+		w.grip, w.slip = self.fist.Rotation * c.turn:Inverse(), 0.3 * told -- his fist turns the neck and the loose end, not the bag behind his back
 		for i, f in THUMB do -- and his thumb goes round the cloth, as on his body
 			local t = self.bones["RightHandThumb" .. i]
 			t.bone.Transform = t.back * ang(f[1], f[2], f[3]) * t.q
