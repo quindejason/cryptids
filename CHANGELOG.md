@@ -3294,3 +3294,7 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 ### 2026-12-30 20:30 ET | bradyf81's Claude (pull-out) | The whistle opens up like a cone. Branch `whistle-end`, for the next version
 - `Config.chillWide`: one place for how wide the cold is, used by the hit and by what is drawn. A straight cone from his own mouth always looks like parallel or closing lines on his screen; it has to widen faster than the distance grows.
 - **Tested** in a bot round with the real key (local copy): at 60 studs 6.8 aside hit, 9 missed; at 25 studs 1.8 hit, 3.5 missed. No script errors. **Not tested:** the bot as El Silbon with it, a phone.
+
+### 2026-12-30 20:34 ET | bradyf81's Claude (pull-out) | The whistle reaches 50 studs instead of 66.5. Branch `whistle-end`, for the next version
+- Brady, 20:21 ET: "62 studs is too far. The original whistle is supa r short and I asked for just a 1.75x increase on range." The original was 38 studs all around him, so 1.75x is 66.5; 50 is about 1.3x. `Range = 50, Wide = { 0.5, 6 }`.
+- **Tested** in a bot round with the real key (local copy): at 46 studs 4.5 aside hit, 7 missed; at 25 studs 1.8 aside hit; straight ahead at 53 missed. No script errors. **Not tested:** the first hunt's whistle lesson at 50, the bot as El Silbon, a phone.
