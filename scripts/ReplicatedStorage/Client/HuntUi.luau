@@ -353,6 +353,9 @@ local function toPress(which, flees, char)
 	if not char or not char.PrimaryPart then
 		return nil
 	elseif not flees then
+		if char:GetAttribute("Counting") then
+			return nil -- he is at it
+		end
 		local who = View.actors("Survivor")[1]
 		local far = who and who.PrimaryPart and (who.PrimaryPart.Position - char.PrimaryPart.Position).Magnitude or 999
 		return (which == "Ability" or which == "Again" and far > 60) and "Ability" or which == "Second" and "Second" or (which == "Strike" or which == "Again") and far < 18 and "Attack" or nil
