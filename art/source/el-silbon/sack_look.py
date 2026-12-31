@@ -23,6 +23,7 @@ SCENES = {
     "kill": ([(0, "name", "stands"), (.5, "set", "Killing", True), (.5, "name", "finisher"), (4.35, "set", "Killing", None), (4.35, "set", "Sack", 1), (4.35, "name", "after it"), (6, "speed", 9.6), (6, "name", "walks on")], 8),
     "stun": ([(0, "name", "stands"), (1, "set", "Stunned", True), (1, "name", "stunned"), (2.5, "set", "Stunned", None), (2.5, "name", "after it")], 4),
 }
+BIG = float(os.environ.get("BIG", 1))                                                    # so many times larger pictures
 CARRY = act.SPEC["carry"]["Right"]
 PALM = act.body().p["RightWrist"] + np.array(CARRY["turn"]).T @ (np.array(act.SPEC["bag"]["fist"]) - np.array(CARRY["at"]))      # the place in his hand where the sack hangs, on the hand at rest
 
@@ -120,11 +121,11 @@ def pictures(out, name, scene, views, times):
             for q in away:
                 q.hide_render = True
             way = tuple(act.CI[:3, :3] @ D["RightHand"][:3, :3] @ np.array(GRIP[base], float)) if v.startswith("grip") else WAY.get(base, base)
-            shot(folder + "/%s_%04d.png" % (v.replace("_", ""), round(want[n] * 1000)), way, at, high, size)
+            shot(folder + "/%s_%04d.png" % (v.replace("_", ""), round(want[n] * 1000)), way, at, high, tuple(round(q * BIG) for q in size))
             for q in away:
                 q.hide_render = False
         for v, o in own.items():
-            own_shot(rig, b, o, folder + "/%s_%04d.png" % (v.replace("_", ""), round(want[n] * 1000)), (640, 360) if v == "own" else (220, 390), man, hand, bones)
+            own_shot(rig, b, o, folder + "/%s_%04d.png" % (v.replace("_", ""), round(want[n] * 1000)), tuple(round(q * BIG) for q in ((640, 360) if v == "own" else (220, 390))), man, hand, bones)
     try:
         b.play(chain, each, long=min(long, max(times) + .05), before=before)
     except Exception as e:

@@ -6,7 +6,7 @@ Takes the sack of sack.py and builds it anew over the same bones, so that nothin
   - in his fist: a rope wound round the neck, and a short ruffle of gathered cloth below his little finger in place of the long tail
   - its own pictures (NAME_color, _normal, _rough, 1024): the old colours, with weave, pleats and wear as fine as his own view needs them
 Writes OUT/bag.blend (all of him, for sack_look.py: BLEND=bag.blend) and OUT/NAME.glb (for CinemaBuilders/SackShape)."""
-import math, os, sys
+import json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
@@ -166,6 +166,16 @@ def lie_on(P, names=("Shirt", "RightSleeve"), gap=.03, rounds=6):
             e = (np.roll(d, 1, 1) + np.roll(d, -1, 1) + 2 * d) / 4
             e[1:-1] = (e[:-2] + e[2:] + 2 * e[1:-1]) / 4
             P = was + e
+    # torn edges of his clothes would peep out where the sack folds under: there the cloth goes over them (bag_sleeve.py measures it while he stands)
+    had = os.path.join(HERE, "bag_over.json")
+    if os.path.exists(had):
+        n = unit(np.cross(np.roll(P, -1, 1) - np.roll(P, 1, 1), np.gradient(P, axis=0)))
+        if np.mean(((P - P.mean(1, keepdims=True)) * n).sum(-1)) < 0:
+            n = -n
+        far = np.zeros(P.shape[0] * P.shape[1])
+        for i, x in json.load(open(had)).items():
+            far[int(i)] = x
+        P = P + n * far.reshape(P.shape[:2])[..., None]
     print("line on him:", n, "points at the end, furthest", np.linalg.norm(P - was, axis=-1).max().round(2))
     return P
 
@@ -196,6 +206,13 @@ TAIL_R = [.13, .20, .14, .125, .125, .15, .20, .27]
 HEM = 12
 
 
+def folds(a, u):
+    """-1..1: how the gathered end falls. Crumpled cloth: big folds, small ones in them, none like the next."""
+    b = a + .28 * np.sin(a + 1.3) + .16 * np.sin(2 * a + .4) + .22 * noise(a / (2 * np.pi) * 7, u * 3.1 + 2, 71, 7)
+    w = np.cos(HEM / 3 * b + .7) * .42 + np.cos(HEM * .75 * b + 1 + 1.3 * np.sin(a)) * .34 + np.cos(17 * b + 2 * np.sin(2 * a)) * .16
+    return w + .22 * noise(a / (2 * np.pi) * 13, u * 5.3, 72, 13)
+
+
 def tail_at(u, a):
     """u 0..1 along it, 1..1.25 back in at the hem."""
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(TAIL, axis=0), axis=1))])
@@ -207,13 +224,13 @@ def tail_at(u, a):
     n = unit(x - d * (x * d).sum(-1, keepdims=True))
     r = np.interp(s, L, TAIL_R)
     late = S(.62, 1, np.minimum(u, 1))
-    wave = np.cos(HEM / 3 * a + .7) * .55 + np.cos(HEM / 3 * a * 2 + 1 + 1.6 * np.sin(a)) * .45
-    r = r * (1 + (.08 + .34 * late) * wave)
+    wave = folds(a, np.minimum(u, 1))
+    r = r * (1 + (.10 + .30 * late) * wave + .10 * late * noise(a / (2 * np.pi) * 5, u * 4, 73, 5))
     c = c + (np.stack([.05 * np.sin(2 * a + 1), .04 * np.cos(3 * a), .03 * np.sin(a + 2)], -1) * late[..., None])
     back = np.maximum(u - 1, 0) * 4
     r = r * (1 - .30 * back)
     p = c + n * (np.cos(a) * r)[..., None] + np.cross(d, n) * (np.sin(a) * r)[..., None]
-    p = p - d * ((.36 * back) + (.05 + .05 * np.cos(5 * a + 1) + .03 * np.cos(11 * a)) * late * (u <= 1))[..., None]
+    p = p - d * ((.36 * back) + (.05 + .05 * np.cos(5 * a + 1) + .03 * np.cos(11 * a) + .05 * noise(a / (2 * np.pi) * 31, u * 0, 74, 31)) * late * (u <= 1))[..., None]
     return p
 
 
@@ -237,7 +254,7 @@ def loose():
     """Lines and thickness of what has come undone."""
     rng = np.random.default_rng(4)
     ropes, out = rope_line(), []
-    for i, many in ((0, 46), (1, 8), (2, 9), (3, 8)):
+    for i, many in ((0, 30), (1, 6), (2, 7), (3, 7)):
         L = ropes[i]
         d = unit(np.gradient(L, axis=0))
         mid = L.mean(0)
@@ -245,8 +262,8 @@ def loose():
             j = rng.integers(2, len(L) - 1)
             o = unit((L[j] - mid) * (1 if i == 0 else 0) + rng.normal(0, .12 if i == 0 else 1, 3))
             o = unit(o - d[j] * (o @ d[j]))
-            long, w = rng.uniform(.04, .10), np.linspace(0, 1, 4)[:, None]
-            out.append((L[j] + o * .030 + (d[j] * rng.choice((-1, 1)) * .8 * w + o * (.55 * w + .25 * w * w)) * long + np.array((0, 0, -.35)) * long * w * w, rng.uniform(.0035, .006)))
+            long, w = rng.uniform(.02, .06) * rng.choice((.7, 1, 1.5)), np.linspace(0, 1, 4)[:, None]
+            out.append((L[j] + o * .030 + (d[j] * rng.choice((-1, 1)) * .8 * w + o * (.55 * w + .25 * w * w)) * long + np.array((0, 0, -.35)) * long * w * w, rng.uniform(.002, .0036)))
     for i in (2, 3):                                                     # the ends of the rope come apart
         L = ropes[i]
         e = unit(L[-1] - L[-2])
@@ -254,13 +271,13 @@ def loose():
             w = np.linspace(0, 1, 4)[:, None]
             side = rng.normal(0, 1, 3)
             side = unit(side - e * (side @ e))
-            out.append((L[-1] - e * .03 + side * .016 + (e * w + side * .45 * w * w) * rng.uniform(.06, .14), rng.uniform(.005, .008)))
+            out.append((L[-1] - e * .03 + side * .016 + (e * w + side * .45 * w * w) * rng.uniform(.04, .10), rng.uniform(.004, .006)))
     a = rng.uniform(0, 2 * np.pi, 34)
     hem, up = tail_at(np.ones(34), a), tail_at(np.full(34, .93), a)
     for p, q in zip(hem, up):
         e, w = unit(p - q), np.linspace(0, 1, 4)[:, None]
         side = rng.normal(0, .35, 3)
-        out.append((p - e * .03 + (e * w + side * w * w + np.array((0, 0, -.4)) * w * w) * rng.uniform(.05, .17), rng.uniform(.0035, .0065)))
+        out.append((p - e * .03 + (e * w + side * w * w + np.array((0, 0, -.4)) * w * w) * rng.uniform(.02, .055) * rng.choice((.6, 1, 1, 2)), rng.uniform(.002, .0038)))
     return out
 
 
@@ -408,7 +425,7 @@ def paint(shape, src, out, name):
     C = C * (1 - k[..., None]) + A * k[..., None]
 
     # --- folds: dark and dirty deep down, worn pale along the top, with creases running along them
-    wave = np.cos(HEM / 3 * an + .7) * .55 + np.cos(HEM / 3 * an * 2 + 1 + 1.6 * np.sin(an)) * .45
+    wave = folds(an, np.clip(tail_u, 0, 1))
     pl = np.clip(np.where(body, pleat(an, np.minimum(T, SPLIT)), wave * (.45 + .55 * S(.3, 1, tail_u))), -1.2, 1.2)
     far = np.where(body, 1 - S(.9, 2.2, T), 1)
     lean = .5 * noise(U * 8, s * 1.5, 44, 8)
@@ -421,16 +438,16 @@ def paint(shape, src, out, name):
     deep = np.clip(-pl - .15 + .25 * noise(U * 13, s * 3, 51, 13), 0, 1) ** 1.3
     top = np.clip(pl - .35 + .35 * noise(U * 15, s * 6, 52, 15), 0, 1)
     shade = 1 + far * (.10 * pl - .50 * deep + .20 * top) - (.12 + .24 * far) * crease - .16 * far * wrinkle
-    shade *= np.where(body, .55 + .45 * S(0, .20, T + .05 * noise(U * 12, T * 9, 53, 12)), 1)            # dark where the rope pulls it in
+    shade *= np.where(body, .64 + .36 * S(0, .16, T + .05 * noise(U * 12, T * 9, 53, 12)), 1)            # dark where the rope pulls it in
     C = C * np.clip(shade, .2, 1.5)[..., None]
     # his hand's grease and dirt round the grip, dust higher up
     grip = np.where(body, 1 - S(.0, .55, T), 1 - .7 * S(.55, .95, tail_u)) * np.clip(.55 + .8 * noise(U * 6, s * 4, 54, 6) + .4 * noise(U * 21, s * 13, 55, 21), 0, 1)
-    C = C * (1 - .42 * grip[..., None] * np.array((.85, .97, 1.08)))
+    C = C * (1 - .34 * grip[..., None] * np.array((.85, .97, 1.08)))
     spots = np.clip(noise(U * 34, s * 13, 56, 34) + .5 * noise(U * 90, s * 33, 57, 90) - .62, 0, 1) * far
     C = C * (1 - 1.1 * np.clip(spots, 0, .6))[..., None]
     weave = weave_at(U, s, girth, 31)
-    worn = np.clip(.75 + .5 * noise(U * 11, s * 4, 58, 11), .3, 1.1)                                       # here you see the threads, there they are matted
-    C = C * (1 + worn * .40 * (weave - .62))[..., None]
+    worn = np.clip(.85 + .5 * noise(U * 11, s * 4, 58, 11), .5, 1.2)                                       # here you see the threads, there they are matted
+    C = C * (1 + worn * .50 * (weave - .62))[..., None]
     grain = noise(U * 512, V * 700, 59) * .5 + noise(U * 256, V * 256, 60) * .5
     C = C * (1 + .07 * grain)[..., None]
 
@@ -440,7 +457,7 @@ def paint(shape, src, out, name):
     st = turn % 1
     strand = np.sin(np.pi * st) ** .55
     fibre = noise(turn * 9 % 256, (U * LAY - rv * 1.5) * 3.1, 62) * .55 + noise(turn * 21 % 256, U * LAY * 5, 63) * .45
-    base = np.median(col[good].reshape(-1, 3), 0) * np.array((1.16, 1.07, .92))
+    base = np.median(col[good].reshape(-1, 3), 0) * np.array((1.02, .97, .90))
     Rp = base * ((.30 + .78 * strand) * (1 + .38 * fibre) * (1 + .30 * noise(U * 23, rv * 2, 64, 23) + .2 * noise(np.floor(turn) * 1.7, rv * 0, 65)))[..., None]
     C = np.where(rope[..., None], Rp, C)
 
@@ -520,8 +537,8 @@ def main(out, src=None, name="Sack"):
     tt, aa = [t.ravel(), [SPLIT + 1]], [a.ravel(), [0]]
     n += 1
     # the end he holds
-    u = np.concatenate([np.linspace(0, .6, 8)[:-1], np.linspace(.6, 1, 8), [1.08, 1.25]])
-    cols = 52
+    u = np.concatenate([np.linspace(0, .6, 9)[:-1], np.linspace(.6, 1, 10), [1.08, 1.25]])
+    cols = 92
     ut, at = np.meshgrid(u, np.linspace(0, 2 * np.pi, cols, endpoint=False), indexing="ij")
     Q = tail_at(ut, at).reshape(-1, 3)
     f, k = grid(len(u), cols, n)
@@ -541,7 +558,7 @@ def main(out, src=None, name="Sack"):
         q = tube(L, np.linspace(r, r * .35, len(L))[:, None, None], 3)
         f, k = grid(len(L), 3, n)
         V.append(q.reshape(-1, 3)); F += f
-        UV += [[(.13 * b + .1 * n % 1, ROPE_V + (1 - ROPE_V) * (.4 + .06 * c)) for b, c in e] for e in k]
+        UV += [[(.004 * b + .137 * n % 1, ROPE_V + (1 - ROPE_V) * (.45 + .01 * c)) for b, c in e] for e in k]
         n += q.size // 3
         more += q.size // 3
     V = np.concatenate(V)
