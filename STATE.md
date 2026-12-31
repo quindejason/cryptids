@@ -4,6 +4,15 @@
 
 ## PICK UP HERE
 
+**Handover, 30 Dec 2026, 20:53 ET. Brady: "push everything cuz the other Claude gna take over". Read this block first; where anything below says otherwise, this block is right.**
+- **Live: version 800** ("Good to publish: 42"). Way back 798. Never publish 797 or 799 (automatic saves with test switches). Every new version needs Brady's own yes to that version.
+- **Waits for the next version, two branches on top of 800:** `whistle-end` (El Silbon's whistle: 28.75 studs = 2.5x his attack, 6 studs wide opening to 7.8, a round end; his bot whistles from where it can reach) and `silbon-shoulder` (the sack over his shoulder; Brady saw it and wants the rope and the cloth by his hand rougher, that is being redone: look for the newest commit). Whether they are already joined and in the shared place: the line "Next version" at the end of this block.
+- **Not tested:** a real phone, a controller, two real players, version 800 on a live server; the new light on the Wendigo's, Krampus's and the Skinwalker's map.
+- **The main job for the next Claude, Brady's order: bots that fill real rounds.** [`plan/HANDOFF-BOTS.md`](plan/HANDOFF-BOTS.md): first the monster bot's chases and the survivor bot (branch `better-bots`), then the filling. No bots in real rounds until Brady says they are good.
+- **Also open:** a TikTok of 19 seconds about the whole game, all new clips ([`method/film-videos.md`](method/film-videos.md), shot list on branch `page-video-2`).
+- **Next version:** being put together from the two branches above; Brady asked whether it can still go live today.
+
+
 **Ready for the next version: branch `silbon-shoulder`, El Silbón's sack over his shoulder** (Brady, 30 Dec, 20:13 ET: "looks like a snake"). Four scripts and one builder run in Edit; the steps are in that branch's `STATE.md` and at the end of its `MESSAGES.md`. Played in an own copy, waits for Brady's opinion.
 
 Where this page still says 793, 795 or 798 is live, read 800.
