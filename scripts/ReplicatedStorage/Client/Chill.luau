@@ -114,7 +114,8 @@ local function frozen(s)
 	return { skin, cloud }
 end
 
--- While he whistles, on his own screen only: the two edges of the strip on the ground, so that he can aim it. They end where something solid stops the cold.
+-- While he whistles, on his own screen only: the two edges of the strip on the ground, so that he can aim it, and a line across where it ends (Brady, 30 Dec 2026, 20:17 ET: "the range seems to be
+-- infinite": the edges faded away and nothing said how far it goes). They end where something solid stops the cold.
 local STEP, edges, told = 2.5, {}, 0
 local Action = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Action")
 local function aim()
@@ -135,26 +136,40 @@ local function aim()
 		Action:FireServer("Point", { eye = eye.Position, look = eye.LookVector })
 	end
 	local from, n = me.PrimaryPart.Position, 0
+	local function line(a, b, wide, fade)
+		n += 1
+		local p = edges[n]
+		if not p then
+			p = View.make("Part", { Name = "ColdEdge", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = Color3.fromRGB(176, 214, 240), Transparency = 1 }, workspace)
+			edges[n] = p
+		end
+		if a and b and (a - b).Magnitude < 2 * STEP then
+			a, b = a + UP * 0.25, b + UP * 0.25
+			p.Size = Vector3.new(wide, 0.05, (b - a).Magnitude)
+			p.CFrame, p.Transparency = CFrame.lookAt((a + b) / 2, b), fade
+		else
+			p.Transparency = 1
+		end
+	end
+	local ends = {} -- the height of the ground at the far end, left and right
 	for side = -1, 1, 2 do
 		local before, last = nil, from.Y - 3
-		for far = STEP, A.Range, STEP do
+		for i = 1, math.ceil(A.Range / STEP) do
+			local far = math.min(i * STEP, A.Range)
 			local spot
 			spot, last = ground(from, ahead, far, side, last)
-			n += 1
-			local p = edges[n]
-			if not p then
-				p = View.make("Part", { Name = "ColdEdge", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = Color3.fromRGB(176, 214, 240), Transparency = 1 }, workspace)
-				edges[n] = p
-			end
-			if spot and before and (spot - before).Magnitude < 2 * STEP then
-				local a, b = before + UP * 0.25, spot + UP * 0.25
-				p.Size = Vector3.new(0.12 + 0.2 * far / A.Range, 0.05, (b - a).Magnitude)
-				p.CFrame, p.Transparency = CFrame.lookAt((a + b) / 2, b), 0.5 + 0.35 * far / A.Range -- fainter further away
-			else
-				p.Transparency = 1
-			end
+			line(before, spot, 0.12 + 0.2 * far / A.Range, 0.5 + 0.2 * far / A.Range) -- a little fainter further away
 			before = spot
 		end
+		ends[side] = last
+	end
+	local before
+	for side = -1, 1, 0.5 do
+		local spot = ground(from, ahead, A.Range, side, ends[side < 0 and -1 or 1])
+		if side > -1 then
+			line(before, spot, 0.6, 0.35)
+		end
+		before = spot
 	end
 end
 

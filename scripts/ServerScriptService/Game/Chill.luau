@@ -42,7 +42,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		end
 		look = look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
 		local easy = c.easy and c.easy.root.Parent and (c.easy.root.Position + c.easy.root.AssemblyLinearVelocity * 0.3 - c.root.Position) * FLAT
-		if easy and easy.Magnitude > 0.1 and look:Dot(easy.Unit) > 0 then -- the lesson of the first hunt (Game/Hunt): roughly towards them is good enough
+		if easy and easy.Magnitude > 0.1 and look:Dot(easy.Unit) > 0.9 then -- the lesson of the first hunt (Game/Hunt): roughly towards them (25 degrees) is good enough
 			look = easy.Unit
 		end
 		return look
@@ -57,10 +57,9 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 				local along, within = Config.chill(from, ahead, s.root.Position)
 				if not had[s] and along <= far then -- the front is at them now: whoever steps into the strip behind it is spared
 					had[s] = true
-					within = within or c.easy == s and along > 0 and along <= A.Range -- the lesson of the first hunt: straight ahead is good enough
 					if within and math.abs(s.root.Position.Y - from.Y) < 25 and not (s.hidden or s.aboard or s.beingKilled or s.safe or s.char:GetAttribute("Seat")) then
 						local clock = workspace:GetServerTimeNow()
-						if c.easy == s or open(from, s) then
+						if open(from, s) then
 							s.slowUntil = math.max(s.slowUntil, os.clock() + A.Slow)
 							s.char:SetAttribute("ChilledUntil", clock + A.Slow) -- Client/Chill, Client/Warn
 							s.char:SetAttribute("SlowedUntil", clock + A.Slow)
