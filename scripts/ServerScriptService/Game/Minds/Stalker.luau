@@ -47,6 +47,9 @@ function Stalker.run(a, kit, s, o)
 	end
 	local function floor(at)
 		local down = Combat.cast(at + Vector3.new(0, 16, 0), Vector3.new(0, -40, 0))
+		if down and down.Position.Y > at.Y + 5 then -- a roof: no way leads up there. What is under it?
+			down = Combat.cast(at + Vector3.new(0, 3, 0), Vector3.new(0, -20, 0))
+		end
 		return down and down.Normal.Y > 0.7 and down.Position + Vector3.new(0, 1, 0) or nil
 	end
 	local function look()
@@ -99,8 +102,9 @@ function Stalker.run(a, kit, s, o)
 		if goal then
 			legs:go(goal)
 			if legs:near(9) or legs.lost and now - legs.at > 0.5 or now - since > 25 then
+				local there = not legs.lost
 				legs:halt()
-				goal, since, pause = nil, now, now + between(0.5, 1.6)
+				goal, since, pause = nil, now, now + (there and between(0.5, 1.6) or 0) -- no way there: at once somewhere else
 			end
 		end
 	end
@@ -232,7 +236,7 @@ function Stalker.run(a, kit, s, o)
 		if not at or now - since > 14 + 10 * skill then
 			senses.last = nil
 			restUntil = now
-			local counts = id == "ElSilbon" and rng:NextNumber() < 0.6
+			local counts = id == "ElSilbon" and rng:NextNumber() < 0.35
 			if counts then
 				Combat.ability(a) -- he stops and counts: whoever moves is heard
 			end
@@ -242,9 +246,10 @@ function Stalker.run(a, kit, s, o)
 		end
 		legs:go(at)
 		if legs:near(6) or legs.lost and now - legs.at > 0.4 then
+			local there = not legs.lost
 			legs:halt()
 			table.remove(spots, 1)
-			pause = now + (rng:NextNumber() < 0.3 and between(0.9, 1.5) or between(0.25, 0.6)) -- stands and listens, seldom for long: their breath gives them away (Game/Breath)
+			pause = now + (not there and 0 or rng:NextNumber() < 0.3 and between(0.9, 1.5) or between(0.25, 0.6)) -- stands and listens, seldom for long: their breath gives them away (Game/Breath)
 		end
 	end
 
