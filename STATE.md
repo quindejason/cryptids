@@ -4,6 +4,8 @@
 
 ## PICK UP HERE
 
+**In work, 30 Dec 20:17 ET, branch `silbon-shoulder` (on 800): El Silbón's sack.** Brady, 20:13 ET: *"el silbon sack looks dumb in his hand it looks like a snake rather than an actual sack resting on his shoulder"*. To do: hand grips the gathered neck, neck runs over the shoulder, a full sagging bag rests on his back; from outside, in his own view, in the lobby, films and shop. All moves (idle, walk, run, swing, count, whistle, vault, catch) without clipping, no gameplay number changes. Before and after pictures to Brady, then hand over for the next version, no publishing. How the sack works and its tools: `method/builds/el-silbon-sack.md`, last part.
+
 Where this page still says 793 or 795 is live, read 798.
 
 **LIVE: version 798, "Good to publish: 41", since 30 Dec 2026, 19:24 ET** (Brady's yes in the project chat, `published: true`). `main` has its scripts. Way back 795, never 797: an automatic save with test switches in it. Not checked in a live server; servers older than it wait for Brady's restart. What came in over 795:
