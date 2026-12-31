@@ -3265,3 +3265,6 @@ Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table
 - **Measured** (`ElSilbon`, survivor out of sight, a noise every 14 s, one run each): stands still 98 % before, 33 % after (150 s), of that 13 % counting. The 35 % came after that run.
 - **Played on `survivor-hunt` with the field at its new place:** the survivor tutorial whole (a script played it, E and Space were real keys), no script errors; a hunt while you wait as the monster starts in 2 s and the survivor bot runs. No player meets the monster bot outside the survivor tutorial yet (`Config.HuntWait.Sides`).
 - **Not tested:** the survivor tutorial with the changed `Legs`, the other monsters, a chase through a house, several survivors.
+
+### 2026-12-30 19:16 ET | bradyf81's Claude (bot hunt) | Survivor tutorial played whole with `better-bots`
+One run on a computer in a local copy, played by a script with real E and Space: from Hide to Free in 80 s, no script errors, never under the ground (the low place after the wall is a real hollow). `better-bots` can go into the version after the next one. Not tested: a phone, a controller, a chase through a house.
