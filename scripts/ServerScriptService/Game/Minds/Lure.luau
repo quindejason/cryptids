@@ -13,7 +13,7 @@ local Legs = require(script.Parent.Legs)
 local Lure = {}
 local FLAT = Vector3.new(1, 0, 1)
 local LEG, STEP = 30, 6 -- studs: how far ahead she makes up her mind, and how finely the ground is looked at
-local FAR, BACK = 36, 26 -- studs: she stands when he is that far away, and runs again when he is that near
+local FAR, BACK = Config.Cryptids.ElSilbon.Second.Range - 6, Config.Cryptids.ElSilbon.Second.Range - 14 -- studs: she stands when he is that far away, and runs again when he is that near. So she is always in reach of his whistle
 local AHEAD, DASH, TIRED = 1.07, 1.1, 0.74 -- before the whistle, as part of his speed; seconds she dashes after his first blow; then
 local BENDS = { 0, 12, -12, 25, -25, 40, -40, 60, -60, 85, -85, 115, -115, 150, -150 }
 
@@ -83,7 +83,9 @@ function Lure.run(a, c, o)
 			stands = gap > FAR
 		end
 		local want
-		if stands then
+		local chill = c.mods.chill
+		local freezes = chill and chill.untilTime > now and not hurtAt and not o.slowed() -- his whistle: she stops dead, so that a well aimed first one reaches her
+		if stands or freezes then
 			want = 0
 		elseif hurtAt then
 			want = now - hurtAt < DASH and S.Sprint or his * TIRED
@@ -92,7 +94,7 @@ function Lure.run(a, c, o)
 		else
 			want = gap < 11 and S.Sprint * 1.05 or his * AHEAD
 		end
-		speed += math.clamp(want - speed, -dt * 22, dt * 34)
+		speed += math.clamp(want - speed, -dt * (freezes and 60 or 22), dt * 34)
 		if speed > 2 then
 			local barred = gap < 14 and gap > 0.1 and dir:Dot(to.Unit) > 0.35 and now - asked > 0.3 -- he stands in her way
 			if barred or not goal or ((goal - here) * FLAT).Magnitude < 12 and now - asked > 0.25 or legs.lost and now - asked > 0.6 then

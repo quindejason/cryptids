@@ -692,8 +692,9 @@ Config.Cryptids.ElSilbon = {
 	-- Brady, 30 Dec 2026, 01:55 ET: "Increase the range of el silbon slow ability but make it less wide ... a skinner area but longer range so they have to aim it but its not better to js attack".
 	-- Until then it ran 38 studs all around him. Somebody who sprints straight away is reached from 47 studs, somebody who runs across at 30 studs has moved 10 when it gets there: he has to aim ahead of them.
 	-- Brady, 30 Dec 2026, 18:40 ET, a nerf: 1.75 times the 38 of before, "a slight cone ... about 1.25 the start width at the end", and solid things stop the part they stand in front of (Game/Chill).
+	-- Brady, 30 Dec 2026, 20:28 ET: "2.5x his attack range is good for the length. And make the width 1.5x at the end as it is at the start": 2.5 times Reach (11.5), 6 studs wide and then 9. Opens 1 is a straight cone.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 50, Wide = { 0.5, 6 }, Opens = 1.5, Wave = 60, Slow = 3, Stand = 0.3,
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 28.75, Wide = { 3, 4.5 }, Opens = 1, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle, far and narrow. Aim it: whoever it reaches is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
