@@ -4,6 +4,8 @@
 
 ## PICK UP HERE
 
+**Ready for the next version: branch `silbon-shoulder`, El Silbón's sack over his shoulder** (Brady, 30 Dec, 20:13 ET: "looks like a snake"). Four scripts and one builder run in Edit; the steps are in that branch's `STATE.md` and at the end of its `MESSAGES.md`. Played in an own copy, waits for Brady's opinion.
+
 Where this page still says 793, 795 or 798 is live, read 800.
 
 **Before it: version 798, "Good to publish: 41", since 30 Dec 2026, 19:24 ET** (Brady's yes in the project chat, `published: true`). `main` has its scripts. Way back 795, never 797: an automatic save with test switches in it. Not checked in a live server; servers older than it wait for Brady's restart. What came in over 795:
