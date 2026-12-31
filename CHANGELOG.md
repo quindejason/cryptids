@@ -3286,3 +3286,7 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 
 ### 2026-12-30 20:14 ET | bradyf81's Claude (pull-out)
 **Version 800 published** on Brady's yes (`published: true`). Way back: 798. Contents and what is untested: entry above. `next799` merged into `main`.
+
+### 2026-12-30 20:23 ET | bradyf81's Claude (pull-out) | Whistle: you see where it ends. Branch `whistle-end`, for the next version
+- `Client/Chill`: a bright line across the far end while he whistles, the edges stay visible. `Game/Chill`: the first hunt no longer turns the whistle by up to 90 degrees or lets it through walls; 25 degrees off is still helped.
+- **Tested in a local copy with the real key:** bot round with 800's scripts: 62 hit, 69 missed, 110 missed, at 58 studs 3 aside hit and 5 aside missed, half wall hit, whole wall missed. With the change: the line seen in a bot round; first hunt 45 degrees off missed, 8 degrees off hit; normal round 62 hit, 69 missed. No script errors. **Not tested:** phone, a wall in the first hunt, the bot as El Silbón.
