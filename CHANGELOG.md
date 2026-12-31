@@ -3264,3 +3264,6 @@ Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table
 
 ### 2026-12-30 19:22 ET | bradyf81's Claude (pull-out)
 **Version 798 saved, "Good to publish: 41", not live.** 18 scripts over 795: light in dark places, a sign for the monster that an ability caught somebody, the whistle's nerf (66.5 studs, slight cone, solid things block the part they cover), survivor tutorial switched on, fixes to the first hunt. No Balance number changed. All scripts compared with branch `ability-hit`. Tested in the shared place with real keys: whistle, its sign, the count. In a local copy: a survivor (run, light, flare, crouch), the whole tutorial by its own test player. Not tested: phone, two real people, a hunt while you wait in this mix, the light on the Wendigo's, Krampus's and Skinwalker's maps.
+
+### 2026-12-30 19:24 ET | bradyf81's Claude (pull-out)
+**Version 798 published** on Brady's yes (`published: true`). Way back: 795. Contents and what is untested: entry above. `ability-hit` merged into `main`.

@@ -4,14 +4,14 @@
 
 ## PICK UP HERE
 
-**Newest, 30 Dec, 18:12 ET: version 795 is LIVE** (18:03 ET, Brady: "Publish 795", `published: true`, way back 793). What is in it: `CHANGELOG.md`, 17:53 ET. Where this page still says 793, read 795. Not checked in a live server.
+Where this page still says 793 or 795 is live, read 798.
 
-**Saved, waits for Brady's yes: version 798, "Good to publish: 41"** (19:22 ET), scripts = branch `ability-hit`. Way back 795. 796 is the same scripts; 797 is an automatic save with test switches in it, never publish it.
+**LIVE: version 798, "Good to publish: 41", since 30 Dec 2026, 19:24 ET** (Brady's yes in the project chat, `published: true`). `main` has its scripts. Way back 795, never 797: an automatic save with test switches in it. Not checked in a live server; servers older than it wait for Brady's restart. What came in over 795:
 - **Dark places:** `aroundMe` in `Client/Night`, numbers `Config.Sight.Around` and `around` in each map's look, compare with attribute `NoAround` on Lighting. A soft light near you that throws shadows; sky and black stay ("the map still needs to feel shadowy and dark while still allowing u to see"; second try: "Much better"). Looked at on El Silbón's (both sides) and the Yeti's map; Bigfoot's was too bright at 0.6 and is now 0.3, not looked at again. **Missing:** Wendigo, Krampus, Skinwalker.
 - **Sign that an ability caught somebody:** `Client/Caught`, `Hud.caught`. Whistle, slam and whiteout seen with real keys, whistle also with a wall in between. **Missing:** phone, how the sound feels.
 - **Whistle nerf** (Brady, 18:40 ET): Range 66.5, Wide 3 to 3.75, five lines across the body and three have to be free (`Game/Chill` open). Tested: wall, half behind an edge, thin post, low wall.
 - **Survivor tutorial** and Brady's notes on the first hunt from `survivor-hunt` 80c3087f. Played whole by its own test player in the mix.
-- After the publish: merge `ability-hit` into `main`, note it here. Branch `better-bots` is not in it.
+- **Next:** look at the new light on the Wendigo's, Krampus's, Skinwalker's and Bigfoot's maps, a real phone, two real players, a hunt while you wait. Branch `better-bots` is not in it and not played with the tutorial yet.
 
 For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
 
