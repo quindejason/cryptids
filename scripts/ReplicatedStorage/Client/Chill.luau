@@ -15,7 +15,7 @@ local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 
 -- The ground so far ahead and so far to the side (-1 .. 1 of its width), nil where something solid keeps the cold away. last: the height of the ground before it
 local function ground(from, ahead, far, side, last)
-	local wide = A.Wide[1] + (A.Wide[2] - A.Wide[1]) * far / A.Range -- as in Config.chill
+	local wide = View.Config.chillWide(far)
 	local at = from + ahead * far + ahead:Cross(UP) * (side * wide)
 	local hit = workspace:Raycast(Vector3.new(at.X, last + 4, at.Z), Vector3.new(0, -23, 0), look)
 	if not hit or math.abs(hit.Position.Y + 3 - from.Y) > 25 then
@@ -71,10 +71,10 @@ function Chill.out(monster, from, ahead)
 				end
 			end
 			if open then
-				local wide = A.Wide[1] + (A.Wide[2] - A.Wide[1]) * done / A.Range
+				local wide = View.Config.chillWide(done)
 				front.CFrame = CFrame.lookAlong(from + ahead * done + ahead:Cross(UP) * (wide * (low + high) / 2), ahead)
 				front.Size = Vector3.new(math.max(1, wide * (high - low)), 3, 1)
-				bank:Emit(math.max(1, math.round(2 * (high - low)))) -- as thick in a gap as over the whole width
+				bank:Emit(math.clamp(math.round(wide * (high - low) * 0.6), 1, 10)) -- as thick in a gap as over the whole width, and as far out as at his mouth
 			end
 		end
 		if far >= A.Range then
