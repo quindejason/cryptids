@@ -11,6 +11,8 @@ local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Opening = require(script.Parent.Opening)
 local Ending = require(script.Parent.Ending)
+local Press = require(script.Parent.Press)
+local Breath = require(script.Parent.Breath)
 local Config = View.Config
 local H = Config.HuntWait
 
@@ -312,7 +314,7 @@ local CARDS = {
 -- The survivor's tutorial (Game/School)
 local SCHOOL = {
 	Hide = { 1, "Hide", "He's coming. Hide!", "Follow the sign and get in there", nil },
-	Breath = { 1, "Hide", "Don't move", "He's walking past. Hold your breath so he can't hear you", "Survivor.Breath", "Hold the Breath button. " },
+	Breath = { 1, "Hide", "He's listening", "He stays right here until you hold your breath. Hold it until he walks on", "Survivor.Breath", "Hold the Breath button. " },
 	Run = { 2, "Run", "He's gone. Run!", "Get out and sprint. You run out of breath, so save some", "Survivor.Sprint", "Tap Run. " },
 	Climb = { 3, "Climb", "Vault over it", "Sprint at it and climb. He has to go around", "Survivor.Breath", "Just run at it. " },
 	Low = { 4, "Crouch", "Now sneak", "Crouch and walk. You make no noise and he loses your tracks", "Survivor.Crouch", "Tap Crouch. " },
@@ -336,6 +338,37 @@ for i = 1, 7 do
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lessonDots[i])
 end
 local lessonNow, lessonAt, taughtAt = nil, -9, -99
+-- What there is to press for it right now (Client/Press): the button, its key, press or hold, the words. Nothing while it would do nothing
+local PRESS = {
+	Ability = { "Ability", "Cryptid.Ability", "Press", "count the bones" },
+	Second = { "Second", "Cryptid.Second", "Press", "whistle" },
+	Attack = { "Attack", "Cryptid.Attack", "Press", "swing your sack" },
+	Breath = { "Breath", "Survivor.Breath", "Hold", "stop breathing" },
+	Sprint = { "Sprint", "Survivor.Sprint", "Hold", "run" },
+	Climb = { "Climb", "Survivor.Breath", "Press", "climb over" },
+	Crouch = { "Crouch", "Survivor.Crouch", "Press", "crouch" },
+	Flare = { "Stun", "Survivor.Stun", "Press", "throw your flare" },
+}
+local function toPress(which, flees, char)
+	if not char or not char.PrimaryPart then
+		return nil
+	elseif not flees then
+		local who = View.actors("Survivor")[1]
+		local far = who and who.PrimaryPart and (who.PrimaryPart.Position - char.PrimaryPart.Position).Magnitude or 999
+		return (which == "Ability" or which == "Again" and far > 60) and "Ability" or which == "Second" and "Second" or (which == "Strike" or which == "Again") and far < 18 and "Attack" or nil
+	elseif which == "Breath" then
+		return not char:GetAttribute("Holding") and "Breath" or nil
+	elseif which == "Hide" or which == "Work" or char:GetAttribute("Hiding") then
+		return not char:GetAttribute("Working") and "Use" or nil
+	elseif which == "Climb" and Breath.over then
+		return "Climb"
+	elseif which == "Run" or which == "Climb" or which == "Out" then
+		return not (char:GetAttribute("Sprinting") or View.touch() and View.running) and "Sprint" or nil
+	elseif which == "Low" then
+		return not char:GetAttribute("Crouch") and "Crouch" or nil
+	end
+	return which == "Now" and "Flare" or nil
+end
 local bornAt = -99
 
 local function say(text, color)
@@ -492,6 +525,14 @@ function HuntUi.step(dt)
 		lesson.Position = UDim2.new(0.5, 0, 0, 62 - 26 * (1 - k) ^ 2)
 	else
 		lessonNow = nil
+	end
+	local need = lesson.Visible and (which == "Now" or now - lessonAt > 0.4) and View.playing() and toPress(which, flees, View.char()) or nil
+	local p = need and PRESS[need]
+	if p then
+		local who, what = string.match(p[2], "(%w+)%.(%w+)")
+		Press.ask(p[1], bound(p[2]), p[3], p[4], ReplicatedStorage.Inputs[who]:FindFirstChild(what))
+	else
+		Press.ask(need)
 	end
 	local asks = inside and phase == "Ask" and H.School
 	if asks ~= ask.Visible then

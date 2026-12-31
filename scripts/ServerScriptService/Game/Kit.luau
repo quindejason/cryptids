@@ -237,6 +237,9 @@ local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
+	if o.quick then -- the tutorial's (Game/School): one check and it is as good as done, about 7 seconds instead of 24 (Brady, 30 Dec 2026, 19:29 ET: "make the task shorter so ppl don't think the game is boring")
+		job = setmetatable({ alone = 0.1, worth = job.worth * 3, seconds = 7 }, { __index = job })
+	end
 	local final = job.final ~= nil
 	t.workers, t.step, t.sofar, t.own, t.all, t.top, t.hits = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }) -- hits: how many checks each of them has met here. top: the last piece of it that o.step was told of. step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)

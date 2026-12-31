@@ -415,7 +415,7 @@ local function work(h, near) -- something to do, for a survivor. near: only the 
 			h.jobs += 1
 			local clear = kit:marker(part, W[1], nil, W[1], true, { kind = "Task" })
 			local t
-			t = kit:task(part, { action = W[3], object = W[4], job = W[2], range = 9, done = function(a)
+			t = kit:task(part, { action = W[3], object = W[4], job = W[2], range = 9, quick = near ~= nil, done = function(a)
 				clear()
 				t.remove()
 				h.jobs -= 1
