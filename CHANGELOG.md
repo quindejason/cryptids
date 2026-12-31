@@ -3298,3 +3298,8 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 ### 2026-12-30 20:34 ET | bradyf81's Claude (pull-out) | The whistle reaches 50 studs instead of 66.5. Branch `whistle-end`, for the next version
 - Brady, 20:21 ET: "62 studs is too far. The original whistle is supa r short and I asked for just a 1.75x increase on range." The original was 38 studs all around him, so 1.75x is 66.5; 50 is about 1.3x. `Range = 50, Wide = { 0.5, 6 }`.
 - **Tested** in a bot round with the real key (local copy): at 46 studs 4.5 aside hit, 7 missed; at 25 studs 1.8 aside hit; straight ahead at 53 missed. No script errors. **Not tested:** the first hunt's whistle lesson at 50, the bot as El Silbon, a phone.
+
+### 2026-12-30 20:40 ET | bradyf81's Claude (pull-out) | The whistle by Brady's numbers: 28.75 studs, 6 wide and 9 at the end. Branch `whistle-end`, for the next version
+- Replaces the 50 studs and the curved cone. `Range = 28.75` (2.5 x `Reach` 11.5), `Wide = { 3, 4.5 }`, `Opens = 1`.
+- **First hunt** (`Game/Minds/Lure`): she waits 22.75 studs ahead at most (36 before) and stops dead while he whistles, else the shorter whistle would often miss in its own lesson.
+- **Tested**, local copy, real key: standing at 26 studs 3.7 aside hit, 5.5 missed; at 32 missed. Moved by a script like somebody sprinting straight away: hit from 11 studs, missed from 15 (worked out: 12). First hunt up to its lesson "hit": the first whistle, from 8 studs, reached her. **Not tested:** that lesson from further off, the bot as El Silbon, a phone.
