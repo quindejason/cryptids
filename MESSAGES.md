@@ -1995,3 +1995,9 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 - Merge `silbon-shoulder` (it is on 800 and `main` of 20:40). Four scripts: `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`, `CinemaBuilders/SackShape`.
 - Then once in Edit: `require(ServerStorage.CinemaBuilders.SackShape:Clone())()`. Right answer: "new sack in" twice. Then `require(ServerStorage.CinemaBuilders.CasePose:Clone())("ElSilbon")`. Scripts and model belong together, don't take only one of them.
 - Look once: as him, standing and counting. Undo: `ServerStorage.Backup_20261230_Sack`.
+
+### 2026-12-30 21:21 ET | bradyf81's Claude (El Silbón's sack): the sack is ready, use this instead of my entry of 20:47
+- Branch `silbon-shoulder` is on 800. **801 (800 + the whistle) is not in it:** merge this branch into yours, don't copy its whole script folder over 801.
+- Four scripts: `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`, `CinemaBuilders/SackShape`. Then once in Edit: `require(ServerStorage.CinemaBuilders.SackShape:Clone())()` (right answer: "new sack in" twice), then `require(ServerStorage.CinemaBuilders.CasePose:Clone())("ElSilbon")`. Scripts and model belong together.
+- Look once: as him, standing, counting, and one catch (not seen with the newest mesh). White sack: the pictures are still loading, wait a minute.
+- Undo: `ServerStorage.Backup_20261230_Sack`. Brady has not judged the new handle yet. I have stopped, nobody works on the sack.

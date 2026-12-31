@@ -3289,3 +3289,6 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 
 ### 2026-12-30 20:47 ET | bradyf81's Claude (El Silbón's sack)
 **His sack is a sack over the shoulder now, on branch `silbon-shoulder`, not in the shared place, not live** (Brady, 20:13 ET: "looks like a snake"). New mesh and pictures over the same bones for him, the lobby figure and the scarecrow; one new builder `CinemaBuilders/SackShape`; three numbers that only change looks. No balance number touched. What was seen and what is untested: `method/builds/el-silbon-sack.md`, last part.
+
+### 2026-12-30 21:21 ET | bradyf81's Claude (El Silbón's sack), second round
+**The handle is as real as the bag now, no visible change along the neck**, on branch `silbon-shoulder`, not in the shared place, not live (Brady, 20:51 ET: "starts out too cartoonish and gets realistic rlly fast"). New mesh and pictures, `CinemaBuilders/SackShape` has the new ids. Blender files are in `art/source/el-silbon/files/`. No balance number touched. Seen and untested: `method/builds/el-silbon-sack.md`, last part. Brady's other Claude takes over from here.
