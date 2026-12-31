@@ -110,7 +110,8 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 
 ### START HERE (30 Dec 2026, 18:56 ET). Everything under this one is older
 **DONE and on: the survivor tutorial** (`Config.HuntWait.School = true`), and Brady's notes on 795 (whistle, eyes, arms; `CHANGELOG.md`, 18:56 ET). Handed over for the next version to the thread that pulls hiders out; Brady hasn't played it yet.
-**Next, in this order:** (1) one run of the survivor tutorial and of a hunt while you wait with the field at its new place (`ORIGIN` in `Game/Arena`), and the lost people on the Wendigo's map (new arms). (2) Better bots: the monster, then the survivor. (3) Bots that fill real rounds, part 6; not in real rounds before Brady has tested them.
+**Done 19:13 ET:** the tutorial and a hunt while you wait run with the field at its new place. **Begun, branch `better-bots`:** the monster bot no longer gets stuck in houses and prowls while it searches (`CHANGELOG.md`, 19:13 ET). To measure: hunt as a survivor (`Config.HuntWait.Sides` with "Survivor" in a local copy), a script on the server that keeps `s.hidden` set and counts how long the monster stands.
+**Next, in this order:** (1) the survivor tutorial once with `better-bots`, then merge it; the lost people on the Wendigo's map (new arms). (2) The monster bot in a chase (houses, fences, whistle), then the survivor bot. (3) Bots that fill real rounds, part 6; not in real rounds before Brady has tested them.
 
 ### Older: (30 Dec 2026, 17:10 ET). The bot hunt thread stopped here, usage was at 97 %
 **Where it is:** live since 30 Dec 2026, 17:06 ET as version 793 (= 791), everything up to 066400fe. `main` is merged into this branch. Not live, on this branch only: the Help page's widths and task pictures (`Client/Cards`), seen in Studio, fine.
