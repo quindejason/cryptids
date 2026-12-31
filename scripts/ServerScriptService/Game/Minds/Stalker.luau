@@ -100,7 +100,7 @@ function Stalker.run(a, kit, s, o)
 			legs:go(goal)
 			if legs:near(9) or legs.lost and now - legs.at > 0.5 or now - since > 25 then
 				legs:halt()
-				goal, since, pause = nil, now, now + between(1, 2.8)
+				goal, since, pause = nil, now, now + between(0.5, 1.6)
 			end
 		end
 	end
@@ -120,7 +120,7 @@ function Stalker.run(a, kit, s, o)
 			return
 		end
 		legs:halt()
-		pause = now + between(0.6, 1.3)
+		pause = now + between(0.3, 0.9)
 		become("search")
 	end
 	function moods.chase()
@@ -219,24 +219,32 @@ function Stalker.run(a, kit, s, o)
 						table.insert(spots, table.remove(near, rng:NextInteger(1, #near)))
 					end
 				end
+				local turn = between(0, 6.28)
+				for i = 1, rng:NextInteger(2, 3) do -- it prowls round the place. Before, it walked to one spot, stood, and gave up
+					local round_ = floor(last.at + CFrame.Angles(0, turn + i * between(1.6, 2.6), 0).LookVector * between(10, 22))
+					if round_ and o.inside(round_) then
+						table.insert(spots, round_)
+					end
+				end
 			end
 		end
 		local at = spots[1]
 		if not at or now - since > 14 + 10 * skill then
 			senses.last = nil
 			restUntil = now
-			if id == "ElSilbon" and rng:NextNumber() < 0.6 then
+			local counts = id == "ElSilbon" and rng:NextNumber() < 0.6
+			if counts then
 				Combat.ability(a) -- he stops and counts: whoever moves is heard
 			end
 			become("roam")
-			pause = now + between(0.8, 2)
+			pause = now + (counts and between(0.8, 2) or between(0.2, 0.6))
 			return
 		end
 		legs:go(at)
 		if legs:near(6) or legs.lost and now - legs.at > 0.4 then
 			legs:halt()
 			table.remove(spots, 1)
-			pause = now + between(0.6, 1.5) -- stands and listens: their breath gives them away (Game/Breath)
+			pause = now + (rng:NextNumber() < 0.3 and between(0.9, 1.5) or between(0.25, 0.6)) -- stands and listens, seldom for long: their breath gives them away (Game/Breath)
 		end
 	end
 

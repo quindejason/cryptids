@@ -46,6 +46,9 @@ function Legs.new(actor, o)
 			AgentCanJump = not beast, WaypointSpacing = 4,
 		}),
 	}, Legs)
+	if beast and hull then -- through a door it only just fits. With 0.4 of room it went into a house and stood there for the rest of the hunt: no way led out (measured 30 Dec 2026, 66 s)
+		self.narrow = PathfindingService:CreatePath({ AgentRadius = hull.Size.X / 2 + 0.1, AgentHeight = char:GetAttribute("Passes") or hull.Size.Y + 1.9, AgentCanJump = false, WaypointSpacing = 3 })
+	end
 	self.level = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 })
 	char:SetAttribute("Minded", not beast or nil) -- its head follows HeadYaw (Client/Gait)
 	actor.hum.AutoRotate = false -- it turns itself, below
@@ -76,7 +79,7 @@ function Legs:plan(goal)
 	self.busy, self.at = true, os.clock()
 	task.spawn(function()
 		local ok, path = false, nil
-		for _, p in os.clock() < (self.noJump or 0) and { self.level, self.path } or { self.path } do
+		for _, p in os.clock() < (self.noJump or 0) and { self.level, self.path } or { self.path, self.narrow } do
 			for _, off in BESIDE do
 				ok = pcall(p.ComputeAsync, p, self:feet(), goal + off) and p.Status == Enum.PathStatus.Success
 				if ok then
@@ -93,6 +96,11 @@ function Legs:plan(goal)
 			return
 		end
 		self.lost, self.planned = not ok, goal
+		self.fails = ok and 0 or (self.fails or 0) + 1
+		if self.beast and self.fails >= 4 then -- no way to four places one after the other: it is shut in
+			self.fails = 0
+			Bots.freed(self.a, goal)
+		end
 		if ok then
 			local points, here, first = path:GetWaypoints(), self.a.root.Position, 1
 			for i, w in points do -- it kept walking meanwhile
