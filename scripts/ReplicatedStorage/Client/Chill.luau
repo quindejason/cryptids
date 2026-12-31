@@ -74,7 +74,7 @@ function Chill.out(monster, from, ahead)
 				local wide = A.Wide[1] + (A.Wide[2] - A.Wide[1]) * done / A.Range
 				front.CFrame = CFrame.lookAlong(from + ahead * done + ahead:Cross(UP) * (wide * (low + high) / 2), ahead)
 				front.Size = Vector3.new(math.max(1, wide * (high - low)), 3, 1)
-				bank:Emit(4)
+				bank:Emit(math.max(1, math.round(2 * (high - low)))) -- as thick in a gap as over the whole width
 			end
 		end
 		if far >= A.Range then
