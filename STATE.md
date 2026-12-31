@@ -6,10 +6,12 @@
 
 **Newest, 30 Dec, 18:12 ET: version 795 is LIVE** (18:03 ET, Brady: "Publish 795", `published: true`, way back 793). What is in it: `CHANGELOG.md`, 17:53 ET. Where this page still says 793, read 795. Not checked in a live server.
 
-**For the version after 795: branch `ability-hit`** (made from `survivor-hunt` = the scripts of 795). Nothing of it is in the shared place.
-- **Dark places** (Brady: "make sure that u can rlly actually see things around u even in the shadowed dark areas"): `aroundMe` in `Client/Night`, numbers `Config.Sight.Around`, compare with attribute `NoAround` on Lighting. Looked at on El Silbón's map as the monster, before/after picture sent, Brady has not answered. **Missing:** as a survivor with and without the flashlight, the other five maps (snow maps may get too bright), whether people in corn stay masked, a run at full speed.
-- **Sign that an ability caught somebody** (Brady: "I like ur idea go for it", "make sure it doesn't highlight them thru walls"): `Client/Caught`, `Hud.caught`. Outline that drains over exactly the effect's time, "2 hit" on the button, one deep sound; not the mark of a blow, not for Krampus's chain or the Skinwalker's leap. **Tested:** El Silbón's whistle with the real key on two people, and a wall put in between (goes out, comes back). **Missing:** Bigfoot's slam and the Yeti's whiteout (written, not run), phone, bot hunt and first hunt, how the sound feels.
-- Then: scripts into the shared place, the usual rounds, save, Brady's yes.
+**Saved, waits for Brady's yes: version 798, "Good to publish: 41"** (19:22 ET), scripts = branch `ability-hit`. Way back 795. 796 is the same scripts; 797 is an automatic save with test switches in it, never publish it.
+- **Dark places:** `aroundMe` in `Client/Night`, numbers `Config.Sight.Around` and `around` in each map's look, compare with attribute `NoAround` on Lighting. A soft light near you that throws shadows; sky and black stay ("the map still needs to feel shadowy and dark while still allowing u to see"; second try: "Much better"). Looked at on El Silbón's (both sides) and the Yeti's map; Bigfoot's was too bright at 0.6 and is now 0.3, not looked at again. **Missing:** Wendigo, Krampus, Skinwalker.
+- **Sign that an ability caught somebody:** `Client/Caught`, `Hud.caught`. Whistle, slam and whiteout seen with real keys, whistle also with a wall in between. **Missing:** phone, how the sound feels.
+- **Whistle nerf** (Brady, 18:40 ET): Range 66.5, Wide 3 to 3.75, five lines across the body and three have to be free (`Game/Chill` open). Tested: wall, half behind an edge, thin post, low wall.
+- **Survivor tutorial** and Brady's notes on the first hunt from `survivor-hunt` 80c3087f. Played whole by its own test player in the mix.
+- After the publish: merge `ability-hit` into `main`, note it here. Branch `better-bots` is not in it.
 
 For a Claude that knows nothing yet. First `CLAUDE.md` (pull, claim, log), then this, then only what your piece needs. Brady may hand all open work to another Claude; the usage of the one before runs out near 99 %.
 
