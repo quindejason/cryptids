@@ -3292,3 +3292,6 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 
 ### 2026-12-30 21:21 ET | bradyf81's Claude (El Silbón's sack), second round
 **The handle is as real as the bag now, no visible change along the neck**, on branch `silbon-shoulder`, not in the shared place, not live (Brady, 20:51 ET: "starts out too cartoonish and gets realistic rlly fast"). New mesh and pictures, `CinemaBuilders/SackShape` has the new ids. Blender files are in `art/source/el-silbon/files/`. No balance number touched. Seen and untested: `method/builds/el-silbon-sack.md`, last part. Brady's other Claude takes over from here.
+
+## 2026-12-31 09:40 ET · bradyf81's Claude: a 33 s vertical ad for TikTok and Reels
+- **Files and notes only:** `method/tiktok-reel.md`, `art/source/tiktok-reel/`. Filmed in a local copy of version 812, nothing in the shared place changed, nothing published or posted. Brady approved the script and the sound. The finished picture waits for a yes.

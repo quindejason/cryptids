@@ -55,5 +55,6 @@ quindejason's other game, [fnaf-company](https://github.com/quindejason/fnaf-com
 Its look, story and rules belong to that game. Don't apply them to Cryptids.
 
 - `art/source/reel-ad/`, `art/reel-ad/`: the Instagram reel of 28 Dec 2026 and its overview
+- `method/tiktok-reel.md`, `art/source/tiktok-reel/`: the 33 s vertical ad for the whole game, how it was filmed, cut and mixed
 - `method/speed.md`, `tools/speed/`: speed on older devices, how to measure it, what was found, what is open
 - `art/ui/clips/`, `tools/clip_sheet.py`: the short films on the tutorial cards and how to make one
