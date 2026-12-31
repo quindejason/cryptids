@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Press = require(script.Parent.Press)
 local Cues = require(script.Parent.Cues)
 local Sounds = require(script.Parent.Sounds)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
@@ -100,13 +101,14 @@ function Breath.step(dt)
 		end
 		pressing = down
 		local tried = tired and now < triedUntil
-		words.Visible = holding or tried or not tired and not touch
+		words.Visible = holding or tried or not tired and not touch and not View.pops -- the tutorial shows the key itself, large
 		words.Text = holding and "Don't let go" or tried and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.2 or 0
-		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
+		cap.Visible = not View.touch() and not View.pops and not holding and not (rest and much < 0.6)
 		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 	end
 	thumb.Visible = counts and View.touch() and not View.tapping
+	Press.pulse(thumb, View.press == "Breath" and not holding)
 	thumb.BackgroundTransparency, edge.Transparency = holding and 0.3 or 0.6, holding and 0 or 0.3
 end
 

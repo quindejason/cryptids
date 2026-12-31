@@ -704,7 +704,7 @@ function Cues.step(dt)
 		bar.Visible = left ~= nil
 		fill.Size = UDim2.fromScale(left or 0, 1)
 	end
-	canvas.GroupTransparency = View.ease(canvas.GroupTransparency, now and monster and 0 or 1, now and 14 or 9, dt)
+	canvas.GroupTransparency = View.ease(canvas.GroupTransparency, now and monster and not View.pops and 0 or 1, now and 14 or 9, dt)
 	group.Visible = canvas.GroupTransparency < 0.98
 	local counting = monster and char:GetAttribute("Counting")
 	if now or counting then -- while he counts, his hands and the sack are down there
