@@ -3267,3 +3267,8 @@ Brady, 30 Dec, 17:11 ET (words in `plan/SHOP.md`). Only notes: the rule, a table
 
 ### 2026-12-30 19:24 ET | bradyf81's Claude (pull-out)
 **Version 798 published** on Brady's yes (`published: true`). Way back: 795. Contents and what is untested: entry above. `ability-hit` merged into `main`.
+
+### 2026-12-30 19:39 ET | bradyf81's Claude (bot hunt) | Survivor tutorial: he listens until you hold your breath, short task. Branch `tutorial-notes`, for the next version
+- **Breath** (Brady, 19:29 ET): `Game/School` `stroll`: he comes to the door, stands and listens. On he goes after 1.8 s of held breath in one go (`HELD`), or after 120 s (`NEVER`, a key that doesn't work). Until then attribute `Stays` on the body: no way out, no "Get out", no "FOUND", no limit on hiding (`Game/Hides`, `Game/Actions`, `Client/Hides`).
+- **Task:** `quick` in `Game/Kit` `hands`, only from `Game/Hunt` with a school: one check is worth three, 7 s instead of 24.
+- **Run twice whole on a computer in a local copy** (script, E and Space real keys): he stood there for 28 s with no breath held, E did nothing, on he went 3 s after Space was held. Task done after two checks. No script errors. **Not tested:** phone, controller.
