@@ -183,7 +183,7 @@ local LESSONS = {
 			end
 		end)
 	end, done = function(h)
-		return h.ran > 1.2 and not h.me.hidden or h.school.fence and flat(h.me.root.Position, h.school.fence) < 7 or did(h, "Climb") or did(h, "Low")
+		return not h.me.hidden and (h.ran > 1.2 or h.school.fence and flat(h.me.root.Position, h.school.fence) < 7 or did(h, "Climb") or did(h, "Low")) -- in there nobody can do the next one
 	end },
 	{ "Climb", enter = function(h)
 		mark(h, h.school.fence, "Vault")
@@ -192,12 +192,12 @@ local LESSONS = {
 	end },
 	{ "Low", enter = function(h)
 		h.work(h, h.me.root.Position) -- the job is there already, so they sneak towards something
-		mark(h, h.school.job and h.school.job.Position + V3(0, 3, 0), "Task")
+		mark(h, h.school.job and h.school.job.Position, "Task") -- on the thing itself: it hangs over their head, and its button only shows to whoever looks at it
 	end, done = function(h)
 		return did(h, "Low") or did(h, "Work")
 	end },
 	{ "Work", enter = function(h)
-		mark(h, h.school.job and h.school.job.Position + V3(0, 3, 0), "Task")
+		mark(h, h.school.job and h.school.job.Position, "Task")
 	end, done = function(h, t)
 		return did(h, "Work") or not h.school.job or t > 90
 	end },
@@ -243,7 +243,7 @@ local LESSONS = {
 		lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow = true, false, false, false, false
 		lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 214, 150)
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Parent = 46, 5, Color3.fromRGB(255, 196, 120), lamp
+		light.Range, light.Brightness, light.Color, light.Parent = 46, 2.6, Color3.fromRGB(255, 196, 120), lamp
 		lamp.Parent = h.arena.map
 		mark(h, best + V3(0, 4, 0), "Escape")
 	end, done = function(h, t)
@@ -276,7 +276,21 @@ function School.start(h, t)
 	end
 	h.school.out, h.school.door = best or h.arena.at, door
 	h.school.fence = fence(h, h.school.out)
-	h.place(h.me, CFrame.lookAt(h.spot(h, h.school.out, 22, 32).Position, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
+	-- They wake where they see its front: from the side of an outhouse there is nothing to press (Shared/Sight)
+	local wake, most = nil, nil
+	local front = door and ((h.school.out - door) * FLAT).Unit or V3(0, 0, 1)
+	for _ = 1, 10 do
+		local at = h.spot(h, h.school.out, 22, 32)
+		local eye, sees = at.Position + V3(0, 4, 0), h.school.out + V3(0, 3, 0)
+		local s = ((eye - sees) * FLAT).Unit:Dot(front) + (h.w.Combat.cast(eye, sees - eye) and 0 or 1)
+		if not most or s > most then
+			wake, most = at.Position, s
+		end
+	end
+	if door then
+		h.school.door = door + front * math.min(2.5, flat(h.school.out, door) / 2) -- the sign on its door
+	end
+	h.place(h.me, CFrame.lookAt(wake, h.school.out * FLAT + V3(0, h.me.root.Position.Y, 0)))
 end
 
 function School.step(h, dt)

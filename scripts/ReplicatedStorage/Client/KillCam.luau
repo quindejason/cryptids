@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Sounds = require(script.Parent.Sounds)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
@@ -402,7 +403,11 @@ local function leave(char, dt, prey)
 	part(at, shot.mid, dt)
 	arms(0)
 	KillCam.on = true
+	local was = View.leaving or 0
 	View.leaving = math.clamp((t - AWAYS + DARKENS) / DARKENS, 0, 1)
+	if was == 0 and View.leaving > 0 then -- the sound goes with the picture. He whistles after a kill, and that rang on for seconds in the black (Brady, 30 Dec 2026, 18:40 ET)
+		Sounds.cut(DARKENS * 0.85)
+	end
 end
 
 -- The camera's own idea of where it looks must stay what it was, or it would come back turned.

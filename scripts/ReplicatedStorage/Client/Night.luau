@@ -47,6 +47,7 @@ end
      near                  how strong the glow around a monster is, 1 = as usual. Less on snow, or its own light drowns the footprints
      storm                 a blizzard (Cinema/Blizzard) that comes in gusts, 1 = the Wendigo's. It thickens the air by itself
      torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
+     around                how strong the soft light is that shows what stands close to you in a dark place (aroundMe). Less where things are pale
      inside                how many times stronger your own one gets under a roof, like eyes that get used to the dark. Old wood
                            swallows nearly all of it: at 1 a room stayed black next to a bright yard (measured 26 Dec 2026)
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
@@ -56,13 +57,13 @@ local Looks = {
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
-	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(18, 23, 30), outdoor = rgb(62, 76, 94), density = 0.46, haze = 5, fog = rgb(52, 68, 90), cover = 0.72, cloud = rgb(78, 94, 118), saturation = -0.22, tint = rgb(233, 243, 252), contrast = 0.12, exposure = 1.15 },
-	Yeti = { snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.1, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.5, haze = 5, fog = rgb(116, 136, 176), cover = 0.86, cloud = rgb(70, 78, 98), saturation = -0.2, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
-	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.05, near = 0.6 },
-	Wendigo = { storm = 1, torch = 0.7, near = 0.5, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(24, 28, 37), outdoor = rgb(70, 79, 97), density = 0.66, haze = 10, fog = rgb(140, 147, 160), decay = rgb(84, 92, 108), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
-	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
-	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
-	Krampus = { snow = 0.35, still = true, torch = 0.45, near = 0.5, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.5, ambient = rgb(13, 16, 24), outdoor = rgb(34, 41, 62), density = 0.38, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.06, eyes = 0.3 },
+	Bigfoot = { around = 0.3, mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(18, 23, 30), outdoor = rgb(62, 76, 94), density = 0.46, haze = 5, fog = rgb(52, 68, 90), cover = 0.72, cloud = rgb(78, 94, 118), saturation = -0.22, tint = rgb(233, 243, 252), contrast = 0.12, exposure = 1.15 },
+	Yeti = { around = 0.25, snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.1, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.5, haze = 5, fog = rgb(116, 136, 176), cover = 0.86, cloud = rgb(70, 78, 98), saturation = -0.2, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
+	ElSilbon = { around = 0.6, rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.05, near = 0.6 },
+	Wendigo = { around = 0.35, storm = 1, torch = 0.7, near = 0.5, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(24, 28, 37), outdoor = rgb(70, 79, 97), density = 0.66, haze = 10, fog = rgb(140, 147, 160), decay = rgb(84, 92, 108), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Double = { around = 0.35, mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
+	LochNess = { around = 0.35, mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
+	Krampus = { around = 0.4, snow = 0.35, still = true, torch = 0.45, near = 0.5, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.5, ambient = rgb(13, 16, 24), outdoor = rgb(34, 41, 62), density = 0.38, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.06, eyes = 0.3 },
 }
 
 -- Measured in Studio on 27 Dec 2026 (black and white squares at 12 to 310 studs, 15 densities): with every 0.05 of density you see 1.285 times less
@@ -342,6 +343,54 @@ local function liftOn(monster, eye, dt)
 		l.light.Enabled = l.light.Brightness > 0.01
 	end
 end
+-- What stands around you in the shadows can be made out as well: fences, walls, crates, trunks (Brady, 30 Dec 2026: "it js gets rlly hard to see obstacles and players in darker areas when ur
+-- running" and "Make sure that u can rlly actually see things around u even in the shadowed dark areas"). The own light of a monster reaches 14 studs ahead, that is less than a second at a run, and
+-- beside it there was nothing. So where no lamp and no moon comes, the light from everywhere counts for more (that shows shadows without making lit places brighter) and a wide soft light hangs over you, a
+-- little to one side, so that things have a bright and a dark face and still throw a shadow; it ends 44 studs away. The picture itself stays as dark and as hard as it was: the first try
+-- opened the shadows everywhere, and sky and black turned grey (Brady, 30 Dec 2026: "the map still needs to feel shadowy and dark while still allowing u to see"). It follows quickly: whoever runs is somewhere else in a second. In plants nothing changes, there people hide.
+-- Off for a comparison: attribute NoAround on Lighting. Numbers: Config.Sight.Around
+local around = View.make("PointLight", { Range = 44, Brightness = 0, Color = rgb(150, 166, 200), Shadows = true, Enabled = false },
+	View.make("Part", { Name = "Around", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
+local shade = { at = 0, want = 0, much = 0 }
+local SPOTS = { Vector3.zero, Vector3.new(0, 0, -16), Vector3.new(0, 0, -34), Vector3.new(13, 0, -10), Vector3.new(-13, 0, -10) }
+local function growing(p) -- does something people hide in stand here?
+	for _, it in land.green[math.floor(p.X / PATCH) * 65536 + math.floor(p.Z / PATCH)] or {} do
+		if it.top > p.Y - 4 and (it.cf.Position - p).Magnitude < math.max(it.half.X, it.half.Z) + 3 then
+			return true
+		end
+	end
+	return false
+end
+local function shaded(eye) -- how dark it is here and where I look: 0 in the light of lamps, less in the moon and in plants, 1 where neither comes
+	survey()
+	local _, turn = eye:ToOrientation()
+	local flat, moon, sum = CFrame.new(eye.Position) * CFrame.Angles(0, turn, 0), Lighting:GetMoonDirection(), 0
+	local skip = View.actors()
+	table.insert(skip, View.char())
+	bare.FilterDescendantsInstances = skip
+	for _, o in SPOTS do
+		local p = flat * o
+		local hidden = moon.Y < 0.1 or workspace:Raycast(p, moon * 160, bare) ~= nil
+		sum += (1 - lit(p)) * (hidden and 1 or 0.75) * (growing(p) and 0.4 or 1)
+	end
+	return sum / #SPOTS
+end
+local eyes = { at = 0, wall = 22, far = 1, close = 1, ahead = 14, a = 1, b = 1 } -- how much room a monster's own lights have: monsterEyes, below
+local function aroundMe(eye, role, dt) -- returns how much, 0 to 1
+	local on = role and View.playing() and not Eyes.shot and not look.indoors and not Lighting:GetAttribute("NoAround")
+	if not on then
+		shade.want = 0
+	elseif os.clock() > shade.at then
+		shade.at = os.clock() + 0.2
+		shade.want = shaded(eye) * (role == "Cryptid" and Config.Sight.Around.Monster or Config.Sight.Around.Survivor) * (1 - now.dawn)
+	end
+	shade.much = View.ease(shade.much, shade.want, 3, dt)
+	local way = eye.RightVector * Vector3.new(1, 0, 1)
+	around.Parent.CFrame = CFrame.new(eye.Position + Vector3.new(0, 9, 0) + eye.LookVector * Vector3.new(1, 0, 1) * 10 + way * 7)
+	around.Brightness = Config.Sight.Around.Light * shade.much * (look.around or 0.35) * (role == "Cryptid" and eyes.a or 1) -- weaker right before a wall or a face
+	around.Enabled = around.Brightness > 0.01
+	return shade.much
+end
 local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
 local GLOW = 1.3
@@ -465,7 +514,6 @@ local nightNear = View.make("PointLight", { Color = rgb(150, 156, 176), Range = 
 -- Right beside such a light a white shirt or a wall is nothing but white: whoever ran 14 studs ahead of El Silbón was a glowing blob without a
 -- shape (Brady's recording of 28 Dec 2026). So the one ahead hangs above people's heads and short of a wall, and both get weaker the closer
 -- anything is to them.
-local eyes = { at = 0, wall = 22, far = 1, close = 1, ahead = 14, a = 1, b = 1 }
 local function free(from, way, long) -- how much room there is that way, 0 to 1
 	local hit = workspace:Raycast(from, way * long, wallCheck)
 	return hit and hit.Distance / long or 1
@@ -656,12 +704,16 @@ function Night.step(dt)
 	local bare = own and not lit and View.hunting() and not Eyes.shot and not look.indoors
 	local was = used
 	used = View.ease(used, bare and 1 or 0, bare and 0.8 or 5, dt)
+	local wasDark = shade.much
+	local dark = aroundMe(camera.CFrame, role, dt)
 	if monster and now.hunger <= 0.004 then
-		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft
+		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft - Config.Sight.Around.Soft * dark -- opens the shadows without burning white walls
 	end
-	if used > 0.004 or was > 0.004 then
-		local times = 1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)
-		grade.Contrast = look.contrast - Config.Sight.Soft * used -- a hard picture turns whatever is dim into nothing
+	if used > 0.004 or was > 0.004 or dark > 0.004 or wasDark > 0.004 then
+		local times = (1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)) * (1 + (Config.Sight.Around.Air - 1) * (dark > 0.004 and dark or 0))
+		if not monster then
+			grade.Contrast = look.contrast - Config.Sight.Soft * used - Config.Sight.Around.Soft * (dark > 0.004 and dark or 0) -- a hard picture turns whatever is dim into nothing
+		end
 		Lighting.Ambient = more(look.ambient:Lerp(rgb(74, 78, 92), now.dawn), times)
 		Lighting.OutdoorAmbient = more(look.outdoor:Lerp(rgb(126, 128, 142), now.dawn), times)
 	end

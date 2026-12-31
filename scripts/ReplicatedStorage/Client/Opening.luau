@@ -14,7 +14,9 @@ local Opening = { skip = false }
 local LONG, HEARS, OUT = 7.4, 2.7, 6.8 -- seconds; when he whistles; when it goes dark
 local V3 = Vector3.new
 local lamp -- the moon on its face: the night of the map alone is too dark to read a face in
+local HUSH = 6.1 -- from here his whistle dies away: it is gone before the picture is (Brady, 30 Dec 2026, 18:40 ET)
 local t, shot, whistled, starts, aim, done = nil, nil, false, false, nil, false
+local call -- his whistle
 local waited = 0
 local cut = {} -- the stalks right in front of the lens: a whole bed of maize is one mesh, and somebody in the middle of it has leaves before their face from every side
 
@@ -138,11 +140,15 @@ function Opening.step(dt)
 	if t > HEARS and not whistled then
 		whistled = true
 		local him = View.char()
-		Whistle(Sounds, him and him.PrimaryPart or head, body.PrimaryPart)
+		call = Whistle(Sounds, him and him.PrimaryPart or head, body.PrimaryPart)
 	elseif t > HEARS + 0.4 and not starts then -- it hears him: the head comes up over the knees, and the shaking stops (only on this screen)
 		starts = true
 		body:SetAttribute("Working", "Heard")
 		Sounds.at("Rustle", head, 0.35, 60)
+	end
+	if call and (t > HUSH or Opening.skip) then
+		Sounds.fade(call, Opening.skip and 0.15 or OUT - HUSH)
+		call = nil
 	end
 	if t > LONG or Opening.skip then
 		stop(Opening.skip)

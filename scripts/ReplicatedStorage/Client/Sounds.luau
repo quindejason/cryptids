@@ -100,10 +100,10 @@ local function start(p, take, speed, from, holder)
 	Debris:AddItem(holder, long and long + 0.1 or 40)
 end
 
--- Every one-shot stops dead, tails and all. A scare needs real silence before it.
-function Sounds.cut()
+-- Every one-shot stops dead, tails and all. A scare needs real silence before it. seconds: or it all dies away in that time
+function Sounds.cut(seconds)
 	for p in live do
-		TweenService:Create(p, TweenInfo.new(0.09), { Volume = 0 }):Play()
+		TweenService:Create(p, TweenInfo.new(seconds or 0.09), { Volume = 0 }):Play()
 	end
 	table.clear(live)
 end

@@ -108,7 +108,11 @@ Branch `hunt`, joined with `main` as of version 779 (30 Dec, 13:03 ET). Everythi
 3. **Zoom out at the end** from the front of the monster (`Client/KillCam`, `leave`): DONE. His body has to stand still for it (AutoRotate off): it turns to where the camera looks, and the camera went round and round after his face
 4. **More props** (`Game/Arena`, `field`): DONE, about 60, `near` = inside the fence with something solid in it
 
-### START HERE (30 Dec 2026, 17:10 ET). The bot hunt thread stopped here, usage was at 97 %
+### START HERE (30 Dec 2026, 18:56 ET). Everything under this one is older
+**DONE and on: the survivor tutorial** (`Config.HuntWait.School = true`), and Brady's notes on 795 (whistle, eyes, arms; `CHANGELOG.md`, 18:56 ET). Handed over for the next version to the thread that pulls hiders out; Brady hasn't played it yet.
+**Next, in this order:** (1) one run of the survivor tutorial and of a hunt while you wait with the field at its new place (`ORIGIN` in `Game/Arena`), and the lost people on the Wendigo's map (new arms). (2) Better bots: the monster, then the survivor. (3) Bots that fill real rounds, part 6; not in real rounds before Brady has tested them.
+
+### Older: (30 Dec 2026, 17:10 ET). The bot hunt thread stopped here, usage was at 97 %
 **Where it is:** live since 30 Dec 2026, 17:06 ET as version 793 (= 791), everything up to 066400fe. `main` is merged into this branch. Not live, on this branch only: the Help page's widths and task pictures (`Client/Cards`), seen in Studio, fine.
 
 **The survivor's tutorial now plays to its end.** Twice by its own test player on a computer: Hide, Breath, Run, Climb, Low, Work, Flare, Now, Out, Free, black, cages. About 40 s, no error of the game. Nobody fell through the ground.

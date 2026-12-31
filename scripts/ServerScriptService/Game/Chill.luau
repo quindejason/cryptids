@@ -1,7 +1,7 @@
 --[[ El Silbón's second ability, the Chilling Whistle (Brady, 28 Dec 2026: "I like chilling whistle, it's like Bigfoot stomp a lil"): the one that helps him catch
      somebody. Counting is the one that finds them.
        He whistles, long and cold, and walks on a little slower meanwhile (Windup, Pace; once begun it goes through). Then the cold runs over the ground straight
-       ahead of him, where he looks at that moment, Wave studs a second, out to Range: a long narrow strip (Config.chill). Whoever it reaches is slow for Slow seconds.
+       ahead of him, where he looks at that moment, Wave studs a second, out to Range: a long, very slim cone (Config.chill). Whoever it reaches is slow for Slow seconds.
        Something solid between him and them stops it, like Bigfoot's slam. So does a hiding place, a truck, a train.
      Good for somebody who runs away out of his arm's reach. He has to aim it, a little ahead of whoever runs across, and it is wasted on somebody behind a wall.
      Numbers: Config.Cryptids.ElSilbon.Second. What it looks and sounds like: Client/Chill, from Effect "Second" (he begins) and "Chill" (it goes out, from where and which way). ]]
@@ -15,16 +15,18 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 	local Chill = {}
 	local A = Config.Cryptids.ElSilbon.Second
 
-	-- Can it get to them? From his chest to their chest, their head or past either shoulder: a wall keeps it off, a post doesn't
+	-- Can it get to them? Five lines from his chest across the width of their body, at the height at which the cold is drawn (Client/Chill), and three have to be free: whatever is solid keeps off
+	-- the part it stands in front of. A thin post saves nobody, a wall with only a shoulder past it does (Brady, 30 Dec 2026: "make sure solid objects block the part of the whistle they get in the way of")
 	local function open(from, s)
 		local to = (s.root.Position - from) * FLAT
-		local aside = to.Magnitude > 0.1 and to.Unit:Cross(Vector3.yAxis) * 1.6 or Vector3.zero
-		for _, off in { Vector3.new(0, 0.5, 0), Vector3.new(0, 2, 0), aside, -aside } do
-			if not Combat.cast(from, s.root.Position + off - from) then
-				return true
+		local aside = to.Magnitude > 0.1 and to.Unit:Cross(Vector3.yAxis) or Vector3.zero
+		local free = 0
+		for side = -1, 1, 0.5 do
+			if not Combat.cast(from, s.root.Position + aside * side - from) then
+				free += 1
 			end
 		end
-		return false
+		return free >= 3
 	end
 
 	-- Which way it goes. His player: where his own screen says he looks (Combat.point). His body as the server sees it is behind while he turns: 8 degrees when he follows somebody who runs
@@ -55,6 +57,7 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 				local along, within = Config.chill(from, ahead, s.root.Position)
 				if not had[s] and along <= far then -- the front is at them now: whoever steps into the strip behind it is spared
 					had[s] = true
+					within = within or c.easy == s and along > 0 and along <= A.Range -- the lesson of the first hunt: straight ahead is good enough
 					if within and math.abs(s.root.Position.Y - from.Y) < 25 and not (s.hidden or s.aboard or s.beingKilled or s.safe or s.char:GetAttribute("Seat")) then
 						local clock = workspace:GetServerTimeNow()
 						if c.easy == s or open(from, s) then

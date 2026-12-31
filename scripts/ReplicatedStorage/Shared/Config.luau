@@ -421,7 +421,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- People whose lamp is off, once their eyes are used to it: Dark = how much the picture opens, Moon = moon and sky times, Near = light around them, Soft = less contrast, and
 -- Shape = a little moonlight on the monster. Far: from the first number on a monster sees somebody only darkly, at the second not at all; people see its shape as far. Lit: with a
 -- lamp that burns they are seen so many times as far (Client/Far)
-Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4, Lift = { Light = 1, Far = { 45, 75 } } } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
+Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4, Lift = { Light = 1, Far = { 45, 75 } }, Around = { Monster = 1, Survivor = 0.7, Air = 1.8, Light = 2.6, Soft = 0.03 } } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 
@@ -520,8 +520,8 @@ Config.OnlyPlaytest = false -- all of Ready since the evening of 28 Dec 2026 (Br
 -- Hunt while you wait (Game/Hunt, plan/BOT-HUNT.md). Monsters: whose maps have a piece for it. As: speeds and waits as against so many survivors. Next: seconds until the next survivor is out there.
 -- Sides, Monsters: what may be chosen. "Survivor" and the other monsters (Wendigo, Krampus, Yeti, Bigfoot) are written but not tested: put them in once they are. Tell: so many seconds before a round is drawn they are told that it starts. Pay: Evidence for each catch, escape or piece of work, Most: in one visit, so nobody hunts bots instead of playing. Back: so many seconds before a round is drawn everybody is back in the hall,
 -- Least: with fewer left none begins. Skill: how good the bot is at first, at the most, and more after each success (0 to 1). Brady, 30 Dec 2026: "a fun sandbox .. not frustrating or too difficult"
--- School: the survivor's tutorial (Game/School). false: nobody is offered it, F2 in Studio still starts it. Back on when crouch, task, flare and the way out have been played (plan/HANDOFF-BOTS.md, part 7)
-Config.HuntWait = { School = false, Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
+-- School: the survivor's tutorial (Game/School). false: nobody is offered it, F2 in Studio still starts it. On since 30 Dec 2026, 18:50 ET: played from the hiding place to the way out with a player's controls
+Config.HuntWait = { School = true, Sides = { "Cryptid" }, Monsters = { "ElSilbon" }, As = 4, Next = 3, Pay = 5, Most = 50, Tell = 12, Back = 3, Least = 20, Skill = { 0.1, 0.55, 0.06 } }
 
 function Config.pool(here) -- here = the F2 menu's choice on this server
 	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
@@ -685,8 +685,9 @@ Config.Cryptids.ElSilbon = {
 	-- Range: how far the cold runs, straight ahead of him. Wide: how far to either side of that line it reaches, right in front of him and at the end of it (Config.chill).
 	-- Brady, 30 Dec 2026, 01:55 ET: "Increase the range of el silbon slow ability but make it less wide ... a skinner area but longer range so they have to aim it but its not better to js attack".
 	-- Until then it ran 38 studs all around him. Somebody who sprints straight away is reached from 47 studs, somebody who runs across at 30 studs has moved 10 when it gets there: he has to aim ahead of them.
+	-- Brady, 30 Dec 2026, 18:40 ET, a nerf: 1.75 times the 38 of before, "a slight cone ... about 1.25 the start width at the end", and solid things stop the part they stand in front of (Game/Chill).
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 70, Wide = { 3, 6 }, Wave = 60, Slow = 3, Stand = 0.3,
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 66.5, Wide = { 3, 3.75 }, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle, far and narrow. Aim it: whoever it reaches is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
