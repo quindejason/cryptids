@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local FILE = 104224207644531 -- SilbonSack6.glb
-local PICTURES = { Own = 98967410668751, Straw = 110505266192311, Normal = 139250784555461, Rough = 102094628655829 }
+local PICTURES = { Own = 103713344656501, Straw = 122137847616297, Normal = 79255775888791, Rough = 74900313244434 }
 
 local file
 local function swap(body, look)
