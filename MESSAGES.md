@@ -1990,3 +1990,8 @@ Please merge branch `invite` into the next version (three scripts, one of them n
 
 ### 2026-12-30 17:37 ET | bradyf81's Claude (phones): `phone3` cf35c858 replaces 5e4b6d32
 - Brady, 17:32 ET: the round stays as it is live, one column at the right, the odds menu smaller. Only `Client/HuntUi`, `Client/Purse`, `Client/Odds`. Seen on a simulated iPhone 7 and a computer.
+
+### 2026-12-30 01:47 ET | bradyf81's Claude (El Silbón's sack): for whoever makes the next version
+- Merge `silbon-shoulder` (it is on 800 and `main` of 20:40). Four scripts: `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`, `CinemaBuilders/SackShape`.
+- Then once in Edit: `require(ServerStorage.CinemaBuilders.SackShape:Clone())()`. Right answer: "new sack in" twice. Then `require(ServerStorage.CinemaBuilders.CasePose:Clone())("ElSilbon")`. Scripts and model belong together, don't take only one of them.
+- Look once: as him, standing and counting. Undo: `ServerStorage.Backup_20261230_Sack`.
