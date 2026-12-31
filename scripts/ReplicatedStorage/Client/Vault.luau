@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Press = require(script.Parent.Press)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Breath = require(script.Parent.Breath)
@@ -243,7 +244,8 @@ function Vault.step(dt)
 	-- with a prompt on the screen there is no second hint (Client/Hud). The button on a phone has its own place, there it may stay
 	gui.Enabled = pull or seen ~= nil and not itself and (touch or not View.prompting)
 	button(pull and "Pull" or touch and seen and not itself and "Climb" or nil, breathes)
-	group.Visible = seen ~= nil and not pull and not touch and not View.prompting and os.clock() > (View.flashing or 0) -- the word DONE after a job stands in the same place for a moment
+	Press.pulse(thumb, touch and View.press == "Climb")
+	group.Visible = seen ~= nil and not pull and not touch and not View.pops and not View.prompting and os.clock() > (View.flashing or 0) -- the word DONE after a job stands in the same place for a moment
 	if not seen then
 		return
 	end

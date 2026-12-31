@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Press = require(script.Parent.Press)
 local Taps = require(script.Parent.Taps)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
@@ -374,7 +375,8 @@ local promptShade = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
 View.shade(promptShade, "Soft")
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }) -- on a phone as high as the plate (promptFits)
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-local _, setPromptKey = View.key(promptRow, 32, {})
+local promptHolds = View.frame(promptRow, { Size = UDim2.fromOffset(32, 32) }) -- keeps its place while the key goes down (Client/Press)
+local promptCap, setPromptKey = View.key(promptHolds, 32, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
 list(promptWords, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local promptText = View.say(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
@@ -614,7 +616,8 @@ local function setTool(name, shown, text, o)
 	b.button.Visible = shown and touch and not (View.tapping and not AtWork[name]) and not (name == "Crouch" and View.aside)
 		and not (View.calling and name ~= "Call" and name ~= "Ability") -- the call-outs lie over them. The one that opened it closes it
 	lights(b, o.on == true)
-	local hint = View.hint == name and not b.on -- a phone: now would be the moment for this one (Client/Cues)
+	Press.pulse(b.button, touch and View.press == name) -- a tutorial asks for it
+	local hint = (View.hint == name or View.press == name) and not b.on -- a phone: now would be the moment for this one (Client/Cues)
 	if hint or b.hint then
 		b.hint = hint
 		b.edge.Color = hint and On or View.Bone
@@ -862,6 +865,10 @@ function Hud.step(dt)
 		setTool("Next", false, "", { ready = true })
 	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
+	local uses, onPhone = View.press == "Use" and promptBox.Visible, View.touch() -- a tutorial asks for what is offered there
+	Press.key(promptCap, uses and not onPhone)
+	Press.pulse(promptButton, uses and onPhone)
+	promptHolds.Size = promptCap.Size
 	setTool("Crouch", calm and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", calm and not char:GetAttribute("Hiding"), run, { ready = toggled or survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = toggled or survivor and not View.touch() and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
