@@ -355,18 +355,25 @@ Config.Charms = {
 	},
 }
 
--- How far to each side the cold goes, so far ahead of him: it opens up more and more (Opens). Seen from his own eyes the sides of a straight cone look parallel (Brady, 30 Dec 2026, 20:20 ET: "it also
--- doesn't look like a cone at all")
+-- How far to each side the cold goes, so far ahead of him
 function Config.chillWide(far)
 	local A = Config.Cryptids.ElSilbon.Second
-	return A.Wide[1] + (A.Wide[2] - A.Wide[1]) * math.clamp(far / A.Range, 0, 1) ^ A.Opens
+	return A.Wide[1] + (A.Wide[2] - A.Wide[1]) * math.clamp(far / A.Range, 0, 1)
+end
+
+-- How far ahead it goes there. side: 0 in the middle, -1 and 1 at the edges. The end is round: Range in the middle, Round studs less at the edges (Brady, 30 Dec 2026, 20:33 ET: "shorter on the
+-- edges like any spread ability in a video game, so the end is a curve")
+function Config.chillFar(side)
+	local A = Config.Cryptids.ElSilbon.Second
+	return A.Range - A.Round * (1 - math.sqrt(math.max(0, 1 - side * side)))
 end
 
 -- El Silbón's cold: from is where he whistled, ahead the flat way he looked. Returns how far along that line a place is, and whether it lies in the cold's way
 function Config.chill(from, ahead, at)
-	local A, off = Config.Cryptids.ElSilbon.Second, (at - from) * Vector3.new(1, 0, 1)
+	local off = (at - from) * Vector3.new(1, 0, 1)
 	local along = off:Dot(ahead)
-	return along, along > 0 and along <= A.Range and (off - ahead * along).Magnitude <= Config.chillWide(along)
+	local side = (off - ahead * along).Magnitude / Config.chillWide(along)
+	return along, along > 0 and side <= 1 and along <= Config.chillFar(side)
 end
 
 function Config.charm(id) -- what tonight's monster can't stand, nil as long as that is off
@@ -692,9 +699,9 @@ Config.Cryptids.ElSilbon = {
 	-- Brady, 30 Dec 2026, 01:55 ET: "Increase the range of el silbon slow ability but make it less wide ... a skinner area but longer range so they have to aim it but its not better to js attack".
 	-- Until then it ran 38 studs all around him. Somebody who sprints straight away is reached from 47 studs, somebody who runs across at 30 studs has moved 10 when it gets there: he has to aim ahead of them.
 	-- Brady, 30 Dec 2026, 18:40 ET, a nerf: 1.75 times the 38 of before, "a slight cone ... about 1.25 the start width at the end", and solid things stop the part they stand in front of (Game/Chill).
-	-- Brady, 30 Dec 2026, 20:28 ET: "2.5x his attack range is good for the length. And make the width 1.5x at the end as it is at the start": 2.5 times Reach (11.5), 6 studs wide and then 9. Opens 1 is a straight cone.
+	-- Brady, 30 Dec 2026, 20:28 and 20:33 ET: "2.5x silbon normal attack range and have it expand by 1.3x from the starting width": 2.5 times Reach (11.5), 6 studs wide and then 7.8, with a round end (chillFar).
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 28.75, Wide = { 3, 4.5 }, Opens = 1, Wave = 60, Slow = 3, Stand = 0.3,
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 22, Windup = 0.9, Pace = 0.7, Range = 28.75, Wide = { 3, 3.9 }, Round = 6, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle, far and narrow. Aim it: whoever it reaches is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",

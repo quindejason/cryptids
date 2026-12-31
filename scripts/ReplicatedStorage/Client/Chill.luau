@@ -62,7 +62,9 @@ function Chill.out(monster, from, ahead)
 			local open, low, high = false, 1, -1 -- low, high: which part of its width still gets through here
 			for _, m in arms do
 				local spot
-				spot, m.last = ground(from, ahead, done, m.side, m.last)
+				if done <= View.Config.chillFar(m.side) then
+					spot, m.last = ground(from, ahead, done, m.side, m.last)
+				end
 				if spot then
 					open, low, high = true, math.min(low, m.side), math.max(high, m.side)
 					m.at.CFrame = CFrame.new(spot + Vector3.new(0, 0.5, 0))
@@ -116,7 +118,7 @@ end
 
 -- While he whistles, on his own screen only: the two edges of the strip on the ground, so that he can aim it, and a line across where it ends (Brady, 30 Dec 2026, 20:17 ET: "the range seems to be
 -- infinite": the edges faded away and nothing said how far it goes). They end where something solid stops the cold.
-local STEP, edges, told = 2.5, {}, 0
+local STEP, TIP, edges, told = 2.5, 14, {}, 0
 local Action = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Action")
 local function aim()
 	local me = View.char()
@@ -154,8 +156,9 @@ local function aim()
 	local ends = {} -- the height of the ground at the far end, left and right
 	for side = -1, 1, 2 do
 		local before, last = nil, from.Y - 3
-		for i = 1, math.ceil(A.Range / STEP) do
-			local far = math.min(i * STEP, A.Range)
+		local most = View.Config.chillFar(side)
+		for i = 1, math.ceil(most / STEP) do
+			local far = math.min(i * STEP, most)
 			local spot
 			spot, last = ground(from, ahead, far, side, last)
 			line(before, spot, 0.12 + 0.2 * far / A.Range, 0.5 + 0.2 * far / A.Range) -- a little fainter further away
@@ -164,10 +167,11 @@ local function aim()
 		ends[side] = last
 	end
 	local before
-	for side = -1, 1, 0.5 do
-		local spot = ground(from, ahead, A.Range, side, ends[side < 0 and -1 or 1])
-		if side > -1 then
-			line(before, spot, 0.6, 0.35)
+	for i = 0, TIP do -- the round end
+		local side = math.sin((i / TIP - 0.5) * math.pi)
+		local spot = ground(from, ahead, View.Config.chillFar(side), side, ends[side < 0 and -1 or 1])
+		if i > 0 then
+			line(before, spot, 0.3, 0.45)
 		end
 		before = spot
 	end

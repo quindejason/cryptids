@@ -98,14 +98,17 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 		return true
 	end
 
-	-- For Game/Bots: somebody runs from him, near enough to gain on, and nothing stands in between
+	-- For Game/Bots: somebody runs from him, out of reach of his arm but not of the cold, wherever they have got to by the time it is there, and nothing stands in between
 	function Chill.bot(c)
 		if os.clock() < (c.secondAt or 0) or c.windup or c.cast or c.char:GetAttribute("Counting") or math.random() > 0.15 then
 			return false
 		end
 		for _, s in Actors.survivors() do
-			local d = (s.root.Position - c.root.Position).Magnitude
-			if d > 15 and d < 42 and s.char:GetAttribute("Sprinting") and not s.beingKilled and not s.hidden and open(c.root.Position, s) then
+			local to = (s.root.Position - c.root.Position) * FLAT
+			local d = to.Magnitude
+			local runs = d > 0.1 and s.root.AssemblyLinearVelocity:Dot(to.Unit) or 0 -- studs a second away from him
+			local later = d + (runs - Config.Cryptids.ElSilbon.Speed * A.Pace) * A.Windup -- how far off they are when he lets it go
+			if d > 9 and runs > 6 and later * A.Wave / (A.Wave - runs) < A.Range - 1 and not s.beingKilled and not s.hidden and open(c.root.Position, s) then
 				c.chills = s
 				return Combat.second(c)
 			end
