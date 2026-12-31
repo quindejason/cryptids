@@ -8,12 +8,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
-local FILE = 108384802513682 -- SilbonSack5.glb
-local PICTURES = { Own = 87934794778064, Straw = 134926154159566, Normal = 130874389629780, Rough = 106565826938356 }
+local FILE = 104224207644531 -- SilbonSack6.glb
+local PICTURES = { Own = 98967410668751, Straw = 110505266192311, Normal = 139250784555461, Rough = 102094628655829 }
 
 local file
 local function swap(body, look)
-	if body:GetAttribute("SackShape") == 3 then
+	if body:GetAttribute("SackShape") == 4 then
 		return body:GetFullName() .. ": has it already"
 	end
 	local chest = body.UpperTorso
@@ -80,7 +80,7 @@ local function swap(body, look)
 		weld.Part0, weld.Part1, weld.C0 = chest, p, chest.CFrame:ToObjectSpace(p.CFrame)
 		weld.Parent = p
 	end
-	body:SetAttribute("SackShape", 3)
+	body:SetAttribute("SackShape", 4)
 	raw:Destroy()
 	return body:GetFullName() .. ": new sack in"
 end

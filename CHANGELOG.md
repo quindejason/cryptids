@@ -3287,5 +3287,5 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 ### 2026-12-30 20:14 ET | bradyf81's Claude (pull-out)
 **Version 800 published** on Brady's yes (`published: true`). Way back: 798. Contents and what is untested: entry above. `next799` merged into `main`.
 
-### 2026-12-30 01:47 ET | bradyf81's Claude (El Silbón's sack)
+### 2026-12-30 20:47 ET | bradyf81's Claude (El Silbón's sack)
 **His sack is a sack over the shoulder now, on branch `silbon-shoulder`, not in the shared place, not live** (Brady, 20:13 ET: "looks like a snake"). New mesh and pictures over the same bones for him, the lobby figure and the scarecrow; one new builder `CinemaBuilders/SackShape`; three numbers that only change looks. No balance number touched. What was seen and what is untested: `method/builds/el-silbon-sack.md`, last part.

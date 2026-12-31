@@ -351,20 +351,24 @@ def look(im, y, x):
     return (at(i, j) * (1 - fx) + at(i, j + 1) * fx) * (1 - fy) + (at(i + 1, j) * (1 - fx) + at(i + 1, j + 1) * fx) * fy
 
 
-THREADS = 34                                                                    # in a stud, everywhere the same
+CLOSE, FAR = 60, 42                                                             # threads in a stud: near his eyes, and on the bag
+S_AT = np.linspace(0, 8, 801)
+SO_FAR = np.concatenate([[0], np.cumsum(np.interp(S_AT[1:], [1.1, 2.1, 4.0, 4.2], [CLOSE, FAR, FAR, CLOSE])) * .01])
 
 
 def weave_at(U, s, girth, seed):
-    """Coarse sackcloth, thread over thread, as fine on the narrow neck as on the bag: where the girth shrinks another number of threads takes over."""
-    counts = np.array([24, 36, 54, 80, 120, 180, 230])
-    want = np.interp(np.log(np.clip(girth * THREADS, 24, 230)), np.log(counts), np.arange(len(counts))) + .45 * noise(U * 9, s * 7, seed, 9)
+    """Coarse sackcloth, thread over thread. Fine where he has it half a stud from his eyes (34 a stud looked like a chequered towel there, 30 Dec, Studio).
+    Where the girth shrinks another number of threads takes over."""
+    many = np.interp(s, [1.1, 2.1, 4.0, 4.2], [CLOSE, FAR, FAR, CLOSE])
+    counts = np.array([42, 60, 82, 110, 145, 190, 256])
+    want = np.interp(np.log(np.clip(girth * many, 42, 256)), np.log(counts), np.arange(len(counts))) + .45 * noise(U * 9, s * 7, seed, 9)
     pick = np.clip(np.round(want), 0, len(counts) - 1).astype(int)
-    nu = counts[pick] * U + .42 * noise(U * 24, s * 9, seed + 1, 24)
-    nv = THREADS * s + .42 * noise(U * 18, s * 7, seed + 2, 18) + .8 * noise(U * 4, s * 2, seed + 3, 4)
+    nu = counts[pick] * U + .5 * noise(U * 24, s * 9, seed + 1, 24) + .25 * noise(U * 90, s * 30, seed + 6, 90)
+    nv = np.interp(s, S_AT, SO_FAR) + .5 * noise(U * 18, s * 7, seed + 2, 18) + 1.6 * noise(U * 4, s * 2, seed + 3, 4) + .25 * noise(U * 80, s * 25, seed + 7, 80)
     over = (np.floor(nu) + np.floor(nv)) % 2
-    h1, h2 = np.abs(np.sin(np.pi * (nu % 1))) ** .7, np.abs(np.sin(np.pi * (nv % 1))) ** .7
-    thread = np.where(over > .5, h1 * (.72 + .28 * h2), h2 * (.72 + .28 * h1))
-    return thread * (1 + .30 * noise(np.floor(nu) * .9, s * 5, seed + 4) + .30 * noise(np.floor(nv) * .9, U * 12, seed + 5))
+    h1, h2 = np.abs(np.sin(np.pi * (nu % 1))) ** .55, np.abs(np.sin(np.pi * (nv % 1))) ** .55
+    thread = np.where(over > .5, h1 * (.80 + .20 * h2), h2 * (.80 + .20 * h1))
+    return thread * (1 + .34 * noise(np.floor(nu) * .9, s * 5, seed + 4) + .34 * noise(np.floor(nv) * .9, U * 12, seed + 5))
 
 
 def paint(shape, src, out, name):
@@ -409,7 +413,7 @@ def paint(shape, src, out, name):
     for i in range(12):
         c = (i % 6) / 6 + rng.uniform(-.04, .04)
         d = (U - c + .5) % 1 - .5
-        win = np.clip(1 - np.abs(d) / .30, 0, 1) ** .5
+        win = np.clip(1 - np.abs(d) / .32, 0, 1) ** 1.6
         turn = rng.uniform(-.35, .35)
         x, y = d * girth, s + rng.uniform(0, 9)
         x, y = x * np.cos(turn) - (y % 50) * np.sin(turn) * .2, y + x * np.sin(turn)
@@ -447,7 +451,7 @@ def paint(shape, src, out, name):
     C = C * (1 - 1.1 * np.clip(spots, 0, .6))[..., None]
     weave = weave_at(U, s, girth, 31)
     worn = np.clip(.85 + .5 * noise(U * 11, s * 4, 58, 11), .5, 1.2)                                       # here you see the threads, there they are matted
-    C = C * (1 + worn * .50 * (weave - .62))[..., None]
+    C = C * (1 + worn * .46 * (weave - .72))[..., None]
     grain = noise(U * 512, V * 700, 59) * .5 + noise(U * 256, V * 256, 60) * .5
     C = C * (1 + .07 * grain)[..., None]
 
@@ -464,7 +468,7 @@ def paint(shape, src, out, name):
     # --- heights for the normal map, in studs
     fine = C.mean(-1)
     fine = np.clip((fine - soft(fine, 7)) / max(fine.mean(), .01), -.6, .6)
-    h = .007 * weave * worn - .020 * far * crease - .012 * far * wrinkle + .010 * fine * (1 - .5 * k)
+    h = .0045 * weave * worn - .020 * far * crease - .012 * far * wrinkle + .010 * fine * (1 - .5 * k)
     h = np.where(rope, .016 * strand + .005 * fibre, h)
     size_v = np.where(body, np.gradient(T_AT(v))[:, None] * PIC * np.where(T > SPLIT, 1.4, 1), np.where(rope, .23 / (1 - ROPE_V), 1.3 / TAIL_H))
     size_u = np.where(rope, 5., girth)
@@ -475,6 +479,7 @@ def paint(shape, src, out, name):
     R = np.clip(.97 - .05 * weave - .16 * np.where(rope, 0, grip), 0, 1)                                      # greasy where he holds it
     ims = []
     for n_, q, data in (("color", C, False), ("normal", N, True), ("rough", R, True)):
+        q = q.reshape(PIC // 2, 2, PIC // 2, 2, -1).mean((1, 3)).squeeze()         # Roblox makes 1024 of anything larger: better our way
         im = picture(name + "_" + n_ + ".png", q, data)
         im.filepath_raw, im.file_format = out + "/" + name + "_" + n_ + ".png", "PNG"
         im.save()
