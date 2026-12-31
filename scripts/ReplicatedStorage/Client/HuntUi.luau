@@ -312,7 +312,7 @@ local CARDS = {
 -- The survivor's tutorial (Game/School)
 local SCHOOL = {
 	Hide = { 1, "Hide", "He's coming. Hide!", "Follow the sign and get in there", nil },
-	Breath = { 1, "Hide", "Don't move", "He's walking past. Hold your breath so he can't hear you", "Survivor.Breath", "Hold the Breath button. " },
+	Breath = { 1, "Hide", "He's listening", "He stays right here until you hold your breath. Hold it until he walks on", "Survivor.Breath", "Hold the Breath button. " },
 	Run = { 2, "Run", "He's gone. Run!", "Get out and sprint. You run out of breath, so save some", "Survivor.Sprint", "Tap Run. " },
 	Climb = { 3, "Climb", "Vault over it", "Sprint at it and climb. He has to go around", "Survivor.Breath", "Just run at it. " },
 	Low = { 4, "Crouch", "Now sneak", "Crouch and walk. You make no noise and he loses your tracks", "Survivor.Crouch", "Tap Crouch. " },

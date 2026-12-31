@@ -1,6 +1,6 @@
 --[[ The survivor's tutorial (Brady, 30 Dec 2026, 14:59 ET: "another similar tutorial bot round where you get hunted and you are taught how to hide, sprint, vault, crouch, do tasks, and flare").
      One thing at a time, each until it was done. It is told like a short story, so that nobody reads a list:
-       Hide    his whistle, and a mark on the closest hiding place        Breath  he walks past it, close by, while they hold their breath
+       Hide    his whistle, and a mark on the closest hiding place        Breath  he stands in front of it and listens until they have really held their breath, then he walks on
        Run     he is gone: out, and run     Climb   over the marked fence     Low   creep     Work   the marked job, and that is what he hears
        Flare   he comes. Whoever he reaches isn't hurt: he stands over them until the flare goes off (Now), after GRACE seconds by itself
        Out     he is blind, the way out is lit. He comes after them. Reached: got away
@@ -69,14 +69,17 @@ local function away(h) -- out of the picture until he is needed again
 	end
 end
 
--- He walks past the hiding place, close enough to be heard, and on
+-- He comes to the hiding place, stands in front of it and listens. He walks on only when they have held their breath (Brady, 30 Dec 2026, 19:29 ET: "it should have the monster stand in front and listen
+-- until the player actually holds their breath, therefore making them do it"). Until then they can't get out either
+local HELD, NEVER = 1.8, 120 -- seconds in one go; and after so many he goes all the same: a key that doesn't work
 local function stroll(h)
 	local c, out = h.bot, h.school.out
+	local front = h.school.front or V3(0, 0, 1)
 	local from = c.root.Position
 	local way = ((out - from) * FLAT).Unit
 	local side = V3(-way.Z, 0, way.X)
 	local points = {}
-	for _, p in { out + side * 11, out + side * 9 + way * 14, out + way * 70 } do
+	for _, p in { out + front * 3.5, out + side * 9 + way * 14, out + way * 70 } do
 		if not inside(h, p, 6) then
 			p = h.arena.at + ((p - h.arena.at) * FLAT).Unit * (h.arena.r - 9)
 		end
@@ -91,9 +94,22 @@ local function stroll(h)
 			tick += dt
 			if tick > 0.1 then
 				tick = 0
-				l:look(i == 2 and h.me.root.Position or nil) -- a look at the very place, and on
+				if i == 1 then
+					local there = flat(c.root.Position, points[1])
+					h.school.listens = h.school.listens or (there < 3 or there < 14 and l.lost or os.clock() - since > 14) and os.clock() or nil
+					if h.school.listens then
+						l:halt()
+						l:look(h.school.door)
+						h.school.held = h.me.holding and (h.school.held or 0) + 0.1 or 0
+						if h.school.held > HELD or not h.me.hidden or os.clock() - h.school.listens > NEVER then
+							i, since, h.me.stays = 2, os.clock(), nil
+						end
+						continue
+					end
+				end
+				l:look(nil)
 				l:go(points[i])
-				if l:near(7) or l.lost and os.clock() - since > 3 or os.clock() - since > 14 then
+				if i > 1 and l:near(7) or l.lost and os.clock() - since > 3 or os.clock() - since > 14 then
 					i, since = i + 1, os.clock()
 					h.school.by = i > 2 -- past them
 				end
@@ -167,9 +183,14 @@ local LESSONS = {
 		mark(h)
 		h.bot = h.monster(h, nil, h.spot(h, h.school.out, 40, 56))
 		h.bot.frozen, h.bot.root.Anchored = false, false
+		h.me.stays = true
 		stroll(h)
 	end, done = function(h, t)
-		return h.school.passed or h.school.by and flat(h.bot.root.Position, h.school.out) > 20 or not h.me.hidden or t > 24 -- they came out by themselves: then they run
+		local over = h.school.passed or h.school.by and flat(h.bot.root.Position, h.school.out) > 20 or not h.me.hidden or t > NEVER + 30
+		if over then
+			h.me.stays = nil
+		end
+		return over
 	end },
 	{ "Run", enter = function(h)
 		mark(h, h.school.fence, "Vault")
@@ -279,6 +300,7 @@ function School.start(h, t)
 	-- They wake where they see its front: from the side of an outhouse there is nothing to press (Shared/Sight)
 	local wake, most = nil, nil
 	local front = door and ((h.school.out - door) * FLAT).Unit or V3(0, 0, 1)
+	h.school.front = front
 	for _ = 1, 10 do
 		local at = h.spot(h, h.school.out, 22, 32)
 		local eye, sees = at.Position + V3(0, 4, 0), h.school.out + V3(0, 3, 0)
