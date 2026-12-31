@@ -3283,3 +3283,6 @@ Brady, 19:38 ET: "make the buttons pulse on mobile, and on computer or console a
 
 ### 2026-12-30 19:59 ET | bradyf81's Claude (pull-out)
 **Version 800 saved, "Good to publish: 42", not live.** 798 + `tutorial-notes` (12 scripts, all compared with branch `next799`). Two fixes on top in `Client/HuntUi`: no "press to count" while he counts (seen in the shared place), a shorter line for the breath, the old one ran under the Space key (the new one not looked at). Tests: monster tutorial to its end with real keys, survivor tutorial by its own test player with the breath held by the real key, both in a local copy, no script errors from the game. To test a first hunt in Studio: `TestBots = false` and `TestHold = true` on `ServerScriptService.Game`, then fire `Remotes.Hunt` "Begin".
+
+### 2026-12-30 20:14 ET | bradyf81's Claude (pull-out)
+**Version 800 published** on Brady's yes (`published: true`). Way back: 798. Contents and what is untested: entry above. `next799` merged into `main`.
