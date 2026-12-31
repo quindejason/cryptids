@@ -109,7 +109,7 @@ function Hides.new(kit)
 			return false
 		end
 		Breath.told = function(a)
-			a.char:SetAttribute("HeardUntil", workspace:GetServerTimeNow() + 1.8)
+			a.char:SetAttribute("HeardUntil", a.char:GetAttribute("Stays") and 0 or workspace:GetServerTimeNow() + 1.8)
 			self:know(a.hidden, H.Knows)
 		end
 		kit:everyTick(function(dt)
@@ -359,6 +359,9 @@ end
 
 -- It knows that somebody is in there, for so many seconds more
 function Hides:know(h, seconds)
+	if h.who and h.who.char:GetAttribute("Stays") then -- the tutorial: he listens, and doesn't find them (Game/School)
+		return
+	end
 	h.known = math.max(h.known or 0, os.clock() + seconds)
 end
 

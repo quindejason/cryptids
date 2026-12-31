@@ -33,7 +33,7 @@ function Actions.Light(a)
 	end
 end
 function Actions.Hide(a) -- out of the hiding place (Game/Hides)
-	if Actions.kit and a.hidden and not a.pulled and not a.beingKilled and not a.stays and os.clock() - a.hidden.since > 0.5 then -- stays: he stands outside and listens (Game/School)
+	if Actions.kit and a.hidden and not a.pulled and not a.beingKilled and not a.char:GetAttribute("Stays") and os.clock() - a.hidden.since > 0.5 then -- Stays: he stands outside and listens (Game/School)
 		Actions.kit.hides:leave(a)
 	end
 end
@@ -42,7 +42,7 @@ function Actions.Stun(a)
 		if not Actions.kit then
 			return
 		end
-		if a.stays then
+		if a.char:GetAttribute("Stays") then
 			return
 		end
 		if a.hidden and Actions.kit.charms:held(a) then -- they jump out with it

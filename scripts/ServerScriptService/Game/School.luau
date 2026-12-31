@@ -103,7 +103,8 @@ local function stroll(h)
 						l:look(h.school.door)
 						h.school.held = h.me.holding and (h.school.held or 0) + 0.1 or 0
 						if h.school.held > HELD or not h.me.hidden or os.clock() - h.school.listens > NEVER then
-							i, since, h.me.stays = 2, os.clock(), nil
+							i, since = 2, os.clock()
+							h.me.char:SetAttribute("Stays", nil)
 						end
 						continue
 					end
@@ -184,12 +185,12 @@ local LESSONS = {
 		mark(h)
 		h.bot = h.monster(h, nil, h.spot(h, h.school.out, 40, 56))
 		h.bot.frozen, h.bot.root.Anchored = false, false
-		h.me.stays = true
+		h.me.char:SetAttribute("Stays", true) -- no way out, and no "found" (Game/Hides, Client/Hides)
 		stroll(h)
 	end, done = function(h, t)
 		local over = h.school.passed or h.school.by and flat(h.bot.root.Position, h.school.out) > 20 or not h.me.hidden or t > NEVER + 30
 		if over then
-			h.me.stays = nil
+			h.me.char:SetAttribute("Stays", nil)
 		end
 		return over
 	end },
@@ -327,7 +328,7 @@ function School.step(h, dt)
 	local l = LESSONS[s.at]
 	s.t += dt
 	credit(h)
-	if h.me.stays and h.me.hidden and (h.me.char:GetAttribute("OutAt") or 0) - workspace:GetServerTimeNow() < LONG - 2 then -- Hides puts nobody out while he listens
+	if h.me.char:GetAttribute("Stays") and h.me.hidden and (h.me.char:GetAttribute("OutAt") or 0) - workspace:GetServerTimeNow() < LONG - 2 then -- Hides puts nobody out while he listens
 		h.me.stayed = 0
 		h.me.char:SetAttribute("OutAt", workspace:GetServerTimeNow() + LONG)
 	end

@@ -103,6 +103,7 @@ local place, front
 local left, right, up, down -- how far the head turns from there (Client/HideEye)
 local turned = 0 -- where it is now, to the left. Counted on past half a turn, so that a quick turn never comes out on the other side
 local dragged = false
+local kept -- he stands outside and listens: no "Get out" (the tutorial, Game/School)
 function Hides.step(dt)
 	local char, camera = View.char(), workspace.CurrentCamera
 	local kind = char and View.playing() and char:GetAttribute("Hiding") or nil
@@ -131,6 +132,11 @@ function Hides.step(dt)
 		end
 	end
 	was = kind
+	local stays = kind and char:GetAttribute("Stays") or nil
+	if stays ~= kept then
+		kept = stays
+		View.leave = kind and not stays and OUT or nil
+	end
 	stepKnown(char, kind)
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
